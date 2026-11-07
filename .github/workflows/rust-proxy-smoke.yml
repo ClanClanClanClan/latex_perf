@@ -17,8 +17,10 @@ jobs:
   rust-proxy-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      OPAMNO_SANDBOXING: 1
+    # (No job `env:`: it would reach setup-ocaml-env's pinned opam step, and
+    # check_workflow_triggers.py mode 9c refuses any name outside ENV_ALLOW.
+    # The OPAMNO_SANDBOXING: 1 that stood here was inert: the opam 2.6.1
+    # binary contains no NOSANDBOXING / NO_SANDBOXING string at all, C-201.)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 

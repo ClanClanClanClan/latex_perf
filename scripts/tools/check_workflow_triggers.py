@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Gate: the workflows behind REQUIRED status checks must be unambiguous.
+"""Gate: the workflows behind REQUIRED status checks must be unambiguous, and
+the toolchain the workflows build with must be the pinned one.
 
-Nine failure modes, each of which has actually bitten this repo:
+Ten failure modes. Modes 1-7 each bit this repo; the classes added to modes
+8 and 9 and the whole of mode 10 come from reviews that planted edits which
+the gate as it then stood let through (C-200, C-201).
 
 1. DUPLICATE REQUIRED CONTEXT (the reason this gate exists).
    A workflow with an unfiltered `push:` fires on every branch, so a commit
@@ -77,26 +80,180 @@ Nine failure modes, each of which has actually bitten this repo:
    images (ubuntu-NN.NN[-arm], macos-NN[...], windows-NNNN; compared
    case-insensitively, as GitHub does), a literal or a `${{ matrix.KEY }}`
    over literal values; any other expression is refused because it cannot be
-   shown to be fixed.
+   shown to be fixed. (A fixed label is not a fixed image CONTENT: see NOT
+   CHECKED (vi).)
 
-8. A FLOATING TOOLCHAIN OR ACTION (C-179, C-200). setup-ocaml resolves opam
-   to the newest upstream release at run time (2.1.6 under v2, 2.6.1 on
-   2026-11-03); dtolnay/rust-toolchain@stable resolves rustc the same way; and
-   a tag or branch ref (`@v4`, `@1.99`, `@release`) is mutable. Refused: any
-   third-party `uses:` that is not `@<40-hex SHA> # <version>` with that pair
-   in .github/action-pins.json; a docker:// ref without `@sha256:`;
-   setup-ocaml at any ref; and a version-selecting `with:` input
-   (toolchain, *-version, ...) that is not an exact X.Y.Z. `uses:` values are
-   read THROUGH the YAML parse (aliases, quoting); one that is not also
-   spelled on a plain `uses: VALUE` line, or a quoted `"uses"` key, is
-   refused, since its comment could not be read.
+8. A FLOATING TOOLCHAIN, ACTION OR IMAGE (C-179, C-200, C-201). setup-ocaml
+   resolves opam to the newest upstream release at run time (2.1.6 under v2,
+   2.6.1 on 2026-11-03); dtolnay/rust-toolchain@stable resolves rustc the
+   same way; a tag or branch ref (`@v4`, `@1.99`, `@release`) is mutable; an
+   image by tag is re-pointed without a commit. Every value below is read
+   through the YAML parse, and anything the gate cannot resolve is refused:
+   8a. `uses:` (steps and job-level reusable workflows). A third-party ref
+       must be `@<40-hex SHA> # <version>` with that SHA -> version pair in
+       .github/action-pins.json; setup-ocaml is refused at any ref; a
+       `docker://` ref needs `@sha256:<digest>`. The `# <version>` comment is
+       read on the line where the parser found THAT `uses` value, for every
+       occurrence (a repeated value with a lying second comment fails). A
+       `uses` whose key is quoted, or that is in flow style, spans lines or
+       has anything after its `# <version>` comment, is refused, and so is a
+       `uses` key anywhere but a step or a job. Anywhere in a workflow or
+       action file, so is an anchor, alias or `<<` merge key, a duplicate
+       key, a non-scalar key, a key YAML 1.1 does not read as a string
+       (except the top-level `on`), and a NEL, LS, PS or bare CR character
+       (YAML 1.1, which this gate parses, reads it as a line break; YAML 1.2
+       does not): in each case the gate could read a different file from the
+       one GitHub reads.
+   8b. Images by digest. `jobs.*.container` (string or `.image`) and
+       `jobs.*.services.*.image` must be `name@sha256:<64 hex>` (a
+       `${{ matrix.KEY }}` over literals is resolved). In `run:` text, the
+       image operand of `docker|podman|nerdctl run|create|pull` (also
+       `container run|create` and `image pull`) must be a digest ref; or
+       `$VAR` / `${VAR}` whose literal value in the step, job or workflow
+       `env:` is one and which that run block does not assign; or, for
+       run/create only (never pull, never `--pull always`), a literal tag
+       built earlier in the same job by `docker [buildx|image|builder] build
+       -t` or docker/build-push-action with `load: true`. Options are skipped
+       by a per-subcommand flag table; an option not in it is refused, and so
+       are global options before the subcommand.
+   8c. Local actions. Every action.yml / action.yaml in the repo must be
+       `using: composite`, or `using: docker` with `image:
+       docker://NAME@sha256:<64 hex>`; a node (JavaScript) local action, a
+       Dockerfile-built one, and a directory holding both files are refused.
+       A step's `uses: ./X` must normalise to such a directory, inside the
+       repo, with no `@ref`; a job-level `uses: ./X` must name an existing
+       .github/workflows/*.yml|yaml file.
+   8d. Version-selecting actions. VERSION_ACTIONS gives, per repo, the input
+       that selects the version and the inputs allowed beside it: the version
+       input must be present and exact, and any other input
+       (`python-version-file`, `check-latest`, `allow-prereleases`, ...) is
+       refused, because the gate does not model what it does. Every repo in
+       .github/action-pins.json must be in VERSION_ACTIONS or NOT_TOOLCHAIN,
+       so registering a new action with `pin_actions.py --pin` cannot skip
+       this table (UNCLASSIFIED-ACTION). For every registered third-party
+       action, any `with:` input named like a version (toolchain, version,
+       *-version) must be an exact X.Y.Z (a YAML number such as an unquoted
+       3.10, read as 3.1, is refused with that explanation).
+   8e. Rust in `run:` text: rustup naming stable/beta/nightly or a bare X or
+       X.Y, `rustup update|up|self`, a toolchain proxy (`cargo`, `rustc`,
+       ...) called with `+X` where X is not exact, rustup-init (direct, or
+       the sh.rustup.rs script) without an exact `--default-toolchain`, and
+       RUSTUP_TOOLCHAIN set (in `env:` or the run text) to anything inexact;
+       and a tracked rust-toolchain / rust-toolchain.toml whose channel is
+       not exact.
+   8f. FETCH-EXEC, in every `run:` of every workflow and action: a pipeline
+       in which curl or wget feeds a command that reads its PROGRAM from
+       stdin (a shell with no script or with -s; python/perl/ruby/node with
+       no script, -c or -e), `<(curl|wget ...)` given to an interpreter or to
+       `source`/`.`, and `$(curl|wget ...)` given to `sh -c` or `eval`.
 
-9. OPAM FROM ANYWHERE BUT THE PIN (C-179, C-200). opam is installed only by
-   setup-ocaml-env's step, whose run text (and the key and switch steps) must
-   equal the canonical text in CANON below: an exact release URL, a checksum
-   that fails the step before the binary is touched, the compiler from the
-   one OCAML_VERSION. Any other `run:` that fetches or package-installs opam
-   is refused. Composite actions are scanned wherever they live in the repo.
+9. OPAM FROM ANYWHERE BUT THE PIN (C-179, C-200, C-201). opam is installed
+   only by the composite .github/actions/setup-ocaml-env (SOE below):
+   9a. The composite is FROZEN. CANON_COMPOSITE below holds its inputs (names,
+       required, defaults; descriptions ignored) and its whole `runs:` block
+       as an ordered list of step mappings. Every step must be named and
+       every name unique (no last-wins lookup), the steps must equal CANON's
+       in order and in every key and value (`run` compared line by line with
+       blank and comment-only lines dropped and each line trimmed; an added
+       `continue-on-error`, `shell`, `working-directory` or `env` differs),
+       except that the opam step's `env` is checked for its exact key set and
+       each value's shape (OPAM_ENV), so the versions and sums are spelled
+       once, in action.yml. That step downloads an exact release URL, checks
+       its sha256 with a line that fails the step under `set -euo pipefail`
+       before the binary is touched, and the switch is built from the one
+       OCAML_VERSION. No other composite step may spell an X.Y.Z. Any edit
+       to the composite means editing CANON_COMPOSITE: that is the point.
+   9b. Call sites. SOE may only be a step of a workflow job (not a job-level
+       `uses:`, not a step of any composite), spelled exactly
+       `./.github/actions/setup-ocaml-env` (a path that normalises or
+       resolves to it under another spelling, including another letter case,
+       is refused), at most once per job, with step keys from {name, id,
+       uses, with} and `with:` keys from CANON's inputs, each a literal
+       string: system-packages words from SYSPKG_ALLOW, extra-repos words
+       from REPO_ALLOW, opam-packages words of OPAM_PKG_WORD's shape naming
+       no compiler package (COMPILER_PKG) and not opam-devel.
+   9c. What reaches the pin. In a job that calls SOE: no `container:` (the
+       composite's curl, sha256sum and sudo would be the image's); every
+       workflow-level and job-level `env:` name in ENV_ALLOW (PATH, BASH_ENV,
+       OPAM*, ... reach the composite's steps); and the only steps before it
+       are actions/checkout with keys from {name, id, uses, with} and `with:`
+       keys from {fetch-depth, fetch-tags, persist-credentials} (`ref`,
+       `repository`, `path` would run a composite this gate did not read).
+       This is POSITIONAL: whatever a step before the pin could write to
+       GITHUB_PATH / GITHUB_ENV / BASH_ENV, no such step is allowed.
+   9d. opam elsewhere, in every `run:` except the composite's own opam step
+       (exempt only at its canonical index and with CANON's text):
+       OPAM-URL (github.com or githubusercontent.com /ocaml/opam, any
+       .../ocaml/opam/releases/, opam.ocaml.org/install, an opam release
+       binary name); a package-manager word (PM_WORD, wherever it appears in
+       a simple command; everything after the first one is its operands)
+       whose operands name opam (OPAM_TOKEN), take their words from stdin
+       (xargs), or contain an expansion the gate cannot resolve -- `$VAR`
+       resolves only through literal assignments in the same run block that
+       nothing else in it re-binds, and inside the composite
+       `${{ inputs.system-packages }}` is read as the SYSPKG_ALLOW words 9b
+       enforces; any other `${{ }}`, `$(...)`, backticks, braces and globs
+       are refused (PM-UNRESOLVED-OPERAND); an apt operand whose name is an
+       apt pattern; and a file named `opam` written by
+       install/cp/mv/ln/rsync/tee/dd/curl/wget or a redirection.
+
+10. A SHELL THAT CANNOT FAIL (C-201). `shell:` must be exactly `bash`
+   everywhere it appears: `defaults.run.shell` (workflow and job), workflow
+   steps and composite steps. `bash -c true {0}` exits 0 without running the
+   script (measured), `bash {0}` drops -e and pipefail, and mode 4 assumes
+   GitHub's `bash --noprofile --norc -eo pipefail {0}`. A step with no
+   `shell:` keeps that default.
+
+How `run:` text is read (8b, 8e, 8f, 9d). Backslash-newline continuations
+are joined, a `#` comment after whitespace is dropped, and each line is
+tokenised with shell quoting (shlex), split into pipelines and simple
+commands at | || && ; & ( ) <( >( and redirections; `sh|bash|... -c STRING`,
+`su -c STRING` and `eval ARGS` are read again the same way. Heredoc bodies
+are read as commands too. `${{ }}` is opaque. This recognises SPELLINGS; it
+is not a shell, and it does not follow what a command does.
+
+NOT CHECKED. The gate cannot see, and does not claim:
+  (i)   arbitrary shell AFTER setup-ocaml-env in the same job: a later step
+        can overwrite /usr/local/bin/opam, prepend to PATH or GITHUB_PATH,
+        edit _opam, or re-set through GITHUB_ENV a variable that a docker
+        operand was resolved through; only the spellings of 8b, 8e, 8f and
+        9d are refused;
+  (ii)  scripts and programs a `run:` step calls (bash scripts/x.sh, make,
+        an inline `python -c` / `node -e` program, actions/github-script's
+        `script:`), what a command does beyond its spelling, and what a
+        `${{ }}` expression in `run:` text expands to (it is opaque, and
+        refused only where a rule needs the value: package-manager, docker
+        and rustup operands);
+  (iii) downloading to a file and then running or installing it (`curl -o
+        x.sh && sh x.sh`, a fetched .deb), fetchers other than curl/wget,
+        container CLIs other than docker/podman/nerdctl (buildah, ctr,
+        skopeo, crane), docker invoked through a variable or a script,
+        `docker tag`/`load`, compose files, and package lists read from files
+        or stdin (requirements files, Brewfiles, `dpkg --set-selections`),
+        and pattern syntax of managers other than apt;
+  (iv)  what registered actions fetch at run time under their own defaults:
+        setup-buildx's BuildKit image and buildx, trivy-action's binary and
+        database, the CodeQL bundle, cosign-installer's cosign (only inputs
+        named like a version are checked, 8d);
+  (v)   dependency versions: opam-repository and coq-released (OPEN-136 a),
+        Cargo crates (d), pip packages, including the unpinned `pip install`
+        in the required spec-drift and smoke-cli checks (e), and the base
+        images of images built in a job (c); and, on a cache hit, the opam
+        root and switch that actions/cache restores (whatever an earlier run
+        with the same key saved; only the opam BINARY is downloaded and
+        checksummed on every run);
+  (vi)  what the runner image behind a fixed label contains, and the apt
+        versions of the allow-listed system packages;
+  (vii) CANON_COMPOSITE, the allow-lists, VERSION_ACTIONS / NOT_TOOLCHAIN and
+        .github/action-pins.json are edited in the same PR as the workflows:
+        a change to them is a reviewed diff, not a sandbox. Against a
+        deliberate edit this gate is a tripwire, not a boundary;
+  (viii) differences between PyYAML (YAML 1.1, used here) and GitHub's own
+        workflow parser beyond the classes 8a refuses.
+
+Inputs and floors. Every rule counts what it examined and prints the counts;
+a count below its FLOORS entry fails the gate as probably vacuous, so a
+walker that silently stops finding its inputs cannot PASS.
 
 Authority: .github/required-status-checks.json. That file -- never the
 branch-protection API -- is the source of truth; branch-protection.yml PUTs its
@@ -110,7 +267,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import posixpath
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -192,13 +351,13 @@ def iter_run_blocks(doc: dict, rel: str):
             if not isinstance(job, dict):
                 continue
             for i, step in enumerate(job.get("steps") or []):
-                if isinstance(step, dict) and step.get("run"):
+                if isinstance(step, dict) and isinstance(step.get("run"), str) and step["run"]:
                     label = step.get("name") or f"step {i}"
                     yield f"{rel} :: {job_id} :: {label}", step["run"]
     runs = doc.get("runs")
     if isinstance(runs, dict):
         for i, step in enumerate(runs.get("steps") or []):
-            if isinstance(step, dict) and step.get("run"):
+            if isinstance(step, dict) and isinstance(step.get("run"), str) and step["run"]:
                 label = step.get("name") or f"step {i}"
                 yield f"{rel} :: {label}", step["run"]
 
@@ -285,7 +444,7 @@ def drifted_retry_pairs(doc: dict, rel: str) -> list[str]:
     return out
 
 
-# ── Failure modes 6-9: cache clients, runner labels, toolchains, opam ──
+# ── Failure modes 6-10: shared constants ──────────────────────────────
 #
 # TRUST ROOT. A SHA says nothing about which release it is, so every
 # third-party `uses:` must be `owner/repo[/path]@<40-hex> # <version>` AND
@@ -298,13 +457,8 @@ def drifted_retry_pairs(doc: dict, rel: str) -> list[str]:
 PIN_REGISTRY = Path(".github/action-pins.json")
 SHA_REF = re.compile(r"^[0-9a-f]{40}$")
 VERSION_REF = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?$")
-DIGEST_REF = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-f]{64}$")
-# Raw lines: a `uses:` written as a plain block-mapping key, and the
-# spellings a YAML parser accepts that a line scan would not see.
-RAW_USES = re.compile(
-    r"^[ \t]*(?:-[ \t]+)?uses:[ \t]*(?P<v>[^\s#'\"]+|'[^']*'|\"[^\"]*\")"
-    r"[ \t]*(?:#[ \t]*(?P<c>\S+))?[ \t]*$", re.M)
-QUOTED_USES_KEY = re.compile(r"""^[ \t]*(?:-[ \t]+)?["']uses["'][ \t]*:""", re.M | re.I)
+DIGEST_REF = re.compile(r"^docker://[^@\s$]+@sha256:[0-9a-f]{64}$")
+DIGEST_IMAGE = re.compile(r"^[^@\s$]+@sha256:[0-9a-f]{64}$")
 # actions/cache talks to the current cache service from v3.4.0 / v4.2.0
 # (actions/cache README at v4.3.0); v5+ also.
 CACHE_ACTION = "actions/cache"
@@ -319,79 +473,321 @@ VERSION_INPUT = re.compile(r"^(toolchain|version|ocaml-compiler|[a-z0-9-]+-versi
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+(?:[.+-][0-9A-Za-z.]+)?$")
 EXPR = re.compile(r"\$\{\{")
 MATRIX_REF = re.compile(r"^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$")
-# opam installed by anything but setup-ocaml-env's pinned step.
-OPAM_ELSEWHERE = re.compile(
-    r"opam\.ocaml\.org/install|ocaml/opam/releases/|github\.com/ocaml/opam/"
-    r"|\b(?:apt|apt-get|brew|dnf|yum|apk|snap|nix-env|port)\b[^\n]*\binstall\b[^\n]*\bopam\b",
-    re.I)
 
+# 8d. Actions that select a toolchain version: repo -> (the input that
+# selects it, the inputs allowed beside it). Every other registered repo
+# must be listed in NOT_TOOLCHAIN; a registered repo in neither is refused.
+VERSION_ACTIONS = {
+    "actions/setup-python": ("python-version", {"python-version"}),
+    "actions/setup-node": ("node-version", {"node-version"}),
+    "actions/setup-go": ("go-version", {"go-version"}),
+    "actions/setup-java": ("java-version", {"java-version", "distribution"}),
+    "dtolnay/rust-toolchain": ("toolchain", {"toolchain", "components", "targets"}),
+}
+NOT_TOOLCHAIN = {
+    "actions/cache", "actions/checkout", "actions/github-script",
+    "actions/upload-artifact", "aquasecurity/trivy-action",
+    "dawidd6/action-send-mail", "docker/build-push-action",
+    "docker/login-action", "docker/setup-buildx-action",
+    "github/codeql-action", "peaceiris/actions-gh-pages",
+    "sigstore/cosign-installer", "softprops/action-gh-release",
+}
+
+# 9. The opam pin.
+SOE = "./.github/actions/setup-ocaml-env"
+SOE_NORM = posixpath.normpath(SOE)
 OPAM_INSTALLER = ACTION_DIR / "setup-ocaml-env" / "action.yml"
 OPAM_STEP = "Install opam (pinned, checksum-verified)"
-OPAM_STEP_IF = "runner.os == 'Linux' && (runner.arch == 'X64' || runner.arch == 'ARM64')"
 OPAM_ENV = {
     "OCAML_VERSION": re.compile(r"^\d+\.\d+\.\d+$"),
     "OPAM_VERSION": re.compile(r"^\d+\.\d+\.\d+$"),
     "OPAM_SHA256_X64": re.compile(r"^[0-9a-f]{64}$"),
     "OPAM_SHA256_ARM64": re.compile(r"^[0-9a-f]{64}$"),
 }
-# The steps whose text IS the pin: compared line for line (comment-only and
-# blank lines dropped, whitespace trimmed). The download URL is exact, the
-# checksum line fails the step (set -euo pipefail, nothing after it on the
-# line), and nothing touches the binary before the check. Editing these steps
-# means editing this constant: that is the point.
-CANON = {
-    OPAM_STEP: """
-set -euo pipefail
-case "${RUNNER_ARCH}" in
-X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
-ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
-*) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_ARCH}"; exit 1 ;;
-esac
-url="https://github.com/ocaml/opam/releases/download/${OPAM_VERSION}/opam-${OPAM_VERSION}-${arch}-linux"
-curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP}/opam" "${url}"
-echo "${sum}  ${RUNNER_TEMP}/opam" | sha256sum -c -
-sudo install -m 0755 "${RUNNER_TEMP}/opam" /usr/local/bin/opam
-test "$(opam --version)" = "${OPAM_VERSION}"
-{
-echo "LP_OPAM_VERSION=${OPAM_VERSION}"
-echo "LP_OCAML_VERSION=${OCAML_VERSION}"
-echo "OPAMROOT=${HOME}/.opam"
-echo "OPAMCOLOR=always"
-echo "OPAMCONFIRMLEVEL=unsafe-yes"
-echo "OPAMDOWNLOADJOBS=$(nproc)"
-echo "OPAMERRLOGLEN=0"
-echo "OPAMEXTERNALSOLVER=builtin-0install"
-echo "OPAMPRECISETRACKING=1"
-echo "OPAMRETRIES=10"
-echo "OPAMSOLVERTIMEOUT=600"
-echo "OPAMYES=1"
-echo "CLICOLOR_FORCE=1"
-} >> "${GITHUB_ENV}"
-""",
-    "Compute the toolchain cache key": """
-set -euo pipefail
-h=$( { printf '%s\\n' "${PKGS}" "${REPOS}" "${SYSPKGS}"; \\
-cat ./*.opam ./latex-parse/*.opam "${GITHUB_ACTION_PATH}/action.yml"; } \\
-| sha256sum | cut -c1-16)
-echo "key=lp-opam-v1-${ImageOS}-${RUNNER_ARCH}-opam${LP_OPAM_VERSION}-ocaml${LP_OCAML_VERSION}-${h}-$(date -u +%G-%V)" >> "${GITHUB_OUTPUT}"
-""",
-    "Initialise opam and the OCaml switch (cache miss)": """
-ok=0
-for attempt in 1 2; do
-rm -rf "${OPAMROOT}" _opam
-if opam init --bare --no-setup default https://opam.ocaml.org \\
-&& opam switch create . --no-install --packages="ocaml-base-compiler.${LP_OCAML_VERSION}"; then
-ok=1
-break
-fi
-echo "::warning::[setup-ocaml-env] switch setup failed (attempt $attempt/2)"
-sleep 15
-done
-if [ "$ok" -ne 1 ]; then
-echo "::error::[setup-ocaml-env] opam init / switch create failed 2/2"
-exit 1
-fi
-""",
+# 9b. The values in use at every call site (measured 2026-11-07: 15 inputs).
+SYSPKG_ALLOW = {"jq", "curl", "libgmp-dev", "pkg-config"}
+REPO_ALLOW = {"coq-released=https://coq.inria.fr/opam/released"}
+OPAM_PKG_WORD = re.compile(
+    r"^(?:\.|--deps-only|--with-test|--with-doc"
+    r"|[a-z][a-z0-9_-]*(?:[.=][0-9][0-9A-Za-z.+~-]*)?)$")
+COMPILER_PKG = re.compile(
+    r"^(?:ocaml|ocaml-base-compiler|ocaml-variants|ocaml-system|ocaml-config"
+    r"|ocaml-compiler|ocaml-beta|ocaml-options?-[a-z0-9-]+|opam-devel)(?:[.=].*)?$")
+SOE_STEP_KEYS = {"name", "id", "uses", "with"}
+# 9c. Environment names allowed in a job that calls setup-ocaml-env.
+ENV_ALLOW = {"L0_VALIDATORS", "TEX_IMAGE", "TEX_EXPECT_VERSION"}
+CHECKOUT_KEYS = {"name", "id", "uses", "with"}
+CHECKOUT_WITH = {"fetch-depth", "fetch-tags", "persist-credentials"}
+
+# 9a. THE FROZEN COMPOSITE. Inputs (descriptions ignored) and the whole
+# `runs:` block of .github/actions/setup-ocaml-env/action.yml. `run` is
+# compared through canon() (blank and comment-only lines dropped, each line
+# trimmed); every other key and value exactly; the opam step's `env` by key
+# set and OPAM_ENV shape only. Editing the composite means editing this.
+CANON_COMPOSITE = r"""
+inputs:
+  opam-packages:
+    required: false
+    default: ". --deps-only --with-test"
+  extra-repos:
+    required: false
+    default: ""
+  system-packages:
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install system packages (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo rm -f /etc/apt/sources.list.d/microsoft* \
+                   /etc/apt/sources.list.d/*azure* 2>/dev/null || true
+        sudo apt-get update
+        multilib=""
+        if [ "${RUNNER_ARCH:-X64}" = "X64" ]; then
+          multilib="g++-multilib gcc-multilib"
+        fi
+        sudo apt-get install -y \
+          bubblewrap \
+          $multilib \
+          mercurial \
+          musl-tools \
+          rsync
+    - name: Install opam (pinned, checksum-verified)
+      if: runner.os == 'Linux' && (runner.arch == 'X64' || runner.arch == 'ARM64')
+      shell: bash
+      env:
+        OCAML_VERSION: "<OPAM_ENV shape>"
+        OPAM_VERSION: "<OPAM_ENV shape>"
+        OPAM_SHA256_X64: "<OPAM_ENV shape>"
+        OPAM_SHA256_ARM64: "<OPAM_ENV shape>"
+      run: |
+        set -euo pipefail
+        case "${RUNNER_ARCH}" in
+          X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
+          ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
+          *) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        url="https://github.com/ocaml/opam/releases/download/${OPAM_VERSION}/opam-${OPAM_VERSION}-${arch}-linux"
+        curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP}/opam" "${url}"
+        echo "${sum}  ${RUNNER_TEMP}/opam" | sha256sum -c -
+        sudo install -m 0755 "${RUNNER_TEMP}/opam" /usr/local/bin/opam
+        test "$(opam --version)" = "${OPAM_VERSION}"
+        {
+          echo "LP_OPAM_VERSION=${OPAM_VERSION}"
+          echo "LP_OCAML_VERSION=${OCAML_VERSION}"
+          echo "OPAMROOT=${HOME}/.opam"
+          echo "OPAMCOLOR=always"
+          echo "OPAMCONFIRMLEVEL=unsafe-yes"
+          echo "OPAMDOWNLOADJOBS=$(nproc)"
+          echo "OPAMERRLOGLEN=0"
+          echo "OPAMEXTERNALSOLVER=builtin-0install"
+          echo "OPAMPRECISETRACKING=1"
+          echo "OPAMRETRIES=10"
+          echo "OPAMSOLVERTIMEOUT=600"
+          echo "OPAMYES=1"
+          echo "CLICOLOR_FORCE=1"
+        } >> "${GITHUB_ENV}"
+    - name: Compute the toolchain cache key
+      id: opam_key
+      shell: bash
+      env:
+        PKGS: ${{ inputs.opam-packages }}
+        REPOS: ${{ inputs.extra-repos }}
+        SYSPKGS: ${{ inputs.system-packages }}
+      run: |
+        set -euo pipefail
+        h=$( { printf '%s\n' "${PKGS}" "${REPOS}" "${SYSPKGS}"; \
+               cat ./*.opam ./latex-parse/*.opam "${GITHUB_ACTION_PATH}/action.yml"; } \
+             | sha256sum | cut -c1-16)
+        echo "key=lp-opam-v1-${ImageOS}-${RUNNER_ARCH}-opam${LP_OPAM_VERSION}-ocaml${LP_OCAML_VERSION}-${h}-$(date -u +%G-%V)" >> "${GITHUB_OUTPUT}"
+    - name: Restore the opam root and switch
+      id: opam_cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+      with:
+        path: |
+          ~/.opam
+          _opam
+        key: ${{ steps.opam_key.outputs.key }}
+    - name: Initialise opam and the OCaml switch (cache miss)
+      if: steps.opam_cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        ok=0
+        for attempt in 1 2; do
+          rm -rf "${OPAMROOT}" _opam
+          if opam init --bare --no-setup default https://opam.ocaml.org \
+             && opam switch create . --no-install --packages="ocaml-base-compiler.${LP_OCAML_VERSION}"; then
+            ok=1
+            break
+          fi
+          echo "::warning::[setup-ocaml-env] switch setup failed (attempt $attempt/2)"
+          sleep 15
+        done
+        if [ "$ok" -ne 1 ]; then
+          echo "::error::[setup-ocaml-env] opam init / switch create failed 2/2"
+          exit 1
+        fi
+    - name: Pin the local opam packages
+      shell: bash
+      run: |
+        set -euo pipefail
+        for f in ./*.opam; do
+          opam pin --no-action add "$(basename "$f" .opam).dev" .
+        done
+        opam config report
+    - name: Install extra system packages
+      if: inputs.system-packages != ''
+      shell: bash
+      run: |
+        sudo rm -f /etc/apt/sources.list.d/microsoft* \
+                   /etc/apt/sources.list.d/*azure* 2>/dev/null || true
+        sudo apt-get update -y
+        sudo apt-get install -y ${{ inputs.system-packages }}
+    - name: Install opam dependencies (with retry)
+      shell: bash
+      run: |
+        opam repo add default https://opam.ocaml.org || true
+        for pair in ${{ inputs.extra-repos }}; do
+          name="${pair%%=*}"
+          url="${pair#*=}"
+          opam repo add "$name" "$url" || true
+        done
+        installed=0
+        for attempt in 1 2 3; do
+          if opam update -y && opam install -y ${{ inputs.opam-packages }}; then
+            installed=1
+            break
+          fi
+          echo "[setup-ocaml-env] opam install failed (attempt $attempt/3), retrying in 15s..."
+          sleep 15
+        done
+        if [ "$installed" -ne 1 ]; then
+          echo "::error::[setup-ocaml-env] opam install failed 3/3 for:" \
+               "${{ inputs.opam-packages }}"
+          exit 1
+        fi
+    - name: Save the opam root and switch
+      if: steps.opam_cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+      with:
+        path: |
+          ~/.opam
+          _opam
+        key: ${{ steps.opam_key.outputs.key }}
+"""
+CANON = yaml.safe_load(CANON_COMPOSITE)
+CANON_OPAM_INDEX = [s["name"] for s in CANON["runs"]["steps"]].index(OPAM_STEP)
+SOE_INPUTS = set(CANON["inputs"])
+COMPOSITE_TOP_KEYS = {"name", "description", "author", "branding", "inputs", "runs"}
+
+# 10. The only shell.
+SHELL_ALLOW = "bash"
+
+# 8f / 9d. Words and spellings in run: text.
+FETCHERS = {"curl", "wget"}
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "ash", "mksh", "yash", "fish"}
+OTHER_INTERPRETERS = re.compile(r"^(?:python[0-9.]*|pypy[0-9.]*|perl[0-9.]*|ruby|node|nodejs|php|lua|Rscript|tclsh|pwsh)$")
+INTERP_RX = (r"(?:\S*/)?(?:(?:ba|z|da|k|a|mk|y)?sh|fish|python[0-9.]*|pypy[0-9.]*"
+             r"|perl|ruby|node|php|lua|Rscript)")
+B = r"(?:^|[\s;&|(\"'`])"
+FETCH_SUBST = re.compile(
+    rf"{B}{INTERP_RX}\s(?:[^;&|]*\s)?<\(\s*(?:\S*/)?(?:curl|wget)\b"
+    rf"|{B}(?:source|\.)\s+<\(\s*(?:\S*/)?(?:curl|wget)\b"
+    rf"|{B}(?:{INTERP_RX}\s+(?:-\S+\s+)*-\w*c\w*|eval)\s+[\"']?(?:\$\(|`)\s*(?:\S*/)?(?:curl|wget)\b")
+OPAM_URL = re.compile(
+    r"(?:github\.com|githubusercontent\.com)/ocaml/opam(?![\w-])"
+    r"|ocaml/opam/releases/|opam\.ocaml\.org/install"
+    r"|(?<![\w-])opam-\d+\.\d+(?:\.\d+)?(?:[~.-][\w.~]*)?-(?:x86_64|amd64|arm64|aarch64|i686|armhf|ppc64le|s390x|riscv64)",
+    re.I)
+PM_WORD = re.compile(
+    r"^(?:apt|apt-get|aptitude|apt-fast|nala|dpkg|brew|port|dnf|yum|microdnf|zypper"
+    r"|pacman|apk|emerge|snap|flatpak|nix|nix-env|nix-shell|guix|conda|mamba"
+    r"|micromamba|pixi|pkg|pkgin|pkg_add|xbps-install|urpmi|opkg|spack|asdf|mise"
+    r"|pip[0-9.]*|pipx|uv|npm|yarn|pnpm|cargo|gem|choco|scoop|winget)$")
+APT_FAMILY = {"apt", "apt-get", "aptitude", "apt-fast", "nala"}
+# An apt operand whose NAME has no regex/glob character apt would expand.
+APT_OPERAND = re.compile(r"^[A-Za-z0-9][A-Za-z0-9+-]*(?:[:=/][A-Za-z0-9.+~:=-]+)?$")
+OPAM_TOKEN = re.compile(r"(?:^|[^A-Za-z0-9])opam(?:$|[^A-Za-z-]|-[0-9])", re.I)
+OPAM_WRITERS = {"install", "cp", "mv", "ln", "rsync", "tee", "dd", "curl", "wget"}
+RUST_PROXIES = {"cargo", "rustc", "rustdoc", "rustfmt", "cargo-clippy",
+                "clippy-driver", "rust-gdb", "rust-lldb", "rust-analyzer"}
+RUST_FLOAT = re.compile(r"^(?:stable|beta|nightly)(?:[-+].*)?$|^\d+(?:\.\d+)?$")
+RUST_EXACT = re.compile(r"^\d+\.\d+\.\d+(?:-[\w.-]+)?$")
+VAR_REF = re.compile(r"^\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))$")
+GHX = "__GHEXPR__"
+GH_EXPR = re.compile(r"\$\{\{.*?\}\}", re.S)
+CONTINUATION = re.compile(r"\\\r?\n")
+
+# Wrappers whose first non-option word is the real command; per wrapper,
+# the options that take a value.
+WRAPPER_OPTS = {
+    "sudo": {"-u", "-g", "-C", "-D", "-h", "-p", "-r", "-t", "-U", "-T", "-R",
+             "--user", "--group", "--close-from", "--chdir", "--host", "--prompt",
+             "--role", "--type", "--other-user", "--command-timeout", "--chroot"},
+    "doas": {"-u", "-C"},
+    "env": {"-u", "--unset", "-C", "--chdir", "-S", "--split-string"},
+    "nohup": set(), "time": set(), "command": set(), "builtin": set(),
+    "exec": {"-a"}, "nice": {"-n", "--adjustment"},
+    "ionice": {"-c", "-n", "-p", "--class", "--classdata"},
+    "stdbuf": {"-i", "-o", "-e", "--input", "--output", "--error"},
+    "timeout": {"-s", "-k", "--signal", "--kill-after"},
+    "xargs": {"-a", "-d", "-E", "-e", "-I", "-i", "-L", "-l", "-n", "-P", "-s",
+              "--arg-file", "--delimiter", "--eof", "--replace", "--max-lines",
+              "--max-args", "--max-procs", "--max-chars", "--process-slot-var"},
+    "busybox": set(), "unbuffer": set(), "chronic": set(),
+}
+ASSIGN_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")
+
+# 8b. docker/podman/nerdctl option tables (docker 27 `--help`).
+DOCKER_CLIS = {"docker", "podman", "nerdctl"}
+DOCKER_RUN_BOOL = {
+    "-d", "--detach", "--disable-content-trust", "--init", "-i", "--interactive",
+    "--no-healthcheck", "--oom-kill-disable", "--privileged", "-P",
+    "--publish-all", "-q", "--quiet", "--read-only", "--rm", "--sig-proxy",
+    "-t", "--tty", "--use-api-socket"}
+DOCKER_RUN_VAL = {
+    "--add-host", "--annotation", "-a", "--attach", "--blkio-weight",
+    "--blkio-weight-device", "--cap-add", "--cap-drop", "--cgroup-parent",
+    "--cgroupns", "--cidfile", "--cpu-period", "--cpu-quota", "--cpu-rt-period",
+    "--cpu-rt-runtime", "-c", "--cpu-shares", "--cpus", "--cpuset-cpus",
+    "--cpuset-mems", "--detach-keys", "--device", "--device-cgroup-rule",
+    "--device-read-bps", "--device-read-iops", "--device-write-bps",
+    "--device-write-iops", "--dns", "--dns-option", "--dns-search",
+    "--domainname", "--entrypoint", "-e", "--env", "--env-file", "--expose",
+    "--gpus", "--group-add", "--health-cmd", "--health-interval",
+    "--health-retries", "--health-start-interval", "--health-start-period",
+    "--health-timeout", "-h", "--hostname", "--ip", "--ip6", "--ipc",
+    "--isolation", "--kernel-memory", "-l", "--label", "--label-file", "--link",
+    "--link-local-ip", "--log-driver", "--log-opt", "--mac-address", "-m",
+    "--memory", "--memory-reservation", "--memory-swap", "--memory-swappiness",
+    "--mount", "--name", "--network", "--net", "--network-alias",
+    "--oom-score-adj", "--pid", "--pids-limit", "--platform", "-p", "--publish",
+    "--pull", "--restart", "--runtime", "--security-opt", "--shm-size",
+    "--stop-signal", "--stop-timeout", "--storage-opt", "--sysctl", "--tmpfs",
+    "--ulimit", "-u", "--user", "--userns", "--uts", "-v", "--volume",
+    "--volume-driver", "--volumes-from", "-w", "--workdir"}
+DOCKER_PULL_BOOL = {"-a", "--all-tags", "--disable-content-trust", "-q", "--quiet"}
+DOCKER_PULL_VAL = {"--platform"}
+
+# Floors: every rule's input count must reach these on a real tree (the
+# kill-tests run on a copy of it), or the rule is probably not looking.
+FLOORS = {
+    "run blocks (mode 4)": 1,
+    "uses refs (modes 6, 8a)": 20,
+    "runner labels (mode 7)": 20,
+    "jobs (8b, 9c, 10)": 10,
+    "run lines read (8b, 8e, 8f, 9d)": 100,
+    "docker image operands (8b)": 1,
+    "local actions (8c)": 1,
+    "version-selecting action steps (8d)": 1,
+    "package-manager commands (9d)": 1,
+    "composite steps compared (9a)": 1,
+    "setup-ocaml-env calls (9b)": 1,
+    "jobs calling setup-ocaml-env (9c)": 1,
+    "shell keys (10)": 1,
 }
 
 
@@ -400,17 +796,187 @@ def canon(text: str) -> list[str]:
             if ln.strip() and not ln.strip().startswith("#")]
 
 
+CANON_OPAM_RUN = canon(CANON["runs"]["steps"][CANON_OPAM_INDEX]["run"])
+
+
+# ── Reading a workflow/action file through the YAML parse ─────────────
+
+STR_TAG = "tag:yaml.org,2002:str"
+MERGE_TAG = "tag:yaml.org,2002:merge"
+YAML11_ONLY_BREAK = re.compile("[\x85\u2028\u2029]|\r(?!\n)")
+YAML_LINE_END = re.compile("\r\n|[\n\r\x85\u2028\u2029]")
+USES_TAIL = re.compile(r"[ \t]*(?:#[ \t]*(\S+))?[ \t]*")
+
+
+class Parsed:
+    """One file: its data, every `uses` node by path (line, value, comment),
+    the paths of `uses` nodes refused by the walk, and parse findings."""
+
+    def __init__(self, rel: str, text: str):
+        self.rel = rel
+        self.text = text
+        self.doc: dict = {}
+        self.uses: dict[tuple, tuple[int, str, str | None]] = {}
+        self.bad_uses: set[tuple] = set()
+        self.findings: list[str] = []
+
+
+def parse_file(rel: str, text: str) -> Parsed:
+    """Parse once (raises yaml.YAMLError on invalid YAML). A file with an
+    anchor or alias is refused and its data is not read further."""
+    p = Parsed(rel, text)
+    if YAML11_ONLY_BREAK.search(text):
+        p.findings.append(
+            f"YAML-AMBIGUOUS: {rel} contains a NEL, LS, PS or bare CR "
+            f"character: YAML 1.1 (this gate's parser) reads it as a line "
+            f"break and YAML 1.2 does not, so the gate and GitHub could read "
+            f"different files (C-201).")
+    for ev in yaml.parse(text, Loader=yaml.SafeLoader):
+        if isinstance(ev, yaml.AliasEvent) or getattr(ev, "anchor", None):
+            p.findings.append(
+                f"YAML-ALIAS: {rel} line {ev.start_mark.line + 1}: anchors and "
+                f"aliases are refused in workflow and action files; a value "
+                f"reached through one is not spelled where it is used, so its "
+                f"comment and context cannot be read (C-201).")
+            return p
+    loader = yaml.SafeLoader(text)
+    try:
+        node = loader.get_single_node()
+        if node is None:
+            return p
+        _walk(p, node)
+        doc = loader.construct_document(node)
+    finally:
+        loader.dispose()
+    if not isinstance(doc, dict):
+        p.findings.append(f"YAML-AMBIGUOUS: {rel} is not a mapping (C-201).")
+        return p
+    p.doc = doc
+    return p
+
+
+def _walk(p: Parsed, root) -> None:
+    stack = [(root, ())]
+    while stack:
+        n, path = stack.pop()
+        if isinstance(n, yaml.MappingNode):
+            seen: set[str] = set()
+            for k, v in n.value:
+                if not isinstance(k, yaml.ScalarNode):
+                    p.findings.append(
+                        f"YAML-AMBIGUOUS: {p.rel} line {k.start_mark.line + 1}: a "
+                        f"non-scalar mapping key (C-201).")
+                    continue
+                line = k.start_mark.line + 1
+                if k.tag == MERGE_TAG:
+                    p.findings.append(
+                        f"YAML-ALIAS: {p.rel} line {line}: a `<<` merge key; "
+                        f"merged keys are not spelled where they are used (C-201).")
+                    continue
+                if k.tag != STR_TAG and not (path == () and k.value == "on"):
+                    p.findings.append(
+                        f"YAML-AMBIGUOUS: {p.rel} line {line}: key `{k.value}` "
+                        f"is read by YAML 1.1 as a {k.tag.rsplit(':', 1)[-1]}, "
+                        f"by GitHub as a string; quote it (C-201).")
+                if k.value in seen:
+                    p.findings.append(
+                        f"YAML-AMBIGUOUS: {p.rel} line {line}: duplicate key "
+                        f"`{k.value}`; this gate reads the last one (C-201).")
+                seen.add(k.value)
+                kpath = path + (k.value,)
+                if k.value == "uses":
+                    _record_uses(p, n, k, v, kpath)
+                stack.append((v, kpath))
+        elif isinstance(n, yaml.SequenceNode):
+            for i, item in enumerate(n.value):
+                stack.append((item, path + (i,)))
+
+
+def _record_uses(p: Parsed, m, k, v, path: tuple) -> None:
+    line = (v.start_mark.line if hasattr(v, "start_mark") else k.start_mark.line) + 1
+    if not isinstance(v, yaml.ScalarNode) or v.tag != STR_TAG:
+        p.bad_uses.add(path)
+        p.findings.append(f"UNSCANNED-USES: {p.rel} line {line}: a `uses:` value "
+                          f"that is not a string (C-200).")
+        return
+    if (k.style is not None or m.flow_style or v.style not in (None, "'", '"')
+            or v.start_mark.line != v.end_mark.line
+            or k.start_mark.line != v.start_mark.line):
+        p.bad_uses.add(path)
+        p.findings.append(
+            f"UNSCANNED-USES: {p.rel} line {line}: `uses: {v.value}` is not a "
+            f"plain, one-line, block-style `uses: VALUE # <version>` (a quoted "
+            f"key, flow style or a multi-line value), so its version comment "
+            f"cannot be read; write it plainly (C-200, C-201).")
+        return
+    tail = YAML_LINE_END.split(p.text[v.end_mark.index:], 1)[0]
+    cm = USES_TAIL.fullmatch(tail)
+    if cm is None:
+        p.bad_uses.add(path)
+        p.findings.append(
+            f"UNSCANNED-USES: {p.rel} line {line}: `uses: {v.value}` is followed "
+            f"by `{tail.strip()[:60]}`, not by `# <version>` alone (C-200).")
+        return
+    p.uses[path] = (line, v.value, cm.group(1))
+
+
+def shape_findings(doc: dict, rel: str, is_workflow: bool) -> list[str]:
+    """The walkers below assume these shapes; anything else is refused rather
+    than skipped (GitHub would reject most of it anyway)."""
+    out = []
+    if is_workflow:
+        jobs = doc.get("jobs")
+        if not isinstance(jobs, dict):
+            return [f"YAML-AMBIGUOUS: {rel}: `jobs` is not a mapping (C-201)."]
+        for jid, job in jobs.items():
+            if not isinstance(job, dict):
+                out.append(f"YAML-AMBIGUOUS: {rel}: job `{jid}` is not a mapping (C-201).")
+                continue
+            if "steps" in job and not isinstance(job["steps"], list):
+                out.append(f"YAML-AMBIGUOUS: {rel}: job `{jid}` steps is not a list (C-201).")
+                continue
+            for i, st in enumerate(job.get("steps") or []):
+                if not isinstance(st, dict):
+                    out.append(f"YAML-AMBIGUOUS: {rel}: job `{jid}` step {i + 1} is not a mapping (C-201).")
+                elif "run" in st and not isinstance(st["run"], str):
+                    out.append(f"YAML-AMBIGUOUS: {rel}: job `{jid}` step {i + 1} `run` is not a string (C-201).")
+            for k in ("env",):
+                if k in job and job[k] is not None and not isinstance(job[k], dict):
+                    out.append(f"YAML-AMBIGUOUS: {rel}: job `{jid}` `{k}` is not a literal mapping (C-201).")
+        if "env" in doc and doc["env"] is not None and not isinstance(doc["env"], dict):
+            out.append(f"YAML-AMBIGUOUS: {rel}: workflow `env` is not a literal mapping (C-201).")
+    runs = doc.get("runs")
+    if runs is not None:
+        if not isinstance(runs, dict):
+            out.append(f"YAML-AMBIGUOUS: {rel}: `runs` is not a mapping (C-201).")
+        elif "steps" in runs:
+            if not isinstance(runs["steps"], list):
+                out.append(f"YAML-AMBIGUOUS: {rel}: `runs.steps` is not a list (C-201).")
+            else:
+                for i, st in enumerate(runs["steps"]):
+                    if not isinstance(st, dict):
+                        out.append(f"YAML-AMBIGUOUS: {rel}: step {i + 1} is not a mapping (C-201).")
+                    elif "run" in st and not isinstance(st["run"], str):
+                        out.append(f"YAML-AMBIGUOUS: {rel}: step {i + 1} `run` is not a string (C-201).")
+    return out
+
+
 def all_steps(doc: dict):
-    """(job id or None, step) for every step, plus job-level `uses:` jobs."""
-    if isinstance(doc.get("runs"), dict):
-        for st in doc["runs"].get("steps") or []:
-            yield None, st
-    for jid, job in (doc.get("jobs") or {}).items():
-        if isinstance(job, dict):
+    """(job id or None, path, step) for every step, plus job-level `uses:`."""
+    runs = doc.get("runs")
+    if isinstance(runs, dict) and isinstance(runs.get("steps"), list):
+        for i, st in enumerate(runs["steps"]):
+            yield None, ("runs", "steps", i), st
+    jobs = doc.get("jobs")
+    if isinstance(jobs, dict):
+        for jid, job in jobs.items():
+            if not isinstance(job, dict):
+                continue
             if "uses" in job:
-                yield jid, {"uses": job["uses"], "with": job.get("with")}
-            for st in job.get("steps") or []:
-                yield jid, st
+                yield jid, ("jobs", jid), {"uses": job["uses"], "with": job.get("with")}
+            if isinstance(job.get("steps"), list):
+                for i, st in enumerate(job["steps"]):
+                    yield jid, ("jobs", jid, "steps", i), st
 
 
 def cache_version_ok(ver: str) -> bool:
@@ -446,44 +1012,91 @@ def resolve_matrix(value: str, matrix) -> list[str] | None:
     return [str(v) for v in vals]
 
 
-def uses_findings(doc: dict, text: str, rel: str, registry: dict) -> tuple[int, list[str]]:
-    """Modes 6 and 8 over every `uses:` of one file, read THROUGH the YAML
-    parse (aliases resolved, quoting undone), with each value's version
-    comment looked up on the raw line that spells it."""
+def job_matrix(doc: dict, jid):
+    if jid is None:
+        return None
+    job = (doc.get("jobs") or {}).get(jid)
+    if not isinstance(job, dict) or not isinstance(job.get("strategy"), dict):
+        return None
+    return job["strategy"].get("matrix")
+
+
+def repo_of(action: str) -> str:
+    return "/".join(action.lower().split("/")[:2])
+
+
+def local_target(repo: Path, full: str) -> tuple[str | None, str | None]:
+    """(normalised path, None) for a local `./X` ref, or (None, reason)."""
+    if "@" in full:
+        return None, "a local reference cannot carry an `@ref`"
+    np = posixpath.normpath(full)
+    if np in (".", "") or np.startswith(("..", "/")):
+        return None, "it does not name a path inside the repository"
+    return np, None
+
+
+def is_soe(full, repo: Path) -> bool:
+    """True if a `uses:` value reaches setup-ocaml-env under ANY spelling:
+    normalised, case-folded (macOS and Windows runners fold case) or through
+    a symlink."""
+    if not isinstance(full, str) or not full.startswith("./"):
+        return False
+    np = posixpath.normpath(full.split("@", 1)[0])
+    if np.lower() == SOE_NORM.lower():
+        return True
+    try:
+        return (repo / np).resolve() == (repo / SOE_NORM).resolve()
+    except OSError:
+        return False
+
+
+# ── Modes 6, 8a, 8c, 8d: every `uses:` ────────────────────────────────
+
+def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[str]:
+    doc, rel = p.doc, p.rel
     out: list[str] = []
-    if QUOTED_USES_KEY.search(text):
-        out.append(f"UNSCANNED-USES: {rel} spells a `uses` key in quotes; write "
-                   f"`uses:` plainly so its version comment can be read (C-200).")
-    raw: dict[str, list[str | None]] = {}
-    for m in RAW_USES.finditer(text):
-        v = m.group("v").strip("'\"")
-        raw.setdefault(v, []).append(m.group("c"))
-    n = 0
-    for jid, st in all_steps(doc):
+    step_paths = set()
+    for jid, path, st in all_steps(doc):
         if not isinstance(st, dict) or "uses" not in st:
             continue
-        n += 1
-        full = st["uses"]
-        if not isinstance(full, str):
-            out.append(f"UNSCANNED-USES: {rel}: a `uses:` value {full!r} is not a string")
+        upath = path + ("uses",)
+        step_paths.add(upath)
+        counts["uses refs (modes 6, 8a)"] += 1
+        if upath in p.bad_uses:
             continue
-        if full not in raw:
-            out.append(
-                f"UNSCANNED-USES: {rel} has `uses: {full}` in its YAML but on no "
-                f"line of the form `uses: VALUE` (an alias, a flow mapping or a "
-                f"multi-line scalar); write it plainly (C-200).")
+        if upath not in p.uses:
+            out.append(f"UNSCANNED-USES: {rel}: `uses: {st['uses']!r}` was not found "
+                       f"as a plain YAML node (C-201).")
             continue
-        comment = raw[full][0]
+        line, full, comment = p.uses[upath]
+        job_level = len(path) == 2
         if full.startswith("./"):
+            np, why = local_target(repo, full)
+            if np is None:
+                out.append(f"LOCAL-ACTION: {rel} uses `{full}` (line {line}): {why} (C-201).")
+                continue
+            if job_level:
+                ok = (posixpath.dirname(np) == str(WORKFLOW_DIR)
+                      and np.endswith((".yml", ".yaml")) and (repo / np).is_file())
+                if not ok:
+                    out.append(f"LOCAL-ACTION: {rel} job `{jid}` calls `{full}` (line "
+                               f"{line}), which is not an existing "
+                               f".github/workflows/*.yml|yaml file (C-201).")
+                continue
+            found = [n for n in ("action.yml", "action.yaml") if (repo / np / n).is_file()]
+            if len(found) != 1:
+                out.append(f"LOCAL-ACTION: {rel} uses `{full}` (line {line}): "
+                           f"{'no' if not found else 'both'} action.yml/action.yaml "
+                           f"in {np} (C-201).")
             continue
         if full.lower().startswith("docker://"):
             if not DIGEST_REF.match(full):
-                out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}`: a docker image "
-                           f"must be pinned by `@sha256:<digest>` (C-200).")
+                out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}): a "
+                           f"docker image must be pinned by `@sha256:<digest>` (C-200).")
             continue
         action, at, ref = full.partition("@")
         action_l = action.lower()
-        repo_l = "/".join(action_l.split("/")[:2])
+        repo_l = repo_of(action)
         if repo_l == "ocaml/setup-ocaml":
             out.append(
                 f"FLOATING-TOOLCHAIN: {rel} uses `{full}`. Every setup-ocaml "
@@ -505,9 +1118,9 @@ def uses_findings(doc: dict, text: str, rel: str, registry: dict) -> tuple[int, 
                        f"in {PIN_REGISTRY} (C-200).")
             continue
         if comment != recorded:
-            out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}` with comment "
-                       f"`# {comment}`, but {PIN_REGISTRY} records that SHA as "
-                       f"`{recorded}` (C-200).")
+            out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}) with "
+                       f"comment `# {comment}`, but {PIN_REGISTRY} records that SHA "
+                       f"as `{recorded}` (C-200, C-201).")
             continue
         if action_l.split("/")[:2] == ["actions", "cache"] and not cache_version_ok(recorded):
             out.append(
@@ -515,11 +1128,37 @@ def uses_findings(doc: dict, text: str, rel: str, registry: dict) -> tuple[int, 
                 f"talks to GitHub's retired legacy cache service: every restore "
                 f"and save fails with only a WARNING, so the job stays green with "
                 f"no cache (C-176). Use actions/cache >= v4.2.0 (or >= v3.4.0).")
-        matrix = None
-        if jid is not None:
-            matrix = ((doc.get("jobs") or {}).get(jid, {}).get("strategy") or {}).get("matrix")
-        for k, v in (st.get("with") or {}).items():
+        with_ = st.get("with")
+        if with_ is not None and not isinstance(with_, dict):
+            out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` `with:` is not a "
+                       f"literal mapping (C-201).")
+            continue
+        with_ = with_ or {}
+        matrix = job_matrix(doc, jid)
+        if repo_l in VERSION_ACTIONS:
+            counts["version-selecting action steps (8d)"] += 1
+            req, allowed = VERSION_ACTIONS[repo_l]
+            if req not in with_:
+                out.append(
+                    f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) has no "
+                    f"`{req}:` input, so the version comes from a file, the image "
+                    f"or the action's default, none of which this gate reads "
+                    f"(VERSION_ACTIONS) (C-201).")
+            for k in with_:
+                if k not in allowed:
+                    out.append(
+                        f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) input "
+                        f"`{k}` is not in this gate's allow-list {sorted(allowed)} "
+                        f"for that action: the gate does not model what it does "
+                        f"to the version (VERSION_ACTIONS) (C-201).")
+        for k, v in with_.items():
             if not VERSION_INPUT.match(str(k)):
+                continue
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                out.append(
+                    f"FLOATING-TOOLCHAIN: {rel}: `{action}` input `{k}: {v!r}` is "
+                    f"a YAML number, not a version: YAML drops trailing zeros (an "
+                    f"unquoted 3.10 reads as 3.1); quote an exact X.Y.Z (C-201).")
                 continue
             vals = [str(v)] if not EXPR.search(str(v)) else resolve_matrix(str(v).strip(), matrix)
             if vals is None:
@@ -532,65 +1171,935 @@ def uses_findings(doc: dict, text: str, rel: str, registry: dict) -> tuple[int, 
                         f"FLOATING-TOOLCHAIN: {rel}: `{action}` input `{k}: {x}` "
                         f"is not an exact version (stable/nightly/latest, a bare "
                         f"major or a minor all resolve at run time) (C-200).")
-    return n, out
+    for upath, (line, val, _c) in p.uses.items():
+        if upath not in step_paths:
+            out.append(f"UNSCANNED-USES: {rel} line {line}: a `uses` key that is not "
+                       f"a step's or a job's (`{val}`) (C-201).")
+    return out
 
 
-def opam_findings(repo: Path, docs: dict[str, dict]) -> list[str]:
-    """Mode 9: opam is installed only by setup-ocaml-env's pinned step, whose
-    structure is exactly the canonical one."""
-    out: list[str] = []
-    key = str(OPAM_INSTALLER)
-    doc = docs.get(key)
-    if doc is None:
-        return [f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} not found; nothing pins opam"]
-    steps = {st.get("name"): st for st in (doc.get("runs") or {}).get("steps") or []
-             if isinstance(st, dict)}
-    for name, body in CANON.items():
-        st = steps.get(name)
-        if st is None:
-            out.append(f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} has no step `{name}` (C-179)")
-            continue
-        if canon(str(st.get("run", ""))) != canon(body):
+def registry_findings(registry: dict) -> list[str]:
+    out = []
+    for repo_l in sorted(registry):
+        if repo_l not in VERSION_ACTIONS and repo_l not in NOT_TOOLCHAIN:
             out.append(
-                f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} step `{name}` differs from "
-                f"the canonical pinned text in check_workflow_triggers.py (exact "
-                f"download URL, a checksum that fails the step before the binary "
-                f"is touched, the switch built from LP_OCAML_VERSION); if the edit "
-                f"is intended, update CANON there (C-179/C-200).")
-    st = steps.get(OPAM_STEP)
-    if st is not None:
-        if str(st.get("if", "")).strip() != OPAM_STEP_IF:
-            out.append(f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} step `{OPAM_STEP}` "
-                       f"must be guarded by `if: {OPAM_STEP_IF}`")
-        env = st.get("env") or {}
-        if set(env) != set(OPAM_ENV) or any(not OPAM_ENV[k].match(str(env[k])) for k in OPAM_ENV if k in env):
-            out.append(f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} step `{OPAM_STEP}` must "
+                f"UNCLASSIFIED-ACTION: {repo_l} is registered in {PIN_REGISTRY} but "
+                f"is in neither VERSION_ACTIONS nor NOT_TOOLCHAIN in "
+                f"check_workflow_triggers.py; classify it (and list its version "
+                f"inputs if it selects a toolchain) (C-201).")
+    return out
+
+
+# ── 8c: local action files ────────────────────────────────────────────
+
+def local_action_findings(paths: list[Path], parsed: dict[str, Parsed], repo: Path,
+                          counts: dict) -> list[str]:
+    out = []
+    dirs: dict[Path, list[str]] = {}
+    for a in paths:
+        dirs.setdefault(a.parent, []).append(a.name)
+    for d, names in sorted(dirs.items()):
+        if len(names) > 1:
+            out.append(f"LOCAL-ACTION: {d.relative_to(repo)} holds both {sorted(names)}; "
+                       f"which one GitHub runs is not this gate's to guess (C-201).")
+    for a in paths:
+        rel = str(a.relative_to(repo))
+        p = parsed.get(rel)
+        if p is None:
+            continue
+        counts["local actions (8c)"] += 1
+        runs = p.doc.get("runs") if isinstance(p.doc, dict) else None
+        using = str((runs or {}).get("using", "")) if isinstance(runs, dict) else ""
+        if using == "composite":
+            continue
+        if using == "docker":
+            img = str(runs.get("image", ""))
+            if not DIGEST_REF.match(img):
+                out.append(
+                    f"FLOATING-IMAGE: {rel} is a docker action with image `{img}`: "
+                    f"only `docker://NAME@sha256:<64 hex>` is allowed (a tag floats; "
+                    f"a Dockerfile's FROM and RUN lines are not read) (C-201).")
+            continue
+        out.append(f"LOCAL-ACTION: {rel} has runs.using `{using}`: only composite "
+                   f"and digest-pinned docker local actions are allowed (a node "
+                   f"action's JavaScript is not read) (C-201).")
+    return out
+
+
+# ── 8b images in job fields ───────────────────────────────────────────
+
+def job_image_findings(doc: dict, rel: str) -> list[str]:
+    out = []
+    for jid, job in (doc.get("jobs") or {}).items():
+        if not isinstance(job, dict):
+            continue
+        matrix = job_matrix(doc, jid)
+        cands = []
+        if "container" in job:
+            c = job["container"]
+            img = c.get("image") if isinstance(c, dict) else c
+            cands.append(("container", img))
+        svcs = job.get("services")
+        if svcs is not None:
+            if not isinstance(svcs, dict):
+                out.append(f"FLOATING-IMAGE: {rel} job `{jid}`: `services` is not a "
+                           f"literal mapping (C-201).")
+            else:
+                for sname, svc in svcs.items():
+                    img = svc.get("image") if isinstance(svc, dict) else None
+                    cands.append((f"service `{sname}`", img))
+        for what, img in cands:
+            if not isinstance(img, str):
+                out.append(f"FLOATING-IMAGE: {rel} job `{jid}` {what}: no literal image "
+                           f"(C-201).")
+                continue
+            vals = [img] if not EXPR.search(img) else resolve_matrix(img.strip(), matrix)
+            if vals is None:
+                out.append(f"FLOATING-IMAGE: {rel} job `{jid}` {what} `{img}` is an "
+                           f"expression this gate cannot resolve (C-201).")
+                continue
+            why = ("a job container runs every step, including the pinned opam "
+                   "step's curl and sha256sum" if what == "container" else
+                   "a service floats the behaviour of every check that talks to it")
+            for v in vals:
+                if not DIGEST_IMAGE.match(v.strip()):
+                    out.append(
+                        f"FLOATING-IMAGE: {rel} job `{jid}` {what} `{v}` is not pinned "
+                        f"by digest (NAME@sha256:<64 hex>): a tag is re-pointed "
+                        f"without a commit, and {why} (C-201).")
+    return out
+
+
+# ── 10: shells ────────────────────────────────────────────────────────
+
+def shell_findings(doc: dict, rel: str, counts: dict) -> list[str]:
+    out = []
+
+    def check(where, v):
+        counts["shell keys (10)"] += 1
+        if v != SHELL_ALLOW:
+            out.append(
+                f"SHELL: {rel} {where} is `{v}`; every `shell:` must be exactly "
+                f"`bash` (GitHub's `bash --noprofile --norc -eo pipefail {{0}}`). A "
+                f"custom template can drop -e or never run the script (`bash -c "
+                f"true {{0}}` exits 0 unrun) (C-201).")
+
+    def defaults(where, block):
+        d = block.get("defaults") if isinstance(block, dict) else None
+        if d is None:
+            return
+        r = d.get("run") if isinstance(d, dict) else None
+        if isinstance(r, dict) and "shell" in r:
+            check(f"{where}defaults.run.shell", r["shell"])
+        elif not isinstance(d, dict) or (r is not None and not isinstance(r, dict)):
+            out.append(f"SHELL: {rel} {where}defaults is not a literal mapping (C-201).")
+
+    defaults("", doc)
+    for jid, job in (doc.get("jobs") or {}).items():
+        if isinstance(job, dict):
+            defaults(f"job `{jid}` ", job)
+    for jid, path, st in all_steps(doc):
+        if isinstance(st, dict) and "shell" in st:
+            name = st.get("name") or f"step {path[-1] + 1}"
+            where = f"job `{jid}` step `{name}` shell" if jid is not None else f"step `{name}` shell"
+            check(where, st["shell"])
+    return out
+
+
+# ── Reading run: text (8b, 8e, 8f, 9d) ────────────────────────────────
+
+OPS = ["<<<", "&>>", ";;&", ">>", "<<", "&&", "||", "|&", ";;", ";&", "&>", ">&",
+       "<&", "<>", ">|", "<(", ">(", "|", "&", ";", "(", ")", "<", ">"]
+PUNCT = set("();<>|&")
+REDIRECT_OPS = {">", ">>", ">|", "<", "<<", "<<<", "&>", "&>>", ">&", "<&", "<>"}
+PIPE_OPS = {"|", "|&"}
+
+
+def logical_lines(text: str):
+    for ln in CONTINUATION.sub(" ", text).splitlines():
+        code = strip_comment(ln)
+        if code:
+            yield code
+
+
+def split_ops(t: str) -> list[str]:
+    i, out = 0, []
+    while i < len(t):
+        for op in OPS:
+            if t.startswith(op, i):
+                out.append(op)
+                i += len(op)
+                break
+        else:
+            out.append(t[i])
+            i += 1
+    return out
+
+
+def tokenize(line: str) -> list[tuple[str, str]]:
+    lx = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lx.whitespace_split = True
+    lx.commenters = ""   # comments are already dropped; `#` inside a word is literal
+    try:
+        toks = list(lx)
+    except ValueError:   # unbalanced quotes: fall back to a quote-blind split
+        toks = [t.strip("'\"") for t in re.findall(r"[();<>|&]+|[^\s();<>|&]+", line)]
+    out = []
+    for t in toks:
+        if t and set(t) <= PUNCT:
+            out.extend(("OP", op) for op in split_ops(t))
+        else:
+            out.append(("W", t))
+    return out
+
+
+def pipelines(tokens) -> list[list[tuple[list[str], list[str]]]]:
+    """Pipelines of simple commands (words, redirection targets)."""
+    result, pipe, words, redirs = [], [], [], []
+    want_target = False
+
+    def end_cmd():
+        nonlocal words, redirs
+        if words or redirs:
+            pipe.append((words, redirs))
+        words, redirs = [], []
+
+    def end_pipe():
+        nonlocal pipe
+        end_cmd()
+        if pipe:
+            result.append(pipe)
+        pipe = []
+
+    for kind, t in tokens:
+        if kind == "OP":
+            if t in REDIRECT_OPS:
+                want_target = True
+            elif t in PIPE_OPS:
+                end_cmd()
+            else:
+                end_pipe()
+            continue
+        if want_target:
+            redirs.append(t)
+            want_target = False
+        else:
+            words.append(t)
+    end_pipe()
+    return result
+
+
+def _skip_opt(opt: str, valset: set, i: int) -> int:
+    """Index after option `opt` (at i-1) and its value, if it takes one."""
+    if opt.startswith("--"):
+        return i + (1 if ("=" not in opt and opt in valset) else 0)
+    for j, ch in enumerate(opt[1:]):
+        if f"-{ch}" in valset:
+            return i + (1 if j == len(opt) - 2 else 0)
+    return i
+
+
+def command_word(words: list[str]) -> tuple[int | None, list[str]]:
+    """Index of the real command word after `VAR=val` prefixes and wrappers."""
+    i, wrappers = 0, []
+    while i < len(words):
+        w = words[i]
+        if ASSIGN_WORD.match(w):
+            i += 1
+            continue
+        b = posixpath.basename(w)
+        if b in WRAPPER_OPTS:
+            wrappers.append(b)
+            i += 1
+            if b == "command" and i < len(words) and words[i] in ("-v", "-V"):
+                return None, wrappers           # a lookup, not an execution
+            while i < len(words) and words[i].startswith("-") and words[i] != "-":
+                opt = words[i]
+                i += 1
+                if opt == "--":
+                    break
+                i = _skip_opt(opt, WRAPPER_OPTS[b], i)
+            if b == "env":
+                while i < len(words) and ASSIGN_WORD.match(words[i]):
+                    i += 1
+            if b == "timeout" and i < len(words):
+                i += 1                           # the duration
+            continue
+        return i, wrappers
+    return None, wrappers
+
+
+def stdin_program(cw: str, args: list[str]) -> bool:
+    """True if interpreter `cw` with `args` reads its PROGRAM from stdin."""
+    if cw in SHELLS:
+        i = 0
+        while i < len(args):
+            a = args[i]
+            if a.startswith("-") and not a.startswith("--") and len(a) > 1:
+                if "c" in a[1:]:
+                    return False
+                if "s" in a[1:]:
+                    return True
+                if a[1:] in ("o", "O"):
+                    i += 2
+                    continue
+                i += 1
+                continue
+            if a.startswith("+") or a.startswith("--"):
+                i += 2 if a in ("+o", "+O", "--rcfile", "--init-file") else 1
+                continue
+            if a == "-":
+                return True
+            return False                         # a script file
+        return True
+    if OTHER_INTERPRETERS.match(cw):
+        i = 0
+        while i < len(args):
+            a = args[i]
+            if a == "-":
+                return True
+            if a.startswith(("-c", "-m", "-e", "-E", "-r", "--eval", "-p", "--print", "-Command")):
+                return False
+            if a in ("-W", "-X", "-I", "-M"):
+                i += 2
+                continue
+            if a.startswith("-"):
+                i += 1
+                continue
+            return False
+        return True
+    return False
+
+
+class Bindings:
+    """Shell variables assigned in one run block: literal values, and the
+    names with any other binding (non-literal value, `+=`, a loop, `read`,
+    `${X:=...}`, `printf -v`...), which are unresolvable."""
+
+    ASSIGN = re.compile(
+        r"(?:^|(?<=[\s;&|(\"']))(?:(?:export|readonly|local|declare|typeset)\s+(?:-\w+\s+)*)?"
+        r"([A-Za-z_]\w*)(\+?)=")
+    # Other ways a name gets a value in bash.
+    BINDER = (r"(?:\bfor|\bselect)\s+{n}\s+in\b"
+              r"|\b(?:read|mapfile|readarray|unset|export|declare|typeset|local|readonly)\b"
+              r"[^;&|\n]*(?<![\w$]){n}(?!\w)"
+              r"|\bprintf\s+-v\s*{n}\b|\bgetopts\s+\S+\s+{n}\b|\$\{{{n}:?=")
+    LITERAL = re.compile(r"\"[^\"$`\\]*\"|'[^']*'|[^\s;&|$`\"'\\()<>]*(?=$|[\s;&|)])")
+
+    def __init__(self, text: str):
+        self.text = text
+        self.vals: dict[str, list[str]] = {}
+        self.spans: dict[str, list[tuple[int, int]]] = {}
+        self.dynamic: set[str] = set()
+        for m in self.ASSIGN.finditer(text):
+            name = m.group(1)
+            lm = self.LITERAL.match(text, m.end())
+            # `+=`, a non-literal value, or a `${{ }}` (opaque) value
+            if m.group(2) or lm is None or GHX in lm.group(0):
+                self.dynamic.add(name)
+                continue
+            self.vals.setdefault(name, []).append(lm.group(0).strip("\"'"))
+            self.spans.setdefault(name, []).append((m.start(1), lm.end()))
+
+    def literal(self, name: str) -> list[str] | None:
+        if name in self.dynamic or name not in self.vals:
+            return None
+        t = self.text
+        for a, b in sorted(self.spans[name], reverse=True):
+            t = t[:a] + " " + t[b:]
+        t = re.sub(r"\$(?:\{" + name + r"\}|" + name + r"(?![\w]))", " ", t)
+        if re.search(r"(?<![\w])" + name + r"(?![\w])", t):
+            return None            # bound some other way, or a ${name...} form
+        return self.vals[name]
+
+    def rebinds(self, name: str) -> bool:
+        """True if the run block gives `name` a value in any recognised way."""
+        return (name in self.vals or name in self.dynamic
+                or re.search(self.BINDER.format(n=name), self.text) is not None)
+
+
+class RunCtx:
+    def __init__(self, label: str, run_text: str, env_layers: list, built: set,
+                 soe_file: bool, opam_step: bool, counts: dict):
+        self.label = label
+        self.env_layers = env_layers          # [step env, job env, workflow env]
+        self.built = built                    # tags built earlier in this job
+        self.soe_file = soe_file
+        self.opam_step = opam_step            # the canonical opam step itself
+        self.counts = counts
+        text = "\n".join(logical_lines(run_text))
+        if soe_file:
+            text = text.replace("${{ inputs.system-packages }}",
+                                " ".join(sorted(SYSPKG_ALLOW)))
+        self.text = GH_EXPR.sub(GHX, text)
+        self.binds = Bindings(self.text)
+
+
+def resolve_word(tok: str, ctx: RunCtx) -> list[str] | None:
+    """The words a package-manager operand can expand to, or None."""
+    if GHX in tok or "`" in tok or any(c in tok for c in "{}*?["):
+        return None
+    m = VAR_REF.fullmatch(tok)
+    if m:
+        vals = ctx.binds.literal(m.group(1) or m.group(2))
+        if vals is None:
+            return None
+        words = [w for v in vals for w in v.split()]
+        # an unquoted expansion is globbed too: `P='op*'; conda install $P`
+        if any(c in w for w in words for c in "{}*?["):
+            return None
+        return words
+    if "$" in tok:
+        return None
+    return [tok]
+
+
+def analyze_text(text: str, ctx: RunCtx, depth: int = 0) -> list[str]:
+    out = []
+    for code in logical_lines(text):
+        out.extend(analyze_line(code, ctx, depth))
+    return out
+
+
+def analyze_line(code: str, ctx: RunCtx, depth: int = 0) -> list[str]:
+    out: list[str] = []
+    lab = ctx.label
+    if depth == 0:
+        ctx.counts["run lines read (8b, 8e, 8f, 9d)"] += 1
+    if FETCH_SUBST.search(code):
+        out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` runs fetched text as a "
+                   f"program; the toolchain it installs is whatever the URL serves "
+                   f"that day (C-201).")
+    if not ctx.opam_step and OPAM_URL.search(code):
+        out.append(f"OPAM-ELSEWHERE: {lab} fetches opam outside {OPAM_INSTALLER}'s "
+                   f"pinned step: `{code[:100]}` (C-200, C-201).")
+    for pipe in pipelines(tokenize(code)):
+        fetched = False
+        for words, redirs in pipe:
+            if not ctx.opam_step:
+                for r in redirs:
+                    if posixpath.basename(r.rstrip("/")) == "opam":
+                        out.append(f"OPAM-ELSEWHERE: {lab} writes a file named opam: "
+                                   f"`{code[:100]}` (C-201).")
+            ci, wrappers = command_word(words)
+            cw = posixpath.basename(words[ci]) if ci is not None else ""
+            args = words[ci + 1:] if ci is not None else []
+            if fetched and cw and stdin_program(cw, args):
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` pipes fetched text "
+                           f"into `{cw}`, which runs it as a program (C-201).")
+            if cw in FETCHERS:
+                fetched = True
+            if depth < 3:
+                if cw in SHELLS or cw == "su":
+                    for j, a in enumerate(args[:-1]):
+                        if a.startswith("-") and not a.startswith("--") and "c" in a[1:]:
+                            out.extend(analyze_text(args[j + 1], ctx, depth + 1))
+                            break
+                elif cw == "eval":
+                    out.extend(analyze_text(" ".join(args), ctx, depth + 1))
+            out.extend(pm_findings(words, ctx, code))
+            out.extend(docker_findings(words, ctx, code))
+            out.extend(rust_findings(words, cw, args, ctx, code))
+            if not ctx.opam_step and cw in OPAM_WRITERS:
+                for a in args:
+                    t = a.split("=", 1)[1] if a.startswith(("of=", "--output=", "--output-document=")) else a
+                    if posixpath.basename(t.rstrip("/")) == "opam":
+                        out.append(f"OPAM-ELSEWHERE: {lab} writes a file named opam "
+                                   f"with `{cw}`: `{code[:100]}` (C-201).")
+                        break
+    return out
+
+
+def pm_findings(words: list[str], ctx: RunCtx, code: str) -> list[str]:
+    for i, w in enumerate(words):
+        b = posixpath.basename(w)
+        if not PM_WORD.match(b):
+            continue
+        ctx.counts["package-manager commands (9d)"] += 1
+        lab = ctx.label
+        if any(posixpath.basename(x) == "xargs" for x in words[:i]):
+            return [f"PM-UNRESOLVED-OPERAND: {lab}: `{b}` under xargs takes its "
+                    f"operands from stdin, which this gate cannot read: "
+                    f"`{code[:90]}` (C-201)."]
+        for tok in words[i + 1:]:
+            vals = resolve_word(tok, ctx)
+            if vals is None:
+                return [f"PM-UNRESOLVED-OPERAND: {lab}: `{tok}` in a `{b}` command "
+                        f"is an expansion this gate cannot resolve (only `$VAR` "
+                        f"with literal assignments in the same run block is): "
+                        f"`{code[:90]}` (C-201)."]
+            for v in vals:
+                if OPAM_TOKEN.search(v):
+                    return [f"OPAM-ELSEWHERE: {lab}: a `{b}` command names opam "
+                            f"(`{v}`): `{code[:90]}`; opam comes only from "
+                            f"{OPAM_INSTALLER} (C-200, C-201)."]
+                if b in APT_FAMILY and v and not v.startswith("-") and not APT_OPERAND.match(v):
+                    return [f"PM-UNRESOLVED-OPERAND: {lab}: apt operand `{v}` is not "
+                            f"a plain package name (apt reads `.?*[]^$|` in a name "
+                            f"as a pattern): `{code[:90]}` (C-201)."]
+        return []
+    return []
+
+
+def _docker_operand(args: list[str], bools: set, vals: set):
+    """(index of the image operand, {option: value}) or (error, None)."""
+    opts: dict[str, str] = {}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            return (i + 1, opts) if i + 1 < len(args) else ("no image after `--`", None)
+        if a.startswith("--"):
+            name, eq, val = a.partition("=")
+            if name not in bools and name not in vals:
+                return f"option `{a}` is not in this gate's flag table", None
+            if name in vals and not eq:
+                if i + 1 >= len(args):
+                    return f"option `{a}` has no value", None
+                val = args[i + 1]
+                i += 1
+            opts[name] = val
+            i += 1
+            continue
+        if a.startswith("-") and len(a) > 1:
+            j = 1
+            consumed = False
+            while j < len(a):
+                f = "-" + a[j]
+                if f in bools:
+                    j += 1
+                    continue
+                if f in vals:
+                    if j == len(a) - 1:
+                        if i + 1 >= len(args):
+                            return f"option `{a}` has no value", None
+                        opts[f] = args[i + 1]
+                        consumed = True
+                    else:
+                        opts[f] = a[j + 1:]
+                    break
+                return f"option `{a}` is not in this gate's flag table", None
+            i += 2 if consumed else 1
+            continue
+        return i, opts
+    return "no image operand", None
+
+
+def _built_tags(args: list[str]) -> list[str]:
+    tags, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-t", "--tag") and i + 1 < len(args):
+            tags.append(args[i + 1])
+            i += 2
+            continue
+        if a.startswith("--tag="):
+            tags.append(a[6:])
+        elif a.startswith("-t") and len(a) > 2:
+            tags.append(a[2:])
+        i += 1
+    return [t for t in tags if "$" not in t and GHX not in t]
+
+
+def docker_findings(words: list[str], ctx: RunCtx, code: str) -> list[str]:
+    lab = ctx.label
+    for i, w in enumerate(words):
+        if posixpath.basename(w) not in DOCKER_CLIS:
+            continue
+        sub = words[i + 1:]
+        if not sub:
+            return []
+        if sub[0].startswith("-"):
+            if len(sub) > 1 and any(x in ("run", "create", "pull", "container", "image")
+                                    for x in sub[1:]):
+                return [f"FLOATING-IMAGE: {lab}: `{code[:90]}` puts global options "
+                        f"before the subcommand, which this gate does not parse (C-201)."]
+            return []
+        if sub[0] in ("container", "image", "builder") and len(sub) > 1:
+            verb, rest = f"{sub[0]} {sub[1]}", sub[2:]
+        elif sub[0] == "buildx" and len(sub) > 1:
+            verb, rest = f"buildx {sub[1]}", sub[2:]
+        else:
+            verb, rest = sub[0], sub[1:]
+        if verb in ("build", "buildx build", "image build", "builder build", "buildx b"):
+            ctx.built.update(_built_tags(rest))
+            return []
+        if verb in ("run", "create", "container run", "container create"):
+            kind, bools, vals = "run", DOCKER_RUN_BOOL, DOCKER_RUN_VAL
+        elif verb in ("pull", "image pull"):
+            kind, bools, vals = "pull", DOCKER_PULL_BOOL, DOCKER_PULL_VAL
+        else:
+            return []
+        ctx.counts["docker image operands (8b)"] += 1
+        idx, opts = _docker_operand(rest, bools, vals)
+        if opts is None:
+            return [f"FLOATING-IMAGE: {lab}: `{code[:90]}`: {idx}, so the image "
+                    f"operand cannot be found (C-201)."]
+        ok, why = resolve_image(rest[idx], ctx, kind, opts)
+        if not ok:
+            return [f"FLOATING-IMAGE: {lab}: `{posixpath.basename(w)} {verb}` of "
+                    f"`{rest[idx]}` ({why}): `{code[:90]}`. An image must be pinned "
+                    f"by digest (NAME@sha256:<64 hex>) (C-201)."]
+        return []
+    return []
+
+
+def resolve_image(tok: str, ctx: RunCtx, kind: str, opts: dict) -> tuple[bool, str]:
+    m = VAR_REF.fullmatch(tok)
+    if m:
+        name = m.group(1) or m.group(2)
+        if ctx.binds.rebinds(name):
+            return False, f"`{name}` is assigned in this run block"
+        val = None
+        for layer in ctx.env_layers:
+            if isinstance(layer, dict) and name in layer:
+                val = layer[name]
+                break
+        if val is None:
+            return False, f"`{name}` is not set by a literal `env:`"
+        if not isinstance(val, str) or EXPR.search(val):
+            return False, f"`{name}` is not a literal string"
+        tok = val
+    elif GHX in tok or "$" in tok or "`" in tok:
+        return False, "an expansion this gate cannot resolve"
+    if DIGEST_IMAGE.match(tok):
+        return True, tok
+    if kind == "run" and tok in ctx.built:
+        if opts.get("--pull", "missing") not in ("missing", "never"):
+            return False, f"a locally built tag run with --pull {opts['--pull']}"
+        return True, tok
+    return False, "not a digest" + (" (a pull always fetches from a registry)"
+                                     if tok in ctx.built else "")
+
+
+def rust_findings(words: list[str], cw: str, args: list[str], ctx: RunCtx,
+                  code: str) -> list[str]:
+    lab, out = ctx.label, []
+    for w in words:
+        if ASSIGN_WORD.match(w) and w.startswith("RUSTUP_TOOLCHAIN="):
+            v = w.split("=", 1)[1]
+            if not RUST_EXACT.match(v):
+                out.append(f"FLOATING-TOOLCHAIN: {lab}: `RUSTUP_TOOLCHAIN={v}` is not "
+                           f"an exact toolchain: `{code[:90]}` (C-201).")
+    for i, w in enumerate(words):
+        b = posixpath.basename(w)
+        rest = words[i + 1:]
+        if b == "rustup":
+            if rest and rest[0] in ("update", "up", "self"):
+                out.append(f"FLOATING-TOOLCHAIN: {lab}: `rustup {rest[0]}` moves the "
+                           f"toolchain or rustup itself: `{code[:90]}` (C-201).")
+            elif any(RUST_FLOAT.match(a) or GHX in a or a.startswith("$") for a in rest):
+                out.append(f"FLOATING-TOOLCHAIN: {lab}: rustup names a toolchain that "
+                           f"is not an exact X.Y.Z: `{code[:90]}` (C-201).")
+            break
+        if b in RUST_PROXIES and rest and rest[0].startswith("+"):
+            if not RUST_EXACT.match(rest[0][1:]):
+                out.append(f"FLOATING-TOOLCHAIN: {lab}: `{b} {rest[0]}` selects a "
+                           f"toolchain that is not an exact X.Y.Z: `{code[:90]}` (C-201).")
+            break
+        if b in ("rustup-init", "rustup-init.sh") or (
+                b in SHELLS and "sh.rustup.rs" in code and stdin_program(b, rest)):
+            tc = None
+            for j, a in enumerate(rest):
+                if a == "--default-toolchain" and j + 1 < len(rest):
+                    tc = rest[j + 1]
+                elif a.startswith("--default-toolchain="):
+                    tc = a.split("=", 1)[1]
+            if tc is None or not RUST_EXACT.match(tc):
+                out.append(f"FLOATING-TOOLCHAIN: {lab}: rustup-init without an exact "
+                           f"`--default-toolchain X.Y.Z` (got `{tc}`): `{code[:90]}` (C-201).")
+            break
+    return out
+
+
+def env_rust_findings(layers: list[tuple[str, dict]], rel: str) -> list[str]:
+    out = []
+    for where, env in layers:
+        if isinstance(env, dict) and "RUSTUP_TOOLCHAIN" in env:
+            v = str(env["RUSTUP_TOOLCHAIN"])
+            if not RUST_EXACT.match(v):
+                out.append(f"FLOATING-TOOLCHAIN: {rel} {where} env RUSTUP_TOOLCHAIN `{v}` "
+                           f"is not an exact toolchain (C-201).")
+    return out
+
+
+def run_findings(p: Parsed, repo: Path, counts: dict) -> list[str]:
+    """8b (docker in run:), 8e, 8f and 9d over every run block of one file."""
+    doc, rel, out = p.doc, p.rel, []
+    soe_file = rel == str(OPAM_INSTALLER)
+    wenv = doc.get("env") if isinstance(doc.get("env"), dict) else None
+    out += env_rust_findings([("workflow", wenv)], rel)
+    runs = doc.get("runs")
+    if isinstance(runs, dict) and isinstance(runs.get("steps"), list):
+        built: set[str] = set()
+        for i, st in enumerate(runs["steps"]):
+            if not isinstance(st, dict):
+                continue
+            senv = st.get("env") if isinstance(st.get("env"), dict) else None
+            out += env_rust_findings([(f"step {i + 1}", senv)], rel)
+            if isinstance(st.get("run"), str):
+                # Only the composite's opam step, at its canonical index and
+                # with CANON's own text, is exempt from 9d; a same-named step
+                # anywhere else (A24) is read like any other.
+                opam_step = (soe_file and i == CANON_OPAM_INDEX
+                             and st.get("name") == OPAM_STEP
+                             and canon(st["run"]) == CANON_OPAM_RUN)
+                ctx = RunCtx(f"{rel} :: {st.get('name') or f'step {i + 1}'}", st["run"],
+                             [senv], built, soe_file, opam_step, counts)
+                out += analyze_text(ctx.text, ctx)
+    for jid, job in (doc.get("jobs") or {}).items():
+        if not isinstance(job, dict):
+            continue
+        counts["jobs (8b, 9c, 10)"] += 1
+        jenv = job.get("env") if isinstance(job.get("env"), dict) else None
+        out += env_rust_findings([(f"job `{jid}`", jenv)], rel)
+        built = set()
+        for i, st in enumerate(job.get("steps") or []):
+            if not isinstance(st, dict):
+                continue
+            senv = st.get("env") if isinstance(st.get("env"), dict) else None
+            out += env_rust_findings([(f"job `{jid}` step {i + 1}", senv)], rel)
+            u = st.get("uses")
+            if isinstance(u, str) and repo_of(u.split("@")[0]) == "docker/build-push-action":
+                w = st.get("with") or {}
+                if isinstance(w, dict) and str(w.get("load")).lower() == "true":
+                    tags = str(w.get("tags", ""))
+                    built.update(t for t in re.split(r"[\s,]+", tags)
+                                 if t and "$" not in t)
+            if isinstance(st.get("run"), str):
+                ctx = RunCtx(f"{rel} :: {jid} :: {st.get('name') or f'step {i + 1}'}",
+                             st["run"], [senv, jenv, wenv], built, False, False, counts)
+                out += analyze_text(ctx.text, ctx)
+    return out
+
+
+# ── 9a: the frozen composite ──────────────────────────────────────────
+
+def composite_findings(p: Parsed | None) -> list[str]:
+    f = OPAM_INSTALLER
+    if p is None:
+        return [f"FLOATING-TOOLCHAIN: {f} not found; nothing pins opam"]
+    doc = p.doc
+    out = []
+    extra = set(doc) - COMPOSITE_TOP_KEYS
+    if extra or "runs" not in doc or "inputs" not in doc:
+        out.append(f"COMPOSITE-NOT-CANONICAL: {f}: top-level keys {sorted(map(str, doc))} "
+                   f"(allowed {sorted(COMPOSITE_TOP_KEYS)}, with inputs and runs) (C-201).")
+    runs = doc.get("runs")
+    if not isinstance(runs, dict):
+        return out + [f"COMPOSITE-NOT-CANONICAL: {f}: no `runs` mapping (C-201)."]
+    if set(runs) != set(CANON["runs"]) or runs.get("using") != CANON["runs"]["using"]:
+        out.append(f"COMPOSITE-NOT-CANONICAL: {f}: runs keys {sorted(runs)} / using "
+                   f"`{runs.get('using')}` differ from the canonical "
+                   f"{sorted(CANON['runs'])} / composite (C-201).")
+    ins = doc.get("inputs")
+    norm_in = ({k: ({kk: vv for kk, vv in v.items() if kk != "description"}
+                    if isinstance(v, dict) else v)
+                for k, v in ins.items()} if isinstance(ins, dict) else ins)
+    if norm_in != CANON["inputs"]:
+        out.append(f"COMPOSITE-NOT-CANONICAL: {f}: inputs (names, required, defaults) "
+                   f"differ from CANON_COMPOSITE: {norm_in!r:.200} (C-201).")
+    steps = runs.get("steps")
+    if not isinstance(steps, list):
+        return out + [f"COMPOSITE-NOT-CANONICAL: {f}: runs.steps is not a list (C-201)."]
+    names = [st.get("name") if isinstance(st, dict) else None for st in steps]
+    dup = sorted({str(n) for n in names if n is None or names.count(n) > 1})
+    if dup:
+        out.append(f"COMPOSITE-DUP-STEP: {f}: every step must be named, and every name "
+                   f"unique; repeated or missing: {dup}. A lookup by name keeps only "
+                   f"one of two same-named steps (C-201).")
+    canon_steps = CANON["runs"]["steps"]
+    if len(steps) != len(canon_steps):
+        out.append(f"COMPOSITE-NOT-CANONICAL: {f} has {len(steps)} steps; "
+                   f"CANON_COMPOSITE has {len(canon_steps)} (an inserted, removed or "
+                   f"duplicated step) (C-201).")
+    for i, (st, cs) in enumerate(zip(steps, canon_steps)):
+        if not isinstance(st, dict):
+            out.append(f"COMPOSITE-NOT-CANONICAL: {f} step {i + 1} is not a mapping (C-201).")
+            continue
+        diff = sorted(set(st) ^ set(cs))
+        for k in sorted(set(st) & set(cs)):
+            if k == "run":
+                same = isinstance(st[k], str) and canon(st[k]) == canon(cs[k])
+            elif k == "env" and i == CANON_OPAM_INDEX:
+                same = isinstance(st[k], dict) and set(st[k]) == set(cs[k])
+            else:
+                same = st[k] == cs[k]
+            if not same:
+                diff.append(k)
+        if diff:
+            out.append(
+                f"COMPOSITE-NOT-CANONICAL: {f} step {i + 1} `{st.get('name')}` differs "
+                f"from CANON_COMPOSITE in check_workflow_triggers.py in {diff} (exact "
+                f"download URL, a checksum that fails the step before the binary is "
+                f"touched, the switch built from LP_OCAML_VERSION, no added "
+                f"continue-on-error/shell/env); if the edit is intended, update "
+                f"CANON_COMPOSITE (C-179, C-201).")
+    if CANON_OPAM_INDEX < len(steps) and isinstance(steps[CANON_OPAM_INDEX], dict):
+        st = steps[CANON_OPAM_INDEX]
+        env = st.get("env") if isinstance(st.get("env"), dict) else {}
+        if set(env) != set(OPAM_ENV) or any(not OPAM_ENV[k].match(str(env[k]))
+                                            for k in OPAM_ENV if k in env):
+            out.append(f"FLOATING-TOOLCHAIN: {f} step `{OPAM_STEP}` must "
                        f"set exactly {sorted(OPAM_ENV)}, each exact (an X.Y.Z "
                        f"version, a 64-hex sha256); found "
                        f"{ {k: str(v) for k, v in env.items()} } (C-179)")
     # The compiler/opam version is spelled ONCE (the opam step's env); any
     # other step value naming an X.Y.Z would be a second, unsynchronised copy.
-    for st in (doc.get("runs") or {}).get("steps") or []:
+    for i, st in enumerate(steps):
         if not isinstance(st, dict):
             continue
         vals = [str(st.get("run", ""))] + [str(v) for v in (st.get("with") or {}).values()]
-        if st.get("name") != OPAM_STEP:
+        if i != CANON_OPAM_INDEX:
             vals += [str(v) for v in (st.get("env") or {}).values()]
         for v in vals:
             for ln in v.splitlines():
                 if re.search(r"\b\d+\.\d+\.\d+\b", strip_comment(ln)):
-                    out.append(f"FLOATING-TOOLCHAIN: {OPAM_INSTALLER} step "
+                    out.append(f"FLOATING-TOOLCHAIN: {f} step "
                                f"`{st.get('name')}` spells a version number "
                                f"(`{ln.strip()[:80]}`); derive it from OCAML_VERSION "
                                f"/ OPAM_VERSION (C-200)")
-    for rel, d in docs.items():
-        for label, run_text in iter_run_blocks(d, rel):
-            if rel == key and label == f"{rel} :: {OPAM_STEP}":
+    return out
+
+
+# ── 9b, 9c: who calls setup-ocaml-env, and what reaches it ────────────
+
+def soe_findings(p: Parsed, repo: Path, is_workflow: bool, counts: dict) -> list[str]:
+    doc, rel, out = p.doc, p.rel, []
+    if not is_workflow:
+        runs = doc.get("runs")
+        for st in (runs.get("steps") or []) if isinstance(runs, dict) else []:
+            if isinstance(st, dict) and is_soe(st.get("uses"), repo):
+                out.append(f"SOE-CALL: {rel} calls setup-ocaml-env from a composite "
+                           f"action; it may only be a step of a workflow job, where "
+                           f"9c can see what runs before it (C-201).")
+        return out
+    wenv = doc.get("env")
+    for jid, job in (doc.get("jobs") or {}).items():
+        if not isinstance(job, dict):
+            continue
+        if is_soe(job.get("uses"), repo):
+            out.append(f"SOE-CALL: {rel} job `{jid}` calls setup-ocaml-env as a "
+                       f"job-level `uses:` (C-201).")
+        steps = job.get("steps") if isinstance(job.get("steps"), list) else []
+        idx = [i for i, st in enumerate(steps)
+               if isinstance(st, dict) and is_soe(st.get("uses"), repo)]
+        if not idx:
+            continue
+        counts["jobs calling setup-ocaml-env (9c)"] += 1
+        if len(idx) > 1:
+            out.append(f"SOE-CALL: {rel} job `{jid}` calls setup-ocaml-env "
+                       f"{len(idx)} times (steps {[i + 1 for i in idx]}); the second "
+                       f"call would follow arbitrary steps (C-201).")
+        if "container" in job:
+            out.append(f"SOE-ENV: {rel} job `{jid}` runs in a `container:`, so the "
+                       f"pinned opam step's curl, sha256sum and sudo are the image's "
+                       f"(C-201).")
+        for where, env in (("workflow", wenv), (f"job `{jid}`", job.get("env"))):
+            if env is None:
                 continue
-            for ln in run_text.splitlines():
-                if OPAM_ELSEWHERE.search(strip_comment(ln)):
-                    out.append(f"FLOATING-TOOLCHAIN: {label} installs opam outside "
-                               f"{OPAM_INSTALLER}'s pinned step: `{ln.strip()[:100]}` (C-200)")
+            if not isinstance(env, dict):
+                out.append(f"SOE-ENV: {rel} {where} `env:` is not a literal mapping "
+                           f"(C-201).")
+                continue
+            for k in env:
+                if k not in ENV_ALLOW:
+                    out.append(
+                        f"SOE-ENV: {rel} {where} env `{k}` reaches setup-ocaml-env "
+                        f"in job `{jid}`: only {sorted(ENV_ALLOW)} may (PATH, "
+                        f"BASH_ENV and OPAM* change what the pinned step runs) (C-201).")
+        for i, st in enumerate(steps[:idx[0]]):
+            label = (st.get("name") or st.get("uses") or str(st.get("run", ""))[:40]) \
+                if isinstance(st, dict) else st
+            u = st.get("uses") if isinstance(st, dict) else None
+            if not (isinstance(u, str) and "@" in u
+                    and u.split("@", 1)[0].lower() == "actions/checkout"):
+                out.append(
+                    f"PRE-SOE-STEP: {rel} job `{jid}` step {i + 1} `{label}` runs "
+                    f"before setup-ocaml-env and is not actions/checkout; a step "
+                    f"there can write GITHUB_PATH / GITHUB_ENV / BASH_ENV and change "
+                    f"what the pinned step runs. Move it after (C-201).")
+                continue
+            bad = sorted(set(st) - CHECKOUT_KEYS)
+            w = st.get("with")
+            if w is not None and not isinstance(w, dict):
+                bad.append("with (not a mapping)")
+            bad += [f"with.{k}" for k in sorted(set(w or {}) - CHECKOUT_WITH)] \
+                if isinstance(w, dict) else []
+            if bad:
+                out.append(
+                    f"PRE-SOE-STEP: {rel} job `{jid}` step {i + 1} (checkout before "
+                    f"setup-ocaml-env) has {bad}; allowed: keys {sorted(CHECKOUT_KEYS)}, "
+                    f"with {sorted(CHECKOUT_WITH)} (`ref`/`repository`/`path` would "
+                    f"run a composite this gate did not read) (C-201).")
+        for i in idx:
+            st = steps[i]
+            counts["setup-ocaml-env calls (9b)"] += 1
+            if st["uses"] != SOE:
+                out.append(f"SOE-CALL: {rel} job `{jid}` spells setup-ocaml-env "
+                           f"`{st['uses']}`; write exactly `{SOE}` (C-201).")
+            extra = sorted(set(st) - SOE_STEP_KEYS)
+            if extra:
+                out.append(f"SOE-CALL: {rel} job `{jid}` setup-ocaml-env step has keys "
+                           f"{extra}; allowed {sorted(SOE_STEP_KEYS)} (an `env:` reaches "
+                           f"the pinned step; `continue-on-error` swallows its "
+                           f"checksum failure) (C-201).")
+            w = st.get("with")
+            if w is None:
+                continue
+            if not isinstance(w, dict):
+                out.append(f"SOE-CALL: {rel} job `{jid}` setup-ocaml-env `with:` is not "
+                           f"a literal mapping (C-201).")
+                continue
+            for k, v in w.items():
+                if k not in SOE_INPUTS:
+                    out.append(f"SOE-CALL: {rel} job `{jid}` passes unknown input `{k}` "
+                               f"to setup-ocaml-env (C-201).")
+                    continue
+                if not isinstance(v, str) or EXPR.search(v):
+                    out.append(f"SOE-CALL: {rel} job `{jid}` setup-ocaml-env input "
+                               f"`{k}` is not a literal string (C-201).")
+                    continue
+                words = v.split()
+                if k == "system-packages":
+                    bad = [x for x in words if x not in SYSPKG_ALLOW]
+                    allow = f"SYSPKG_ALLOW {sorted(SYSPKG_ALLOW)}"
+                elif k == "extra-repos":
+                    bad = [x for x in words if x not in REPO_ALLOW]
+                    allow = f"REPO_ALLOW {sorted(REPO_ALLOW)}"
+                else:
+                    bad = [x for x in words if not OPAM_PKG_WORD.match(x) or COMPILER_PKG.match(x)]
+                    allow = "OPAM_PKG_WORD, naming no compiler package"
+                if bad:
+                    out.append(
+                        f"SOE-CALL: {rel} job `{jid}` setup-ocaml-env input `{k}` has "
+                        f"words {bad} outside {allow}. The value is spliced unquoted "
+                        f"into the composite's shell, so it can also inject commands "
+                        f"(C-201).")
+    return out
+
+
+# ── 8e: tracked rust-toolchain files ──────────────────────────────────
+
+def rust_toolchain_file_findings(repo: Path, files: list[str]) -> list[str]:
+    out = []
+    for n in files:
+        if posixpath.basename(n) not in ("rust-toolchain", "rust-toolchain.toml"):
+            continue
+        try:
+            text = (repo / n).read_text()
+        except OSError as exc:
+            out.append(f"FLOATING-TOOLCHAIN: {n} unreadable ({exc}) (C-201).")
+            continue
+        chan = None
+        if n.endswith(".toml") or text.lstrip().startswith("["):
+            m = re.search(r"^\s*channel\s*=\s*[\"']([^\"']*)[\"']\s*$", text, re.M)
+            chan = m.group(1) if m else None
+        else:
+            chan = text.strip()
+        if chan is None or not RUST_EXACT.match(chan):
+            out.append(f"FLOATING-TOOLCHAIN: {n} selects rust channel `{chan}`, not an "
+                       f"exact X.Y.Z (rustup reads it in every job run below it) (C-201).")
     return out
 
 
@@ -612,7 +2121,7 @@ def iter_runs_on(doc: dict):
                 yield jid, "<runs-on group with no labels>", False
                 continue
         labels = ro if isinstance(ro, list) else [ro]
-        matrix = (job.get("strategy") or {}).get("matrix")
+        matrix = job_matrix(doc, jid)
         for lab in labels:
             lab = str(lab).strip()
             if not EXPR.search(lab):
@@ -629,29 +2138,31 @@ def iter_runs_on(doc: dict):
 PRUNE = {".git", "_build", "_opam", "node_modules", "target", ".claude", "__pycache__"}
 
 
-def composite_actions(repo: Path) -> list[Path]:
-    """Every action.yml / action.yaml in the repo (tracked files when git is
-    available; otherwise a pruned walk), not only under .github/actions."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--",
-                          "*action.yml", "*action.yaml"],
-                         capture_output=True, text=True)
-    if out.returncode == 0 and (repo / ".git").exists():
-        names = [n for n in out.stdout.split("\0") if n]
-        return sorted(repo / n for n in names
-                      if Path(n).name in ("action.yml", "action.yaml"))
+def repo_files(repo: Path) -> list[str]:
+    """Tracked files (git), or a pruned walk when there is no git checkout."""
+    if (repo / ".git").exists():
+        out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"],
+                             capture_output=True, text=True)
+        if out.returncode == 0:
+            return sorted(n for n in out.stdout.split("\0") if n)
     found = []
     for root, dirs, files in os.walk(repo):
         dirs[:] = [d for d in dirs if d not in PRUNE]
         for f in files:
-            if f in ("action.yml", "action.yaml"):
-                found.append(Path(root) / f)
+            found.append(str((Path(root) / f).relative_to(repo)))
     return sorted(found)
 
 
-def main() -> int:
+def composite_actions(repo: Path, files: list[str]) -> list[Path]:
+    """Every action.yml / action.yaml in the repo, not only under .github/actions."""
+    return sorted(repo / n for n in files
+                  if posixpath.basename(n) in ("action.yml", "action.yaml"))
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", default=".", help="repository root")
-    ns = ap.parse_args()
+    ns = ap.parse_args(argv)
     repo = Path(ns.repo).resolve()
 
     required_path = repo / REQUIRED_JSON
@@ -678,30 +2189,34 @@ def main() -> int:
     # a `name:` field would override it, so prefer that when present.
     publishers: dict[str, list[str]] = {}
     unfiltered: set[str] = set()
+    findings: list[str] = []
+    parsed: dict[str, Parsed] = {}
 
     for wf in workflows:
+        rel = str(wf.relative_to(repo))
         try:
-            doc = yaml.safe_load(wf.read_text()) or {}
+            p = parse_file(rel, wf.read_text())
         except yaml.YAMLError as exc:
-            print(f"FAIL: {wf.relative_to(repo)} is not valid YAML: {exc}",
-                  file=sys.stderr)
+            print(f"FAIL: {rel} is not valid YAML: {exc}", file=sys.stderr)
             return 1
+        parsed[rel] = p
+        doc = p.doc
         bare_push = push_is_unfiltered(load_on_block(doc))
         for job_id, job in (doc.get("jobs") or {}).items():
             name = job.get("name", job_id) if isinstance(job, dict) else job_id
             # A templated name is not a stable context; fall back to the id.
             context = job_id if "${{" in str(name) else str(name)
-            publishers.setdefault(context, []).append(str(wf.relative_to(repo)))
+            publishers.setdefault(context, []).append(rel)
             if bare_push:
                 unfiltered.add(context)
 
-    findings: list[str] = []
-
-    # ── Failure modes 4 and 5: scan workflows AND composite actions. ──
+    # ── Failure modes 4-10: scan workflows AND every action file. ──
     # Composite actions were previously invisible to this gate, which is
-    # exactly where the worst instance lived (setup-ocaml-env is used by 28
-    # workflows, so one silent success there is 28 silent successes).
-    scanned = list(workflows) + composite_actions(repo)
+    # exactly where the worst instance lived (setup-ocaml-env is used by 30
+    # jobs, so one silent success there is 30 silent successes).
+    files = repo_files(repo)
+    actions = composite_actions(repo, files)
+    scanned = list(workflows) + actions
     reg_path = repo / PIN_REGISTRY
     try:
         registry = {k.lower(): v for k, v in json.loads(reg_path.read_text()).items()}
@@ -709,20 +2224,22 @@ def main() -> int:
         print(f"FAIL: {PIN_REGISTRY} unreadable ({exc}); every SHA pin would be "
               f"unverifiable", file=sys.stderr)
         return 1
-    docs: dict[str, dict] = {}
-    loops_checked = 0
-    uses_checked = 0
-    runners_checked = 0
-    for path in scanned:
+    counts = {k: 0 for k in FLOORS}
+    findings.extend(registry_findings(registry))
+    for path in actions:
         rel = str(path.relative_to(repo))
         try:
-            doc = yaml.safe_load(path.read_text()) or {}
+            parsed[rel] = parse_file(rel, path.read_text())
         except yaml.YAMLError as exc:
             findings.append(f"{rel} is not valid YAML: {exc}")
-            continue
-        docs[rel] = doc
+    wf_rels = {str(w.relative_to(repo)) for w in workflows}
+    for rel, p in parsed.items():
+        doc = p.doc
+        is_wf = rel in wf_rels
+        findings.extend(p.findings)
+        findings.extend(shape_findings(doc, rel, is_wf))
         for label, run_text in iter_run_blocks(doc, rel):
-            loops_checked += 1
+            counts["run blocks (mode 4)"] += 1
             for lineno in unguarded_retry_loops(run_text):
                 findings.append(
                     f"SILENT-RETRY: {label}, line {lineno} of its `run:` block, "
@@ -732,11 +2249,13 @@ def main() -> int:
                     f"with the thing it was waiting for never ready. Track "
                     f"success in a flag and `exit 1` after `done`.")
         findings.extend(drifted_retry_pairs(doc, rel))
-        n_uses, uf = uses_findings(doc, path.read_text(), rel, registry)
-        uses_checked += n_uses
-        findings.extend(uf)
+        findings.extend(uses_findings(p, registry, repo, counts))
+        findings.extend(shell_findings(doc, rel, counts))
+        findings.extend(job_image_findings(doc, rel))
+        findings.extend(run_findings(p, repo, counts))
+        findings.extend(soe_findings(p, repo, is_wf, counts))
         for jid, lab, resolved in iter_runs_on(doc):
-            runners_checked += 1
+            counts["runner labels (mode 7)"] += 1
             if not resolved:
                 findings.append(
                     f"FLOATING-RUNNER: {rel} job '{jid}' runs on `{lab}`, an "
@@ -751,18 +2270,21 @@ def main() -> int:
                     f"`ubuntu-slim` are re-pointed without a commit (ubuntu-latest "
                     f"became 26.04 from 2026-10-19) (C-177).")
 
-    findings.extend(opam_findings(repo, docs))
+    findings.extend(local_action_findings(actions, parsed, repo, counts))
+    soe_p = parsed.get(str(OPAM_INSTALLER))
+    findings.extend(composite_findings(soe_p))
+    if soe_p is not None and isinstance(soe_p.doc.get("runs"), dict) \
+            and isinstance(soe_p.doc["runs"].get("steps"), list):
+        counts["composite steps compared (9a)"] = min(
+            len(soe_p.doc["runs"]["steps"]), len(CANON["runs"]["steps"]))
+    findings.extend(rust_toolchain_file_findings(repo, files))
 
-    if not loops_checked:
-        print("FAIL: scanned zero `run:` blocks -- the mode-4 scan is vacuous",
-              file=sys.stderr)
-        return 1
-    # Floors for modes 6 and 7 (a stale walker would otherwise PASS on nothing).
-    if uses_checked < 20 or runners_checked < 20:
-        print(f"FAIL: scanned only {uses_checked} `uses:` ref(s) and "
-              f"{runners_checked} runner label(s) -- the mode-6/7 scan is "
-              f"probably vacuous (expected >= 20 of each)", file=sys.stderr)
-        return 1
+    # Floors (a stale walker would otherwise PASS on nothing). Reported with
+    # the other findings, so a real violation is not hidden behind it.
+    low = [f"{k}: {counts[k]} (floor {v})" for k, v in FLOORS.items() if counts[k] < v]
+    if low:
+        findings.append("VACUOUS-SCAN: these scans saw fewer inputs than their "
+                        "floor and are probably not looking: " + "; ".join(low))
 
     for context in required:
         who = publishers.get(context, [])
@@ -787,6 +2309,7 @@ def main() -> int:
                 f"push to `branches: [main]` -- `pull_request:` already covers "
                 f"every push to an open PR.")
 
+    findings = list(dict.fromkeys(findings))
     if findings:
         print(f"[workflow-triggers] FAIL: {len(findings)} violation(s)",
               file=sys.stderr)
@@ -796,11 +2319,10 @@ def main() -> int:
 
     print(f"[workflow-triggers] PASS: {len(required)} required context(s) each "
           f"resolve to exactly one job, none with an unfiltered push trigger; "
-          f"{loops_checked} `run:` block(s) across {len(scanned)} workflow/action "
-          f"file(s) carry no unguarded retry loop and no drifted retry pair; "
-          f"{uses_checked} `uses:` ref(s) are SHA-pinned and registered with no "
-          f"legacy-cache client; {runners_checked} runner label(s) are fixed "
-          f"images; opam comes only from the canonical pinned step")
+          f"{len(scanned)} workflow/action file(s) pass modes 4-10 as the "
+          f"docstring defines them, which is NOT a proof that the toolchain is "
+          f"fixed: see its NOT CHECKED section (i)-(viii). Inputs: "
+          + ", ".join(f"{k} {v}" for k, v in counts.items()))
     return 0
 
 

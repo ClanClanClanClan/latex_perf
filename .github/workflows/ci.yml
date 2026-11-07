@@ -61,7 +61,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+      - uses: ./.github/actions/setup-ocaml-env
+      # After the pin, not before it: check_workflow_triggers.py (mode 9c,
+      # C-201) allows only actions/checkout before setup-ocaml-env, because
+      # any earlier step could write GITHUB_PATH / GITHUB_ENV / BASH_ENV and
+      # change what the pinned opam step runs. `always()` keeps this
+      # diagnostic printing when setup-ocaml-env itself fails.
       - name: Show revision and entry points
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +83,6 @@ jobs:
               sed -n '1p' "${f}"
             fi
           done
-      - uses: ./.github/actions/setup-ocaml-env
       - name: Reset dune state
         run: |
           rm -rf _build

@@ -5,26 +5,34 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 3. Two adversarial reviews found versions 1 and 2 MISLEADING; each built, in
-   Coq, a kernel that satisfies every obligation and answers READY on a job that fails
-   (NOTE.md §2). Version 1: the kernel chose which jobs its theorem spoke about. Version 2:
-   a hole's continuation could be resumed at a LATER pop at the same depth, where it was
-   never checked. Here (i) the world owns the job; (ii) the fold resumes a hole exactly
-   where the engine pops that hole's level, by an observer that must be exact both ways;
-   (iii) segments stop at every open hole's pop and at the page builder's entry; and
-   (iv) AI-7's stack events must agree with the stack, one level change per step.
+   VERSION 4. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   kernel that met every obligation and answered READY on a job that fails. Version 3
+   closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
+   3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
+   macro's second argument, an argument scanned before the page builder runs), that its
+   stack coherence forced AI-7's step to be atomic over pdfTeX's multi-statement stack
+   windows, and that its PASS and KILL did not discriminate (NOTE.md §2). Here:
+   (i) the world owns the job; (ii) a hole is the j-th push, after the current
+   configuration, of a parameter level holding argument i's tokens, and it lasts until
+   the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
+   that must report every pop at an open hole's depth; (iv) AI-7's stack events agree with
+   the stack's HEIGHT on every reachable step; (v) segments stop at every open hole's pop
+   and at the page builder's entry; (vi) a TREATMENT, what AI-0c's PASS (3) and KILL
+   quantify over, is a kernel whose meaning cannot see past §3.1's observers.
 
-   NO PROOFS. Every statement is a Definition of a Prop, so nothing can be mistaken for
-   proved and `Print Assumptions` has nothing to report. The only proof terms are the
-   tests of §11: the protocol loops on run_to_fixpoint's cases.
+   STATEMENTS ONLY. Every statement is a Definition of a Prop, so nothing here can be
+   mistaken for proved. The only proof terms are the tests of §11. The theorems of §10 are
+   proved from the Obligations in Proofs.v, a separate file; Holes.v shows that the
+   scoping's holes can be stated; Toy.v that the Obligations hold together.
 
    PARAMETERS, in records: [Engine] (the translated program), [World] (a document's job),
    [Observation] (what the oracle reads), [Layout] (readers of TeX's data structures from a
    PS state), [Resumable] (AI-7's `step*` and the control events it must expose), [Kernel]
    (the static kernel and the meaning it claims). [Obligations] are what the theorems rest
-   on; [DesignRequirements] are stated properties the theorems do not need (each says
-   why it is there). NOTE.md maps every definition to AI-scoping.md and records the
-   report's gaps. *)
+   on; some of their conjuncts only decide which summaries are ADMISSIBLE and are marked
+   so (exactness comes from the run semantics alone). [DesignRequirements] are whole
+   properties the theorems do not need (each says why it is there). NOTE.md maps every
+   definition to AI-scoping.md, lists what is trusted (§5), and records the report's gaps. *)
 
 From Coq Require Import ZArith List Bool PArray.
 From PS Require Import Syntax Values Interp.
@@ -62,7 +70,9 @@ Definition fsnap : Type := list (list Z * list Z).   (* io_fs: name, contents *)
 
 Record Doc : Type := mkDoc { d_files : fsnap; d_main : list Z }.
 
-(* The world fixes what a job IS; the kernel never chooses it (review 1, H1). *)
+(* The world fixes what a job IS; the kernel never chooses it (review 1, H1). World and
+   Observation are DEFINITIONS the verdict trusts: only FaithfulEngine connects them to
+   the oracle (NOTE.md §5). *)
 Record World : Type := mkWorld {
   (* the job's io: argv `-interaction=nonstopmode -halt-on-error main`, the oracle's
      environment, the installation's kpathsea tables, io_fs = the installation's tree
@@ -148,14 +158,24 @@ Definition protocol_functional_stmt (E : Engine) (O : Observation) (W : World) :
    OracleError, C-99). *)
 Inductive OracleOut : Type := OVerdict (v : Verdict) | OTimeout | ORefused.
 
-(* Owner ruling of 2026-11-07, item 5: a verdict names its installation. *)
+(* How a work root resolves file names. The model's lookups compare names byte for byte
+   (Boundary.v l.394, list_eq_dec_bool). The oracle's container work root on the Mac is
+   case- and Unicode-normalisation-insensitive, CI's Linux one is not (_oracle.py
+   l.905-924, measured there; review 3, F6). *)
+Record FsSem : Type := mkFsSem { fs_case_fold : bool; fs_normalise : bool }.
+Definition fs_exact : FsSem := mkFsSem false false.
+
+(* Owner ruling of 2026-11-07, item 5: a verdict names its installation: the pdfTeX
+   revision, the architecture's char signedness, the tree's digest, and the work root's
+   name semantics, which must be the model's. *)
 Record Installation : Type := mkInst {
-  inst_rev : list Z; inst_char_signed : bool; inst_tree : list Z }.
+  inst_rev : list Z; inst_char_signed : bool; inst_tree : list Z; inst_fs : FsSem }.
 
 Definition Installed (E : Engine) (W : World) (inst : Installation) (d : Doc) : Prop :=
   e_rev E = inst_rev inst /\
   io_char_signed (w_doc_io W d) = inst_char_signed inst /\
-  w_tree_digest W (w_doc_io W d) = inst_tree inst.
+  w_tree_digest W (w_doc_io W d) = inst_tree inst /\
+  inst_fs inst = fs_exact.
 
 (* ADR-015's one premise about the world: wherever the model has a verdict, the oracle
    has no other one. Stuck models, timeouts and refusals do not falsify it; an oracle
@@ -187,15 +207,6 @@ Inductive LevelView : Type :=
 | LvTerminal                                  (* level 0: the terminal / first line *)
 | LvFile (name line col scan : Z)             (* name field, line, loc - start, state_field *)
 | LvToks (ttype startp : Z) (rest : list Z).  (* token_type, start pointer, unread tokens *)
-
-(* A level's identity, unchanged while it is read from. *)
-Definition same_level (l1 l2 : LevelView) : Prop :=
-  match l1, l2 with
-  | LvTerminal, LvTerminal => True
-  | LvFile n _ _ _, LvFile n' _ _ _ => n = n'
-  | LvToks ty sp _, LvToks ty' sp' _ => ty = ty' /\ sp = sp'
-  | _, _ => False
-  end.
 
 (* A token as the kernel sees it: a character with its category, or a control sequence
    BY NAME (a concrete cs token is a hash address, AI-2). *)
@@ -241,8 +252,13 @@ Inductive LevelEvent : Type :=
 
 (* The report's `step*` (§2.1), the subject of AI-7, with the control events the kernel
    needs. A configuration may hold control state outside the PS store (AI-7's KILL (c)).
-   [dispatch], [lev], [scan] and [pb] are AI-7's to define against the program text;
-   [lev_coherent_stmt] (§9) ties [lev] to the stack, the rest are trusted (NOTE.md §5). *)
+   [dispatch], [lev], [scan] and [pb] are AI-7's to define against the program text.
+   [lev_coherent_stmt] (§9) ties [lev]'s depths to the stack's height; [lev]'s level
+   labels, [dispatch], [scan], [pb], and R's step and store between a job's start and its
+   outcome are TRUSTED for what the side claims mean (a hole is this argument's level,
+   the table is the scanner's, the page builder is its own segment). The verdict trusts
+   none of them: §10's theorems are proved for every Layout and Resumable that meet the
+   Obligations (NOTE.md §5). *)
 Record Resumable : Type := mkRes {
   conf : Type;
   store : conf -> state;
@@ -253,14 +269,19 @@ Record Resumable : Type := mkRes {
   dispatch : conf -> option (option (Z * Z * Z));
   lev : conf -> option LevelEvent;
   (* the step that produced c finished scanning one macro argument: macro_call stored
-     the pointer p to its token list ts in pstack (pdftex.web §392 ff.; later copied
-     into param_stack, l.9362-9369) *)
+     the pointer p to its token list ts in pstack (pdftex.web l.9391-9542, "Tidy up the
+     parameter just scanned"; later copied into param_stack, l.9362-9369) *)
   scan : conf -> option (Z * list Z);
   (* Some true: at build_page's entry; Some false: just returned from it *)
   pb : conf -> option bool }.
 
 Section Runs.
 Variable R : Resumable.
+
+(* c' is reached from c in zero or more steps. *)
+Inductive Reach : conf R -> conf R -> Prop :=
+| reach_refl : forall c, Reach c c
+| reach_step : forall c c1 c', step R c = SNext c1 -> Reach c1 c' -> Reach c c'.
 
 (* c' is the first configuration after c (at least one step) where P holds; Q holds at c
    and at every configuration strictly between. *)
@@ -269,12 +290,14 @@ Inductive Until (P Q : conf R -> Prop) : conf R -> conf R -> Prop :=
 | until_more : forall c c1 c', Q c -> step R c = SNext c1 -> ~ P c1 ->
     Until P Q c1 c' -> Until P Q c c'.
 
-(* c' is the n-th configuration after c (from 0) where P holds; Q holds before it. *)
+(* c' is the n-th configuration after c (from 0) where P holds; Q holds at every
+   configuration STRICTLY between c and c' (not at c: a segment may start where its own
+   end condition holds, e.g. at the page builder's entry; review 3, PORT-L1). *)
 Inductive NthAfter (P Q : conf R -> Prop) : nat -> conf R -> conf R -> Prop :=
-| nth_here : forall c c1, Q c -> step R c = SNext c1 -> P c1 -> NthAfter P Q 0 c c1
-| nth_skip : forall n c c1 c', Q c -> step R c = SNext c1 -> ~ P c1 ->
+| nth_here : forall c c1, step R c = SNext c1 -> P c1 -> NthAfter P Q 0 c c1
+| nth_skip : forall n c c1 c', step R c = SNext c1 -> ~ P c1 -> Q c1 ->
     NthAfter P Q n c1 c' -> NthAfter P Q n c c'
-| nth_count : forall n c c1 c', Q c -> step R c = SNext c1 -> P c1 ->
+| nth_count : forall n c c1 c', step R c = SNext c1 -> P c1 -> Q c1 ->
     NthAfter P Q n c1 c' -> NthAfter P Q (S n) c c'.
 
 Inductive HaltsBefore (P Q : conf R -> Prop) : conf R -> Z -> state -> Prop :=
@@ -288,6 +311,9 @@ Inductive StuckFrom : conf R -> stuck -> state -> Prop :=
 
 End Runs.
 
+(* AI-7's step* agrees with the engine at the start and on the outcome. It says nothing
+   about the configurations in between: that they are pdfTeX's program points is AI-7's
+   construction and is trusted for the side claims' meaning (review 3, M4; NOTE.md §5). *)
 Definition ai7_agrees_stmt (E : Engine) (R : Resumable) : Prop :=
   forall x,
     store R (start R x) = e_init E x /\
@@ -305,7 +331,8 @@ Variables (L : Layout) (R : Resumable).
 
 (* Bnd(s, p, τ) of §2.1: at a dispatch point, the main file's level at (line, col) over
    the terminal level, with backed-up token lists τ on top (F4: position is (line, col);
-   input_ln strips trailing spaces and next_line appends \endlinechar, l.8811). *)
+   input_ln strips trailing spaces and next_line's file branch appends \endlinechar,
+   pdftex.web l.8862-8863). *)
 Definition Bnd (c : conf R) (main line col scan : Z) (tau : list (Z * list Z))
     (pend : option (Z * Z * Z)) : Prop :=
   dispatch R c = Some pend /\
@@ -314,8 +341,9 @@ Definition Bnd (c : conf R) (main line col scan : Z) (tau : list (Z * list Z))
           ++ [LvFile main line col scan; LvTerminal]).
 
 (* BndTok(s, ℓ, k) of §2.1: at a dispatch point, the top of the input stack is a
-   token-list level of type [ty] with [rest] unread, over [depth] levels. Inside a hole,
-   every segment after the first starts at such a boundary. *)
+   token-list level of type [ty] with [rest] unread, over [depth] levels. This is where a
+   kernel is meant to cut inside a hole; nothing requires it (AtBoundary also admits
+   every stack and page-builder event). *)
 Definition BndTok (c : conf R) (ty startp : Z) (rest : list Z) (depth : nat)
     (pend : option (Z * Z * Z)) : Prop :=
   dispatch R c = Some pend /\
@@ -334,25 +362,31 @@ Definition hist_ok (c : conf R) : Prop :=
 Definition PageStart (c : conf R) : Prop := pb R c = Some true.
 Definition PageEnd (c : conf R) : Prop := pb R c = Some false.
 
-(* A hole's level (a parameter level at depth d) is popped. *)
+(* The level at depth d is popped. With the stack's height coherent (§9), the first such
+   pop after a push at depth d is that level's own pop, whatever [lev] calls the level;
+   one step may hide a matched pop and push (review 3, F3), which only lengthens what a
+   hole spans. *)
 Definition HoleEnd (d : nat) (c : conf R) : Prop :=
-  exists sp r, lev R c = Some (EvPop (LvToks tt_parameter sp r) d).
+  exists lv, lev R c = Some (EvPop lv d).
 
 End Boundaries.
 
 (* ======================================================================== §5 tokens, Copy *)
 
-(* The tokenization-time environment of §2.1: what get_next reads besides the bytes. *)
+(* The tokenization-time environment of §2.1: what get_next reads besides the bytes.
+   §2.1 also lists the scanner's state; the state that shapes an argument's first token
+   is the one at the scan's START, which no event marks, so it is not stated (review 3,
+   F7). *)
 Record TokEnv : Type := mkTokEnv {
   te_cat : list Z;                    (* \catcode of bytes 0..255 *)
-  te_endlinechar : Z;
-  te_scan_state : Z }.
+  te_endlinechar : Z }.
 
-(* An argument as the kernel cut it: its tokens; the environment the kernel derived them
-   under; and WHICH scan reads it: the [arg_scan]-th argument scan (from 0) after the
-   segment's start (review 1, H2: naming the scan, rather than every scan, is what makes
-   the statement satisfiable; review 2, F-2: it ties a hole to THIS command's argument). *)
-Record Arg : Type := mkArg { arg_toks : list ktok; arg_env : TokEnv; arg_scan : nat }.
+(* An argument as the kernel cut it: its tokens, the environment the kernel derived them
+   under, and where the engine scans it: [Some n], the n-th argument scan (from 0) after
+   the segment's start; [None], scanned before this segment began (by a command whose
+   execution a page-builder segment or a hole's pop interrupted; review 3, F2). A hole
+   ties to its argument by these tokens (§9), not by the scan. *)
+Record Arg : Type := mkArg { arg_toks : list ktok; arg_env : TokEnv; arg_scan : option nat }.
 
 (* Copy(Arg i, C_i) of §2.2, as a template. A copy made through \protected@write holds
    the \edef-expansion of the argument, with protected and unexpandable tokens kept (for
@@ -417,19 +451,23 @@ Arguments key_reads {SK AV}.
 
 Definition Delta : Type := list (Z * (Z * Z)).   (* capacity global, (peak, end) increment *)
 
-(* R of §2.2, RELATIVE to the use-site state (review 1, H4): [Post w d] applies the
-   abstract write set w; [Ends rc pdf err w]: the job halts inside the segment, and the
-   pass's abstract files are the use-site state's with w applied (earlier
-   \immediate\writes kept, F8); [Hole i w_h k]: the engine executes argument i as a
-   parameter level pushed in the state the use-site state becomes under w_h, and k gives
-   the rest of the segment from the state where that level is popped. *)
+(* R of §2.2, RELATIVE to the use-site state (review 1, H4):
+   - [Post w d]: the segment runs to its end; the state there is the use-site state with
+     the abstract write set w applied; d gives the capacity increments FROM the use-site
+     state, so they may grow with the arguments' sizes (§2.2: "affine in the argument's
+     size"; review 3, F10);
+   - [Ends rc pdf err w]: the job halts inside the segment, and the pass's abstract files
+     are the use-site state's with w applied (earlier \immediate\writes kept, F8);
+   - [Hole i j w_h k]: the j-th time from here that the engine pushes a parameter level
+     holding argument i's tokens, in the state the use-site state becomes under w_h; k
+     gives the rest of the segment from the state where that level is popped. *)
 Inductive Res (Wr A : Type) : Type :=
-| Post (w : Wr) (d : Delta)
+| Post (w : Wr) (d : A -> Delta)
 | Ends (rc : Z) (pdf : bool) (err : option ErrInfo) (w : Wr)
-| Hole (i : nat) (w_h : Wr) (k : A -> Res Wr A).
+| Hole (i j : nat) (w_h : Wr) (k : A -> Res Wr A).
 Arguments Post {Wr A} w d.
 Arguments Ends {Wr A} rc pdf err w.
-Arguments Hole {Wr A} i w_h k.
+Arguments Hole {Wr A} i j w_h k.
 
 Record Seg (SK : Type) : Type := mkSeg { sg_kind : SK; sg_args : list Arg }.
 Arguments mkSeg {SK}.
@@ -464,7 +502,7 @@ Record Kernel (L : Layout) (R : Resumable) : Type := mkKernel {
   k_cap_ok : kA -> Delta -> bool;
   k_depth : kA -> nat;                            (* levels below the input stack's top *)
   k_open : kA -> list nat;                        (* depths of the open holes, innermost first *)
-  k_popped : kA -> option nat;                    (* a parameter level at this depth was just popped *)
+  k_popped : kA -> option nat;                    (* the level at this depth was just popped *)
   k_copies : kA -> list (kCopyId * CopyVal);
   k_fuel : nat;
   (* meaning side *)
@@ -571,10 +609,11 @@ Fixpoint select (a : kA K) (u : Seg (kSK K)) (cs : Summary (kG K) (kWr K) (kA K)
 
 Definition Frame : Type := (nat * (kA K -> Res (kWr K) (kA K)))%type.
 
-(* §2.3's fold, ONE pass. At each boundary the fold first asks whether a hole's level
-   was just popped (k_popped, exact by popped_exact_stmt): if so it MUST be the innermost
-   frame's, and that frame's continuation resumes here and nowhere else (review 2, S1).
-   The abstract open-hole depths must equal the frames' at every step. *)
+(* §2.3's fold, ONE pass. At each boundary the fold first asks whether the level at some
+   depth was just popped (k_popped, exact at every open hole's depth by
+   popped_exact_stmt): if so it MUST be the innermost frame's depth, and that frame's
+   continuation resumes here and nowhere else (review 2, S1). Otherwise the abstract
+   open-hole depths must equal the frames'. *)
 Fixpoint fold (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) {struct n}
   : PassRes (kF K) :=
   match n with
@@ -583,9 +622,7 @@ Fixpoint fold (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) {struct n}
     match k_popped K a with
     | Some d =>
       match fr with
-      | (d', k) :: fr' =>
-        if Nat.eqb d d' && nat_list_eqb (k_open K a) (map fst fr')
-        then res n' B fr' a (k a) else POutside WHole
+      | (d', k) :: fr' => if Nat.eqb d d' then res n' B fr' a (k a) else POutside WHole
       | [] => POutside WHole
       end
     | None =>
@@ -613,9 +650,10 @@ with res (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) (r : Res (kWr K) (
   | O => POutside WFuel
   | S n' =>
     match r with
-    | Post w d => if k_cap_ok K a d then fold n' B fr (k_apply K a w) else POutside WCapacity
+    | Post w d =>
+        if k_cap_ok K a (d a) then fold n' B fr (k_apply K a w) else POutside WCapacity
     | Ends rc pdf err w => PEnded rc pdf err (k_files K (k_apply K a w))
-    | Hole _ w_h k =>
+    | Hole _ _ w_h k =>
       let a_h := k_apply K a w_h in fold n' B ((k_depth K a_h, k) :: fr) a_h
     end
   end.
@@ -667,46 +705,62 @@ Definition env_holds (env : TokEnv) (c : conf R) : Prop :=
   (forall b, 0 <= b < 256 -> l_cat L (store R c) b = Some (nth (Z.to_nat b) (te_cat env) 0)) /\
   l_endlinechar L (store R c) = Some (te_endlinechar env).
 
-(* The scan of argument arg, reached from the segment's start c before its end:
-   the tokens it stored decode to the kernel's, and if it read from a file level, the
-   environment is the one the kernel derived them under. This is the TOKENIZATION-TIME
-   TABLE (§2.1, the scoping's M2), stated where the scanner reads (review 2, F-1). *)
-Definition ArgScanned (endP : conf R -> Prop) (arg : Arg) (c c_s : conf R) (p : Z) : Prop :=
-  exists ts, NthAfter R is_scan (fun x => ~ endP x) (arg_scan arg) c c_s /\
+(* The n-th argument scan after the segment's start c, before the segment's end: the
+   tokens it stored decode to the kernel's, and if it read from a file level, the
+   catcodes and \endlinechar are the ones the kernel derived them under. This is the
+   TOKENIZATION-TIME TABLE (§2.1, the scoping's M2), stated where the scanner reads
+   (review 2, F-1). It is read at the scan's END: exact for catcodes, since macro_call
+   scans without expansion and no assignment can run; not for tokens made before the
+   scan began (a look-ahead backed up by \futurelet), nor for a line next_line loaded,
+   with its \endlinechar, before an assignment to \endlinechar (review 3, F7, L4). *)
+Definition ArgScanned (endP : conf R -> Prop) (n : nat) (arg : Arg) (c c_s : conf R) : Prop :=
+  exists p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s /\
     scan R c_s = Some (p, ts) /\ decode L (store R c_s) ts = Some (arg_toks arg) /\
     (forall nm ln co st lvs, l_stack L (store R c_s) = Some (LvFile nm ln co st :: lvs) ->
-       env_holds (arg_env arg) c_s /\ st = te_scan_state (arg_env arg)).
+       env_holds (arg_env arg) c_s).
 
 (* Where a segment's summary must stop: its own end, the page builder's entry (so the
    page builder, fire_up and the \output tokens it pushes are always outside the
-   triggering summary, looked up per state: no page-safety assumption anywhere), or the
-   pop of an OPEN hole's level, whose depths the use-site state lists (review 2, F-5). *)
+   triggering summary, looked up per state: no page-safety assumption anywhere), or a
+   pop at an OPEN hole's depth, which the use-site state lists (review 2, F-5). *)
 Definition SegEnd (opens : list nat) (B : kBody K) (u : Seg (kSK K)) (c c' : conf R) : Prop :=
   k_segend K B u c c' \/ PageStart R c' \/ (exists d, In d opens /\ HoleEnd R d c').
 
-(* What one case of a summary promises from c, which the use-site state a describes. *)
+(* The step that produced x pushed a parameter level whose token list decodes to toks:
+   the start pointer is [lev]'s label, the list at it is read through the Layout. *)
+Definition PushOf (toks : list ktok) (x : conf R) : Prop :=
+  exists p r d ts, lev R x = Some (EvPush (LvToks tt_parameter p r) d) /\
+    l_toklist L (store R x) p = Some ts /\ decode L (store R x) ts = Some toks.
+
+(* What one case of a summary promises from c, which the use-site state a describes.
+   Conjuncts marked [admission] decide which summaries are admissible; no theorem of §10
+   uses them (Proofs.v), since exactness comes from the run semantics alone. *)
 Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf R)
     (r : Res (kWr K) (kA K)) {struct r} : Prop :=
   match r with
   | Post w d =>
-      caps_complete d -> caps_fit d c ->
-      exists c', Until R endP (fun x => hist_ok L R x /\ caps_within d c x) c c' /\
-                 hist_ok L R c' /\ caps_end d c c' /\ k_gamma K (k_apply K a w) c'
+      caps_complete (d a) -> caps_fit (d a) c ->
+      exists c', Until R endP (fun x => hist_ok L R x /\ caps_within (d a) c x) c c' /\
+                 hist_ok L R c' /\ caps_end (d a) c c' /\      (* [admission] *)
+                 k_gamma K (k_apply K a w) c'
   | Ends rc pdf err w =>
       exists st, HaltsBefore R endP (fun _ => True) c rc st /\
                  ob_pdf O st = pdf /\ ob_err O st = err /\
                  k_gamma_files K (k_files K (k_apply K a w)) (ob_files O st)
-  | Hole i w_h k =>
-      (* argument i is scanned (tokens and table as declared), then the engine pushes
-         THAT token list as a parameter level, at depth d, in γ(a under w_h); the
-         continuation is kept from the first pop at depth d after the push, which is
-         that level's own (lev_coherent_stmt) *)
-      exists arg c_s p c_h d ts,
+  | Hole i j w_h k =>
+      (* the j-th push from c, before the segment's end, of a parameter level holding
+         argument i's tokens [admission: which push, and its tokens]; it is pushed in
+         γ(a under w_h), at depth d. The continuation is kept from the first pop at
+         depth d after the push, which is that level's own (lev_coherent_stmt). The
+         hole spans the LEVEL's life: macro_call's conserve-stack-space loop pops an
+         exhausted argument level before a final macro's body is pushed, and back_input
+         pops a one-token argument at a \futurelet look-ahead, so the argument's last
+         command may run in the continuation (pdftex.web l.9357-9358, l.8274-8285;
+         review 3, F1, F8) *)
+      exists arg c_h lv d,
         nth_error (sg_args u) i = Some arg /\
-        ArgScanned endP arg c c_s p /\
-        Until R (fun x => exists ts', lev R x = Some (EvPush (LvToks tt_parameter p ts') d))
-              (fun x => hist_ok L R x /\ ~ endP x) c_s c_h /\
-        lev R c_h = Some (EvPush (LvToks tt_parameter p ts) d) /\
+        NthAfter R (PushOf (arg_toks arg)) (fun x => hist_ok L R x /\ ~ endP x) j c c_h /\
+        lev R c_h = Some (EvPush lv d) /\
         k_gamma K (k_apply K a w_h) c_h /\
         forall c_after, Until R (HoleEnd R d) (fun _ => True) c_h c_after ->
           forall a_after, k_gamma K a_after c_after ->
@@ -723,7 +777,9 @@ Definition KeyHolds (key : Key (kSK K) (kAV K)) (c : conf R) : Prop :=
 
 (* Sound Σ (§2.2), KEYED BY READ SET: from every configuration at a boundary whose
    observations satisfy the key, where an occurrence of u starts, and from every abstract
-   state describing it, the case it selects is kept. *)
+   state describing it, the case it selects is kept. The occurrence predicate and γ are
+   the kernel's, so "keyed by read set" binds only together with av_local_stmt and, for
+   AI-0c's PASS and KILL, the Treatment of §10b. *)
 Definition SoundEntry (key : Key (kSK K) (kAV K)) (cs : Summary (kG K) (kWr K) (kA K))
   : Prop :=
   forall B u c a r,
@@ -748,11 +804,14 @@ Definition cut_sound_stmt : Prop :=
   forall B a c, k_gamma K a c -> AtBoundary L R c ->
     match k_cut K B a with CutSeg u => k_occurs K B u c | _ => True end.
 
-(* The kernel knows EXACTLY when a parameter level has just been popped (both ways), so
-   the fold cannot pass a hole's own pop and resume at a later one (review 2, S1). *)
+(* What the kernel says was just popped was popped, and it reports every pop at an open
+   hole's depth, so the fold cannot pass a hole's own pop and resume at a later one
+   (review 2, S1). It need not report pops at other depths (review 3, COMP-2), so a
+   kernel may cut at the pop of an argument it runs inline. *)
 Definition popped_exact_stmt : Prop :=
   forall a c, k_gamma K a c ->
-    forall d, k_popped K a = Some d <-> HoleEnd R d c.
+    (forall d, k_popped K a = Some d -> HoleEnd R d c) /\
+    (forall d, In d (k_open K a) -> HoleEnd R d c -> k_popped K a = Some d).
 
 Definition segend_boundary_stmt : Prop :=
   forall B u c c', k_segend K B u c c' -> AtBoundary L R c'.
@@ -764,34 +823,33 @@ Definition depth_sound_stmt : Prop :=
 Definition cap_ok_sound_stmt : Prop :=
   forall a d c, k_cap_ok K a d = true -> k_gamma K a c -> caps_complete d /\ caps_fit d c.
 
-(* AI-7's stack events agree with the stack, one level change per step (review 2, S1b,
-   H-C2, F-4). This forces AI-7's step to expose each pop of back_input's and
-   macro_call's cleanup loops separately (pdftex.web: back_input; "Feed the macro body"). *)
+(* AI-7's stack events agree with the stack's HEIGHT on every step of a job: a push at
+   depth d goes from d levels to d+1, a pop at depth d from d+1 to d, and a step with no
+   event keeps the height. Only heights: pdfTeX changes the top level's fields in place
+   inside push_input/begin_token_list, begin_file_reading/start_input, back_input's
+   callers and show_context's walk, so comparing the levels' identities would force
+   AI-7's step to be atomic over each such window (review 3, PORT-M1, COMP-4). Quantified
+   over reachable configurations only, so unreadable states never reached are free. *)
 Definition lev_coherent_stmt : Prop :=
-  forall c c1, step R c = SNext c1 ->
+  forall x c c1, Reach R (start R x) c -> step R c = SNext c1 ->
     exists lvs lvs1, l_stack L (store R c) = Some lvs /\ l_stack L (store R c1) = Some lvs1 /\
     match lev R c1 with
-    | Some (EvPush lv d) => lvs1 = lv :: lvs /\ List.length lvs = d
-    | Some (EvPop lv d) =>
-        (exists top, lvs = top :: lvs1 /\ same_level top lv) /\ List.length lvs1 = d
-    | None =>
-        List.length lvs1 = List.length lvs /\
-        match lvs, lvs1 with
-        | top :: below, top1 :: below1 => same_level top top1 /\ below = below1
-        | [], [] => True
-        | _, _ => False
-        end
+    | Some (EvPush _ d) => List.length lvs = d /\ List.length lvs1 = S d
+    | Some (EvPop _ d) => List.length lvs = S d /\ List.length lvs1 = d
+    | None => List.length lvs1 = List.length lvs
     end.
 
 (* Per-pass start states (§2.4, §5): for every file system the abstract files allow, the
    pass's run of the WORLD's job reaches the body start in γ(a0). No history condition
    on the way: history is fatal_error_stop during initialization (pdftex.web l.33384,
-   then spotless at l.33402; review 2, S2); under -halt-on-error any error halts. *)
+   then spotless at l.33402; review 2, S2); under -halt-on-error any error halts. The
+   body start is the kernel's predicate: nothing here says it is \begin{document}
+   (review 3, L3). *)
 Definition a0_sound_stmt : Prop :=
   forall d cfg B f fs a,
     k_parse K d = Some (cfg, B) -> k_gamma_files K f fs -> k_a0 K cfg f = Some a ->
     exists c, Until R (k_body_start K cfg B) (fun _ => True) (start R (pass_io W d fs)) c /\
-              AtBoundary L R c /\ hist_ok L R c /\ k_gamma K a c /\ k_open K a = [].
+              AtBoundary L R c /\ hist_ok L R c /\ k_gamma K a c.
 
 Definition init_files_sound_stmt : Prop :=
   forall d cfg B, k_parse K d = Some (cfg, B) ->
@@ -824,13 +882,15 @@ Record Obligations : Prop := mkObligations {
 Definition av_local_stmt : Prop :=
   forall av l s1 s2, obs_agree l s1 s2 -> (k_av_gamma K av l s1 <-> k_av_gamma K av l s2).
 
-(* Every argument the kernel cut, not only a hole's, is the one the engine scanned, with
-   the declared table: the tokenization-time table for shape-tested and copied
-   arguments (guards and Copy rely on the tokens, the composition does not). *)
+(* Every argument the kernel cut that is scanned inside its segment is the one the engine
+   scanned there, with the declared table: the tokenization-time table for shape-tested
+   and copied arguments (guards and Copy rely on the tokens, the composition does not).
+   An argument scanned before its segment began ([arg_scan] = None) is checked where it
+   was scanned, and its hole by its tokens at the push. *)
 Definition args_scanned_stmt : Prop :=
   forall B u c a, k_gamma K a c -> AtBoundary L R c -> k_occurs K B u c ->
-    forall i arg, nth_error (sg_args u) i = Some arg ->
-      exists c_s p, ArgScanned (SegEnd (k_open K a) B u c) arg c c_s p.
+    forall i arg n, nth_error (sg_args u) i = Some arg -> arg_scan arg = Some n ->
+      exists c_s, ArgScanned (SegEnd (k_open K a) B u c) n arg c c_s.
 
 (* γ keeps every Copy it records: the token list in mem decodes to the template, so a
    shipout or .aux read executes exactly those tokens. Consumed by output-routine
@@ -918,6 +978,47 @@ Definition ai0c_no_contradiction_stmt (battery : list Witness) : Prop :=
 
 End Judgement.
 
+(* ======================================================================== §10b treatment *)
+
+(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; review 3, H1).
+   §10's theorems hold for EVERY kernel that meets the Obligations, an engine-simulating
+   one included (γ = equality of configurations, one cache entry with an empty key). So
+   "a sound treatment exists" is met trivially and "the only sound treatment is Outside"
+   can never fire. The KILL's own words name the restriction: "without concrete layout".
+   A TREATMENT is a kernel that meets the Obligations and the DesignRequirements and whose
+   meaning cannot tell apart two configurations that §3.1's observers read alike: γ, the
+   occurrence predicate and every cached key are closed under [same_obs].
+   - [same_obs] is a parameter that part (3) must fix from §3.1. Equality makes the
+     restriction empty; it constrains only if it forgets node-list contents beyond the
+     observers. It must keep what the Obligations ask γ to know (the stack's height, the
+     events, the history), or no kernel is a treatment.
+   - It binds only with a step* that is not coarser than pdfTeX's program (a step* that
+     runs the whole job in one step makes every configuration alike; NOTE.md §5).
+   - It does not exclude a kernel keyed on one document's text. PASS (3) excludes that by
+     protocol: the kernel is frozen before the sealed witnesses are drawn. *)
+Section Treatment.
+Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
+          (same_obs : conf R -> conf R -> Prop).
+
+Definition ObsClosed (P : conf R -> Prop) : Prop :=
+  forall c c', same_obs c c' -> P c -> P c'.
+
+Definition Treatment (K : Kernel L R) : Prop :=
+  Obligations E O W L R K /\ DesignRequirements W L R K /\
+  (forall a, ObsClosed (k_gamma K a)) /\
+  (forall B u, ObsClosed (k_occurs K B u)) /\
+  (forall key cs, In (key, cs) (k_cache K) -> ObsClosed (KeyHolds L R K key)).
+
+(* PASS (3): a treatment gives document d a verdict. *)
+Definition ai0c_treats_stmt (d : Doc) : Prop :=
+  exists K : Kernel L R, Treatment K /\ is_outside (decide_doc L R K d) = false.
+
+(* KILL: every treatment is Outside on d. *)
+Definition ai0c_kill_stmt (d : Doc) : Prop :=
+  forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true.
+
+End Treatment.
+
 (* ======================================================================== §11 tests *)
 
 (* The functional loop on run_to_fixpoint's cases; the abstract file system is a pass
@@ -958,12 +1059,22 @@ Example four_passes : protocol_loop toy_four O = KReady := eq_refl.
 Definition toy_fail_pdf (f : nat) : PassRes nat := PEnded 1 true None (S f).
 Example fail_with_pdf : protocol_loop toy_fail_pdf O = KNotReady 1 true None := eq_refl.
 
-(* The relational loop, as derivations on the same patterns. *)
-Definition rel_of (p : nat -> PassRes nat) (s : nat) (o : PassOut nat) : Prop :=
+(* The relational loop over a deterministic pass function. *)
+Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) : Prop :=
   match p s, o with
   | PEnded rc pdf err s', PO rc' pdf' err' s'' => rc = rc' /\ pdf = pdf' /\ err = err' /\ s' = s''
   | _, _ => False
   end.
+
+(* The relation and the function agree for EVERY deterministic pass, so no relational
+   test can pass with a wrong LoopRel that the functional tests would catch (review 3,
+   F4: two wrong LoopRels passed all of version 3's tests). Proved in Proofs.v, which
+   also derives, from it, that no toy has a second verdict. *)
+Definition loop_rel_agrees_stmt : Prop :=
+  forall (Fx : Type) (p : Fx -> PassRes Fx) (f0 : Fx),
+    (protocol_loop p f0 = KReady <-> exists e, LoopRel (rel_of p) 0 f0 VCompiles e) /\
+    (forall rc pdf err,
+       protocol_loop p f0 = KNotReady rc pdf err <-> LoopRel (rel_of p) 0 f0 (VFails rc pdf) err).
 
 Example h1_rel : LoopRel (rel_of toy_h1) 0 0%nat VCompiles None.
 Proof.
@@ -1000,6 +1111,14 @@ Proof.
       * reflexivity.
 Qed.
 
+(* The oscillating .aux: the confirming pass's verdict, not the first rc-0 pass's. *)
+Example oscillating_rel : LoopRel (rel_of toy_osc) 0 0%nat (VFails 1 false) None.
+Proof.
+  change (VFails 1 false) with (verdict_of 1 false).
+  eapply lr_confirm with (pdf := true) (err := None) (s' := 1%nat) (s'' := 2%nat);
+    repeat split.
+Qed.
+
 Example four_passes_rel : LoopRel (rel_of toy_four) 0 0%nat VCompiles None.
 Proof.
   eapply lr_retry with (rc := 1) (pdf := false) (err := None) (s' := 1%nat).
@@ -1013,4 +1132,20 @@ Proof.
     + change VCompiles with (verdict_of 0 true).
       eapply lr_confirm with (pdf := true) (err := None) (s' := 3%nat) (s'' := 4%nat);
         repeat split.
+Qed.
+
+Example fail_with_pdf_rel : LoopRel (rel_of toy_fail_pdf) 0 0%nat (VFails 1 true) None.
+Proof.
+  eapply lr_retry with (rc := 1) (pdf := true) (err := None) (s' := 1%nat).
+  - repeat split.
+  - discriminate.
+  - cbv; auto.
+  - eapply lr_retry with (rc := 1) (pdf := true) (err := None) (s' := 2%nat).
+    + repeat split.
+    + discriminate.
+    + cbv; auto.
+    + eapply lr_fail_last with (s' := 3%nat).
+      * repeat split.
+      * discriminate.
+      * reflexivity.
 Qed.

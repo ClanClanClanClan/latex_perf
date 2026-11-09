@@ -1,26 +1,41 @@
-(* AI-0c part 1, version 4: what a hole can STATE. Review 3 proved, against version 3,
+(* AI-0c part 1, version 5: what a hole can STATE. Review 3 proved, against version 3,
    that the scoping's own holes could not be stated for any kernel (review3/faith/probe/
    Hole2.v, vacuity3/HoleSplit.v, port2/new/ScanAnchor.v, port2/new/Coherence.v). Each
-   test below is the same situation as a small trace of input-stack events, coherent
-   with its stack by a checked computation, and a proof that version 4 states it:
+   test below is such a situation as a small trace of input-stack events, coherent with
+   its stack by a checked computation, and a proof that the statements can state it, with
+   the segment's end condition SegEnd as SoundEntry would give it.
 
-   1. \emph's #1 (AI-scoping §7.2, §7.5 "HOLE #1"): the list of #1 is pushed when
-      pass_text skips the math branch, again when \text@command scans {#1}, its copy when
-      \text@command's body reads its own #1, and only then for the EXECUTION. Version 4's
-      hole names it: the 4th push (j = 3) of a parameter level holding #1's tokens.
+   1. \emph{x} in horizontal mode, in the order TL2026's latex.ltx and pdfTeX run it
+      (review 4's faithfulness lens measured it with \tracingmacros=2; its trace,
+      review4/faith/coq/EmphReal.v, is used here): #1's tokens are pushed when pass_text
+      skips \nfss@text{\em #1}, when \text@command scans {#1}, twice for \text@command's
+      copy (\edef ... \unexpanded{#1}, and \check@nocorr@'s scan), once for
+      \check@nocorr@'s own copy (\def\reserved@b{#1}), and only then for the EXECUTION at
+      \check@icl's \futurelet: the 6th push, j = 5. The argument is declared scanned before
+      the segment, and the declaration is admissible: the copies' scans come after a push.
    2. \def\foo#1#2{#1#2}: both arguments are scanned before #1 is pushed. A second hole,
       for #2, in #1's continuation.
-   3. \textbf{x} at a paragraph start in vertical mode: the scan, then new_graf's
-      build_page, then the push. The segment that resumes after the page builder holes
-      an argument scanned before it; the segment before it states the scan and the
-      tokenization-time table there.
+   3. \textbf{x} at a paragraph start in vertical mode, in the measured order (review 4,
+      review4/faith/coq/PageReal.v): the scan; pass_text's push of #1; new_graf's
+      build_page; \everypar's \par and \noindent, each entering the page builder again;
+      then \text@command's pushes and the execution, the 5th push after the last return
+      from build_page (j = 4). The segment before the page builder states the scan and
+      the tokenization-time table, and could not have declared the argument scanned
+      before it.
    4. A segment that starts AT the page builder's entry, where its own end condition
-      holds, takes a hole (review 3, PORT-L1).
+      holds, takes a hole (review 3, PORT-L1). HYPOTHETICAL in LaTeX: the only push inside
+      build_page is fire_up's \output, read up to its brace, so LaTeX's page-builder
+      segments are Post or Ends (review 4, FA-7). The test shows what the statement allows.
    5. pdfTeX's in-place stack windows (begin_file_reading then start_input's name:=,
       show_context's walk) are coherent statement by statement (review 3, PORT-M1).
 
-   The kernel in every test is the plainest one: γ a c := a = c. These are statements
-   about what CAN be said; nothing here is a treatment of a real document. *)
+   Simplifications, which the statements do not depend on: the plainest kernel
+   (γ a c := a = c); the history is spotless and there are no capacity globals, so hist_ok
+   and the capacity conditions hold throughout; a trace shows the new level on top at its
+   push step, where a statement-level step* would show it a few statements later
+   (AI0c.v §3; heights are all coherence compares). These are statements about what CAN be
+   said: the same hole can also be stated for a j that names a copy (review 4, A4), so
+   that j is the execution is the kernel's choice. *)
 From Coq Require Import ZArith List Bool PArray Uint63 Lia.
 From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c.
@@ -37,11 +52,11 @@ Definition io0 : io := mkio [] [] [] true [] 0 [] [] [] [] [] [] [] [].
 Definition st_at (n : nat) : state :=
   mkst (PArray.make 1%uint63 empty_block) 0 0 (Z.of_nat n) io0.
 
-(* tokens: 7 is the letter x, 8 the letter y; lists in mem: 10 and 11 hold x, 12 holds y *)
+(* tokens: 7 is the letter x, 8 the letter y; lists in mem: 10, 11 and 13 hold x, 12 holds y *)
 Definition ltok (_ : state) (t : Z) : option ktok :=
   if t =? 7 then Some (KChar 11 120) else if t =? 8 then Some (KChar 11 121) else None.
 Definition ltoklist (_ : state) (p : Z) : option (list Z) :=
-  if (p =? 10) || (p =? 11) then Some [7] else if p =? 12 then Some [8] else None.
+  if (p =? 10) || (p =? 11) || (p =? 13) then Some [7] else if p =? 12 then Some [8] else None.
 
 Section Trace.
 Variable tr : list TC.
@@ -58,14 +73,15 @@ Definition Ltr : Layout :=
   mkLayout (fun st => Some (tc_stack (at_ (Z.to_nat (fsp st))))) ltok ltoklist
            (fun _ _ => Some 0) (fun _ => Some 13) (fun _ => Some 0) [].
 
-(* The plainest kernel: an abstract state IS a configuration. *)
-Definition Ktr : Kernel Ltr Rtr :=
+(* The plainest kernel: an abstract state IS a configuration; its segments end where
+   [ends] says. *)
+Definition Ktr (ends : nat -> Prop) : Kernel Ltr Rtr :=
   mkKernel Ltr Rtr nat unit nat unit unit unit unit unit unit
     (fun _ => None) (fun _ => tt) (fun _ _ => None) (fun _ w => w) (fun _ => tt)
     (fun _ _ => CutStuck) [] (fun _ _ => false) (fun _ _ => true) (fun _ _ _ => None)
     (fun _ _ => true) (fun _ => O) (fun _ => []) (fun _ => None) (fun _ => []) O
     (fun a c => a = c) (fun _ _ => True) (fun _ _ _ => True) (fun _ _ _ => True)
-    (fun _ _ _ => True) (fun _ _ _ _ => False) (fun _ _ _ => False)
+    (fun _ _ _ => True) (fun _ _ _ c' => ends c') (fun _ _ _ => False)
     (fun _ => mkInst [] true [] fs_exact) (fun _ _ => None).
 
 (* heights agree with the events, checked by computation *)
@@ -117,6 +133,29 @@ Lemma pushof_intro : forall x p r d ts toks,
   PushOf Ltr Rtr toks x.
 Proof. intros x p r d ts toks H1 H2 H3. exists p, r, d, ts. auto. Qed.
 
+(* In a trace, c' is reachable from c exactly when c <= c' < length. *)
+Lemma reach_le : forall a b, Reach Rtr a b -> (a <= b)%nat.
+Proof.
+  intros a b H. induction H as [c|c c1 c' Hs _ IH]; [lia|].
+  simpl in Hs. destruct (Nat.ltb (S c) (List.length tr)); [injection Hs as <-; lia|discriminate].
+Qed.
+
+Lemma reach_up : forall k a, (a + k < List.length tr)%nat -> Reach Rtr a (a + k)%nat.
+Proof.
+  induction k as [|k IH]; intros a H; [rewrite Nat.add_0_r; constructor|].
+  eapply reach_step with (c1 := S a).
+  - simpl. destruct (Nat.ltb (S a) (List.length tr)) eqn:E; [reflexivity|].
+    apply Nat.ltb_ge in E. lia.
+  - replace (a + S k)%nat with (S a + k)%nat by lia. apply IH. lia.
+Qed.
+
+Lemma nthafter_reach : forall P Q n c c', NthAfter Rtr P Q n c c' -> (c < c')%nat.
+Proof.
+  intros P Q n c c' H; induction H as [c c1 Hs _ | n c c1 c' Hs _ _ _ IH | n c c1 c' Hs _ _ _ IH];
+    simpl in Hs; destruct (Nat.ltb (S c) (List.length tr)); try discriminate;
+    injection Hs as <-; lia.
+Qed.
+
 End Trace.
 
 Lemma until_first : forall R P Q c c' c1,
@@ -127,20 +166,34 @@ Proof.
   - rewrite Hs in Hs'. injection Hs' as <-. contradiction.
 Qed.
 
+Lemma nthafter_det : forall R P Q n c c1,
+  NthAfter R P Q n c c1 -> forall c2, NthAfter R P Q n c c2 -> c1 = c2.
+Proof.
+  intros R P Q n c c1 Hfirst. induction Hfirst; intros c2 Hother; inversion Hother; subst;
+  repeat match goal with
+  | Ha : step _ ?x = SNext ?a, Hb : step _ ?x = SNext ?b |- _ =>
+      rewrite Ha in Hb; injection Hb as Hb; subst
+  end; try contradiction; try reflexivity; eauto.
+Qed.
+
 Ltac hist := exists 0; split; [reflexivity|unfold warning_issued; lia].
-Ltac not_end := let H := fresh in intro H; vm_compute in H;
-  repeat (match goal with H0 : _ \/ _ |- _ => destruct H0 as [H0|H0] end); discriminate.
+(* ~ SegEnd at a configuration that is not one of the segment's ends *)
+Ltac not_end := let H := fresh in let dd := fresh in let Hin := fresh in
+  intro H; unfold SegEnd in H; destruct H as [H|[H|[dd [Hin _]]]];
+  [ vm_compute in H; discriminate | vm_compute in H; discriminate | destruct Hin ].
 Ltac qtac := split; [hist | not_end].
 Ltac notpush := let p := fresh in let r := fresh in let d := fresh in let ts := fresh in
   let H := fresh in intros (p & r & d & ts & H & _); vm_compute in H; discriminate H.
-Ltac walk_push :=
+Ltac walk_push_with q :=
   repeat (first
     [ eapply nth_here; [reflexivity | eapply pushof_intro; reflexivity]
-    | eapply nth_count; [reflexivity | eapply pushof_intro; reflexivity | qtac | ]
-    | eapply nth_skip; [reflexivity | notpush | qtac | ] ]).
+    | eapply nth_count; [reflexivity | eapply pushof_intro; reflexivity | q | ]
+    | eapply nth_skip; [reflexivity | notpush | q | ] ]).
+Ltac walk_push := walk_push_with qtac.
 Ltac qpost := split; [hist | let g := fresh in let pk := fresh in let en := fresh in
                              let H := fresh in intros g pk en H; destruct H].
-Ltac at_end := vm_compute; first [reflexivity | left; reflexivity | right; reflexivity].
+Ltac at_end := unfold SegEnd; first [ left; vm_compute; reflexivity
+                                    | right; left; vm_compute; reflexivity ].
 Ltac walk_until :=
   repeat (first
     [ eapply until_one; [qpost | reflexivity | at_end]
@@ -153,47 +206,81 @@ Definition T := LvTerminal.
 Definition F := LvFile 1 1 0 0.
 Definition M := LvToks 5 30 [].
 Definition X := LvToks 5 31 [].
+Definition CN := LvToks 5 32 [].
 Definition P10 := LvToks tt_parameter 10 [7].
 Definition P11 := LvToks tt_parameter 11 [7].
 Definition P12 := LvToks tt_parameter 12 [8].
+Definition P13 := LvToks tt_parameter 13 [7].
 Definition ev (s : list LevelView) (e : option LevelEvent) : TC := mkTC s e None None.
-Definition env0 : TokEnv := mkTokEnv [] 13.
+Definition pbe (s : list LevelView) (b : bool) : TC := mkTC s None None (Some b).
+Definition env0 : TokEnv := mkTokEnv (repeat 0 256) 13.
 Definition arg_x (s : option nat) : Arg := mkArg [KChar 11 120] env0 s.
 Definition arg_y (s : option nat) : Arg := mkArg [KChar 11 121] env0 s.
+Definition tok_x : list ktok := [KChar 11 120].
 
 (* ------------------------------------------------------------ 1. \emph's #1 *)
 
 Definition tr_emph : list TC :=
   [ ev [F;T] None;                              (* 0 *)
-    ev [M;F;T] (Some (EvPush M 2));             (* 1 \emph<space>'s body *)
+    ev [M;F;T] (Some (EvPush M 2));             (* 1 \emph<sp>'s body *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 2 pass_text skips \nfss@text{\em #1} *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 3 *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 4 \text@command scans {#1} *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 5 *)
     mkTC [M;F;T] None (Some (11, [7])) None;    (* 6 the scan stored its copy, list 11 *)
     ev [X;M;F;T] (Some (EvPush X 3));           (* 7 \text@command's body *)
-    ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 8 its own #1, the copy *)
+    ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 8 \edef\reserved@a{\unexpanded{#1}} *)
     ev [X;M;F;T] (Some (EvPop P11 4));          (* 9 *)
-    ev [M;F;T] (Some (EvPop X 3));              (* 10 *)
-    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 11 \check@icl #1: the EXECUTION *)
-    ev [M;F;T] (Some (EvPop P10 3));            (* 12 *)
-    ev [F;T] (Some (EvPop M 2));                (* 13 *)
-    ev [F;T] None ].                            (* 14 *)
+    ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 10 \check@nocorr@ #1\nocorr\@nil: its scan *)
+    ev [X;M;F;T] (Some (EvPop P11 4));          (* 11 *)
+    mkTC [X;M;F;T] None (Some (13, [7])) None;  (* 12 \check@nocorr@'s #1 stored: list 13 *)
+    ev [CN;X;M;F;T] (Some (EvPush CN 4));       (* 13 \check@nocorr@'s body *)
+    ev [P13;CN;X;M;F;T] (Some (EvPush P13 5));  (* 14 \def\reserved@b{#1} *)
+    ev [CN;X;M;F;T] (Some (EvPop P13 5));       (* 15 *)
+    ev [X;M;F;T] (Some (EvPop CN 4));           (* 16 *)
+    ev [M;F;T] (Some (EvPop X 3));              (* 17 *)
+    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 18 \check@icl #1: the EXECUTION *)
+    ev [M;F;T] (Some (EvPop P10 3));            (* 19 back_input pops it at the peek *)
+    ev [F;T] (Some (EvPop M 2));                (* 20 *)
+    ev [F;T] None ].                            (* 21 *)
 
 Lemma emph_coherent : lev_coherent_stmt (Ltr tr_emph) (Rtr tr_emph).
 Proof. apply coh_sound. reflexivity. Qed.
 
+Definition K_emph : Kernel (Ltr tr_emph) (Rtr tr_emph) := Ktr tr_emph (fun x => x = 21%nat).
+Definition u_emph : Seg unit := mkSeg tt [arg_x None].
+Definition end_emph : nat -> Prop := SegEnd (Ltr tr_emph) (Rtr tr_emph) K_emph [] tt u_emph 1%nat.
+
 Theorem emph_execution_hole : forall O,
-  SoundRes O (Ltr tr_emph) (Rtr tr_emph) (Ktr tr_emph) (fun x => x = 14%nat)
-           (mkSeg tt [arg_x None]) 1%nat 1%nat
-           (Hole 0 3 11%nat (fun _ => Post 14%nat (fun _ => []))).
+  SoundRes O (Ltr tr_emph) (Rtr tr_emph) K_emph end_emph u_emph 1%nat 1%nat
+           (Hole 0 5 18%nat (fun _ => Post 21%nat (fun _ => []))).
 Proof.
-  intros O. cbn [SoundRes]. exists (arg_x None), 11%nat, P10, 3%nat.
+  intros O. cbn [SoundRes]. exists (arg_x None), 18%nat, P10, 3%nat.
   split; [reflexivity|]. split; [walk_push|]. split; [reflexivity|]. split; [reflexivity|].
   intros c_after Hu a_after Hg.
-  assert (c_after = 12%nat) as ->
+  assert (c_after = 19%nat) as ->
     by (eapply until_first; [exact Hu|reflexivity|exists P10; reflexivity]).
-  cbn in Hg. subst a_after. cbn [SoundRes]. post_to 14%nat.
+  cbn in Hg. subst a_after. cbn [SoundRes]. post_to 21%nat.
+Qed.
+
+(* Declaring #1 scanned before the segment (arg_scan = None) is admissible here: the two
+   scans in the segment that store x (the copies, at 6 and 12) come after the first push
+   of x (at 2). This is args_scanned_stmt's None clause at this segment. *)
+Theorem emph_none_admissible : forall n c_s p ts,
+  NthAfter (Rtr tr_emph) (is_scan (Rtr tr_emph)) (fun x => ~ end_emph x) n 1%nat c_s ->
+  scan (Rtr tr_emph) c_s = Some (p, ts) ->
+  decode (Ltr tr_emph) (store (Rtr tr_emph) c_s) ts = Some tok_x ->
+  exists c_p, NthAfter (Rtr tr_emph) (PushOf (Ltr tr_emph) (Rtr tr_emph) tok_x)
+                       (fun x => ~ end_emph x) 0 1%nat c_p /\ Reach (Rtr tr_emph) c_p c_s.
+Proof.
+  intros n c_s p ts Hn Hs _. exists 2%nat. split.
+  - eapply nth_here; [reflexivity | eapply pushof_intro; reflexivity].
+  - assert (Hcs : c_s = 6%nat \/ c_s = 12%nat).
+    { do 22 (destruct c_s as [|c_s]; [vm_compute in Hs; try discriminate; auto|]).
+      destruct c_s; vm_compute in Hs; discriminate. }
+    destruct Hcs as [->| ->].
+    + exact (reach_up tr_emph 4 2 ltac:(vm_compute; lia)).
+    + exact (reach_up tr_emph 10 2 ltac:(vm_compute; lia)).
 Qed.
 
 (* ------------------------------------------------------------ 2. a second hole *)
@@ -213,9 +300,12 @@ Definition tr_foo : list TC :=
 Lemma foo_coherent : lev_coherent_stmt (Ltr tr_foo) (Rtr tr_foo).
 Proof. apply coh_sound. reflexivity. Qed.
 
+Definition K_foo : Kernel (Ltr tr_foo) (Rtr tr_foo) := Ktr tr_foo (fun x => x = 9%nat).
+Definition u_foo : Seg unit := mkSeg tt [arg_x (Some 0%nat); arg_y (Some 1%nat)].
+
 Theorem foo_two_holes : forall O,
-  SoundRes O (Ltr tr_foo) (Rtr tr_foo) (Ktr tr_foo) (fun x => x = 9%nat)
-           (mkSeg tt [arg_x (Some 0%nat); arg_y (Some 1%nat)]) 0%nat 0%nat
+  SoundRes O (Ltr tr_foo) (Rtr tr_foo) K_foo
+           (SegEnd (Ltr tr_foo) (Rtr tr_foo) K_foo [] tt u_foo 0%nat) u_foo 0%nat 0%nat
            (Hole 0 0 4%nat (fun _ => Hole 1 0 6%nat (fun _ => Post 9%nat (fun _ => [])))).
 Proof.
   intros O. cbn [SoundRes]. exists (arg_x (Some 0%nat)), 4%nat, P10, 3%nat.
@@ -234,71 +324,120 @@ Qed.
 (* ------------------------------------------------------------ 3. across the page builder *)
 
 Definition tr_page : list TC :=
-  [ ev [F;T] None;                              (* 0 at \textbf, vertical mode *)
-    mkTC [F;T] None (Some (10, [7])) None;      (* 1 #1 scanned from the file: x *)
-    ev [M;F;T] (Some (EvPush M 2));             (* 2 \textbf's body: \hmode@bgroup ... *)
-    mkTC [M;F;T] None None (Some true);         (* 3 \leavevmode, new_graf: build_page entry *)
-    ev [M;F;T] None;                            (* 4 the page builder *)
-    mkTC [M;F;T] None None (Some false);        (* 5 build_page returns *)
-    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 6 #1 executed *)
-    ev [M;F;T] (Some (EvPop P10 3));            (* 7 *)
-    ev [F;T] (Some (EvPop M 2));                (* 8 *)
-    ev [F;T] None ].                            (* 9 *)
+  [ ev [F;T] None;                              (* 0 at \textbf<sp>, vertical mode *)
+    mkTC [F;T] None (Some (10, [7])) None;      (* 1 #1 scanned from the file *)
+    ev [M;F;T] (Some (EvPush M 2));             (* 2 \textbf<sp>'s body *)
+    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 3 pass_text skips \nfss@text{\bfseries #1} *)
+    ev [M;F;T] (Some (EvPop P10 3));            (* 4 *)
+    pbe [M;F;T] true;                           (* 5 \unhbox in vmode: new_graf's build_page *)
+    pbe [M;F;T] false;                          (* 6 *)
+    pbe [M;F;T] true;                           (* 7 \everypar's \par: build_page *)
+    pbe [M;F;T] false;                          (* 8 *)
+    pbe [M;F;T] true;                           (* 9 \everypar's \noindent: new_graf's build_page *)
+    pbe [M;F;T] false;                          (* 10 *)
+    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 11 \text@command scans {#1} *)
+    ev [M;F;T] (Some (EvPop P10 3));            (* 12 *)
+    ev [X;M;F;T] (Some (EvPush X 3));           (* 13 *)
+    ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 14 \edef ... \unexpanded{#1} *)
+    ev [X;M;F;T] (Some (EvPop P11 4));          (* 15 *)
+    ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 16 \check@nocorr@'s scan *)
+    ev [X;M;F;T] (Some (EvPop P11 4));          (* 17 *)
+    ev [CN;X;M;F;T] (Some (EvPush CN 4));       (* 18 *)
+    ev [P13;CN;X;M;F;T] (Some (EvPush P13 5));  (* 19 \def\reserved@b{#1} *)
+    ev [CN;X;M;F;T] (Some (EvPop P13 5));       (* 20 *)
+    ev [X;M;F;T] (Some (EvPop CN 4));           (* 21 *)
+    ev [M;F;T] (Some (EvPop X 3));              (* 22 *)
+    ev [P10;M;F;T] (Some (EvPush P10 3));       (* 23 the EXECUTION *)
+    ev [M;F;T] (Some (EvPop P10 3));            (* 24 *)
+    ev [F;T] (Some (EvPop M 2));                (* 25 *)
+    ev [F;T] None ].                            (* 26 *)
 
 Lemma page_coherent : lev_coherent_stmt (Ltr tr_page) (Rtr tr_page).
 Proof. apply coh_sound. reflexivity. Qed.
 
-Definition endP_page (x : nat) : Prop := PageStart (Rtr tr_page) x \/ x = 9%nat.
+Definition K_page : Kernel (Ltr tr_page) (Rtr tr_page) := Ktr tr_page (fun x => x = 26%nat).
+Definition u_page_before : Seg unit := mkSeg tt [arg_x (Some 0%nat)].
+Definition u_page_after : Seg unit := mkSeg tt [arg_x None].
+Definition end_page (u : Seg unit) (c : nat) : nat -> Prop :=
+  SegEnd (Ltr tr_page) (Rtr tr_page) K_page [] tt u c.
 
-(* The segment before the page builder states the scan and the table (ArgScanned, as
-   args_scanned_stmt requires for arg_scan = Some 0), and ends at the page builder. *)
+(* The segment before the page builder states the scan and the table (args_scanned_stmt
+   for arg_scan = Some 0), and ends at new_graf's build_page. *)
 Theorem page_scan_before : forall O,
-  ArgScanned (Ltr tr_page) (Rtr tr_page) endP_page 0 (arg_x (Some 0%nat)) 0%nat 1%nat /\
-  SoundRes O (Ltr tr_page) (Rtr tr_page) (Ktr tr_page) endP_page
-           (mkSeg tt [arg_x (Some 0%nat)]) 0%nat 0%nat (Post 3%nat (fun _ => [])).
+  ArgScanned (Ltr tr_page) (Rtr tr_page) (end_page u_page_before 0%nat) 0 (arg_x (Some 0%nat))
+             0%nat 1%nat /\
+  SoundRes O (Ltr tr_page) (Rtr tr_page) K_page (end_page u_page_before 0%nat)
+           u_page_before 0%nat 0%nat (Post 5%nat (fun _ => [])).
 Proof.
   intros O. split.
   - exists 10, [7]. split; [eapply nth_here; [reflexivity|exists 10, [7]; reflexivity]|].
     split; [reflexivity|]. split; [reflexivity|].
-    intros nm ln co st lvs _. split; [|reflexivity].
-    intros b _. cbn. destruct (Z.to_nat b); reflexivity.
-  - cbn [SoundRes]. post_to 3%nat.
+    intros nm ln co st lvs _. split; [reflexivity|]. split; [|reflexivity].
+    intros b _. cbv [arg_x env0 arg_env te_cat]. rewrite nth_repeat. reflexivity.
+  - cbn [SoundRes]. post_to 5%nat.
 Qed.
 
-(* The segment that resumes after the page builder holes the argument scanned before it
-   (version 3 counted scans from the segment's start, and there is none after it). *)
-Theorem page_hole_after : forall O,
-  SoundRes O (Ltr tr_page) (Rtr tr_page) (Ktr tr_page) endP_page
-           (mkSeg tt [arg_x None]) 5%nat 5%nat
-           (Hole 0 0 6%nat (fun _ => Post 9%nat (fun _ => []))).
+(* ... and it could NOT declare the argument scanned before it: the scan at 1 stores x
+   before any push of x (the first is at 3). *)
+Theorem page_none_refused :
+  ~ (forall n c_s p ts,
+       NthAfter (Rtr tr_page) (is_scan (Rtr tr_page)) (fun x => ~ end_page u_page_before 0%nat x)
+                n 0%nat c_s ->
+       scan (Rtr tr_page) c_s = Some (p, ts) ->
+       decode (Ltr tr_page) (store (Rtr tr_page) c_s) ts = Some tok_x ->
+       exists c_p, NthAfter (Rtr tr_page) (PushOf (Ltr tr_page) (Rtr tr_page) tok_x)
+                            (fun x => ~ end_page u_page_before 0%nat x) 0 0%nat c_p /\
+                   Reach (Rtr tr_page) c_p c_s).
 Proof.
-  intros O. cbn [SoundRes]. exists (arg_x None), 6%nat, P10, 3%nat.
-  split; [reflexivity|]. split; [walk_push|]. split; [reflexivity|]. split; [reflexivity|].
+  intros H.
+  destruct (H 0%nat 1%nat 10 [7]) as [c_p [Hp Hr]].
+  - eapply nth_here; [reflexivity | exists 10, [7]; reflexivity].
+  - reflexivity.
+  - reflexivity.
+  - assert (H3 : NthAfter (Rtr tr_page) (PushOf (Ltr tr_page) (Rtr tr_page) tok_x)
+                          (fun x => ~ end_page u_page_before 0%nat x) 0 0%nat 3%nat)
+      by (unfold end_page; walk_push_with not_end).
+    pose proof (nthafter_det _ _ _ _ _ _ Hp _ H3) as ->.
+    pose proof (reach_le tr_page _ _ Hr). lia.
+Qed.
+
+(* The segment that resumes after the LAST return from build_page holes the argument
+   scanned before the page builder ran: the execution is the 5th push of x from there. *)
+Theorem page_hole_after : forall O,
+  SoundRes O (Ltr tr_page) (Rtr tr_page) K_page (end_page u_page_after 10%nat)
+           u_page_after 10%nat 10%nat
+           (Hole 0 4 23%nat (fun _ => Post 26%nat (fun _ => []))).
+Proof.
+  intros O. cbn [SoundRes]. exists (arg_x None), 23%nat, P10, 3%nat.
+  split; [reflexivity|]. split; [unfold end_page; walk_push|]. split; [reflexivity|].
+  split; [reflexivity|].
   intros c_after Hu a_after Hg.
-  assert (c_after = 7%nat) as -> by (eapply until_first; [exact Hu|reflexivity|exists P10; reflexivity]).
-  cbn in Hg. subst a_after. cbn [SoundRes]. post_to 9%nat.
+  assert (c_after = 24%nat) as -> by (eapply until_first; [exact Hu|reflexivity|exists P10; reflexivity]).
+  cbn in Hg. subst a_after. cbn [SoundRes]. unfold end_page. post_to 26%nat.
 Qed.
 
 (* ------------------------------------------------------------ 4. a hole from build_page's entry *)
 
 Definition tr_pb : list TC :=
   [ ev [F;T] None;                              (* 0 *)
-    mkTC [F;T] None None (Some true);           (* 1 build_page's entry *)
-    ev [P10;F;T] (Some (EvPush P10 2));         (* 2 a parameter level the output routine reads *)
+    pbe [F;T] true;                             (* 1 build_page's entry *)
+    ev [P10;F;T] (Some (EvPush P10 2));         (* 2 a parameter level (hypothetical in LaTeX) *)
     ev [F;T] (Some (EvPop P10 2));              (* 3 *)
-    mkTC [F;T] None None (Some false) ].        (* 4 build_page returns *)
+    pbe [F;T] false ].                          (* 4 build_page returns *)
 
 Lemma pb_coherent : lev_coherent_stmt (Ltr tr_pb) (Rtr tr_pb).
 Proof. apply coh_sound. reflexivity. Qed.
 
+Definition K_pb : Kernel (Ltr tr_pb) (Rtr tr_pb) := Ktr tr_pb (fun x => x = 4%nat).
+Definition u_pb : Seg unit := mkSeg tt [arg_x None].
+
 Theorem hole_at_page_start : forall O,
-  PageStart (Rtr tr_pb) 1%nat /\
-  SoundRes O (Ltr tr_pb) (Rtr tr_pb) (Ktr tr_pb)
-           (fun x => PageStart (Rtr tr_pb) x \/ x = 4%nat)
-           (mkSeg tt [arg_x None]) 1%nat 1%nat
-           (Hole 0 0 2%nat (fun _ => Post 4%nat (fun _ => []))).
+  SegEnd (Ltr tr_pb) (Rtr tr_pb) K_pb [] tt u_pb 0%nat 1%nat /\
+  SoundRes O (Ltr tr_pb) (Rtr tr_pb) K_pb (SegEnd (Ltr tr_pb) (Rtr tr_pb) K_pb [] tt u_pb 1%nat)
+           u_pb 1%nat 1%nat (Hole 0 0 2%nat (fun _ => Post 4%nat (fun _ => []))).
 Proof.
-  intros O. split; [reflexivity|]. cbn [SoundRes]. exists (arg_x None), 2%nat, P10, 2%nat.
+  intros O. split; [right; left; reflexivity|]. cbn [SoundRes].
+  exists (arg_x None), 2%nat, P10, 2%nat.
   split; [reflexivity|]. split; [walk_push|]. split; [reflexivity|]. split; [reflexivity|].
   intros c_after Hu a_after Hg.
   assert (c_after = 3%nat) as -> by (eapply until_first; [exact Hu|reflexivity|exists P10; reflexivity]).

@@ -5,20 +5,25 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 4. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 5. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
    macro's second argument, an argument scanned before the page builder runs), that its
    stack coherence forced AI-7's step to be atomic over pdfTeX's multi-statement stack
-   windows, and that its PASS and KILL did not discriminate (NOTE.md §2). Here:
+   windows, and that its PASS and KILL did not discriminate; version 4 answered that.
+   Review 4 found no wrong verdict in version 4; version 5 answers its corrections: a KILL
+   that fired without layout being the obstacle, an observer equivalence that could hide
+   a boundary, traces that were not LaTeX's, a gate that a module name could fool, and
+   protocol tests that three wrong loops passed (NOTE.md §2). Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
    that must report every pop at an open hole's depth; (iv) AI-7's stack events agree with
    the stack's HEIGHT on every reachable step; (v) segments stop at every open hole's pop
    and at the page builder's entry; (vi) a TREATMENT, what AI-0c's PASS (3) and KILL
-   quantify over, is a kernel whose meaning cannot see past §3.1's observers.
+   quantify over, is a kernel whose meaning cannot see past §3.1's observers, and the
+   KILL fires only where a kernel that sees everything does decide the document.
 
    STATEMENTS ONLY. Every statement is a Definition of a Prop, so nothing here can be
    mistaken for proved. The only proof terms are the tests of §11. The theorems of §10 are
@@ -137,8 +142,10 @@ Inductive LoopRel {St : Type} (P : St -> PassOut St -> Prop)
 
 (* One pass of document d from files fs: the job HALTS (web2c's do_final_end exits 1 if
    history is error_message_issued or worse, else 0, tex.ch l.858-865; pdfTeX's
-   pdftex_fail exits directly; both are EHalt here). A run that is Stuck, out of fuel at
-   every fuel, or returns without halting has no outcome. *)
+   pdftex_fail exits directly; both are EHalt here). The process has other exits
+   (texmfmp.c's buffer and pool overflows, a failed format dump, kpathsea's FATAL); the
+   model makes the ones it reaches Stuck (review 4, FA-5). A run that is Stuck, out of
+   fuel at every fuel, or returns without halting has no outcome. *)
 Definition Pass (E : Engine) (O : Observation) (W : World) (d : Doc) (fs : fsnap)
     (r : PassOut fsnap) : Prop :=
   exists fuel code st, job E fuel (pass_io W d fs) = EHalt code st /\
@@ -158,16 +165,24 @@ Definition protocol_functional_stmt (E : Engine) (O : Observation) (W : World) :
    OracleError, C-99). *)
 Inductive OracleOut : Type := OVerdict (v : Verdict) | OTimeout | ORefused.
 
-(* How a work root resolves file names. The model's lookups compare names byte for byte
-   (Boundary.v l.394, list_eq_dec_bool). The oracle's container work root on the Mac is
-   case- and Unicode-normalisation-insensitive, CI's Linux one is not (_oracle.py
-   l.905-924, measured there; review 3, F6). *)
+(* How the work root's FILE SYSTEM resolves names. The model's file-system operations
+   compare names byte for byte (e.g. the output-name check, Boundary.v l.386-395). Name
+   LOOKUP is a separate layer: kpathsea retries an exact miss case-insensitively
+   (texmf_casefold_search = 1 in the pinned texmf.cnf; pathsearch.c), which is engine
+   behaviour, modelled in Kpse.v on spike/v27165-boundary; on f4f50725 kpse_find_file is
+   the measured table io_kpsefind and TeX input files are not opened at all. The oracle's
+   container work root on the Mac folds case and Unicode normalisation in the file system
+   itself (_oracle.py l.906-921, measured there); CI's Linux root is asserted
+   case-sensitive there, not measured (review 4, FA-4). *)
 Record FsSem : Type := mkFsSem { fs_case_fold : bool; fs_normalise : bool }.
 Definition fs_exact : FsSem := mkFsSem false false.
 
 (* Owner ruling of 2026-11-07, item 5: a verdict names its installation: the pdfTeX
    revision, the architecture's char signedness, the tree's digest, and the work root's
-   name semantics, which must be the model's. *)
+   file-system semantics, which must be the model's. These are LABELS: [Installed]
+   compares them with the engine's revision, the world's io and digest, and fs_exact, and
+   nothing else reads [inst_fs]. That an oracle's runs were made on the installation it is
+   indexed by (§10's corollaries) is a trusted binding (NOTE.md §5; review 4, M4-3). *)
 Record Installation : Type := mkInst {
   inst_rev : list Z; inst_char_signed : bool; inst_tree : list Z; inst_fs : FsSem }.
 
@@ -193,6 +208,20 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
 Definition FaithfulCause (E : Engine) (O : Observation) (W : World) (inst : Installation)
     (oracle_cause : Doc -> option ErrInfo -> Prop) : Prop :=
   forall d, Installed E W inst d ->
+    forall v e, Protocol E O W d v e -> forall e', oracle_cause d e' -> e' = e.
+
+(* What §10's corollaries USE of those premises: on the one document d, the oracle has no
+   verdict (cause) other than the model's. FaithfulEngine (FaithfulCause) gives it for
+   every installed document (Proofs.v), so stating the corollaries with it makes them
+   stronger (review 4, M4-5). *)
+Definition OracleAgreesAt (E : Engine) (O : Observation) (W : World) (inst : Installation)
+    (oracle : Doc -> OracleOut -> Prop) (d : Doc) : Prop :=
+  Installed E W inst d ->
+    forall v e, Protocol E O W d v e -> forall v', oracle d (OVerdict v') -> v' = v.
+
+Definition CauseAgreesAt (E : Engine) (O : Observation) (W : World) (inst : Installation)
+    (oracle_cause : Doc -> option ErrInfo -> Prop) (d : Doc) : Prop :=
+  Installed E W inst d ->
     forall v e, Protocol E O W d v e -> forall e', oracle_cause d e' -> e' = e.
 
 (* ======================================================================== §2 layout *)
@@ -258,7 +287,10 @@ Inductive LevelEvent : Type :=
    outcome are TRUSTED for what the side claims mean (a hole is this argument's level,
    the table is the scanner's, the page builder is its own segment). The verdict trusts
    none of them: §10's theorems are proved for every Layout and Resumable that meet the
-   Obligations (NOTE.md §5). *)
+   Obligations (NOTE.md §5). At statement granularity a push is push_input's
+   incr(input_ptr), after which cur_input still holds the old top until begin_token_list
+   sets state, start and token_type (pdftex.web l.8206, l.8223): [lev]'s label for it
+   comes from begin_token_list's arguments, not from the stack (review 4, FA-8). *)
 Record Resumable : Type := mkRes {
   conf : Type;
   store : conf -> state;
@@ -700,8 +732,11 @@ Definition caps_end (d : Delta) (c0 c : conf R) : Prop :=
 
 Definition is_scan (c : conf R) : Prop := exists p ts, scan R c = Some (p, ts).
 
-(* The engine's environment at configuration c, as the kernel's TokEnv states it. *)
+(* The engine's environment at configuration c, as the kernel's TokEnv states it: all 256
+   catcodes (a shorter table would assert catcode 0 for the bytes it omits; review 4, A5)
+   and \endlinechar. *)
 Definition env_holds (env : TokEnv) (c : conf R) : Prop :=
+  List.length (te_cat env) = 256%nat /\
   (forall b, 0 <= b < 256 -> l_cat L (store R c) b = Some (nth (Z.to_nat b) (te_cat env) 0)) /\
   l_endlinechar L (store R c) = Some (te_endlinechar env).
 
@@ -710,9 +745,11 @@ Definition env_holds (env : TokEnv) (c : conf R) : Prop :=
    catcodes and \endlinechar are the ones the kernel derived them under. This is the
    TOKENIZATION-TIME TABLE (§2.1, the scoping's M2), stated where the scanner reads
    (review 2, F-1). It is read at the scan's END: exact for catcodes, since macro_call
-   scans without expansion and no assignment can run; not for tokens made before the
-   scan began (a look-ahead backed up by \futurelet), nor for a line next_line loaded,
-   with its \endlinechar, before an assignment to \endlinechar (review 3, F7, L4). *)
+   scans without expansion and no assignment can run. Three exceptions: tokens made before
+   the scan began (a look-ahead backed up by \futurelet); a line next_line loaded, with
+   its \endlinechar, before an assignment to \endlinechar (review 3, F7, L4); and a
+   delimited argument that mixes tokens from a token-list level, made earlier, with tokens
+   from the file, when the file is the top level at the scan's end (review 4, FA-9). *)
 Definition ArgScanned (endP : conf R -> Prop) (n : nat) (arg : Arg) (c c_s : conf R) : Prop :=
   exists p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s /\
     scan R c_s = Some (p, ts) /\ decode L (store R c_s) ts = Some (arg_toks arg) /\
@@ -744,6 +781,7 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
                  hist_ok L R c' /\ caps_end (d a) c c' /\      (* [admission] *)
                  k_gamma K (k_apply K a w) c'
   | Ends rc pdf err w =>
+      (* halts before the segment's end [admission: "before the end"] *)
       exists st, HaltsBefore R endP (fun _ => True) c rc st /\
                  ob_pdf O st = pdf /\ ob_err O st = err /\
                  k_gamma_files K (k_files K (k_apply K a w)) (ob_files O st)
@@ -751,12 +789,23 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
       (* the j-th push from c, before the segment's end, of a parameter level holding
          argument i's tokens [admission: which push, and its tokens]; it is pushed in
          γ(a under w_h), at depth d. The continuation is kept from the first pop at
-         depth d after the push, which is that level's own (lev_coherent_stmt). The
-         hole spans the LEVEL's life: macro_call's conserve-stack-space loop pops an
-         exhausted argument level before a final macro's body is pushed, and back_input
-         pops a one-token argument at a \futurelet look-ahead, so the argument's last
-         command may run in the continuation (pdftex.web l.9357-9358, l.8274-8285;
-         review 3, F1, F8) *)
+         depth d after the push, which is that level's own (lev_coherent_stmt).
+         - j counts every push of a level holding these tokens, other macros' copies
+           included, so it depends on the argument's shape: \emph{x}'s execution is the
+           6th (j = 5), \emph{ab}'s the 5th (review 4, FA-1). Any j that names a push
+           of these tokens is admissible; that the kernel's j is the execution is its
+           choice, and two arguments with equal tokens are told apart only by it
+           (review 4, M4-8, A4).
+         - The hole spans the LEVEL's life, not the argument's execution: the level is
+           popped at the first get_next, back_input or macro_call that finds it
+           exhausted. That can be mid-command (a number, dimen, glue or keyword scan, an
+           optional space, \expandafter, \futurelet's second token, a macro whose
+           arguments lie beyond), in main_loop's look-ahead with a ligature or kern
+           pending (pdftex.web l.28952-28965), at back_input's cleanup for a \futurelet
+           peek (l.8276-8277), or in macro_call's conserve-stack-space loop before a
+           final macro's body is pushed (l.9358-9359). \aftergroup and \afterassignment
+           tokens act after it. So the argument's last command may finish in the
+           continuation (review 3, F1, F8; review 4, FA-3, FA-6). *)
       exists arg c_h lv d,
         nth_error (sg_args u) i = Some arg /\
         NthAfter R (PushOf (arg_toks arg)) (fun x => hist_ok L R x /\ ~ endP x) j c c_h /\
@@ -882,15 +931,30 @@ Record Obligations : Prop := mkObligations {
 Definition av_local_stmt : Prop :=
   forall av l s1 s2, obs_agree l s1 s2 -> (k_av_gamma K av l s1 <-> k_av_gamma K av l s2).
 
-(* Every argument the kernel cut that is scanned inside its segment is the one the engine
-   scanned there, with the declared table: the tokenization-time table for shape-tested
-   and copied arguments (guards and Copy rely on the tokens, the composition does not).
-   An argument scanned before its segment began ([arg_scan] = None) is checked where it
-   was scanned, and its hole by its tokens at the push. *)
+(* The engine's argument scans in a segment agree with the kernel's declarations: the
+   tokenization-time table for shape-tested and copied arguments (guards and Copy rely on
+   the tokens, the composition does not).
+   - [arg_scan] = Some n: the n-th scan after the segment's start is this argument's,
+     with the declared tokens and table.
+   - [arg_scan] = None, "scanned before this segment began": then every scan in the
+     segment that stores these tokens comes at or after a push of a level holding them,
+     so it is a re-scan of a copy (\text@command's of \emph's #1), not the argument's
+     own scan. A kernel cannot declare None for an argument the engine scans inside the
+     segment, since that scan stores its tokens before any push of them (review 4, M4-4).
+   Nothing states the table of an argument scanned before the segment; its tokens are
+   checked where a hole pushes them. *)
 Definition args_scanned_stmt : Prop :=
   forall B u c a, k_gamma K a c -> AtBoundary L R c -> k_occurs K B u c ->
-    forall i arg n, nth_error (sg_args u) i = Some arg -> arg_scan arg = Some n ->
-      exists c_s, ArgScanned (SegEnd (k_open K a) B u c) n arg c c_s.
+    forall i arg, nth_error (sg_args u) i = Some arg ->
+      let endP := SegEnd (k_open K a) B u c in
+      match arg_scan arg with
+      | Some n => exists c_s, ArgScanned endP n arg c c_s
+      | None =>
+          forall n c_s p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s ->
+            scan R c_s = Some (p, ts) -> decode L (store R c_s) ts = Some (arg_toks arg) ->
+            exists c_p, NthAfter R (PushOf (arg_toks arg)) (fun x => ~ endP x) 0 c c_p /\
+                        Reach R c_p c_s
+      end.
 
 (* γ keeps every Copy it records: the token list in mem decodes to the template, so a
    shipout or .aux read executes exactly those tokens. Consumed by output-routine
@@ -935,31 +999,36 @@ Definition static_decider_exact_stmt : Prop :=
     (forall rc pdf err,
        decide_doc L R K d = KNotReady rc pdf err <-> Protocol E O W d (VFails rc pdf) err).
 
+(* The pdflatex corollaries. The oracle is indexed by the installation its runs were made
+   on, and the corollary is about the oracle on the installation the kernel names; that
+   the index is true of the runs is trusted (NOTE.md §5; review 4, M4-3). The premise is
+   the one the proofs use, agreement at d; FaithfulEngine implies it (Proofs.v). *)
 Definition static_ready_iff_pdflatex_stmt : Prop :=
-  forall oracle,
+  forall oracle : Installation -> Doc -> OracleOut -> Prop,
     Obligations ->
     forall d cfg B, k_parse K d = Some (cfg, B) ->
-      FaithfulEngine E O W (k_inst K cfg) oracle ->
-      (decide L R K cfg B = KReady -> forall v, oracle d (OVerdict v) -> v = VCompiles) /\
-      (oracle d (OVerdict VCompiles) -> is_outside (decide L R K cfg B) = false ->
+      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
+      (decide L R K cfg B = KReady ->
+         forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VCompiles) /\
+      (oracle (k_inst K cfg) d (OVerdict VCompiles) -> is_outside (decide L R K cfg B) = false ->
          decide L R K cfg B = KReady).
 
 Definition static_not_ready_pdflatex_stmt : Prop :=
-  forall oracle,
+  forall oracle : Installation -> Doc -> OracleOut -> Prop,
     Obligations ->
     forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
-      FaithfulEngine E O W (k_inst K cfg) oracle ->
+      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
       decide L R K cfg B = KNotReady rc pdf err ->
-      forall v, oracle d (OVerdict v) -> v = VFails rc pdf.
+      forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VFails rc pdf.
 
 (* "Exactly why", against the real log (review 2, L-C3). *)
 Definition static_cause_pdflatex_stmt : Prop :=
-  forall oracle_cause,
+  forall oracle_cause : Installation -> Doc -> option ErrInfo -> Prop,
     Obligations ->
     forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
-      FaithfulCause E O W (k_inst K cfg) oracle_cause ->
+      CauseAgreesAt E O W (k_inst K cfg) (oracle_cause (k_inst K cfg)) d ->
       decide L R K cfg B = KNotReady rc pdf err ->
-      forall e', oracle_cause d e' -> e' = err.
+      forall e', oracle_cause (k_inst K cfg) d e' -> e' = err.
 
 (* AI-0c part 2's PASS clause "0 contradictions with the oracle on the battery". *)
 Record Witness : Type := mkWitness { w_doc : Doc; w_grade : OracleOut }.
@@ -980,22 +1049,34 @@ End Judgement.
 
 (* ======================================================================== §10b treatment *)
 
-(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; review 3, H1).
+(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3, H1, and 4).
    §10's theorems hold for EVERY kernel that meets the Obligations, an engine-simulating
    one included (γ = equality of configurations, one cache entry with an empty key). So
-   "a sound treatment exists" is met trivially and "the only sound treatment is Outside"
-   can never fire. The KILL's own words name the restriction: "without concrete layout".
-   A TREATMENT is a kernel that meets the Obligations and the DesignRequirements and whose
-   meaning cannot tell apart two configurations that §3.1's observers read alike: γ, the
-   occurrence predicate and every cached key are closed under [same_obs].
-   - [same_obs] is a parameter that part (3) must fix from §3.1. Equality makes the
-     restriction empty; it constrains only if it forgets node-list contents beyond the
-     observers. It must keep what the Obligations ask γ to know (the stack's height, the
-     events, the history), or no kernel is a treatment.
-   - It binds only with a step* that is not coarser than pdfTeX's program (a step* that
-     runs the whole job in one step makes every configuration alike; NOTE.md §5).
-   - It does not exclude a kernel keyed on one document's text. PASS (3) excludes that by
-     protocol: the kernel is frozen before the sealed witnesses are drawn. *)
+   "a sound treatment exists" is met trivially, and "the only sound treatment is Outside"
+   can never fire against such a kernel. The KILL's own words name the restriction:
+   "without concrete layout".
+   - [same_obs] is §3.1's observer equivalence: two configurations every observer reads
+     alike. It is a parameter part (3) must fix. It must be ADMISSIBLE: it keeps what the
+     Obligations read at a boundary (the control events, the stack, the history), or a
+     treatment could be wrong on a class it cannot see (review 4, M4-2). Equality is
+     admissible, and then a treatment is just a kernel meeting the Obligations and the
+     DesignRequirements; [same_obs] constrains only if it forgets node-list contents.
+   - A TREATMENT meets the Obligations and the DesignRequirements, and its γ, occurrence
+     predicate and cached keys are closed under [same_obs], so the case it selects at a
+     configuration is sound at every configuration [same_obs] relates to it (Proofs.v,
+     treatment_case_blind).
+   - PASS (2) and (3) are about ONE kernel (review 4, M4-10): no contradiction on the
+     battery, and a verdict for each listed member. That the kernel was frozen before the
+     sealed witnesses were drawn is protocol, not Coq: a kernel keyed on one document's
+     text is otherwise admitted.
+   - The KILL fires only where layout is the obstacle (review 4, M4-1): SOME kernel that
+     meets the Obligations and the DesignRequirements, with no observer restriction,
+     decides d, and EVERY treatment is Outside on d. Without the first conjunct the KILL
+     held whenever the model has no verdict on d (a Stuck site, F21) or a world obligation
+     fails, whatever [same_obs] is.
+   - All of it binds only with a step* that is not coarser than pdfTeX's program (Toy.v:
+     a step* that runs the whole job in one step makes every configuration alike;
+     NOTE.md §5). *)
 Section Treatment.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
           (same_obs : conf R -> conf R -> Prop).
@@ -1003,19 +1084,33 @@ Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable
 Definition ObsClosed (P : conf R -> Prop) : Prop :=
   forall c c', same_obs c c' -> P c -> P c'.
 
+Definition ObsAdmissible : Prop :=
+  forall c c', same_obs c c' ->
+    dispatch R c = dispatch R c' /\ lev R c = lev R c' /\ scan R c = scan R c' /\
+    pb R c = pb R c' /\ l_stack L (store R c) = l_stack L (store R c') /\
+    l_history L (store R c) = l_history L (store R c').
+
 Definition Treatment (K : Kernel L R) : Prop :=
   Obligations E O W L R K /\ DesignRequirements W L R K /\
   (forall a, ObsClosed (k_gamma K a)) /\
   (forall B u, ObsClosed (k_occurs K B u)) /\
   (forall key cs, In (key, cs) (k_cache K) -> ObsClosed (KeyHolds L R K key)).
 
-(* PASS (3): a treatment gives document d a verdict. *)
-Definition ai0c_treats_stmt (d : Doc) : Prop :=
-  exists K : Kernel L R, Treatment K /\ is_outside (decide_doc L R K d) = false.
+(* PASS (2) and (3): one treatment, no contradiction with the oracle's grades on the
+   battery, and a verdict on each member listed (the simplest member of each witness
+   class). *)
+Definition ai0c_pass_stmt (battery : list Witness) (members : list Doc) : Prop :=
+  ObsAdmissible /\
+  exists K : Kernel L R,
+    Treatment K /\ ai0c_no_contradiction_stmt L R K battery /\
+    Forall (fun d => is_outside (decide_doc L R K d) = false) members.
 
-(* KILL: every treatment is Outside on d. *)
+(* KILL: a kernel that may see everything decides d, and every treatment is Outside. *)
 Definition ai0c_kill_stmt (d : Doc) : Prop :=
-  forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true.
+  ObsAdmissible /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           is_outside (decide_doc L R K0 d) = false) /\
+  (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
 
 End Treatment.
 
@@ -1050,7 +1145,9 @@ Definition toy_out (f : nat) : PassRes nat :=
   match f with O => PEnded 1 false None 1%nat | _ => POutside WNoSummary end.
 Example outside_later : protocol_loop toy_out O = KOutside WNoSummary := eq_refl.
 
-(* The FOUR-pass branch: fails, fails, rc 0 on pass 3, confirming pass 4 compiles. *)
+(* The FOUR-pass branch: fails, fails, rc 0 on pass 3, confirming pass 4 compiles. Passes
+   3 and 4 agree here, so this test does not show that a 4th pass is run; toy_fourth_fails
+   does. *)
 Definition toy_four (f : nat) : PassRes nat :=
   match f with O | 1%nat => PEnded 1 false None (S f) | _ => PEnded 0 true None (S f) end.
 Example four_passes : protocol_loop toy_four O = KReady := eq_refl.
@@ -1058,6 +1155,30 @@ Example four_passes : protocol_loop toy_four O = KReady := eq_refl.
 (* A failing third pass that wrote a PDF: the verdict keeps pdf = true, still not READY. *)
 Definition toy_fail_pdf (f : nat) : PassRes nat := PEnded 1 true None (S f).
 Example fail_with_pdf : protocol_loop toy_fail_pdf O = KNotReady 1 true None := eq_refl.
+
+(* Three wrong loops passed every test above (review 4, A3); each test below refuses one.
+   - The loop stops on rc 0, not on "a PDF was written": pass 1 fails WITH a PDF, pass 2
+     has rc 0, the confirming pass 3 fails. *)
+Definition toy_pdf_then_rc0 (f : nat) : PassRes nat :=
+  match f with
+  | O => PEnded 1 true None 1%nat | 1%nat => PEnded 0 true None 2%nat
+  | _ => PEnded 1 false None (S f) end.
+Example rc0_not_pdf : protocol_loop toy_pdf_then_rc0 O = KNotReady 1 false None := eq_refl.
+
+(* - A first rc 0 on pass 3 is confirmed by a 4th pass (_oracle.py l.1686-1699), here
+     failing. *)
+Definition toy_fourth_fails (f : nat) : PassRes nat :=
+  match f with
+  | O | 1%nat => PEnded 1 false None (S f) | 2%nat => PEnded 0 true None 3%nat
+  | _ => PEnded 1 false None (S f) end.
+Example fourth_pass_runs : protocol_loop toy_fourth_fails O = KNotReady 1 false None := eq_refl.
+
+(* - The cause beside a failing confirming pass is the confirming pass's own. *)
+Definition toy_confirm_cause (f : nat) : PassRes nat :=
+  match f with
+  | O => PEnded 0 true None 1%nat | _ => PEnded 1 false (Some (mkErr [9] [] None)) (S f) end.
+Example confirming_cause :
+  protocol_loop toy_confirm_cause O = KNotReady 1 false (Some (mkErr [9] [] None)) := eq_refl.
 
 (* The relational loop over a deterministic pass function. *)
 Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) : Prop :=
@@ -1068,8 +1189,10 @@ Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) :
 
 (* The relation and the function agree for EVERY deterministic pass, so no relational
    test can pass with a wrong LoopRel that the functional tests would catch (review 3,
-   F4: two wrong LoopRels passed all of version 3's tests). Proved in Proofs.v, which
-   also derives, from it, that no toy has a second verdict. *)
+   F4: two wrong LoopRels passed all of version 3's tests). Proved in Proofs.v. So the
+   functional tests above are the only machine check that the loop is run_to_fixpoint's:
+   mutants/mutants.sh changes retry three ways and checks that they refuse each. Proofs.v
+   also shows, from LoopRel's functionality, that no toy has a second verdict. *)
 Definition loop_rel_agrees_stmt : Prop :=
   forall (Fx : Type) (p : Fx -> PassRes Fx) (f0 : Fx),
     (protocol_loop p f0 = KReady <-> exists e, LoopRel (rel_of p) 0 f0 VCompiles e) /\
@@ -1148,4 +1271,38 @@ Proof.
       * repeat split.
       * discriminate.
       * reflexivity.
+Qed.
+
+Example rc0_not_pdf_rel : LoopRel (rel_of toy_pdf_then_rc0) 0 0%nat (VFails 1 false) None.
+Proof.
+  eapply lr_retry with (rc := 1) (pdf := true) (err := None) (s' := 1%nat).
+  - repeat split.
+  - discriminate.
+  - cbv; auto.
+  - change (VFails 1 false) with (verdict_of 1 false).
+    eapply lr_confirm with (pdf := true) (err := None) (s' := 2%nat) (s'' := 3%nat);
+      repeat split.
+Qed.
+
+Example fourth_pass_runs_rel : LoopRel (rel_of toy_fourth_fails) 0 0%nat (VFails 1 false) None.
+Proof.
+  eapply lr_retry with (rc := 1) (pdf := false) (err := None) (s' := 1%nat).
+  - repeat split.
+  - discriminate.
+  - cbv; auto.
+  - eapply lr_retry with (rc := 1) (pdf := false) (err := None) (s' := 2%nat).
+    + repeat split.
+    + discriminate.
+    + cbv; auto.
+    + change (VFails 1 false) with (verdict_of 1 false).
+      eapply lr_confirm with (pdf := true) (err := None) (s' := 3%nat) (s'' := 4%nat);
+        repeat split.
+Qed.
+
+Example confirming_cause_rel :
+  LoopRel (rel_of toy_confirm_cause) 0 0%nat (VFails 1 false) (Some (mkErr [9] [] None)).
+Proof.
+  change (VFails 1 false) with (verdict_of 1 false).
+  eapply lr_confirm with (pdf := true) (err := None) (s' := 1%nat) (s'' := 2%nat);
+    repeat split.
 Qed.

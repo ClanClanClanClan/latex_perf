@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 4: the Obligations, the DesignRequirements and the Treatment of
+(* AI-0c part 1, version 5: the Obligations, the DesignRequirements and the Treatment of
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them.
@@ -6,9 +6,11 @@
       intermediate configurations: one step runs the whole job at the next fuel. Under it
       no hole, no page-builder entry and no scan can occur, every configuration looks
       alike, and a kernel with one cache entry whose read set is EMPTY is a Treatment even
-      for the coarsest [same_obs] (all configurations alike). So what the side claims
-      mean, and whether AI-0c's PASS (3) and KILL can discriminate, rest on AI-7's step*
-      being pdfTeX's program, statement by statement: NOTE.md §5 lists that as trusted.
+      for the coarsest admissible [same_obs] (all configurations alike): PASS (2) and (3)
+      hold for it (toy_pass) and the KILL cannot fire (toy_no_kill). So what the side
+      claims mean, and whether AI-0c's PASS (3) and KILL can discriminate, rest on AI-7's
+      step* being pdfTeX's program, statement by statement: NOTE.md §5 lists that as
+      trusted.
 
    Provenance: review 3's new-vacuity lens (~/.cache/lp-ai0c/review3/newvac/orig/NonVac.v),
    ported to version 4 and extended to the DesignRequirements and the Treatment. *)
@@ -279,7 +281,7 @@ Theorem toy_design : DesignRequirements Wtoy Ltoy Rtoy Ktoy.
 Proof.
   constructor.
   - intros av l s1 s2 _. split; intros _; exact I.
-  - intros B u c a _ _ Hocc i arg n Hn _. cbn in Hocc. subst u. destruct i; discriminate.
+  - intros B u c a _ _ Hocc i arg Hn. cbn in Hocc. subst u. destruct i; discriminate.
   - intros a c _ cid cv [].
   - intros B u c c' Hp. discriminate.
   - intros d fs. reflexivity.
@@ -298,8 +300,25 @@ Qed.
 Theorem toy_ready : forall d, decide_doc Ltoy Rtoy Ktoy d = KReady.
 Proof. intros d. reflexivity. Qed.
 
-Theorem toy_treats : forall d, ai0c_treats_stmt Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) d.
-Proof. intros d. exists Ktoy. split; [exact toy_treatment|]. rewrite toy_ready. reflexivity. Qed.
+Lemma toy_admissible : ObsAdmissible Ltoy Rtoy (fun _ _ => True).
+Proof. intros c c' _. repeat split. Qed.
+
+(* PASS (2) and (3) hold for the toy with the coarsest observer equivalence... *)
+Theorem toy_pass : forall members,
+  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) [] members.
+Proof.
+  intros members. split; [exact toy_admissible|]. exists Ktoy.
+  split; [exact toy_treatment|]. split; [intros w []|].
+  apply Forall_forall. intros d _. rewrite toy_ready. reflexivity.
+Qed.
+
+(* ...and the KILL cannot fire on any document: the toy kernel is a treatment that
+   decides it. *)
+Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) d.
+Proof.
+  intros d [_ [_ Hall]]. pose proof (Hall Ktoy toy_treatment) as H.
+  rewrite toy_ready in H. discriminate.
+Qed.
 
 Theorem toy_protocol : forall d, Protocol Etoy Otoy Wtoy d VCompiles None.
 Proof.

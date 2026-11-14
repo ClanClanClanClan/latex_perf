@@ -1123,20 +1123,24 @@ End Judgement.
    treatment is Outside" can never fire against such a kernel. The KILL's own words name
    the restriction: "without concrete layout". A TREATMENT is a kernel that
    (a) meets the Obligations and the DesignRequirements;
-   (b) starts its body where the STATEMENT says, not where it chooses (Pinned);
+   (b) starts its body no LATER than the STATEMENT's body start, and before any page
+       builder entry (Pinned);
    (c) has γ, occurrence predicate and cached keys closed under part (3)'s observer
        equivalence [same_obs], on part (3)'s invariant [Inv].
    - THE BODY START (review 5, R5M-1, HIGH). A kernel that chose its own body start
      could put it after the last page is shipped and compute everything before it in
      k_a0: PASS (3) was then met by an engine run, and the KILL could not fire on any
-     document that compiles. It is now the first boundary of the main file at or past the
-     first byte of the literal `\begin{document}` in the main file's text: the dispatch
-     point before \begin{document} reads the .aux (§2.4 (i)) and before any hook of
-     \document runs (this resolves F9). The run must reach it without entering the page
-     builder. Every page builder entry after it is a segment end (SegEnd), so it passes
-     through a γ closed under [same_obs]. A document whose main file has no literal
-     `\begin{document}` has no body start: no pinned kernel decides it, so it is neither
-     a PASS member nor a KILL witness.
+     document that compiles. The statement's body start (BodyStart) is the first
+     boundary of the main file at or past the first byte of the literal
+     `\begin{document}` in the main file's text: the dispatch point before
+     \begin{document} reads the .aux (§2.4 (i)) and before any hook of \document runs
+     (this resolves F9). A pinned kernel's body start comes no later than that, and
+     before any page builder entry, on every pass its abstract files allow; it may come
+     EARLIER, so a document that fails in its preamble can still be decided from a
+     preamble boundary. Every page builder entry after the body start is a segment end
+     (SegEnd), so it passes through a γ closed under [same_obs]. A document whose main
+     file has no literal `\begin{document}` has no statement body start: no pinned kernel
+     decides it, so it is neither a PASS member nor a KILL witness.
    - [same_obs] is §3.1's observer equivalence, a parameter part (3) fixes. It must be
      ADMISSIBLE: an equivalence (review 5, R5M-7) that keeps what the Obligations read at a
      configuration of γ: whether it is a boundary (dispatch, lev and pb present; the input
@@ -1156,9 +1160,9 @@ End Judgement.
      whole io (two documents' files differ), so the closure is meant to range over such
      unreached twins too.
    - WHAT CLOSURE BUYS (Proofs.v, treatment_outside_if_split): a treatment is Outside on
-     d whenever d's body-start configuration is related by [same_obs] to a reached one
-     that ends differently (BodySplit); so the KILL fires there (kill_of_split; Split.v
-     builds one). The per-case fact treatment_case_blind is cache_sound moved along the
+     d whenever every boundary where its body could start on d is related by [same_obs]
+     to a reached one that ends differently (BodySplit); so the KILL fires there
+     (kill_of_split; Split.v builds one). The per-case fact treatment_case_blind is cache_sound moved along the
      closure (review 5, R5M-5).
    - WHAT THE KILL MEASURES is what [same_obs] forgets, on [Inv] (review 5, R5M-2). It is
      about LAYOUT only if [same_obs] forgets nothing but node-list contents and the
@@ -1236,15 +1240,20 @@ Definition BodyStart (d : Doc) (c : conf R) : Prop :=
   exists bl bc, body_pos (d_main d) = Some (bl, bc) /\
   exists m l co s t p, Bnd L R c m l co s t p /\ (bl < l \/ (bl = l /\ bc <= co)).
 
-(* A kernel whose body starts where the statement says, reached without entering the page
-   builder on every pass its abstract files allow. *)
+(* c is reached from x's start, in one or more steps, with no statement body start of d and
+   no page builder entry before it: a body start that is not late. *)
+Definition NotLate (d : Doc) (x : io) (c : conf R) : Prop :=
+  Until R (fun y => y = c) (fun y => ~ BodyStart d y /\ ~ PageStart R y) (start R x) c.
+
+(* A kernel whose body start is never late, on every pass its abstract files allow, and
+   which decides only documents with a statement body start. *)
 Definition Pinned (K : Kernel L R) : Prop :=
-  (forall d cfg B, k_parse K d = Some (cfg, B) ->
-     forall c, k_body_start K cfg B c <-> BodyStart d c) /\
-  (forall d cfg B f fs a c, k_parse K d = Some (cfg, B) -> k_gamma_files K f fs ->
-     k_a0 K cfg f = Some a ->
-     Until R (BodyStart d) (fun _ => True) (start R (pass_io W d fs)) c ->
-     Until R (BodyStart d) (fun x => ~ PageStart R x) (start R (pass_io W d fs)) c).
+  forall d cfg B f fs a c, k_parse K d = Some (cfg, B) -> k_gamma_files K f fs ->
+    k_a0 K cfg f = Some a ->
+    Until R (k_body_start K cfg B) (fun _ => True) (start R (pass_io W d fs)) c ->
+    body_pos (d_main d) <> None /\
+    Until R (k_body_start K cfg B) (fun y => ~ BodyStart d y /\ ~ PageStart R y)
+          (start R (pass_io W d fs)) c.
 
 (* Some document's pass reaches c, from any file system. *)
 Definition Reached (c : conf R) : Prop := exists d fs, Reach R (start R (pass_io W d fs)) c.
@@ -1293,14 +1302,13 @@ Definition RunEnds (c : conf R) (rc : Z) (pdf : bool) (err : option ErrInfo) : P
   exists st, HaltsBefore R (fun _ => False) (fun _ => True) c rc st /\
              ob_pdf O st = pdf /\ ob_err O st = err.
 
-(* d's body-start class is SPLIT: the configuration where d's first pass reaches its body
-   start is related by [same_obs] to a reached configuration, and the two runs do not end
-   the same way. *)
+(* d's body-start classes are SPLIT: every boundary where a pinned kernel's body could
+   start on d's first pass is related by [same_obs] to a reached configuration, and the
+   two runs do not end the same way. *)
 Definition BodySplit (d : Doc) : Prop :=
-  exists c c',
-    Until R (BodyStart d) (fun _ => True) (start R (pass_io W d (io_fs (w_doc_io W d)))) c /\
-    Reached c' /\ same_obs c c' /\
-    ~ (exists rc pdf err, RunEnds c rc pdf err /\ RunEnds c' rc pdf err).
+  forall c, NotLate d (pass_io W d (io_fs (w_doc_io W d))) c -> AtBoundary L R c ->
+    exists c', Reached c' /\ same_obs c c' /\
+      ~ (exists rc pdf err, RunEnds c rc pdf err /\ RunEnds c' rc pdf err).
 
 End Treatment.
 

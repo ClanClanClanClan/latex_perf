@@ -47,9 +47,9 @@ lenses ran the local TL2026 pdflatex on tiny test files of their own.
   `./build.sh` (§7):
   - §10's theorems hold for every instantiation that meets the Obligations; the headline
     corollaries take ADR-015's world premise (`Proofs.v`);
-  - a treatment starts its body where the statement says, and is Outside on every
-    document whose body-start class is split; the KILL then fires; neither PASS nor KILL
-    speaks of a document the model has no verdict on (`Proofs.v`);
+  - a treatment's body starts no later than the statement's body start, and it is Outside
+    on every document whose body-start classes are split; the KILL then fires; neither PASS
+    nor KILL speaks of a document the model has no verdict on (`Proofs.v`);
   - on a toy, the KILL fires exactly because the forgotten part decides the outcome
     (`Split.v`);
   - the relational protocol loop agrees with the functional one; the functional one
@@ -58,7 +58,7 @@ lenses ran the local TL2026 pdflatex on tiny test files of their own.
   - the scoping's holes can be stated, in LaTeX's measured order, and version 5's None
     dodge is refused (`Holes.v`);
   - the Obligations, the DesignRequirements and the Treatment can hold together (`Toy.v`);
-  - coqchk re-checks every library, and each of the 727 constants Coq lists is audited by
+  - coqchk re-checks every library, and each of the 728 constants Coq lists is audited by
     its fully qualified name: every assumption any of them uses is one of the names Coq's
     three primitive files declare with `Primitive`.
 - **Not claimed.**
@@ -160,15 +160,18 @@ lenses ran the local TL2026 pdflatex on tiny test files of their own.
      whenever the kernel decides d (review 5, R5M-6). So for a document nobody has run,
      what a corollary says about pdflatex comes from the world premise, or from running
      the oracle on it.
-7. **A treatment starts where the statement says and cannot tell apart what part (3)'s
-   observers relate.** A treatment (`Treatment Inv same_obs K`) is a kernel that:
+7. **A treatment starts no later than the statement says and cannot tell apart what part
+   (3)'s observers relate.** A treatment (`Treatment Inv same_obs K`) is a kernel that:
    - meets the Obligations and the DesignRequirements;
-   - is **pinned** (`Pinned`): its body starts at the first boundary of the main file at or
-     past the first byte of the literal `\begin{document}` in the main file's text
-     (`BodyStart`, `body_pos`). That is the dispatch point before `\begin{document}` reads
-     the .aux (scoping §2.4 (i)) and before any hook of `\document` runs. The run must reach
-     it without entering the page builder. In version 5 the body start was the kernel's, so
-     a kernel could start after the last page was shipped, compute everything before it in
+   - is **pinned** (`Pinned`). The statement's body start (`BodyStart`, `body_pos`) is the
+     first boundary of the main file at or past the first byte of the literal
+     `\begin{document}` in the main file's text: the dispatch point before
+     `\begin{document}` reads the .aux (scoping §2.4 (i)) and before any hook of `\document`
+     runs. A pinned kernel's body start comes no later than that, and before any page
+     builder entry, on every pass its abstract files allow (`NotLate`). It may come
+     earlier, so a document that fails in its preamble (a missing package) can still be
+     decided from a preamble boundary. In version 5 the body start was the kernel's, so a
+     kernel could start after the last page was shipped, compute everything before it in
      `k_a0`, meet PASS (3) by an engine run, and block the KILL on every document that
      compiles (review 5, R5M-1, HIGH). Now every page builder entry after the body start is
      a segment end, so it passes through a closed γ;
@@ -191,9 +194,9 @@ lenses ran the local TL2026 pdflatex on tiny test files of their own.
      relate almost nothing, and the closure would stop binding. `Inv := Reached` remains
      allowed, as the strictest choice.
    - **What closure buys** (`treatment_outside_if_split`). A treatment is Outside on d
-     whenever the configuration where d's first pass reaches its body start is related by
-     `same_obs` to a reached configuration that ends with another (rc, pdf, first error)
-     (`BodySplit`). Then the KILL fires (`kill_of_split`). `Split.v` builds such a split,
+     whenever every boundary where a pinned kernel's body could start on d's first pass is
+     related by `same_obs` to a reached configuration that ends with another (rc, pdf,
+     first error) (`BodySplit`). Then the KILL fires (`kill_of_split`). `Split.v` builds such a split,
      and shows the KILL does not fire under equality. `treatment_case_blind` is the
      per-case fact behind it (R5M-5).
    - **What the KILL measures is what `same_obs` forgets, on `Inv`** (R5M-2). It is about
@@ -312,7 +315,7 @@ confirmed findings with both verifiers' reports in `review5/final/<id>.txt`, LOW
 
 | finding | what it said | now |
 |---|---|---|
-| R5M-1 (HIGH) a late body start | a treatment could start its body after the layout (`LateBody.v`, `SimLate.v`): PASS (3) trivial, no KILL on a document that compiles | `Pinned`: the literal `\begin{document}`, reached without entering the page builder (§1.7); `treatment_outside_if_split`; `Split.v` |
+| R5M-1 (HIGH) a late body start | a treatment could start its body after the layout (`LateBody.v`, `SimLate.v`): PASS (3) trivial, no KILL on a document that compiles | `Pinned`: never later than the literal `\begin{document}`, nor after a page builder entry (§1.7); `treatment_outside_if_split`; `Split.v` |
 | R5M-2 `same_obs` unbounded above | the KILL fires because of what `same_obs` forgets, layout or not (`Reg.v`, `Cnt.v`) | the KILL's meaning restated as "what `same_obs` forgets, on `Inv`"; the upper bound is part (3)'s and trusted (§1.7, §5, §6) |
 | R5C-2 `ObsAdmissible` too strong | it kept pointers, positions and history, which node-list differences change; the proof uses only boundary closure | it keeps shapes, a pop's depth and `hist_ok`; pointers and positions are free (§1.7) |
 | R5C-3 closure over unreached states | the KILL fired from a state no run builds (`Kill5.v`, `NodeKill.v`) | the closure ranges over part (3)'s `Inv`, which must hold on every reached state (§1.7, and why not "reached" alone) |
@@ -354,7 +357,7 @@ confirmed findings with both verifiers' reports in `review5/final/<id>.txt`, LOW
 | §8 | `Kernel`, `retry`, `protocol_loop`, `lookup`, `select`, `fold`/`res`, `kpass`, `decide`, `decide_doc` | §2.3; §2.4 |
 | §9 | `env_holds`, `FileTop`, `ArgScanned`, `NoFileScan`, `SegEnd`, `PushOf`, `SoundRes`, `SoundEntry`, the 14 `Obligations`, the 5 `DesignRequirements` | §2.1-§2.4; §3.3; §4.1, §4.4; §5 |
 | §10 | `kpass_exact_stmt`, `static_decider_exact_stmt`, the three pdflatex corollaries and their `*_at` forms, `ai0c_no_contradiction_stmt` | §2.3; §8.2 AI-0c PASS (2) |
-| §10b | `body_pos`, `BodyStart`, `Pinned`, `Reached`, `ObsAdmissible`, `ObsClosed`, `Treatment`, `ai0c_pass_stmt`, `ai0c_kill_stmt`, `RunEnds`, `BodySplit` | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
+| §10b | `body_pos`, `BodyStart`, `NotLate`, `Pinned`, `Reached`, `ObsAdmissible`, `ObsClosed`, `Treatment`, `ai0c_pass_stmt`, `ai0c_kill_stmt`, `RunEnds`, `BodySplit` | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
 | §11 | 10 functional and 9 relational named tests; `loop_rel_agrees_stmt`; `LoopTable.v`'s 340 rows | §2.4 witness h1; run_to_fixpoint's branches |
 
 ## 4. What the report leaves undefined, contradictory or wrong
@@ -394,14 +397,17 @@ Tags: [R] read at the cited place, [M] measured, [I] inferred.
 - **F8. A failed pass's aux output is taken from the wrong state** [I from R]. **Done:**
   `Ends` applies a write set to the use-site state.
 - **F9. Where the body starts contradicts itself** (§2.1 against §2.4 (i)-(iii)) [R].
-  **Done (review 5, R5M-1):** the statement pins it (`BodyStart`): the first boundary of the
-  main file at or past the literal `\begin{document}`, reached without entering the page
-  builder. That follows §2.4 (i): it is before `\begin{document}` reads the .aux and
-  before `\document`'s hooks, any of which may typeset. Lines end at LF, CR or CR LF, and
-  columns count bytes from the line's start, as texmfmp.c's input_line reads them (a BOM
-  is skipped only on Windows) [R]. A literal in a comment before the real one starts the
-  body early, which is safe; a document whose real body comes before its only literal is
-  refused by the page-builder condition.
+  **Done (review 5, R5M-1):** the statement fixes it (`BodyStart`): the first boundary of
+  the main file at or past the literal `\begin{document}`. That follows §2.4 (i): it is
+  before `\begin{document}` reads the .aux and before `\document`'s hooks, any of which may
+  typeset. A treatment's body start may not come later, nor after a page builder entry
+  (`Pinned`); it may come earlier. Lines end at LF, CR or CR LF, and columns count bytes
+  from the line's start, as texmfmp.c's input_line reads them (a BOM is skipped only on
+  Windows) [R]. A literal in a comment before the real one moves the bound earlier, which
+  is safe. A document whose real body comes before its only literal (in an `\input`
+  file, say) is bounded only by its first page builder entry, so layout before that
+  entry (a `\setbox` measured by `\ifdim`) could be computed in `k_a0`; such documents
+  are rare, and §6 lists the gap.
 - **F10. Capacity is a conclusion where it must be a premise** [I]. **Done for `Post`,**
   with increments that are a function of the use-site state. **Open:** there is no Δ on
   the way to a hole.
@@ -554,6 +560,8 @@ pops against `lev` (`popped_exact_stmt`), and everything §10 needs.
   treatment is a pinned kernel meeting the Obligations and the DesignRequirements. `Toy.v`
   shows that with a coarse step* even the coarsest admissible `same_obs` admits a kernel
   with an empty read set.
+- **A misplaced literal.** For a document whose real body comes before its only literal
+  `\begin{document}`, the body start is bounded only by the first page builder entry (F9).
 - **What closure buys, for unreached twins.** `treatment_outside_if_split` needs the twin to
   be reached by some run. A twin that is only in `Inv` still binds the treatment, by
   closure, but proving it Outside there needs `Inv` to carry the run lemmas (stack
@@ -587,7 +595,7 @@ ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c59737:scri
 ok AI0c.v  Proofs.v  Holes.v  Toy.v  Split.v  LoopTable.v  Check.v
 grep: 10 files, no assumption, checker-weakening, hiding or local command
 coqchk: libraries re-checked; 126 axioms in their closure, all in Coq's standard library
-audit: 727 constants, 727 blocks, 351 closed; 27 assumptions used, all among the 59 Primitive declarations
+audit: 728 constants, 728 blocks, 351 closed; 27 assumptions used, all among the 59 Primitive declarations
 ok m1: AI0c.v's relational test oscillating_rel refuses it
 ok m1, m2, m3: Refute<M>.v proves loop_rel_agrees_stmt false under it
 ok j1 .. j7: the loop table refuses each at loop_table_ok

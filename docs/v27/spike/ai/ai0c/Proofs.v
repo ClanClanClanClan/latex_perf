@@ -662,22 +662,15 @@ Proof.
   - exact (select_firstcase L R K (ob_guard _ _ _ _ _ _ Hob) a u cs r B c' Hsel Hg' Hb' Ho').
 Qed.
 
-Lemma until_det : forall (P Q : conf R -> Prop) a b1 b2,
-  Until R P Q a b1 -> Until R P Q a b2 -> b1 = b2.
+Lemma until_eq_end : forall (P Q : conf R -> Prop) a b,
+  Until R P Q a b -> Until R (fun x => x = b) Q a b.
 Proof.
-  intros P Q a b1 b2 H1. revert b2.
-  induction H1 as [c c1 Hq Hs Hp | c c1 c' Hq Hs Hnp Hu IH]; intros b2 H2;
-    inversion H2 as [c0 c2 Hq' Hs' Hp' | c0 c2 c3 Hq' Hs' Hnp' Hu']; subst;
-    rewrite Hs in Hs'; injection Hs' as <-; try reflexivity; try contradiction.
-  apply IH. exact Hu'.
-Qed.
-
-Lemma until_iff : forall (P P' Q : conf R -> Prop) a b,
-  (forall x, P x <-> P' x) -> Until R P Q a b -> Until R P' Q a b.
-Proof.
-  intros P P' Q a b Hiff H. induction H as [c c1 Hq Hs Hp | c c1 c' Hq Hs Hnp Hu IH].
-  - eapply until_one; [exact Hq|exact Hs|apply Hiff; exact Hp].
-  - eapply until_more; [exact Hq|exact Hs| |exact IH]. intros Hp. apply Hnp, Hiff, Hp.
+  intros P Q a b H.
+  assert (Hpb : P b) by (destruct (until_inv _ _ _ _ _ H) as [_ [x [_ [_ Hp]]]]; exact Hp).
+  revert Hpb. induction H as [c c1 Hq Hs Hp | c c1 c' Hq Hs Hnp Hu IH]; intros Hpb.
+  - eapply until_one; [exact Hq|exact Hs|reflexivity].
+  - eapply until_more; [exact Hq|exact Hs| |exact (IH Hpb)].
+    intros Heq. subst. exact (Hnp Hpb).
 Qed.
 
 Lemma retry_first_outside : forall {Fx : Type} (pass : Fx -> PassRes Fx) n f w,
@@ -685,28 +678,28 @@ Lemma retry_first_outside : forall {Fx : Type} (pass : Fx -> PassRes Fx) n f w,
 Proof. intros Fx pass n f w H. simpl. rewrite H. reflexivity. Qed.
 
 (* What closure does to a verdict: a treatment is Outside on every document whose
-   body-start class is split. Only the closure of γ, the pinned body start and the
-   admissible boundary are used. *)
+   body-start classes are split. Only the closure of γ, the pinned body start (never
+   late) and the admissible boundary are used. *)
 Theorem treatment_outside_if_split : forall d,
   ObsAdmissible W L R Inv same_obs -> BodySplit O W L R same_obs d ->
   forall K : Kernel L R, Treatment E O W L R Inv same_obs K ->
     is_outside (decide_doc L R K d) = true.
 Proof.
-  intros d Ha [c [c' [Hu [Hr' [Hs Hn]]]]] K [Hob [_ [[Hpin _] [Hg _]]]].
+  intros d Ha Hsplit K [Hob [_ [Hpin [Hg _]]]].
   pose proof Ha as [HInv _].
   unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
   unfold decide, protocol_loop, max_passes.
   destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f'] eqn:Hk.
   { rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity. }
-  exfalso. apply Hn.
+  exfalso.
   unfold kpass in Hk. destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0;
     [|discriminate].
   set (fs := io_fs (w_doc_io W d)) in *.
   pose proof (ob_init _ _ _ _ _ _ Hob d cfg B Hp) as Hinit.
-  destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ fs a Hp Hinit Ha0) as [c0 [Hu0 [Hb0 [_ Hg0]]]].
-  assert (Hu0' : Until R (BodyStart L R d) (fun _ => True) (start R (pass_io W d fs)) c0)
-    by (eapply until_iff; [|exact Hu0]; intros x; apply (Hpin d cfg B Hp x)).
-  pose proof (until_det _ _ _ _ _ Hu Hu0') as <-.
+  destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ fs a Hp Hinit Ha0) as [c [Hu [Hb0 [_ Hg0]]]].
+  destruct (Hpin d cfg B _ fs a c Hp Hinit Ha0 Hu) as [_ Hu'].
+  destruct (Hsplit c (until_eq_end _ _ _ _ Hu') Hb0) as [c' [Hr' [Hs Hn]]].
+  apply Hn.
   assert (Hrc : Reached W R c) by (exists d, fs; eapply until_reach; exact Hu).
   assert (Hgc' : k_gamma K a c') by exact (Hg a c c' (HInv c Hrc) (HInv c' Hr') Hs Hg0).
   assert (Hbc' : AtBoundary L R c') by exact (admissible_boundary Ha c c' Hs Hb0).
@@ -736,15 +729,13 @@ Theorem pinned_needs_body_start : forall (K : Kernel L R) d,
   Pinned W L R K -> Obligations E O W L R K -> body_pos (d_main d) = None ->
   is_outside (decide_doc L R K d) = true.
 Proof.
-  intros K d [Hpin _] Hob Hnone.
+  intros K d Hpin Hob Hnone.
   unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
   unfold decide, protocol_loop, max_passes.
   destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0.
-  - exfalso.
-    destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ _ a Hp (ob_init _ _ _ _ _ _ Hob d cfg B Hp) Ha0)
-      as [c [Hu _]].
-    destruct (until_inv _ _ _ _ _ Hu) as [_ [x [_ [_ Hbs]]]].
-    destruct (proj1 (Hpin d cfg B Hp c) Hbs) as [bl [bc [Hb _]]]. congruence.
+  - exfalso. pose proof (ob_init _ _ _ _ _ _ Hob d cfg B Hp) as Hinit.
+    destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ _ a Hp Hinit Ha0) as [c [Hu _]].
+    destruct (Hpin d cfg B _ _ a c Hp Hinit Ha0 Hu) as [Hb _]. contradiction.
   - rewrite (retry_first_outside _ 2 _ WPreamble); [reflexivity|].
     unfold kpass. rewrite Ha0. reflexivity.
 Qed.

@@ -2,7 +2,8 @@
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
-      with its body start PINNED to the literal \begin{document} (review 5, R5M-1).
+      with its body start pinned: never later than the literal \begin{document} (review 5,
+      R5M-1).
    2. They do not discriminate on their own (review 3, H1, M4). The toy's step* has no
       intermediate configurations: one step runs the whole job at the next fuel. Under it
       no hole, no page-builder entry and no scan can occur, every configuration looks
@@ -35,9 +36,12 @@ Definition dstep (c : dconf) : StepRes dconf :=
   | EOk _ _ => SNext (fst c, S (snd c))
   end.
 
+(* Every configuration but the job's start is a dispatch point: as in pdfTeX, the start
+   (before initialization) is not one. *)
 Definition Rdeep : Resumable :=
   mkRes dconf (fun c => e_init E (fst c)) (fun x => (x, O)) dstep
-        (fun _ => Some None) (fun _ => None) (fun _ => None) (fun _ => None).
+        (fun c => if Nat.eqb (snd c) 0 then None else Some None)
+        (fun _ => None) (fun _ => None) (fun _ => None).
 
 Lemma dstep_eq : forall c, step Rdeep c = dstep c.
 Proof. reflexivity. Qed.
@@ -250,15 +254,19 @@ Proof.
   rewrite Hp. reflexivity.
 Qed.
 
-(* Every configuration of a pass of d is a boundary of the main file at d's body position. *)
+(* Every configuration of a pass of d after its start is a boundary of the main file at
+   d's body position; the start is not. *)
 Lemma toy_body_start : forall d fs n bl bc, body_pos (d_main d) = Some (bl, bc) ->
-  BodyStart Ltoy Rtoy d (pass_io Wtoy d fs, n).
+  BodyStart Ltoy Rtoy d (pass_io Wtoy d fs, S n).
 Proof.
   intros d fs n bl bc E. exists bl, bc. split; [exact E|].
   exists 0, bl, bc, 0, [], None. split.
-  - split; [reflexivity|]. rewrite (toy_stack d fs n bl bc E). reflexivity.
+  - split; [reflexivity|]. rewrite (toy_stack d fs (S n) bl bc E). reflexivity.
   - right. split; lia.
 Qed.
+
+Lemma toy_start_not_body : forall d x, ~ BodyStart Ltoy Rtoy d (x, O).
+Proof. intros d x (bl & bc & _ & m & l & co & s & t & p & [Hd _] & _). discriminate. Qed.
 
 Lemma toy_halts_from : forall x n endP,
   (forall c, ~ endP c) ->
@@ -329,31 +337,35 @@ Proof.
   - intros d fs. reflexivity.
 Qed.
 
-Lemma until_q : forall (R : Resumable) (P Q Q' : conf R -> Prop) a b,
-  (forall x, Q' x) -> Until R P Q a b -> Until R P Q' a b.
-Proof.
-  intros R P Q Q' a b HQ H. induction H as [c c1 Hq Hs Hp | c c1 c' Hq Hs Hnp Hu IH].
-  - eapply until_one; [apply HQ|exact Hs|exact Hp].
-  - eapply until_more; [apply HQ|exact Hs|exact Hnp|exact IH].
-Qed.
-
+(* The toy's body starts at the first configuration after the job's start, which is the
+   statement's body start: never late. *)
 Theorem toy_pinned : Pinned Wtoy Ltoy Rtoy Ktoy.
 Proof.
-  split.
-  - intros d cfg B Hp c. destruct (toy_parse_some _ _ _ Hp) as [-> _]. reflexivity.
-  - intros d cfg B f fs a c _ _ _ H. eapply until_q; [|exact H]. intros x Hx. discriminate.
+  intros d cfg B f fs a c Hp _ _ H. destruct (toy_parse_some _ _ _ Hp) as [-> [bl [bc E]]].
+  split; [congruence|].
+  inversion H as [c0 c1 _ Hs Hb | c0 c1 c' _ Hs Hnb _]; subst; cbn in Hs; injection Hs as <-.
+  - apply until_one; [|reflexivity|exact Hb].
+    split; [apply toy_start_not_body|intros Hpb; discriminate].
+  - exfalso. apply Hnb. exact (toy_body_start d fs 0 bl bc E).
 Qed.
 
 Definition Itoy : conf Rtoy -> Prop := fun _ => True.
-Definition obs_toy : conf Rtoy -> conf Rtoy -> Prop := fun _ _ => True.
+(* The coarsest admissible equivalence here: it keeps only whether a configuration is the
+   job's start, since every other observer is constant. *)
+Definition obs_toy (c c' : conf Rtoy) : Prop := snd c = O <-> snd c' = O.
 
 (* Even the coarsest observer equivalence is admissible here, and admits this kernel: the
    step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). *)
 Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy obs_toy.
 Proof.
-  split; [intros; exact I|]. split; [intros; exact I|]. split; [intros; exact I|].
-  split; [intros; exact I|].
-  intros c c' _. repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
+  split; [intros; exact I|]. split; [intros c; unfold obs_toy; tauto|].
+  split; [intros c c'; unfold obs_toy; tauto|].
+  split; [intros c1 c2 c3; unfold obs_toy; tauto|].
+  intros [x n] [x' n'] Hs. unfold obs_toy in Hs. cbn in Hs. split; [|split; [reflexivity|]].
+  - cbn. destruct n as [|n], n' as [|n']; cbn; try reflexivity.
+    + exfalso. pose proof (proj1 Hs eq_refl). discriminate.
+    + exfalso. pose proof (proj2 Hs eq_refl). discriminate.
+  - repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
 Qed.
 
 Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy Ktoy.

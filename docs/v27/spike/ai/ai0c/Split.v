@@ -229,11 +229,19 @@ Proof.
   - intros d fs. reflexivity.
 Qed.
 
+Lemma start_not_body : forall d x, ~ BodyStart Lsplit Rsplit d (mkSC 0 false 0 0 x).
+Proof. intros d x (bl & bc & _ & m & l & co & s & t & p & [Hd _] & _). discriminate. Qed.
+
+(* K0's body starts at the statement's body start, the first configuration after the
+   job's start: never late. *)
 Theorem k0_pinned : Pinned Wtoy Lsplit Rsplit K0.
 Proof.
-  split.
-  - intros d cfg B Hp c. destruct (kparse_some _ _ _ Hp) as [-> _]. reflexivity.
-  - intros d cfg B f fs a c _ _ _ H. eapply until_q; [|exact H]. intros x Hx. discriminate.
+  intros d cfg B f fs a c Hp _ _ H. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+  split; [congruence|].
+  inversion H as [c0 c1 _ Hs Hb | c0 c1 c' _ Hs Hnb _]; subst; cbn in Hs; injection Hs as <-.
+  - apply until_one; [|reflexivity|exact Hb].
+    split; [apply start_not_body|intros Hpb; discriminate].
+  - exfalso. apply Hnb. exact (proj2 (c1_body_start d fs bl bc E)).
 Qed.
 
 Theorem k0_decides : decide_doc Lsplit Rsplit K0 d0 = KReady.
@@ -257,13 +265,19 @@ Proof.
   repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
 Qed.
 
+(* The only boundary where a pinned kernel's body can start on d0's first pass is the
+   configuration after the first step, and d1's run reaches its twin. *)
 Lemma split_body : BodySplit Osplit Wtoy Lsplit Rsplit obs_split d0.
 Proof.
   set (x0 := pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0))).
   set (x1 := pass_io Wtoy d1 []).
-  exists (c1_of x0), (c1_of x1). split; [|split; [|split]].
-  - apply until_one; [exact I|reflexivity|].
-    exact (proj2 (c1_body_start d0 _ 1 0 pos_d0)).
+  intros c Hnl _.
+  assert (Hc : c = c1_of x0).
+  { inversion Hnl as [c0 c2 _ Hs Heq | c0 c2 c' _ Hs _ Hu]; subst; cbn in Hs; injection Hs as <-.
+    - reflexivity.
+    - exfalso. inversion Hu as [c3 c4 [Hq _] _ _ | c3 c4 c5 [Hq _] _ _ _]; subst;
+        exact (Hq (proj2 (c1_body_start d0 _ 1 0 pos_d0))). }
+  subst c. exists (c1_of x1). split; [|split].
   - exists d1, []. eapply reach_step; [reflexivity|constructor].
   - repeat split.
   - intros (rc & pdf & err & [st [H0 _]] & [st' [H1 _]]).

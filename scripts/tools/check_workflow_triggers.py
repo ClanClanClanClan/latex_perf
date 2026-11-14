@@ -33,7 +33,15 @@ the gate as it then stood let through (C-200, C-201).
    be dispatchable. The two pairs in DISPATCH_PREDATES had the trigger on
    main before this rule and are exempt by name: their duplicate-check-run
    hazard is recorded, not removed (C-202). A draft PR is the way to run a
-   toolchain change before review.
+   toolchain change before review. More generally, a workflow that
+   publishes a required context may be triggered only by `push` (scoped,
+   mode 1) and `pull_request` (and `workflow_dispatch` for those two
+   pairs); any other trigger is refused (REQUIRED-TRIGGER), because this
+   gate does not model which sha and concurrency group its runs publish on:
+   `repository_dispatch` runs on the default branch in main's push group
+   (C-202's third hazard), and `workflow_run`, `workflow_call`,
+   `pull_request_target`, `merge_group` and `schedule` are not modelled
+   either. A trigger block that is not a string, list or mapping is refused.
 
 2. COLLIDING JOB NAME. The job id IS the status-check context. Two workflow
    files declaring the same job id make a required context ambiguous: it can
@@ -43,6 +51,17 @@ the gate as it then stood let through (C-200, C-201).
    writing, `build` is declared by BOTH ci.yml and spacy-container.yml -- which
    is why `build` cannot be promoted to required until one is renamed. This gate
    makes that prerequisite mechanical instead of remembered.
+   A job's context is its `name:` when it has one. A `name:` that is an
+   expression (`${{ ... }}`) or not a string is refused in EVERY workflow
+   (TEMPLATED-JOB-NAME, C-202): GitHub names the check run with the
+   evaluated value, which this gate cannot compute, so `name: ${{
+   'unit-tests' }}` in any workflow would be a second publisher that modes
+   1-3 did not see. A job that publishes a required context may not have a
+   `strategy.matrix` or be a reusable-workflow call (job-level `uses:`)
+   (REQUIRED-JOB-SHAPE): GitHub names those check runs `<name> (<values>)`
+   and `<name> / <called job>`, so the required context itself would never
+   be published. Check runs and statuses that a step creates through the
+   API are not seen (NOT CHECKED (ix)).
 
 3. ORPHANED REQUIRED CONTEXT. Renaming a job that is in the required list
    orphans the requirement: no run ever publishes it, so every PR waits pending
@@ -81,7 +100,10 @@ the gate as it then stood let through (C-200, C-201).
    service responded with 400" and every save warned "Our services aren't
    available right now" -- six warnings per X64 job, every job GREEN, no opam
    cache restored for at least five weeks. A cache failure is only a warning,
-   so nothing went red. Refused: actions/cache below v3.4.0 / v4.2.0. The
+   so nothing went red. Refused: actions/cache below v3.4.0 / v4.2.0, and
+   an actions/cache SHA whose registry label is not an exact vX.Y.Z (a bare
+   `v3` names whichever release the tag pointed at when it was pinned, which
+   may be a pre-v3.4.0 legacy client; C-202). The
    version is the one .github/action-pins.json records for the pinned SHA:
    this mode TRUSTS that registry (and mode 8 requires the line's
    `# <version>` comment to equal it), so a lying comment fails, while a lying
@@ -96,8 +118,14 @@ the gate as it then stood let through (C-200, C-201).
    case-insensitively, as GitHub does), a literal or a `${{ matrix.KEY }}`
    over literal values; any other expression is refused because it cannot be
    shown to be fixed. A label in DEPRECATED_RUNNER (an image GitHub has
-   announced for retirement, with its brownout and retirement dates) is
-   refused too, so no job is left on an image with a known end date (C-202).
+   announced for retirement, with its brownout and retirement dates) or in
+   RETIRED_RUNNER (an image GitHub has already retired: ubuntu-16.04, 18.04
+   and 20.04, macos-11, 12 and 13, windows-2016 and 2019, each with the
+   actions/runner-images issue that says so) is refused too (C-202); a
+   variant label (`macos-13-xlarge`, `ubuntu-20.04-arm`) matches its image.
+   Those two tables are exactly what is checked: an image announced or
+   retired after they were last read from GitHub passes until it is added
+   (NOT CHECKED (vi)).
    (A fixed label is not a fixed image CONTENT: see NOT CHECKED (vi).)
 
 8. A FLOATING TOOLCHAIN, ACTION OR IMAGE (C-179, C-200, C-201). setup-ocaml
@@ -166,14 +194,50 @@ the gate as it then stood let through (C-200, C-201).
        RUSTUP_TOOLCHAIN set (in `env:` or the run text) to anything inexact;
        and a tracked rust-toolchain / rust-toolchain.toml whose channel is
        not exact.
-   8f. FETCH-EXEC, in every `run:` of every workflow and action: a pipeline
-       in which curl or wget feeds a command that reads its PROGRAM from
-       stdin (a shell with no script, with -s or `-`; python/perl/ruby/node
-       with no script, -c or -e, or with `-`; either one given a stdin device
-       as its script: /dev/stdin, /dev/fd/0 or /proc/<self|thread-self|pid|
-       $$|$BASHPID>/fd/0, in any spelling that normalises to one (C-202)),
-       `<(curl|wget ...)` given to an interpreter or to `source`/`.`, and
-       `$(curl|wget ...)` given to `sh -c` or `eval`.
+   8f. FETCH-EXEC, in every `run:` of every workflow and action (C-201,
+       C-202). Fetched bytes may reach the log, a file, or a command in
+       FETCH_CONSUMERS (jq, grep, head, tail, wc, cut, tr, uniq, cat, tee,
+       base64, sha*sum, md5sum: commands that, by the options this gate
+       has read, do not run their input) and nothing else. This is an
+       ALLOW-list (C-202): the deny-list it replaced was bypassed by a new
+       spelling in every review. A fetcher is curl or wget as a command
+       word (after `VAR=` prefixes, the wrappers in WRAPPER_OPTS and the
+       reserved words `{ ! if then else elif while until do`), or a `$VAR`
+       that the run block or a literal `env:` sets to one. Refused:
+       - in a pipeline, every command after a fetcher that is not in
+         FETCH_CONSUMERS, or that runs under xargs, or that has a `$(...)`
+         or backtick operand (a command substitution inherits the pipe as
+         its stdin): `| bash`, `| bash ./x.sh`, `| bash /dev/stdin` (or
+         /dev/fd/0, /proc/<p>/fd/0, /proc/<p>/task/<t>/fd/0, through
+         /proc/<p>/root, a leading `..` or a variable), `| source
+         /dev/stdin`, `| . -`, `| python3 -c ...`, `| awk ...`, `| sed
+         ...`, `| xargs bash -c`, `| sh -c "$(cat)"`, `| while read ...`,
+         `| parallel`. A message says "which runs it as a program" when
+         the command demonstrably reads its PROGRAM from stdin;
+       - the same after a first command whose word the gate cannot
+         resolve (`$CMD`, `$'\\x63url'`, `${{ }}`), in any run block;
+       - in a FETCH BLOCK (a run block that names curl or wget anywhere,
+         read with quotes and backslashes dropped and `$'...'` decoded, so
+         `"cu""rl"` counts): the same after a group or loop closer (`)`,
+         `}`, `done`, `fi`, `esac`) or a function the block defines; a
+         process substitution `<(...)` or `>(...)` whose command is not in
+         FETCH_CONSUMERS (`> >(bash)`, `| tee >(bash)`, `| cat <(bash)`,
+         `exec > >(bash)`); any command that reads its PROGRAM from stdin
+         (`echo '...' | sh`, `bash <<< '...'`); `sh -c PROG` / `eval PROG`
+         where PROG has an expansion other than a `$VAR` the block assigns
+         literally (whose values are read as programs); and `coproc`,
+         `mkfifo`, `mknod` and `shopt -s expand_aliases`;
+       - curl or wget anywhere inside `$(...)`, backticks, `<(...)` or
+         `>(...)`, across lines (`X=$(curl ...)`, `bash <<< "$(curl
+         ...)"`, `source <(curl ...)`, `eval "$(wget -qO- ...)"`): the gate
+         cannot follow fetched text once it is shell text or a file
+         descriptor;
+       - fetched text written to GITHUB_ENV, GITHUB_PATH, GITHUB_OUTPUT,
+         GITHUB_STATE or BASH_ENV, by a fetcher, by a consumer after one,
+         or by a group closer's redirection in a block that fetches
+         (except the canonical opam step, frozen by 9a): a later step
+         reads it as environment, PATH or an expression's value.
+       What fetched bytes do once written to a file is NOT CHECKED (iii).
 
 9. OPAM FROM ANYWHERE BUT THE PIN (C-179, C-200, C-201). opam is installed
    only by the composite .github/actions/setup-ocaml-env (SOE below):
@@ -233,12 +297,16 @@ the gate as it then stood let through (C-200, C-201).
    `shell:` keeps that default.
 
 How `run:` text is read (8b, 8e, 8f, 9d). Backslash-newline continuations
-are joined, a `#` comment after whitespace is dropped, and each line is
+are joined, a `#` comment after whitespace is dropped, a line that ends in
+`|`, `|&`, `||` or `&&` is joined to the next (C-202), and each line is
 tokenised with shell quoting (shlex), split into pipelines and simple
 commands at | || && ; & ( ) <( >( and redirections; `sh|bash|... -c STRING`,
-`su -c STRING` and `eval ARGS` are read again the same way. Heredoc bodies
-are read as commands too. `${{ }}` is opaque. This recognises SPELLINGS; it
-is not a shell, and it does not follow what a command does.
+`su -c STRING` and `eval ARGS` are read again the same way. A command word
+is found after `VAR=` prefixes, wrappers and the reserved words `{ ! if
+then else elif while until do`. Heredoc bodies are read as commands too.
+`${{ }}` is opaque. This recognises SPELLINGS; it is not a shell, and it
+does not follow what a command does (8f's allow-list is how it fails
+closed where that matters).
 
 NOT CHECKED. The gate cannot see, and does not claim:
   (i)   arbitrary shell AFTER setup-ocaml-env in the same job: a later step
@@ -253,12 +321,20 @@ NOT CHECKED. The gate cannot see, and does not claim:
         refused only where a rule needs the value: package-manager, docker
         and rustup operands);
   (iii) downloading to a file and then running or installing it (`curl -o
-        x.sh && sh x.sh`, a fetched .deb), fetchers other than curl/wget,
-        container CLIs other than docker/podman/nerdctl (buildah, ctr,
+        x.sh && sh x.sh`, `curl ... | tee x.sh` then `bash x.sh`, a
+        fetched .deb or tarball, `curl -o /dev/fd/N` into a descriptor
+        a script opened), fetchers other than curl/wget (`python3 -c
+        'urllib...'`, `gh api`, `git clone`, `docker cp`), and a fetcher
+        the gate cannot see as one: run by a script or by a function or
+        alias defined outside the run block, or named by a variable that
+        an earlier step's GITHUB_ENV sets (an unresolvable command word
+        taints only its own pipeline, 8f), and FETCH_CONSUMERS options
+        this gate has not read; container CLIs other than docker/podman/nerdctl (buildah, ctr,
         skopeo, crane), docker invoked through a variable or a script,
         `docker tag`/`load`, compose files, and package lists read from files
         or stdin (requirements files, Brewfiles, `dpkg --set-selections`),
-        and pattern syntax of managers other than apt;
+        pattern syntax of managers other than apt, and a package manager
+        that is not in PM_WORD (a list, extended as reviews find them);
   (iv)  what registered actions fetch at run time under their own defaults:
         setup-buildx's BuildKit image and buildx, trivy-action's binary and
         database, cosign-installer's cosign (only inputs named like a version
@@ -271,7 +347,10 @@ NOT CHECKED. The gate cannot see, and does not claim:
         with the same key saved; only the opam BINARY is downloaded and
         checksummed on every run);
   (vi)  what the runner image behind a fixed label contains, and the apt
-        versions of the allow-listed system packages;
+        versions of the allow-listed system packages; and an image GitHub
+        announced for retirement, or retired, after DEPRECATED_RUNNER and
+        RETIRED_RUNNER were last read from actions/runner-images (mode 7
+        refuses only the labels in those tables);
   (vii) CANON_COMPOSITE, the allow-lists, VERSION_ACTIONS / NOT_TOOLCHAIN and
         .github/action-pins.json are edited in the same PR as the workflows:
         a change to them is a reviewed diff, not a sandbox. Against a
@@ -279,7 +358,11 @@ NOT CHECKED. The gate cannot see, and does not claim:
         it check the registry against GitHub: `pin_actions.py --verify` does
         that, by hand only (network, gh auth); no CI job runs it;
   (viii) differences between PyYAML (YAML 1.1, used here) and GitHub's own
-        workflow parser beyond the classes 8a refuses.
+        workflow parser beyond the classes 8a refuses;
+  (ix)  check runs and commit statuses that a step creates through the API
+        (`gh api .../check-runs`, actions/github-script) under a required
+        context's name: modes 1-3 read job names only, and a GITHUB_TOKEN
+        check run is attributed to the same GitHub Actions app.
 
 One run may not list every violation. Some checks run only once an earlier
 one passes (8d reads a step's inputs only when its `uses:` is a registered
@@ -361,6 +444,19 @@ def is_dispatchable(on_block: dict | list | str | None) -> bool:
     if isinstance(on_block, (list, dict)):
         return "workflow_dispatch" in on_block
     return False
+
+
+def triggers_of(on_block) -> list[str] | None:
+    """The workflow's trigger names, or None when the block is not a string,
+    a list of strings or a mapping with string keys (mode 1b refuses that
+    for a required context's workflow)."""
+    if isinstance(on_block, str):
+        return [on_block]
+    if isinstance(on_block, list) and all(isinstance(t, str) for t in on_block):
+        return list(on_block)
+    if isinstance(on_block, dict) and all(isinstance(t, str) for t in on_block):
+        return list(on_block)
+    return None
 
 
 # ── Failure mode 4: bounded retry loops that cannot fail ──────────────
@@ -525,12 +621,42 @@ DEPRECATED_RUNNER = {
           "unsupported from 2027-04-17")
     for lab in ("ubuntu-22.04", "ubuntu-22.04-arm")
 }
+# Images GitHub has RETIRED (lower-case image label -> notice). A label
+# matches its image exactly or as `<image>-<variant>` (macos-13-xlarge).
+# Each read with `gh api repos/actions/runner-images/issues/<n>` on
+# 2026-11-14 (~/.cache/lp-track-D/round5/fix/runner_issues.out).
+RETIRED_RUNNER = {
+    "ubuntu-16.04": "actions/runner-images#3287: removed from GitHub on 2021-09-20",
+    "ubuntu-18.04": "actions/runner-images#6002: fully unsupported from 2023-04-03",
+    "ubuntu-20.04": "actions/runner-images#11101: fully unsupported from 2025-04-15",
+    "macos-11": ("actions/runner-images#10097: deprecated and removed (maintainer's "
+                 "closing comment, 2024-07; the changelog it links gives 2024-06-28)"),
+    "macos-12": "actions/runner-images#10721: fully unsupported from 2024-12-03",
+    "macos-13": ("actions/runner-images#13046: macos-13 and its arm64 variant fully "
+                 "unsupported from 2025-12-08 (the title says December 4th)"),
+    "windows-2016": ("actions/runner-images#5177, quoting GitHub's changelog of "
+                     "2021-10-19: removed on 2022-03-15"),
+    "windows-2019": "actions/runner-images#12045: fully unsupported from 2025-06-30",
+}
+
+
+def retired_notice(label: str) -> str | None:
+    lab = label.lower()
+    for img, notice in RETIRED_RUNNER.items():
+        if lab == img or lab.startswith(img + "-"):
+            return notice
+    return None
+
+
 # 1b. (workflow, required context) pairs that were dispatchable on main
 # before C-202; any other required context's workflow may not be.
 DISPATCH_PREDATES = {
     (".github/workflows/rest-smoke.yml", "rest-smoke"),
     (".github/workflows/tex-oracle.yml", "tex-oracle"),
 }
+# 1b. The only triggers a workflow that publishes a required context may
+# have (workflow_dispatch only for DISPATCH_PREDATES; push must be scoped).
+REQUIRED_TRIGGERS = {"push", "pull_request"}
 # `with:` inputs that select a toolchain version.
 VERSION_INPUT = re.compile(r"^(toolchain|version|ocaml-compiler|[a-z0-9-]+-version)$", re.I)
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+(?:[.+-][0-9A-Za-z.]+)?$")
@@ -753,15 +879,31 @@ SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "ash", "mksh", "yash", "fish"}
 # A script argument that is the process's own stdin (C-202: `curl ... | bash
 # /dev/stdin` passed the gate, read as a script FILE).
 STDIN_PATHS = {"/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"}
-PROC_FD0 = re.compile(r"^/proc/(?:self|thread-self|\d+|\$\$|\$\{?BASHPID\}?)/fd/0$")
+PROC_PID = r"(?:self|thread-self|\d+|\$\$|\$\{?BASHPID\}?)"
+PROC_FD0 = re.compile(rf"^/proc/{PROC_PID}(?:/task/(?:\d+|\$\{{?BASHPID\}}?))?/fd/0$")
+# /proc/<p>/root (and a task's) is that process's root directory: a path
+# below it is the same path from / (C-202: `bash /proc/self/root/dev/stdin`).
+PROC_ROOT = re.compile(rf"^/proc/{PROC_PID}(?:/task/(?:\d+|\$\{{?BASHPID\}}?))?/root(?=/|$)")
 
 
 def is_stdin_path(a: str) -> bool:
     """`a` names the process's own stdin, in any spelling that normalises to
-    one of STDIN_PATHS or /proc/<self|thread-self|pid|$$|$BASHPID>/fd/0."""
-    if not a.startswith("/"):
-        return False
+    one of STDIN_PATHS or /proc/<self|thread-self|pid|$$|$BASHPID>[/task/
+    <tid>]/fd/0: after `/proc/<p>/root` prefixes are dropped, and reading a
+    relative path that climbs with `..` as if it reached / (lexically; a
+    deep enough `../../../dev/stdin` does, from any working directory)."""
     n = re.sub(r"/+", "/", posixpath.normpath(a))
+    if not n.startswith("/"):
+        if not n.startswith("../"):
+            return False
+        while n.startswith("../"):
+            n = n[3:]
+        n = "/" + n
+    while True:
+        m = PROC_ROOT.match(n)
+        if not m:
+            break
+        n = n[m.end():] or "/"
     return n in STDIN_PATHS or PROC_FD0.match(n) is not None
 OTHER_INTERPRETERS = re.compile(r"^(?:python[0-9.]*|pypy[0-9.]*|perl[0-9.]*|ruby|node|nodejs|php|lua|Rscript|tclsh|pwsh)$")
 INTERP_RX = (r"(?:\S*/)?(?:(?:ba|z|da|k|a|mk|y)?sh|fish|python[0-9.]*|pypy[0-9.]*"
@@ -771,6 +913,27 @@ FETCH_SUBST = re.compile(
     rf"{B}{INTERP_RX}\s(?:[^;&|]*\s)?<\(\s*(?:\S*/)?(?:curl|wget)\b"
     rf"|{B}(?:source|\.)\s+<\(\s*(?:\S*/)?(?:curl|wget)\b"
     rf"|{B}(?:{INTERP_RX}\s+(?:-\S+\s+)*-\w*c\w*|eval)\s+[\"']?(?:\$\(|`)\s*(?:\S*/)?(?:curl|wget)\b")
+# 8f's ALLOW-list (C-202): the only commands fetched bytes may be piped into.
+# Each, by the options read here, writes or filters its input and never runs
+# it. `sort` is absent (`--compress-program=PROG` pipes data into PROG), and
+# so are sed (its `e` command) and awk (`system()`, `print | "sh"`).
+FETCH_CONSUMERS = {"jq", "grep", "egrep", "fgrep", "head", "tail", "wc", "cut",
+                   "tr", "uniq", "cat", "tee", "base64", "sha1sum", "sha256sum",
+                   "sha512sum", "md5sum"}
+AWKS = {"awk", "gawk", "mawk", "nawk"}
+# A fetcher named anywhere in a run block's text (quoted or not): the block
+# is then a FETCH BLOCK, and 8f's block-level arms apply.
+FETCHER_WORD = re.compile(r"(?<![\w.-])(?:curl|wget)(?![\w.-])")
+# Words that close a group or loop: as the first command of a pipeline in a
+# fetch block, they may be carrying a fetcher's output (`{ curl ...; } | x`).
+CLOSERS = {")", "}", "done", "fi", "esac"}
+# Reserved words that may precede a command word (`if curl ... | bash`).
+RESERVED_PREFIX = {"{", "!", "if", "then", "else", "elif", "while", "until", "do"}
+FUNC_DEF = re.compile(r"(?:^|[\s;&|(){}])(?:function\s+([A-Za-z_][\w:.-]*)"
+                      r"|([A-Za-z_][\w:.-]*)\s*\(\s*\))")
+# Files a later step reads as environment, PATH, outputs or a startup file.
+GH_FILES = re.compile(r"GITHUB_(?:ENV|PATH|OUTPUT|STATE)\b|\bBASH_ENV\b")
+FETCH_BLOCK_WORDS = {"coproc": "a coprocess", "mkfifo": "a FIFO", "mknod": "a FIFO"}
 OPAM_URL = re.compile(
     r"(?:github\.com|githubusercontent\.com)/ocaml/opam(?![\w-])"
     r"|ocaml/opam/releases/|opam\.ocaml\.org/install"
@@ -778,7 +941,7 @@ OPAM_URL = re.compile(
     re.I)
 PM_WORD = re.compile(
     r"^(?:apt|apt-get|aptitude|apt-fast|nala|dpkg|brew|port|dnf|dnf5|yum|microdnf|zypper"
-    r"|rpm|eopkg|slackpkg|swupd|cave"
+    r"|rpm|eopkg|slackpkg|swupd|cave|tdnf|pkcon"
     r"|pacman|apk|emerge|snap|flatpak|nix|nix-env|nix-shell|guix|conda|mamba"
     r"|micromamba|pixi|pkg|pkgin|pkg_add|xbps-install|urpmi|opkg|spack|asdf|mise"
     r"|pip[0-9.]*|pipx|uv|npm|yarn|pnpm|cargo|gem|choco|scoop|winget)$")
@@ -1083,17 +1246,22 @@ def all_steps(doc: dict):
                     yield jid, ("jobs", jid, "steps", i), st
 
 
+CACHE_EXACT = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+
+
 def cache_version_ok(ver: str) -> bool:
-    m = VERSION_REF.match(ver)
+    """An actions/cache registry label that names a client for the CURRENT
+    cache service: an exact vX.Y.Z at or above v3.4.0 / v4.2.0 (any v5+). A
+    SHA is one fixed commit, so a bare major (`v3`) says only which tag it
+    was read from, which may be a pre-v3.4.0 legacy client (C-202)."""
+    m = CACHE_EXACT.match(ver)
     if not m:
         return False
-    major, minor = int(m.group(1)), m.group(2)
+    major, minor = int(m.group(1)), int(m.group(2))
     if major <= 2:
         return False
-    if minor is None:              # bare major resolves to its newest release
-        return True
     floor = {3: (3, 4), 4: (4, 2)}.get(major)
-    return not (floor and (major, int(minor)) < floor)
+    return not (floor and (major, minor) < floor)
 
 
 def resolve_matrix(value: str, matrix) -> list[str] | None:
@@ -1227,11 +1395,24 @@ def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[s
                        f"as `{recorded}` (C-200, C-201).")
             continue
         if action_l.split("/")[:2] == ["actions", "cache"] and not cache_version_ok(recorded):
+            vm = VERSION_REF.match(recorded)
+            if not vm:
+                why = ("whose registry label is not a version, so the gate cannot "
+                       "show it is not a client for GitHub's retired legacy cache "
+                       "service (C-176)")
+            elif CACHE_EXACT.match(recorded) or int(vm.group(1)) <= 2:
+                why = ("which talks to GitHub's retired legacy cache service: every "
+                       "restore and save fails with only a WARNING, so the job stays "
+                       "green with no cache (C-176)")
+            else:
+                why = ("whose registry label is not an exact vX.Y.Z: a SHA is one "
+                       "commit, and a bare major names whichever release the tag "
+                       "pointed at when it was pinned, possibly a pre-v3.4.0 "
+                       "client for the retired legacy cache service (C-176, C-202)")
             out.append(
-                f"LEGACY-CACHE: {rel} uses `{action}@{ref} # {recorded}` (line {line}), which "
-                f"talks to GitHub's retired legacy cache service: every restore "
-                f"and save fails with only a WARNING, so the job stays green with "
-                f"no cache (C-176). Use actions/cache >= v4.2.0 (or >= v3.4.0).")
+                f"LEGACY-CACHE: {rel} uses `{action}@{ref} # {recorded}` (line {line}), "
+                f"{why}. Use actions/cache >= v4.2.0 (or >= v3.4.0), registered "
+                f"with its exact vX.Y.Z.")
         with_ = st.get("with")
         if with_ is not None and not isinstance(with_, dict):
             out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) `with:` is "
@@ -1419,11 +1600,28 @@ REDIRECT_OPS = {">", ">>", ">|", "<", "<<", "<<<", "&>", "&>>", ">&", "<&", "<>"
 PIPE_OPS = {"|", "|&"}
 
 
+PIPE_TAIL = re.compile(r"(?:\||&&)\s*$")
+
+
 def logical_lines(text: str):
+    """Code lines, with backslash-newline joined, comments dropped, and a
+    line that ends in `|`, `|&`, `||` or `&&` joined to the next one (bash
+    continues the pipeline or list there: C-202, `curl ... |` NEWLINE
+    `bash` was two lines to the gate)."""
+    carry = ""
     for ln in CONTINUATION.sub(" ", text).splitlines():
         code = strip_comment(ln)
-        if code:
-            yield code
+        if not code:
+            continue
+        if carry:
+            code = f"{carry} {code}"
+        if PIPE_TAIL.search(code):
+            carry = code
+            continue
+        carry = ""
+        yield code
+    if carry:
+        yield carry
 
 
 def split_ops(t: str) -> list[str]:
@@ -1461,6 +1659,7 @@ def pipelines(tokens) -> list[list[tuple[list[str], list[str]]]]:
     """Pipelines of simple commands (words, redirection targets)."""
     result, pipe, words, redirs = [], [], [], []
     want_target = False
+    prev = None
 
     def end_cmd():
         nonlocal words, redirs
@@ -1480,10 +1679,20 @@ def pipelines(tokens) -> list[list[tuple[list[str], list[str]]]]:
             if t in REDIRECT_OPS:
                 want_target = True
             elif t in PIPE_OPS:
+                # `( ... ) | x`: the group is the producer. Keep it as a `)`
+                # member, or the pipe would start at x (C-202).
+                if prev == ")" and not (words or redirs) and not pipe:
+                    pipe.append(([")"], []))
                 end_cmd()
             else:
+                if t in ("<(", ">("):
+                    # `> >(cmd)`: the process substitution IS the target, so
+                    # cmd's first word is not taken as a file name (C-202).
+                    want_target = False
                 end_pipe()
+            prev = t
             continue
+        prev = None
         if want_target:
             redirs.append(t)
             want_target = False
@@ -1508,7 +1717,7 @@ def command_word(words: list[str]) -> tuple[int | None, list[str]]:
     i, wrappers = 0, []
     while i < len(words):
         w = words[i]
-        if ASSIGN_WORD.match(w):
+        if ASSIGN_WORD.match(w) or w in RESERVED_PREFIX:
             i += 1
             continue
         b = posixpath.basename(w)
@@ -1533,8 +1742,29 @@ def command_word(words: list[str]) -> tuple[int | None, list[str]]:
     return None, wrappers
 
 
-def stdin_program(cw: str, args: list[str]) -> bool:
-    """True if interpreter `cw` with `args` reads its PROGRAM from stdin."""
+def _stdin_operand(a: str, ctx) -> bool:
+    """`a` is `-` or a stdin path, also through a `$VAR` that the run block
+    assigns literally (C-202: `D=/dev/stdin; curl ... | bash "$D"`)."""
+    m = VAR_REF.fullmatch(a)
+    if m and ctx is not None:
+        vals = ctx.binds.literal(m.group(1) or m.group(2))
+        return bool(vals) and any(v == "-" or is_stdin_path(v) for v in vals)
+    return a == "-" or is_stdin_path(a)
+
+
+def stdin_program(cw: str, args: list[str], ctx=None) -> bool:
+    """True if `cw` with `args` demonstrably reads its PROGRAM from stdin.
+    After a fetcher this only picks 8f's message: every command there that
+    is not in FETCH_CONSUMERS is refused whatever this returns."""
+    if cw in ("source", "."):
+        rest = [a for a in args if a != "--"]
+        if rest[:1] == ["-p"]:          # bash 5.3 `source -p PATH FILE`
+            rest = rest[2:]
+        return bool(rest) and _stdin_operand(rest[0], ctx)
+    if cw in AWKS:
+        return any(a in ("-f", "--file") and j + 1 < len(args) and _stdin_operand(args[j + 1], ctx)
+                   or (a.startswith("--file=") and _stdin_operand(a[7:], ctx))
+                   for j, a in enumerate(args))
     if cw in SHELLS:
         i = 0
         while i < len(args):
@@ -1552,15 +1782,13 @@ def stdin_program(cw: str, args: list[str]) -> bool:
             if a.startswith("+") or a.startswith("--"):
                 i += 2 if a in ("+o", "+O", "--rcfile", "--init-file") else 1
                 continue
-            if a == "-" or is_stdin_path(a):
-                return True
-            return False                         # a script file
+            return _stdin_operand(a, ctx)        # else a script file
         return True
     if OTHER_INTERPRETERS.match(cw):
         i = 0
         while i < len(args):
             a = args[i]
-            if a == "-" or is_stdin_path(a):
+            if _stdin_operand(a, ctx):
                 return True
             if a.startswith(("-c", "-m", "-e", "-E", "-r", "--eval", "-p", "--print", "-Command")):
                 return False
@@ -1637,6 +1865,84 @@ class RunCtx:
                                 " ".join(sorted(SYSPKG_ALLOW)))
         self.text = GH_EXPR.sub(GHX, text)
         self.binds = Bindings(self.text)
+        # 8f: a block that names a fetcher anywhere, and the functions it
+        # defines (C-202).
+        self.fetch_block = FETCHER_WORD.search(dequote(self.text)) is not None
+        self.funcs = {a or b for a, b in FUNC_DEF.findall(self.text)}
+
+
+ANSI_C = re.compile(r"\$'((?:[^'\\]|\\.)*)'")
+
+
+def dequote(text: str) -> str:
+    """`text` with ANSI-C `$'...'` strings decoded and every quote and
+    backslash dropped, so `"cu""rl"`, `c\\url` and `$'\\x63url'` read as
+    curl when deciding whether a run block fetches (C-202)."""
+    def dec(m):
+        try:
+            return m.group(1).encode("latin-1", "backslashreplace").decode("unicode_escape")
+        except (UnicodeDecodeError, ValueError):
+            return m.group(1)
+    return re.sub(r"[\"'\\]", "", ANSI_C.sub(dec, text))
+
+
+def fetch_in_subst(text: str) -> str | None:
+    """The first `$(...)`, backtick, `<(...)` or `>(...)` in `text` (across
+    lines) whose body names curl or wget, or None. Single-quoted text is
+    literal and skipped; a `bash -c '...'` string is read again on its own
+    (analyze_line), so a fetcher inside it is still found. Fail closed: an
+    unclosed opener runs to the end of the text, and a fetcher named inside
+    a quoted string within the body counts (C-202)."""
+    stack: list[tuple[str, int, str | None]] = []   # (opener, body start, outer quote)
+    quote = None
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if quote == "'":
+            if c == "'":
+                quote = None
+            i += 1
+            continue
+        if c == "\\":
+            i += 2
+            continue
+        if c == "'" and quote is None:
+            quote = "'"
+            i += 1
+            continue
+        if c == '"':
+            quote = None if quote == '"' else '"'
+            i += 1
+            continue
+        if c == "`":
+            if stack and stack[-1][0] == "`":
+                op, start, q = stack.pop()
+                if FETCHER_WORD.search(text, start, i):
+                    return text[start - 1:i + 1]
+                quote = q
+            else:
+                stack.append(("`", i + 1, quote))
+                quote = None
+            i += 1
+            continue
+        if c == "(":
+            opener = text[i - 1] if i and text[i - 1] in "$<>" else "("
+            stack.append((opener, i + 1, quote))
+            quote = None
+            i += 1
+            continue
+        if c == ")" and stack and stack[-1][0] != "`":
+            op, start, q = stack.pop()
+            if op != "(" and FETCHER_WORD.search(text, start, i):
+                return text[start - 2:i + 1]
+            quote = q
+            i += 1
+            continue
+        i += 1
+    for op, start, _q in stack:
+        if op != "(" and FETCHER_WORD.search(text, start):
+            return text[max(start - 2, 0):][:100]
+    return None
 
 
 def resolve_word(tok: str, ctx: RunCtx) -> list[str] | None:
@@ -1660,8 +1966,170 @@ def resolve_word(tok: str, ctx: RunCtx) -> list[str] | None:
 
 def analyze_text(text: str, ctx: RunCtx, depth: int = 0) -> list[str]:
     out = []
+    hit = fetch_in_subst(text)
+    if hit:
+        out.append(f"FETCH-EXEC: {ctx.label}: `{' '.join(hit.split())[:100]}` puts "
+                   f"curl/wget inside a command or process substitution: the gate "
+                   f"cannot follow fetched text once it is shell text or a file "
+                   f"descriptor (eval, `sh -c`, a here-string, a command word and "
+                   f"GITHUB_ENV can all run it). Write it to a file with -o (C-202).")
     for code in logical_lines(text):
         out.extend(analyze_line(code, ctx, depth))
+    return out
+
+
+def resolve_cmd_word(raw: str, ctx: RunCtx) -> list[str] | None:
+    """The command names a command word can be: itself if literal, the
+    literal values of a `$VAR` the run block assigns or a literal `env:` sets,
+    else None (unresolvable)."""
+    if GHX in raw or "`" in raw or "$(" in raw:
+        return None
+    m = VAR_REF.fullmatch(raw)
+    if m:
+        name = m.group(1) or m.group(2)
+        vals = ctx.binds.literal(name)
+        if vals is None and not ctx.binds.rebinds(name):
+            for layer in ctx.env_layers:
+                if isinstance(layer, dict) and name in layer:
+                    v = layer[name]
+                    vals = [v] if isinstance(v, str) and not EXPR.search(v) else None
+                    break
+        if not vals:
+            return None
+        return [posixpath.basename(w.split()[0]) if w.split() else "" for w in vals]
+    if "$" in raw:
+        return None
+    return [posixpath.basename(raw)]
+
+
+def fetch_pipe_findings(pipe, ctx: RunCtx, code: str) -> list[str]:
+    """8f's pipeline arms (C-202): after a fetcher -- or, in a fetch block,
+    after a group closer, a function the block defines or an unresolvable
+    command word -- every command must be in FETCH_CONSUMERS, not under
+    xargs, with no command-substitution operand, and nothing may write to a
+    GITHUB_* file. Fail closed."""
+    out, lab = [], ctx.label
+    tainted, why = False, ""
+    for k, (words, redirs) in enumerate(pipe):
+        ci, wrappers = command_word(words)
+        raw = words[ci] if ci is not None else (words[0] if words else "")
+        names = resolve_cmd_word(raw, ctx) if ci is not None else None
+        cw = posixpath.basename(raw) if ci is not None else ""
+        args = words[ci + 1:] if ci is not None else []
+        if tainted:
+            shown = cw or raw or "<no command>"
+            if ci is None or names is None or not set(names) <= FETCH_CONSUMERS:
+                if names and stdin_program(names[0], args, ctx):
+                    tail = "which runs it as a program"
+                else:
+                    tail = (f"which is not in FETCH_CONSUMERS (commands that do not "
+                            f"run their input), so the gate cannot show it does not "
+                            f"run it as a program")
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` pipes fetched text "
+                           f"{why}into `{shown}`, {tail} (C-201, C-202).")
+            elif "xargs" in wrappers:
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` pipes fetched text "
+                           f"{why}into `{shown}` under xargs, which runs a command "
+                           f"built from it (C-202).")
+            elif any("$(" in w or "`" in w for w in words):
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` pipes fetched text "
+                           f"{why}into `{shown}` with a command-substitution operand, "
+                           f"which inherits the pipe as its stdin (C-202).")
+            if any(GH_FILES.search(x) for x in words + redirs):
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` writes fetched text to a "
+                           f"GITHUB_* file or BASH_ENV, which a later step runs or "
+                           f"reads as environment (C-202).")
+            continue
+        is_fetch = names is not None and bool(set(names) & FETCHERS)
+        if is_fetch:
+            tainted, why = True, ""
+            if any(GH_FILES.search(x) for x in words + redirs):
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` writes fetched text to a "
+                           f"GITHUB_* file or BASH_ENV, which a later step runs or "
+                           f"reads as environment (C-202).")
+        elif k == 0 and ci is not None and names is None:
+            # A command word the gate cannot resolve (`$CMD`, `$'\x63url'`,
+            # `${{ }}`) may BE a fetcher, in any run block.
+            if len(pipe) > 1:
+                tainted = True
+                why = (f"(from `{raw}`, a command word this gate cannot resolve, "
+                       f"which may be a fetcher) ")
+        elif k == 0 and ctx.fetch_block and not ctx.opam_step and (
+                raw in CLOSERS or (names is not None and set(names) & ctx.funcs)):
+            if raw in CLOSERS and any(GH_FILES.search(x) for x in redirs):
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` redirects a group's "
+                           f"output to a GITHUB_* file or BASH_ENV in a run block that "
+                           f"fetches (C-202).")
+            if len(pipe) > 1:
+                tainted = True
+                why = (f"(from `{raw}`, which in a run block that fetches may be "
+                       f"carrying a fetcher's output) ")
+        if (not tainted and ctx.fetch_block and not ctx.opam_step and names
+                and stdin_program(names[0], args, ctx)):
+            # `echo 'curl ... | sh' | sh`, `bash <<< '...'`: a program read
+            # from stdin in a block that fetches; its text is not read.
+            out.append(f"FETCH-EXEC: {lab}: `{code[:100]}`: `{cw}` reads its program "
+                       f"from stdin in a run block that fetches, and the gate does not "
+                       f"read that program (a here-string, a pipe, a redirected file) "
+                       f"(C-202).")
+    return out
+
+
+def program_expansion_findings(cw: str, prog: str, ctx: RunCtx, code: str,
+                               depth: int) -> list[str]:
+    """`sh -c PROG` / `eval PROG` in a run block that fetches: a `$VAR` in
+    PROG is read through its literal assignments in the block (each value
+    analysed as a program); any other expansion is refused, since its value
+    is a program the gate cannot read (C-202: `X='curl ... | sh'; bash -c
+    "$X"`)."""
+    if not ctx.fetch_block or ctx.opam_step or ("$" not in prog and "`" not in prog
+                                                and GHX not in prog):
+        return []
+    out = []
+    for m in re.finditer(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))", prog):
+        vals = ctx.binds.literal(m.group(1) or m.group(2))
+        if vals is None:
+            out.append(f"FETCH-EXEC: {ctx.label}: `{code[:100]}`: `{cw}` runs a program "
+                       f"built from `{m.group(0)}`, which this gate cannot resolve, in a "
+                       f"run block that fetches (C-202).")
+            return out
+        for v in vals:
+            out.extend(analyze_text(v, ctx, depth + 1))
+    rest = re.sub(r"\$(?:\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)", "", prog)
+    if "$" in rest or "`" in rest or GHX in rest:
+        out.append(f"FETCH-EXEC: {ctx.label}: `{code[:100]}`: `{cw}` runs a program "
+                   f"with an expansion this gate cannot resolve, in a run block that "
+                   f"fetches (C-202).")
+    return out
+
+
+def fetch_block_findings(tokens, ctx: RunCtx, code: str) -> list[str]:
+    """8f's block-level arms (C-202), in a run block that names a fetcher:
+    a process substitution whose command is not in FETCH_CONSUMERS, and the
+    words of FETCH_BLOCK_WORDS and `expand_aliases`."""
+    if not ctx.fetch_block or ctx.opam_step:
+        return []
+    out, lab = [], ctx.label
+    for j, (kind, t) in enumerate(tokens):
+        if kind == "OP" and t in ("<(", ">("):
+            inner = []
+            for k2, t2 in tokens[j + 1:]:
+                if k2 == "OP":
+                    break
+                inner.append(t2)
+            ci, wrappers = command_word(inner)
+            names = resolve_cmd_word(inner[ci], ctx) if ci is not None else None
+            if names is None or not set(names) <= FETCH_CONSUMERS or "xargs" in wrappers:
+                shown = inner[ci] if ci is not None else "<no command>"
+                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}`: the process "
+                           f"substitution `{t}{shown} ...)` in a run block that fetches "
+                           f"runs `{shown}`, which is not in FETCH_CONSUMERS, on "
+                           f"whatever is written to it or on the shell's stdin (C-202).")
+        elif kind == "W" and (t in FETCH_BLOCK_WORDS or t == "expand_aliases"):
+            what = FETCH_BLOCK_WORDS.get(t, "an alias (shopt -s expand_aliases)")
+            out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` makes {what} in a run block "
+                       f"that fetches; fetched text could reach a program through it, "
+                       f"which this gate does not follow (C-202).")
     return out
 
 
@@ -1677,8 +2145,10 @@ def analyze_line(code: str, ctx: RunCtx, depth: int = 0) -> list[str]:
     if not ctx.opam_step and OPAM_URL.search(code):
         out.append(f"OPAM-ELSEWHERE: {lab} fetches opam outside {OPAM_INSTALLER}'s "
                    f"pinned step: `{code[:100]}` (C-200, C-201).")
-    for pipe in pipelines(tokenize(code)):
-        fetched = False
+    tokens = tokenize(code)
+    out.extend(fetch_block_findings(tokens, ctx, code))
+    for pipe in pipelines(tokens):
+        out.extend(fetch_pipe_findings(pipe, ctx, code))
         for words, redirs in pipe:
             if not ctx.opam_step:
                 for r in redirs:
@@ -1688,19 +2158,18 @@ def analyze_line(code: str, ctx: RunCtx, depth: int = 0) -> list[str]:
             ci, wrappers = command_word(words)
             cw = posixpath.basename(words[ci]) if ci is not None else ""
             args = words[ci + 1:] if ci is not None else []
-            if fetched and cw and stdin_program(cw, args):
-                out.append(f"FETCH-EXEC: {lab}: `{code[:100]}` pipes fetched text "
-                           f"into `{cw}`, which runs it as a program (C-201).")
-            if cw in FETCHERS:
-                fetched = True
             if depth < 3:
+                prog = None
                 if cw in SHELLS or cw == "su":
                     for j, a in enumerate(args[:-1]):
                         if a.startswith("-") and not a.startswith("--") and "c" in a[1:]:
-                            out.extend(analyze_text(args[j + 1], ctx, depth + 1))
+                            prog = args[j + 1]
                             break
                 elif cw == "eval":
-                    out.extend(analyze_text(" ".join(args), ctx, depth + 1))
+                    prog = " ".join(args)
+                if prog is not None:
+                    out.extend(analyze_text(prog, ctx, depth + 1))
+                    out.extend(program_expansion_findings(cw, prog, ctx, code, depth))
             out.extend(pm_findings(words, ctx, code))
             out.extend(docker_findings(words, ctx, code))
             out.extend(rust_findings(words, cw, args, ctx, code))
@@ -2296,8 +2765,10 @@ def main(argv: list[str] | None = None) -> int:
     # job id -> [workflow paths declaring it]. The job id is the context name;
     # a `name:` field would override it, so prefer that when present.
     publishers: dict[str, list[str]] = {}
+    pub_jobs: dict[str, list[tuple[str, str, dict]]] = {}   # context -> (rel, job id, job)
     unfiltered: set[str] = set()
     dispatchable: set[str] = set()      # workflow files (mode 1b)
+    triggers: dict[str, list[str] | None] = {}
     findings: list[str] = []
     parsed: dict[str, Parsed] = {}
 
@@ -2313,11 +2784,25 @@ def main(argv: list[str] | None = None) -> int:
         bare_push = push_is_unfiltered(load_on_block(doc))
         if is_dispatchable(load_on_block(doc)):
             dispatchable.add(rel)
+        triggers[rel] = triggers_of(load_on_block(doc))
         for job_id, job in jobs_of(doc).items():
             name = job.get("name", job_id) if isinstance(job, dict) else job_id
-            # A templated name is not a stable context; fall back to the id.
-            context = job_id if "${{" in str(name) else str(name)
+            if not isinstance(name, str) or EXPR.search(name):
+                # GitHub names the check run with the EVALUATED name, which
+                # this gate cannot compute: it could be any required context
+                # (`name: ${{ 'unit-tests' }}`), so it is refused everywhere.
+                # (Falling back to the job id, as before C-202, hid it.)
+                findings.append(
+                    f"TEMPLATED-JOB-NAME: {rel} job `{job_id}` has `name: {name!r}`, "
+                    f"{'an expression' if isinstance(name, str) else 'not a string'}. "
+                    f"GitHub publishes the check run under the evaluated name, which "
+                    f"this gate cannot compute, so it could be a second publisher of "
+                    f"a required context that modes 1-3 do not see. Use a literal "
+                    f"name (C-202).")
+                continue
+            context = name
             publishers.setdefault(context, []).append(rel)
+            pub_jobs.setdefault(context, []).append((rel, job_id, job))
             if bare_push:
                 unfiltered.add(context)
 
@@ -2342,7 +2827,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             parsed[rel] = parse_file(rel, read_raw(path))
         except (yaml.YAMLError, UnicodeDecodeError) as exc:
-            findings.append(f"{rel} is not valid UTF-8 YAML: {exc}")
+            findings.append(f"UNREADABLE-ACTION: {rel} is not valid UTF-8 YAML, so none "
+                            f"of modes 4-10 can read it: {exc}")
     wf_rels = {str(w.relative_to(repo)) for w in workflows}
     for rel, p in parsed.items():
         doc = p.doc
@@ -2387,6 +2873,11 @@ def main(argv: list[str] | None = None) -> int:
                     f"({DEPRECATED_RUNNER[lab.lower()]}). A required job on it "
                     f"blocks every merge during each brownout and for good after "
                     f"retirement; move it to a supported image (C-202).")
+            elif retired_notice(lab) is not None:
+                findings.append(
+                    f"RETIRED-RUNNER: {rel} job '{jid}' runs on `{lab}`, an image "
+                    f"GitHub has retired ({retired_notice(lab)}): the job cannot "
+                    f"run; move it to a supported image (C-202).")
 
     findings.extend(local_action_findings(actions, parsed, repo, counts))
     soe_p = parsed.get(str(OPAM_INSTALLER))
@@ -2426,6 +2917,35 @@ def main(argv: list[str] | None = None) -> int:
                 f"honours whichever finished last, not whichever passed. Scope "
                 f"push to `branches: [main]` -- `pull_request:` already covers "
                 f"every push to an open PR.")
+        for rel, jid, job in pub_jobs.get(context, []):
+            if isinstance(job, dict) and ("uses" in job or (
+                    isinstance(job.get("strategy"), dict) and "matrix" in job["strategy"])):
+                findings.append(
+                    f"REQUIRED-JOB-SHAPE: required context '{context}' is job `{jid}` "
+                    f"of {rel}, which is a {'reusable-workflow call' if 'uses' in job else 'matrix job'}: "
+                    f"GitHub names its check runs "
+                    f"{'`<name> / <called job>`' if 'uses' in job else '`<name> (<matrix values>)`'}, "
+                    f"so '{context}' itself is never published and every PR waits "
+                    f"pending (C-202).")
+        for rel in dict.fromkeys(who):
+            trig = triggers.get(rel)
+            if trig is None:
+                findings.append(
+                    f"REQUIRED-TRIGGER: required context '{context}' is published by "
+                    f"{rel}, whose `on:` block is not a string, a list of strings or a "
+                    f"mapping, so its triggers cannot be read (C-202).")
+            else:
+                for t in trig:
+                    if t in REQUIRED_TRIGGERS or t == "workflow_dispatch":
+                        continue
+                    findings.append(
+                        f"REQUIRED-TRIGGER: required context '{context}' is published "
+                        f"by {rel}, which has a `{t}:` trigger. A workflow that "
+                        f"publishes a required context may run only on `push` (scoped) "
+                        f"and `pull_request`: this gate does not model which sha and "
+                        f"concurrency group another event's run publishes on "
+                        f"(repository_dispatch runs on the default branch in main's "
+                        f"push group, C-202's third hazard) (C-202).")
         for rel in who:
             if rel in dispatchable and (rel, context) not in DISPATCH_PREDATES:
                 findings.append(
@@ -2450,10 +2970,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[workflow-triggers] PASS: {len(required)} required context(s) each "
           f"resolve to exactly one job, none with an unfiltered push trigger, "
           f"none dispatchable but the {len(DISPATCH_PREDATES)} DISPATCH_PREDATES "
-          f"pair(s); "
+          f"pair(s), no other trigger than push and pull_request, no templated "
+          f"job name anywhere; "
           f"{len(scanned)} workflow/action file(s) pass modes 4-10 as the "
           f"docstring defines them, which is NOT a proof that the toolchain is "
-          f"fixed: see its NOT CHECKED section (i)-(viii). Inputs: "
+          f"fixed: see its NOT CHECKED section (i)-(ix). Inputs: "
           + ", ".join(f"{k} {v}" for k, v in counts.items()))
     return 0
 

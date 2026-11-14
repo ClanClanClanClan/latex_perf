@@ -85,8 +85,14 @@ mutation (gate, label, target, sha256 of the mutated bytes), I, N, the
 mutations it ran and its verdict. `--combine-shards R1 ... RN` re-derives both
 digests from the current tree and PASSes only if the N reports are for that
 tree and registry, cover 1..N once each, all PASSED, and together ran every
-selected mutation exactly once. A shard alone is NOT the selftest CI
-requires; it says so. --shard cannot be combined with --only, --in-place or
+selected mutation exactly once. The reports are NOT AUTHENTICATED: HEAD,
+the tree and registry digests and the level are re-derived, but each
+shard's rc, completion flag and list of mutations run are taken from its
+JSON as written, so a fabricated or edited report passes (C-204 measured
+38 fabricated reports passing). A combined PASS therefore says what the
+reports CLAIM about this tree; it is evidence only as far as the reports
+are known to come from real shard runs of it. A shard alone is NOT the
+selftest CI requires; it says so. --shard cannot be combined with --only, --in-place or
 --inject-survivor. Write the reports OUTSIDE the working tree: an untracked
 file inside it changes the tree digest, so the next shard would not match.
 
@@ -3995,7 +4001,9 @@ SHARD_REPORT_KIND = "gate-selftests shard report v1"
 
 def combine_shards(gates, paths: list[str], level: str) -> int:
     """--combine-shards: PASS only if the reports are one complete, passing
-    partition of THIS tree's selection (see SHARDS)."""
+    partition of THIS tree's selection (see SHARDS). Only head, tree,
+    registry and level are re-derived; rc, completed and ran are trusted
+    from each report (they are not authenticated, C-204)."""
     payload = {}
     for gi, g in enumerate(gates):
         for mi, m in enumerate(g.mutations):
@@ -4045,9 +4053,11 @@ def combine_shards(gates, paths: list[str], level: str) -> int:
             print(f"  - {x}")
         return 1
     print(f"[gate-selftests] PASS (combined from {len(paths)} shard reports of "
-          f"HEAD {src.head[:12]}, same working tree and registry): "
-          f"{len(want)} mutation(s) across {len(gates)} gate(s) — every one "
-          f"killed its gate with the expected message.")
+          f"HEAD {src.head[:12]}, same working tree and registry): the reports "
+          f"CLAIM that {len(want)} mutation(s) across {len(gates)} gate(s) each "
+          f"killed its gate with the expected message. The reports are not "
+          f"authenticated: rc, completion and the mutations run are read from "
+          f"their JSON, not re-derived (C-204).")
     return 0
 
 

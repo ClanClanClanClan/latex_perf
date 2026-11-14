@@ -32,9 +32,6 @@
   "dtolnay/rust-toolchain": {
     "683b588c487a69d01f6c6ddf40f036ff682cc2c8": "untagged"
   },
-  "github/codeql-action": {
-    "a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126": "v3.39.2"
-  },
   "peaceiris/actions-gh-pages": {
     "84c30a85c19949d7eee79c4ff27748b70285e453": "v4.1.0"
   },

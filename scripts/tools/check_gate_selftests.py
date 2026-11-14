@@ -32,8 +32,10 @@ ANTI-VACUITY, aimed at the harness itself:
   * every string-mutation anchor must occur EXACTLY ONCE in its target; a
     vanished or duplicated anchor is registry rot and fails the run (exit 2),
     never a silent skip;
-  * the mutation count is pinned (MIN_MUTATIONS) so registry shrinkage is a
-    deliberate act;
+  * the registry's total mutation count has a floor (MIN_MUTATIONS, its size
+    when last raised), so a NET shrink is a deliberate act; a gate losing
+    mutations while another gains as many is not caught, and additions do
+    not raise the floor by themselves;
   * every `check_*.py` invoked by spec-drift.yml must appear in the REGISTRY or
     in EXEMPT with a written reason — a new gate wired into CI without
     kill-tests fails this harness, which is the "no gate ships without kill
@@ -69,6 +71,32 @@ mutations are in-place; a crash must not be able to eat uncommitted work)
 unless CI=true or --force. Every mutation runs under try/finally restore, from
 an fsynced backup in .gate-selftest-backups/. Both modes take the
 single-instance lock.
+
+SHARDS (C-204). The full pure level took about 80 minutes at --jobs 2 on a
+loaded machine (2026-11-09; check_oracle_infra_grading alone ~65), so it
+cannot run as one command under a 10-minute cap. `--shard I/N --shard-report
+PATH` runs only the I-th of N contiguous slices of the selection's mutations
+(registry order), after EVERY check a full run makes first: the registry
+floor, spec-drift coverage, the lock, and the computation of every mutation
+(so registry rot anywhere still fails a shard). Each shard runs the clean,
+canary and post runs for the gates its slice touches, and writes a report:
+HEAD, a digest of the working-tree fingerprint, a digest of every selected
+mutation (gate, label, target, sha256 of the mutated bytes), I, N, the
+mutations it ran and its verdict. `--combine-shards R1 ... RN` re-derives both
+digests from the current tree and PASSes only if the N reports are for that
+tree and registry, cover 1..N once each, all PASSED, and together ran every
+selected mutation exactly once. A shard alone is NOT the selftest CI
+requires; it says so. --shard cannot be combined with --only, --in-place or
+--inject-survivor. Write the reports OUTSIDE the working tree: an untracked
+file inside it changes the tree digest, so the next shard would not match.
+
+SIGNALS AND TIMEOUTS (C-204). SIGINT, SIGTERM, SIGHUP and SIGALRM stop the
+run with exit 128+signum and NO verdict, after the lock and the isolated
+copies are removed (see _on_signal). SIGKILL cannot be caught: its lock is
+left and reported as stale (dead pid). Wrap a local run in
+scripts/tools/with_timeout.pl, which signals the whole process group and
+then kills it, rather than `perl -e 'alarm shift; exec @ARGV'`, which signals
+only this process.
 """
 from __future__ import annotations
 
@@ -79,14 +107,20 @@ import os
 import re
 import queue
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-MIN_MUTATIONS = 12
+# A FLOOR at the registry's size when it was last raised (C-204: it stood at
+# 12 against 320 registered mutations, so 308 could go unnoticed). A net
+# shrink below it fails the run; an addition does not raise it (raise it by
+# hand), and a gate losing mutations while another gains as many is NOT seen.
+MIN_MUTATIONS = 320
 
 # The harness imports gate helpers (e.g. _measurement_provenance) while
 # computing mutation payloads; it must not leave __pycache__ in the checkout
@@ -3443,13 +3477,65 @@ LOCK_NAME = ".gate-selftests.lock"
 BACKUP_DIR = ".gate-selftest-backups"
 
 
-def run_gate(cmd, cwd: Path = REPO) -> tuple[int, str]:
+# ── Stopping cleanly on a signal (C-204) ───────────────────────────────
+# The lock and every isolated worktree are removed in `finally` blocks, and
+# Python runs those only for an exception: SIGTERM, SIGHUP and SIGALRM (what
+# `perl -e 'alarm shift; exec @ARGV'` delivers) killed the process outright
+# and left a stale lock and registered worktrees behind (measured: two dead
+# pids' locks in other worktrees, 2026-11-09). main() installs _on_signal for
+# those three and SIGINT: it stops new gate runs, sends SIGTERM to the process
+# group of every gate still running (each runs in its own session, so its
+# children go too), and raises SystemExit(128 + signum) in the main thread.
+# SIGKILL cannot be caught; its lock is reported as stale (dead pid) below.
+_STOP = threading.Event()
+_LIVE: set = set()
+_LIVE_LOCK = threading.Lock()
+
+
+def _signal_group(p, sig) -> None:
     try:
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                           timeout=GATE_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        return -1, "GATE TIMEOUT — treated as a crash, never as a kill"
-    return r.returncode, r.stdout + r.stderr
+        os.killpg(p.pid, sig)
+    except OSError:
+        pass
+
+
+def _on_signal(signum, _frame) -> None:
+    if _STOP.is_set():
+        return                 # already stopping: let the finally blocks run
+    _STOP.set()
+    with _LIVE_LOCK:
+        procs = list(_LIVE)
+    for p in procs:
+        _signal_group(p, signal.SIGTERM)
+    print(f"[gate-selftests] {signal.Signals(signum).name}: stopping "
+          f"({len(procs)} gate run(s) signalled); removing the lock and the "
+          f"isolated copies. NO verdict.", flush=True)
+    raise SystemExit(128 + signum)
+
+
+def run_gate(cmd, cwd: Path = REPO) -> tuple[int, str]:
+    if _STOP.is_set():
+        raise HarnessInfra("stopped by a signal")
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True,
+                         start_new_session=True)
+    with _LIVE_LOCK:
+        _LIVE.add(p)
+    try:
+        if _STOP.is_set():          # the signal landed between check and add
+            _signal_group(p, signal.SIGTERM)
+        try:
+            out, err = p.communicate(timeout=GATE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            _signal_group(p, signal.SIGKILL)   # the gate and its children
+            p.communicate()
+            return -1, "GATE TIMEOUT — treated as a crash, never as a kill"
+    finally:
+        with _LIVE_LOCK:
+            _LIVE.discard(p)
+    if _STOP.is_set():
+        raise HarnessInfra("stopped by a signal")
+    return p.returncode, out + err
 
 
 def classify(g, m, rc: int, out: str) -> str | None:
@@ -3655,19 +3741,64 @@ def remove_copies(base: Path) -> None:
               f"{leftovers}; `git worktree prune` clears the stale entries")
 
 
-def run_isolated(gates, jobs: int, records: list) -> int:
+def shard_slice(keys: list, i: int, n: int) -> list:
+    """The I-th of N contiguous slices of `keys` (1-based; sizes differ by at
+    most one). Contiguous, not round-robin, so a shard touches few gates and
+    re-runs few clean/post baselines."""
+    t = len(keys)
+    return keys[(i - 1) * t // n: i * t // n]
+
+
+def selection_digests(gates, payload: dict, src: "SourceState") -> tuple[str, str]:
+    """(working-tree digest, registry digest) that a shard report records and
+    --combine-shards re-derives: two shards agree only if they ran the same
+    files against the same mutations."""
+    reg = hashlib.sha256()
+    for gi, mi in sorted(payload):
+        g, m = gates[gi], gates[gi].mutations[mi]
+        reg.update(json.dumps([g.name, m.label, m.rel,
+                               hashlib.sha256(payload[gi, mi]).hexdigest()]).encode())
+        reg.update(b"\n")
+    tree = hashlib.sha256(json.dumps(sorted(src.fingerprint.items())).encode())
+    return tree.hexdigest(), reg.hexdigest()
+
+
+def run_isolated(gates, jobs: int, records: list, shard=None,
+                 info: dict | None = None) -> int:
     """Every gate run happens in a disposable worktree copy; `jobs` copies
     run concurrently. Verdicts are the in-place mode's, byte for byte:
-    same `classify`, output with the copy's path rewritten to REPO's."""
+    same `classify`, output with the copy's path rewritten to REPO's.
+    `shard` = (I, N) runs only the I-th slice (see SHARDS); `info` receives
+    what a shard report records."""
     # Every mutation computed ONCE, in registry order, BEFORE any gate runs:
-    # registry rot is reported deterministically and never from a thread.
+    # registry rot is reported deterministically and never from a thread --
+    # in a shard too, for the WHOLE selection.
     payload = {}
     for gi, g in enumerate(gates):
         for mi, m in enumerate(g.mutations):
             payload[gi, mi] = m.mutated_bytes()
 
     src = SourceState()
-    n_tasks = sum(len(g.mutations) for g in gates) + 1
+    info = {} if info is None else info
+    info["head"] = src.head
+    info["tree"], info["registry"] = selection_digests(gates, payload, src)
+    info["total"] = len(payload)
+    all_keys = sorted(payload)
+    mine = set(shard_slice(all_keys, *shard)) if shard else set(all_keys)
+    # A gate with no mutation is still run clean (by the full run, and by
+    # shard 1), so an already-red gate aborts a sharded proof too.
+    idle = {gi for gi, g in enumerate(gates) if not g.mutations}
+    run_gi = sorted({gi for gi, _ in mine}
+                    | (idle if not shard or shard[0] == 1 else set()))
+    if not mine:
+        raise HarnessInfra(f"shard {shard[0]}/{shard[1]} holds no mutation "
+                           f"({len(all_keys)} selected); use fewer shards")
+    info["ran"] = sorted([gates[gi].name, gates[gi].mutations[mi].label]
+                         for gi, mi in mine)
+    if shard:
+        print(f"[gate-selftests] shard {shard[0]} of {shard[1]}: {len(mine)} of "
+              f"{len(all_keys)} mutation(s), {len(run_gi)} gate(s)")
+    n_tasks = len(mine) + 1
     n = max(1, min(jobs, n_tasks))
     base = Path(tempfile.mkdtemp(prefix="gate-selftests-")).resolve()
     copies = []
@@ -3748,15 +3879,20 @@ def run_isolated(gates, jobs: int, records: list) -> int:
                 free.put(c)
 
         with ThreadPoolExecutor(max_workers=n) as ex:
-            # Phase 1 — every gate clean. A red gate cannot be selftested.
-            base_res = list(ex.map(clean_run, gates))
-            for g, (rc, out, secs) in zip(gates, base_res):
-                records.append(dict(gate=g.name, kind="baseline", label=None,
-                                    rc=rc, secs=secs, verdict=None, out=out))
-            for g, (rc, out, _) in zip(gates, base_res):
+            # Phase 1 — every gate clean (in a shard: every gate its slice
+            # touches). A red gate cannot be selftested.
+            run_gates = [gates[gi] for gi in run_gi]
+            base_res = dict(zip(run_gi, ex.map(clean_run, run_gates)))
+            for gi in run_gi:
+                rc, out, secs = base_res[gi]
+                records.append(dict(gate=gates[gi].name, kind="baseline",
+                                    label=None, rc=rc, secs=secs,
+                                    verdict=None, out=out))
+            for gi in run_gi:
+                rc, out, _ = base_res[gi]
                 if rc != 0:
-                    print(f"[gate-selftests] ABORT: {g.name} is ALREADY RED "
-                          f"before any mutation — fix the gate first, then "
+                    print(f"[gate-selftests] ABORT: {gates[gi].name} is ALREADY "
+                          f"RED before any mutation — fix the gate first, then "
                           f"selftest it")
                     print(out[:800])
                     return 2
@@ -3767,11 +3903,12 @@ def run_isolated(gates, jobs: int, records: list) -> int:
             # aggregation, and MUST come out as a surviving mutant. If it does
             # not, the parallel machinery can mask a survivor, and nothing
             # this run says can be trusted.
-            gi0 = min(range(len(gates)), key=lambda i: base_res[i][2])
+            gi0 = min(sorted({gi for gi, _ in mine}), key=lambda i: base_res[i][2])
             g0 = gates[gi0]
             canary = Mutation("harness canary: a no-op edit, which MUST be "
                               "reported as a surviving mutant",
                               g0.mutations[0].rel, r"(?!)")
+            payload = {k: v for k, v in payload.items() if k in mine}
             payload["canary"] = (REPO / canary.rel).read_bytes()
             order = sorted((k for k in payload if k != "canary"),
                            key=lambda k: (-base_res[k[0]][2], k)) + ["canary"]
@@ -3814,11 +3951,11 @@ def run_isolated(gates, jobs: int, records: list) -> int:
                           f"longer reproduces the working tree after the "
                           f"mutations — the selftest damaged its inputs")
                     return 2
-            post_res = list(ex.map(clean_run, gates))
-            for g, (rc, out, secs) in zip(gates, post_res):
+            post_res = list(ex.map(clean_run, run_gates))
+            for g, (rc, out, secs) in zip(run_gates, post_res):
                 records.append(dict(gate=g.name, kind="post", label=None,
                                     rc=rc, secs=secs, verdict=None, out=out))
-            for g, (rc, out, _) in zip(gates, post_res):
+            for g, (rc, out, _) in zip(run_gates, post_res):
                 if rc != 0:
                     print(f"[gate-selftests] FATAL: {g.name} is red AFTER "
                           f"restoration — the selftest damaged its inputs")
@@ -3826,19 +3963,91 @@ def run_isolated(gates, jobs: int, records: list) -> int:
                     return 2
     finally:
         remove_copies(base)
-    return report(gates, failures)
+    info["completed"] = True
+    info["failures"] = failures
+    return report(run_gates, failures, ran=len(mine), total=len(all_keys),
+                  shard=shard)
 
 
-def report(gates, failures) -> int:
+def report(gates, failures, ran=None, total=None, shard=None) -> int:
     if failures:
-        print(f"[gate-selftests] FAIL: {len(failures)} blind spot(s)")
+        print(f"[gate-selftests] FAIL: {len(failures)} blind spot(s)"
+              + (f" in shard {shard[0]} of {shard[1]}" if shard else ""))
         for f in failures:
             print(f"  - {f}")
         return 1
-    ran = sum(len(g.mutations) for g in gates)
+    ran = sum(len(g.mutations) for g in gates) if ran is None else ran
+    if shard:
+        print(f"[gate-selftests] PASS (shard {shard[0]} of {shard[1]} ONLY): "
+              f"{ran} of {total} mutation(s) across {len(gates)} gate(s) "
+              f"killed their gate with the expected message. One shard is "
+              f"NOT the selftest CI requires: --combine-shards must accept "
+              f"all {shard[1]} reports.")
+        return 0
     print(f"[gate-selftests] PASS: {ran} mutation(s) across "
           f"{len(gates)} gate(s) — every one killed its gate with the expected "
           f"message, and every restoration is byte-identical.")
+    return 0
+
+
+SHARD_REPORT_KIND = "gate-selftests shard report v1"
+
+
+def combine_shards(gates, paths: list[str], level: str) -> int:
+    """--combine-shards: PASS only if the reports are one complete, passing
+    partition of THIS tree's selection (see SHARDS)."""
+    payload = {}
+    for gi, g in enumerate(gates):
+        for mi, m in enumerate(g.mutations):
+            payload[gi, mi] = m.mutated_bytes()
+    src = SourceState()
+    tree, reg = selection_digests(gates, payload, src)
+    want = sorted([gates[gi].name, gates[gi].mutations[mi].label]
+                  for gi, mi in payload)
+    problems, seen, ran = [], {}, []
+    for p in paths:
+        try:
+            r = json.loads(Path(p).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            problems.append(f"{p}: unreadable ({exc})")
+            continue
+        tag = f"{p} (shard {r.get('shard')})"
+        if r.get("kind") != SHARD_REPORT_KIND:
+            problems.append(f"{p}: not a shard report")
+            continue
+        for k, v in (("head", src.head), ("tree", tree), ("registry", reg),
+                     ("level", level)):
+            if r.get(k) != v:
+                problems.append(f"{tag}: {k} {str(r.get(k))[:16]} != this "
+                                f"tree's {str(v)[:16]}")
+        if r.get("rc") != 0 or not r.get("completed"):
+            problems.append(f"{tag}: did not PASS (rc={r.get('rc')})")
+        seen.setdefault(tuple(r.get("shard") or ()), []).append(p)
+        ran += [tuple(x) for x in r.get("ran", [])]
+    ns = {s[1] for s in seen if len(s) == 2}
+    if len(ns) != 1:
+        problems.append(f"the reports disagree on N (or carry none): {sorted(ns)}")
+    else:
+        n = ns.pop()
+        if sorted(seen) != [(i, n) for i in range(1, n + 1)] or any(
+                len(v) != 1 for v in seen.values()):
+            problems.append(f"shards present {sorted(seen)}, want each of "
+                            f"1..{n} of {n} exactly once")
+    if sorted(ran) != [tuple(x) for x in want]:
+        missing = set(map(tuple, want)) - set(ran)
+        extra = len(ran) - len(set(ran))
+        problems.append(f"the shards ran {len(ran)} mutation(s), want "
+                        f"{len(want)} once each ({len(missing)} missing, "
+                        f"{extra} run twice)")
+    if problems:
+        print(f"[gate-selftests] COMBINE FAIL: {len(problems)} problem(s)")
+        for x in problems:
+            print(f"  - {x}")
+        return 1
+    print(f"[gate-selftests] PASS (combined from {len(paths)} shard reports of "
+          f"HEAD {src.head[:12]}, same working tree and registry): "
+          f"{len(want)} mutation(s) across {len(gates)} gate(s) — every one "
+          f"killed its gate with the expected message.")
     return 0
 
 
@@ -3942,16 +4151,45 @@ def main() -> int:
                          "first selected gate; the run MUST fail with exit 1")
     ap.add_argument("--report-json", metavar="PATH",
                     help="write every gate run (rc, seconds, verdict, output)")
+    ap.add_argument("--shard", metavar="I/N",
+                    help="run only the I-th of N slices of the selection "
+                         "(see SHARDS); needs --shard-report; NOT the "
+                         "selftest CI requires on its own")
+    ap.add_argument("--shard-report", metavar="PATH",
+                    help="with --shard: where this shard's report is written")
+    ap.add_argument("--combine-shards", nargs="+", metavar="REPORT",
+                    help="run nothing: PASS only if these N shard reports "
+                         "together prove the whole selection on this tree")
     ns = ap.parse_args()
     if ns.jobs < 1:
         ap.error("--jobs must be >= 1")
+    shard = None
+    if ns.shard is not None:
+        m = re.fullmatch(r"(\d+)/(\d+)", ns.shard)
+        if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+            ap.error("--shard must be I/N with 1 <= I <= N")
+        shard = (int(m.group(1)), int(m.group(2)))
+        if not ns.shard_report:
+            ap.error("--shard needs --shard-report PATH")
+        if ns.only or ns.in_place or ns.inject_survivor or ns.combine_shards:
+            ap.error("--shard cannot be combined with --only, --in-place, "
+                     "--inject-survivor or --combine-shards")
+    elif ns.shard_report:
+        ap.error("--shard-report needs --shard")
+    if ns.combine_shards and (ns.only or ns.in_place or ns.inject_survivor):
+        ap.error("--combine-shards cannot be combined with --only, --in-place "
+                 "or --inject-survivor")
+    # Stop cleanly, lock and worktrees removed, on these (C-204).
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGALRM):
+        signal.signal(s, _on_signal)
 
     gates = [g for g in REGISTRY
              if ns.level == "all" or g.level == ns.level]
     n_mut = sum(len(g.mutations) for g in REGISTRY)
     if n_mut < MIN_MUTATIONS:
-        print(f"[gate-selftests] REGISTRY SHRANK: {n_mut} mutations, pinned "
-              f"minimum {MIN_MUTATIONS}. Shrinking coverage must be deliberate.")
+        print(f"[gate-selftests] REGISTRY SHRANK: {n_mut} mutations, below the "
+              f"floor MIN_MUTATIONS = {MIN_MUTATIONS}. Shrinking coverage must "
+              f"be deliberate: lower the floor in the same commit, and say why.")
         return 2
 
     problems = check_spec_drift_coverage()
@@ -3974,6 +4212,13 @@ def main() -> int:
             gates = [g for g in gates if g.level != "binary"]
             print("[gate-selftests] note: CLI not built; binary-level gates "
                   "excluded from this ALL run (they run in the build job)")
+
+    if ns.combine_shards:
+        try:
+            return combine_shards(gates, ns.combine_shards, ns.level)
+        except HarnessInfra as exc:
+            print(f"[gate-selftests] FATAL (harness infrastructure): {exc}")
+            return 2
 
     if ns.only:
         unknown = set(ns.only) - {g.name for g in gates}
@@ -4023,23 +4268,36 @@ def main() -> int:
         os.write(fd, f"{os.getpid()}\n".encode())
         os.close(fd)
     except FileExistsError:
-        print(f"[gate-selftests] REFUSING: {lock} exists (pid "
-              f"{lock.read_text().strip()!r}). Another selftest run is active "
-              f"— or crashed; inspect, restore from {BACKUP_DIR}/ "
-              f"if needed, then remove the lock by hand.")
+        pid_txt = lock.read_text().strip()
+        try:
+            os.kill(int(pid_txt), 0)
+            state = "is ALIVE: another selftest run is active"
+        except ProcessLookupError:
+            state = ("is DEAD: a STALE lock, left by a run that could not "
+                     "clean up (SIGKILL, or a harness older than C-204)")
+        except (ValueError, PermissionError, OverflowError):
+            state = "cannot be checked"
+        print(f"[gate-selftests] REFUSING: {lock} exists; its pid "
+              f"{pid_txt!r} {state}. Inspect, restore from {BACKUP_DIR}/ "
+              f"if needed, then remove the lock by hand (it is never "
+              f"removed for you).")
         return 2
 
     records: list = []
+    info: dict = {}
+    rc = 2
     try:
         if ns.in_place:
-            return run_in_place(gates, records)
+            rc = run_in_place(gates, records)
+            return rc
         bdir = REPO / BACKUP_DIR
         if bdir.is_dir() and any(bdir.iterdir()):
             print(f"[gate-selftests] WARNING: {bdir} is not empty — a backup "
                   f"of an earlier in-place run was not consumed; inspect "
                   f"before trusting the tree")
         try:
-            return run_isolated(gates, ns.jobs, records)
+            rc = run_isolated(gates, ns.jobs, records, shard=shard, info=info)
+            return rc
         except HarnessInfra as exc:
             print(f"[gate-selftests] FATAL (harness infrastructure): {exc}")
             return 2
@@ -4048,6 +4306,14 @@ def main() -> int:
         if ns.report_json:
             Path(ns.report_json).write_text(json.dumps(records, indent=1),
                                             encoding="utf-8")
+        if shard and "tree" in info:
+            Path(ns.shard_report).write_text(json.dumps(dict(
+                kind=SHARD_REPORT_KIND, shard=list(shard), level=ns.level,
+                rc=rc, completed=bool(info.get("completed")),
+                head=info["head"], tree=info["tree"],
+                registry=info["registry"], total=info["total"],
+                ran=info["ran"], failures=info.get("failures", [])),
+                indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

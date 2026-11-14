@@ -2,8 +2,6 @@ name: CI
 on:
   push:
     branches: [ main, develop ]
-  # Dispatchable so a toolchain change can be run on a branch before its PR (C-200).
-  workflow_dispatch:
   pull_request:
     branches: [ main ]
 
@@ -14,7 +12,11 @@ concurrency:
 
 jobs:
   format:
-    runs-on: ubuntu-22.04
+    # ubuntu-24.04, not 22.04: GitHub retires 22.04 (actions/runner-images
+    # #14254: brownouts 2027-03-23..04-13, unsupported from 2027-04-17), and
+    # this job and `build` are required, so a brownout would block every
+    # merge (C-202; check_workflow_triggers.py refuses DEPRECATED_RUNNER).
+    runs-on: ubuntu-24.04
     # v26.4: bumped 15→30. Coq must remain in the install set —
     # `dune fmt` parses every dune file in the project, and `proofs/dune`
     # contains a `(coq.theory ...)` stanza that dune can't understand
@@ -50,7 +52,7 @@ jobs:
           name: ocamlformat.patch
           path: ocamlformat.patch
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04   # not 22.04: see `format` (C-202)
     timeout-minutes: 45
     steps:
       # fetch-depth: 0 is LOAD-BEARING, for the same reason as in spec-drift.yml:

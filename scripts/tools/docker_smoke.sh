@@ -41,7 +41,7 @@ FAILS=0
 # run NAME ENTRYPOINT ARGS... : stdout+stderr -> $OUT/NAME.out, rc -> $OUT/NAME.rc
 run() {
   local name="$1" entry="$2"; shift 2
-  docker run --rm "${PLATFORM_ARGS[@]}" --network none \
+  docker run --rm ${PLATFORM_ARGS[@]+"${PLATFORM_ARGS[@]}"} --network none \
     -v "${FIX}:/work:ro" -w /work --entrypoint "${entry}" \
     "${IMAGE}" "$@" > "${OUT}/${name}.out" 2>&1
   echo $? > "${OUT}/${name}.rc"
@@ -99,7 +99,7 @@ post() {  # post CID : print the HTTP status line of one POST /tokenize
 rest_check() {  # rest_check NAME [docker run -e ...]
   local name="$1"; shift
   local cid up=0 ok=0 cok=0 i j
-  cid="$(docker run -d "${PLATFORM_ARGS[@]}" --network none "$@" "${IMAGE}")"
+  cid="$(docker run -d ${PLATFORM_ARGS[@]+"${PLATFORM_ARGS[@]}"} --network none "$@" "${IMAGE}")"
   : > "${OUT}/${name}.out"; echo 1 > "${OUT}/${name}.rc"
   for _ in $(seq 1 30); do
     docker logs "${cid}" 2>&1 | grep -q 'REST API Server listening' && break

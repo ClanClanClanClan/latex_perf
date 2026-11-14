@@ -13,8 +13,9 @@ description: >-
   opam to the newest upstream release AT RUN TIME (v3.9.0: newest < 2.7.0;
   it has no opam-version input), so opam changed under main with no commit
   -- the class C-177 fixed for runner labels.  check_workflow_triggers.py
-  refuses setup-ocaml at any ref, and refuses this file losing its exact,
-  checksummed opam pin (failure mode 8).
+  refuses setup-ocaml at any ref (failure mode 8a), and refuses any edit to
+  this file's inputs or steps, the exact, checksummed opam pin included,
+  that its CANON_COMPOSITE does not carry too (failure mode 9a, C-202).
 author: Internal
 
 inputs:
@@ -62,8 +63,9 @@ runs:
         if [ "${RUNNER_ARCH:-X64}" = "X64" ]; then
           multilib="g++-multilib gcc-multilib"
         fi
+        # No bubblewrap: opam's sandbox is disabled at `opam init` below
+        # (C-203), and bwrap was installed only for it.
         sudo apt-get install -y \
-          bubblewrap \
           $multilib \
           mercurial \
           musl-tools \
@@ -78,8 +80,10 @@ runs:
     # setup-ocaml v3.9.0 exported (OPAMROOT=~/.opam etc.).  Unlike
     # setup-ocaml, nothing sets DUNE_CACHE / DUNE_CACHE_ROOT any more: dune
     # runs with its own defaults.
+    # No `if:` on this step: on a runner with no pinned binary it must FAIL
+    # here with its own message. (Until C-203 an `if:` skipped it there, and
+    # the job died two steps later on `LP_OPAM_VERSION: unbound variable`.)
     - name: Install opam (pinned, checksum-verified)
-      if: runner.os == 'Linux' && (runner.arch == 'X64' || runner.arch == 'ARM64')
       shell: bash
       env:
         OCAML_VERSION: "5.1.1"
@@ -88,10 +92,10 @@ runs:
         OPAM_SHA256_ARM64: "8b24ef2f3f44a31763f54878454fb52afa1f2db7e00abed58b8d4e7ee7e290a6"
       run: |
         set -euo pipefail
-        case "${RUNNER_ARCH}" in
-          X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
-          ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
-          *) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_ARCH}"; exit 1 ;;
+        case "${RUNNER_OS}/${RUNNER_ARCH}" in
+          Linux/X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
+          Linux/ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
+          *) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_OS}/${RUNNER_ARCH} (Linux X64 and ARM64 only)"; exit 1 ;;
         esac
         url="https://github.com/ocaml/opam/releases/download/${OPAM_VERSION}/opam-${OPAM_VERSION}-${arch}-linux"
         curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP}/opam" "${url}"
@@ -153,6 +157,14 @@ runs:
     # the toolchain up on the same commit, and the same class cancelled
     # unit-tests on PR #531 (see failure mode 1 in check_workflow_triggers.py).
     # A half-built switch is discarded between attempts; exhaustion fails.
+    #
+    # --disable-sandboxing, explicitly (C-203): builds here are NOT run in
+    # opam's bubblewrap sandbox. On ubuntu-24.04 (x64 and arm64) bwrap cannot
+    # set up its namespace ("bwrap: loopback: Failed RTM_NEWADDR: Operation
+    # not permitted"), and opam's "disable it? [y/N]" prompt was answered
+    # yes by OPAMCONFIRMLEVEL=unsafe-yes, silently, in every such job, while
+    # the two ubuntu-22.04 jobs ran sandboxed. The flag makes that one state
+    # on every image, and a cache hit restores an opam root saved with it.
     - name: Initialise opam and the OCaml switch (cache miss)
       if: steps.opam_cache.outputs.cache-hit != 'true'
       shell: bash
@@ -160,7 +172,7 @@ runs:
         ok=0
         for attempt in 1 2; do
           rm -rf "${OPAMROOT}" _opam
-          if opam init --bare --no-setup default https://opam.ocaml.org \
+          if opam init --bare --no-setup --disable-sandboxing default https://opam.ocaml.org \
              && opam switch create . --no-install --packages="ocaml-base-compiler.${LP_OCAML_VERSION}"; then
             ok=1
             break

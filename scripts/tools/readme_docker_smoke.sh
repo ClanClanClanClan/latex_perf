@@ -102,7 +102,7 @@ cp "${HERE}/docker_smoke/article.tex" "${WORK}/paper.tex"
 docker() {  # add only a label (+ optional platform) to `docker run`
   if [ "${1:-}" = run ]; then
     shift
-    command docker run --label "${LABEL}" "${PLATFORM_ARGS[@]}" "$@"
+    command docker run --label "${LABEL}" ${PLATFORM_ARGS[@]+"${PLATFORM_ARGS[@]}"} "$@"
   else
     command docker "$@"
   fi

@@ -98,7 +98,7 @@ make gates-all
 | 25 | `messages-validate.yml` | Messages Validation | push, PR | Diagnostic message format validation |
 | 26 | `prometheus-smoke.yml` | Prometheus Smoke Test | push, PR | Prometheus metrics endpoint check |
 | 27 | `branch-protection.yml` | Configure Branch Protection | manual | GitHub API branch protection setup |
-| 28 | `latex-perfectionist.yml` | LaTeX Perfectionist | push, PR | Python 3.9-3.12 matrix testing |
+| 28 | ~~`latex-perfectionist.yml`~~ | LaTeX Perfectionist | — | DELETED (C-203): dead since its failed run of 2026-05-27; it `pip install`ed a name unregistered on PyPI with a write token |
 | 29 | `week1-validation.yml` | Week 1 Validation Pipeline | push main | Bootstrap validation checks |
 
 ### Required Status Checks (branch protection)

@@ -22,6 +22,19 @@ the gate as it then stood let through (C-200, C-201).
    a hard merge block -- and the check LIST looked green, because the failure is
    only visible in `gh pr view --json statusCheckRollup`.
 
+   1b. A DISPATCHABLE REQUIRED CONTEXT (C-202). `workflow_dispatch:` makes
+   the same duplicate by hand: a dispatch run on a PR's branch publishes the
+   required context on the PR head sha from the concurrency group
+   `<wf>-refs/heads/<branch>` (the PR run's is `<wf>-<number>`), and it
+   checks out the branch TIP, not the PR's merge ref, so a gate that reads
+   history (check_release_debt.py counts first-parent commits since a tag)
+   can pass on the dispatch run and fail on the PR run; whichever reported
+   last wins. A workflow that publishes a required context may therefore not
+   be dispatchable. The two pairs in DISPATCH_PREDATES had the trigger on
+   main before this rule and are exempt by name: their duplicate-check-run
+   hazard is recorded, not removed (C-202). A draft PR is the way to run a
+   toolchain change before review.
+
 2. COLLIDING JOB NAME. The job id IS the status-check context. Two workflow
    files declaring the same job id make a required context ambiguous: it can
    resolve to the wrong workflow, or hang pending forever. spec-drift.yml's own
@@ -72,7 +85,9 @@ the gate as it then stood let through (C-200, C-201).
    version is the one .github/action-pins.json records for the pinned SHA:
    this mode TRUSTS that registry (and mode 8 requires the line's
    `# <version>` comment to equal it), so a lying comment fails, while a lying
-   registry entry is a reviewed diff that `pin_actions.py --verify` re-derives.
+   registry entry is a reviewed diff. `pin_actions.py --verify` re-derives
+   the registry from GitHub only when someone runs it by hand (network, gh
+   auth); no CI job runs it (NOT CHECKED (vii)).
 
 7. A FLOATING RUNNER LABEL (C-177). `ubuntu-latest` moved to Ubuntu 26.04
    from 2026-10-19 (actions/runner-images#14748) and main's jobs changed OS
@@ -80,8 +95,10 @@ the gate as it then stood let through (C-200, C-201).
    images (ubuntu-NN.NN[-arm], macos-NN[...], windows-NNNN; compared
    case-insensitively, as GitHub does), a literal or a `${{ matrix.KEY }}`
    over literal values; any other expression is refused because it cannot be
-   shown to be fixed. (A fixed label is not a fixed image CONTENT: see NOT
-   CHECKED (vi).)
+   shown to be fixed. A label in DEPRECATED_RUNNER (an image GitHub has
+   announced for retirement, with its brownout and retirement dates) is
+   refused too, so no job is left on an image with a known end date (C-202).
+   (A fixed label is not a fixed image CONTENT: see NOT CHECKED (vi).)
 
 8. A FLOATING TOOLCHAIN, ACTION OR IMAGE (C-179, C-200, C-201). setup-ocaml
    resolves opam to the newest upstream release at run time (2.1.6 under v2,
@@ -100,15 +117,23 @@ the gate as it then stood let through (C-200, C-201).
        `uses` key anywhere but a step or a job. Anywhere in a workflow or
        action file, so is an anchor, alias or `<<` merge key, a duplicate
        key, a non-scalar key, a key YAML 1.1 does not read as a string
-       (except the top-level `on`), and a NEL, LS, PS or bare CR character
-       (YAML 1.1, which this gate parses, reads it as a line break; YAML 1.2
-       does not): in each case the gate could read a different file from the
-       one GitHub reads.
+       (except the top-level `on`), a NEL, LS or PS character (YAML 1.1,
+       which this gate parses, reads it as a line break; YAML 1.2 does not),
+       and a bare CR (a line break to both YAML versions, but not to git,
+       whose diff shows a bare-CR file as one line, so the reviewed text and
+       the parsed text differ; how GitHub's own parser reads it is not
+       checked): in each case the gate, GitHub and the reviewer could read
+       different files. Files are read as raw UTF-8 bytes with no newline
+       translation (`Path.read_text()` turned a bare CR into LF, so that
+       check never fired: C-202); a file that is not UTF-8 is refused; CRLF
+       is allowed.
    8b. Images by digest. `jobs.*.container` (string or `.image`) and
        `jobs.*.services.*.image` must be `name@sha256:<64 hex>` (a
        `${{ matrix.KEY }}` over literals is resolved). In `run:` text, the
        image operand of `docker|podman|nerdctl run|create|pull` (also
-       `container run|create` and `image pull`) must be a digest ref; or
+       `container run|create|pull` and `image pull`; docker 29.7 has no
+       `container pull` and exits 1 on it, but it is read as a pull anyway,
+       C-202) must be a digest ref; or
        `$VAR` / `${VAR}` whose literal value in the step, job or workflow
        `env:` is one and which that run block does not assign; or, for
        run/create only (never pull, never `--pull always`), a literal tag
@@ -143,9 +168,12 @@ the gate as it then stood let through (C-200, C-201).
        not exact.
    8f. FETCH-EXEC, in every `run:` of every workflow and action: a pipeline
        in which curl or wget feeds a command that reads its PROGRAM from
-       stdin (a shell with no script or with -s; python/perl/ruby/node with
-       no script, -c or -e), `<(curl|wget ...)` given to an interpreter or to
-       `source`/`.`, and `$(curl|wget ...)` given to `sh -c` or `eval`.
+       stdin (a shell with no script, with -s or `-`; python/perl/ruby/node
+       with no script, -c or -e, or with `-`; either one given a stdin device
+       as its script: /dev/stdin, /dev/fd/0 or /proc/<self|thread-self|pid|
+       $$|$BASHPID>/fd/0, in any spelling that normalises to one (C-202)),
+       `<(curl|wget ...)` given to an interpreter or to `source`/`.`, and
+       `$(curl|wget ...)` given to `sh -c` or `eval`.
 
 9. OPAM FROM ANYWHERE BUT THE PIN (C-179, C-200, C-201). opam is installed
    only by the composite .github/actions/setup-ocaml-env (SOE below):
@@ -233,8 +261,8 @@ NOT CHECKED. The gate cannot see, and does not claim:
         and pattern syntax of managers other than apt;
   (iv)  what registered actions fetch at run time under their own defaults:
         setup-buildx's BuildKit image and buildx, trivy-action's binary and
-        database, the CodeQL bundle, cosign-installer's cosign (only inputs
-        named like a version are checked, 8d);
+        database, cosign-installer's cosign (only inputs named like a version
+        are checked, 8d);
   (v)   dependency versions: opam-repository and coq-released (OPEN-136 a),
         Cargo crates (d), pip packages, including the unpinned `pip install`
         in the required spec-drift and smoke-cli checks (e), and the base
@@ -247,9 +275,20 @@ NOT CHECKED. The gate cannot see, and does not claim:
   (vii) CANON_COMPOSITE, the allow-lists, VERSION_ACTIONS / NOT_TOOLCHAIN and
         .github/action-pins.json are edited in the same PR as the workflows:
         a change to them is a reviewed diff, not a sandbox. Against a
-        deliberate edit this gate is a tripwire, not a boundary;
+        deliberate edit this gate is a tripwire, not a boundary. Nor does
+        it check the registry against GitHub: `pin_actions.py --verify` does
+        that, by hand only (network, gh auth); no CI job runs it;
   (viii) differences between PyYAML (YAML 1.1, used here) and GitHub's own
         workflow parser beyond the classes 8a refuses.
+
+One run may not list every violation. Some checks run only once an earlier
+one passes (8d reads a step's inputs only when its `uses:` is a registered
+SHA pin; a file with an anchor, or with a non-scalar key, is not read
+further), so fixing one finding can reveal another. A finding names its file
+and, where the parse gives one, its line (`uses:` findings) or its job, step
+and line within the `run:` block; the report then drops EXACT duplicate
+messages, so two violations that print the same text (the same spelling in
+two steps of one name, say) are listed once.
 
 Inputs and floors. Every rule counts what it examined and prints the counts;
 a count below its FLOORS entry fails the gate as probably vacuous, so a
@@ -312,6 +351,15 @@ def push_is_unfiltered(on_block: dict | list | None) -> bool:
         return True
     if isinstance(push, dict):
         return not any(k in push for k in PUSH_FILTERS)
+    return False
+
+
+def is_dispatchable(on_block: dict | list | str | None) -> bool:
+    """True iff the workflow has a `workflow_dispatch` trigger (mode 1b)."""
+    if isinstance(on_block, str):
+        return on_block == "workflow_dispatch"
+    if isinstance(on_block, (list, dict)):
+        return "workflow_dispatch" in on_block
     return False
 
 
@@ -450,9 +498,10 @@ def drifted_retry_pairs(doc: dict, rel: str) -> list[str]:
 # third-party `uses:` must be `owner/repo[/path]@<40-hex> # <version>` AND
 # that SHA -> version pair must be recorded in .github/action-pins.json.
 # Modes 6 and 8 TRUST that registry (a reviewed, committed file written by
-# scripts/tools/pin_actions.py, whose `--verify` re-derives every entry from
-# GitHub). A comment that disagrees with the registry is refused, so a lying
-# `# v4.3.0` on another SHA fails; a lying registry entry is a reviewed diff.
+# scripts/tools/pin_actions.py; its `--verify` re-derives every entry from
+# GitHub when run by hand -- network, gh auth -- and no CI job runs it). A
+# comment that disagrees with the registry is refused, so a lying `# v4.3.0`
+# on another SHA fails; a lying registry entry is a reviewed diff.
 
 PIN_REGISTRY = Path(".github/action-pins.json")
 SHA_REF = re.compile(r"^[0-9a-f]{40}$")
@@ -468,6 +517,20 @@ CACHE_ACTION = "actions/cache"
 FIXED_RUNNER = re.compile(
     r"^(ubuntu-\d{2}\.\d{2}(-arm)?|macos-\d{2}(-(arm64|intel|large|xlarge))?"
     r"|windows-\d{4}(-arm)?)$")
+# Images GitHub has announced for retirement (lower-case label -> notice).
+# Read with `gh api repos/actions/runner-images/issues/14254` on 2026-11-09.
+DEPRECATED_RUNNER = {
+    lab: ("actions/runner-images#14254: deprecated from 2026-09-17, brownouts "
+          "(jobs fail) 2027-03-23, 03-30, 04-06 and 04-13 from 14:00 UTC, "
+          "unsupported from 2027-04-17")
+    for lab in ("ubuntu-22.04", "ubuntu-22.04-arm")
+}
+# 1b. (workflow, required context) pairs that were dispatchable on main
+# before C-202; any other required context's workflow may not be.
+DISPATCH_PREDATES = {
+    (".github/workflows/rest-smoke.yml", "rest-smoke"),
+    (".github/workflows/tex-oracle.yml", "tex-oracle"),
+}
 # `with:` inputs that select a toolchain version.
 VERSION_INPUT = re.compile(r"^(toolchain|version|ocaml-compiler|[a-z0-9-]+-version)$", re.I)
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+(?:[.+-][0-9A-Za-z.]+)?$")
@@ -489,7 +552,7 @@ NOT_TOOLCHAIN = {
     "actions/upload-artifact", "aquasecurity/trivy-action",
     "dawidd6/action-send-mail", "docker/build-push-action",
     "docker/login-action", "docker/setup-buildx-action",
-    "github/codeql-action", "peaceiris/actions-gh-pages",
+    "peaceiris/actions-gh-pages",
     "sigstore/cosign-installer", "softprops/action-gh-release",
 }
 
@@ -550,13 +613,11 @@ runs:
           multilib="g++-multilib gcc-multilib"
         fi
         sudo apt-get install -y \
-          bubblewrap \
           $multilib \
           mercurial \
           musl-tools \
           rsync
     - name: Install opam (pinned, checksum-verified)
-      if: runner.os == 'Linux' && (runner.arch == 'X64' || runner.arch == 'ARM64')
       shell: bash
       env:
         OCAML_VERSION: "<OPAM_ENV shape>"
@@ -565,10 +626,10 @@ runs:
         OPAM_SHA256_ARM64: "<OPAM_ENV shape>"
       run: |
         set -euo pipefail
-        case "${RUNNER_ARCH}" in
-          X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
-          ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
-          *) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_ARCH}"; exit 1 ;;
+        case "${RUNNER_OS}/${RUNNER_ARCH}" in
+          Linux/X64)   arch=x86_64; sum="${OPAM_SHA256_X64}" ;;
+          Linux/ARM64) arch=arm64;  sum="${OPAM_SHA256_ARM64}" ;;
+          *) echo "::error::[setup-ocaml-env] no pinned opam for ${RUNNER_OS}/${RUNNER_ARCH} (Linux X64 and ARM64 only)"; exit 1 ;;
         esac
         url="https://github.com/ocaml/opam/releases/download/${OPAM_VERSION}/opam-${OPAM_VERSION}-${arch}-linux"
         curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP}/opam" "${url}"
@@ -618,7 +679,7 @@ runs:
         ok=0
         for attempt in 1 2; do
           rm -rf "${OPAMROOT}" _opam
-          if opam init --bare --no-setup default https://opam.ocaml.org \
+          if opam init --bare --no-setup --disable-sandboxing default https://opam.ocaml.org \
              && opam switch create . --no-install --packages="ocaml-base-compiler.${LP_OCAML_VERSION}"; then
             ok=1
             break
@@ -689,6 +750,19 @@ SHELL_ALLOW = "bash"
 # 8f / 9d. Words and spellings in run: text.
 FETCHERS = {"curl", "wget"}
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "ash", "mksh", "yash", "fish"}
+# A script argument that is the process's own stdin (C-202: `curl ... | bash
+# /dev/stdin` passed the gate, read as a script FILE).
+STDIN_PATHS = {"/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"}
+PROC_FD0 = re.compile(r"^/proc/(?:self|thread-self|\d+|\$\$|\$\{?BASHPID\}?)/fd/0$")
+
+
+def is_stdin_path(a: str) -> bool:
+    """`a` names the process's own stdin, in any spelling that normalises to
+    one of STDIN_PATHS or /proc/<self|thread-self|pid|$$|$BASHPID>/fd/0."""
+    if not a.startswith("/"):
+        return False
+    n = re.sub(r"/+", "/", posixpath.normpath(a))
+    return n in STDIN_PATHS or PROC_FD0.match(n) is not None
 OTHER_INTERPRETERS = re.compile(r"^(?:python[0-9.]*|pypy[0-9.]*|perl[0-9.]*|ruby|node|nodejs|php|lua|Rscript|tclsh|pwsh)$")
 INTERP_RX = (r"(?:\S*/)?(?:(?:ba|z|da|k|a|mk|y)?sh|fish|python[0-9.]*|pypy[0-9.]*"
              r"|perl|ruby|node|php|lua|Rscript)")
@@ -703,7 +777,8 @@ OPAM_URL = re.compile(
     r"|(?<![\w-])opam-\d+\.\d+(?:\.\d+)?(?:[~.-][\w.~]*)?-(?:x86_64|amd64|arm64|aarch64|i686|armhf|ppc64le|s390x|riscv64)",
     re.I)
 PM_WORD = re.compile(
-    r"^(?:apt|apt-get|aptitude|apt-fast|nala|dpkg|brew|port|dnf|yum|microdnf|zypper"
+    r"^(?:apt|apt-get|aptitude|apt-fast|nala|dpkg|brew|port|dnf|dnf5|yum|microdnf|zypper"
+    r"|rpm|eopkg|slackpkg|swupd|cave"
     r"|pacman|apk|emerge|snap|flatpak|nix|nix-env|nix-shell|guix|conda|mamba"
     r"|micromamba|pixi|pkg|pkgin|pkg_add|xbps-install|urpmi|opkg|spack|asdf|mise"
     r"|pip[0-9.]*|pipx|uv|npm|yarn|pnpm|cargo|gem|choco|scoop|winget)$")
@@ -808,6 +883,16 @@ YAML_LINE_END = re.compile("\r\n|[\n\r\x85\u2028\u2029]")
 USES_TAIL = re.compile(r"[ \t]*(?:#[ \t]*(\S+))?[ \t]*")
 
 
+def read_raw(path: Path) -> str:
+    """The file's bytes decoded as UTF-8, with NO newline translation.
+
+    `Path.read_text()` opens in universal-newline mode and turns every bare
+    CR into LF before the parse, so YAML11_ONLY_BREAK's `\\r(?!\\n)` arm could
+    never fire (C-202: a bare-CR workflow passed). Raises UnicodeDecodeError
+    on a file that is not UTF-8; the caller refuses it."""
+    return path.read_bytes().decode("utf-8")
+
+
 class Parsed:
     """One file: its data, every `uses` node by path (line, value, comment),
     the paths of `uses` nodes refused by the walk, and parse findings."""
@@ -828,9 +913,10 @@ def parse_file(rel: str, text: str) -> Parsed:
     if YAML11_ONLY_BREAK.search(text):
         p.findings.append(
             f"YAML-AMBIGUOUS: {rel} contains a NEL, LS, PS or bare CR "
-            f"character: YAML 1.1 (this gate's parser) reads it as a line "
-            f"break and YAML 1.2 does not, so the gate and GitHub could read "
-            f"different files (C-201).")
+            f"character: YAML 1.1 (this gate's parser) reads NEL/LS/PS as a "
+            f"line break and YAML 1.2 does not, and git shows a bare CR as no "
+            f"line break at all, so the gate, GitHub and the reviewer could "
+            f"read different files (C-201, C-202).")
     for ev in yaml.parse(text, Loader=yaml.SafeLoader):
         if isinstance(ev, yaml.AliasEvent) or getattr(ev, "anchor", None):
             p.findings.append(
@@ -845,7 +931,17 @@ def parse_file(rel: str, text: str) -> Parsed:
         if node is None:
             return p
         _walk(p, node)
-        doc = loader.construct_document(node)
+        try:
+            doc = loader.construct_document(node)
+        except yaml.YAMLError as exc:
+            # A non-scalar key cannot be constructed into a dict (unhashable),
+            # so without this the walk's own finding was lost behind a bare
+            # "not valid YAML" (C-202). Report it, and read nothing further.
+            if not p.findings:
+                raise
+            p.findings.append(f"YAML-AMBIGUOUS: {rel}: not constructible after the "
+                              f"findings above ({getattr(exc, 'problem', exc)}) (C-202).")
+            return p
     finally:
         loader.dispose()
     if not isinstance(doc, dict):
@@ -961,6 +1057,14 @@ def shape_findings(doc: dict, rel: str, is_workflow: bool) -> list[str]:
     return out
 
 
+def jobs_of(doc: dict) -> dict:
+    """The `jobs` mapping, or {} when it is absent or not a mapping (which
+    shape_findings refuses): every walker below iterates it, and a string
+    there used to crash them (C-202)."""
+    jobs = doc.get("jobs")
+    return jobs if isinstance(jobs, dict) else {}
+
+
 def all_steps(doc: dict):
     """(job id or None, path, step) for every step, plus job-level `uses:`."""
     runs = doc.get("runs")
@@ -1015,7 +1119,7 @@ def resolve_matrix(value: str, matrix) -> list[str] | None:
 def job_matrix(doc: dict, jid):
     if jid is None:
         return None
-    job = (doc.get("jobs") or {}).get(jid)
+    job = jobs_of(doc).get(jid)
     if not isinstance(job, dict) or not isinstance(job.get("strategy"), dict):
         return None
     return job["strategy"].get("matrix")
@@ -1099,7 +1203,7 @@ def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[s
         repo_l = repo_of(action)
         if repo_l == "ocaml/setup-ocaml":
             out.append(
-                f"FLOATING-TOOLCHAIN: {rel} uses `{full}`. Every setup-ocaml "
+                f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}). Every setup-ocaml "
                 f"release resolves opam to the newest upstream release at run "
                 f"time (v2's bundled cache client also talks to the retired "
                 f"cache service, C-176), whatever ref pins the action itself. "
@@ -1107,15 +1211,15 @@ def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[s
             continue
         if not at or not SHA_REF.match(ref):
             out.append(
-                f"FLOATING-TOOLCHAIN: {rel} uses `{full}`: a third-party action "
+                f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}): a third-party action "
                 f"must be pinned by a 40-hex commit SHA with a `# <version>` "
                 f"comment (tags and branches are mutable; run "
                 f"scripts/tools/pin_actions.py --pin) (C-200).")
             continue
         recorded = registry.get(repo_l, {}).get(ref)
         if recorded is None:
-            out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}`, a SHA not recorded "
-                       f"in {PIN_REGISTRY} (C-200).")
+            out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}), a SHA "
+                       f"not recorded in {PIN_REGISTRY} (C-200).")
             continue
         if comment != recorded:
             out.append(f"FLOATING-TOOLCHAIN: {rel} uses `{full}` (line {line}) with "
@@ -1124,14 +1228,14 @@ def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[s
             continue
         if action_l.split("/")[:2] == ["actions", "cache"] and not cache_version_ok(recorded):
             out.append(
-                f"LEGACY-CACHE: {rel} uses `{action}@{ref} # {recorded}`, which "
+                f"LEGACY-CACHE: {rel} uses `{action}@{ref} # {recorded}` (line {line}), which "
                 f"talks to GitHub's retired legacy cache service: every restore "
                 f"and save fails with only a WARNING, so the job stays green with "
                 f"no cache (C-176). Use actions/cache >= v4.2.0 (or >= v3.4.0).")
         with_ = st.get("with")
         if with_ is not None and not isinstance(with_, dict):
-            out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` `with:` is not a "
-                       f"literal mapping (C-201).")
+            out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) `with:` is "
+                       f"not a literal mapping (C-201).")
             continue
         with_ = with_ or {}
         matrix = job_matrix(doc, jid)
@@ -1156,19 +1260,19 @@ def uses_findings(p: Parsed, registry: dict, repo: Path, counts: dict) -> list[s
                 continue
             if isinstance(v, (int, float)) and not isinstance(v, bool):
                 out.append(
-                    f"FLOATING-TOOLCHAIN: {rel}: `{action}` input `{k}: {v!r}` is "
+                    f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) input `{k}: {v!r}` is "
                     f"a YAML number, not a version: YAML drops trailing zeros (an "
                     f"unquoted 3.10 reads as 3.1); quote an exact X.Y.Z (C-201).")
                 continue
             vals = [str(v)] if not EXPR.search(str(v)) else resolve_matrix(str(v).strip(), matrix)
             if vals is None:
-                out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` input `{k}: {v}` "
-                           f"is an expression this gate cannot resolve (C-200).")
+                out.append(f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) input "
+                           f"`{k}: {v}` is an expression this gate cannot resolve (C-200).")
                 continue
             for x in vals:
                 if not EXACT_VERSION.match(x.strip()):
                     out.append(
-                        f"FLOATING-TOOLCHAIN: {rel}: `{action}` input `{k}: {x}` "
+                        f"FLOATING-TOOLCHAIN: {rel}: `{action}` (line {line}) input `{k}: {x}` "
                         f"is not an exact version (stable/nightly/latest, a bare "
                         f"major or a minor all resolve at run time) (C-200).")
     for upath, (line, val, _c) in p.uses.items():
@@ -1230,7 +1334,7 @@ def local_action_findings(paths: list[Path], parsed: dict[str, Parsed], repo: Pa
 
 def job_image_findings(doc: dict, rel: str) -> list[str]:
     out = []
-    for jid, job in (doc.get("jobs") or {}).items():
+    for jid, job in jobs_of(doc).items():
         if not isinstance(job, dict):
             continue
         matrix = job_matrix(doc, jid)
@@ -1295,7 +1399,7 @@ def shell_findings(doc: dict, rel: str, counts: dict) -> list[str]:
             out.append(f"SHELL: {rel} {where}defaults is not a literal mapping (C-201).")
 
     defaults("", doc)
-    for jid, job in (doc.get("jobs") or {}).items():
+    for jid, job in jobs_of(doc).items():
         if isinstance(job, dict):
             defaults(f"job `{jid}` ", job)
     for jid, path, st in all_steps(doc):
@@ -1448,7 +1552,7 @@ def stdin_program(cw: str, args: list[str]) -> bool:
             if a.startswith("+") or a.startswith("--"):
                 i += 2 if a in ("+o", "+O", "--rcfile", "--init-file") else 1
                 continue
-            if a == "-":
+            if a == "-" or is_stdin_path(a):
                 return True
             return False                         # a script file
         return True
@@ -1456,7 +1560,7 @@ def stdin_program(cw: str, args: list[str]) -> bool:
         i = 0
         while i < len(args):
             a = args[i]
-            if a == "-":
+            if a == "-" or is_stdin_path(a):
                 return True
             if a.startswith(("-c", "-m", "-e", "-E", "-r", "--eval", "-p", "--print", "-Command")):
                 return False
@@ -1726,7 +1830,10 @@ def docker_findings(words: list[str], ctx: RunCtx, code: str) -> list[str]:
             return []
         if verb in ("run", "create", "container run", "container create"):
             kind, bools, vals = "run", DOCKER_RUN_BOOL, DOCKER_RUN_VAL
-        elif verb in ("pull", "image pull"):
+        elif verb in ("pull", "image pull", "container pull"):
+            # `container pull` is not a docker 29.7 subcommand (it exits 1,
+            # measured); it is read as a pull anyway, so an alias added later
+            # cannot carry a floating tag past this table (C-202).
             kind, bools, vals = "pull", DOCKER_PULL_BOOL, DOCKER_PULL_VAL
         else:
             return []
@@ -1847,7 +1954,7 @@ def run_findings(p: Parsed, repo: Path, counts: dict) -> list[str]:
                 ctx = RunCtx(f"{rel} :: {st.get('name') or f'step {i + 1}'}", st["run"],
                              [senv], built, soe_file, opam_step, counts)
                 out += analyze_text(ctx.text, ctx)
-    for jid, job in (doc.get("jobs") or {}).items():
+    for jid, job in jobs_of(doc).items():
         if not isinstance(job, dict):
             continue
         counts["jobs (8b, 9c, 10)"] += 1
@@ -1949,9 +2056,10 @@ def composite_findings(p: Parsed | None) -> list[str]:
     for i, st in enumerate(steps):
         if not isinstance(st, dict):
             continue
-        vals = [str(st.get("run", ""))] + [str(v) for v in (st.get("with") or {}).values()]
+        w, e = st.get("with"), st.get("env")
+        vals = [str(st.get("run", ""))] + [str(v) for v in (w.values() if isinstance(w, dict) else [w or ""])]
         if i != CANON_OPAM_INDEX:
-            vals += [str(v) for v in (st.get("env") or {}).values()]
+            vals += [str(v) for v in (e.values() if isinstance(e, dict) else [e or ""])]
         for v in vals:
             for ln in v.splitlines():
                 if re.search(r"\b\d+\.\d+\.\d+\b", strip_comment(ln)):
@@ -1975,7 +2083,7 @@ def soe_findings(p: Parsed, repo: Path, is_workflow: bool, counts: dict) -> list
                            f"9c can see what runs before it (C-201).")
         return out
     wenv = doc.get("env")
-    for jid, job in (doc.get("jobs") or {}).items():
+    for jid, job in jobs_of(doc).items():
         if not isinstance(job, dict):
             continue
         if is_soe(job.get("uses"), repo):
@@ -2111,7 +2219,7 @@ def iter_runs_on(doc: dict):
     anything else (matrix.cfg.os, inputs.os, fromJSON(...)) is yielded
     unresolved, and the caller refuses it.
     """
-    for jid, job in (doc.get("jobs") or {}).items():
+    for jid, job in jobs_of(doc).items():
         if not isinstance(job, dict) or "runs-on" not in job:
             continue
         ro = job["runs-on"]
@@ -2189,20 +2297,23 @@ def main(argv: list[str] | None = None) -> int:
     # a `name:` field would override it, so prefer that when present.
     publishers: dict[str, list[str]] = {}
     unfiltered: set[str] = set()
+    dispatchable: set[str] = set()      # workflow files (mode 1b)
     findings: list[str] = []
     parsed: dict[str, Parsed] = {}
 
     for wf in workflows:
         rel = str(wf.relative_to(repo))
         try:
-            p = parse_file(rel, wf.read_text())
-        except yaml.YAMLError as exc:
-            print(f"FAIL: {rel} is not valid YAML: {exc}", file=sys.stderr)
+            p = parse_file(rel, read_raw(wf))
+        except (yaml.YAMLError, UnicodeDecodeError) as exc:
+            print(f"FAIL: {rel} is not valid UTF-8 YAML: {exc}", file=sys.stderr)
             return 1
         parsed[rel] = p
         doc = p.doc
         bare_push = push_is_unfiltered(load_on_block(doc))
-        for job_id, job in (doc.get("jobs") or {}).items():
+        if is_dispatchable(load_on_block(doc)):
+            dispatchable.add(rel)
+        for job_id, job in jobs_of(doc).items():
             name = job.get("name", job_id) if isinstance(job, dict) else job_id
             # A templated name is not a stable context; fall back to the id.
             context = job_id if "${{" in str(name) else str(name)
@@ -2229,9 +2340,9 @@ def main(argv: list[str] | None = None) -> int:
     for path in actions:
         rel = str(path.relative_to(repo))
         try:
-            parsed[rel] = parse_file(rel, path.read_text())
-        except yaml.YAMLError as exc:
-            findings.append(f"{rel} is not valid YAML: {exc}")
+            parsed[rel] = parse_file(rel, read_raw(path))
+        except (yaml.YAMLError, UnicodeDecodeError) as exc:
+            findings.append(f"{rel} is not valid UTF-8 YAML: {exc}")
     wf_rels = {str(w.relative_to(repo)) for w in workflows}
     for rel, p in parsed.items():
         doc = p.doc
@@ -2269,6 +2380,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"windows-NNNN; compared case-insensitively). `*-latest` and "
                     f"`ubuntu-slim` are re-pointed without a commit (ubuntu-latest "
                     f"became 26.04 from 2026-10-19) (C-177).")
+            elif lab.lower() in DEPRECATED_RUNNER:
+                findings.append(
+                    f"DEPRECATED-RUNNER: {rel} job '{jid}' runs on `{lab}`, an "
+                    f"image GitHub has announced for retirement "
+                    f"({DEPRECATED_RUNNER[lab.lower()]}). A required job on it "
+                    f"blocks every merge during each brownout and for good after "
+                    f"retirement; move it to a supported image (C-202).")
 
     findings.extend(local_action_findings(actions, parsed, repo, counts))
     soe_p = parsed.get(str(OPAM_INSTALLER))
@@ -2308,6 +2426,18 @@ def main(argv: list[str] | None = None) -> int:
                 f"honours whichever finished last, not whichever passed. Scope "
                 f"push to `branches: [main]` -- `pull_request:` already covers "
                 f"every push to an open PR.")
+        for rel in who:
+            if rel in dispatchable and (rel, context) not in DISPATCH_PREDATES:
+                findings.append(
+                    f"DISPATCHABLE: required context '{context}' is published by "
+                    f"{rel}, which has a `workflow_dispatch:` trigger. A dispatch "
+                    f"run on a PR's branch publishes this context on the PR head "
+                    f"sha from another concurrency group, having checked out the "
+                    f"branch tip rather than the PR's merge ref, and the rollup "
+                    f"honours whichever run reported last (PR #531's class; "
+                    f"check_release_debt.py's verdict differs between the two "
+                    f"checkouts). Drop the trigger and run the change through a "
+                    f"draft PR (C-202).")
 
     findings = list(dict.fromkeys(findings))
     if findings:
@@ -2318,7 +2448,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"[workflow-triggers] PASS: {len(required)} required context(s) each "
-          f"resolve to exactly one job, none with an unfiltered push trigger; "
+          f"resolve to exactly one job, none with an unfiltered push trigger, "
+          f"none dispatchable but the {len(DISPATCH_PREDATES)} DISPATCH_PREDATES "
+          f"pair(s); "
           f"{len(scanned)} workflow/action file(s) pass modes 4-10 as the "
           f"docstring defines them, which is NOT a proof that the toolchain is "
           f"fixed: see its NOT CHECKED section (i)-(viii). Inputs: "

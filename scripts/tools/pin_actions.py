@@ -3,17 +3,31 @@
 
 Tags and branches are mutable: `@v4` today is not `@v4` next month, and a
 branch named `1.99` is not a release. check_workflow_triggers.py failure mode
-8 therefore accepts a third-party `uses:` only as `owner/repo[/path]@<40-hex>
-# vX.Y.Z`, with that SHA -> version pair present in .github/action-pins.json.
-That registry is the trust root the gate checks comments against; this tool is
-the only intended writer, and `--verify` re-derives every entry from GitHub.
+8a therefore accepts a third-party `uses:` only as `owner/repo[/path]@<40-hex>
+# <tag>`, with that SHA -> tag pair present in .github/action-pins.json. The
+<tag> is the most specific vX.Y.Z tag on that commit when the upstream has
+one; otherwise the tag it was pinned from (dawidd6/action-send-mail publishes
+only major tags, so its pin reads `# v4`, and --verify reports a MISMATCH
+whenever upstream moves v4), or `untagged` for a commit no tag names
+(dtolnay/rust-toolchain has no tags).
+
+That registry is the trust root the gate checks comments against; this tool
+is the only intended writer. `--verify` re-derives every entry from GitHub,
+but only when someone runs it: it needs the network and `gh` auth, and no CI
+job runs it (check_workflow_triggers.py NOT CHECKED (vii)).
 
   pin_actions.py --pin             rewrite tag/branch refs to SHA + comment,
                                    and record them (network)
   pin_actions.py --set A@TAG       pin action A (owner/repo[/path]) to TAG
                                    everywhere it is used (network)
   pin_actions.py --verify          every registry entry: does tag `version`
-                                   still resolve to that SHA? (network)
+                                   still resolve to that SHA, and is every
+                                   `untagged` SHA reachable from the
+                                   upstream's default branch? (network)
+
+--pin and --set find `uses:` lines with a line regex; a `uses` the YAML parse
+finds but the regex does not (a quoted value, flow style) is named and the run
+exits 1 before any file is written (C-203).
 
 Needs `gh` authenticated.
 """
@@ -89,12 +103,49 @@ def save(reg: dict) -> None:
         indent=2) + "\n")
 
 
+def yaml_uses(text: str) -> list[str]:
+    """Every string `uses` value the YAML parse finds, at any depth."""
+    import yaml   # deferred: --verify does not need it
+    out: list[str] = []
+    stack = [yaml.safe_load(text)]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, dict):
+            for k, v in n.items():
+                if k == "uses" and isinstance(v, str):
+                    out.append(v)
+                else:
+                    stack.append(v)
+        elif isinstance(n, list):
+            stack.extend(n)
+    return out
+
+
+def unscanned(f: Path, text: str) -> list[str]:
+    """`uses` values the YAML parse finds in `text` and USES does not (C-203):
+    this tool would neither rewrite them nor keep their registry entries."""
+    from collections import Counter
+    by_regex = Counter(m.group("ref") for m in USES.finditer(text))
+    by_yaml = Counter(yaml_uses(text))
+    return [f"{f.relative_to(REPO)}: `uses: {v}` ({n - by_regex[v]} of {n})"
+            for v, n in sorted(by_yaml.items()) if by_regex[v] < n]
+
+
 def rewrite(want: dict[str, str] | None) -> int:
     """want: action -> tag to force; None = pin every non-SHA ref as is."""
     reg = load()
     cache: dict[tuple[str, str], tuple[str, str]] = {}
     changed = 0
     pending: dict[Path, str] = {}
+    missed = [u for f in files() for u in unscanned(f, f.read_text())]
+    if missed:
+        print("[pin-actions] FAIL: these `uses` values are not plain one-line "
+              "`uses: REF` lines, so this tool can neither pin them nor keep "
+              "their registry entries; write them plainly (the workflow gate "
+              "refuses them too):")
+        for u in missed:
+            print(f"  - {u}")
+        return 1
     for f in files():
         text = f.read_text()
 
@@ -149,6 +200,25 @@ def rewrite(want: dict[str, str] | None) -> int:
     return 0
 
 
+def upstream_reaches(repo: str, sha: str) -> tuple[bool, str]:
+    """Is `sha` on the upstream repo's own default branch?
+
+    NOT `repos/{repo}/commits/{sha}`: GitHub serves that for a commit that
+    exists only in a FORK of the repo (the imposter-commit pattern; measured
+    2026-11-09 with a commit only on Contrast-Security-OSS/rust-toolchain,
+    which dtolnay/rust-toolchain's endpoint echoed back), so an echo proves
+    nothing. `compare/{default}...{sha}` is `identical` or `behind` exactly
+    when the default branch contains it (C-203)."""
+    meta = gh(f"repos/{repo}")
+    default = meta.get("default_branch") if isinstance(meta, dict) else None
+    if not default:
+        return False, "no default branch"
+    out = subprocess.run(["gh", "api", f"repos/{repo}/compare/{default}...{sha}",
+                          "-q", ".status"], capture_output=True, text=True)
+    status = out.stdout.strip() if out.returncode == 0 else f"error: {out.stderr.strip()[:120]}"
+    return status in ("identical", "behind"), f"compare {default}...{sha[:12]}: {status}"
+
+
 def verify() -> int:
     reg = load()
     bad = 0
@@ -157,20 +227,22 @@ def verify() -> int:
         for sha, ver in pins.items():
             n += 1
             if ver == "untagged":
-                ok = subprocess.run(["gh", "api", f"repos/{repo}/commits/{sha}", "-q", ".sha"],
-                                    capture_output=True, text=True).stdout.strip() == sha
+                ok, why = upstream_reaches(repo, sha)
                 if not ok:
-                    print(f"MISSING {repo}: untagged commit {sha} not found")
+                    print(f"NOT-UPSTREAM {repo}: untagged commit {sha} is not on the "
+                          f"upstream's default branch ({why})")
                     bad += 1
                 continue
             got = tag_commit(repo, ver)
             if got != sha:
-                print(f"MISMATCH {repo}: registry {sha} = {ver}, but tag {ver} -> {got}")
+                note = "" if EXACT.match(ver) else " (a moving tag, not an exact vX.Y.Z)"
+                print(f"MISMATCH {repo}: registry {sha} = {ver}, but tag {ver} -> {got}{note}")
                 bad += 1
     if n == 0:
         print("FAIL: empty registry")
         return 1
-    print(f"[pin-actions] verify: {n - bad}/{n} pin(s) match their tags")
+    print(f"[pin-actions] verify: {n - bad}/{n} pin(s) hold (a tag still resolves "
+          f"to its SHA; an `untagged` SHA is on the upstream's default branch)")
     return 1 if bad else 0
 
 

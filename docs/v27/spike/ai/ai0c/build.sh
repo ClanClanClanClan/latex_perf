@@ -130,7 +130,7 @@ for f in $FILES; do
   for e in ${(f)entries}; do b=${e%%:*}; names+=("AI0c.$f.${b##*.}"); done
 done
 n=${#names}
-print "From AI0c Require Import ${FILES[*]}." > $audit
+print "From AI0c Require Import ${FILES[*]}.\nSet Printing Width 1000." > $audit
 for name in $names; do print "Print Assumptions $name." >> $audit; done
 out=$(coqc -Q $H2 PS -Q . AI0c $audit 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
 blocks=$(print -r -- "$out" | grep -cE '^(Closed under the global context|Axioms:)$')
@@ -140,7 +140,7 @@ odd=$(print -r -- "$heads" | grep -vE "^[^ ]+( : .*| :)?$" | grep .)
 if [[ -n $odd ]]; then print -r -- "$odd"; echo "FAIL: unexpected Print Assumptions output"; exit 1; fi
 used=$(print -r -- "$heads" | sed 's/ :.*//' | grep . | sort -u)
 nused=$(print -r -- "$used" | grep -c .)
-print "From AI0c Require Import ${FILES[*]}." > $audit
+print "From AI0c Require Import ${FILES[*]}.\nSet Printing Width 1000." > $audit
 for a in ${(f)used}; do print "About $a." >> $audit; done
 loc=$(coqc -Q $H2 PS -Q . AI0c $audit 2>&1)
 rm -f _audit.* ._audit.aux

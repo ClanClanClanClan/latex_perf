@@ -1,6 +1,7 @@
 # VERBATIM from 15c59737:scripts/tools/_oracle.py by gen_loop_table.py --extract; do not edit.
-# sha256 of the text below this line: 7d8e51bb4c0746b4b46d0a5aee26300e79bbb2fb0dd898a5fb756a69f6c85b3e
+# sha256 of the text below this line: 5f90c52ba16fa73cc5a72a53570ccd1644e04f6013f8cd771ba8424579b7eb54
 MAX_PASSES = 3
+PROTOCOL_CLOCK = "real"
 
 @dataclass
 class OracleRun:

@@ -22,6 +22,8 @@
 #   j5: a confirming pass that does not compile goes back into the loop
 #   j6: the confirming pass's PDF is and-ed with the first rc-0 pass's
 #   j7: on the budget's last pass, an rc 0 without a PDF is final
+#   j8: an Outside confirming pass loses its reason (KOutside WNoSummary); LoopTable.v's
+#       toy says WUndecided past the sequence and its EOut rows expect it (review 6, A6-5)
 set -u
 here=${0:a:h}
 cd $here/..
@@ -74,11 +76,12 @@ jmutate() {  # $1 = mutant, $2 = directory
     j5) perl -0pi -e 's/\| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/| PEnded rc2 pdf2 err2 f2 => if (rc2 =? 0) && pdf2 then kverdict_of rc2 pdf2 err2 else match left\x27 with O => kverdict_of rc2 pdf2 err2 | S _ => retry pass left\x27 f2 end/' $2/AI0c.v ;;
     j6) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 (pdf && pdf2) err2/' $2/AI0c.v ;;
     j7) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && (pdf || negb (Nat.eqb left\x27 O)) then\n        match pass f\x27 with/' $2/AI0c.v ;;
+    j8) perl -0pi -e 's/(        match pass f\x27 with\n)        \| POutside w => KOutside w\n/$1        | POutside _ => KOutside WNoSummary\n/' $2/AI0c.v ;;
   esac
 }
 tabline=$(grep -n '^Example loop_table_ok ' LoopTable.v | cut -d: -f1)
 [[ -n $tabline ]] || { echo "FAIL: LoopTable.v has no loop_table_ok"; exit 1; }
-for m in j1 j2 j3 j4 j5 j6 j7; do
+for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   d=$tmp/$m; mkdir -p $d; cp AI0c.v LoopTable.v $d/
   jmutate $m $d
   if cmp -s AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply"; fail=1; continue; fi

@@ -8,13 +8,15 @@
 #   Toy.v        every Obligation, DesignRequirement and the Treatment hold together
 #   Split.v      the KILL fires where what the observer equivalence forgets decides
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
-#   Check.v      every headline theorem's type, by its fully qualified name
+#   Check.v      every cited theorem bound to its full statement, by its fully qualified name
 # Every stage fails closed: a parser that sees output it does not expect fails.
 set -u
 cd ${0:a:h}
+here=$PWD
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split LoopTable)
+AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
 for tool in coqc coqchk; do
   ver=$($tool --version | head -1); echo $ver
   [[ $ver == *"version 8.18.0"* ]] || { echo "FAIL: $tool 8.18.0 required"; exit 1; }
@@ -47,10 +49,12 @@ for f in $FILES Check; do
   echo "ok $f.v"
 done
 
-# 1. A belt: no assumption, checker-weakening, search-hiding or locality command in any
-#    file, comments included. Section variables (Variable, Hypothesis) become premises
-#    when their Section closes; AI0c.v uses no Hypothesis or Context at all. grep's exit
-#    status is checked: 0 = a match (fail), 1 = none (ok), anything else fails.
+# 1. A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
+#    module-including, notation, hint, class, instance or coercion command in any file,
+#    comments included (`Import ListNotations` stays legal: the word is not Notation).
+#    Section variables (Variable, Hypothesis) become premises when their Section closes,
+#    which Check.v's bindings catch; AI0c.v uses no Hypothesis or Context at all. grep's
+#    exit status is checked: 0 = a match (fail), 1 = none (ok), anything else fails.
 SRCS=(${^FILES}.v Check.v mutants/*.v)
 belt() {  # $1 = extended regex, $2 = what it forbids, the rest = files
   local re=$1 what=$2; shift 2
@@ -61,17 +65,19 @@ belt() {  # $1 = extended regex, $2 = what it forbids, the rest = files
 W='([^A-Za-z_]|$)'
 belt "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conjecture|Conjectures|Module|Unset|bypass_check|Blacklist|Strategy|Opaque|Transparent)$W" \
      "assumption, module, flag, search blacklist or reduction strategy" $SRCS
+belt "(^|[^A-Za-z_])(Load|Include|Declare|Notation|Infix|Hint|Class|Instance|Existing|Canonical|Coercion)$W" \
+     "a loaded file, an included or declared module, a notation, a hint, a class, an instance or a coercion" $SRCS
 belt '#\[' "an attribute" $SRCS
 belt "(^|[^A-Za-z_])Local[[:space:]]+(Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)$W" \
      "a Local declaration" $SRCS
 belt "(^|[^A-Za-z_])(Hypothesis|Hypotheses|Context)$W" "a hypothesis in AI0c.v" AI0c.v
-echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding or local command"
+echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command"
 
 # 2. coqchk, Coq's independent kernel checker, re-checks every library and lists every
 #    axiom they rest on, FULLY QUALIFIED: none may be declared outside Coq's own standard
 #    library, and nothing may rely on type-in-type, unsafe fixpoints or assumed
 #    positivity. Its summary is parsed by a strict grammar: any other line fails.
-chk=$(coqchk -silent -o -Q $H2 PS -Q . AI0c ${(@)FILES/#/AI0c.} 2>&1) \
+chk=$(coqchk -silent -o -Q $H2 PS -Q . AI0c ${(@)AUD/#/AI0c.} 2>&1) \
   || { print -r -- "$chk" | tail -5; echo "FAIL: coqchk"; exit 1; }
 gram=$(print -r -- "$chk" | awk '
   BEGIN { st = 0; hdr = 0; n = 0; bad = 0 }
@@ -96,12 +102,89 @@ foreign=$(print -r -- "$chk" | awk '/^\* Axioms:$/{on=1; next} on && /^    /{pri
 if [[ -n $foreign ]]; then print -r -- "$foreign"; echo "FAIL: an axiom outside Coq's library"; exit 1; fi
 echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's standard library"
 
-# 3. Print Assumptions of EVERY constant Coq lists in each module, by its FULLY QUALIFIED
-#    name (AI0c.<File>.<name>), with Coq's search blacklist emptied first, so neither a
-#    shadowing name, a non-ASCII or local one, nor a Private_/_subproof one escapes
-#    (review 5, A5-1). Every assumption used must be, by About's "Expands to", one of the
-#    names Coq's three primitive files declare with `Primitive`: the whitelist is read
-#    from the installed files, so an Axiom of PArray (array_ext, ...) fails (A5-3).
+# 3. Check.v (review 6, A6-2, A6-3, R6C-6). Its form is parsed: after its three preamble
+#    lines (the AI0c libraries Required, NOT Imported, so no AI0c name can shadow a
+#    standard one in a statement) it holds nothing but bindings
+#      Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.
+#    each named after its head, none twice, no statement ending a command or running a
+#    tactic. The `@` stops implicit insertion and a Definition refuses unresolved holes,
+#    so a head with an extra premise, implicit or not, does not compile. Every AI0c name
+#    it mentions is written AI0c.<File>.<name> with File one of the six (a partially
+#    qualified or nested name fails), and `Locate` must print exactly one line for it:
+#    `Constant AI0c.<File>.<name>` for a head, or Constant, Inductive or Constructor for a
+#    name in a statement. A Notation or an abbreviation standing in for a theorem fails
+#    here. All these names join stage 4's Print Assumptions blocks.
+cat > $tmpd/checkv.pl <<'PERL'
+use strict; use warnings;
+my ($file, @files) = @ARGV; my %F = map { $_ => 1 } @files;
+open my $fh, '<', $file or die "cannot read $file\n"; local $/; my $s = <$fh>;
+my ($t, $d) = ('', 0);                     # strip comments; Coq's nest
+for (my $i = 0; $i < length $s; $i++) {
+  my $two = substr($s, $i, 2);
+  if ($two eq '(*') { $d++; $i++; next }
+  if ($d && $two eq '*)') { $d--; $i++; next }
+  $t .= substr($s, $i, 1) unless $d;
+}
+$d == 0 or die "an unclosed comment\n";
+$t =~ /"/ and die "a string literal\n";
+$t =~ /ltac/ and die "a tactic in a statement\n";
+my $pre = "From Coq Require Import ZArith List.\nFrom AI0c Require " . join(' ', @files)
+          . ".\nImport ListNotations.";
+$t =~ s/\A\s*\Q$pre\E(?=\s)//s or die "the preamble is not the three expected lines\n";
+my (%seen, @heads, @body);
+while ($t =~ /\G\s*Definition\s+(\S+)\s+:(.*?):=\s*\@(\S+?)\.(?=\s|\z)/gcs) {
+  my ($b, $ty, $h) = ($1, $2, $3);
+  $ty =~ /\.(\s|\z)/ and die "binding $b: its statement ends a command\n";
+  $h =~ /\AAI0c\.([^.\s]+)\.([^.\s]+)\z/ && $F{$1} or die "binding $b: its head $h is not AI0c.<File>.<name>\n";
+  $b eq "$1_$2" or die "binding $b is not named after its head $h\n";
+  $seen{$b}++ and die "binding $b twice\n";
+  push @heads, $h; push @body, $ty;
+}
+my $rest = substr($t, pos($t) // 0); $rest =~ s/\A\s+//;
+length $rest and die "not a binding: " . substr($rest, 0, 70) . "\n";
+my (%nm, @names);
+for my $ty (@body) {
+  while ($ty =~ /(?<![\w'.])([^\s().,:;%\[\]{}@|&<>=~\/\\-]+(?:\.[^\s().,:;%\[\]{}@|&<>=~\/\\-]+)+)/g) {
+    my $q = $1; my @c = split /\./, $q;
+    next unless $c[0] eq 'AI0c' || $F{$c[0]};
+    $c[0] eq 'AI0c' && @c == 3 && $F{$c[1]} or die "the name $q is not AI0c.<File>.<name>\n";
+    push @names, $q unless $nm{$q}++;
+  }
+}
+@heads >= 40 or die "only " . scalar(@heads) . " bindings\n";
+print "H $_\n" for @heads;
+print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
+PERL
+cv=$(perl $tmpd/checkv.pl Check.v $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
+cheads=(${(f)"$(print -r -- "$cv" | sed -n 's/^H //p')"})
+cnames=(${(f)"$(print -r -- "$cv" | sed -n 's/^N //p')"})
+lv=$tmpd/Loc.v
+print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
+for q in $cheads $cnames; do print "Locate $q." >> $lv; done
+lo=$(cd $tmpd && coqc -Q $here/$H2 PS -Q $here AI0c Loc.v 2>&1) \
+  || { print -r -- "$lo" | tail -3; echo "FAIL: Check.v's Locate did not compile"; exit 1; }
+lol=(${(f)lo})
+(( ${#lol} == ${#cheads} + ${#cnames} )) \
+  || { print -r -- "$lo" | grep -vE '^(Constant|Inductive|Constructor) AI0c\.'; echo "FAIL: Locate printed ${#lol} lines for $(( ${#cheads} + ${#cnames} )) names"; exit 1; }
+i=0
+for q in $cheads $cnames; do
+  i=$(( i + 1 )); l=${lol[$i]}; kind=${l%% *}; rest=${${l#* }%% *}
+  if (( i <= ${#cheads} )); then okk=(Constant); else okk=(Constant Inductive Constructor); fi
+  if [[ $rest != $q || ${okk[(Ie)$kind]} == 0 || ( $l != "$kind $q" && $l != "$kind $q (shorter name to refer to it in current context is "*")" ) ]]; then
+    print -r -- "$l"; echo "FAIL: Check.v's $q is not a $okk[*] of that name"; exit 1
+  fi
+done
+echo "Check.v: ${#cheads} bindings, each head a Constant; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
+
+# 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
+#    included, and of every name Check.v mentions, by its FULLY QUALIFIED name, with Coq's
+#    search blacklist emptied first, so neither a shadowing name, a non-ASCII or local one,
+#    nor a Private_/_subproof one escapes (review 5, A5-1). The modules are Required, not
+#    Imported, so Search prints each entry as <File>.<name>; an entry under a nested module
+#    (<File>.<M>.<name>) fails, it is never truncated to a namesake (review 6, A6-4). Every
+#    assumption used must be, by About's "Expands to", one of the names Coq's three
+#    primitive files declare with `Primitive`: the whitelist is read from the installed
+#    files, so an Axiom of PArray (array_ext, ...) fails (A5-3).
 TH=$(coqc -where)/theories
 wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt63 \
                  Floats/PrimFloat:Coq.Floats.PrimFloat Array/PArray:Coq.Array.PArray; do
@@ -115,8 +198,8 @@ nwl=$(print -r -- "$wl" | grep -c .)
 (( nwl >= 50 )) || { echo "FAIL: the primitive whitelist has $nwl names"; exit 1; }
 audit=_audit.v
 names=()
-for f in $FILES; do
-  { print "From AI0c Require Import ${FILES[*]}."
+for f in $AUD; do
+  { print "From AI0c Require ${AUD[*]}."
     print 'Remove Search Blacklist "Private_" "_subproof" "_subterm".'
     print "Print Table Search Blacklist."
     print "Search _ inside AI0c.$f." } > $audit
@@ -125,12 +208,17 @@ for f in $FILES; do
   [[ $bl == "Current search blacklist :  is empty." ]] || { print -r -- "$bl"; echo "FAIL: the search blacklist is not empty"; exit 1; }
   entries=$(print -r -- "$so" | tail -n +2 | grep -v '^ ' | grep -v '^$')
   nent=$(print -r -- "$entries" | grep -c .)
-  ok=$(print -r -- "$entries" | grep -cE '^[^ :]+:( |$)')
-  (( nent == ok && nent > 0 )) || { echo "FAIL: $f: $nent Search entries, $ok parsed"; exit 1; }
-  for e in ${(f)entries}; do b=${e%%:*}; names+=("AI0c.$f.${b##*.}"); done
+  ok=$(print -r -- "$entries" | grep -cE "^$f\.[^.: ]+:( |\$)")
+  if (( nent != ok || nent == 0 )); then
+    print -r -- "$entries" | grep -vE "^$f\.[^.: ]+:( |\$)" | head -5
+    echo "FAIL: $f: $nent Search entries, $ok of the form $f.<name> (a nested module's name is refused)"; exit 1
+  fi
+  for e in ${(f)entries}; do names+=("AI0c.${e%%:*}"); done
 done
+nsearch=${#names}
+names+=($cheads $cnames)
 n=${#names}
-print "From AI0c Require Import ${FILES[*]}.\nSet Printing Width 1000." > $audit
+print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for name in $names; do print "Print Assumptions $name." >> $audit; done
 out=$(coqc -Q $H2 PS -Q . AI0c $audit 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
 blocks=$(print -r -- "$out" | grep -cE '^(Closed under the global context|Axioms:)$')
@@ -140,7 +228,7 @@ odd=$(print -r -- "$heads" | grep -vE "^[^ ]+( : .*| :)?$" | grep .)
 if [[ -n $odd ]]; then print -r -- "$odd"; echo "FAIL: unexpected Print Assumptions output"; exit 1; fi
 used=$(print -r -- "$heads" | sed 's/ :.*//' | grep . | sort -u)
 nused=$(print -r -- "$used" | grep -c .)
-print "From AI0c Require Import ${FILES[*]}.\nSet Printing Width 1000." > $audit
+print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for a in ${(f)used}; do print "About $a." >> $audit; done
 loc=$(coqc -Q $H2 PS -Q . AI0c $audit 2>&1)
 rm -f _audit.* ._audit.aux
@@ -150,10 +238,10 @@ badloc=$(print -r -- "$res" | while read -r kind q; do
   [[ $kind == Constant ]] && print -r -- "$wl" | grep -qxF -- "$q" || print -r -- "$kind $q"; done)
 if [[ -n $badloc ]]; then print -r -- "$badloc"; echo "FAIL: an assumption that is not one of Coq's primitives"; exit 1; fi
 (( nres == nused )) || { echo "FAIL: $nused assumptions, $nres resolved"; exit 1; }
-(( blocks == n && n >= 300 )) || { echo "FAIL: audit covered $blocks of $n constants"; exit 1; }
-echo "audit: $n constants, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
+(( blocks == n && nsearch >= 300 )) || { echo "FAIL: audit covered $blocks of $n names"; exit 1; }
+echo "audit: $nsearch constants in the seven libraries and Check.v's $(( n - nsearch )) names, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
 
-# 4. The protocol tests discriminate: three wrong LoopRels proved wrong, seven wrong
+# 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.
 mutants/mutants.sh || { echo "FAIL: mutants"; exit 1; }
 echo "ALL OK$prov"

@@ -1,10 +1,12 @@
-(* AI-0c part 1, version 6: the PROOF that §10's theorems follow from the Obligations, for
+(* AI-0c part 1, version 7: the PROOF that §10's theorems follow from the Obligations, for
    EVERY Engine, Observation, World, Layout, Resumable and Kernel; that the world premises
    give the per-document ones; what closure under the observer equivalence does to a
-   treatment's verdict, and that the KILL fires where the body-start class is split
-   (review 5, R5M-1, R5M-5); that PASS and KILL speak only of documents the model decides;
-   and that the relational protocol loop agrees with the functional one for every
-   deterministic pass.
+   treatment's verdict, and that the KILL fires where the body-start class is split over
+   twins of part (3)'s invariant that halt differently (review 5, R5M-1, R5M-5; review 6,
+   R6C-2, R6M-2, R6M-3, F6-3, A6-1); that PASS and KILL, graded under one (Inv, same_obs),
+   exclude each other, and that under equality the KILL never fires (review 6, R6C-3,
+   R6M-4); that PASS and KILL speak only of documents the model decides; and that the
+   relational protocol loop agrees with the functional one for every deterministic pass.
 
    Provenance: review 3's composition lens proved version 3's theorems
    (~/.cache/lp-ai0c/review3/composition/r2/Compose.v, 594 lines, audited against the
@@ -13,7 +15,11 @@
    (lev_coherent_stmt), on reachable configurations, and a hole is the j-th push of its
    argument's tokens (SoundRes Hole). Review 5's meaning lens proved the first form of
    treatment_outside_if_split (review5/meaning/att5/LateBody.v); it is restated here for
-   the pinned body start.
+   the pinned body start and, since version 7, for twins in part (3)'s invariant: the run
+   lemmas of parts B and C hold on any set G closed under step with coherent heights
+   (Section Compose's G), instantiated with one job's reached configurations for
+   kpass_exact and with Inv for the treatment theorems. Review 6's meaning lens proved
+   kill_never_under_eq first (review6/meaning/S/.../R6MEq.v).
 
    Part A: run lemmas.  Part B: the stack's height.  Part C: the fold invariant and
    kpass_exact_stmt.  Part D: the protocol layer, the corollaries, and treatments.
@@ -118,18 +124,38 @@ Qed.
 
 (* ------------------------------------------------------- B. the stack's height *)
 
-Variable x0 : io.
-Let s0 := start R x0.
+(* The run lemmas below hold on any set G of configurations that step keeps and on whose
+   steps the stack's height is coherent (HeightStep): the configurations one job reaches
+   (kpass_exact: G := Reach R (start R x0), closed by reach_snoc, coherent by ob_lev), or
+   part (3)'s invariant (the treatment theorems: G := Inv, by ObsAdmissible). Version 6
+   fixed G to one job's reached configurations, so a twin no run reaches had no run
+   lemmas (review 6, R6C-2, A6-1). Every theorem exported from this section has its full
+   type in Check.v, which is what catches a section hypothesis that is too strong. *)
+Variable G : conf R -> Prop.
+Hypothesis G_step : forall c c1, G c -> step R c = SNext c1 -> G c1.
+Hypothesis G_height : forall c c1, G c -> step R c = SNext c1 -> HeightStep L R c c1.
+
+Lemma g_clear (P : conf R -> Prop) : forall a b, G a -> Clear P a b -> G b.
+Proof.
+  intros a b Ha H. revert Ha.
+  induction H as [c|c c1 c' Hs Hp Hc IH]; intros Ha; [exact Ha|]. exact (IH (G_step _ _ Ha Hs)).
+Qed.
+
+Lemma g_until (P Q : conf R -> Prop) : forall a b, G a -> Until R P Q a b -> G b.
+Proof.
+  intros a b Ha H. destruct (until_inv _ _ _ _ H) as [_ [x [Hx [Hs _]]]].
+  exact (G_step _ _ (g_clear _ _ _ Ha Hx) Hs).
+Qed.
 
 (* At x the stack has a level at depth d (more than d levels). *)
 Definition HAt (d : nat) (x : conf R) : Prop :=
   exists lvs, l_stack L (store R x) = Some lvs /\ (d < length lvs)%nat.
 
-Lemma hat_step : lev_coherent_stmt L R -> forall d x y,
-  Reach R s0 x -> HAt d x -> step R x = SNext y -> ~ HoleEnd R d y -> HAt d y.
+Lemma hat_step : forall d x y,
+  G x -> HAt d x -> step R x = SNext y -> ~ HoleEnd R d y -> HAt d y.
 Proof.
-  intros Hcoh d x y Hr [lvs [Hl Hlt]] Hstep Hnh.
-  destruct (Hcoh x0 x y Hr Hstep) as [lvs0 [lvs1 [Hl0 [Hl1 Hm]]]].
+  intros d x y Hr [lvs [Hl Hlt]] Hstep Hnh.
+  destruct (G_height x y Hr Hstep) as [lvs0 [lvs1 [Hl0 [Hl1 Hm]]]].
   rewrite Hl in Hl0; inversion Hl0; subst lvs0; clear Hl0.
   exists lvs1. split; [exact Hl1|].
   destruct (lev R y) as [[lv dp|lv dp]|] eqn:Hev.
@@ -141,23 +167,23 @@ Proof.
   - lia.
 Qed.
 
-Lemma hat_push : lev_coherent_stmt L R -> forall x y lv d,
-  Reach R s0 x -> step R x = SNext y -> lev R y = Some (EvPush lv d) ->
+Lemma hat_push : forall x y lv d,
+  G x -> step R x = SNext y -> lev R y = Some (EvPush lv d) ->
   HAt d y /\ exists lvs, l_stack L (store R x) = Some lvs /\ length lvs = d.
 Proof.
-  intros Hcoh x y lv d Hr Hs Hev.
-  destruct (Hcoh x0 x y Hr Hs) as [lvs [lvs1 [Hl0 [Hl1 Hm]]]]. rewrite Hev in Hm.
+  intros x y lv d Hr Hs Hev.
+  destruct (G_height x y Hr Hs) as [lvs [lvs1 [Hl0 [Hl1 Hm]]]]. rewrite Hev in Hm.
   destruct Hm as [Hlen Hlen1]. split.
   - exists lvs1. split; [exact Hl1|lia].
   - exists lvs. split; assumption.
 Qed.
 
-Lemma hat_clear : lev_coherent_stmt L R -> forall d a b,
-  Reach R s0 a -> HAt d a -> Clear (fun z => ~ HoleEnd R d z) a b -> HAt d b.
+Lemma hat_clear : forall d a b,
+  G a -> HAt d a -> Clear (fun z => ~ HoleEnd R d z) a b -> HAt d b.
 Proof.
-  intros Hcoh d a b Hr Ha H. revert Hr Ha.
+  intros d a b Hr Ha H. revert Hr Ha.
   induction H as [c|c c1 c' Hs Hp Hc IH]; intros Hr Ha; [assumption|].
-  apply IH; [eapply reach_snoc; eauto|]. eapply hat_step; eauto.
+  apply IH; [exact (G_step _ _ Hr Hs)|]. eapply hat_step; eauto.
 Qed.
 
 Lemma hat_len : forall d x lvs, HAt d x -> l_stack L (store R x) = Some lvs ->
@@ -176,7 +202,7 @@ Definition FrameAt (d : nat) (k : kA K -> Res (kWr K) (kA K)) (below : list nat)
     (c_h : conf R) : Prop :=
   exists lv B0 u c0,
     lev R c_h = Some (EvPush lv d) /\
-    HAt d c_h /\ Reach R s0 c_h /\
+    HAt d c_h /\ G c_h /\
     Forall (fun d' => (d' < d)%nat) below /\
     (forall c_after, Until R (HoleEnd R d) (fun _ => True) c_h c_after ->
        forall a_after, k_gamma K a_after c_after ->
@@ -228,10 +254,10 @@ Proof.
   - eapply IH; eassumption.
 Qed.
 
-Lemma incl_depths : lev_coherent_stmt L R -> forall fr x lvs, FramesIncl fr x ->
+Lemma incl_depths : forall fr x lvs, FramesIncl fr x ->
   l_stack L (store R x) = Some lvs -> Forall (fun d => (d < length lvs)%nat) (map fst fr).
 Proof.
-  intros Hcoh. induction fr as [|[d k] fr IH]; intros x lvs Hi Hl; [constructor|].
+  induction fr as [|[d k] fr IH]; intros x lvs Hi Hl; [constructor|].
   destruct Hi as [[c_h [Hat Hcl]] Hi']. constructor.
   - destruct Hat as [lv [B0 [u [c0 [_ [Hh [Hr _]]]]]]].
     eapply hat_len; [|exact Hl]. eapply hat_clear; eassumption.
@@ -293,9 +319,9 @@ Definition Goal (rc : Z) (pdf : bool) (err : option ErrInfo) (f' : kF K) (c : co
              ob_pdf O st = pdf /\ ob_err O st = err /\ k_gamma_files K f' (ob_files O st).
 
 Lemma main : forall B rc pdf err f' n,
-  (forall fr a c, Reach R s0 c -> k_gamma K a c -> AtBoundary L R c -> FramesExcl fr c ->
+  (forall fr a c, G c -> k_gamma K a c -> AtBoundary L R c -> FramesExcl fr c ->
      fold L R K n B fr a = PEnded rc pdf err f' -> Goal rc pdf err f' c) /\
-  (forall fr a c r B0 u c0, Reach R s0 c -> k_gamma K a c -> FramesIncl fr c ->
+  (forall fr a c r B0 u c0, G c -> k_gamma K a c -> FramesIncl fr c ->
      SoundRes O L R K (SegEnd L R K (map fst fr) B0 u c0) u a c r ->
      res L R K n B fr a r = PEnded rc pdf err f' -> Goal rc pdf err f' c).
 Proof.
@@ -350,7 +376,7 @@ Proof.
       assert (Hfx : FramesIncl fr x).
       { eapply incl_extend; [exact Hfr|]. eapply clear_mono; [|exact Hx].
         intros z [Hz _] d0 Hin. eapply segend_open; eassumption. }
-      destruct (IHf fr _ c' (reach_trans _ _ _ Hr (until_reach _ _ _ _ Hu)) Hg'
+      destruct (IHf fr _ c' (g_until _ _ _ _ Hr Hu) Hg'
                   (segend_atb (ob_segend _ _ _ _ _ _ Hob) _ _ _ _ _ Hend)
                   (incl_snoc_excl _ _ _ Hfx Hsx) Hres) as [st [Hh Hrest]].
       exists st. split; [|exact Hrest]. eapply step_halts; [exact Hx|exact Hsx|exact Hh].
@@ -366,13 +392,12 @@ Proof.
       assert (Hfx2 : FramesIncl fr x2).
       { eapply incl_extend; [exact Hfr|]. eapply clear_mono; [|exact Hcx2].
         intros z Hz d0 Hin. exact (segend_open _ _ _ _ _ _ Hz Hin). }
-      assert (Hr2 : Reach R s0 x2) by (eapply reach_trans; [exact Hr|eapply clear_reach; exact Hcx2]).
-      assert (Hrh : Reach R s0 c_h) by (eapply reach_snoc; [exact Hr2|exact Hs2]).
-      destruct (hat_push (ob_lev _ _ _ _ _ _ Hob) _ _ _ _ Hr2 Hs2 Hev)
-        as [Hhh [lvs [Hlx2 Hlen]]].
+      assert (Hr2 : G x2) by exact (g_clear _ _ _ Hr Hcx2).
+      assert (Hrh : G c_h) by exact (G_step _ _ Hr2 Hs2).
+      destruct (hat_push _ _ _ _ Hr2 Hs2 Hev) as [Hhh [lvs [Hlx2 Hlen]]].
       assert (Hdep : k_depth K (k_apply K a w_h) = d).
       { destruct (ob_depth _ _ _ _ _ _ Hob _ _ Hgh) as [lvs1 [Hl1 Hlen1]].
-        destruct (ob_lev _ _ _ _ _ _ Hob x0 x2 c_h Hr2 Hs2) as [lvs' [lvs1' [Hl' [Hl1' Hm]]]].
+        destruct (G_height x2 c_h Hr2 Hs2) as [lvs' [lvs1' [Hl' [Hl1' Hm]]]].
         rewrite Hev in Hm. destruct Hm as [_ Hlen'].
         assert (Hsame : lvs1 = lvs1') by congruence. subst lvs1. lia. }
       assert (Hfrh : FramesExcl ((k_depth K (k_apply K a w_h), k) :: fr) c_h).
@@ -380,7 +405,7 @@ Proof.
         - exists c_h. split; [|left; reflexivity]. rewrite Hdep.
           exists lv, B0, u, c0. split; [exact Hev|]. split; [exact Hhh|]. split; [exact Hrh|].
           split; [|exact Hcont].
-          pose proof (incl_depths (ob_lev _ _ _ _ _ _ Hob) _ _ _ Hfx2 Hlx2) as Hds.
+          pose proof (incl_depths _ _ _ Hfx2 Hlx2) as Hds.
           rewrite Hlen in Hds. exact Hds.
         - eapply incl_snoc_excl; [exact Hfx2|exact Hs2]. }
       destruct (IHf _ _ c_h Hrh Hgh (lev_atb _ _ Hev) Hfrh Hres) as [st [Hh Hrest]].
@@ -396,8 +421,9 @@ Proof.
   destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B f fs a Hparse Hgf Ha0)
     as [c [Hu [Hb [_ Hg]]]].
   set (x0 := pass_io W d fs).
-  destruct (proj1 (main E O W L R K x0 Hob B rc pdf err f' (k_fuel K)) [] a c
-              (until_reach _ _ _ _ _ Hu) Hg Hb I Hk)
+  destruct (proj1 (main E O W L R K (Reach R (start R x0)) (reach_snoc R (start R x0))
+                     (fun c c1 => ob_lev _ _ _ _ _ _ Hob x0 c c1) Hob
+                     B rc pdf err f' (k_fuel K)) [] a c (until_reach _ _ _ _ _ Hu) Hg Hb I Hk)
     as [st [Hh [Hpdf [Herr Hfiles]]]].
   destruct (until_inv _ _ _ _ _ Hu) as [_ [x [Hx [Hsx _]]]].
   pose proof (step_halts _ _ _ _ _ _ _ Hx Hsx Hh) as Hh0.
@@ -557,7 +583,7 @@ Qed.
 (* The world premises give the per-document ones the *_at corollaries take. *)
 Theorem faithful_agrees_at : forall E O W inst oracle,
   FaithfulEngine E O W inst oracle -> forall d, OracleAgreesAt E O W inst oracle d.
-Proof. intros E O W inst oracle H d Hin v e Hp v' Ho. exact (proj2 (H d Hin v e Hp) v' Ho). Qed.
+Proof. intros E O W inst oracle H d. exact (H d). Qed.
 
 Theorem faithful_cause_at : forall E O W inst oracle_cause,
   FaithfulCause E O W inst oracle_cause -> forall d, CauseAgreesAt E O W inst oracle_cause d.
@@ -589,6 +615,42 @@ Section TreatmentFacts.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
           (Inv : conf R -> Prop) (same_obs : conf R -> conf R -> Prop).
 
+(* Inv is an invariant: it holds wherever a run from one of its configurations goes, and
+   so on every configuration some pass reaches (review 6: `Reached c -> Inv c` was
+   version 6's first conjunct; it is now a consequence). *)
+Lemma inv_reach : ObsAdmissible W L R Inv same_obs ->
+  forall a b, Inv a -> Reach R a b -> Inv b.
+Proof.
+  intros Ha a b Hi H. revert Hi.
+  induction H as [c|c c1 c' Hs _ IH]; intros Hi; [exact Hi|].
+  exact (IH (adm_step _ _ _ _ _ Ha c c1 Hi Hs)).
+Qed.
+
+Theorem reached_inv : ObsAdmissible W L R Inv same_obs -> forall c, Reached W R c -> Inv c.
+Proof.
+  intros Ha c [d [fs Hr]]. exact (inv_reach Ha _ _ (adm_start _ _ _ _ _ Ha d fs) Hr).
+Qed.
+
+(* step is a function, so a run ends in at most one way. *)
+Lemma halts_functional : forall (P Q P' Q' : conf R -> Prop) c code st code' st',
+  HaltsBefore R P Q c code st -> HaltsBefore R P' Q' c code' st' -> code = code' /\ st = st'.
+Proof.
+  intros P Q P' Q' c code st code' st' H. revert code' st'.
+  induction H as [c code st _ Hs | c c1 code st _ Hs _ _ IH]; intros code' st' H';
+    inversion H' as [c0 code0 st0 _ Hs0 | c0 c10 code0 st0 _ Hs0 _ H1]; subst;
+    rewrite Hs in Hs0; try discriminate.
+  - injection Hs0 as -> ->. auto.
+  - injection Hs0 as <-. exact (IH _ _ H1).
+Qed.
+
+Theorem runends_functional : forall c rc pdf err rc' pdf' err',
+  RunEnds O R c rc pdf err -> RunEnds O R c rc' pdf' err' ->
+  rc = rc' /\ pdf = pdf' /\ err = err'.
+Proof.
+  intros c rc pdf err rc' pdf' err' [st [Hh [Hp He]]] [st' [Hh' [Hp' He']]].
+  destruct (halts_functional _ _ _ _ _ _ _ _ _ Hh Hh') as [-> ->]. subst. auto.
+Qed.
+
 (* A stack of the shape Bnd reads has a twin of the same shape. *)
 Lemma shape_bnd : forall tau m l co s lvs',
   map lv_shape lvs' =
@@ -610,21 +672,25 @@ Proof.
     exists ((sp, rs) :: tau'), m', l', co', s'. reflexivity.
 Qed.
 
+Lemma disp_present : forall o o' : option (option (Z * Z * Z)),
+  disp_shape o = disp_shape o' -> forall p, o = Some p -> exists p', o' = Some p'.
+Proof. intros [o|] [o'|] H p Hp; try discriminate; eauto. Qed.
+
 (* An admissible observer equivalence keeps the boundaries. *)
 Lemma admissible_boundary : ObsAdmissible W L R Inv same_obs ->
   forall c c', same_obs c c' -> AtBoundary L R c -> AtBoundary L R c'.
 Proof.
-  intros [_ [_ [_ [_ Hk]]]] c c' Hs Hb.
-  destruct (Hk c c' Hs) as [Hd [Hl [Hp [Hst _]]]].
+  intros Ha c c' Hs Hb.
+  destruct (adm_keeps _ _ _ _ _ Ha c c' Hs) as [Hd [Hl [Hp [Hst _]]]].
   destruct Hb as [[m [l [co [s [t [p [Hd0 Hst0]]]]]]] |
                  [[ty [sp [r [dep [p [Hd0 [below [Hst0 Hlen]]]]]]]] |
                  [[e He] | [b Hb]]]].
-  - left. rewrite Hd0 in Hd. destruct (dispatch R c') as [p'|] eqn:Hd'; [|discriminate].
+  - left. destruct (disp_present _ _ Hd _ Hd0) as [p' Hd'].
     rewrite Hst0 in Hst. destruct (l_stack L (store R c')) as [lvs'|] eqn:Hl'; [|discriminate].
     injection Hst as Hst. symmetry in Hst.
     destruct (shape_bnd _ _ _ _ _ _ Hst) as [tau' [m' [l' [co' [s' Heq]]]]].
     exists m', l', co', s', tau', p'. split; [exact Hd'|]. rewrite Hl', Heq. reflexivity.
-  - right; left. rewrite Hd0 in Hd. destruct (dispatch R c') as [p'|] eqn:Hd'; [|discriminate].
+  - right; left. destruct (disp_present _ _ Hd _ Hd0) as [p' Hd'].
     rewrite Hst0 in Hst. destruct (l_stack L (store R c')) as [lvs'|] eqn:Hl'; [|discriminate].
     injection Hst as Hst. destruct lvs' as [|x below']; simpl in Hst; [discriminate|].
     destruct x as [|m' l' co' s'|ty' sp' r']; simpl in Hst; try discriminate.
@@ -634,14 +700,14 @@ Proof.
     rewrite Hbelow. reflexivity.
   - right; right; left. rewrite He in Hl. destruct (lev R c') as [e'|]; [exists e'; reflexivity|].
     destruct e; discriminate.
-  - right; right; right. rewrite Hb in Hp. destruct (pb R c') as [b'|]; [exists b'; reflexivity|].
-    discriminate.
+  - right; right; right. exists b. rewrite <- Hp. exact Hb.
 Qed.
 
 (* The per-case fact: the case the fold selects for abstract state a, at a boundary where u
-   occurs, is sound at every configuration of Inv that same_obs relates to it. It is
-   cache_sound moved along the closure, and says nothing about verdicts (review 5,
-   R5M-5); treatment_outside_if_split below is what closure does to a verdict. *)
+   occurs, is sound at every configuration of Inv that same_obs relates to it and from
+   which the model halts. It is cache_sound moved along the closure, and says nothing
+   about verdicts (review 5, R5M-5); treatment_outside_if_split below is what closure
+   does to a verdict. *)
 Theorem treatment_case_blind : forall K : Kernel L R,
   ObsAdmissible W L R Inv same_obs -> Treatment E O W L R Inv same_obs K ->
   forall key cs B u a c c' r,
@@ -649,14 +715,14 @@ Theorem treatment_case_blind : forall K : Kernel L R,
     k_key_agrees K a key = true ->
     select L R K a u cs = SelOk _ r ->
     k_gamma K a c -> AtBoundary L R c -> k_occurs K B u c ->
-    Inv c -> Inv c' -> same_obs c c' ->
+    Inv c -> Inv c' -> same_obs c c' -> Halts R c' ->
     SoundRes O L R K (SegEnd L R K (k_open K a) B u c') u a c' r.
 Proof.
   intros K Ha [Hob [_ [_ [Hg [Ho Hk]]]]] key cs B u a c c' r Hin Hsk Hka Hsel Hgc Hbc Hoc
-         Hi Hi' Hs.
-  assert (Hg' : k_gamma K a c') by exact (Hg a c c' Hi Hi' Hs Hgc).
+         Hi Hi' Hs Hh.
+  assert (Hg' : k_gamma K a c') by exact (Hg a c c' Hi Hi' Hs Hh Hgc).
   assert (Hb' : AtBoundary L R c') by exact (admissible_boundary Ha c c' Hs Hbc).
-  assert (Ho' : k_occurs K B u c') by exact (Ho B u c c' Hi Hi' Hs Hoc).
+  assert (Ho' : k_occurs K B u c') by exact (Ho B u c c' Hi Hi' Hs Hh Hoc).
   eapply (ob_cache _ _ _ _ _ _ Hob key cs Hin B u c' a r Hsk); try eassumption.
   - exact (ob_keys _ _ _ _ _ _ Hob a key c' Hka Hg').
   - exact (select_firstcase L R K (ob_guard _ _ _ _ _ _ Hob) a u cs r B c' Hsel Hg' Hb' Ho').
@@ -678,15 +744,16 @@ Lemma retry_first_outside : forall {Fx : Type} (pass : Fx -> PassRes Fx) n f w,
 Proof. intros Fx pass n f w H. simpl. rewrite H. reflexivity. Qed.
 
 (* What closure does to a verdict: a treatment is Outside on every document whose
-   body-start classes are split. Only the closure of γ, the pinned body start (never
-   late) and the admissible boundary are used. *)
+   body-start classes are split over twins of Inv that halt differently. Used: the
+   closure of γ toward halting twins, the pinned body start (never late), the admissible
+   boundary, the run lemmas on Inv (Section Compose with G := Inv), and that a run ends
+   in one way. The twin need not be reached by any run (review 6, R6C-2, A6-1). *)
 Theorem treatment_outside_if_split : forall d,
-  ObsAdmissible W L R Inv same_obs -> BodySplit O W L R same_obs d ->
+  ObsAdmissible W L R Inv same_obs -> BodySplit O W L R Inv same_obs d ->
   forall K : Kernel L R, Treatment E O W L R Inv same_obs K ->
     is_outside (decide_doc L R K d) = true.
 Proof.
   intros d Ha Hsplit K [Hob [_ [Hpin [Hg _]]]].
-  pose proof Ha as [HInv _].
   unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
   unfold decide, protocol_loop, max_passes.
   destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f'] eqn:Hk.
@@ -698,23 +765,28 @@ Proof.
   pose proof (ob_init _ _ _ _ _ _ Hob d cfg B Hp) as Hinit.
   destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ fs a Hp Hinit Ha0) as [c [Hu [Hb0 [_ Hg0]]]].
   destruct (Hpin d cfg B _ fs a c Hp Hinit Ha0 Hu) as [_ Hu'].
-  destruct (Hsplit c (until_eq_end _ _ _ _ Hu') Hb0) as [c' [Hr' [Hs Hn]]].
-  apply Hn.
-  assert (Hrc : Reached W R c) by (exists d, fs; eapply until_reach; exact Hu).
-  assert (Hgc' : k_gamma K a c') by exact (Hg a c c' (HInv c Hrc) (HInv c' Hr') Hs Hg0).
+  destruct (Hsplit c (until_eq_end _ _ _ _ Hu') Hb0)
+    as [c' [Hi' [Hs [rc1 [pdf1 [err1 [rc2 [pdf2 [err2 [He1 [He2 Hne]]]]]]]]]]].
+  assert (Hic : Inv c)
+    by exact (inv_reach Ha _ _ (adm_start _ _ _ _ _ Ha d fs) (until_reach _ _ _ _ _ Hu)).
+  assert (Hh' : Halts R c') by (destruct He2 as [st [Hh _]]; exists rc2, st; exact Hh).
+  assert (Hgc' : k_gamma K a c') by exact (Hg a c c' Hic Hi' Hs Hh' Hg0).
   assert (Hbc' : AtBoundary L R c') by exact (admissible_boundary Ha c c' Hs Hb0).
-  destruct Hr' as [d' [fs' Hreach']].
-  destruct (proj1 (main E O W L R K (pass_io W d fs) Hob B rc pdf err f' (k_fuel K)) [] a c
-              (until_reach _ _ _ _ _ Hu) Hg0 Hb0 I Hk) as [st [Hh [Hpdf [Herr _]]]].
-  destruct (proj1 (main E O W L R K (pass_io W d' fs') Hob B rc pdf err f' (k_fuel K)) [] a c'
-              Hreach' Hgc' Hbc' I Hk) as [st' [Hh' [Hpdf' [Herr' _]]]].
-  exists rc, pdf, err. split; [exists st|exists st']; auto.
+  pose proof (main E O W L R K Inv (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob
+                   B rc pdf err f' (k_fuel K)) as [Hm _].
+  destruct (Hm [] a c Hic Hg0 Hb0 I Hk) as [st [Hh [Hpdf [Herr _]]]].
+  destruct (Hm [] a c' Hi' Hgc' Hbc' I Hk) as [st' [Hh2 [Hpdf' [Herr' _]]]].
+  assert (E1 : RunEnds O R c rc pdf err) by (exists st; auto).
+  assert (E2 : RunEnds O R c' rc pdf err) by (exists st'; auto).
+  destruct (runends_functional _ _ _ _ _ _ _ He1 E1) as [-> [-> ->]].
+  destruct (runends_functional _ _ _ _ _ _ _ He2 E2) as [-> [-> ->]].
+  apply Hne. auto.
 Qed.
 
 (* So the KILL fires on a document the model decides wherever its body-start class is
-   split (Split.v builds one). *)
+   split (Split.v builds one, over a twin no run reaches). *)
 Theorem kill_of_split : forall d,
-  ObsAdmissible W L R Inv same_obs -> BodySplit O W L R same_obs d ->
+  ObsAdmissible W L R Inv same_obs -> BodySplit O W L R Inv same_obs d ->
   (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
                            Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
   ai0c_kill_stmt E O W L R Inv same_obs d.
@@ -723,8 +795,34 @@ Proof.
   intros K HK. exact (treatment_outside_if_split d Ha Hsplit K HK).
 Qed.
 
-(* A document whose main file has no literal \begin{document} has no body start, so no
-   pinned kernel decides it: it is neither a PASS member nor a KILL witness. *)
+(* PASS and KILL are graded under ONE (Inv, same_obs): a member PASS lists is never a
+   KILL witness (review 6, R6C-3, R6M-4). *)
+Theorem pass_kill_exclusive : forall battery members d,
+  ai0c_pass_stmt E O W L R Inv same_obs battery members -> In d members ->
+  ~ ai0c_kill_stmt E O W L R Inv same_obs d.
+Proof.
+  intros battery members d [_ [_ [K [HT [_ Hm]]]]] Hin [_ [_ Hall]].
+  rewrite Forall_forall in Hm. pose proof (Hm d Hin) as H1. rewrite (Hall K HT) in H1.
+  discriminate.
+Qed.
+
+(* Under equality the KILL never fires, whatever Inv: the KILL's own K0 is then a
+   treatment. So the KILL is entirely about what same_obs forgets (review 6, R6M-4;
+   first proved by review 6's meaning lens, R6MEq.v). *)
+Theorem kill_never_under_eq : forall d, ~ ai0c_kill_stmt E O W L R Inv (@eq (conf R)) d.
+Proof.
+  intros d [_ [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
+  assert (HT : Treatment E O W L R Inv (@eq (conf R)) K0).
+  { split; [exact Hob|]. split; [exact Hdr|]. split; [exact Hpin|].
+    split; [intros a c c' _ _ Heq _ H; subst c'; exact H|].
+    split; [intros B u c c' _ _ Heq _ H; subst c'; exact H|].
+    intros key cs _ c c' _ _ Heq _ H; subst c'; exact H. }
+  rewrite (Hall K0 HT) in Ho. discriminate.
+Qed.
+
+(* A document whose main file has no unique literal \begin{document} has no body start,
+   so no pinned kernel decides it: it is neither a PASS member nor a KILL witness. This
+   restates Pinned's first conjunct (review 6, R6M-6). *)
 Theorem pinned_needs_body_start : forall (K : Kernel L R) d,
   Pinned W L R K -> Obligations E O W L R K -> body_pos (d_main d) = None ->
   is_outside (decide_doc L R K d) = true.
@@ -740,7 +838,8 @@ Proof.
     unfold kpass. rewrite Ha0. reflexivity.
 Qed.
 
-(* A KILL is about a document the model gives a verdict (so not a Stuck site, F21). *)
+(* A KILL is about a document the model gives a verdict (so not a Stuck site, F21). It
+   covers d only: a Stuck twin is excluded by ObsClosed and BodySplit (review 6, R6M-3). *)
 Theorem kill_has_verdict : forall d,
   ai0c_kill_stmt E O W L R Inv same_obs d -> exists v e, Protocol E O W d v e.
 Proof.
@@ -757,7 +856,7 @@ Theorem pass_member_has_verdict : forall battery members,
   ai0c_pass_stmt E O W L R Inv same_obs battery members ->
   Forall (fun d => exists v e, Protocol E O W d v e) members.
 Proof.
-  intros battery members [_ [K [[Hob _] [_ Hm]]]].
+  intros battery members [_ [_ [K [[Hob _] [_ Hm]]]]].
   apply Forall_forall. intros d Hin. rewrite Forall_forall in Hm. pose proof (Hm d Hin) as Ho.
   destruct (decider_exact E O W L R K Hob d Ho) as [HR HN].
   destruct (decide_doc L R K d) as [|rc pdf err|w] eqn:Hd; try discriminate.
@@ -766,6 +865,46 @@ Proof.
 Qed.
 
 End TreatmentFacts.
+
+(* body_pos's line is TeX's, counted from 1: so a level at line 0 (the toys' state before
+   the main file is read) is never at or past it. *)
+Lemma locate_line : forall p n t, (length t <= n)%nat -> forall l c l' c' r,
+  locate p t l c = Some (l', c', r) -> (l <= l')%Z.
+Proof.
+  intros p n. induction n as [|n IH]; intros t Hlen l c l' c' r H.
+  - destruct t as [|b t']; [|simpl in Hlen; lia].
+    simpl in H. destruct (is_prefix p []); [injection H as <- _ _; lia|discriminate].
+  - destruct t as [|b t'].
+    + simpl in H. destruct (is_prefix p []); [injection H as <- _ _; lia|discriminate].
+    + simpl in H. destruct (is_prefix p (b :: t')); [injection H as <- _ _; lia|].
+      simpl in Hlen.
+      destruct (b =? 13)%Z.
+      * destruct t' as [|b2 t'']; [discriminate|]. simpl in Hlen.
+        destruct (b2 =? 10)%Z.
+        -- pose proof (IH t'' ltac:(lia) _ _ _ _ _ H). lia.
+        -- pose proof (IH (b2 :: t'') ltac:(simpl; lia) _ _ _ _ _ H). lia.
+      * destruct (b =? 10)%Z.
+        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ H). lia.
+        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ H). lia.
+Qed.
+
+Theorem body_pos_line : forall t bl bc, body_pos t = Some (bl, bc) -> (1 <= bl)%Z.
+Proof.
+  intros t bl bc H. unfold body_pos in H.
+  destruct (locate begin_document t 1 0) as [[[l c] rest]|] eqn:E; [|discriminate].
+  destruct (locate begin_document rest l (c + 16)); [discriminate|].
+  injection H as <- _. exact (locate_line _ _ t (le_n _) _ _ _ _ _ E).
+Qed.
+
+(* A stack of two levels is the main file's level over the terminal with nothing above. *)
+Lemma stack_two : forall (above : list LevelView) a b x y,
+  above ++ [a; b] = [x; y] -> above = [] /\ a = x /\ b = y.
+Proof.
+  intros [|z [|z' above]] a b x y H; simpl in H.
+  - injection H as -> ->. auto.
+  - injection H as _ _ H. discriminate H.
+  - injection H as _ _ H. destruct above; discriminate H.
+Qed.
 
 (* ------------------------------------- E. the loop agreement and the toys' verdicts *)
 

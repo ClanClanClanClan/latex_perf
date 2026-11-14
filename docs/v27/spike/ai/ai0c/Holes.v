@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 6: what a hole can STATE. Review 3 proved, against version 3,
+(* AI-0c part 1, version 7: what a hole can STATE. Review 3 proved, against version 3,
    that the scoping's own holes could not be stated for any kernel (review3/faith/probe/
    Hole2.v, vacuity3/HoleSplit.v, port2/new/ScanAnchor.v, port2/new/Coherence.v). Each
    test below is such a situation as a small trace of input-stack events, coherent with
@@ -15,7 +15,7 @@
       \check@nocorr@'s own copy (\def\reserved@b{#1}), and only then for the EXECUTION at
       \check@icl's \futurelet: the 6th push, j = 5, in upright text. The argument is
       declared scanned before the segment, and the declaration is admissible: the copies'
-      scans read from token-list levels.
+      scans read from token-list levels, so none of them tokenized anything.
    2. \def\foo#1#2{#1#2}: both arguments are scanned before #1 is pushed. A second hole,
       for #2, in #1's continuation.
    3. \textbf{x} at a paragraph start in vertical mode, in the measured order (review 4,
@@ -33,7 +33,20 @@
       show_context's walk) are coherent statement by statement (review 3, PORT-M1).
    6. Version 5's None rule could be dodged (review 5, R5M-3): a push of equal tokens
       earlier in the segment excused an argument's own scan from the file. Version 6's
-      rule refuses it.
+      rule refuses it, and so does version 7's.
+   7. \everyeof (review 6, R6M-5): an argument delimited by a token of \everyeof's list
+      (catchfile's \CatchFileDef; review 6's meaning/tex2/eof.tex), tokenized from an
+      \input file, ends its scan with the every_eof list on top, not the file. Version 6
+      tested the stack's top at the scan's end and admitted None; version 7 refuses it.
+   8. Some n naming a token-list re-scan (review 6, R6C-4; review 6's ArgNone6.v trace
+      tr_s): \bar{x} with \bar#1 -> \baz{#1} tokenizes x from the file, and \baz re-scans
+      it from \bar's parameter level. Version 6 let Some 1 (the re-scan) carry a wrong
+      table; version 7 refuses it, and admits the right table.
+
+   Every scan event carries version 7's flag (scan's third component: some token of the
+   argument was tokenized during this scan). In tests 1-6 it is true exactly where
+   version 6's test held (a file level on top at the scan's end), so those tests keep
+   their meaning.
 
    The traces were measured with the local TL2026 (pdfTeX 1.40.29, LaTeX2e <2026-11-01>,
    format 2026.11.3), a newer LaTeX than the pinned image's (<2026-06-01>, format
@@ -64,7 +77,7 @@ Local Open Scope Z_scope.
 (* ------------------------------------------------------------ a trace Resumable *)
 
 Record TC : Type := mkTC { tc_stack : list LevelView; tc_lev : option LevelEvent;
-                           tc_scan : option (Z * list Z); tc_pb : option bool }.
+                           tc_scan : option (Z * list Z * bool); tc_pb : option bool }.
 Definition tc0 : TC := mkTC [] None None None.
 
 Definition io0 : io := mkio [] [] [] true [] 0 [] [] [] [] [] [] [] [].
@@ -246,12 +259,12 @@ Definition tr_emph : list TC :=
     ev [M;F;T] (Some (EvPop P10 3));            (* 3 *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 4 \text@command scans {#1} *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 5 *)
-    mkTC [M;F;T] None (Some (11, [7])) None;    (* 6 the scan stored its copy, list 11 *)
+    mkTC [M;F;T] None (Some (11, [7], false)) None;    (* 6 the scan stored its copy, list 11 *)
     ev [X;M;F;T] (Some (EvPush X 3));           (* 7 \text@command's body *)
     ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 8 \edef\reserved@a{\unexpanded{#1}} *)
     ev [X;M;F;T] (Some (EvPop P11 4));          (* 9 *)
     ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 10 \check@nocorr@ #1\nocorr\@nil: its scan *)
-    mkTC [P11;X;M;F;T] None (Some (13, [7])) None; (* 11 its undelimited #1 stored: list 13 *)
+    mkTC [P11;X;M;F;T] None (Some (13, [7], false)) None; (* 11 its undelimited #1 stored: list 13 *)
     ev [X;M;F;T] (Some (EvPop P11 4));          (* 12 #2's get_token pops the level *)
     ev [CN;X;M;F;T] (Some (EvPush CN 4));       (* 13 \check@nocorr@'s body *)
     ev [P13;CN;X;M;F;T] (Some (EvPush P13 5));  (* 14 \def\reserved@b{#1} *)
@@ -284,23 +297,22 @@ Qed.
 
 (* Declaring #1 scanned before the segment (arg_scan = None) is admissible here: the two
    scans in the segment that store x (the copies, at 6 and 11) read from token-list
-   levels. This is args_scanned_stmt's None clause at this segment. *)
+   levels, so neither tokenized anything. This is args_scanned_stmt's None clause at this
+   segment. *)
 Theorem emph_none_admissible :
-  NoFileScan (Ltr tr_emph) (Rtr tr_emph) end_emph (arg_x None) 1%nat.
+  NoTokScan (Ltr tr_emph) (Rtr tr_emph) end_emph (arg_x None) 1%nat.
 Proof.
-  intros n c_s p ts Hn Hs _ [nm [ln [co [st [lvs Hst]]]]].
-  assert (Hcs : c_s = 6%nat \/ c_s = 11%nat).
-  { do 22 (destruct c_s as [|c_s]; [vm_compute in Hs; try discriminate; auto|]).
-    destruct c_s; vm_compute in Hs; discriminate. }
-  destruct Hcs as [->| ->]; vm_compute in Hst; discriminate.
+  intros c_s (n & p & ts & Hn & Hs & _).
+  do 22 (destruct c_s as [|c_s]; [vm_compute in Hs; discriminate|]).
+  destruct c_s; vm_compute in Hs; discriminate.
 Qed.
 
 (* ------------------------------------------------------------ 2. a second hole *)
 
 Definition tr_foo : list TC :=
   [ ev [F;T] None;                              (* 0 at \foo *)
-    mkTC [F;T] None (Some (10, [7])) None;      (* 1 #1 scanned: x *)
-    mkTC [F;T] None (Some (12, [8])) None;      (* 2 #2 scanned: y *)
+    mkTC [F;T] None (Some (10, [7], true)) None;      (* 1 #1 scanned: x *)
+    mkTC [F;T] None (Some (12, [8], true)) None;      (* 2 #2 scanned: y *)
     ev [M;F;T] (Some (EvPush M 2));             (* 3 \foo's body *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 4 #1 *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 5 *)
@@ -337,7 +349,7 @@ Qed.
 
 Definition tr_page : list TC :=
   [ ev [F;T] None;                              (* 0 at \textbf<sp>, vertical mode *)
-    mkTC [F;T] None (Some (10, [7])) None;      (* 1 #1 scanned from the file *)
+    mkTC [F;T] None (Some (10, [7], true)) None;      (* 1 #1 scanned from the file *)
     ev [M;F;T] (Some (EvPush M 2));             (* 2 \textbf<sp>'s body *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 3 pass_text skips \nfss@text{\bfseries #1} *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 4 *)
@@ -349,12 +361,12 @@ Definition tr_page : list TC :=
     pbe [M;F;T] false;                          (* 10 *)
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 11 \text@command scans {#1} *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 12 *)
-    mkTC [M;F;T] None (Some (11, [7])) None;    (* 13 the scan stored its copy, list 11 *)
+    mkTC [M;F;T] None (Some (11, [7], false)) None;    (* 13 the scan stored its copy, list 11 *)
     ev [X;M;F;T] (Some (EvPush X 3));           (* 14 *)
     ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 15 \edef ... \unexpanded{#1} *)
     ev [X;M;F;T] (Some (EvPop P11 4));          (* 16 *)
     ev [P11;X;M;F;T] (Some (EvPush P11 4));     (* 17 \check@nocorr@'s scan *)
-    mkTC [P11;X;M;F;T] None (Some (13, [7])) None; (* 18 its #1 stored: list 13 *)
+    mkTC [P11;X;M;F;T] None (Some (13, [7], false)) None; (* 18 its #1 stored: list 13 *)
     ev [X;M;F;T] (Some (EvPop P11 4));          (* 19 *)
     ev [CN;X;M;F;T] (Some (EvPush CN 4));       (* 20 *)
     ev [P13;CN;X;M;F;T] (Some (EvPush P13 5));  (* 21 \def\reserved@b{#1} *)
@@ -375,32 +387,37 @@ Definition u_page_after : Seg unit := mkSeg tt [arg_x None].
 Definition end_page (u : Seg unit) (c : nat) : nat -> Prop :=
   SegEnd (Ltr tr_page) (Rtr tr_page) K_page [] tt u c.
 
+(* env0 is the trace Layout's table at every configuration. *)
+Lemma env0_holds : forall tr c, env_holds (Ltr tr) (Rtr tr) env0 c.
+Proof.
+  intros tr c. split; [reflexivity|]. split; [|reflexivity].
+  intros b _. cbv [env0 te_cat]. rewrite nth_repeat. reflexivity.
+Qed.
+
 (* The segment before the page builder states the scan and the table (args_scanned_stmt
    for arg_scan = Some 0), and ends at new_graf's build_page. *)
 Theorem page_scan_before : forall O,
   ArgScanned (Ltr tr_page) (Rtr tr_page) (end_page u_page_before 0%nat) 0 (arg_x (Some 0%nat))
              0%nat 1%nat /\
+  TokScansHold (Ltr tr_page) (Rtr tr_page) (end_page u_page_before 0%nat) (arg_x (Some 0%nat))
+               0%nat /\
   SoundRes O (Ltr tr_page) (Rtr tr_page) K_page (end_page u_page_before 0%nat)
            u_page_before 0%nat 0%nat (Post 5%nat (fun _ => [])).
 Proof.
-  intros O. split.
-  - exists 10, [7]. split; [eapply nth_here; [reflexivity|exists 10, [7]; reflexivity]|].
-    split; [reflexivity|]. split; [reflexivity|].
-    intros _. split; [reflexivity|]. split; [|reflexivity].
-    intros b _. cbv [arg_x env0 arg_env te_cat]. rewrite nth_repeat. reflexivity.
+  intros O. split; [|split].
+  - exists 10, [7], true. split; [eapply nth_here; [reflexivity|exists 10, [7], true; reflexivity]|].
+    split; reflexivity.
+  - intros c_s _. apply env0_holds.
   - cbn [SoundRes]. post_to 5%nat.
 Qed.
 
 (* ... and it could NOT declare the argument scanned before it: the scan at 1 reads x
    from the file. *)
 Theorem page_none_refused :
-  ~ NoFileScan (Ltr tr_page) (Rtr tr_page) (end_page u_page_before 0%nat) (arg_x None) 0%nat.
+  ~ NoTokScan (Ltr tr_page) (Rtr tr_page) (end_page u_page_before 0%nat) (arg_x None) 0%nat.
 Proof.
-  intros H. apply (H 0%nat 1%nat 10 [7]).
-  - eapply nth_here; [reflexivity | exists 10, [7]; reflexivity].
-  - reflexivity.
-  - reflexivity.
-  - exists 1, 1, 0, 0, [T]. reflexivity.
+  intros H. apply (H 1%nat). exists 0%nat, 10, [7]. split; [|split; reflexivity].
+  eapply nth_here; [reflexivity | exists 10, [7], true; reflexivity].
 Qed.
 
 (* The segment that resumes after the LAST return from build_page holes the argument
@@ -421,14 +438,14 @@ Qed.
 (* ... and its None declaration is admissible: the copies' scans in it (13, 18) read from
    token-list levels. *)
 Theorem page_after_none_admissible :
-  NoFileScan (Ltr tr_page) (Rtr tr_page) (end_page u_page_after 10%nat) (arg_x None) 10%nat.
+  NoTokScan (Ltr tr_page) (Rtr tr_page) (end_page u_page_after 10%nat) (arg_x None) 10%nat.
 Proof.
-  intros n c_s p ts Hn Hs _ [nm [ln [co [st [lvs Hst]]]]].
+  intros c_s (n & p & ts & Hn & Hs & _).
   pose proof (nthafter_reach tr_page _ _ _ _ _ Hn) as Hlt.
-  assert (Hcs : c_s = 1%nat \/ c_s = 13%nat \/ c_s = 18%nat).
+  assert (Hcs : c_s = 1%nat).
   { do 29 (destruct c_s as [|c_s]; [vm_compute in Hs; try discriminate; auto|]).
     destruct c_s; vm_compute in Hs; discriminate. }
-  destruct Hcs as [->|[->| ->]]; [lia| |]; vm_compute in Hst; discriminate.
+  subst c_s. lia.
 Qed.
 
 (* ------------------------------------------------------------ 4. a hole from build_page's entry *)
@@ -487,7 +504,7 @@ Definition tr_dodge : list TC :=
     ev [P10;M;F;T] (Some (EvPush P10 3));       (* 2 \foo's #1 = x *)
     ev [M;F;T] (Some (EvPop P10 3));            (* 3 *)
     ev [F;T] (Some (EvPop M 2));                (* 4 *)
-    mkTC [F;T] None (Some (11, [7])) None;      (* 5 \bar's #1 = x scanned from the file *)
+    mkTC [F;T] None (Some (11, [7], true)) None;      (* 5 \bar's #1 = x scanned from the file *)
     ev [X;F;T] (Some (EvPush X 2));             (* 6 \bar's body *)
     ev [P11;X;F;T] (Some (EvPush P11 3));       (* 7 \bar's #1 *)
     ev [X;F;T] (Some (EvPop P11 3));            (* 8 *)
@@ -504,14 +521,14 @@ Definition end_dodge : nat -> Prop :=
 
 (* Version 5's rule (every in-segment scan of these tokens comes after a push of them)
    admitted the None declaration: the push at 2 comes before the scan at 5. *)
-Theorem dodge_v5_rule_admitted : forall n c_s p ts,
+Theorem dodge_v5_rule_admitted : forall n c_s p ts b,
   NthAfter (Rtr tr_dodge) (is_scan (Rtr tr_dodge)) (fun x => ~ end_dodge x) n 0%nat c_s ->
-  scan (Rtr tr_dodge) c_s = Some (p, ts) ->
+  scan (Rtr tr_dodge) c_s = Some (p, ts, b) ->
   decode (Ltr tr_dodge) (store (Rtr tr_dodge) c_s) ts = Some tok_x ->
   exists c_p, NthAfter (Rtr tr_dodge) (PushOf (Ltr tr_dodge) (Rtr tr_dodge) tok_x)
                        (fun x => ~ end_dodge x) 0 0%nat c_p /\ Reach (Rtr tr_dodge) c_p c_s.
 Proof.
-  intros n c_s p ts Hn Hs _. exists 2%nat. split.
+  intros n c_s p ts b Hn Hs _. exists 2%nat. split.
   - unfold end_dodge. walk_push_with not_end.
   - assert (Hcs : c_s = 5%nat).
     { do 11 (destruct c_s as [|c_s]; [vm_compute in Hs; try discriminate; auto|]).
@@ -519,18 +536,15 @@ Proof.
     subst c_s. exact (reach_up tr_dodge 3 2 ltac:(vm_compute; lia)).
 Qed.
 
-(* Version 6's rule refuses it: the scan at 5 reads x from the file. *)
+(* Versions 6 and 7 refuse it: the scan at 5 tokenizes x from the file. *)
 Theorem dodge_none_refused :
-  ~ NoFileScan (Ltr tr_dodge) (Rtr tr_dodge) end_dodge (arg_x None) 0%nat.
+  ~ NoTokScan (Ltr tr_dodge) (Rtr tr_dodge) end_dodge (arg_x None) 0%nat.
 Proof.
-  intros H. apply (H 0%nat 5%nat 11 [7]).
-  - unfold end_dodge.
-    repeat (first [ eapply nth_here; [reflexivity | exists 11, [7]; reflexivity]
-                  | eapply nth_skip; [reflexivity | intros (pp & tt' & Hsc); vm_compute in Hsc;
-                                                    discriminate Hsc | not_end | ] ]).
-  - reflexivity.
-  - reflexivity.
-  - exists 1, 1, 0, 0, [T]. reflexivity.
+  intros H. apply (H 5%nat). exists 0%nat, 11, [7]. split; [|split; reflexivity].
+  unfold end_dodge.
+  repeat (first [ eapply nth_here; [reflexivity | exists 11, [7], true; reflexivity]
+                | eapply nth_skip; [reflexivity | intros (pp & tt' & bb & Hsc); vm_compute in Hsc;
+                                                  discriminate Hsc | not_end | ] ]).
 Qed.
 
 (* And the hole on that argument, the push at 7, is still statable: so under version 5 a
@@ -545,4 +559,131 @@ Proof.
   intros c_after Hu a_after Hg.
   assert (c_after = 8%nat) as -> by (eapply until_first; [exact Hu|reflexivity|exists P11; reflexivity]).
   cbn in Hg. subst a_after. cbn [SoundRes]. unfold end_dodge. post_to 10%nat.
+Qed.
+
+(* ------------------------------------------------------------ 7. \everyeof *)
+
+(* every_eof_text, the token type of \everyeof's list: every_eof_loc - eTeX_text_offset
+   = (local_base+14) - (local_base+1-6) = 19 (pdftex.web l.5393-5415, l.7964-7965). *)
+Definition tt_every_eof : Z := 19.
+Definition G2 := LvFile 2 1 0 0.
+Definition EOFL := LvToks tt_every_eof 40 [].
+
+(* \expandafter\grab\@@input f.tex with \def\grab#1\@nil{...} and \everyeof{\@nil}, the
+   pattern of catchfile's \CatchFileDef (review 6's meaning/tex2/eof.tex): \@@input opens
+   f.tex at 1; #1 = x is tokenized from f.tex; at f.tex's end next_line pushes \everyeof's
+   list ABOVE the still-open file (pdftex.web l.8845), at 2; the delimiter \@nil is read
+   from that list, and the scan ends at 3 with the every_eof list on top. *)
+Definition tr_eof : list TC :=
+  [ ev [F;T] None;                                    (* 0 the segment's start *)
+    ev [G2;F;T] (Some (EvPush G2 2));                 (* 1 \@@input opens f.tex *)
+    ev [EOFL;G2;F;T] (Some (EvPush EOFL 3));          (* 2 f.tex ends: \everyeof's list *)
+    mkTC [EOFL;G2;F;T] None (Some (11, [7], true)) None; (* 3 #1 = x stored, tokenized from f.tex *)
+    ev [G2;F;T] (Some (EvPop EOFL 3));                (* 4 *)
+    ev [F;T] (Some (EvPop G2 2));                     (* 5 f.tex closed *)
+    ev [F;T] None ].                                  (* 6 *)
+
+Lemma eof_coherent : lev_coherent_stmt (Ltr tr_eof) (Rtr tr_eof).
+Proof. apply coh_sound. reflexivity. Qed.
+
+Definition K_eof : Kernel (Ltr tr_eof) (Rtr tr_eof) := Ktr tr_eof (fun x => x = 6%nat).
+Definition u_eof : Seg unit := mkSeg tt [arg_x None].
+Definition end_eof : nat -> Prop := SegEnd (Ltr tr_eof) (Rtr tr_eof) K_eof [] tt u_eof 0%nat.
+
+(* At the scan's end the top is \everyeof's list, not a file level: version 6's test (a
+   file level on top at the scan's end) therefore admitted None here. *)
+Theorem everyeof_scan_ends_on_list :
+  l_stack (Ltr tr_eof) (store (Rtr tr_eof) 3%nat) = Some [EOFL; G2; F; T] /\
+  scan (Rtr tr_eof) 3%nat = Some (11, [7], true).
+Proof. split; reflexivity. Qed.
+
+(* Version 7 refuses None: the scan at 3 tokenized x. *)
+Theorem everyeof_none_refused :
+  ~ NoTokScan (Ltr tr_eof) (Rtr tr_eof) end_eof (arg_x None) 0%nat.
+Proof.
+  intros H. apply (H 3%nat). exists 0%nat, 11, [7]. split; [|split; reflexivity].
+  unfold end_eof.
+  repeat (first [ eapply nth_here; [reflexivity | exists 11, [7], true; reflexivity]
+                | eapply nth_skip; [reflexivity | intros (pp & tt' & bb & Hsc); vm_compute in Hsc;
+                                                  discriminate Hsc | not_end | ] ]).
+Qed.
+
+(* ------------------------------------------------------------ 8. Some n naming a re-scan *)
+
+(* Review 6's ArgNone6.v trace tr_s: \bar{x} with \bar#1 -> \baz{#1}. The segment starts
+   at 1; \bar's #1 = x is tokenized from the FILE at 2; \baz re-scans x from \bar's
+   parameter level at 5, tokenizing nothing. *)
+Definition tr_s : list TC :=
+  [ mkTC [T] None None None;                                (* 0 *)
+    mkTC [F;T] (Some (EvPush F 1)) None None;               (* 1 segment start, before \bar *)
+    mkTC [F;T] None (Some (11, [7], true)) None;            (* 2 \bar's #1 = x from the FILE *)
+    mkTC [X;F;T] (Some (EvPush X 2)) None None;             (* 3 \bar's body: \baz{#1} *)
+    mkTC [P11;X;F;T] (Some (EvPush P11 3)) None None;       (* 4 #1 pushed *)
+    mkTC [P11;X;F;T] None (Some (13, [7], false)) None;     (* 5 \baz scans {x} from that level *)
+    mkTC [X;F;T] (Some (EvPop P11 3)) None None;            (* 6 *)
+    mkTC [F;T] (Some (EvPop X 2)) None None;                (* 7 *)
+    mkTC [F;T] None None None ].                            (* 8 *)
+
+Lemma s_coherent : lev_coherent_stmt (Ltr tr_s) (Rtr tr_s).
+Proof. apply coh_sound. reflexivity. Qed.
+
+(* The plainest kernel again, whose one segment, holding argument [arg], occurs at 1 and
+   ends at 8. *)
+Definition K_s (arg : Arg) : Kernel (Ltr tr_s) (Rtr tr_s) :=
+  mkKernel (Ltr tr_s) (Rtr tr_s) nat unit nat unit unit unit unit unit unit
+    (fun _ => None) (fun _ => tt) (fun _ _ => None) (fun _ w => w) (fun _ => tt)
+    (fun _ _ => CutStuck) [] (fun _ _ => false) (fun _ _ => true) (fun _ _ _ => None)
+    (fun _ _ => true) (fun _ => O) (fun _ => []) (fun _ => None) (fun _ => []) O
+    (fun a c => a = c) (fun _ _ => True) (fun _ _ _ => True) (fun _ _ _ => True)
+    (fun _ u c => u = mkSeg tt [arg] /\ c = 1%nat)
+    (fun _ _ _ c' => c' = 8%nat) (fun _ _ _ => False)
+    (fun _ => mkInst [] true [] fs_exact) (fun _ _ => None).
+
+(* A table the trace's engine does not have (every \catcode 12, \endlinechar 99). *)
+Definition env_wrong : TokEnv := mkTokEnv (repeat 12 256) 99.
+Definition arg_xw (s : option nat) : Arg := mkArg [KChar 11 120] env_wrong s.
+
+Ltac s_not_end := let H := fresh in let dd := fresh in let Hin := fresh in
+  intro H; destruct H as [H|[H|[dd [Hin _]]]];
+  [ vm_compute in H; discriminate H | vm_compute in H; discriminate H
+  | vm_compute in Hin; destruct Hin ].
+
+(* Some 1 names \baz's token-list re-scan; with a wrong table it is REFUSED, since the
+   file scan at 2 tokenized x under the engine's table, not this one (version 6 admitted
+   it: review 6's c_some1_wrong_table_admitted). *)
+Theorem retoken_wrong_table_refused :
+  ~ args_scanned_stmt (Ltr tr_s) (Rtr tr_s) (K_s (arg_xw (Some 1%nat))).
+Proof.
+  intros H.
+  specialize (H tt (mkSeg tt [arg_xw (Some 1%nat)]) 1%nat 1%nat eq_refl
+                (or_intror (or_intror (or_introl (ex_intro _ _ eq_refl))))
+                (conj eq_refl eq_refl) 0%nat (arg_xw (Some 1%nat)) eq_refl).
+  destruct H as [_ Hall].
+  assert (Hts : TokScan (Ltr tr_s) (Rtr tr_s)
+                  (SegEnd (Ltr tr_s) (Rtr tr_s) (K_s (arg_xw (Some 1%nat)))
+                          (k_open (K_s (arg_xw (Some 1%nat))) 1%nat) tt
+                          (mkSeg tt [arg_xw (Some 1%nat)]) 1%nat)
+                  [KChar 11 120] 1%nat 2%nat).
+  { exists 0%nat, 11, [7]. split; [|split; reflexivity].
+    eapply nth_here; [reflexivity | exists 11, [7], true; reflexivity]. }
+  destruct (Hall 2%nat Hts) as [_ [Hcat _]].
+  specialize (Hcat 0 ltac:(lia)). vm_compute in Hcat. discriminate Hcat.
+Qed.
+
+(* With the engine's table, the same Some 1 is ADMITTED: the re-scan at 5 stores x, and
+   the one scan that tokenized x (at 2) meets the table. *)
+Theorem retoken_right_table_admitted :
+  args_scanned_stmt (Ltr tr_s) (Rtr tr_s) (K_s (arg_x (Some 1%nat))).
+Proof.
+  intros B u c a Hg _ [Hu Hc] i arg Hn. subst u c. cbn in Hg. subst a.
+  destruct i as [|[|i]]; cbn in Hn; try discriminate. injection Hn as <-.
+  split.
+  - exists 5%nat, 13, [7], false. split; [|split; reflexivity].
+    eapply nth_count; [reflexivity | exists 11, [7], true; reflexivity | s_not_end | ].
+    eapply nth_skip; [reflexivity | intros (pp & tt' & bb & Hsc); vm_compute in Hsc;
+                                    discriminate Hsc | s_not_end | ].
+    eapply nth_skip; [reflexivity | intros (pp & tt' & bb & Hsc); vm_compute in Hsc;
+                                    discriminate Hsc | s_not_end | ].
+    eapply nth_here; [reflexivity | exists 13, [7], false; reflexivity].
+  - intros c_s _. apply env0_holds.
 Qed.

@@ -1,21 +1,31 @@
-(* AI-0c part 1, version 6: the KILL FIRES where, and only because, what the observer
-   equivalence forgets decides the outcome (review 5, R5M-1, R5M-2, R5C-3).
+(* AI-0c part 1, version 7: the KILL FIRES where, and only because, what the observer
+   equivalence forgets decides the outcome, over a twin in part (3)'s invariant that NO
+   RUN REACHES (review 5, R5M-1, R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1).
 
    A toy step* with a configuration the Layout cannot read: a one-bit "node list" built
-   from the preamble's text. The first step reads the main file into it and consumes the
-   text, so the body starts (at the literal \begin{document}, PINNED) with the same input,
-   position and io for every document whose preamble differs only in that bit. The run
-   then halts with rc 0 if the bit is set, else 1.
+   from the PREAMBLE's text, which stays in the io. The job's io carries the main file's
+   text (the toys' binding of d_main, Toy.v) and no step changes the io, as pdfTeX never
+   changes io_fs. The first step sets the bit from the preamble's first byte ('Z' sets
+   it) and moves the main file's position to the END of the literal \begin{document},
+   where the body starts (PINNED); the run then halts with rc 0 if the bit is set, else 1.
+   d0 is `Z` ++ the literal and d1 is `Y` ++ the literal ('Z' and 'Y' are not in it).
+   Version 6's toy erased the text from the io at its first step, so that d1's run
+   reached a twin of d0's body start; for pdfTeX, whose io_fs is constant, no reached
+   twin of a configuration shares its io unless it is on the same run (review 6's
+   no_reached_split). Here the twin of d0's body start has the same program point,
+   position and io and the other bit: no run reaches it (twin_unreached), and it is in
+   Inv := every configuration, which is admissible (pass starts, step closure, height
+   coherence).
    - A kernel that sees the bit is Pinned, meets the Obligations and the
      DesignRequirements, and decides d0 (k0_decides).
    - Under an admissible [same_obs] that forgets the bit, d0's body-start class is split
-     by d1's run (split_body), so every treatment is Outside on d0 and the KILL fires
-     (split_kill).
+     by the unreached twin, whose run halts with rc 1 (split_body), so every treatment is
+     Outside on d0 and the KILL fires (split_kill).
    - Under equality the same kernel is a treatment and the KILL does not fire
-     (no_kill_under_eq).
-   So whether the KILL fires is decided by what [same_obs] forgets, on configurations
-   some run reaches; that it is LAYOUT that is forgotten is part (3)'s obligation on
-   [same_obs] (AI0c.v §10b). *)
+     (no_kill_under_eq, from Proofs.v's kill_never_under_eq).
+   So whether the KILL fires is decided by what [same_obs] forgets, on Inv; that it is
+   LAYOUT that is forgotten, and that Inv's twins are well-formed, are part (3)'s
+   obligations (AI0c.v §10b). *)
 From Coq Require Import ZArith List Bool PArray Uint63 Lia.
 From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c Proofs Toy.
@@ -24,21 +34,17 @@ Local Open Scope Z_scope.
 
 (* ------------------------------------------------------------ the engine and step* *)
 
-Definition has_Z (t : list Z) : bool := existsb (fun b => b =? 90) t.
-
-Definition consume (x : io) : io :=
-  mkio (io_out x) [] (io_argv x) (io_char_signed x) (io_files x)
-       (io_next_handle x) (io_fs x) (io_env x) (io_kpse x) (io_kpsefind x) (io_in x)
-       (io_gz x) (io_clock x) (io_cstate x).
+(* The bit: the main file's first byte is 'Z'. For a text whose literal \begin{document}
+   is not at its start, that byte is the preamble's. *)
+Definition pre_bit (t : list Z) : bool := match t with b :: _ => b =? 90 | [] => false end.
 
 Definition halt_st (x : io) : state := mkst (PArray.make 4%uint63 empty_block) 0 0 0 x.
 Definition code_of (b : bool) : Z := if b then 0 else 1.
 
-(* main calls one external, which exits with the bit's code *)
+(* main calls one external, which exits with the bit's code; the io is kept *)
 Definition Esplit : Engine :=
   mkEngine (PArray.make 1%uint63 toy_proc) 0
-           (fun _ _ _ st => EHalt (code_of (has_Z (io_stdin (st_io st))))
-                                  (halt_st (consume (st_io st)))) 0
+           (fun _ _ _ st => EHalt (code_of (pre_bit (io_stdin (st_io st)))) (halt_st (st_io st))) 0
            (fun x => mkst (PArray.make 4%uint63 empty_block) 0 0 0 x) [].
 
 Lemma split_job0 : forall x, job Esplit 0 x = EStk StFuel (e_init Esplit x).
@@ -48,7 +54,7 @@ Proof. intros x. eexists. reflexivity. Qed.
 Lemma split_job2 : forall x, exists st, job Esplit 2 x = EStk (StIn 0 StFuel) st.
 Proof. intros x. eexists. reflexivity. Qed.
 Lemma split_job3 : forall f x,
-  job Esplit (S (S (S f))) x = EHalt (code_of (has_Z (io_stdin x))) (halt_st (consume x)).
+  job Esplit (S (S (S f))) x = EHalt (code_of (pre_bit (io_stdin x))) (halt_st x).
 Proof. reflexivity. Qed.
 
 Theorem split_fuel : fuel_monotone_stmt Esplit.
@@ -65,10 +71,12 @@ Record SC : Type := mkSC { sc_pc : nat; sc_bit : bool; sc_line : Z; sc_col : Z; 
 
 Definition pos_of (t : list Z) : Z * Z := match body_pos t with Some p => p | None => (0, 0) end.
 
+(* pc 0: set the bit from the preamble and move the main file's position to the literal's
+   end; pc 1: halt with the bit's code. The io is never changed. *)
 Definition sstep (c : SC) : StepRes SC :=
   match sc_pc c with
-  | O => SNext (mkSC 1 (has_Z (io_stdin (sc_io c))) (fst (pos_of (io_stdin (sc_io c))))
-                     (snd (pos_of (io_stdin (sc_io c)))) (consume (sc_io c)))
+  | O => SNext (mkSC 1 (pre_bit (io_stdin (sc_io c))) (fst (pos_of (io_stdin (sc_io c))))
+                     (snd (pos_of (io_stdin (sc_io c)))) (sc_io c))
   | S _ => SHalted (code_of (sc_bit c)) (halt_st (sc_io c))
   end.
 
@@ -89,10 +97,10 @@ Definition Osplit : Observation := mkObs (fun _ => true) (fun _ => None) (fun _ 
 
 (* the configuration after the first step of the job from x *)
 Definition c1_of (x : io) : SC :=
-  mkSC 1 (has_Z (io_stdin x)) (fst (pos_of (io_stdin x))) (snd (pos_of (io_stdin x))) (consume x).
+  mkSC 1 (pre_bit (io_stdin x)) (fst (pos_of (io_stdin x))) (snd (pos_of (io_stdin x))) x.
 
 Lemma halts_from_c1 : forall x, HaltsBefore Rsplit (fun _ => False) (fun _ => True)
-  (mkSC 0 false 0 0 x) (code_of (has_Z (io_stdin x))) (halt_st (consume x)).
+  (mkSC 0 false 0 0 x) (code_of (pre_bit (io_stdin x))) (halt_st x).
 Proof.
   intros x. eapply hb_more with (c1 := c1_of x); [exact I|reflexivity|intros []|].
   apply hb_now; [exact I|reflexivity].
@@ -129,15 +137,22 @@ Proof.
       inversion H1 as [c2 s2 st2 Hs2 | c2 c3 s2 st2 Hs2 _]; subst; cbn in Hs2; discriminate.
 Qed.
 
+(* Every step keeps the stack's height: two levels, no events. *)
+Lemma split_height : forall c c1, step Rsplit c = SNext c1 -> HeightStep Lsplit Rsplit c c1.
+Proof. intros c c1 _. do 2 eexists. split; [reflexivity|]. split; [reflexivity|]. reflexivity. Qed.
+
 Theorem split_lev : lev_coherent_stmt Lsplit Rsplit.
-Proof. intros x c c1 _ _. do 2 eexists. split; [reflexivity|]. split; [reflexivity|]. reflexivity. Qed.
+Proof. intros x c c1 _ Hs. exact (split_height c c1 Hs). Qed.
 
 (* ------------------------------------------------------------ two documents *)
 
-Definition d0 : Doc := mkDoc [] (begin_document ++ [90]).   (* ...Z: the bit set *)
-Definition d1 : Doc := mkDoc [] (begin_document ++ [89]).   (* ...Y: the bit clear *)
+Definition d0 : Doc := mkDoc [] ([90] ++ begin_document).   (* Z...: the bit set *)
+Definition d1 : Doc := mkDoc [] ([89] ++ begin_document).   (* Y...: the bit clear *)
 
-Lemma pos_d0 : body_pos (d_main d0) = Some (1, 0).
+Lemma pos_d0 : body_pos (d_main d0) = Some (1, 17).
+Proof. reflexivity. Qed.
+
+Lemma pos_d1 : body_pos (d_main d1) = Some (1, 17).
 Proof. reflexivity. Qed.
 
 (* ------------------------------------------------------------ a kernel that sees the bit *)
@@ -147,7 +162,7 @@ Definition kparse (d : Doc) : option (Doc * unit) :=
 
 Definition K0 : Kernel Lsplit Rsplit :=
   mkKernel Lsplit Rsplit bool unit unit unit bool unit Doc unit unit
-    kparse (fun _ => tt) (fun d _ => Some (has_Z (d_main d))) (fun a _ => a) (fun _ => tt)
+    kparse (fun _ => tt) (fun d _ => Some (pre_bit (d_main d))) (fun a _ => a) (fun _ => tt)
     (fun _ _ => CutSeg (mkSeg tt []))
     [(mkKey tt [], [(true, Ends 0 true None tt); (false, Ends 1 true None tt)])]
     (fun _ _ => true) (fun _ _ => true) (fun g a _ => Some (Bool.eqb g a)) (fun _ _ => false)
@@ -170,16 +185,15 @@ Proof.
 Qed.
 
 Lemma c1_body_start : forall d fs bl bc, body_pos (d_main d) = Some (bl, bc) ->
-  c1_of (pass_io Wtoy d fs) = mkSC 1 (has_Z (d_main d)) bl bc (consume (pass_io Wtoy d fs)) /\
+  c1_of (pass_io Wtoy d fs) = mkSC 1 (pre_bit (d_main d)) bl bc (pass_io Wtoy d fs) /\
   BodyStart Lsplit Rsplit d (c1_of (pass_io Wtoy d fs)).
 Proof.
   intros d fs bl bc E.
-  assert (Hc : c1_of (pass_io Wtoy d fs) =
-               mkSC 1 (has_Z (d_main d)) bl bc (consume (pass_io Wtoy d fs))).
+  assert (Hc : c1_of (pass_io Wtoy d fs) = mkSC 1 (pre_bit (d_main d)) bl bc (pass_io Wtoy d fs)).
   { unfold c1_of, pos_of. change (io_stdin (pass_io Wtoy d fs)) with (d_main d). rewrite E.
     reflexivity. }
   split; [exact Hc|]. rewrite Hc. exists bl, bc. split; [exact E|].
-  exists 0, bl, bc, 0, [], None. split; [split; reflexivity|]. right. split; lia.
+  exists [], 0, bl, bc, 0. split; [reflexivity|]. right. split; lia.
 Qed.
 
 Theorem k0_obligations : Obligations Esplit Osplit Wtoy Lsplit Rsplit K0.
@@ -211,8 +225,7 @@ Proof.
     injection Ha0 as <-. destruct (c1_body_start d fs bl bc E) as [Hc Hbs].
     exists (c1_of (pass_io Wtoy d fs)). split.
     + apply until_one; [exact I|reflexivity|exact Hbs].
-    + split; [left; destruct Hbs as [? [? [_ [m [l [co [s [t [p [Hb _]]]]]]]]]];
-              exists m, l, co, s, t, p; exact Hb|].
+    + split; [left; rewrite Hc; exists 0, bl, bc, 0, [], None; split; reflexivity|].
       split; [exists 0; split; [reflexivity|unfold warning_issued; lia]|].
       rewrite Hc. split; reflexivity.
   - intros d cfg B _. exact I.
@@ -229,8 +242,14 @@ Proof.
   - intros d fs. reflexivity.
 Qed.
 
+(* The job's start has the main file's level at line 0, before any body position. *)
 Lemma start_not_body : forall d x, ~ BodyStart Lsplit Rsplit d (mkSC 0 false 0 0 x).
-Proof. intros d x (bl & bc & _ & m & l & co & s & t & p & [Hd _] & _). discriminate. Qed.
+Proof.
+  intros d x (bl & bc & Hbp & above & m & l & co & s & Hst & Hge).
+  pose proof (body_pos_line _ _ _ Hbp) as H1. cbn in Hst.
+  injection Hst as Hst. symmetry in Hst. destruct (stack_two _ _ _ _ _ Hst) as [_ [Hf _]].
+  injection Hf as _ -> -> _. lia.
+Qed.
 
 (* K0's body starts at the statement's body start, the first configuration after the
    job's start: never late. *)
@@ -239,16 +258,44 @@ Proof.
   intros d cfg B f fs a c Hp _ _ H. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
   split; [congruence|].
   inversion H as [c0 c1 _ Hs Hb | c0 c1 c' _ Hs Hnb _]; subst; cbn in Hs; injection Hs as <-.
-  - apply until_one; [|reflexivity|exact Hb].
-    split; [apply start_not_body|intros Hpb; discriminate].
+  - apply until_one; [apply start_not_body|reflexivity|exact Hb].
   - exfalso. apply Hnb. exact (proj2 (c1_body_start d fs bl bc E)).
 Qed.
 
 Theorem k0_decides : decide_doc Lsplit Rsplit K0 d0 = KReady.
 Proof. vm_compute. reflexivity. Qed.
 
+(* ------------------------------------------------------------ the unreached twin *)
+
+Definition x0 : io := pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0)).
+
+(* d0's body start, and its twin: same program point, position and io, the other bit. *)
+Definition body0 : SC := mkSC 1 true 1 17 x0.
+Definition twin : SC := mkSC 1 false 1 17 x0.
+
+Lemma body0_c1 : c1_of x0 = body0.
+Proof. reflexivity. Qed.
+
+(* On every run, a configuration past the start holds the bit its own io's preamble
+   gives. *)
+Lemma reached_bit : forall x c, Reach Rsplit (mkSC 0 false 0 0 x) c ->
+  c = mkSC 0 false 0 0 x \/ c = c1_of x.
+Proof.
+  intros x c H. inversion H as [c0 | c0 c1 c' Hs H1]; subst; [left; reflexivity|].
+  cbn in Hs. injection Hs as <-. right.
+  inversion H1 as [c2 | c2 c3 c4 Hs2 _]; subst; [reflexivity|]. cbn in Hs2. discriminate.
+Qed.
+
+(* NO RUN reaches the twin, from any io. *)
+Theorem twin_unreached : forall x, ~ Reach Rsplit (start Rsplit x) twin.
+Proof.
+  intros x H. destruct (reached_bit x twin H) as [E|E]; [discriminate|].
+  unfold c1_of in E. injection E as Hbit _ _ Hx. subst x. discriminate.
+Qed.
+
 (* ------------------------------------------------------------ forgetting the bit *)
 
+(* Inv: every configuration. An invariant: pass starts, step closure, height coherence. *)
 Definition Isplit : SC -> Prop := fun _ => True.
 
 (* Keeps the program point, the position and the whole io; forgets the node bit. *)
@@ -257,33 +304,36 @@ Definition obs_split (c c' : SC) : Prop :=
 
 Lemma split_admissible : ObsAdmissible Wtoy Lsplit Rsplit Isplit obs_split.
 Proof.
-  split; [intros; exact I|].
-  split; [intros c; repeat split|].
-  split; [intros c c' (H1 & H2 & H3 & H4); repeat split; congruence|].
-  split; [intros c1 c2 c3 (H1 & H2 & H3 & H4) (G1 & G2 & G3 & G4); repeat split; congruence|].
-  intros c c' (H1 & H2 & H3 & H4). cbn. rewrite H1.
-  repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
+  constructor.
+  - intros; exact I.
+  - intros; exact I.
+  - intros c c1 _ Hs. exact (split_height c c1 Hs).
+  - intros c; repeat split.
+  - intros c c' (H1 & H2 & H3 & H4); repeat split; congruence.
+  - intros c1 c2 c3 (H1 & H2 & H3 & H4) (G1 & G2 & G3 & G4); repeat split; congruence.
+  - intros c c' (H1 & H2 & H3 & H4). cbn. rewrite H1.
+    split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+    split; [reflexivity|].
+    split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
+    split; reflexivity.
 Qed.
 
 (* The only boundary where a pinned kernel's body can start on d0's first pass is the
-   configuration after the first step, and d1's run reaches its twin. *)
-Lemma split_body : BodySplit Osplit Wtoy Lsplit Rsplit obs_split d0.
+   configuration after the first step, and its twin, which no run reaches, halts with
+   rc 1 where d0's run halts with rc 0. *)
+Lemma split_body : BodySplit Osplit Wtoy Lsplit Rsplit Isplit obs_split d0.
 Proof.
-  set (x0 := pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0))).
-  set (x1 := pass_io Wtoy d1 []).
   intros c Hnl _.
-  assert (Hc : c = c1_of x0).
+  assert (Hc : c = body0).
   { inversion Hnl as [c0 c2 _ Hs Heq | c0 c2 c' _ Hs _ Hu]; subst; cbn in Hs; injection Hs as <-.
     - reflexivity.
-    - exfalso. inversion Hu as [c3 c4 [Hq _] _ _ | c3 c4 c5 [Hq _] _ _ _]; subst;
-        exact (Hq (proj2 (c1_body_start d0 _ 1 0 pos_d0))). }
-  subst c. exists (c1_of x1). split; [|split].
-  - exists d1, []. eapply reach_step; [reflexivity|constructor].
-  - repeat split.
-  - intros (rc & pdf & err & [st [H0 _]] & [st' [H1 _]]).
-    destruct (halts_inv _ _ (c1_of x0) _ _ _ _ eq_refl H0) as [E0 _].
-    destruct (halts_inv _ _ (c1_of x1) _ _ _ _ eq_refl H1) as [E1 _].
-    rewrite E0 in E1. discriminate.
+    - exfalso. inversion Hu as [c3 c4 Hq _ _ | c3 c4 c5 Hq _ _ _]; subst;
+        exact (Hq (proj2 (c1_body_start d0 _ 1 17 pos_d0))). }
+  subst c. exists twin. split; [exact I|]. split; [repeat split|].
+  exists 0, true, None, 1, true, None. split; [|split].
+  - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
+  - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
+  - intros [H _]. discriminate.
 Qed.
 
 (* Under the bit-forgetting equivalence the KILL fires on d0... *)
@@ -294,22 +344,14 @@ Proof.
   split; [exact k0_pinned|]. rewrite k0_decides. reflexivity.
 Qed.
 
-(* ...and under equality it does not: the same kernel is then a treatment. *)
-Lemma eq_admissible : ObsAdmissible Wtoy Lsplit Rsplit Isplit (@eq SC).
-Proof.
-  split; [intros; exact I|]. split; [reflexivity|]. split; [intros; congruence|].
-  split; [intros; congruence|]. intros c c' <-. repeat split; tauto.
-Qed.
-
+(* ...and under equality it does not: the same kernel is then a treatment... *)
 Theorem k0_treatment_eq : Treatment Esplit Osplit Wtoy Lsplit Rsplit Isplit (@eq SC) K0.
 Proof.
   split; [exact k0_obligations|]. split; [exact k0_design|]. split; [exact k0_pinned|].
-  split; [intros a c c' _ _ <- H; exact H|]. split; [intros B u c c' _ _ <- H; exact H|].
-  intros key cs _ c c' _ _ <- H. exact H.
+  split; [intros a c c' _ _ <- _ H; exact H|]. split; [intros B u c c' _ _ <- _ H; exact H|].
+  intros key cs _ c c' _ _ <- _ H. exact H.
 Qed.
 
+(* ...which is Proofs.v's kill_never_under_eq at this instance. *)
 Theorem no_kill_under_eq : ~ ai0c_kill_stmt Esplit Osplit Wtoy Lsplit Rsplit Isplit (@eq SC) d0.
-Proof.
-  intros [_ [_ Hall]]. pose proof (Hall K0 k0_treatment_eq) as H.
-  rewrite k0_decides in H. discriminate.
-Qed.
+Proof. exact (kill_never_under_eq Esplit Osplit Wtoy Lsplit Rsplit Isplit d0). Qed.

@@ -1,19 +1,28 @@
-(* AI-0c part 1, version 6: the Obligations, the DesignRequirements and the Treatment of
+(* AI-0c part 1, version 7: the Obligations, the DesignRequirements and the Treatment of
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
-      with its body start pinned: never later than the literal \begin{document} (review 5,
-      R5M-1).
+      with its body start pinned: never later than the end of the unique literal
+      \begin{document} (review 5, R5M-1; review 6, F6-2), for an admissible (Inv,
+      same_obs) whose Inv is an invariant of every pass (review 6, R6C-2).
    2. They do not discriminate on their own (review 3, H1, M4). The toy's step* has no
       intermediate configurations: one step runs the whole job at the next fuel. Under it
       no hole, no page-builder entry and no scan can occur, every configuration looks
       alike, and a kernel with one cache entry whose read set is EMPTY is a Treatment even
-      for the coarsest admissible [same_obs] (all configurations alike): PASS (2) and (3)
-      hold for it on every battery its protocol grades (toy_pass) and the KILL cannot fire
-      (toy_no_kill). With the body start pinned, what remains for AI-0c's PASS (3) and
-      KILL to discriminate rests on two things: AI-7's step* being pdfTeX's program,
-      statement by statement, and part (3)'s [same_obs] (NOTE.md §5, §6). Split.v shows
-      the KILL firing on a finer step* where a forgotten node list decides the outcome.
+      for the coarsest admissible [same_obs] (all configurations alike) and the loosest
+      Inv (every configuration): PASS (2) and (3) hold for it on every battery its
+      protocol grades (toy_pass) and the KILL cannot fire (toy_no_kill). With the body
+      start pinned, what remains for AI-0c's PASS (3) and KILL to discriminate rests on
+      three things: AI-7's step* being pdfTeX's program, statement by statement, part
+      (3)'s [same_obs], and part (3)'s [Inv] (NOTE.md §5, §6; review 6, R6C-3). Split.v
+      shows the KILL firing on a finer step* where a forgotten node list decides the
+      outcome.
+
+   The toy's job carries the main file's text in io_stdin, and its Layout reads the main
+   file's position from it: that is the TOY's binding of d_main to the engine's input
+   only. pdfTeX never reads its main file from stdin; for the real engine d_main is the
+   bytes of the file opened for the toplevel name, a trusted binding (AI0c.v §1, NOTE.md
+   §5; review 6, F6-4).
 
    Provenance: review 3's new-vacuity lens (~/.cache/lp-ai0c/review3/newvac/orig/NonVac.v),
    ported to version 4 and extended to the DesignRequirements and the Treatment. *)
@@ -37,9 +46,16 @@ Definition dstep (c : dconf) : StepRes dconf :=
   end.
 
 (* Every configuration but the job's start is a dispatch point: as in pdfTeX, the start
-   (before initialization) is not one. *)
+   (before initialization) is not one. The start's store is the engine's initial state;
+   every later configuration's store is that state marked by fsp = 1, so a Layout can
+   tell the job's start from the rest (since version 7 the body start is read at any
+   configuration, not only at dispatch points). *)
+Definition past (st : state) : state := mkst (heap st) (hp st) (fp st) 1 (st_io st).
+Definition dstore (c : dconf) : state :=
+  match snd c with O => e_init E (fst c) | S _ => past (e_init E (fst c)) end.
+
 Definition Rdeep : Resumable :=
-  mkRes dconf (fun c => e_init E (fst c)) (fun x => (x, O)) dstep
+  mkRes dconf dstore (fun x => (x, O)) dstep
         (fun c => if Nat.eqb (snd c) 0 then None else Some None)
         (fun _ => None) (fun _ => None) (fun _ => None).
 
@@ -133,14 +149,19 @@ Proof.
     + intros H. exact (deep_stuck_bwd _ _ _ H).
 Qed.
 
-Theorem deep_lev : forall L, (forall x, exists lvs, l_stack L (e_init E x) = Some lvs) ->
-  lev_coherent_stmt L Rdeep.
+(* With no stack events, the height is coherent on EVERY step (so on every step from any
+   Inv) when the Layout reads stacks of one height from every state. *)
+Theorem deep_height : forall L n, (forall st, exists lvs, l_stack L st = Some lvs /\ List.length lvs = n) ->
+  forall c c1, step Rdeep c = SNext c1 -> HeightStep L Rdeep c c1.
 Proof.
-  intros L HL x c c1 _ Hs. rewrite dstep_eq in Hs.
-  pose proof (dstep_fst c c1 Hs) as Hc1.
-  destruct (HL (fst c)) as [lvs Hl]. exists lvs, lvs. cbn. rewrite Hc1.
-  split; [exact Hl|]. split; [exact Hl|]. reflexivity.
+  intros L n HL c c1 _.
+  destruct (HL (store Rdeep c)) as [lvs [Hl Hn]]. destruct (HL (store Rdeep c1)) as [lvs1 [Hl1 Hn1]].
+  exists lvs, lvs1. split; [exact Hl|]. split; [exact Hl1|]. cbn. congruence.
 Qed.
+
+Theorem deep_lev : forall L n, (forall st, exists lvs, l_stack L st = Some lvs /\ List.length lvs = n) ->
+  lev_coherent_stmt L Rdeep.
+Proof. intros L n HL x c c1 _ Hs. exact (deep_height L n HL c c1 Hs). Qed.
 
 Theorem deep_no_hole : forall O L (K : Kernel L Rdeep) endP u a c i j w_h k,
   ~ SoundRes O L Rdeep K endP u a c (Hole i j w_h k).
@@ -156,7 +177,7 @@ Theorem deep_no_holeend : forall d c, ~ HoleEnd Rdeep d c.
 Proof. intros d c [lv H]. discriminate. Qed.
 
 Theorem deep_no_scan : forall c, ~ is_scan Rdeep c.
-Proof. intros c [p [ts H]]. discriminate. Qed.
+Proof. intros c [p [ts [b H]]]. discriminate. Qed.
 
 End Deep.
 
@@ -197,7 +218,8 @@ Qed.
 Definition Otoy : Observation := mkObs (fun _ => true) (fun _ => None) (fun _ => []).
 
 (* A pass starts from exactly the files it is given (world_clears_stmt holds). The job's
-   stdin carries the main file's text, so the Layout can read the main file's position. *)
+   stdin carries the main file's text, so the Layout can read the main file's position
+   (the toy's binding of d_main only; see the header). *)
 Definition with_fs (x : io) (fs : fsnap) : io :=
   mkio (io_out x) (io_stdin x) (io_argv x) (io_char_signed x) (io_files x)
        (io_next_handle x) fs (io_env x) (io_kpse x) (io_kpsefind x) (io_in x) (io_gz x)
@@ -205,8 +227,10 @@ Definition with_fs (x : io) (fs : fsnap) : io :=
 Definition doc_io (d : Doc) : io := mkio [] (d_main d) [] true [] 0 [] [] [] [] [] [] [] [].
 Definition Wtoy : World := mkWorld doc_io with_fs (fun _ fs => fs) (fun _ => []).
 
-(* The main file's level, at the position of the literal \begin{document} in the text. *)
+(* The main file's level: at the job's start (fsp = 0) at line 0, before any line is read;
+   at every later configuration at the END of the literal \begin{document} in the text. *)
 Definition toy_pos (st : state) : Z * Z :=
+  if fsp st =? 0 then (0, 0) else
   match body_pos (io_stdin (st_io st)) with Some p => p | None => (0, 0) end.
 Definition Ltoy : Layout :=
   mkLayout (fun st => Some [LvFile 0 (fst (toy_pos st)) (snd (toy_pos st)) 0; LvTerminal])
@@ -242,31 +266,38 @@ Proof.
 Qed.
 
 Lemma toy_stack : forall d fs n bl bc, body_pos (d_main d) = Some (bl, bc) ->
-  l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, n)) = Some [LvFile 0 bl bc 0; LvTerminal].
+  l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, S n)) = Some [LvFile 0 bl bc 0; LvTerminal].
 Proof.
   intros d fs n bl bc E.
-  assert (Hp : toy_pos (e_init Etoy (pass_io Wtoy d fs)) = (bl, bc)).
-  { unfold toy_pos. change (io_stdin (st_io (e_init Etoy (pass_io Wtoy d fs)))) with (d_main d).
+  assert (Hp : toy_pos (past (e_init Etoy (pass_io Wtoy d fs))) = (bl, bc)).
+  { unfold toy_pos. change (fsp (past (e_init Etoy (pass_io Wtoy d fs))) =? 0) with (1 =? 0).
+    change (io_stdin (st_io (past (e_init Etoy (pass_io Wtoy d fs))))) with (d_main d).
     rewrite E. reflexivity. }
-  change (l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, n))) with
-    (Some [LvFile 0 (fst (toy_pos (e_init Etoy (pass_io Wtoy d fs))))
-                    (snd (toy_pos (e_init Etoy (pass_io Wtoy d fs)))) 0; LvTerminal]).
+  change (l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, S n))) with
+    (Some [LvFile 0 (fst (toy_pos (past (e_init Etoy (pass_io Wtoy d fs)))))
+                    (snd (toy_pos (past (e_init Etoy (pass_io Wtoy d fs))))) 0; LvTerminal]).
   rewrite Hp. reflexivity.
 Qed.
 
-(* Every configuration of a pass of d after its start is a boundary of the main file at
-   d's body position; the start is not. *)
+(* Every configuration of a pass of d after its start has the main file past d's
+   literal; the start is not one: there the main file's level is at line 0. *)
 Lemma toy_body_start : forall d fs n bl bc, body_pos (d_main d) = Some (bl, bc) ->
   BodyStart Ltoy Rtoy d (pass_io Wtoy d fs, S n).
 Proof.
   intros d fs n bl bc E. exists bl, bc. split; [exact E|].
-  exists 0, bl, bc, 0, [], None. split.
-  - split; [reflexivity|]. rewrite (toy_stack d fs (S n) bl bc E). reflexivity.
+  exists [], 0, bl, bc, 0. split.
+  - rewrite (toy_stack d fs n bl bc E). reflexivity.
   - right. split; lia.
 Qed.
 
 Lemma toy_start_not_body : forall d x, ~ BodyStart Ltoy Rtoy d (x, O).
-Proof. intros d x (bl & bc & _ & m & l & co & s & t & p & [Hd _] & _). discriminate. Qed.
+Proof.
+  intros d x (bl & bc & Hbp & above & m & l & co & s & Hst & Hge).
+  pose proof (body_pos_line _ _ _ Hbp) as H1.
+  change (l_stack Ltoy (store Rtoy (x, O))) with (Some [LvFile 0 0 0 0; LvTerminal]) in Hst.
+  injection Hst as Hst. symmetry in Hst. destruct (stack_two _ _ _ _ _ Hst) as [_ [Hf _]].
+  injection Hf as _ -> -> _. lia.
+Qed.
 
 Lemma toy_halts_from : forall x n endP,
   (forall c, ~ endP c) ->
@@ -299,7 +330,7 @@ Proof.
   constructor.
   - exact toy_fuel.
   - exact (deep_ai7 Etoy toy_fuel).
-  - apply deep_lev. intros x. eexists. reflexivity.
+  - apply (deep_lev Etoy Ltoy 2%nat). intros st. eexists. split; reflexivity.
   - (* cache_sound: the one entry, empty key *)
     intros key cs Hin. destruct Hin as [Heq|[]]. injection Heq as <- <-.
     intros B u c a r _ _ _ _ _ [pre [g [post [Hcs [_ Hpre]]]]].
@@ -321,7 +352,7 @@ Proof.
     + apply until_one; [exact I|reflexivity|exact (toy_body_start d fs 1 bl bc E)].
     + split.
       * left. exists 0, bl, bc, 0, [], None. split; [reflexivity|].
-        rewrite (toy_stack d fs 1 bl bc E). reflexivity.
+        rewrite (toy_stack d fs 0 bl bc E). reflexivity.
       * split; [exists 0; split; [reflexivity|unfold warning_issued; lia]|exact I].
   - intros d cfg B _. exact I.
   - intros d cfg B H. destruct (toy_parse_some _ _ _ H) as [-> _]. repeat split.
@@ -344,8 +375,7 @@ Proof.
   intros d cfg B f fs a c Hp _ _ H. destruct (toy_parse_some _ _ _ Hp) as [-> [bl [bc E]]].
   split; [congruence|].
   inversion H as [c0 c1 _ Hs Hb | c0 c1 c' _ Hs Hnb _]; subst; cbn in Hs; injection Hs as <-.
-  - apply until_one; [|reflexivity|exact Hb].
-    split; [apply toy_start_not_body|intros Hpb; discriminate].
+  - apply until_one; [apply toy_start_not_body|reflexivity|exact Hb].
   - exfalso. apply Hnb. exact (toy_body_start d fs 0 bl bc E).
 Qed.
 
@@ -354,25 +384,33 @@ Definition Itoy : conf Rtoy -> Prop := fun _ => True.
    job's start, since every other observer is constant. *)
 Definition obs_toy (c c' : conf Rtoy) : Prop := snd c = O <-> snd c' = O.
 
-(* Even the coarsest observer equivalence is admissible here, and admits this kernel: the
-   step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). *)
+(* Even the coarsest observer equivalence, with the loosest invariant, is admissible
+   here, and admits this kernel: the step* is too coarse for "without concrete layout"
+   to mean anything (NOTE.md §5). *)
 Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy obs_toy.
 Proof.
-  split; [intros; exact I|]. split; [intros c; unfold obs_toy; tauto|].
-  split; [intros c c'; unfold obs_toy; tauto|].
-  split; [intros c1 c2 c3; unfold obs_toy; tauto|].
-  intros [x n] [x' n'] Hs. unfold obs_toy in Hs. cbn in Hs. split; [|split; [reflexivity|]].
-  - cbn. destruct n as [|n], n' as [|n']; cbn; try reflexivity.
-    + exfalso. pose proof (proj1 Hs eq_refl). discriminate.
-    + exfalso. pose proof (proj2 Hs eq_refl). discriminate.
-  - repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
+  constructor.
+  - intros; exact I.
+  - intros; exact I.
+  - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
+    intros st. eexists. split; reflexivity.
+  - intros c; unfold obs_toy; tauto.
+  - intros c c'; unfold obs_toy; tauto.
+  - intros c1 c2 c3; unfold obs_toy; tauto.
+  - intros [x n] [x' n'] Hs. unfold obs_toy in Hs. cbn in Hs.
+    split; [|split; [reflexivity|split; [reflexivity|split; [reflexivity|]]]].
+    + cbn. destruct n as [|n], n' as [|n']; cbn; try reflexivity.
+      * exfalso. pose proof (proj1 Hs eq_refl). discriminate.
+      * exfalso. pose proof (proj2 Hs eq_refl). discriminate.
+    + split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
+      split; reflexivity.
 Qed.
 
 Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy Ktoy.
 Proof.
   split; [exact toy_obligations|]. split; [exact toy_design|]. split; [exact toy_pinned|].
-  split; [intros a c c' _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ H; exact H|].
-  intros key cs Hin c c' _ _ _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
+  split; [intros a c c' _ _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ _ H; exact H|].
+  intros key cs Hin c c' _ _ _ _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
   unfold KeyHolds. constructor.
 Qed.
 
@@ -396,6 +434,15 @@ Definition graded (battery : list Witness) : Prop :=
   forall w, In w battery -> forall v, w_grade w = OVerdict v ->
     exists e, Protocol Etoy Otoy Wtoy (w_doc w) v e.
 
+(* Every document with a body start reaches it on its first pass, one step in. *)
+Lemma toy_reaches_body : forall d, body_pos (d_main d) <> None -> ReachesBody Wtoy Ltoy Rtoy d.
+Proof.
+  intros d H. destruct (body_pos (d_main d)) as [[bl bc]|] eqn:E; [|contradiction].
+  exists (pass_io Wtoy d (io_fs (w_doc_io Wtoy d)), 1%nat). split.
+  - eapply reach_step; [reflexivity|constructor].
+  - exact (toy_body_start d _ 0 bl bc E).
+Qed.
+
 (* PASS (2) and (3) hold for the toy with the coarsest observer equivalence, on every
    battery its protocol grades, for any members whose main file has a body start
    (review 5, A5-7)... *)
@@ -403,7 +450,8 @@ Theorem toy_pass : forall battery members, graded battery ->
   Forall (fun d => body_pos (d_main d) <> None) members ->
   ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy battery members.
 Proof.
-  intros battery members Hg Hm. split; [exact toy_admissible|]. exists Ktoy.
+  intros battery members Hg Hm. split; [exact toy_admissible|].
+  split; [eapply Forall_impl; [|exact Hm]; exact toy_reaches_body|]. exists Ktoy.
   split; [exact toy_treatment|]. split.
   - intros w Hin. unfold decide_doc. cbn [k_parse Ktoy]. unfold toy_parse.
     destruct (body_pos (d_main (w_doc w))); [|exact I]. cbn.

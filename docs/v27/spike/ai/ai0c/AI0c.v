@@ -5,25 +5,28 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 5. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 6. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
    macro's second argument, an argument scanned before the page builder runs), that its
    stack coherence forced AI-7's step to be atomic over pdfTeX's multi-statement stack
    windows, and that its PASS and KILL did not discriminate; version 4 answered that.
-   Review 4 found no wrong verdict in version 4; version 5 answers its corrections: a KILL
-   that fired without layout being the obstacle, an observer equivalence that could hide
-   a boundary, traces that were not LaTeX's, a gate that a module name could fool, and
-   protocol tests that three wrong loops passed (NOTE.md §2). Here:
+   Reviews 4 and 5 found no wrong verdict. Version 6 answers review 5 (NOTE.md §2): a
+   treatment could start its body after the layout, so PASS (3) was trivial and the KILL
+   could not fire on a document that compiles; the observer equivalence was bounded the
+   wrong way and closed over states no run builds; the None rule for an argument's scan
+   could be dodged; the assumption audit had five ways round it; and two natural wrong
+   protocol loops passed every test. Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
    that must report every pop at an open hole's depth; (iv) AI-7's stack events agree with
    the stack's HEIGHT on every reachable step; (v) segments stop at every open hole's pop
    and at the page builder's entry; (vi) a TREATMENT, what AI-0c's PASS (3) and KILL
-   quantify over, is a kernel whose meaning cannot see past §3.1's observers, and the
-   KILL fires only where a kernel that sees everything does decide the document.
+   quantify over, starts its body where the statement says (before \begin{document}) and
+   cannot tell apart configurations that part (3)'s observer equivalence relates; the
+   KILL is about what that equivalence forgets.
 
    STATEMENTS ONLY. Every statement is a Definition of a Prop, so nothing here can be
    mistaken for proved. The only proof terms are the tests of §11. The theorems of §10 are
@@ -140,12 +143,15 @@ Inductive LoopRel {St : Type} (P : St -> PassOut St -> Prop)
     P s (PO 0 pdf err s') -> P s' (PO rc2 pdf2 err2 s'') ->
     LoopRel P k s (verdict_of rc2 pdf2) err2.
 
-(* One pass of document d from files fs: the job HALTS (web2c's do_final_end exits 1 if
-   history is error_message_issued or worse, else 0, tex.ch l.858-865; pdfTeX's
-   pdftex_fail exits directly; both are EHalt here). The process has other exits
-   (texmfmp.c's buffer and pool overflows, a failed format dump, kpathsea's FATAL); the
-   model makes the ones it reaches Stuck (review 4, FA-5). A run that is Stuck, out of
-   fuel at every fuel, or returns without halting has no outcome. *)
+(* One pass of document d from files fs: the job HALTS. The model has ONE modelled exit,
+   uexit from web2c's do_final_end, which exits 1 if history is error_message_issued or
+   worse and 0 otherwise (tex.ch l.858-865; Boundary.v l.909-910). pdfTeX's pdftex_fail
+   (called only from C) and the process's other exits (texmfmp.c's buffer and pool
+   overflows, a failed format dump, kpathsea's FATAL) are Stuck where the model reaches
+   them (Boundary.v l.284-294: maketexstring's pool overflow); a failed write is outside
+   the environment class (Boundary.v l.522-523) (review 4, FA-5; review 5, R5C-7). A run
+   that is Stuck, out of fuel at every fuel, or returns without halting has no
+   outcome. *)
 Definition Pass (E : Engine) (O : Observation) (W : World) (d : Doc) (fs : fsnap)
     (r : PassOut fsnap) : Prop :=
   exists fuel code st, job E fuel (pass_io W d fs) = EHalt code st /\
@@ -167,9 +173,12 @@ Inductive OracleOut : Type := OVerdict (v : Verdict) | OTimeout | ORefused.
 
 (* How the work root's FILE SYSTEM resolves names. The model's file-system operations
    compare names byte for byte (e.g. the output-name check, Boundary.v l.386-395). Name
-   LOOKUP is a separate layer: kpathsea retries an exact miss case-insensitively
-   (texmf_casefold_search = 1 in the pinned texmf.cnf; pathsearch.c), which is engine
-   behaviour, modelled in Kpse.v on spike/v27165-boundary; on f4f50725 kpse_find_file is
+   LOOKUP is a separate layer: kpathsea retries each path element's exact miss
+   case-insensitively before it tries the next element, and an absolute name's too
+   (texmf_casefold_search = 1 in the pinned texmf.cnf; pathsearch.c l.397-409, l.466-485),
+   so a caseless match in the work root shadows an exact one later in the path (review 5,
+   R5F-7). That is engine behaviour, modelled per element in Kpse.v on
+   spike/v27165-boundary; on f4f50725 kpse_find_file is
    the measured table io_kpsefind and TeX input files are not opened at all. The oracle's
    container work root on the Mac folds case and Unicode normalisation in the file system
    itself (_oracle.py l.906-921, measured there); CI's Linux root is asserted
@@ -212,8 +221,9 @@ Definition FaithfulCause (E : Engine) (O : Observation) (W : World) (inst : Inst
 
 (* What §10's corollaries USE of those premises: on the one document d, the oracle has no
    verdict (cause) other than the model's. FaithfulEngine (FaithfulCause) gives it for
-   every installed document (Proofs.v), so stating the corollaries with it makes them
-   stronger (review 4, M4-5). *)
+   every installed document (Proofs.v). The *_at forms of §10 take it (review 4, M4-5);
+   on a document the kernel decides it is as strong as their conclusion (review 5,
+   R5M-6). *)
 Definition OracleAgreesAt (E : Engine) (O : Observation) (W : World) (inst : Installation)
     (oracle : Doc -> OracleOut -> Prop) (d : Doc) : Prop :=
   Installed E W inst d ->
@@ -284,13 +294,17 @@ Inductive LevelEvent : Type :=
    [dispatch], [lev], [scan] and [pb] are AI-7's to define against the program text.
    [lev_coherent_stmt] (§9) ties [lev]'s depths to the stack's height; [lev]'s level
    labels, [dispatch], [scan], [pb], and R's step and store between a job's start and its
-   outcome are TRUSTED for what the side claims mean (a hole is this argument's level,
-   the table is the scanner's, the page builder is its own segment). The verdict trusts
-   none of them: §10's theorems are proved for every Layout and Resumable that meet the
-   Obligations (NOTE.md §5). At statement granularity a push is push_input's
-   incr(input_ptr), after which cur_input still holds the old top until begin_token_list
-   sets state, start and token_type (pdftex.web l.8206, l.8223): [lev]'s label for it
-   comes from begin_token_list's arguments, not from the stack (review 4, FA-8). *)
+   outcome are TRUSTED for what the side claims mean (a hole is a level holding this
+   argument's tokens, the one the kernel's j names; the table is the scanner's; the page
+   builder is its own segment; review 5, R5C-10). The verdict trusts none of them: §10's
+   theorems are proved for every Layout and Resumable that meet the Obligations (NOTE.md
+   §5). At statement granularity a push is push_input's incr(input_ptr), after which
+   cur_input still holds the old top (pdftex.web l.8206). For a PARAMETER level, the only
+   kind PushOf reads, [lev]'s label comes from begin_token_list's arguments (get_next's
+   begin_token_list(param_stack[...], parameter), l.8782, which sets loc := p, l.8239).
+   For back_input's, begin_file_reading's and macro levels it comes from those
+   procedures' own assignments (l.8282-8283, l.8324-8328, l.9360) (review 4, FA-8;
+   review 5, R5F-4). *)
 Record Resumable : Type := mkRes {
   conf : Type;
   store : conf -> state;
@@ -417,7 +431,9 @@ Record TokEnv : Type := mkTokEnv {
    under, and where the engine scans it: [Some n], the n-th argument scan (from 0) after
    the segment's start; [None], scanned before this segment began (by a command whose
    execution a page-builder segment or a hole's pop interrupted; review 3, F2). A hole
-   ties to its argument by these tokens (§9), not by the scan. *)
+   ties to its argument by these tokens (§9), not by the scan. So which scan [Some n]
+   names, among scans of equal tokens, is the kernel's choice, as a hole's j is among
+   pushes (review 5, R5M-4). *)
 Record Arg : Type := mkArg { arg_toks : list ktok; arg_env : TokEnv; arg_scan : option nat }.
 
 (* Copy(Arg i, C_i) of §2.2, as a template. A copy made through \protected@write holds
@@ -750,11 +766,23 @@ Definition env_holds (env : TokEnv) (c : conf R) : Prop :=
    its \endlinechar, before an assignment to \endlinechar (review 3, F7, L4); and a
    delimited argument that mixes tokens from a token-list level, made earlier, with tokens
    from the file, when the file is the top level at the scan's end (review 4, FA-9). *)
+Definition FileTop (c : conf R) : Prop :=
+  exists nm ln co st lvs, l_stack L (store R c) = Some (LvFile nm ln co st :: lvs).
+
 Definition ArgScanned (endP : conf R -> Prop) (n : nat) (arg : Arg) (c c_s : conf R) : Prop :=
   exists p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s /\
     scan R c_s = Some (p, ts) /\ decode L (store R c_s) ts = Some (arg_toks arg) /\
-    (forall nm ln co st lvs, l_stack L (store R c_s) = Some (LvFile nm ln co st :: lvs) ->
-       env_holds (arg_env arg) c_s).
+    (FileTop c_s -> env_holds (arg_env arg) c_s).
+
+(* An argument declared scanned before the segment ([arg_scan] = None): no scan in the
+   segment that stores its tokens reads them from a file level, so none of them is
+   tokenized here, and no table is owed. Scans of a copy, or of an unrelated list with
+   equal tokens, read from token-list levels (\text@command's scan of \emph's #1;
+   NFSS's shape names) and are free (review 5, R5C-1, R5M-3, R5F-1). *)
+Definition NoFileScan (endP : conf R -> Prop) (arg : Arg) (c : conf R) : Prop :=
+  forall n c_s p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s ->
+    scan R c_s = Some (p, ts) -> decode L (store R c_s) ts = Some (arg_toks arg) ->
+    ~ FileTop c_s.
 
 (* Where a segment's summary must stop: its own end, the page builder's entry (so the
    page builder, fire_up and the \output tokens it pushes are always outside the
@@ -790,12 +818,16 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
          argument i's tokens [admission: which push, and its tokens]; it is pushed in
          γ(a under w_h), at depth d. The continuation is kept from the first pop at
          depth d after the push, which is that level's own (lev_coherent_stmt).
-         - j counts every push of a level holding these tokens, other macros' copies
-           included, so it depends on the argument's shape: \emph{x}'s execution is the
-           6th (j = 5), \emph{ab}'s the 5th (review 4, FA-1). Any j that names a push
-           of these tokens is admissible; that the kernel's j is the execution is its
-           choice, and two arguments with equal tokens are told apart only by it
-           (review 4, M4-8, A4).
+         - j counts every push of a parameter level whose tokens decode equal to these:
+           other macros' copies, and unrelated lists that happen to hold equal tokens
+           (NFSS's shape names it, sl, n). So j depends on the use-site state as well as
+           on the argument's tokens: \emph{x}'s execution is the 6th push (j = 5) in
+           upright text; \emph{n}'s is the 7th (j = 6) in italic text, where \em's
+           \upshape pushes NFSS's {n} first; \emph{it}'s is the 6th in upright text
+           (review 4, FA-1; review 5, R5F-1). A case's constant j must therefore be
+           guarded on that state. Any j that names a push of these tokens is
+           admissible; that the kernel's j is the execution is its choice, and two
+           arguments with equal tokens are told apart only by it (review 4, M4-8, A4).
          - The hole spans the LEVEL's life, not the argument's execution: the level is
            popped at the first get_next, back_input or macro_call that finds it
            exhausted. That can be mid-command (a number, dimen, glue or keyword scan, an
@@ -803,9 +835,13 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
            arguments lie beyond), in main_loop's look-ahead with a ligature or kern
            pending (pdftex.web l.28952-28965), at back_input's cleanup for a \futurelet
            peek (l.8276-8277), or in macro_call's conserve-stack-space loop before a
-           final macro's body is pushed (l.9358-9359). \aftergroup and \afterassignment
-           tokens act after it. So the argument's last command may finish in the
-           continuation (review 3, F1, F8; review 4, FA-3, FA-6). *)
+           final macro's body is pushed (l.9358-9359); and at \end or \dump,
+           final_cleanup pops every remaining level, exhausted or not (l.33520-33521).
+           \aftergroup and \afterassignment tokens that the argument's LAST command
+           inserts act after the pop; ones inserted earlier in the argument act inside
+           it. So the
+           argument's last command may finish in the continuation (review 3, F1, F8;
+           review 4, FA-3, FA-6; review 5, R5F-3). *)
       exists arg c_h lv d,
         nth_error (sg_args u) i = Some arg /\
         NthAfter R (PushOf (arg_toks arg)) (fun x => hist_ok L R x /\ ~ endP x) j c c_h /\
@@ -936,24 +972,25 @@ Definition av_local_stmt : Prop :=
    the tokens, the composition does not).
    - [arg_scan] = Some n: the n-th scan after the segment's start is this argument's,
      with the declared tokens and table.
-   - [arg_scan] = None, "scanned before this segment began": then every scan in the
-     segment that stores these tokens comes at or after a push of a level holding them,
-     so it is a re-scan of a copy (\text@command's of \emph's #1), not the argument's
-     own scan. A kernel cannot declare None for an argument the engine scans inside the
-     segment, since that scan stores its tokens before any push of them (review 4, M4-4).
-   Nothing states the table of an argument scanned before the segment; its tokens are
-   checked where a hole pushes them. *)
+   - [arg_scan] = None, "scanned before this segment began": no scan in the segment
+     that stores these tokens reads from a file level (NoFileScan). So a kernel cannot
+     declare None for an argument whose tokens the engine reads from a file inside the
+     segment, whatever was pushed before (review 4, M4-4; review 5, R5C-1, R5M-3). The
+     rule ties by tokens, so it also refuses a truthful None when another argument
+     with equal tokens is read from the file in the same segment; the kernel then cuts
+     the segment there, or names that scan (completeness only).
+   What none of this states (NOTE.md §6): the table of an argument scanned before the
+   segment, whose tokens are checked where a hole pushes them; and anything about an
+   argument the kernel does not list, or lists with tokens no scan stores. Such an
+   argument binds nothing, since no hole and no copy can be stated on it (holes tie by
+   PushOf of the listed tokens, copies by flatten); its table is simply not stated. *)
 Definition args_scanned_stmt : Prop :=
   forall B u c a, k_gamma K a c -> AtBoundary L R c -> k_occurs K B u c ->
     forall i arg, nth_error (sg_args u) i = Some arg ->
       let endP := SegEnd (k_open K a) B u c in
       match arg_scan arg with
       | Some n => exists c_s, ArgScanned endP n arg c c_s
-      | None =>
-          forall n c_s p ts, NthAfter R is_scan (fun x => ~ endP x) n c c_s ->
-            scan R c_s = Some (p, ts) -> decode L (store R c_s) ts = Some (arg_toks arg) ->
-            exists c_p, NthAfter R (PushOf (arg_toks arg)) (fun x => ~ endP x) 0 c c_p /\
-                        Reach R c_p c_s
+      | None => NoFileScan endP arg c
       end.
 
 (* γ keeps every Copy it records: the token list in mem decodes to the template, so a
@@ -999,15 +1036,16 @@ Definition static_decider_exact_stmt : Prop :=
     (forall rc pdf err,
        decide_doc L R K d = KNotReady rc pdf err <-> Protocol E O W d (VFails rc pdf) err).
 
-(* The pdflatex corollaries. The oracle is indexed by the installation its runs were made
-   on, and the corollary is about the oracle on the installation the kernel names; that
-   the index is true of the runs is trusted (NOTE.md §5; review 4, M4-3). The premise is
-   the one the proofs use, agreement at d; FaithfulEngine implies it (Proofs.v). *)
+(* The pdflatex corollaries, over ADR-015's world premise. The oracle is indexed by the
+   installation its runs were made on, and the corollary is about the oracle on the
+   installation the kernel names; that the index is true of the runs is trusted (NOTE.md
+   §5; review 4, M4-3). The index is a label: Installed and ob_inst fix it from E, W and d.
+   The premise is FaithfulEngine, for every installed document (review 5, R5M-6). *)
 Definition static_ready_iff_pdflatex_stmt : Prop :=
   forall oracle : Installation -> Doc -> OracleOut -> Prop,
     Obligations ->
     forall d cfg B, k_parse K d = Some (cfg, B) ->
-      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
+      FaithfulEngine E O W (k_inst K cfg) (oracle (k_inst K cfg)) ->
       (decide L R K cfg B = KReady ->
          forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VCompiles) /\
       (oracle (k_inst K cfg) d (OVerdict VCompiles) -> is_outside (decide L R K cfg B) = false ->
@@ -1017,12 +1055,42 @@ Definition static_not_ready_pdflatex_stmt : Prop :=
   forall oracle : Installation -> Doc -> OracleOut -> Prop,
     Obligations ->
     forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
-      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
+      FaithfulEngine E O W (k_inst K cfg) (oracle (k_inst K cfg)) ->
       decide L R K cfg B = KNotReady rc pdf err ->
       forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VFails rc pdf.
 
 (* "Exactly why", against the real log (review 2, L-C3). *)
 Definition static_cause_pdflatex_stmt : Prop :=
+  forall oracle_cause : Installation -> Doc -> option ErrInfo -> Prop,
+    Obligations ->
+    forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
+      FaithfulCause E O W (k_inst K cfg) (oracle_cause (k_inst K cfg)) ->
+      decide L R K cfg B = KNotReady rc pdf err ->
+      forall e', oracle_cause (k_inst K cfg) d e' -> e' = err.
+
+(* The same three from agreement at d alone, which is all their proofs use (review 4,
+   M4-5). Document by document this premise and the conclusion coincide whenever the
+   kernel decides d (review 5, R5M-6): for a document nobody has run, what the corollary
+   says about pdflatex comes from FaithfulEngine, or from running the oracle on it. *)
+Definition static_ready_iff_at_stmt : Prop :=
+  forall oracle : Installation -> Doc -> OracleOut -> Prop,
+    Obligations ->
+    forall d cfg B, k_parse K d = Some (cfg, B) ->
+      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
+      (decide L R K cfg B = KReady ->
+         forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VCompiles) /\
+      (oracle (k_inst K cfg) d (OVerdict VCompiles) -> is_outside (decide L R K cfg B) = false ->
+         decide L R K cfg B = KReady).
+
+Definition static_not_ready_at_stmt : Prop :=
+  forall oracle : Installation -> Doc -> OracleOut -> Prop,
+    Obligations ->
+    forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
+      OracleAgreesAt E O W (k_inst K cfg) (oracle (k_inst K cfg)) d ->
+      decide L R K cfg B = KNotReady rc pdf err ->
+      forall v, oracle (k_inst K cfg) d (OVerdict v) -> v = VFails rc pdf.
+
+Definition static_cause_at_stmt : Prop :=
   forall oracle_cause : Installation -> Doc -> option ErrInfo -> Prop,
     Obligations ->
     forall d cfg B rc pdf err, k_parse K d = Some (cfg, B) ->
@@ -1049,49 +1117,156 @@ End Judgement.
 
 (* ======================================================================== §10b treatment *)
 
-(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3, H1, and 4).
+(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3 H1, 4, 5).
    §10's theorems hold for EVERY kernel that meets the Obligations, an engine-simulating
-   one included (γ = equality of configurations, one cache entry with an empty key). So
-   "a sound treatment exists" is met trivially, and "the only sound treatment is Outside"
-   can never fire against such a kernel. The KILL's own words name the restriction:
-   "without concrete layout".
-   - [same_obs] is §3.1's observer equivalence: two configurations every observer reads
-     alike. It is a parameter part (3) must fix. It must be ADMISSIBLE: it keeps what the
-     Obligations read at a boundary (the control events, the stack, the history), or a
-     treatment could be wrong on a class it cannot see (review 4, M4-2). Equality is
-     admissible, and then a treatment is just a kernel meeting the Obligations and the
-     DesignRequirements; [same_obs] constrains only if it forgets node-list contents.
-   - A TREATMENT meets the Obligations and the DesignRequirements, and its γ, occurrence
-     predicate and cached keys are closed under [same_obs], so the case it selects at a
-     configuration is sound at every configuration [same_obs] relates to it (Proofs.v,
-     treatment_case_blind).
+   one included, so "a sound treatment exists" is met trivially and "the only sound
+   treatment is Outside" can never fire against such a kernel. The KILL's own words name
+   the restriction: "without concrete layout". A TREATMENT is a kernel that
+   (a) meets the Obligations and the DesignRequirements;
+   (b) starts its body where the STATEMENT says, not where it chooses (Pinned);
+   (c) has γ, occurrence predicate and cached keys closed under part (3)'s observer
+       equivalence [same_obs], on part (3)'s invariant [Inv].
+   - THE BODY START (review 5, R5M-1, HIGH). A kernel that chose its own body start
+     could put it after the last page is shipped and compute everything before it in
+     k_a0: PASS (3) was then met by an engine run, and the KILL could not fire on any
+     document that compiles. It is now the first boundary of the main file at or past the
+     first byte of the literal `\begin{document}` in the main file's text: the dispatch
+     point before \begin{document} reads the .aux (§2.4 (i)) and before any hook of
+     \document runs (this resolves F9). The run must reach it without entering the page
+     builder. Every page builder entry after it is a segment end (SegEnd), so it passes
+     through a γ closed under [same_obs]. A document whose main file has no literal
+     `\begin{document}` has no body start: no pinned kernel decides it, so it is neither
+     a PASS member nor a KILL witness.
+   - [same_obs] is §3.1's observer equivalence, a parameter part (3) fixes. It must be
+     ADMISSIBLE: an equivalence (review 5, R5M-7) that keeps what the Obligations read at a
+     configuration of γ: whether it is a boundary (dispatch, lev and pb present; the input
+     stack's shape: level kinds, token types, height), a pop's depth (popped_exact), and
+     whether history lets the run go on (hist_ok, which every Post needs where it
+     starts). It need NOT keep pointers, positions, unread tokens, level labels, scan's
+     pointer or history's value (review 5, R5C-2): those differ between configurations
+     whose node lists differ, since tokens and character nodes share one free list
+     (pdftex.web l.3117-3157, l.9100, l.28850). A [same_obs] that forgot a kept item would
+     leave only degenerate treatments. Capacity values are left to §3.1's ranges.
+   - [Inv] is the set the closure ranges over: an invariant part (3) fixes with
+     [same_obs] (e.g. §4.3's I_heap with AI-7's stack coherence). It must hold on every
+     configuration a run reaches, so it never excludes a real state; it may exclude
+     states no run builds, such as ill-formed node lists, on which a treatment then need
+     not be sound (review 5, R5C-3). [Inv := Reached] is the strictest choice and
+     [fun _ => True] the loosest. Twins that differ only in node lists rarely share a
+     whole io (two documents' files differ), so the closure is meant to range over such
+     unreached twins too.
+   - WHAT CLOSURE BUYS (Proofs.v, treatment_outside_if_split): a treatment is Outside on
+     d whenever d's body-start configuration is related by [same_obs] to a reached one
+     that ends differently (BodySplit); so the KILL fires there (kill_of_split; Split.v
+     builds one). The per-case fact treatment_case_blind is cache_sound moved along the
+     closure (review 5, R5M-5).
+   - WHAT THE KILL MEASURES is what [same_obs] forgets, on [Inv] (review 5, R5M-2). It is
+     about LAYOUT only if [same_obs] forgets nothing but node-list contents and the
+     allocation effects they cause (pointer renaming, the allocator's state, memory
+     statistics). That upper bound cannot be stated here: the Layout names no node-list
+     cell, and the allocator's abstraction is AI-2's (§4.3). Part (3) must state it;
+     NOTE.md §5 lists it as trusted.
    - PASS (2) and (3) are about ONE kernel (review 4, M4-10): no contradiction on the
      battery, and a verdict for each listed member. That the kernel was frozen before the
      sealed witnesses were drawn is protocol, not Coq: a kernel keyed on one document's
      text is otherwise admitted.
-   - The KILL fires only where layout is the obstacle (review 4, M4-1): SOME kernel that
-     meets the Obligations and the DesignRequirements, with no observer restriction,
-     decides d, and EVERY treatment is Outside on d. Without the first conjunct the KILL
-     held whenever the model has no verdict on d (a Stuck site, F21) or a world obligation
-     fails, whatever [same_obs] is.
+   - THE KILL: some kernel that meets the Obligations and the DesignRequirements and is
+     Pinned, with no observer restriction, decides d, and EVERY treatment is Outside on
+     d. So the KILL fires neither because the model has no verdict (a Stuck site, F21;
+     kill_has_verdict) nor because of where the body starts.
+   - A document the model is Stuck on is neither a PASS member nor a KILL witness
+     (pass_member_has_verdict, kill_has_verdict): AI-0c is GRAY on it by construction
+     (review 5, R5C-6).
    - All of it binds only with a step* that is not coarser than pdfTeX's program (Toy.v:
      a step* that runs the whole job in one step makes every configuration alike;
      NOTE.md §5). *)
+
+(* The bytes of `\begin{document}`. *)
+Definition begin_document : list Z :=
+  [92; 98; 101; 103; 105; 110; 123; 100; 111; 99; 117; 109; 101; 110; 116; 125].
+
+Fixpoint is_prefix (p t : list Z) : bool :=
+  match p, t with
+  | [], _ => true
+  | b :: p', b' :: t' => (b =? b') && is_prefix p' t'
+  | _ :: _, [] => false
+  end.
+
+(* (line, column) of the first occurrence of p in t: TeX's line number (from 1) and
+   loc - start, with input_line ending a line at LF, CR or CR LF (texmfmp.c). *)
+Fixpoint locate (p t : list Z) (line col : Z) {struct t} : option (Z * Z) :=
+  if is_prefix p t then Some (line, col) else
+  match t with
+  | [] => None
+  | b :: t' =>
+      if b =? 13 then
+        match t' with
+        | b2 :: t'' => if b2 =? 10 then locate p t'' (line + 1) 0 else locate p t' (line + 1) 0
+        | [] => None
+        end
+      else if b =? 10 then locate p t' (line + 1) 0
+      else locate p t' line (col + 1)
+  end.
+
+Definition body_pos (main : list Z) : option (Z * Z) := locate begin_document main 1 0.
+
+Inductive LvShape : Type := ShTerminal | ShFile | ShToks (ttype : Z).
+
+Definition lv_shape (lv : LevelView) : LvShape :=
+  match lv with LvTerminal => ShTerminal | LvFile _ _ _ _ => ShFile | LvToks ty _ _ => ShToks ty end.
+
+Definition ev_shape (e : option LevelEvent) : option (bool * nat) :=
+  match e with
+  | Some (EvPush _ d) => Some (true, d)
+  | Some (EvPop _ d) => Some (false, d)
+  | None => None
+  end.
+
+Definition present {X : Type} (o : option X) : bool :=
+  match o with Some _ => true | None => false end.
+
 Section Treatment.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
-          (same_obs : conf R -> conf R -> Prop).
+          (Inv : conf R -> Prop) (same_obs : conf R -> conf R -> Prop).
 
-Definition ObsClosed (P : conf R -> Prop) : Prop :=
-  forall c c', same_obs c c' -> P c -> P c'.
+(* d's body start: a boundary of the main file (the file level directly over the
+   terminal, under backed-up lists only) at or past (line, column) of d's literal
+   `\begin{document}`. A run's FIRST such configuration is where its body starts. *)
+Definition BodyStart (d : Doc) (c : conf R) : Prop :=
+  exists bl bc, body_pos (d_main d) = Some (bl, bc) /\
+  exists m l co s t p, Bnd L R c m l co s t p /\ (bl < l \/ (bl = l /\ bc <= co)).
+
+(* A kernel whose body starts where the statement says, reached without entering the page
+   builder on every pass its abstract files allow. *)
+Definition Pinned (K : Kernel L R) : Prop :=
+  (forall d cfg B, k_parse K d = Some (cfg, B) ->
+     forall c, k_body_start K cfg B c <-> BodyStart d c) /\
+  (forall d cfg B f fs a c, k_parse K d = Some (cfg, B) -> k_gamma_files K f fs ->
+     k_a0 K cfg f = Some a ->
+     Until R (BodyStart d) (fun _ => True) (start R (pass_io W d fs)) c ->
+     Until R (BodyStart d) (fun x => ~ PageStart R x) (start R (pass_io W d fs)) c).
+
+(* Some document's pass reaches c, from any file system. *)
+Definition Reached (c : conf R) : Prop := exists d fs, Reach R (start R (pass_io W d fs)) c.
 
 Definition ObsAdmissible : Prop :=
-  forall c c', same_obs c c' ->
-    dispatch R c = dispatch R c' /\ lev R c = lev R c' /\ scan R c = scan R c' /\
-    pb R c = pb R c' /\ l_stack L (store R c) = l_stack L (store R c') /\
-    l_history L (store R c) = l_history L (store R c').
+  (forall c, Reached c -> Inv c) /\
+  (forall c, same_obs c c) /\
+  (forall c c', same_obs c c' -> same_obs c' c) /\
+  (forall c1 c2 c3, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3) /\
+  (forall c c', same_obs c c' ->
+     present (dispatch R c) = present (dispatch R c') /\
+     ev_shape (lev R c) = ev_shape (lev R c') /\
+     present (pb R c) = present (pb R c') /\
+     option_map (map lv_shape) (l_stack L (store R c)) =
+       option_map (map lv_shape) (l_stack L (store R c')) /\
+     (hist_ok L R c <-> hist_ok L R c')).
+
+Definition ObsClosed (P : conf R -> Prop) : Prop :=
+  forall c c', Inv c -> Inv c' -> same_obs c c' -> P c -> P c'.
 
 Definition Treatment (K : Kernel L R) : Prop :=
-  Obligations E O W L R K /\ DesignRequirements W L R K /\
+  Obligations E O W L R K /\ DesignRequirements W L R K /\ Pinned K /\
   (forall a, ObsClosed (k_gamma K a)) /\
   (forall B u, ObsClosed (k_occurs K B u)) /\
   (forall key cs, In (key, cs) (k_cache K) -> ObsClosed (KeyHolds L R K key)).
@@ -1105,12 +1280,27 @@ Definition ai0c_pass_stmt (battery : list Witness) (members : list Doc) : Prop :
     Treatment K /\ ai0c_no_contradiction_stmt L R K battery /\
     Forall (fun d => is_outside (decide_doc L R K d) = false) members.
 
-(* KILL: a kernel that may see everything decides d, and every treatment is Outside. *)
+(* KILL: a pinned kernel that may see everything decides d, and every treatment is
+   Outside. *)
 Definition ai0c_kill_stmt (d : Doc) : Prop :=
   ObsAdmissible /\
   (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
-                           is_outside (decide_doc L R K0 d) = false) /\
+                           Pinned K0 /\ is_outside (decide_doc L R K0 d) = false) /\
   (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
+
+(* How the run from c ends. *)
+Definition RunEnds (c : conf R) (rc : Z) (pdf : bool) (err : option ErrInfo) : Prop :=
+  exists st, HaltsBefore R (fun _ => False) (fun _ => True) c rc st /\
+             ob_pdf O st = pdf /\ ob_err O st = err.
+
+(* d's body-start class is SPLIT: the configuration where d's first pass reaches its body
+   start is related by [same_obs] to a reached configuration, and the two runs do not end
+   the same way. *)
+Definition BodySplit (d : Doc) : Prop :=
+  exists c c',
+    Until R (BodyStart d) (fun _ => True) (start R (pass_io W d (io_fs (w_doc_io W d)))) c /\
+    Reached c' /\ same_obs c c' /\
+    ~ (exists rc pdf err, RunEnds c rc pdf err /\ RunEnds c' rc pdf err).
 
 End Treatment.
 
@@ -1189,10 +1379,15 @@ Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) :
 
 (* The relation and the function agree for EVERY deterministic pass, so no relational
    test can pass with a wrong LoopRel that the functional tests would catch (review 3,
-   F4: two wrong LoopRels passed all of version 3's tests). Proved in Proofs.v. So the
-   functional tests above are the only machine check that the loop is run_to_fixpoint's:
-   mutants/mutants.sh changes retry three ways and checks that they refuse each. Proofs.v
-   also shows, from LoopRel's functionality, that no toy has a second verdict. *)
+   F4: two wrong LoopRels passed all of version 3's tests). Proved in Proofs.v. So what
+   checks that the loop is run_to_fixpoint's is the functional loop's tests: the named
+   ones above, and LoopTable.v's table of all 340 pass sequences of length 1 to 4 (each
+   pass compiling or not, with or without a PDF, each with its own rc and error, and
+   Outside after the last), whose expected verdicts were generated by running
+   _oracle.py's own run_to_fixpoint on mocked passes (gen_loop_table.py). The named tests
+   alone let two natural wrong loops through (review 5, R5C-4, A5-2); mutants/mutants.sh
+   changes retry seven ways and checks that the table refuses each. Proofs.v also shows,
+   from LoopRel's functionality, that no toy has a second verdict. *)
 Definition loop_rel_agrees_stmt : Prop :=
   forall (Fx : Type) (p : Fx -> PassRes Fx) (f0 : Fx),
     (protocol_loop p f0 = KReady <-> exists e, LoopRel (rel_of p) 0 f0 VCompiles e) /\

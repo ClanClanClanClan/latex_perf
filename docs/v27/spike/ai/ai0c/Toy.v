@@ -1,22 +1,24 @@
-(* AI-0c part 1, version 5: the Obligations, the DesignRequirements and the Treatment of
+(* AI-0c part 1, version 6: the Obligations, the DesignRequirements and the Treatment of
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
-   1. The statements are not contradictory: a kernel exists that meets every one of them.
+   1. The statements are not contradictory: a kernel exists that meets every one of them,
+      with its body start PINNED to the literal \begin{document} (review 5, R5M-1).
    2. They do not discriminate on their own (review 3, H1, M4). The toy's step* has no
       intermediate configurations: one step runs the whole job at the next fuel. Under it
       no hole, no page-builder entry and no scan can occur, every configuration looks
       alike, and a kernel with one cache entry whose read set is EMPTY is a Treatment even
       for the coarsest admissible [same_obs] (all configurations alike): PASS (2) and (3)
-      hold for it (toy_pass) and the KILL cannot fire (toy_no_kill). So what the side
-      claims mean, and whether AI-0c's PASS (3) and KILL can discriminate, rest on AI-7's
-      step* being pdfTeX's program, statement by statement: NOTE.md §5 lists that as
-      trusted.
+      hold for it on every battery its protocol grades (toy_pass) and the KILL cannot fire
+      (toy_no_kill). With the body start pinned, what remains for AI-0c's PASS (3) and
+      KILL to discriminate rests on two things: AI-7's step* being pdfTeX's program,
+      statement by statement, and part (3)'s [same_obs] (NOTE.md §5, §6). Split.v shows
+      the KILL firing on a finer step* where a forgotten node list decides the outcome.
 
    Provenance: review 3's new-vacuity lens (~/.cache/lp-ai0c/review3/newvac/orig/NonVac.v),
    ported to version 4 and extended to the DesignRequirements and the Treatment. *)
 From Coq Require Import ZArith List Bool PArray Uint63 Lia.
 From PS Require Import Syntax Values Interp.
-From AI0c Require Import AI0c.
+From AI0c Require Import AI0c Proofs.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -190,34 +192,73 @@ Qed.
 
 Definition Otoy : Observation := mkObs (fun _ => true) (fun _ => None) (fun _ => []).
 
-(* A pass starts from exactly the files it is given (world_clears_stmt holds). *)
+(* A pass starts from exactly the files it is given (world_clears_stmt holds). The job's
+   stdin carries the main file's text, so the Layout can read the main file's position. *)
 Definition with_fs (x : io) (fs : fsnap) : io :=
   mkio (io_out x) (io_stdin x) (io_argv x) (io_char_signed x) (io_files x)
        (io_next_handle x) fs (io_env x) (io_kpse x) (io_kpsefind x) (io_in x) (io_gz x)
        (io_clock x) (io_cstate x).
-Definition Wtoy : World := mkWorld (fun _ => io0) with_fs (fun _ fs => fs) (fun _ => []).
+Definition doc_io (d : Doc) : io := mkio [] (d_main d) [] true [] 0 [] [] [] [] [] [] [] [].
+Definition Wtoy : World := mkWorld doc_io with_fs (fun _ fs => fs) (fun _ => []).
 
+(* The main file's level, at the position of the literal \begin{document} in the text. *)
+Definition toy_pos (st : state) : Z * Z :=
+  match body_pos (io_stdin (st_io st)) with Some p => p | None => (0, 0) end.
 Definition Ltoy : Layout :=
-  mkLayout (fun _ => Some [LvToks tt_backed_up 0 []]) (fun _ _ => None) (fun _ _ => None)
-           (fun _ _ => None) (fun _ => None) (fun _ => Some 0) [].
+  mkLayout (fun st => Some [LvFile 0 (fst (toy_pos st)) (snd (toy_pos st)) 0; LvTerminal])
+           (fun _ _ => None) (fun _ _ => None) (fun _ _ => None) (fun _ => None)
+           (fun _ => Some 0) [].
 
 Definition Rtoy : Resumable := Rdeep Etoy.
 
+Definition toy_parse (d : Doc) : option (Doc * unit) :=
+  match body_pos (d_main d) with Some _ => Some (d, tt) | None => None end.
+
 Definition Ktoy : Kernel Ltoy Rtoy :=
   mkKernel Ltoy Rtoy unit unit unit unit unit unit Doc unit unit
-    (fun d => Some (d, tt))                                   (* k_parse *)
+    toy_parse                                                 (* k_parse *)
     (fun _ => tt) (fun _ _ => Some tt) (fun _ _ => tt) (fun _ => tt)
     (fun _ _ => CutSeg (mkSeg tt []))                         (* k_cut *)
     [(mkKey tt [], [(tt, Ends 0 true None tt)])]              (* k_cache: an EMPTY read set *)
     (fun _ _ => true) (fun _ _ => true) (fun _ _ _ => Some true) (fun _ _ => false)
-    (fun _ => O) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
     (fun _ _ => True) (fun _ _ => True) (fun _ _ _ => True) (fun _ _ _ => True)
     (fun _ u _ => u = mkSeg tt [])                            (* k_occurs: the cut segment *)
     (fun _ _ _ _ => False)                                    (* k_segend *)
-    (fun _ _ c => snd c = 1%nat)                              (* k_body_start *)
+    (fun d _ c => BodyStart Ltoy Rtoy d c)                    (* k_body_start: PINNED *)
     (fun d => mkInst (e_rev Etoy) (io_char_signed (w_doc_io Wtoy d))
                      (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
     (fun _ _ => None).
+
+Lemma toy_parse_some : forall d cfg B, toy_parse d = Some (cfg, B) ->
+  cfg = d /\ exists bl bc, body_pos (d_main d) = Some (bl, bc).
+Proof.
+  intros d cfg B H. unfold toy_parse in H. destruct (body_pos (d_main d)) as [[bl bc]|] eqn:E;
+    [|discriminate]. injection H as <- _. eauto.
+Qed.
+
+Lemma toy_stack : forall d fs n bl bc, body_pos (d_main d) = Some (bl, bc) ->
+  l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, n)) = Some [LvFile 0 bl bc 0; LvTerminal].
+Proof.
+  intros d fs n bl bc E.
+  assert (Hp : toy_pos (e_init Etoy (pass_io Wtoy d fs)) = (bl, bc)).
+  { unfold toy_pos. change (io_stdin (st_io (e_init Etoy (pass_io Wtoy d fs)))) with (d_main d).
+    rewrite E. reflexivity. }
+  change (l_stack Ltoy (store Rtoy (pass_io Wtoy d fs, n))) with
+    (Some [LvFile 0 (fst (toy_pos (e_init Etoy (pass_io Wtoy d fs))))
+                    (snd (toy_pos (e_init Etoy (pass_io Wtoy d fs)))) 0; LvTerminal]).
+  rewrite Hp. reflexivity.
+Qed.
+
+(* Every configuration of a pass of d is a boundary of the main file at d's body position. *)
+Lemma toy_body_start : forall d fs n bl bc, body_pos (d_main d) = Some (bl, bc) ->
+  BodyStart Ltoy Rtoy d (pass_io Wtoy d fs, n).
+Proof.
+  intros d fs n bl bc E. exists bl, bc. split; [exact E|].
+  exists 0, bl, bc, 0, [], None. split.
+  - split; [reflexivity|]. rewrite (toy_stack d fs n bl bc E). reflexivity.
+  - right. split; lia.
+Qed.
 
 Lemma toy_halts_from : forall x n endP,
   (forall c, ~ endP c) ->
@@ -264,17 +305,18 @@ Proof.
   - intros B a c _ _. reflexivity.
   - intros a c _. split; [intros d H; discriminate|intros d []].
   - intros B u c c' [].
-  - intros a c _. exists [LvToks tt_backed_up 0 []]. split; reflexivity.
+  - intros a c _. eexists. split; reflexivity.
   - intros a d c H. discriminate.
-  - (* a0_sound *)
-    intros d cfg B f fs a _ _ _. exists (pass_io Wtoy d fs, 1%nat). split.
-    + apply until_one; [exact I|reflexivity|reflexivity].
+  - (* a0_sound: the body starts at the first configuration after the job's start *)
+    intros d cfg B f fs a Hp _ _. destruct (toy_parse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    exists (pass_io Wtoy d fs, 1%nat). split.
+    + apply until_one; [exact I|reflexivity|exact (toy_body_start d fs 1 bl bc E)].
     + split.
-      * right; left. exists tt_backed_up, 0, [], O, None. split; [reflexivity|].
-        exists []. split; reflexivity.
+      * left. exists 0, bl, bc, 0, [], None. split; [reflexivity|].
+        rewrite (toy_stack d fs 1 bl bc E). reflexivity.
       * split; [exists 0; split; [reflexivity|unfold warning_issued; lia]|exact I].
   - intros d cfg B _. exact I.
-  - intros d cfg B H. injection H as <- _. repeat split.
+  - intros d cfg B H. destruct (toy_parse_some _ _ _ H) as [-> _]. repeat split.
 Qed.
 
 Theorem toy_design : DesignRequirements Wtoy Ltoy Rtoy Ktoy.
@@ -287,37 +329,45 @@ Proof.
   - intros d fs. reflexivity.
 Qed.
 
-(* Even the coarsest observer equivalence admits this kernel: the step* is too coarse
-   for "without concrete layout" to mean anything (NOTE.md §5). *)
-Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) Ktoy.
+Lemma until_q : forall (R : Resumable) (P Q Q' : conf R -> Prop) a b,
+  (forall x, Q' x) -> Until R P Q a b -> Until R P Q' a b.
 Proof.
-  split; [exact toy_obligations|]. split; [exact toy_design|].
-  split; [intros a c c' _ _; exact I|]. split; [intros B u c c' _ H; exact H|].
-  intros key cs Hin c c' _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
+  intros R P Q Q' a b HQ H. induction H as [c c1 Hq Hs Hp | c c1 c' Hq Hs Hnp Hu IH].
+  - eapply until_one; [apply HQ|exact Hs|exact Hp].
+  - eapply until_more; [apply HQ|exact Hs|exact Hnp|exact IH].
+Qed.
+
+Theorem toy_pinned : Pinned Wtoy Ltoy Rtoy Ktoy.
+Proof.
+  split.
+  - intros d cfg B Hp c. destruct (toy_parse_some _ _ _ Hp) as [-> _]. reflexivity.
+  - intros d cfg B f fs a c _ _ _ H. eapply until_q; [|exact H]. intros x Hx. discriminate.
+Qed.
+
+Definition Itoy : conf Rtoy -> Prop := fun _ => True.
+Definition obs_toy : conf Rtoy -> conf Rtoy -> Prop := fun _ _ => True.
+
+(* Even the coarsest observer equivalence is admissible here, and admits this kernel: the
+   step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). *)
+Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy obs_toy.
+Proof.
+  split; [intros; exact I|]. split; [intros; exact I|]. split; [intros; exact I|].
+  split; [intros; exact I|].
+  intros c c' _. repeat split; exists 0; split; reflexivity || (unfold warning_issued; lia).
+Qed.
+
+Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy Ktoy.
+Proof.
+  split; [exact toy_obligations|]. split; [exact toy_design|]. split; [exact toy_pinned|].
+  split; [intros a c c' _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ H; exact H|].
+  intros key cs Hin c c' _ _ _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
   unfold KeyHolds. constructor.
 Qed.
 
-Theorem toy_ready : forall d, decide_doc Ltoy Rtoy Ktoy d = KReady.
-Proof. intros d. reflexivity. Qed.
-
-Lemma toy_admissible : ObsAdmissible Ltoy Rtoy (fun _ _ => True).
-Proof. intros c c' _. repeat split. Qed.
-
-(* PASS (2) and (3) hold for the toy with the coarsest observer equivalence... *)
-Theorem toy_pass : forall members,
-  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) [] members.
+Theorem toy_ready : forall d, body_pos (d_main d) <> None -> decide_doc Ltoy Rtoy Ktoy d = KReady.
 Proof.
-  intros members. split; [exact toy_admissible|]. exists Ktoy.
-  split; [exact toy_treatment|]. split; [intros w []|].
-  apply Forall_forall. intros d _. rewrite toy_ready. reflexivity.
-Qed.
-
-(* ...and the KILL cannot fire on any document: the toy kernel is a treatment that
-   decides it. *)
-Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy (fun _ _ => True) d.
-Proof.
-  intros d [_ [_ Hall]]. pose proof (Hall Ktoy toy_treatment) as H.
-  rewrite toy_ready in H. discriminate.
+  intros d H. unfold decide_doc. cbn [k_parse Ktoy]. unfold toy_parse.
+  destruct (body_pos (d_main d)); [reflexivity|contradiction].
 Qed.
 
 Theorem toy_protocol : forall d, Protocol Etoy Otoy Wtoy d VCompiles None.
@@ -327,4 +377,40 @@ Proof.
   - exists 3%nat, 0, (toy_halt_state (pass_io Wtoy d (io_fs (w_doc_io Wtoy d)))).
     split; [apply toy_job3|reflexivity].
   - exists 3%nat, 0, (toy_halt_state (pass_io Wtoy d [])). split; [apply toy_job3|reflexivity].
+Qed.
+
+(* A battery graded by this world's own protocol: every verdict grade is the model's. *)
+Definition graded (battery : list Witness) : Prop :=
+  forall w, In w battery -> forall v, w_grade w = OVerdict v ->
+    exists e, Protocol Etoy Otoy Wtoy (w_doc w) v e.
+
+(* PASS (2) and (3) hold for the toy with the coarsest observer equivalence, on every
+   battery its protocol grades, for any members whose main file has a body start
+   (review 5, A5-7)... *)
+Theorem toy_pass : forall battery members, graded battery ->
+  Forall (fun d => body_pos (d_main d) <> None) members ->
+  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy battery members.
+Proof.
+  intros battery members Hg Hm. split; [exact toy_admissible|]. exists Ktoy.
+  split; [exact toy_treatment|]. split.
+  - intros w Hin. unfold decide_doc. cbn [k_parse Ktoy]. unfold toy_parse.
+    destruct (body_pos (d_main (w_doc w))); [|exact I]. cbn.
+    destruct (w_grade w) as [v| |] eqn:Ew; try exact I.
+    destruct (Hg w Hin v Ew) as [e He].
+    destruct (protocol_functional Etoy Otoy Wtoy toy_fuel _ _ _ _ _ He (toy_protocol (w_doc w)))
+      as [-> _]. exact I.
+  - eapply Forall_impl; [|exact Hm]. intros d Hd. rewrite (toy_ready d Hd). reflexivity.
+Qed.
+
+(* ...and the KILL cannot fire on any document: where the main file has a body start the
+   toy kernel is a treatment that decides it, and where it has none no pinned kernel
+   decides it. *)
+Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy d.
+Proof.
+  intros d [_ [[K0 [Hob [_ [Hpin Ho]]]] Hall]].
+  destruct (body_pos (d_main d)) as [p|] eqn:E.
+  - pose proof (Hall Ktoy toy_treatment) as H.
+    rewrite toy_ready in H; [discriminate|congruence].
+  - rewrite (pinned_needs_body_start Etoy Otoy Wtoy Ltoy Rtoy K0 d Hpin Hob E) in Ho.
+    discriminate.
 Qed.

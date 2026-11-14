@@ -1,17 +1,27 @@
 #!/bin/zsh
-# Do the protocol-loop tests discriminate? (review 3, F4: two wrong LoopRels passed all of
-# version 3's tests.) Each mutant below changes one rule of LoopRel in a scratch copy of
-# AI0c.v. For each, Refute<M>.v must PROVE that loop_rel_agrees_stmt is false under the
-# mutant, and must FAIL to compile against the real AI0c.v. m1 must also be caught by
-# AI0c.v's own oscillating_rel test.
+# Do the protocol-loop tests discriminate? Every refusal below must be the RIGHT failure:
+# a compile error at the expected place with the expected message, never just "it did not
+# compile" (review 5, A5-5).
+#
+# LoopRel (review 3, F4: two wrong LoopRels passed all of version 3's tests). Each mutant
+# changes one rule of LoopRel in a scratch copy of AI0c.v. For each, Refute<M>.v must PROVE
+# loop_rel_agrees_stmt false under the mutant, and must fail INSIDE its proof against the
+# real AI0c.v. m1 must also be caught by one of AI0c.v's relational tests (an Example
+# *_rel).
 #   m1: lr_confirm keeps the first rc-0 pass's verdict, not the confirming pass's
 #   m2: lr_fail_last fires at any pass, not only the 3rd
 #   m3: lr_retry allows a 4th pass
-# And retry itself (review 4, A3: these passed every test of version 4), each of which
-# AI0c.v's own functional tests must refuse:
+# retry itself (review 4, A3; review 5, R5C-4, A5-2). Each mutant must leave AI0c.v
+# well-typed once its own tests are removed, and LoopTable.v's table, generated from
+# _oracle.py's run_to_fixpoint, must refuse it at loop_table_ok with eq_refl's
+# unification error; the number of table rows it gets wrong is printed.
 #   j1: the loop stops on "a PDF was written", not on rc 0
 #   j2: no confirming pass when the first rc 0 is on the 3rd pass
 #   j3: the cause beside a failing confirming pass is the first rc-0 pass's
+#   j4: the loop stops only on a pass that compiles (rc 0 and a PDF)
+#   j5: a confirming pass that does not compile goes back into the loop
+#   j6: the confirming pass's PDF is and-ed with the first rc-0 pass's
+#   j7: on the budget's last pass, an rc 0 without a PDF is final
 set -u
 here=${0:a:h}
 cd $here/..
@@ -21,6 +31,11 @@ export PATH=$HOME/.opam/l0-testing/bin:$PATH
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 fail=0
+cq() { coqc -Q $H2 PS -Q . AI0c "$@"; }
+errline() { print -r -- "$1" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+'; }
+example_at() {  # the Example (or Theorem) whose text contains line $2 of file $1
+  sed -n "1,${2}p" $1 | grep -oE '^(Example|Theorem) [A-Za-z0-9_]+' | tail -1 | sed 's/^[A-Za-z]* //'
+}
 mutate() {  # $1 = mutant, $2 = directory
   case $1 in
     m1) perl -0pi -e 's/LoopRel P k s \(verdict_of rc2 pdf2\) err2\./LoopRel P k s (verdict_of 0 pdf) err./' $2/AI0c.v ;;
@@ -34,15 +49,17 @@ for m in m1 m2 m3; do
   mutate $m $d
   if cmp -s AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply"; fail=1; continue; fi
   if [[ $m == m1 ]]; then
-    if ( cd $d && coqc -Q $H2 PS -Q . AI0c AI0c.v >/dev/null 2>&1 ); then
+    if out=$(cd $d && cq AI0c.v 2>&1); then
       echo "FAIL m1: AI0c.v's own tests did not catch it"; fail=1
     else
-      echo "ok m1: AI0c.v's relational tests refuse it"
+      ex=$(example_at $d/AI0c.v $(errline "$out"))
+      if [[ $ex == *_rel ]]; then echo "ok m1: AI0c.v's relational test $ex refuses it"
+      else print -r -- "$out" | head -3; echo "FAIL m1: refused outside a relational test ($ex)"; fail=1; fi
     fi
   fi
   # the refutation needs the mutant's definitions, not its (now failing) relational tests
   perl -0pi -e 's/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
-  if ( cd $d && coqc -Q $H2 PS -Q . AI0c AI0c.v >/dev/null 2>&1 && coqc -Q $H2 PS -Q . AI0c Refute$M.v >/dev/null 2>&1 ); then
+  if ( cd $d && cq AI0c.v >/dev/null 2>&1 && cq Refute$M.v >/dev/null 2>&1 ); then
     echo "ok $m: Refute$M.v proves loop_rel_agrees_stmt false under it"
   else
     echo "FAIL $m: Refute$M.v does not compile against the mutant"; fail=1
@@ -53,27 +70,50 @@ jmutate() {  # $1 = mutant, $2 = directory
     j1) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
     j2) perl -0pi -e 's/(      if rc =\? 0 then\n)(        match pass f\x27 with\n        \| POutside w => KOutside w\n        \| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2\n        end\n)/$1        match left\x27 with\n        | O => kverdict_of rc pdf err\n        | S _ =>\n$2        end\n/' $2/AI0c.v ;;
     j3) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err/' $2/AI0c.v ;;
+    j4) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
+    j5) perl -0pi -e 's/\| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/| PEnded rc2 pdf2 err2 f2 => if (rc2 =? 0) && pdf2 then kverdict_of rc2 pdf2 err2 else match left\x27 with O => kverdict_of rc2 pdf2 err2 | S _ => retry pass left\x27 f2 end/' $2/AI0c.v ;;
+    j6) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 (pdf && pdf2) err2/' $2/AI0c.v ;;
+    j7) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && (pdf || negb (Nat.eqb left\x27 O)) then\n        match pass f\x27 with/' $2/AI0c.v ;;
   esac
 }
-for m in j1 j2 j3; do
-  d=$tmp/$m; mkdir -p $d; cp AI0c.v $d/
+tabline=$(grep -n '^Example loop_table_ok ' LoopTable.v | cut -d: -f1)
+[[ -n $tabline ]] || { echo "FAIL: LoopTable.v has no loop_table_ok"; exit 1; }
+for m in j1 j2 j3 j4 j5 j6 j7; do
+  d=$tmp/$m; mkdir -p $d; cp AI0c.v LoopTable.v $d/
   jmutate $m $d
   if cmp -s AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply"; fail=1; continue; fi
-  if out=$(cd $d && coqc -Q $H2 PS -Q . AI0c AI0c.v 2>&1); then
-    echo "FAIL $m: AI0c.v's tests did not catch it"; fail=1
-  else
-    ln=$(print -r -- "$out" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+')
-    ex=$(sed -n "1,${ln}p" $d/AI0c.v | grep -oE '^Example [A-Za-z0-9_]+' | tail -1)
-    echo "ok $m: AI0c.v's tests refuse it (${ex#Example }, line $ln)"
+  # the mutant must be well-typed: AI0c.v without its own tests compiles
+  perl -0pi -e 's/\nExample [A-Za-z0-9_]+\b[^.]*?:= eq_refl\.\n/\n/gs; s/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
+  if grep -q '^Example' $d/AI0c.v; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
+  if ! out=$(cd $d && cq AI0c.v 2>&1); then
+    print -r -- "$out" | head -3; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
   fi
+  if out=$(cd $d && cq LoopTable.v 2>&1); then
+    echo "FAIL $m: the loop table did not catch it"; fail=1; continue
+  fi
+  ln=$(errline "$out")
+  if [[ $ln != $tabline || $out != *'The term "eq_refl" has type'* || \
+        $out != *'(cannot unify "table_failures" and "[]")'* ]]; then
+    print -r -- "$out" | head -4; echo "FAIL $m: LoopTable.v failed for another reason"; fail=1; continue
+  fi
+  { sed -n "1,$((tabline - 1))p" $d/LoopTable.v
+    print "Eval vm_compute in List.length table_failures." } > $d/Count.v
+  cnt=$(cd $d && cq Count.v 2>&1 | grep -oE '= [0-9]+%nat' | grep -oE '[0-9]+')
+  echo "ok $m: the loop table refuses it at loop_table_ok (${cnt:-?} of 340 rows wrong)"
+  [[ -n $cnt && $cnt -gt 0 ]] || { echo "FAIL $m: could not count the rows it gets wrong"; fail=1; }
 done
 r=$tmp/real; mkdir -p $r; cp AI0c.v mutants/Refute*.v $r/
-( cd $r && coqc -Q $H2 PS -Q . AI0c AI0c.v >/dev/null 2>&1 ) || { echo "FAIL: real AI0c.v"; exit 1; }
+( cd $r && cq AI0c.v >/dev/null 2>&1 ) || { echo "FAIL: real AI0c.v"; exit 1; }
 for M in M1 M2 M3; do
-  if ( cd $r && coqc -Q $H2 PS -Q . AI0c Refute$M.v >/dev/null 2>&1 ); then
+  if out=$(cd $r && cq Refute$M.v 2>&1); then
     echo "FAIL: Refute$M.v compiles against the REAL AI0c.v"; fail=1
   else
-    echo "ok: Refute$M.v fails against the real AI0c.v"
+    ln=$(errline "$out"); pf=$(grep -n '^Proof\.' $r/Refute$M.v | head -1 | cut -d: -f1)
+    if [[ -n $ln && -n $pf ]] && (( ln > pf )) && [[ $out != *"Syntax error"* && $out != *"was not found"* && $out != *"Cannot find"* ]]; then
+      echo "ok: Refute$M.v fails inside its proof against the real AI0c.v (line $ln)"
+    else
+      print -r -- "$out" | head -3; echo "FAIL: Refute$M.v fails for another reason"; fail=1
+    fi
   fi
 done
 exit $fail

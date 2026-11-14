@@ -627,6 +627,37 @@ What `build.sh` checks, each stage failing closed:
    well-typed and refused by the loop table at `loop_table_ok` with `eq_refl`'s
    unification error.
 
-The gates were tested on planted violations [M], each in a fresh copy of the committed
-tree, refused at the stage meant to catch it. The table and its outputs are in
-`~/.cache/lp-ai0c/v6plants/`.
+The gates were tested on 23 planted violations [M]. Each was planted in a fresh
+`git archive` of commit 725ed868 (`~/.cache/lp-ai0c/v6plants/plant.sh`), and `build.sh`
+was run on it; one `.out` per case and `summary.txt` are beside the script. Every plant was
+refused at the stage meant to catch it, and the failure names the culprit. The unmodified
+control passed: `ALL OK EXCEPT the oracle excerpt's provenance: git cannot see 15c59737
+here`, since the copy is outside the repository. Plants marked "grep off" also removed the
+grep line that would have caught them first, so the later stage is tested on its own.
+
+| planted | refused by |
+|---|---|
+| `Module PrimInt63. Theorem cheat ...` (review 4, A1) | the grep (`Module`) |
+| a top-level `Hypothesis cheat_v : False` used by a lemma | coqchk (`AI0c.Toy.cheat_v`) |
+| a lemma using `functional_extensionality` | the audit (`Coq.Logic.FunctionalExtensionality.functional_extensionality_dep`) |
+| `Admitted` in a comment | the grep |
+| P1: funext inside `Proofs.ready_iff`'s proof, with `Toy.ready_iff := tt` shadowing it (review 5, A5-1) | the audit, by the qualified name `AI0c.Proofs.ready_iff` |
+| P2: `Add Search Blacklist "ready_iff"` | the grep (`Blacklist`); grep off: "the search blacklist is not empty" |
+| P3: a funext lemma named `cause_é` | the audit |
+| P4: a funext lemma declared `#[local]` | the grep (an attribute); grep off: the audit |
+| P5: funext lemmas named `cause_subproof` and `Private_cause` | the audit (blacklist emptied) |
+| P6: `Definition pa_ax := PArray.array_ext` (review 5, A5-3) | the audit (`Coq.Array.PArray.array_ext` is an Axiom, not a Primitive) |
+| P7: `Local Definition` of funext | the grep (a Local declaration) |
+| P8: `classic`, under the name `toy_fuel` that Toy.v also uses (review 5, R5C-5) | the audit (`Coq.Logic.Classical_Prop.classic`) |
+| P9: `Proofs.ready_iff` restated as `True`, the real theorem renamed | `Check.v`'s typed check |
+| T1: one row of `LoopTable.v` changed | "LoopTable.v is not the generator's output" |
+| T2: the oracle excerpt changed to stop on a compile, its sha256 header recomputed | the same |
+| T3: T2 plus `LoopTable.v` regenerated from the changed excerpt | `LoopTable.v`'s `loop_table_ok` (the real loop disagrees); inside the repository the provenance check also refuses it |
+| K1: coqchk's header renamed `* Axioms (126):`, a foreign axiom added (review 5, A5-4) | coqchk's grammar |
+| K2: a foreign axiom on the `* Axioms:` line | coqchk's grammar |
+| K3: coqchk prints nothing | coqchk's grammar |
+| J0: mutant j1 made a syntax error (review 5, A5-5) | `mutants.sh`: "the mutant is not well-typed" |
+
+The run on the commit before 725ed868 (`v6plants/run934e2d3d/`) refused all 23 as well,
+but printed `Constant ` with no name for the funext cases: Coq wrapped the long qualified
+name onto the next line. 725ed868 prints wide, and the names appear.

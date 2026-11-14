@@ -23,13 +23,25 @@ for f in Syntax Values Interp; do
   ( cd $H2 && coqc -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
   echo "ok $H2/$f.v"
 done
-# LoopTable.v must be what the generator makes from the oracle's code.
+# LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
+# excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
+# copy outside the repository it cannot, and the last line says so).
 tmpd=$(mktemp -d) || exit 1
 trap 'rm -rf $tmpd' EXIT
-python3 -I gen_loop_table.py 15c59737 $tmpd/LoopTable.v >/dev/null \
+python3 -I gen_loop_table.py $tmpd/LoopTable.v >/dev/null \
   || { echo "FAIL: gen_loop_table.py"; exit 1; }
 cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
-echo "ok LoopTable.v is gen_loop_table.py's output from 15c59737:scripts/tools/_oracle.py"
+if git cat-file -e '15c59737^{commit}' 2>/dev/null; then
+  python3 -I gen_loop_table.py --extract 15c59737 $tmpd/oracle_excerpt.py \
+    || { echo "FAIL: could not extract the oracle's code at 15c59737"; exit 1; }
+  cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
+    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at 15c59737"; exit 1; }
+  prov=""
+  echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c59737:scripts/tools/_oracle.py's code"
+else
+  prov=" EXCEPT the oracle excerpt's provenance: git cannot see 15c59737 here"
+  echo "ok LoopTable.v is gen_loop_table.py's output; NOT CHECKED here: that oracle_excerpt.py is the oracle's code"
+fi
 for f in $FILES Check; do
   coqc -Q $H2 PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"
@@ -144,4 +156,4 @@ echo "audit: $n constants, $blocks blocks, $closed closed; $nused assumptions us
 # 4. The protocol tests discriminate: three wrong LoopRels proved wrong, seven wrong
 #    retries refused by the loop table, each at the table's own check.
 mutants/mutants.sh || { echo "FAIL: mutants"; exit 1; }
-echo "ALL OK"
+echo "ALL OK$prov"

@@ -8,12 +8,15 @@ error tag i. A pass the sequence does not have is Outside (the Coq toy returns
 POutside WNoSummary), so a loop that runs one pass too many, or reports another pass's
 result, disagrees with some row.
 
-    ./gen_loop_table.py [REV [OUT]]   # REV defaults to 15c59737 (origin/main when
-                                      # written); OUT to LoopTable.v
+    ./gen_loop_table.py [OUT]              # from the committed excerpt; OUT defaults to
+                                           # LoopTable.v
+    ./gen_loop_table.py --extract REV OUT  # re-extract the excerpt from
+                                           # `git show REV:scripts/tools/_oracle.py`
 
-The source is read with `git show REV:scripts/tools/_oracle.py`; the two definitions used
-are taken from it verbatim (ast.get_source_segment) and their sha256 is written into the
-generated file, with the row count.
+The excerpt, oracle_excerpt.py, holds the oracle's MAX_PASSES, OracleRun (with its
+decorator) and run_to_fixpoint VERBATIM (ast.get_source_segment, the method dedented),
+under a header that names the revision and the sha256 of the text below it. Generating
+needs no git; build.sh re-extracts and compares wherever git can see the revision.
 """
 import ast
 import dataclasses
@@ -23,36 +26,51 @@ import subprocess
 import sys
 import textwrap
 
-REV = sys.argv[1] if len(sys.argv) > 1 else "15c59737"
-SRC = subprocess.run(["git", "show", f"{REV}:scripts/tools/_oracle.py"],
-                     check=True, capture_output=True, text=True).stdout
-TREE = ast.parse(SRC)
+EXCERPT = "oracle_excerpt.py"
+HDR = "# VERBATIM from {rev}:scripts/tools/_oracle.py by gen_loop_table.py --extract; do not edit.\n"
 
 
-def one(pred, what):
-    hits = [n for n in ast.walk(TREE) if pred(n)]
-    if len(hits) != 1:
-        sys.exit(f"expected exactly one {what}, found {len(hits)}")
-    return hits[0]
+def extract(rev):
+    src = subprocess.run(["git", "show", f"{rev}:scripts/tools/_oracle.py"],
+                         check=True, capture_output=True, text=True).stdout
+    tree = ast.parse(src)
+
+    def one(pred, what):
+        hits = [n for n in ast.walk(tree) if pred(n)]
+        if len(hits) != 1:
+            sys.exit(f"expected exactly one {what}, found {len(hits)}")
+        return hits[0]
+
+    cls = one(lambda n: isinstance(n, ast.ClassDef) and n.name == "OracleRun", "class OracleRun")
+    fn = one(lambda n: isinstance(n, ast.FunctionDef) and n.name == "run_to_fixpoint",
+             "def run_to_fixpoint")
+    mp = one(lambda n: isinstance(n, ast.Assign) and any(
+        isinstance(t, ast.Name) and t.id == "MAX_PASSES" for t in n.targets), "MAX_PASSES =")
+    decos = [ast.get_source_segment(src, d) for d in cls.decorator_list]
+    body = (ast.get_source_segment(src, mp) + "\n\n" + "\n".join("@" + d for d in decos) + "\n"
+            + ast.get_source_segment(src, cls) + "\n\n"
+            + textwrap.dedent(ast.get_source_segment(src, fn)) + "\n")
+    return (HDR.format(rev=rev) + "# sha256 of the text below this line: "
+            + hashlib.sha256(body.encode()).hexdigest() + "\n" + body)
 
 
-cls = one(lambda n: isinstance(n, ast.ClassDef) and n.name == "OracleRun", "class OracleRun")
-fn = one(lambda n: isinstance(n, ast.FunctionDef) and n.name == "run_to_fixpoint",
-         "def run_to_fixpoint")
-mp = one(lambda n: isinstance(n, ast.Assign) and any(
-    isinstance(t, ast.Name) and t.id == "MAX_PASSES" for t in n.targets), "MAX_PASSES =")
-max_passes = ast.literal_eval(mp.value)
+if len(sys.argv) > 1 and sys.argv[1] == "--extract":
+    open(sys.argv[3], "w").write(extract(sys.argv[2]))
+    sys.exit(0)
 
-cls_src = ast.get_source_segment(SRC, cls)
-decos = [ast.get_source_segment(SRC, d) for d in cls.decorator_list]
-fn_src = textwrap.dedent(ast.get_source_segment(SRC, fn))
-used = "\n".join("@" + d for d in decos) + "\n" + cls_src + "\n\n" + fn_src
-digest = hashlib.sha256(used.encode()).hexdigest()
+text = open(EXCERPT).read()
+lines = text.split("\n", 2)
+if not (lines[0].startswith("# VERBATIM from ") and lines[1].startswith("# sha256 of the text below this line: ")):
+    sys.exit(f"{EXCERPT}: bad header")
+REV = lines[0][len("# VERBATIM from "):].split(":", 1)[0]
+digest = lines[1].rsplit(" ", 1)[1]
+used = lines[2]
+if hashlib.sha256(used.encode()).hexdigest() != digest:
+    sys.exit(f"{EXCERPT}: the text does not match its header's sha256")
 
-ns = {"dataclass": dataclasses.dataclass, "MAX_PASSES": max_passes,
-      "PROTOCOL_CLOCK": "protocol", "Path": lambda p: p}
-exec(compile("from __future__ import annotations\n" + used, "_oracle.py", "exec"), ns)
-OracleRun, run_to_fixpoint = ns["OracleRun"], ns["run_to_fixpoint"]
+ns = {"dataclass": dataclasses.dataclass, "PROTOCOL_CLOCK": "protocol", "Path": lambda p: p}
+exec(compile("from __future__ import annotations\n" + used, EXCERPT, "exec"), ns)
+OracleRun, run_to_fixpoint, max_passes = ns["OracleRun"], ns["run_to_fixpoint"], ns["MAX_PASSES"]
 fields = [f.name for f in dataclasses.fields(OracleRun)]
 if fields != ["rc", "passes", "pdf", "timed_out"]:
     sys.exit(f"OracleRun's fields changed: {fields}")
@@ -105,9 +123,9 @@ for _, e in rows:
     counts[k] = counts.get(k, 0) + 1
 
 out = [
-    f"(* GENERATED by gen_loop_table.py from {REV}:scripts/tools/_oracle.py; do not edit.",
-    f"   It ran the oracle's own OracleRun and run_to_fixpoint (MAX_PASSES = {max_passes};",
-    f"   sha256 of their source {digest}) on mocked passes.",
+    f"(* GENERATED by gen_loop_table.py from oracle_excerpt.py, verbatim from",
+    f"   {REV}:scripts/tools/_oracle.py; do not edit. It ran the oracle's own OracleRun and",
+    f"   run_to_fixpoint (MAX_PASSES = {max_passes}; excerpt sha256 {digest}) on mocked passes.",
     "   A row is (pass outcomes, expected verdict): each outcome is (rc is 0, a PDF was",
     "   written); pass i (from 0) has rc 0 or i+1 and error tag i, and a pass past the",
     "   sequence is Outside. Rows: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))
@@ -149,5 +167,5 @@ out += [
     "Example loop_table_ok : table_failures = [] := eq_refl.",
     "",
 ]
-open(sys.argv[2] if len(sys.argv) > 2 else "LoopTable.v", "w").write("\n".join(out))
+open(sys.argv[1] if len(sys.argv) > 1 else "LoopTable.v", "w").write("\n".join(out))
 print(f"LoopTable.v: {len(rows)} rows ({counts}); oracle source sha256 {digest}")

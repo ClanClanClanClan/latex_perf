@@ -12,6 +12,11 @@
    kpass_exact_stmt asks the triple exact only where it is stated (§10); and BodySplit and
    PageSplit compare the GRADED outcome (GradedIn, §10b), on any pass the protocol runs in
    its role (RunsAs), not the first pass's (rc, pdf, err).
+   VERSION 12 (part 2; review 11, R11F-2, R11X-1): [twin] is ALIGNED on the input (§3: a
+   twin has consumed the same input, (A1)-(A3)), and the bounds of ObsAdmissible use only
+   twins that keep what same_obs must keep (twinK = twin /\ Keeps, §10b), so no twin pair
+   can refute admissibility through adm_keeps (Proofs.v, keeps_chain, keeps_admissible;
+   Sentinels.v §I ports review 11's CatConflict.v and builds cq0's shape).
    VERSION 11. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
@@ -465,14 +470,43 @@ Record Resumable : Type := mkRes {
      computes on that layout, never free values (R10F-1, R10F-5, R10F-6).
      [twin c c'] holds iff c' is a configuration of a pdfTeX_L run from the same pass start
      as c's (pdfTeX's own decisions are one choice, so twin is reflexive), at the same
-     program point, agreeing with c up to renamed pointers on everything except:
+     program point, ALIGNED with c on the input, and agreeing with c up to renamed pointers
+     on everything except (i)-(iii) below. ALIGNED (version 12; review 11, R11F-2): c' has
+     consumed the same input as c, which is pdftex.web's input state, the globals twin/G.txt
+     marks <A> [R]:
+     (A1) the same files open, in the same order: in_open (l.7801), open_parens (l.7802),
+          input_file[1..in_open] (l.7803), the FILE levels of input_stack and cur_input
+          (l.7697, l.7700: state, index, start, loc, limit, name), e-TeX's grp_stack and
+          if_stack (l.38782-38783), eof_seen (l.37297) and the \scantokens pseudo files
+          (pseudo_files, l.38485);
+     (A2) in each, the same line and read position: line and line_stack (l.7804-7805), the
+          buffer's bytes from each file level's start to its limit with its loc, first and
+          last (l.1039-1041), and force_eof (l.8825), so the same bytes remain to be read;
+     (A3) the same \openin and \read positions: read_open[0..16] and read_file[0..15]
+          (l.11581-11582).
+     input_ptr (l.7698), the stack's height, is fixed by (A1) and by Keeps (§10b) alike. The
+     input stack's TOKEN-LIST levels are not input: Keeps keeps their kind and token type
+     (in Coq), and their contents (a macro's body, the parameters on param_stack, l.7976) may
+     differ where they come from G. Two configurations of one run at different input
+     positions are therefore not twins (review 11's ts3: the 2nd and 3rd \par entries of one
+     line, whose \catcode64 differ). The exceptions:
      (i)   node-list contents and allocation effects (which mem cells hold the nodes, the
            allocator's free lists, memory statistics);
      (ii)  G, the globals and eqtb entries the routines of D1-D3 and of the downstream list
-           assign, and what they point to. NOTE.md §5 lists G in full, by the method of
-           twin/gscan.py: every assignment in those routines' bodies and in every routine
-           they call but the allocator's (twin/G.txt: 409 of the 564 globals pdftex.web
-           declares, each with its assignment lines). Among them: page_so_far (l.27918;
+           assign, and what they point to, less the input state (A1)-(A3). NOTE.md §5 lists G
+           in full, by the method of twin/gscan.py (version 12: WEB's control texts blanked
+           before braces are matched, macro and nested-bracket left sides parsed, and a
+           RECALL check that fails the scan on a ":=" of a scanned body it blanks without
+           cause or leaves unparsed): every assignment in those routines' bodies and in every
+           routine they call but the allocator's (twin/G.txt: 453 of the 568 globals
+           pdftex.web and tex.ch declare, each with its assignment lines; 16 of them input
+           state, so 437 may differ). Its eqtb part is the entries those routines' runs
+           assign (twin/G.txt's 38 eqtb sites; where the location comes from the document's
+           tokens, eq_define's p in prefixed_command reached through fin_align's
+           do_assignments, it is the entries that run assigns) and, as a class, the output
+           routine's run below; NOT the document's own copies of a layout value made by
+           other code (\count1=\prevgraf in the body, an \edef of \the\pagetotal; NOTE.md
+           §5, "What G does not contain"). Among them: page_so_far (l.27918;
            build_page l.28220-28237);
            the page builder's state, page_contents, page_max_depth, best_page_break,
            least_page_cost, best_size and the page insertion nodes (l.27836-27840,
@@ -491,7 +525,9 @@ Record Resumable : Type := mkRes {
            history (begin_diagnostic l.6214, which the box warnings call); pdfTeX's position
            registers (pdf_last_x_pos, pdf_last_y_pos l.35180-35181; ship_out l.37059-37063)
            and object numbering (obj_ptr l.16743; pdf_create_obj l.16822); the expanded
-           fonts hpack makes (auto_expand_font, l.17417-17450); and, as a class, every
+           fonts hpack makes, which are values and never freed, so G and not (i)
+           (auto_expand_font, l.17417-17459, with hash through font_id_text l.17422, and the
+           strings expand_font_name makes, str_start l.1335); and, as a class, every
            global and eqtb entry the output routine's run assigns;
      (iii) O_L, what ship_out writes: the PDF bytes, and the expansions of deferred \write,
            \special and pdfTeX whatsits into their files (write_out l.36094, out_what
@@ -511,9 +547,13 @@ Record Resumable : Type := mkRes {
      excluded by any Coq check. A twin's values are values pdfTeX computes on real material,
      so a twin overflows an int32 sum only where some pdfTeX_L layout of the same material
      does (R10F-5; NOTE.md §6). [twin] is what an admissible [same_obs] may forget at most
-     and must forget at least, and what Inv may add to the reached configurations:
-     ObsAdmissible (§10b) bounds part (3)'s invariant and observer equivalence from below
-     AND from above by it, in Coq. TRUSTED, like [scan]'s flag: AI-7 defines it against the
+     and must forget at least, and what Inv may add to the reached configurations, among the
+     twins that keep what same_obs must keep: ObsAdmissible (§10b) bounds part (3)'s
+     invariant and observer equivalence from below AND from above by twinK, in Coq (version
+     12; review 11, R11F-2: where layout changes a kept item, an output routine's run
+     assigning a \catcode by page, the configurations after the change have no twin the
+     bounds use that differs in it, and abstraction is forced at the last twinK pair before
+     the change; NOTE.md §6). TRUSTED, like [scan]'s flag: AI-7 defines it against the
      program text, nothing here checks it (NOTE.md §5). How LARGE it is, is the owner's
      decision (NOTE.md §6): D1-D3 include layouts pdfTeX would not choose under the
      document's own \tolerance, \looseness or \vsize, and a smaller twin would limit them to
@@ -1563,9 +1603,10 @@ End Judgement.
      documents out of KILL witnesses as well as out of PASS members.
    - [same_obs] is §3.1's observer equivalence, a parameter part (3) fixes. It must be
      ADMISSIBLE: an equivalence (review 5, R5M-7) that relates every two configurations
-     of Inv that are twins (adm_obs_lower; review 7, R7F-2), relates two configurations of
-     Inv only if a chain of twins joins them (adm_obs_upper: the reflexive, symmetric and
-     transitive closure of [twin]; review 8, R8F-2), and keeps what the
+     of Inv that are twins keeping what it keeps (adm_obs_lower over twinK; review 7, R7F-2;
+     version 12), relates two configurations of Inv only if a chain of such twins joins them
+     (adm_obs_upper: the reflexive, symmetric and transitive closure of twinK; review 8,
+     R8F-2), and keeps (Keeps, adm_keeps) what the
      Obligations read at a configuration of γ and what the Layout names outside node
      lists: the dispatch SHAPE (big_switch or reswitch, and the reswitch's cmd, but not
      chr or cs, which with e-TeX's sparse registers can be a mem pointer), lev's shape
@@ -1573,9 +1614,14 @@ End Judgement.
      return are not related; review 6, R6M-7), the input stack's shape (level kinds,
      token types, height), whether history lets the run go on (hist_ok, which every Post
      needs where it starts), every \catcode and \endlinechar (eqtb entries, which node
-     lists do not change; review 6, R6C-5; since version 11 a twin may differ in them only
-     where an output routine's run assigns them differently on two layouts, which leaves no
-     pair admissible, NOTE.md §6). It need NOT keep pointers, positions, unread
+     lists do not change; review 6, R6C-5). Since version 11 a twin may differ in them
+     where an output routine's run assigns them differently on two layouts (review 11's
+     cq0/cq1, an \ifdim\pagetotal test around \catcode64=11), and version 11's bounds,
+     over every twin, then left no pair admissible for any document (R11F-2, R11X-1: not
+     a question of measurement, since ObsAdmissible ranges over every document); since
+     version 12 the bounds use twinK, which leaves such a pair out, and the KILL or Outside
+     is found at the last page builder entry before the change, where the twins still keep
+     the item (Sentinels.v §I). It need NOT keep pointers, positions, unread
      tokens, level labels, scan's pointer or history's value (review 5, R5C-2): those
      differ between configurations whose node lists differ, since tokens and character
      nodes share one free list (pdftex.web l.3117-3157, l.9100, l.28850), and box
@@ -1583,9 +1629,9 @@ End Judgement.
      degenerate treatments.
    - [Inv] is part (3)'s INVARIANT (review 6, R6C-2, R6M-2, F6-3, A6-1): every pass starts
      in it, step keeps it, on every step from it the stack's height is coherent
-     (HeightStep), it contains every twin of a reached configuration (adm_inv_lower;
+     (HeightStep), it contains every twin (twinK) of a reached configuration (adm_inv_lower;
      review 7, R7F-2), and it holds nothing else: every configuration of Inv is reached by
-     a run from a reached configuration or from one of its twins (adm_inv_upper; review 8,
+     a run from a reached configuration or from one of its twins (twinK; adm_inv_upper; review 8,
      R8F-2). So Inv is NOT a free parameter: it is exactly that set (Proofs.v,
      inv_determined), fixed by [twin], and part (3) chooses only [same_obs]. Proofs.v's
      run lemmas hold from any configuration of Inv, not only from one job's reached ones,
@@ -1634,7 +1680,8 @@ End Judgement.
      graded, and it has twins like every pass]. On real
      LaTeX BodySplit FAILS (review 10, R10F-3) [I from M: review 10's constructed
      startstate.tex and box27.log found only \@arstrutbox laid out before
-     \documentclass]: under §3's twin the twins of a pass's first boundary differ only in
+     \documentclass]: under §3's twin, ALIGNED on the input (A1)-(A3) since version 12,
+     the twins of a pass's first boundary have consumed the same input and differ only in
      what layout has done before it, so a document that does not read that box before a
      tabular has no split there, and kill_of_split cannot fire on it. Version 11's route is
      a split at ONE page builder entry after the body start (PageSplit; Proofs.v,
@@ -1823,6 +1870,28 @@ Definition ev_shape (e : option LevelEvent) : option (bool * nat) :=
 Definition disp_shape (o : option (option (Z * Z * Z))) : option (option Z) :=
   option_map (option_map (fun p => fst (fst p))) o.
 
+(* Version 12 (review 11, R11F-2, R11X-1): what an admissible same_obs must keep (adm_keeps,
+   below): what the Obligations read at a configuration of γ and what the Layout names outside
+   node lists (§10's list). And the twins the bounds of ObsAdmissible use: twins that keep
+   it. Version 11's bounds used every twin, so ONE twin pair anywhere that differed in a kept
+   item (a \catcode an output routine's run assigns by page: review 11's cq0/cq1) made every
+   (Inv, same_obs) inadmissible, and PASS and KILL false for every document (Sentinels.v §I,
+   cat_conflict11). With twinK no pair can (Proofs.v, keeps_chain, keeps_admissible). Keeps
+   is in Coq and not a field of Resumable because it reads the Layout, which Resumable does
+   not have. *)
+Definition Keeps (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
+  disp_shape (dispatch R c) = disp_shape (dispatch R c') /\
+  ev_shape (lev R c) = ev_shape (lev R c') /\
+  pb R c = pb R c' /\
+  option_map (map lv_shape) (l_stack L (store R c)) =
+    option_map (map lv_shape) (l_stack L (store R c')) /\
+  (hist_ok L R c <-> hist_ok L R c') /\
+  (forall b, l_cat L (store R c) b = l_cat L (store R c') b) /\
+  l_endlinechar L (store R c) = l_endlinechar L (store R c').
+
+Definition twinK (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
+  twin R c c' /\ Keeps L R c c'.
+
 (* Version 12 (review 11, R11F-1): the role of a pass in the protocol: the loop's pass k
    (from 0), whose rc decides whether the loop confirms or retries, or the confirming pass,
    whose (rc, pdf) is the verdict. *)
@@ -1891,29 +1960,27 @@ Definition Halts (c : conf R) : Prop :=
    fire over a pair that forgets state no layout holds (Kill68, refuted in Sentinels.v),
    and an observer equivalence could relate configurations of different documents
    (Toy.v's obs_toy, now not admissible: toy_obs_not_admissible). With all four, Inv is
-   determined by [twin] (Proofs.v, inv_determined). *)
+   determined by [twin] (Proofs.v, inv_determined). Since version 12 (review 11, R11F-2) the
+   four bounds are over twinK, the twins that keep what adm_keeps keeps (Keeps, above):
+   adm_keeps then holds on every chain of them (Proofs.v, keeps_chain), and wherever Inv
+   meets its own bounds the closure of twinK is an admissible same_obs (keeps_admissible),
+   so the lower bounds can no longer conflict with adm_keeps. Under version 11's bounds one
+   reached configuration with a twin of another \catcode refuted ObsAdmissible for every
+   (Inv, same_obs) of every document (Sentinels.v §I, cat_conflict11). *)
 Record ObsAdmissible : Prop := mkAdmissible {
   adm_start : forall d fs, Inv (start R (pass_io W d fs));
   adm_step : forall c c1, Inv c -> step R c = SNext c1 -> Inv c1;
   adm_height : forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1;
-  adm_inv_lower : forall c c', Reached c -> twin R c c' -> Inv c';
+  adm_inv_lower : forall c c', Reached c -> twinK L R c c' -> Inv c';
   adm_inv_upper : forall c, Inv c ->
-    exists c0 c1, Reached c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c;
+    exists c0 c1, Reached c0 /\ (c1 = c0 \/ twinK L R c0 c1) /\ Reach R c1 c;
   adm_refl : forall c, same_obs c c;
   adm_sym : forall c c', same_obs c c' -> same_obs c' c;
   adm_trans : forall c1 c2 c3, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3;
-  adm_obs_lower : forall c c', Inv c -> Inv c' -> twin R c c' -> same_obs c c';
+  adm_obs_lower : forall c c', Inv c -> Inv c' -> twinK L R c c' -> same_obs c c';
   adm_obs_upper : forall c c', Inv c -> Inv c' -> same_obs c c' ->
-    clos_refl_sym_trans (conf R) (twin R) c c';
-  adm_keeps : forall c c', same_obs c c' ->
-    disp_shape (dispatch R c) = disp_shape (dispatch R c') /\
-    ev_shape (lev R c) = ev_shape (lev R c') /\
-    pb R c = pb R c' /\
-    option_map (map lv_shape) (l_stack L (store R c)) =
-      option_map (map lv_shape) (l_stack L (store R c')) /\
-    (hist_ok L R c <-> hist_ok L R c') /\
-    (forall b, l_cat L (store R c) b = l_cat L (store R c') b) /\
-    l_endlinechar L (store R c) = l_endlinechar L (store R c') }.
+    clos_refl_sym_trans (conf R) (twinK L R) c c';
+  adm_keeps : forall c c', same_obs c c' -> Keeps L R c c' }.
 
 (* P is closed toward every twin in Inv, related by same_obs, from which the model halts.
    A Stuck or diverging twin binds nothing HERE; PASS (3) asks TwinsHalt of its members,

@@ -2,7 +2,10 @@
    CONFIRMING pass (split_confirm, split_body): there the unreached twin's rc 1 is the verdict
    VFails 1 true against VCompiles. On d0's first pass the same twin is no split: the loop
    retries its rc 1 and the next passes are d0's own, which compile (no toy pass writes a
-   file). Everything else below is version 11's.
+   file). Version 12 (part 2; review 11, R11F-2): ObsAdmissible's bounds are over twinK, the
+   twins that keep what same_obs must keep; here every twin keeps (split_twin_keeps), so twinK
+   is bit_twin, Isplit is written over it (body0_twinK), and split_kill_with_upper states the
+   two upper bounds over it. Everything else below is version 11's.
    Version 11 (as version 10 but for this header's twin sentence and dr_page's
    second conjunct in k0_design; version 10 added its records' eliminators, l.48-50): the
    KILL FIRES where, and only because, what the observer equivalence forgets decides the
@@ -333,14 +336,29 @@ Proof. split; [repeat split|discriminate]. Qed.
 
 (* ------------------------------------------------------------ forgetting the bit *)
 
+(* Version 12 (review 11, R11F-2): every twin here keeps what same_obs must keep (the
+   Layout reads only the position, which twins share), so twinK is bit_twin. *)
+Lemma split_twin_keeps : forall c c', twin Rsplit c c' -> Keeps Lsplit Rsplit c c'.
+Proof.
+  intros c c' (H1 & H2 & H3 & H4). unfold Keeps. cbn. rewrite H1.
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|].
+  split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
+  split; reflexivity.
+Qed.
+
+Lemma body0_twinK : twinK Lsplit Rsplit body0 twin0.
+Proof. exact (twinK_of_keeps Lsplit Rsplit split_twin_keeps _ _ (proj1 body0_twin0)). Qed.
+
 (* Inv: the configurations a run reaches from a reached configuration or from one of its
-   twins, the one admissible invariant for bit_twin (Proofs.v, inv_determined). *)
+   twins (twinK, which is bit_twin here), the one admissible invariant (Proofs.v,
+   inv_determined). *)
 Definition Isplit (c : SC) : Prop :=
-  exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twin Rsplit c0 c1) /\ Reach Rsplit c1 c.
+  exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twinK Lsplit Rsplit c0 c1) /\ Reach Rsplit c1 c.
 
 Lemma twin0_inv : Isplit twin0.
 Proof.
-  exists body0, twin0. split; [exact body0_reached|]. split; [right; exact (proj1 body0_twin0)|].
+  exists body0, twin0. split; [exact body0_reached|]. split; [right; exact body0_twinK|].
   constructor.
 Qed.
 
@@ -366,13 +384,10 @@ Proof.
   - intros c; repeat split.
   - intros c c' (H1 & H2 & H3 & H4); repeat split; congruence.
   - intros c1 c2 c3 (H1 & H2 & H3 & H4) (G1 & G2 & G3 & G4); repeat split; congruence.
-  - intros c c' _ _ Ht. exact Ht.                    (* same_obs's lower bound: twins *)
-  - intros c c' _ _ Hs. apply rst_step. exact Hs.    (* same_obs's upper bound *)
-  - intros c c' (H1 & H2 & H3 & H4). cbn. rewrite H1.
-    split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
-    split; [reflexivity|].
-    split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
-    split; reflexivity.
+  - intros c c' _ _ Ht. exact (proj1 Ht).           (* same_obs's lower bound: twins *)
+  - intros c c' _ _ Hs. apply rst_step.              (* same_obs's upper bound *)
+    exact (twinK_of_keeps Lsplit Rsplit split_twin_keeps _ _ Hs).
+  - exact split_twin_keeps.
 Qed.
 
 (* d0's first pass has rc 0, so the protocol confirms it with a second pass from the files
@@ -418,9 +433,10 @@ Qed.
    bit, which [twin] relates. *)
 Theorem split_kill_with_upper :
   (forall c c', Isplit c -> Isplit c' -> obs_split c c' ->
-     clos_refl_sym_trans (conf Rsplit) (twin Rsplit) c c') /\
+     clos_refl_sym_trans (conf Rsplit) (twinK Lsplit Rsplit) c c') /\
   (forall c, Isplit c ->
-     exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twin Rsplit c0 c1) /\ Reach Rsplit c1 c) /\
+     exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twinK Lsplit Rsplit c0 c1) /\
+       Reach Rsplit c1 c) /\
   ai0c_kill_stmt Esplit Osplit Wtoy Lsplit Rsplit Isplit obs_split d0.
 Proof.
   split; [exact (adm_obs_upper _ _ _ _ _ split_admissible)|].
@@ -450,7 +466,7 @@ Proof. exact (kill_never_under_eq Esplit Osplit Wtoy Lsplit Rsplit Isplit d0). Q
 Theorem split_eq_not_admissible : forall Inv, ~ ObsAdmissible Wtoy Lsplit Rsplit Inv (@eq SC).
 Proof.
   exact (eq_not_admissible Wtoy Lsplit Rsplit body0 twin0 body0_reached
-           (proj1 body0_twin0) (proj2 body0_twin0)).
+           body0_twinK (proj2 body0_twin0)).
 Qed.
 
 (* ...so review 7's pass_under_eq (R7Fresh.v), whose premise is ObsAdmissible Inv eq, gives
@@ -463,6 +479,6 @@ Proof. intros Inv battery members [Ha _]. exact (split_eq_not_admissible Inv Ha)
 Theorem split_reached_not_admissible : forall same_obs,
   ~ ObsAdmissible Wtoy Lsplit Rsplit (Reached Wtoy Rsplit) same_obs.
 Proof.
-  apply (reached_not_admissible Wtoy Lsplit Rsplit body0 twin0 body0_reached (proj1 body0_twin0)).
+  apply (reached_not_admissible Wtoy Lsplit Rsplit body0 twin0 body0_reached body0_twinK).
   intros [d [fs H]]. exact (twin_unreached _ H).
 Qed.

@@ -95,7 +95,12 @@
    whose statements name BodySplit or PageSplit say the Engine they now take, and the new
    statements (Proofs.v's graded outcome, Sentinels.v §H) and the twenty objects they reach
    first are bound and pinned at the end (~/.cache/lp-ai0c/v12/p1/gen/gen12.py, version 11's
-   gen11.py unchanged, spec12.txt). *)
+   gen11.py unchanged, spec12.txt). Version 12, part 2 (review 11, R11F-2): the nineteen
+   bindings whose objects changed with ObsAdmissible's bounds over twinK (the four bound
+   fields and adm_keeps, ObsAdmissible's eliminator, Split.v's Isplit, and the theorems that
+   state the bounds) are reprinted by Coq, and the fourteen new theorems (Proofs.v's Keeps
+   theorems, Sentinels.v §I) and the fourteen objects they reach first are bound and pinned at
+   the end (the same gen12.py, ~/.cache/lp-ai0c/v12/p2/gen/spec_changed.txt, spec_new.txt). *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.
@@ -282,13 +287,22 @@ Definition Proofs_pass_closed_on_members : forall E O W L R Inv same_obs battery
                     AI0c.AI0c.KeyHolds L R K key c -> AI0c.AI0c.KeyHolds L R K key c'))
              members
   := @AI0c.Proofs.pass_closed_on_members.
-Definition Proofs_eq_not_admissible : forall W L R c c',
-         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> c' <> c ->
-         forall Inv, ~ AI0c.AI0c.ObsAdmissible W L R Inv (@eq (AI0c.AI0c.conf R))
+Definition Proofs_eq_not_admissible :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R),
+         AI0c.AI0c.Reached W R c ->
+         AI0c.AI0c.twinK L R c c' ->
+         c' <> c ->
+         forall Inv : AI0c.AI0c.conf R -> Prop, ~ AI0c.AI0c.ObsAdmissible W L R Inv eq
   := @AI0c.Proofs.eq_not_admissible.
-Definition Proofs_reached_not_admissible : forall W L R c c',
-         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> ~ AI0c.AI0c.Reached W R c' ->
-         forall same_obs, ~ AI0c.AI0c.ObsAdmissible W L R (AI0c.AI0c.Reached W R) same_obs
+Definition Proofs_reached_not_admissible :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R),
+         AI0c.AI0c.Reached W R c ->
+         AI0c.AI0c.twinK L R c c' ->
+         ~ AI0c.AI0c.Reached W R c' ->
+         forall same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop,
+         ~ AI0c.AI0c.ObsAdmissible W L R (AI0c.AI0c.Reached W R) same_obs
   := @AI0c.Proofs.reached_not_admissible.
 (* version 9: the upper bounds; Inv determined; the KILL needs a twin; the second pass
    (review 8, R8F-2, R8F-4, R8C-2) *)
@@ -296,21 +310,24 @@ Definition Proofs_rst_eq : forall (A : Type) (r : A -> A -> Prop),
          (forall x y : A, r x y -> x = y) ->
          forall x y : A, Coq.Relations.Relation_Operators.clos_refl_sym_trans A r x y -> x = y
   := @AI0c.Proofs.rst_eq.
-Definition Proofs_inv_determined : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
-         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+Definition Proofs_inv_determined :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
          forall c : AI0c.AI0c.conf R,
-           Inv c <->
-           exists c0 c1 : AI0c.AI0c.conf R,
-             AI0c.AI0c.Reached W R c0 /\ (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\
-             AI0c.AI0c.Reach R c1 c
+         Inv c <->
+         (exists c0 c1 : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twinK L R c0 c1) /\ AI0c.AI0c.Reach R c1 c)
   := @AI0c.Proofs.inv_determined.
-Definition Proofs_kill_needs_twin : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+Definition Proofs_kill_needs_twin :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
          (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          (Inv : AI0c.AI0c.conf R -> Prop)
-         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (d : AI0c.AI0c.Doc),
-         (forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.twin R c c' -> c = c') ->
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (d : AI0c.AI0c.Doc),
+         (forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.twinK L R c c' -> c = c') ->
          ~ AI0c.AI0c.ai0c_kill_stmt E O W L R Inv same_obs d
   := @AI0c.Proofs.kill_needs_twin.
 Definition Proofs_decided_kpass_next : forall (E : AI0c.AI0c.Engine)
@@ -461,19 +478,23 @@ Definition AI0c_adm_height :
          Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1
   := @AI0c.AI0c.adm_height.
 Definition AI0c_adm_inv_lower :
-         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
-         forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> Inv c'
+         forall c c' : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twinK L R c c' -> Inv c'
   := @AI0c.AI0c.adm_inv_lower.
 Definition AI0c_adm_inv_upper :
-         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
          forall c : AI0c.AI0c.conf R,
          Inv c ->
          exists c0 c1 : AI0c.AI0c.conf R,
-         AI0c.AI0c.Reached W R c0 /\ (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\ AI0c.AI0c.Reach R c1 c
+         AI0c.AI0c.Reached W R c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twinK L R c0 c1) /\ AI0c.AI0c.Reach R c1 c
   := @AI0c.AI0c.adm_inv_upper.
 Definition AI0c_adm_refl :
          forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
@@ -493,34 +514,31 @@ Definition AI0c_adm_trans :
          forall c1 c2 c3 : AI0c.AI0c.conf R, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3
   := @AI0c.AI0c.adm_trans.
 Definition AI0c_adm_obs_lower :
-         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
-         forall c c' : AI0c.AI0c.conf R, Inv c -> Inv c' -> AI0c.AI0c.twin R c c' -> same_obs c c'
+         forall c c' : AI0c.AI0c.conf R,
+         Inv c -> Inv c' -> AI0c.AI0c.twinK L R c c' -> same_obs c c'
   := @AI0c.AI0c.adm_obs_lower.
 Definition AI0c_adm_obs_upper :
-         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
          forall c c' : AI0c.AI0c.conf R,
          Inv c ->
          Inv c' ->
-         same_obs c c' -> Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R) (AI0c.AI0c.twin R) c c'
+         same_obs c c' ->
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R)
+         (AI0c.AI0c.twinK L R) c c'
   := @AI0c.AI0c.adm_obs_upper.
 Definition AI0c_adm_keeps :
-         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
-         forall c c' : AI0c.AI0c.conf R,
-         same_obs c c' ->
-         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c) = AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c') /\
-         AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c') /\
-         AI0c.AI0c.pb R c = AI0c.AI0c.pb R c' /\
-         option_map (List.map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c)) =
-         option_map (List.map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c')) /\
-         (AI0c.AI0c.hist_ok L R c <-> AI0c.AI0c.hist_ok L R c') /\
-         (forall b : Z, AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b = AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b) /\
-         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) = AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c')
+         forall c c' : AI0c.AI0c.conf R, same_obs c c' -> AI0c.AI0c.Keeps L R c c'
   := @AI0c.AI0c.adm_keeps.
 Definition AI0c_conf :
          AI0c.AI0c.Resumable -> Type
@@ -769,17 +787,20 @@ Definition Split_obs_split_twin : forall c c' : AI0c.Split.SC,
          AI0c.Split.obs_split c c' <-> AI0c.AI0c.twin AI0c.Split.Rsplit c c'
   := @AI0c.Split.obs_split_twin.
 Definition Split_split_kill_with_upper :
-         (forall c c' : AI0c.Split.SC, AI0c.Split.Isplit c -> AI0c.Split.Isplit c' ->
-            AI0c.Split.obs_split c c' ->
-            Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Split.Rsplit)
-              (AI0c.AI0c.twin AI0c.Split.Rsplit) c c') /\
-         (forall c : AI0c.Split.SC, AI0c.Split.Isplit c ->
-            exists c0 c1 : AI0c.AI0c.conf AI0c.Split.Rsplit,
-              AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit c0 /\
-              (c1 = c0 \/ AI0c.AI0c.twin AI0c.Split.Rsplit c0 c1) /\
-              AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c) /\
+         (forall c c' : AI0c.Split.SC,
+         AI0c.Split.Isplit c ->
+         AI0c.Split.Isplit c' ->
+         AI0c.Split.obs_split c c' ->
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Split.Rsplit)
+         (AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit) c c') /\
+         (forall c : AI0c.Split.SC,
+         AI0c.Split.Isplit c ->
+         exists c0 c1 : AI0c.AI0c.conf AI0c.Split.Rsplit,
+         AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit c0 c1) /\
+         AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c) /\
          AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
-           AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Split.obs_split AI0c.Split.d0
+         AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Split.obs_split AI0c.Split.d0
   := @AI0c.Split.split_kill_with_upper.
 
 (* Sentinels.v (version 9; review 8, R8C-2, R8F-2, R8F-4): each refuted statement written
@@ -916,17 +937,22 @@ Definition Sentinels_only_every_pass_fails :
   := @AI0c.Sentinels.only_every_pass_fails.
 (* C. Kill68's no-layout KILL is refuted by either upper bound *)
 Definition Sentinels_kill68_obs_upper_fails :
-         ~ (forall c c' : AI0c.AI0c.conf AI0c.Sentinels.Rb,
-              AI0c.Sentinels.Iloose c -> AI0c.Sentinels.Iloose c' -> AI0c.Sentinels.same_obs_b c c' ->
-              Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Sentinels.Rb)
-                (AI0c.AI0c.twin AI0c.Sentinels.Rb) c c')
+         ~
+         (forall c c' : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+         AI0c.Sentinels.Iloose c ->
+         AI0c.Sentinels.Iloose c' ->
+         AI0c.Sentinels.same_obs_b c c' ->
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Sentinels.Rb)
+         (AI0c.AI0c.twinK AI0c.Toy.Ltoy AI0c.Sentinels.Rb) c c')
   := @AI0c.Sentinels.kill68_obs_upper_fails.
 Definition Sentinels_kill68_inv_upper_fails :
-         ~ (forall c : AI0c.AI0c.conf AI0c.Sentinels.Rb, AI0c.Sentinels.Iloose c ->
-              exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rb,
-                AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rb c0 /\
-                (c1 = c0 \/ AI0c.AI0c.twin AI0c.Sentinels.Rb c0 c1) /\
-                AI0c.AI0c.Reach AI0c.Sentinels.Rb c1 c)
+         ~
+         (forall c : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+         AI0c.Sentinels.Iloose c ->
+         exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+         AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rb c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twinK AI0c.Toy.Ltoy AI0c.Sentinels.Rb c0 c1) /\
+         AI0c.AI0c.Reach AI0c.Sentinels.Rb c1 c)
   := @AI0c.Sentinels.kill68_inv_upper_fails.
 Definition Sentinels_kill68_refuted : forall d : AI0c.AI0c.Doc,
          ~ (AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb
@@ -1026,7 +1052,9 @@ Definition Sentinels_only_late_twins_fail :
 (* F. adm_obs_upper refutes a KILL where twin is not equality, everything else holding
    (version 10; review 9, R9F-4) *)
 Definition Sentinels_split_twin_nontrivial :
-         ~ (forall c c' : AI0c.AI0c.conf AI0c.Split.Rsplit, AI0c.AI0c.twin AI0c.Split.Rsplit c c' -> c = c')
+         ~
+         (forall c c' : AI0c.AI0c.conf AI0c.Split.Rsplit,
+         AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit c c' -> c = c')
   := @AI0c.Sentinels.split_twin_nontrivial.
 Definition Sentinels_wide_obs_upper_fails :
          ~
@@ -1034,7 +1062,8 @@ Definition Sentinels_wide_obs_upper_fails :
          AI0c.Split.Isplit c ->
          AI0c.Split.Isplit c' ->
          AI0c.Sentinels.obs_wide c c' ->
-         Coq.Relations.Relation_Operators.clos_refl_sym_trans AI0c.Split.SC (AI0c.AI0c.twin AI0c.Split.Rsplit) c c')
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans AI0c.Split.SC
+         (AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit) c c')
   := @AI0c.Sentinels.wide_obs_upper_fails.
 Definition Sentinels_wide_refuted :
          forall d : AI0c.AI0c.Doc,
@@ -1044,35 +1073,45 @@ Definition Sentinels_wide_refuted :
   := @AI0c.Sentinels.wide_refuted.
 Definition Sentinels_wide_rest :
          (forall c : AI0c.Split.SC, AI0c.Sentinels.obs_wide c c) /\
-         (forall c c' : AI0c.Split.SC, AI0c.Sentinels.obs_wide c c' -> AI0c.Sentinels.obs_wide c' c) /\
+         (forall c c' : AI0c.Split.SC,
+         AI0c.Sentinels.obs_wide c c' -> AI0c.Sentinels.obs_wide c' c) /\
          (forall c1 c2 c3 : AI0c.Split.SC,
-         AI0c.Sentinels.obs_wide c1 c2 -> AI0c.Sentinels.obs_wide c2 c3 -> AI0c.Sentinels.obs_wide c1 c3) /\
+         AI0c.Sentinels.obs_wide c1 c2 ->
+         AI0c.Sentinels.obs_wide c2 c3 -> AI0c.Sentinels.obs_wide c1 c3) /\
          (forall c c' : AI0c.Split.SC,
          AI0c.Split.Isplit c ->
-         AI0c.Split.Isplit c' -> AI0c.AI0c.twin AI0c.Split.Rsplit c c' -> AI0c.Sentinels.obs_wide c c') /\
+         AI0c.Split.Isplit c' ->
+         AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit c c' -> AI0c.Sentinels.obs_wide c c') /\
          (forall c c' : AI0c.Split.SC,
          AI0c.Sentinels.obs_wide c c' ->
          AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch AI0c.Split.Rsplit c) =
          AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch AI0c.Split.Rsplit c') /\
-         AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c') /\
+         AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c) =
+         AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c') /\
          AI0c.AI0c.pb AI0c.Split.Rsplit c = AI0c.AI0c.pb AI0c.Split.Rsplit c' /\
-         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c)) =
-         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c')) /\
-         (AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c <-> AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c') /\
+         option_map (map AI0c.AI0c.lv_shape)
+         (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c)) =
+         option_map (map AI0c.AI0c.lv_shape)
+         (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c')) /\
+         (AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c <->
+         AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c') /\
          (forall b : Z,
          AI0c.AI0c.l_cat AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c) b =
          AI0c.AI0c.l_cat AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c') b) /\
          AI0c.AI0c.l_endlinechar AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c) =
          AI0c.AI0c.l_endlinechar AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c')) /\
          (exists K0 : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Split.Rsplit,
-         AI0c.AI0c.Obligations AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
+         AI0c.AI0c.Obligations AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Split.Rsplit K0 /\
          AI0c.AI0c.DesignRequirements AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
          AI0c.AI0c.Pinned AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
-         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K0 AI0c.Split.d0) = false) /\
+         AI0c.AI0c.is_outside
+         (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K0 AI0c.Split.d0) = false) /\
          (forall K : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Split.Rsplit,
-         AI0c.AI0c.Treatment AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit
-         AI0c.Split.Isplit AI0c.Sentinels.obs_wide K ->
-         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K AI0c.Split.d0) = true)
+         AI0c.AI0c.Treatment AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Sentinels.obs_wide K ->
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K AI0c.Split.d0) =
+         true)
   := @AI0c.Sentinels.wide_rest.
 
 (* F, rebuilt on D's relocation (version 11; review 10, R10F-4): adm_obs_upper flips a
@@ -1085,7 +1124,7 @@ Definition Sentinels_wide_reloc_upper_fails :
          AI0c.Sentinels.Ir c' ->
          AI0c.Sentinels.obs_wide c c' ->
          Coq.Relations.Relation_Operators.clos_refl_sym_trans AI0c.Split.SC
-         (AI0c.AI0c.twin AI0c.Sentinels.Rr) c c')
+         (AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Sentinels.Rr) c c')
   := @AI0c.Sentinels.wide_reloc_upper_fails.
 Definition Sentinels_wide_reloc_refuted :
          ~
@@ -1100,7 +1139,7 @@ Definition Sentinels_wide_reloc_flip :
          AI0c.Sentinels.Ir c' ->
          AI0c.Sentinels.obs_wide c c' ->
          Coq.Relations.Relation_Operators.clos_refl_sym_trans AI0c.Split.SC
-         (AI0c.AI0c.twin AI0c.Sentinels.Rr) c c') ->
+         (AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Sentinels.Rr) c c') ->
          AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
          AI0c.Sentinels.Rr AI0c.Sentinels.Ir AI0c.Sentinels.obs_wide AI0c.Split.d0) /\
          ~
@@ -1993,37 +2032,25 @@ Definition AI0c_ObsAdmissible_ind :
          (forall c c1 : AI0c.AI0c.conf R,
          Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) ->
          (forall c c' : AI0c.AI0c.conf R,
-         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> Inv c') ->
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twinK L R c c' -> Inv c') ->
          (forall c : AI0c.AI0c.conf R,
          Inv c ->
          exists c0 c1 : AI0c.AI0c.conf R,
          AI0c.AI0c.Reached W R c0 /\
-         (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\ AI0c.AI0c.Reach R c1 c) ->
+         (c1 = c0 \/ AI0c.AI0c.twinK L R c0 c1) /\ AI0c.AI0c.Reach R c1 c) ->
          (forall c : AI0c.AI0c.conf R, same_obs c c) ->
          (forall c c' : AI0c.AI0c.conf R, same_obs c c' -> same_obs c' c) ->
          (forall c1 c2 c3 : AI0c.AI0c.conf R,
          same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3) ->
          (forall c c' : AI0c.AI0c.conf R,
-         Inv c -> Inv c' -> AI0c.AI0c.twin R c c' -> same_obs c c') ->
+         Inv c -> Inv c' -> AI0c.AI0c.twinK L R c c' -> same_obs c c') ->
          (forall c c' : AI0c.AI0c.conf R,
          Inv c ->
          Inv c' ->
          same_obs c c' ->
          Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R)
-         (AI0c.AI0c.twin R) c c') ->
-         (forall c c' : AI0c.AI0c.conf R,
-         same_obs c c' ->
-         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c) =
-         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c') /\
-         AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c') /\
-         AI0c.AI0c.pb R c = AI0c.AI0c.pb R c' /\
-         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c)) =
-         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c')) /\
-         (AI0c.AI0c.hist_ok L R c <-> AI0c.AI0c.hist_ok L R c') /\
-         (forall b : Z,
-         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b = AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b) /\
-         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) =
-         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c')) -> P) ->
+         (AI0c.AI0c.twinK L R) c c') ->
+         (forall c c' : AI0c.AI0c.conf R, same_obs c c' -> AI0c.AI0c.Keeps L R c c') -> P) ->
          AI0c.AI0c.ObsAdmissible W L R Inv same_obs -> P
   := @AI0c.AI0c.ObsAdmissible_ind.
 Definition AI0c_Observation_ind :
@@ -4993,7 +5020,8 @@ Definition Split_Isplit_eq : forall c : AI0c.Split.SC,
   @AI0c.Split.Isplit c =
   (exists c0 c1 : AI0c.AI0c.conf AI0c.Split.Rsplit,
      AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit c0 /\
-     (c1 = c0 \/ AI0c.AI0c.twin AI0c.Split.Rsplit c0 c1) /\ AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c)
+     (c1 = c0 \/ AI0c.AI0c.twinK AI0c.Split.Lsplit AI0c.Split.Rsplit c0 c1) /\
+     AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c)
   := fun c => eq_refl.
 Definition Split_K0_eq :
   @AI0c.Split.K0 =
@@ -5987,3 +6015,329 @@ Definition Sentinels_out_fw_eq : forall (b : bool) (x : PS.Values.io),
        else (1%Z, AI0c.Sentinels.hst 0 false (PS.Values.io_fs x) x)
    end)
   := fun b x => eq_refl.
+(* Version 12, part 2 (review 11, R11F-2, R11X-1): the bounds over twinK, the twins that keep
+   what same_obs must keep (Keeps); adm_keeps along every chain of them, an admissible
+   same_obs wherever Inv meets its own bounds, review 11's premise unsatisfiable
+   (Proofs.v); review 11's CatConflict.v under version 11's bounds, and the cq0-shaped toy
+   (Sentinels.v §I); and the objects they reach first. Generated by
+   ~/.cache/lp-ai0c/v12/p2/gen/gen12.py (part 1's, unchanged) from spec_new.txt; the
+   nineteen bindings above whose objects changed were reprinted from spec_changed.txt. *)
+Definition Proofs_keeps_chain :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (c c' : AI0c.AI0c.conf R),
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R)
+         (AI0c.AI0c.twinK L R) c c' -> AI0c.AI0c.Keeps L R c c'
+  := @AI0c.Proofs.keeps_chain.
+Definition Proofs_keeps_admissible :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop),
+         (forall (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+         Inv (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs))) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> Inv c1) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) ->
+         (forall c c' : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twinK L R c c' -> Inv c') ->
+         (forall c : AI0c.AI0c.conf R,
+         Inv c ->
+         exists c0 c1 : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twinK L R c0 c1) /\ AI0c.AI0c.Reach R c1 c) ->
+         AI0c.AI0c.ObsAdmissible W L R Inv
+         (Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R) (AI0c.AI0c.twinK L R))
+  := @AI0c.Proofs.keeps_admissible.
+Definition Proofs_cat_conflict_unsat :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R) (b : Z),
+         AI0c.AI0c.twinK L R c c' ->
+         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b <> AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b ->
+         False
+  := @AI0c.Proofs.cat_conflict_unsat.
+Definition Proofs_endline_conflict_unsat :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (c c' : AI0c.AI0c.conf R),
+         AI0c.AI0c.twinK L R c c' ->
+         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) <>
+         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c') -> False
+  := @AI0c.Proofs.endline_conflict_unsat.
+Definition Sentinels_cat_conflict11 :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R) (b : Z),
+         AI0c.AI0c.Reached W R c ->
+         AI0c.AI0c.twin R c c' ->
+         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b <> AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b ->
+         forall (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         ~ AI0c.Sentinels.ObsAdmissible11 W L R Inv same_obs
+  := @AI0c.Sentinels.cat_conflict11.
+Definition Sentinels_cat_conflict11_no_pass_no_kill :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R) (b : Z),
+         AI0c.AI0c.Reached W R c ->
+         AI0c.AI0c.twin R c c' ->
+         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b <> AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b ->
+         forall (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         (forall (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+         ~ AI0c.Sentinels.ai0c_pass_stmt11 E O W L R Inv same_obs battery members) /\
+         (forall d : AI0c.AI0c.Doc,
+         ~ AI0c.Sentinels.ai0c_kill_stmt11 E O W L R Inv same_obs d)
+  := @AI0c.Sentinels.cat_conflict11_no_pass_no_kill.
+Definition Sentinels_cat_conflict12_unsat :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R) (b : Z),
+         AI0c.AI0c.Reached W R c ->
+         AI0c.AI0c.twinK L R c c' ->
+         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b <> AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b ->
+         False
+  := @AI0c.Sentinels.cat_conflict12_unsat.
+Definition Sentinels_cq_no_admissible11 :
+         AI0c.AI0c.twin AI0c.Sentinels.Rq AI0c.Sentinels.q4 AI0c.Sentinels.q4b /\
+         AI0c.AI0c.l_cat AI0c.Sentinels.Lq (AI0c.AI0c.store AI0c.Sentinels.Rq AI0c.Sentinels.q4) 64 <>
+         AI0c.AI0c.l_cat AI0c.Sentinels.Lq (AI0c.AI0c.store AI0c.Sentinels.Rq AI0c.Sentinels.q4b) 64 /\
+         (forall (Inv : AI0c.AI0c.conf AI0c.Sentinels.Rq -> Prop)
+         (same_obs : AI0c.AI0c.conf AI0c.Sentinels.Rq -> AI0c.AI0c.conf AI0c.Sentinels.Rq -> Prop),
+         ~
+         AI0c.Sentinels.ObsAdmissible11 AI0c.Toy.Wtoy AI0c.Sentinels.Lq AI0c.Sentinels.Rq Inv
+         same_obs)
+  := @AI0c.Sentinels.cq_no_admissible11.
+Definition Sentinels_cq_no_pass_no_kill11 :
+         forall (Inv : AI0c.AI0c.conf AI0c.Sentinels.Rq -> Prop)
+         (same_obs : AI0c.AI0c.conf AI0c.Sentinels.Rq -> AI0c.AI0c.conf AI0c.Sentinels.Rq -> Prop),
+         (forall (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+         ~
+         AI0c.Sentinels.ai0c_pass_stmt11 AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy
+         AI0c.Sentinels.Lq AI0c.Sentinels.Rq Inv same_obs battery members) /\
+         (forall d : AI0c.AI0c.Doc,
+         ~
+         AI0c.Sentinels.ai0c_kill_stmt11 AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy
+         AI0c.Sentinels.Lq AI0c.Sentinels.Rq Inv same_obs d)
+  := @AI0c.Sentinels.cq_no_pass_no_kill11.
+Definition Sentinels_cq_admissible :
+         AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Sentinels.Lq AI0c.Sentinels.Rq AI0c.Sentinels.Iq
+         AI0c.Sentinels.obs_q
+  := @AI0c.Sentinels.cq_admissible.
+Definition Sentinels_cq_no_twin_after :
+         forall c' : AI0c.AI0c.conf AI0c.Sentinels.Rq,
+         AI0c.AI0c.twinK AI0c.Sentinels.Lq AI0c.Sentinels.Rq AI0c.Sentinels.q4 c' ->
+         c' = AI0c.Sentinels.q4
+  := @AI0c.Sentinels.cq_no_twin_after.
+Definition Sentinels_cq_twin_before :
+         AI0c.AI0c.twinK AI0c.Sentinels.Lq AI0c.Sentinels.Rq AI0c.Sentinels.q3 AI0c.Sentinels.q3b /\
+         AI0c.Sentinels.q3b <> AI0c.Sentinels.q3 /\ AI0c.Sentinels.Iq AI0c.Sentinels.q3b
+  := @AI0c.Sentinels.cq_twin_before.
+Definition Sentinels_cq_page_split :
+         AI0c.AI0c.PageSplit AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Sentinels.Lq
+         AI0c.Sentinels.Rq AI0c.Sentinels.Iq AI0c.Sentinels.obs_q AI0c.Split.d0
+  := @AI0c.Sentinels.cq_page_split.
+Definition Sentinels_cq_kill :
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Sentinels.Lq
+         AI0c.Sentinels.Rq AI0c.Sentinels.Iq AI0c.Sentinels.obs_q AI0c.Split.d0
+  := @AI0c.Sentinels.cq_kill.
+Definition Keeps_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R),
+  @AI0c.AI0c.Keeps L R c c' =
+  (AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c) = AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c') /\
+   AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c') /\
+   AI0c.AI0c.pb R c = AI0c.AI0c.pb R c' /\
+   option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c)) =
+   option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c')) /\
+   (AI0c.AI0c.hist_ok L R c <-> AI0c.AI0c.hist_ok L R c') /\
+   (forall b : Z,
+    AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b = AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b) /\
+   AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) = AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c'))
+  := fun L R c c' => eq_refl.
+Definition twinK_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c' : AI0c.AI0c.conf R),
+  @AI0c.AI0c.twinK L R c c' =
+  (AI0c.AI0c.twin R c c' /\ AI0c.AI0c.Keeps L R c c')
+  := fun L R c c' => eq_refl.
+Definition Sentinels_ObsAdmissible11_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+  @AI0c.Sentinels.ObsAdmissible11 W L R Inv same_obs =
+  ((forall (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+    Inv (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs))) /\
+   (forall c c1 : AI0c.AI0c.conf R, Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> Inv c1) /\
+   (forall c c1 : AI0c.AI0c.conf R,
+    Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) /\
+   (forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> Inv c') /\
+   (forall c : AI0c.AI0c.conf R,
+    Inv c ->
+    exists c0 c1 : AI0c.AI0c.conf R,
+      AI0c.AI0c.Reached W R c0 /\ (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\ AI0c.AI0c.Reach R c1 c) /\
+   (forall c : AI0c.AI0c.conf R, same_obs c c) /\
+   (forall c c' : AI0c.AI0c.conf R, same_obs c c' -> same_obs c' c) /\
+   (forall c1 c2 c3 : AI0c.AI0c.conf R,
+    same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3) /\
+   (forall c c' : AI0c.AI0c.conf R,
+    Inv c -> Inv c' -> AI0c.AI0c.twin R c c' -> same_obs c c') /\
+   (forall c c' : AI0c.AI0c.conf R,
+    Inv c ->
+    Inv c' ->
+    same_obs c c' ->
+    Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R) (AI0c.AI0c.twin R) c c') /\
+   (forall c c' : AI0c.AI0c.conf R, same_obs c c' -> AI0c.AI0c.Keeps L R c c'))
+  := fun W L R Inv same_obs => eq_refl.
+Definition Sentinels_ai0c_pass_stmt11_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+  @AI0c.Sentinels.ai0c_pass_stmt11 E O W L R Inv same_obs battery members =
+  (AI0c.Sentinels.ObsAdmissible11 W L R Inv same_obs /\
+   (exists K : AI0c.AI0c.Kernel L R,
+      AI0c.AI0c.Treatment E O W L R Inv same_obs K /\
+      AI0c.AI0c.ai0c_no_contradiction_stmt L R K battery /\
+      Forall
+        (fun d : AI0c.AI0c.Doc =>
+         AI0c.AI0c.ReachesBody W L R K d /\
+         AI0c.AI0c.TwinsHalt W L R Inv same_obs K d /\
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false) members))
+  := fun E O W L R Inv same_obs battery members => eq_refl.
+Definition Sentinels_ai0c_kill_stmt11_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (d : AI0c.AI0c.Doc),
+  @AI0c.Sentinels.ai0c_kill_stmt11 E O W L R Inv same_obs d =
+  (AI0c.Sentinels.ObsAdmissible11 W L R Inv same_obs /\
+   (exists K0 : AI0c.AI0c.Kernel L R,
+      AI0c.AI0c.Obligations E O W L R K0 /\
+      AI0c.AI0c.DesignRequirements W L R K0 /\
+      AI0c.AI0c.Pinned W L R K0 /\ AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K0 d) = false) /\
+   (forall K : AI0c.AI0c.Kernel L R,
+    AI0c.AI0c.Treatment E O W L R Inv same_obs K ->
+    AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = true))
+  := fun E O W L R Inv same_obs d => eq_refl.
+Definition Sentinels_cq_store_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.cq_store c =
+  ({|
+     PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+     PS.Values.hp := AI0c.Split.sc_line c;
+     PS.Values.fp := AI0c.Split.sc_col c;
+     PS.Values.fsp :=
+       Z.of_nat (AI0c.Split.sc_pc c) +
+       (if ((AI0c.Split.sc_pc c =? 4) && AI0c.Split.sc_bit c)%bool then 10%Z else 0%Z);
+     PS.Values.st_io := AI0c.Split.sc_io c
+   |})
+  := fun c => eq_refl.
+Definition Sentinels_Rq_eq :
+  @AI0c.Sentinels.Rq =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store := AI0c.Sentinels.cq_store;
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Sentinels.pstep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => Some None
+       | S (S _wc1) => None
+       end;
+     AI0c.AI0c.lev :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => None
+       | 2 => Some (AI0c.AI0c.EvPush (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 0 []) 2)
+       | 3 => None
+       | 4 => Some (AI0c.AI0c.EvPop (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 0 []) 2)
+       | S (S (S (S (S _wc2)))) => None
+       end;
+     AI0c.AI0c.scan := fun _wc3 : AI0c.Split.SC => None;
+     AI0c.AI0c.pb :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => None
+       | 2 => None
+       | 3 => Some true
+       | S (S (S (S _wc4))) => None
+       end;
+     AI0c.AI0c.twin := AI0c.Sentinels.pg_twin
+   |})
+  := eq_refl.
+Definition Sentinels_Lq_eq :
+  @AI0c.Sentinels.Lq =
+  ({|
+     AI0c.AI0c.l_stack :=
+       fun st : PS.Values.state =>
+       if ((PS.Values.fsp st =? 2)%Z || (PS.Values.fsp st =? 3)%Z)%bool
+       then
+        Some
+          [AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 0 [];
+           AI0c.AI0c.LvFile 0 (PS.Values.hp st) (PS.Values.fp st) 0; AI0c.AI0c.LvTerminal]
+       else Some [AI0c.AI0c.LvFile 0 (PS.Values.hp st) (PS.Values.fp st) 0; AI0c.AI0c.LvTerminal];
+     AI0c.AI0c.l_tok := fun (_wc1 : PS.Values.state) (_wc2 : Z) => None;
+     AI0c.AI0c.l_toklist := fun (_wc3 : PS.Values.state) (_wc4 : Z) => Some [];
+     AI0c.AI0c.l_cat :=
+       fun (st : PS.Values.state) (b : Z) =>
+       if ((b =? 64)%Z && (PS.Values.fsp st =? 14)%Z)%bool
+       then Some 11%Z
+       else Some 12%Z;
+     AI0c.AI0c.l_endlinechar := fun _wc5 : PS.Values.state => None;
+     AI0c.AI0c.l_history := fun _wc6 : PS.Values.state => Some 0%Z;
+     AI0c.AI0c.l_caps := []
+   |})
+  := eq_refl.
+Definition Sentinels_q3_eq :
+  @AI0c.Sentinels.q3 =
+  ({|
+     AI0c.Split.sc_pc := 3;
+     AI0c.Split.sc_bit := true;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Sentinels_q3b_eq :
+  @AI0c.Sentinels.q3b =
+  ({|
+     AI0c.Split.sc_pc := 3;
+     AI0c.Split.sc_bit := false;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Sentinels_q4_eq :
+  @AI0c.Sentinels.q4 =
+  ({|
+     AI0c.Split.sc_pc := 4;
+     AI0c.Split.sc_bit := true;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Sentinels_q4b_eq :
+  @AI0c.Sentinels.q4b =
+  ({|
+     AI0c.Split.sc_pc := 4;
+     AI0c.Split.sc_bit := false;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Sentinels_obs_q_eq : forall c c' : AI0c.Split.SC,
+  @AI0c.Sentinels.obs_q c c' =
+  (AI0c.Sentinels.pg_twin c c' /\
+   (AI0c.Split.sc_pc c = 4 -> AI0c.Split.sc_bit c = AI0c.Split.sc_bit c'))
+  := fun c c' => eq_refl.
+Definition Sentinels_Iq_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.Iq c =
+  (exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rq,
+     AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rq c0 /\
+     (c1 = c0 \/ AI0c.AI0c.twinK AI0c.Sentinels.Lq AI0c.Sentinels.Rq c0 c1) /\
+     AI0c.AI0c.Reach AI0c.Sentinels.Rq c1 c)
+  := fun c => eq_refl.

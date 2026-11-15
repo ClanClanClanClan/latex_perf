@@ -8,6 +8,15 @@
    treatment_outside_if_split, kill_of_split, treatment_outside_if_page_split and
    kill_of_page_split are re-proved for splits in the GRADED outcome, on any pass the
    protocol runs, with no Obligation added and nothing admitted.
+   Version 12 (part 2; review 11, R11F-2, R11X-1): ObsAdmissible's bounds are over twinK, the
+   twins that keep what same_obs must keep (AI0c.v §10b). inv_determined, eq_not_admissible,
+   reached_not_admissible and kill_needs_twin are restated on it (kill_needs_twin's premise is
+   weaker, so the theorem is stronger); Keeps is an equivalence and holds along every chain
+   of twinK (keeps_chain), so wherever Inv meets its own bounds the closure of twinK is an
+   admissible same_obs (keeps_admissible): the lower bounds cannot conflict with adm_keeps;
+   review 11's premise is unsatisfiable on twinK (cat_conflict_unsat, endline_conflict_unsat);
+   and where every twin keeps (every toy), version 11's eleven fields give ObsAdmissible
+   (admissible_of_keeps, admissible_of_so).
    Version 11: the PROOF that §10's
    theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure
@@ -1053,9 +1062,10 @@ Qed.
 (* Inv is NOT a free parameter (version 9; review 8, R8F-2): an admissible Inv is exactly
    the configurations some run reaches from a reached configuration or from one of its
    twins. adm_start, adm_step and adm_inv_lower give one inclusion, adm_inv_upper the
-   other. So part (3) chooses only same_obs, and [twin] fixes Inv. *)
+   other. So part (3) chooses only same_obs, and [twin] fixes Inv (through twinK, the twins
+   that keep what same_obs must keep, since version 12). *)
 Theorem inv_determined : ObsAdmissible W L R Inv same_obs ->
-  forall c, Inv c <-> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c.
+  forall c, Inv c <-> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twinK L R c0 c1) /\ Reach R c1 c.
 Proof.
   intros Ha c. split; [exact (adm_inv_upper _ _ _ _ _ Ha c)|].
   intros (c0 & c1 & Hr & Ht & Hc). apply (inv_reach Ha c1 c); [|exact Hc].
@@ -1381,8 +1391,10 @@ Qed.
    KILL holds, whatever Inv and same_obs: ObsAdmissible's upper bound (adm_obs_upper)
    makes same_obs equality on Inv, so every closure holds and the KILL's own K0 is a
    treatment (version 9; review 8, R8F-2: fresh's kill_never_under_upper, Upper.v). So a
-   KILL needs a [twin] other than equality: the KILL's meaning rests on [twin]. *)
-Theorem kill_needs_twin : forall d, (forall c c', twin R c c' -> c = c') ->
+   KILL needs a [twin] other than equality: the KILL's meaning rests on [twin]. Since
+   version 12 the premise is on twinK, which [twin] contains, so the theorem is stronger:
+   a KILL needs a twin other than itself THAT KEEPS what same_obs keeps. *)
+Theorem kill_needs_twin : forall d, (forall c c', twinK L R c c' -> c = c') ->
   ~ ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
   intros d Htw [Ha [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
@@ -1569,7 +1581,7 @@ End TreatmentFacts.
 Section LowerBounds.
 Variables (W : World) (L : Layout) (R : Resumable).
 
-Theorem eq_not_admissible : forall c c', Reached W R c -> twin R c c' -> c' <> c ->
+Theorem eq_not_admissible : forall c c', Reached W R c -> twinK L R c c' -> c' <> c ->
   forall Inv, ~ ObsAdmissible W L R Inv (@eq (conf R)).
 Proof.
   intros c c' Hr Ht Hne Inv Ha.
@@ -1578,13 +1590,154 @@ Proof.
   apply Hne. symmetry. exact (adm_obs_lower _ _ _ _ _ Ha c c' Hi Hi' Ht).
 Qed.
 
-Theorem reached_not_admissible : forall c c', Reached W R c -> twin R c c' -> ~ Reached W R c' ->
+Theorem reached_not_admissible : forall c c', Reached W R c -> twinK L R c c' -> ~ Reached W R c' ->
   forall same_obs, ~ ObsAdmissible W L R (Reached W R) same_obs.
 Proof.
   intros c c' Hr Ht Hn same_obs Ha. exact (Hn (adm_inv_lower _ _ _ _ _ Ha c c' Hr Ht)).
 Qed.
 
 End LowerBounds.
+
+(* Version 12 (review 11, R11F-2, R11X-1): the twins the bounds use keep what same_obs must
+   keep, so the bounds cannot conflict with adm_keeps. Keeps is an equivalence, so it holds
+   along every chain of twinK (keeps_chain): the upper bound adm_obs_upper's chains keep it.
+   And wherever Inv meets its own five fields, the closure of twinK is an admissible
+   same_obs (keeps_admissible): ObsAdmissible is then satisfiable, whatever the document.
+   Under version 11's bounds, over every twin, one reached configuration with a twin of
+   another \catcode refuted it for every (Inv, same_obs) (Sentinels.v §I, cat_conflict11). *)
+Section Keeping.
+Variables (W : World) (L : Layout) (R : Resumable).
+
+Lemma keeps_refl : forall c, Keeps L R c c.
+Proof. intros c. repeat split; auto. Qed.
+
+Lemma keeps_sym : forall c c', Keeps L R c c' -> Keeps L R c' c.
+Proof.
+  intros c c' (H1 & H2 & H3 & H4 & H5 & H6 & H7).
+  repeat split; try (symmetry; assumption); try apply H5; try (intros b; symmetry; apply H6);
+    assumption.
+Qed.
+
+Lemma keeps_trans : forall c1 c2 c3, Keeps L R c1 c2 -> Keeps L R c2 c3 -> Keeps L R c1 c3.
+Proof.
+  intros c1 c2 c3 (H1 & H2 & H3 & H4 & H5 & H6 & H7) (G1 & G2 & G3 & G4 & G5 & G6 & G7).
+  repeat split; try congruence; try (intros; apply G5, H5; assumption);
+    try (intros; apply H5, G5; assumption); try (intros b; rewrite H6; apply G6).
+Qed.
+
+(* adm_keeps holds on every chain of the twins the bounds use. *)
+Theorem keeps_chain : forall c c',
+  clos_refl_sym_trans (conf R) (twinK L R) c c' -> Keeps L R c c'.
+Proof.
+  intros c c' H. induction H as [x y [_ Hk]|x|x y _ IH|x y z _ IH1 _ IH2].
+  - exact Hk.
+  - apply keeps_refl.
+  - exact (keeps_sym _ _ IH).
+  - exact (keeps_trans _ _ _ IH1 IH2).
+Qed.
+
+(* So the lower bounds cannot conflict with adm_keeps: for every Inv that meets its own
+   bounds, the closure of twinK meets all eleven fields. *)
+Theorem keeps_admissible : forall Inv : conf R -> Prop,
+  (forall d fs, Inv (start R (pass_io W d fs))) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> Inv c1) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1) ->
+  (forall c c', Reached W R c -> twinK L R c c' -> Inv c') ->
+  (forall c, Inv c -> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twinK L R c0 c1) /\ Reach R c1 c) ->
+  ObsAdmissible W L R Inv (clos_refl_sym_trans (conf R) (twinK L R)).
+Proof.
+  intros Inv H1 H2 H3 H4 H5. constructor; try assumption.
+  - intros c. apply rst_refl.
+  - intros c c' H. apply rst_sym. exact H.
+  - intros c1 c2 c3 Ha Hb. exact (rst_trans _ _ _ _ _ Ha Hb).
+  - intros c c' _ _ H. apply rst_step. exact H.
+  - intros c c' _ _ H. exact H.
+  - exact keeps_chain.
+Qed.
+
+(* With the clause, review 11's conflicting premise is unsatisfiable: no twin the bounds use
+   differs in a \catcode or in \endlinechar. *)
+Theorem cat_conflict_unsat : forall c c' b, twinK L R c c' ->
+  l_cat L (store R c) b <> l_cat L (store R c') b -> False.
+Proof. intros c c' b [_ (_ & _ & _ & _ & _ & H & _)] Hne. exact (Hne (H b)). Qed.
+
+Theorem endline_conflict_unsat : forall c c', twinK L R c c' ->
+  l_endlinechar L (store R c) <> l_endlinechar L (store R c') -> False.
+Proof. intros c c' [_ (_ & _ & _ & _ & _ & _ & H)] Hne. exact (Hne H). Qed.
+
+(* For a Resumable whose twins all keep (every toy here), twinK is twin. *)
+Lemma twinK_of_keeps : (forall c c', twin R c c' -> Keeps L R c c') ->
+  forall c c', twin R c c' -> twinK L R c c'.
+Proof. intros Hk c c' H. split; [exact H|exact (Hk c c' H)]. Qed.
+
+Lemma rst_twinK_of_keeps : (forall c c', twin R c c' -> Keeps L R c c') ->
+  forall c c', clos_refl_sym_trans (conf R) (twin R) c c' ->
+    clos_refl_sym_trans (conf R) (twinK L R) c c'.
+Proof.
+  intros Hk c c' H. induction H as [x y H|x|x y _ IH|x y z _ IH1 _ IH2].
+  - apply rst_step. exact (twinK_of_keeps Hk x y H).
+  - apply rst_refl.
+  - apply rst_sym. exact IH.
+  - exact (rst_trans _ _ _ _ _ IH1 IH2).
+Qed.
+
+(* So for such a Resumable, version 11's eleven fields over [twin] give ObsAdmissible; twinK is
+   then twin, so a toy's Inv written over [twin] (Sentinels.v's Ist, Ir, Il, Ip, Ih) is
+   inv_determined's set. *)
+Lemma admissible_of_keeps : forall (Inv : conf R -> Prop) (so : conf R -> conf R -> Prop),
+  (forall c c', twin R c c' -> Keeps L R c c') ->
+  (forall d fs, Inv (start R (pass_io W d fs))) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> Inv c1) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1) ->
+  (forall c c', Reached W R c -> twin R c c' -> Inv c') ->
+  (forall c, Inv c -> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c) ->
+  (forall c, so c c) -> (forall c c', so c c' -> so c' c) ->
+  (forall c1 c2 c3, so c1 c2 -> so c2 c3 -> so c1 c3) ->
+  (forall c c', Inv c -> Inv c' -> twin R c c' -> so c c') ->
+  (forall c c', Inv c -> Inv c' -> so c c' -> clos_refl_sym_trans (conf R) (twin R) c c') ->
+  (forall c c', so c c' -> Keeps L R c c') ->
+  ObsAdmissible W L R Inv so.
+Proof.
+  intros Inv so Hk H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11. constructor; try assumption.
+  - intros c c' Hr [Ht _]. exact (H4 c c' Hr Ht).
+  - intros c Hi. destruct (H5 c Hi) as (c0 & c1 & Hr & Ht & Hc). exists c0, c1.
+    split; [exact Hr|]. split; [|exact Hc].
+    destruct Ht as [->|Ht]; [left; reflexivity|right; exact (twinK_of_keeps Hk _ _ Ht)].
+  - intros c c' Hi Hi' [Ht _]. exact (H9 c c' Hi Hi' Ht).
+  - intros c c' Hi Hi' Hs. exact (rst_twinK_of_keeps Hk _ _ (H10 c c' Hi Hi' Hs)).
+Qed.
+
+(* The toys' case: same_obs contains every twin, so its adm_keeps gives Keeps on twins. *)
+Lemma admissible_of_so : forall (Inv : conf R -> Prop) (so : conf R -> conf R -> Prop),
+  (forall c c', twin R c c' -> so c c') ->
+  (forall d fs, Inv (start R (pass_io W d fs))) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> Inv c1) ->
+  (forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1) ->
+  (forall c c', Reached W R c -> twin R c c' -> Inv c') ->
+  (forall c, Inv c -> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c) ->
+  (forall c, so c c) -> (forall c c', so c c' -> so c' c) ->
+  (forall c1 c2 c3, so c1 c2 -> so c2 c3 -> so c1 c3) ->
+  (forall c c', Inv c -> Inv c' -> twin R c c' -> so c c') ->
+  (forall c c', Inv c -> Inv c' -> so c c' -> clos_refl_sym_trans (conf R) (twin R) c c') ->
+  (forall c c', so c c' -> Keeps L R c c') ->
+  ObsAdmissible W L R Inv so.
+Proof.
+  intros Inv so Hts H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11.
+  apply admissible_of_keeps; try assumption.
+  intros c c' Ht. exact (H11 c c' (Hts c c' Ht)).
+Qed.
+
+Lemma rst_twinK_twin : forall c c', clos_refl_sym_trans (conf R) (twinK L R) c c' ->
+  clos_refl_sym_trans (conf R) (twin R) c c'.
+Proof.
+  intros c c' H. induction H as [x y [H _]|x|x y _ IH|x y z _ IH1 _ IH2].
+  - apply rst_step. exact H.
+  - apply rst_refl.
+  - apply rst_sym. exact IH.
+  - exact (rst_trans _ _ _ _ _ IH1 IH2).
+Qed.
+
+End Keeping.
 
 (* body_pos's line is TeX's, counted from 1: so a level at line 0 (the toys' state before
    the main file is read) is never at or past it. *)

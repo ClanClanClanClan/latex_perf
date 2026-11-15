@@ -1,5 +1,7 @@
 (* AI-0c part 1, version 11 (as 10 but for dr_page's second conjunct in toy_design and the
-   twin sentence below): the Obligations, the DesignRequirements and the Treatment
+   twin sentence below; version 12's part 2 changes only two bullets of toy_admissible and
+   toy_obs_not_admissible's chain, for ObsAdmissible's bounds over twinK, which is equality
+   here): the Obligations, the DesignRequirements and the Treatment
    of §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
@@ -412,12 +414,12 @@ Proof.
   - intros c c1 [d [fs Hr]] Hs. exists d, fs. exact (reach_snoc _ _ _ _ Hr Hs).
   - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
     intros st. eexists. split; reflexivity.
-  - intros c c' Hr Ht. cbn in Ht. subst c'. exact Hr.
+  - intros c c' Hr [Ht _]. cbn in Ht. subst c'. exact Hr.
   - intros c Hr. exists c, c. split; [exact Hr|]. split; [left; reflexivity|constructor].
   - intros c; reflexivity.
   - intros c c' H; symmetry; exact H.
   - intros c1 c2 c3 H1 H2; congruence.
-  - intros c c' _ _ Ht. exact Ht.
+  - intros c c' _ _ [Ht _]. exact Ht.
   - intros c c' _ _ <-. apply rst_refl.
   - intros c c' <-. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
     split; [reflexivity|]. split; [tauto|]. split; [intros b; reflexivity|reflexivity].
@@ -434,7 +436,7 @@ Proof.
   pose proof (adm_start _ _ _ _ _ Ha dA []) as HA. pose proof (adm_start _ _ _ _ _ Ha dB []) as HB.
   assert (Hs : obs_toy (start Rtoy (pass_io Wtoy dA [])) (start Rtoy (pass_io Wtoy dB []))).
   { unfold obs_toy. cbn. tauto. }
-  pose proof (rst_eq _ _ (fun c c' (h : twin Rtoy c c') => h) _ _
+  pose proof (rst_eq _ _ (fun c c' (h : twinK Ltoy Rtoy c c') => proj1 h) _ _
                 (adm_obs_upper _ _ _ _ _ Ha _ _ HA HB Hs)) as E.
   cbn in E. injection E as E. discriminate E.
 Qed.

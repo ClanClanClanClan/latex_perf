@@ -9,6 +9,8 @@
 #   Split.v      the KILL fires where what the observer equivalence forgets decides
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name
+#   Check.heads  the sorted list of Check.v's heads, which stage 3 compares exactly
+#   h2.sha256    the sha256 of h2/coq's three files, pinned before they are compiled (stage 0)
 # Every stage fails closed: a parser that sees output it does not expect fails.
 set -u
 cd ${0:a:h}
@@ -21,6 +23,59 @@ for tool in coqc coqchk; do
   ver=$($tool --version | head -1); echo $ver
   [[ $ver == *"version 8.18.0"* ]] || { echo "FAIL: $tool 8.18.0 required"; exit 1; }
 done
+tmpd=$(mktemp -d) || exit 1
+trap 'rm -rf $tmpd' EXIT
+exc=()   # what this copy cannot check; the last line names each
+# 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
+#    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
+#    Coq's List: review 7, R7F-3), and stages 1-4 read only the ai0c files. So each is
+#    pinned, BEFORE it is compiled, by its sha256 in the committed h2.sha256, which must be
+#    byte for byte the three lines `<sha256>  <File>.v` built here. Wherever git can see
+#    f4f50725 (the commit whose h2/coq AI0c.v was written against), h2.sha256 must also be
+#    the hashes of f4f50725's three blobs, and in this repository's own checkout of the
+#    ai0c directory `git diff f4f50725 -- h2/coq` must be empty, over tracked files that
+#    include the three (a pathspec that matched nothing would pass vacuously).
+H2REV=f4f50725
+sha256() {  # $1 = a file, or - for stdin
+  perl -MDigest::SHA -e 'my $d = Digest::SHA->new(256);
+    if ($ARGV[0] eq "-") { binmode STDIN; $d->addfile(*STDIN) } else { $d->addfile($ARGV[0], "b") }
+    print $d->hexdigest, "\n"' -- "$1"
+}
+for f in Syntax Values Interp; do
+  [[ -f $H2/$f.v ]] || { echo "FAIL: $H2/$f.v is missing"; exit 1; }
+  print -r -- "$(sha256 $H2/$f.v)  $f.v"
+done > $tmpd/h2.sha256
+if ! cmp -s $tmpd/h2.sha256 h2.sha256; then
+  diff h2.sha256 $tmpd/h2.sha256 | sed 's/^/  /'
+  echo "FAIL: h2/coq's Syntax.v, Values.v and Interp.v are not the files h2.sha256 pins"; exit 1
+fi
+for l in ${(f)"$(<h2.sha256)"}; do echo "pin ${l#*  } ${l%%  *}"; done
+if git cat-file -e "$H2REV^{commit}" 2>/dev/null; then
+  for f in Syntax Values Interp; do
+    git show "$H2REV:docs/v27/spike/h2/coq/$f.v" > $tmpd/$f.git \
+      || { echo "FAIL: no docs/v27/spike/h2/coq/$f.v at $H2REV"; exit 1; }
+    print -r -- "$(sha256 $tmpd/$f.git)  $f.v"
+  done > $tmpd/h2.git
+  cmp -s $tmpd/h2.git h2.sha256 \
+    || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq"; exit 1; }
+  if [[ $(git rev-parse --show-prefix 2>/dev/null) == docs/v27/spike/ai/ai0c/ ]]; then
+    git ls-files --error-unmatch -- $H2/Syntax.v $H2/Values.v $H2/Interp.v >/dev/null 2>&1 \
+      || { echo "FAIL: git does not track the three h2/coq files here"; exit 1; }
+    ntr=$(git ls-files -- $H2 | grep -c .)
+    git diff --quiet $H2REV -- $H2; rc=$?
+    if (( rc != 0 )); then
+      git diff --stat $H2REV -- $H2 | tail -5
+      echo "FAIL: h2/coq is not $H2REV's (git diff rc $rc)"; exit 1
+    fi
+    echo "ok h2.sha256 is $H2REV's; git diff $H2REV -- h2/coq is empty over its $ntr tracked files"
+  else
+    exc+=("h2/coq's git diff: git's checkout here is not docs/v27/spike/ai/ai0c")
+    echo "ok h2.sha256 is $H2REV's; NOT CHECKED here: git diff $H2REV -- h2/coq (not git's docs/v27/spike/ai/ai0c)"
+  fi
+else
+  exc+=("h2.sha256's provenance: git cannot see $H2REV here")
+  echo "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
+fi
 for f in Syntax Values Interp; do
   ( cd $H2 && coqc -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
   echo "ok $H2/$f.v"
@@ -28,8 +83,6 @@ done
 # LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
 # excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
 # copy outside the repository it cannot, and the last line says so).
-tmpd=$(mktemp -d) || exit 1
-trap 'rm -rf $tmpd' EXIT
 python3 -I gen_loop_table.py $tmpd/LoopTable.v >/dev/null \
   || { echo "FAIL: gen_loop_table.py"; exit 1; }
 cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
@@ -38,10 +91,9 @@ if git cat-file -e '15c59737^{commit}' 2>/dev/null; then
     || { echo "FAIL: could not extract the oracle's code at 15c59737"; exit 1; }
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
     || { echo "FAIL: oracle_excerpt.py is not the oracle's code at 15c59737"; exit 1; }
-  prov=""
   echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c59737:scripts/tools/_oracle.py's code"
 else
-  prov=" EXCEPT the oracle excerpt's provenance: git cannot see 15c59737 here"
+  exc+=("the oracle excerpt's provenance: git cannot see 15c59737 here")
   echo "ok LoopTable.v is gen_loop_table.py's output; NOT CHECKED here: that oracle_excerpt.py is the oracle's code"
 fi
 for f in $FILES Check; do
@@ -114,10 +166,17 @@ echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's s
 #    `Constant AI0c.<File>.<name>` for a head, or Constant, Inductive or Constructor for a
 #    name in a statement. A Notation or an abbreviation standing in for a theorem fails
 #    here. All these names join stage 4's Print Assumptions blocks.
+#    Since version 8 (review 7, R7C-3, R7F-4): a Definition fills a hole in its statement
+#    from the head's own type, so `_` or `forall E O W L R K, _` bound a theorem restated
+#    as True. A standalone `_` token and every `?` (an existential, `?[P]`) are refused
+#    anywhere in a statement; and the sorted heads, one per line, must be byte for byte
+#    the committed manifest Check.heads, so a dropped, added or doubled binding fails (the
+#    message names it). Check.v's and Check.heads' sha256 are printed.
 cat > $tmpd/checkv.pl <<'PERL'
-use strict; use warnings;
-my ($file, @files) = @ARGV; my %F = map { $_ => 1 } @files;
-open my $fh, '<', $file or die "cannot read $file\n"; local $/; my $s = <$fh>;
+use strict; use warnings; use Digest::SHA;
+my ($file, $man, @files) = @ARGV; my %F = map { $_ => 1 } @files;
+open my $fh, '<', $file or die "cannot read $file\n"; local $/; my $s = <$fh>; close $fh;
+open my $mh, '<', $man or die "cannot read the manifest $man\n"; my $m = <$mh> // ''; close $mh;
 my ($t, $d) = ('', 0);                     # strip comments; Coq's nest
 for (my $i = 0; $i < length $s; $i++) {
   my $two = substr($s, $i, 2);
@@ -135,6 +194,8 @@ my (%seen, @heads, @body);
 while ($t =~ /\G\s*Definition\s+(\S+)\s+:(.*?):=\s*\@(\S+?)\.(?=\s|\z)/gcs) {
   my ($b, $ty, $h) = ($1, $2, $3);
   $ty =~ /\.(\s|\z)/ and die "binding $b: its statement ends a command\n";
+  $ty =~ /(?<![A-Za-z0-9_'])_(?![A-Za-z0-9_'])/ and die "binding $b: a hole `_` in its statement\n";
+  $ty =~ /\?/ and die "binding $b: a `?` (an existential) in its statement\n";
   $h =~ /\AAI0c\.([^.\s]+)\.([^.\s]+)\z/ && $F{$1} or die "binding $b: its head $h is not AI0c.<File>.<name>\n";
   $b eq "$1_$2" or die "binding $b is not named after its head $h\n";
   $seen{$b}++ and die "binding $b twice\n";
@@ -152,10 +213,23 @@ for my $ty (@body) {
   }
 }
 @heads >= 40 or die "only " . scalar(@heads) . " bindings\n";
+my $want = join('', map { "$_\n" } sort @heads);
+if ($m ne $want) {
+  my (%inm, %inc); my @ml = split /\n/, $m, -1; pop @ml if @ml && $ml[-1] eq '';
+  $inm{$_}++ for @ml; $inc{$_}++ for @heads;
+  print STDERR "missing from Check.v: $_\n" for grep { !$inc{$_} } sort keys %inm;
+  print STDERR "not in Check.heads: $_\n" for grep { !$inm{$_} } sort keys %inc;
+  print STDERR "twice in Check.heads: $_\n" for grep { $inm{$_} > 1 } sort keys %inm;
+  print STDERR "twice in Check.v: $_\n" for grep { $inc{$_} > 1 } sort keys %inc;
+  die "the sorted heads are not Check.heads (" . scalar(@heads) . " heads, " . scalar(@ml) . " manifest lines)\n";
+}
+print "S ", Digest::SHA::sha256_hex($s), " ", Digest::SHA::sha256_hex($m), "\n";
 print "H $_\n" for @heads;
 print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
 PERL
-cv=$(perl $tmpd/checkv.pl Check.v $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
+cv=$(perl $tmpd/checkv.pl Check.v Check.heads $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
+sl=$(print -r -- "$cv" | sed -n 's/^S //p'); csha=(${=sl})
+(( ${#csha} == 2 )) || { print -r -- "$cv" | head -3; echo "FAIL: Check.v's form: no sha256 line"; exit 1; }
 cheads=(${(f)"$(print -r -- "$cv" | sed -n 's/^H //p')"})
 cnames=(${(f)"$(print -r -- "$cv" | sed -n 's/^N //p')"})
 lv=$tmpd/Loc.v
@@ -174,6 +248,7 @@ for q in $cheads $cnames; do
     print -r -- "$l"; echo "FAIL: Check.v's $q is not a $okk[*] of that name"; exit 1
   fi
 done
+echo "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
 echo "Check.v: ${#cheads} bindings, each head a Constant; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
@@ -244,4 +319,4 @@ echo "audit: $nsearch constants in the seven libraries and Check.v's $(( n - nse
 # 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.
 mutants/mutants.sh || { echo "FAIL: mutants"; exit 1; }
-echo "ALL OK$prov"
+if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi

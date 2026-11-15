@@ -17,7 +17,13 @@
    exactly `Constant AI0c.<File>.<name>` for a head (a statement's other names may also be
    an Inductive or a Constructor), so an alias standing in for a theorem fails (A6-2); and
    stage 4 runs Print Assumptions on every binding, every head and every other name here,
-   and every assumption they use must be one of Coq's Primitive declarations. *)
+   and every assumption they use must be one of Coq's Primitive declarations.
+   Since version 8 (review 7, R7C-3, R7F-4): a Definition fills a hole in its statement
+   from the head's own type, so a statement `_`, or `forall E O W L R K, _`, bound a
+   theorem restated as True. Stage 3 now refuses a standalone `_` and every `?` (an
+   existential such as `?[P]`) anywhere in a statement, so SelOk's type argument and each
+   binder's type are written out below; and the sorted heads must be exactly the committed
+   manifest Check.heads, one per line, so a dropped, added or doubled binding fails. *)
 From Coq Require Import ZArith List.
 From AI0c Require AI0c Proofs Holes Toy Split LoopTable.
 Import ListNotations.
@@ -109,7 +115,8 @@ Definition Proofs_treatment_case_blind : forall E O W L R Inv same_obs K,
            List.In (key, cs) (AI0c.AI0c.k_cache K) ->
            AI0c.AI0c.k_sk_eqb K (AI0c.AI0c.key_kind key) (AI0c.AI0c.sg_kind u) = true ->
            AI0c.AI0c.k_key_agrees K a key = true ->
-           AI0c.AI0c.select L R K a u cs = AI0c.AI0c.SelOk _ r ->
+           AI0c.AI0c.select L R K a u cs =
+             AI0c.AI0c.SelOk (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) r ->
            AI0c.AI0c.k_gamma K a c -> AI0c.AI0c.AtBoundary L R c -> AI0c.AI0c.k_occurs K B u c ->
            Inv c -> Inv c' -> same_obs c c' -> AI0c.AI0c.Halts R c' ->
            AI0c.AI0c.SoundRes O L R K
@@ -229,7 +236,8 @@ Definition AI0c_bp_sp_alone : AI0c.AI0c.body_pos AI0c.AI0c.begin_sp_doc = None
 Definition Holes_emph_execution_hole : forall O,
          AI0c.AI0c.SoundRes O (AI0c.Holes.Ltr AI0c.Holes.tr_emph) (AI0c.Holes.Rtr AI0c.Holes.tr_emph)
            AI0c.Holes.K_emph AI0c.Holes.end_emph AI0c.Holes.u_emph 1%nat 1%nat
-           (AI0c.AI0c.Hole 0 5 18%nat (fun _ => AI0c.AI0c.Post 21%nat (fun _ => [])))
+           (AI0c.AI0c.Hole 0 5 18%nat
+             (fun (a : nat) => AI0c.AI0c.Post 21%nat (fun (a : nat) => [])))
   := @AI0c.Holes.emph_execution_hole.
 Definition Holes_emph_none_admissible :
          AI0c.AI0c.NoTokScan (AI0c.Holes.Ltr AI0c.Holes.tr_emph) (AI0c.Holes.Rtr AI0c.Holes.tr_emph)
@@ -241,8 +249,9 @@ Definition Holes_foo_two_holes : forall O,
            (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_foo) (AI0c.Holes.Rtr AI0c.Holes.tr_foo)
               AI0c.Holes.K_foo [] tt AI0c.Holes.u_foo 0%nat)
            AI0c.Holes.u_foo 0%nat 0%nat
-           (AI0c.AI0c.Hole 0 0 4%nat (fun _ =>
-              AI0c.AI0c.Hole 1 0 6%nat (fun _ => AI0c.AI0c.Post 9%nat (fun _ => []))))
+           (AI0c.AI0c.Hole 0 0 4%nat (fun (a : nat) =>
+              AI0c.AI0c.Hole 1 0 6%nat
+                (fun (a : nat) => AI0c.AI0c.Post 9%nat (fun (a : nat) => []))))
   := @AI0c.Holes.foo_two_holes.
 Definition Holes_page_scan_before : forall O,
          AI0c.AI0c.ArgScanned (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page)
@@ -253,7 +262,7 @@ Definition Holes_page_scan_before : forall O,
            (AI0c.Holes.arg_x (Some 0%nat)) 0%nat /\
          AI0c.AI0c.SoundRes O (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page)
            AI0c.Holes.K_page (AI0c.Holes.end_page AI0c.Holes.u_page_before 0%nat)
-           AI0c.Holes.u_page_before 0%nat 0%nat (AI0c.AI0c.Post 5%nat (fun _ => []))
+           AI0c.Holes.u_page_before 0%nat 0%nat (AI0c.AI0c.Post 5%nat (fun (a : nat) => []))
   := @AI0c.Holes.page_scan_before.
 Definition Holes_page_none_refused :
          ~ AI0c.AI0c.NoTokScan (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page)
@@ -263,7 +272,8 @@ Definition Holes_page_hole_after : forall O,
          AI0c.AI0c.SoundRes O (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page)
            AI0c.Holes.K_page (AI0c.Holes.end_page AI0c.Holes.u_page_after 10%nat)
            AI0c.Holes.u_page_after 10%nat 10%nat
-           (AI0c.AI0c.Hole 0 4 25%nat (fun _ => AI0c.AI0c.Post 28%nat (fun _ => [])))
+           (AI0c.AI0c.Hole 0 4 25%nat
+             (fun (a : nat) => AI0c.AI0c.Post 28%nat (fun (a : nat) => [])))
   := @AI0c.Holes.page_hole_after.
 Definition Holes_page_after_none_admissible :
          AI0c.AI0c.NoTokScan (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page)
@@ -277,7 +287,8 @@ Definition Holes_hole_at_page_start : forall O,
            (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_pb) (AI0c.Holes.Rtr AI0c.Holes.tr_pb)
               AI0c.Holes.K_pb [] tt AI0c.Holes.u_pb 1%nat)
            AI0c.Holes.u_pb 1%nat 1%nat
-           (AI0c.AI0c.Hole 0 0 2%nat (fun _ => AI0c.AI0c.Post 4%nat (fun _ => [])))
+           (AI0c.AI0c.Hole 0 0 2%nat
+             (fun (a : nat) => AI0c.AI0c.Post 4%nat (fun (a : nat) => [])))
   := @AI0c.Holes.hole_at_page_start.
 Definition Holes_window_coherent :
          AI0c.AI0c.lev_coherent_stmt (AI0c.Holes.Ltr AI0c.Holes.tr_window)
@@ -303,7 +314,8 @@ Definition Holes_dodge_none_refused :
 Definition Holes_dodge_hole : forall O,
          AI0c.AI0c.SoundRes O (AI0c.Holes.Ltr AI0c.Holes.tr_dodge) (AI0c.Holes.Rtr AI0c.Holes.tr_dodge)
            AI0c.Holes.K_dodge AI0c.Holes.end_dodge AI0c.Holes.u_dodge 0%nat 0%nat
-           (AI0c.AI0c.Hole 0 1 7%nat (fun _ => AI0c.AI0c.Post 10%nat (fun _ => [])))
+           (AI0c.AI0c.Hole 0 1 7%nat
+             (fun (a : nat) => AI0c.AI0c.Post 10%nat (fun (a : nat) => [])))
   := @AI0c.Holes.dodge_hole.
 Definition Holes_everyeof_scan_ends_on_list :
          AI0c.AI0c.l_stack (AI0c.Holes.Ltr AI0c.Holes.tr_eof)

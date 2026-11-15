@@ -21,9 +21,18 @@
    Since version 8 (review 7, R7C-3, R7F-4): a Definition fills a hole in its statement
    from the head's own type, so a statement `_`, or `forall E O W L R K, _`, bound a
    theorem restated as True. Stage 3 now refuses a standalone `_` and every `?` (an
-   existential such as `?[P]`) anywhere in a statement, so SelOk's type argument and each
-   binder's type are written out below; and the sorted heads must be exactly the committed
-   manifest Check.heads, one per line, so a dropped, added or doubled binding fails.
+   existential such as `?[P]`) anywhere in a statement, so SelOk's type argument is written
+   out below; and the sorted heads must be exactly the committed manifest Check.heads, one
+   per line, so a dropped, added or doubled binding fails. That refusal is lexical, and a
+   binder written WITHOUT its type is a hole too, which the Definition filled from the
+   head's type: `forall h E O W L R K, ...` bound ready_iff with a hidden False premise
+   (review 8, R8C-1, R8F-1). Many binders below are written without a type (`forall d`,
+   `forall E O W L R K`). So since version 9 stage 3 ELABORATES EACH STATEMENT ALONE: it
+   compiles, for every binding b here, `Definition S_<b> := <statement>.` with no head in
+   sight, and only then `Definition <b> : S_<b> := @<head>.` (or the equation's `fun`); a
+   statement whose own text does not fix every binder's type, every implicit argument and
+   every hole fails, and the message names the binding. What stage 3 checks is that each
+   statement elaborates alone, not that each binder's type is written out.
    Since version 9 (review 8, R8C-2, R8F-4): a change to a definition's BODY that kept every
    proof left this file, and so the build's log, byte for byte the same (ReachesBody's
    every-pass clause weakened to True; KPass narrowed to the kernel's initial abstract
@@ -36,7 +45,13 @@
    is_outside, pass_io); the body is the definition's own, written out (Coq printed it;
    ~/.cache/lp-ai0c/v9/tools/mkeq.py turned the print into this form), and the committed
    manifest Check.defs lists the names, one per line, which stage 3 compares with the
-   equations exactly. ObsAdmissible's fields, the Resumable fields and the Kernel fields
+   equations exactly. Stage 4 then COMPUTES, in Coq (an Ltac2 search over the elaborated
+   terms, not a text search), every Prop-valued AI0c constant reachable from the PASS,
+   KILL and ready_iff statements and from Check.defs's names through Prop-valued
+   definitions, and fails if one is neither in Check.defs nor a record field bound here
+   with its type. The search does not go through records or inductive predicates (the
+   Obligations' statements, for one, are not pinned here: a LIMIT, NOTE §7, whose names the
+   log prints). ObsAdmissible's fields, the Resumable fields and the Kernel fields
    these definitions use are bound with their types written out. Sentinels.v's theorems
    are bound with the statements they refute written out, so that no name hides what is
    refuted. Computational definitions (body_pos and its helpers, decide's fold, the

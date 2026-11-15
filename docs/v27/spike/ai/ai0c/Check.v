@@ -23,9 +23,26 @@
    theorem restated as True. Stage 3 now refuses a standalone `_` and every `?` (an
    existential such as `?[P]`) anywhere in a statement, so SelOk's type argument and each
    binder's type are written out below; and the sorted heads must be exactly the committed
-   manifest Check.heads, one per line, so a dropped, added or doubled binding fails. *)
+   manifest Check.heads, one per line, so a dropped, added or doubled binding fails.
+   Since version 9 (review 8, R8C-2, R8F-4): a change to a definition's BODY that kept every
+   proof left this file, and so the build's log, byte for byte the same (ReachesBody's
+   every-pass clause weakened to True; KPass narrowed to the kernel's initial abstract
+   files). So this file also holds, at its end, a DEFINITIONAL EQUATION
+     Definition <Name>_eq : forall <typed binders>, AI0c.AI0c.<Name> <args> = (<body>)
+       := fun <args> => eq_refl.
+   for every Prop-valued definition the PASS, KILL and ready_iff statements reach through
+   Prop-valued definitions, for §10's other statements, for BodySplit's chain and what
+   ObsAdmissible's fields name, and for four computational definitions (decide, decide_doc,
+   is_outside, pass_io); the body is the definition's own, written out (Coq printed it;
+   ~/.cache/lp-ai0c/v9/tools/mkeq.py turned the print into this form), and the committed
+   manifest Check.defs lists the names, one per line, which stage 3 compares with the
+   equations exactly. ObsAdmissible's fields, the Resumable fields and the Kernel fields
+   these definitions use are bound with their types written out. Sentinels.v's theorems
+   are bound with the statements they refute written out, so that no name hides what is
+   refuted. Computational definitions (body_pos and its helpers, decide's fold, the
+   protocol loop) stay pinned by AI0c.v's Examples, LoopTable.v and the mutants. *)
 From Coq Require Import ZArith List.
-From AI0c Require AI0c Proofs Holes Toy Split LoopTable.
+From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.
 
 (* §10's theorems, for every instantiation that meets the Obligations *)
@@ -168,6 +185,59 @@ Definition Proofs_reached_not_admissible : forall W L R c c',
          AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> ~ AI0c.AI0c.Reached W R c' ->
          forall same_obs, ~ AI0c.AI0c.ObsAdmissible W L R (AI0c.AI0c.Reached W R) same_obs
   := @AI0c.Proofs.reached_not_admissible.
+(* version 9: the upper bounds; Inv determined; the KILL needs a twin; the second pass
+   (review 8, R8F-2, R8F-4, R8C-2) *)
+Definition Proofs_rst_eq : forall (A : Type) (r : A -> A -> Prop),
+         (forall x y : A, r x y -> x = y) ->
+         forall x y : A, Coq.Relations.Relation_Operators.clos_refl_sym_trans A r x y -> x = y
+  := @AI0c.Proofs.rst_eq.
+Definition Proofs_inv_determined : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c : AI0c.AI0c.conf R,
+           Inv c <->
+           exists c0 c1 : AI0c.AI0c.conf R,
+             AI0c.AI0c.Reached W R c0 /\ (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\
+             AI0c.AI0c.Reach R c1 c
+  := @AI0c.Proofs.inv_determined.
+Definition Proofs_kill_needs_twin : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (d : AI0c.AI0c.Doc),
+         (forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.twin R c c' -> c = c') ->
+         ~ AI0c.AI0c.ai0c_kill_stmt E O W L R Inv same_obs d
+  := @AI0c.Proofs.kill_needs_twin.
+Definition Proofs_decided_kpass_next : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall d : AI0c.AI0c.Doc,
+           AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false ->
+           exists (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (fs1 : AI0c.AI0c.fsnap),
+             AI0c.AI0c.Pass E O W d (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d))
+               (AI0c.AI0c.PO rc pdf err fs1) /\
+             AI0c.AI0c.KPass L R K d fs1
+  := @AI0c.Proofs.decided_kpass_next.
+Definition Proofs_pass_members_reach_body : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+         AI0c.AI0c.ai0c_pass_stmt E O W L R Inv same_obs battery members ->
+         exists K : AI0c.AI0c.Kernel L R, AI0c.AI0c.Treatment E O W L R Inv same_obs K /\
+           List.Forall (fun d : AI0c.AI0c.Doc =>
+             AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false /\
+             (exists c : AI0c.AI0c.conf R,
+                AI0c.AI0c.Reach R (AI0c.AI0c.start R
+                  (AI0c.AI0c.pass_io W d (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d)))) c /\
+                AI0c.AI0c.BodyStart L R d c) /\
+             forall fs : AI0c.AI0c.fsnap, AI0c.AI0c.KPass L R K d fs ->
+               exists c : AI0c.AI0c.conf R,
+                 AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c /\
+                 AI0c.AI0c.BodyStart L R d c)
+             members
+  := @AI0c.Proofs.pass_members_reach_body.
 
 (* AI0c.v §11: body_pos on review 7's cases and on version 7's (review 7, R7F-1, R7C-2,
    R7F-6) *)
@@ -231,6 +301,175 @@ Definition AI0c_bp_trailing_cr :
   := @AI0c.AI0c.bp_trailing_cr.
 Definition AI0c_bp_sp_alone : AI0c.AI0c.body_pos AI0c.AI0c.begin_sp_doc = None
   := @AI0c.AI0c.bp_sp_alone.
+(* AI0c.v §11, version 9: a `%&` first line is GRAY (review 8, R8F-3) *)
+Definition AI0c_bp_pct_amp :
+         AI0c.AI0c.body_pos ([37%Z; 38%Z; 108%Z; 97%Z; 116%Z; 101%Z; 120%Z; 10%Z] ++
+                             AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_pct_amp.
+Definition AI0c_bp_pct_amp_bare :
+         AI0c.AI0c.body_pos ([37%Z; 38%Z; 10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_pct_amp_bare.
+Definition AI0c_bp_pct_amp_crlf :
+         AI0c.AI0c.body_pos ([37%Z; 38%Z; 120%Z; 13%Z; 10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_pct_amp_crlf.
+Definition AI0c_bp_nul_pct_amp :
+         AI0c.AI0c.body_pos ([0%Z; 37%Z; 38%Z; 120%Z; 10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_nul_pct_amp.
+Definition AI0c_bp_sp_pct_amp :
+         AI0c.AI0c.body_pos ([32%Z; 37%Z; 38%Z; 120%Z; 10%Z] ++ AI0c.AI0c.begin_document) =
+           Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_sp_pct_amp.
+Definition AI0c_bp_bom_pct_amp :
+         AI0c.AI0c.body_pos ([239%Z; 187%Z; 191%Z; 37%Z; 38%Z; 120%Z; 10%Z] ++
+                             AI0c.AI0c.begin_document) = Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_bom_pct_amp.
+Definition AI0c_bp_cr_pct_amp :
+         AI0c.AI0c.body_pos ([13%Z; 37%Z; 38%Z; 120%Z; 10%Z] ++ AI0c.AI0c.begin_document) =
+           Some (3%Z, 16%Z)
+  := @AI0c.AI0c.bp_cr_pct_amp.
+Definition AI0c_bp_pct_lf :
+         AI0c.AI0c.body_pos ([37%Z; 10%Z] ++ AI0c.AI0c.begin_document) = Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_pct_lf.
+
+(* The fields the statements use, with their types written out (version 9; review 8,
+   R8C-2): ObsAdmissible's eleven, both upper bounds included (R8F-2); Resumable's; and the
+   Kernel's that KPass, Pinned, Treatment and KeyHolds read *)
+Definition AI0c_adm_start :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap), Inv (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs))
+  := @AI0c.AI0c.adm_start.
+Definition AI0c_adm_step :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c1 : AI0c.AI0c.conf R, Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> Inv c1
+  := @AI0c.AI0c.adm_step.
+Definition AI0c_adm_height :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c1 : AI0c.AI0c.conf R,
+         Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1
+  := @AI0c.AI0c.adm_height.
+Definition AI0c_adm_inv_lower :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c' : AI0c.AI0c.conf R, AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> Inv c'
+  := @AI0c.AI0c.adm_inv_lower.
+Definition AI0c_adm_inv_upper :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c : AI0c.AI0c.conf R,
+         Inv c ->
+         exists c0 c1 : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c0 /\ (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\ AI0c.AI0c.Reach R c1 c
+  := @AI0c.AI0c.adm_inv_upper.
+Definition AI0c_adm_refl :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs -> forall c : AI0c.AI0c.conf R, same_obs c c
+  := @AI0c.AI0c.adm_refl.
+Definition AI0c_adm_sym :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c' : AI0c.AI0c.conf R, same_obs c c' -> same_obs c' c
+  := @AI0c.AI0c.adm_sym.
+Definition AI0c_adm_trans :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c1 c2 c3 : AI0c.AI0c.conf R, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3
+  := @AI0c.AI0c.adm_trans.
+Definition AI0c_adm_obs_lower :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c' : AI0c.AI0c.conf R, Inv c -> Inv c' -> AI0c.AI0c.twin R c c' -> same_obs c c'
+  := @AI0c.AI0c.adm_obs_lower.
+Definition AI0c_adm_obs_upper :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c' : AI0c.AI0c.conf R,
+         Inv c ->
+         Inv c' ->
+         same_obs c c' -> Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R) (AI0c.AI0c.twin R) c c'
+  := @AI0c.AI0c.adm_obs_upper.
+Definition AI0c_adm_keeps :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         forall c c' : AI0c.AI0c.conf R,
+         same_obs c c' ->
+         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c) = AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c') /\
+         AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c') /\
+         AI0c.AI0c.pb R c = AI0c.AI0c.pb R c' /\
+         option_map (List.map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c)) =
+         option_map (List.map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c')) /\
+         (AI0c.AI0c.hist_ok L R c <-> AI0c.AI0c.hist_ok L R c') /\
+         (forall b : Z, AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b = AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b) /\
+         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) = AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c')
+  := @AI0c.AI0c.adm_keeps.
+Definition AI0c_conf :
+         AI0c.AI0c.Resumable -> Type
+  := @AI0c.AI0c.conf.
+Definition AI0c_store :
+         forall r : AI0c.AI0c.Resumable, AI0c.AI0c.conf r -> PS.Values.state
+  := @AI0c.AI0c.store.
+Definition AI0c_start :
+         forall r : AI0c.AI0c.Resumable, PS.Values.io -> AI0c.AI0c.conf r
+  := @AI0c.AI0c.start.
+Definition AI0c_step :
+         forall r : AI0c.AI0c.Resumable, AI0c.AI0c.conf r -> AI0c.AI0c.StepRes (AI0c.AI0c.conf r)
+  := @AI0c.AI0c.step.
+Definition AI0c_scan :
+         forall r : AI0c.AI0c.Resumable, AI0c.AI0c.conf r -> option (Z * list Z * bool)
+  := @AI0c.AI0c.scan.
+Definition AI0c_twin :
+         forall r : AI0c.AI0c.Resumable, AI0c.AI0c.conf r -> AI0c.AI0c.conf r -> Prop
+  := @AI0c.AI0c.twin.
+Definition AI0c_k_parse :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Doc -> option (AI0c.AI0c.kCfg k * AI0c.AI0c.kBody k)
+  := @AI0c.AI0c.k_parse.
+Definition AI0c_k_init_files :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kCfg k -> AI0c.AI0c.kF k
+  := @AI0c.AI0c.k_init_files.
+Definition AI0c_k_a0 :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kCfg k -> AI0c.AI0c.kF k -> option (AI0c.AI0c.kA k)
+  := @AI0c.AI0c.k_a0.
+Definition AI0c_k_gamma_files :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kF k -> AI0c.AI0c.fsnap -> Prop
+  := @AI0c.AI0c.k_gamma_files.
+Definition AI0c_k_body_start :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kCfg k -> AI0c.AI0c.kBody k -> AI0c.AI0c.conf R -> Prop
+  := @AI0c.AI0c.k_body_start.
+Definition AI0c_k_gamma :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kA k -> AI0c.AI0c.conf R -> Prop
+  := @AI0c.AI0c.k_gamma.
+Definition AI0c_k_occurs :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kBody k -> AI0c.AI0c.Seg (AI0c.AI0c.kSK k) -> AI0c.AI0c.conf R -> Prop
+  := @AI0c.AI0c.k_occurs.
+Definition AI0c_k_cache :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         list
+         (AI0c.AI0c.Key (AI0c.AI0c.kSK k) (AI0c.AI0c.kAV k) * AI0c.AI0c.Summary (AI0c.AI0c.kG k) (AI0c.AI0c.kWr k) (AI0c.AI0c.kA k))
+  := @AI0c.AI0c.k_cache.
+Definition AI0c_k_av_gamma :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kAV k -> AI0c.AI0c.obsloc -> PS.Values.state -> Prop
+  := @AI0c.AI0c.k_av_gamma.
 
 (* Holes.v *)
 Definition Holes_emph_execution_hole : forall O,
@@ -338,19 +577,23 @@ Definition Holes_retoken_right_table_admitted :
 
 (* Toy.v *)
 Definition Toy_toy_treatment : AI0c.AI0c.Treatment AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy
-         AI0c.Toy.Ltoy AI0c.Toy.Rtoy AI0c.Toy.Itoy AI0c.Toy.obs_toy AI0c.Toy.Ktoy
+         AI0c.Toy.Ltoy AI0c.Toy.Rtoy AI0c.Toy.Itoy (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy))
+         AI0c.Toy.Ktoy
   := @AI0c.Toy.toy_treatment.
 Definition Toy_toy_admissible : AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Toy.Ltoy
-         AI0c.Toy.Rtoy AI0c.Toy.Itoy AI0c.Toy.obs_toy
+         AI0c.Toy.Rtoy AI0c.Toy.Itoy (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy))
   := @AI0c.Toy.toy_admissible.
+Definition Toy_toy_obs_not_admissible : forall Inv : AI0c.AI0c.conf AI0c.Toy.Rtoy -> Prop,
+         ~ AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Toy.Rtoy Inv AI0c.Toy.obs_toy
+  := @AI0c.Toy.toy_obs_not_admissible.
 Definition Toy_toy_pass : forall battery members, AI0c.Toy.graded battery ->
          List.Forall (fun d => AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) <> None) members ->
          AI0c.AI0c.ai0c_pass_stmt AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy
-           AI0c.Toy.Rtoy AI0c.Toy.Itoy AI0c.Toy.obs_toy battery members
+           AI0c.Toy.Rtoy AI0c.Toy.Itoy (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) battery members
   := @AI0c.Toy.toy_pass.
 Definition Toy_toy_no_kill : forall d,
          ~ AI0c.AI0c.ai0c_kill_stmt AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy
-             AI0c.Toy.Rtoy AI0c.Toy.Itoy AI0c.Toy.obs_toy d
+             AI0c.Toy.Rtoy AI0c.Toy.Itoy (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) d
   := @AI0c.Toy.toy_no_kill.
 Definition Toy_toy_protocol : forall d,
          AI0c.AI0c.Protocol AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy d AI0c.AI0c.VCompiles None
@@ -361,7 +604,7 @@ Definition Toy_toy_reaches_body : forall d,
   := @AI0c.Toy.toy_reaches_body.
 Definition Toy_toy_twins_halt : forall d,
          AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Toy.Rtoy AI0c.Toy.Itoy
-           AI0c.Toy.obs_toy AI0c.Toy.Ktoy d
+           (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) AI0c.Toy.Ktoy d
   := @AI0c.Toy.toy_twins_halt.
 
 (* Split.v *)
@@ -404,7 +647,608 @@ Definition Split_split_reached_not_admissible : forall same_obs,
          ~ AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit
              (AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit) same_obs
   := @AI0c.Split.split_reached_not_admissible.
+Definition Split_twin0_inv : AI0c.Split.Isplit AI0c.Split.twin0
+  := @AI0c.Split.twin0_inv.
+Definition Split_obs_split_twin : forall c c' : AI0c.Split.SC,
+         AI0c.Split.obs_split c c' <-> AI0c.AI0c.twin AI0c.Split.Rsplit c c'
+  := @AI0c.Split.obs_split_twin.
+Definition Split_split_kill_with_upper :
+         (forall c c' : AI0c.Split.SC, AI0c.Split.Isplit c -> AI0c.Split.Isplit c' ->
+            AI0c.Split.obs_split c c' ->
+            Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Split.Rsplit)
+              (AI0c.AI0c.twin AI0c.Split.Rsplit) c c') /\
+         (forall c : AI0c.Split.SC, AI0c.Split.Isplit c ->
+            exists c0 c1 : AI0c.AI0c.conf AI0c.Split.Rsplit,
+              AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit c0 /\
+              (c1 = c0 \/ AI0c.AI0c.twin AI0c.Split.Rsplit c0 c1) /\
+              AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c) /\
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
+           AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Split.obs_split AI0c.Split.d0
+  := @AI0c.Split.split_kill_with_upper.
+
+(* Sentinels.v (version 9; review 8, R8C-2, R8F-2, R8F-4): each refuted statement written
+   out, so that no name hides what is refuted *)
+(* A. TwinsHalt refutes review 7's Stuck-twin PASS *)
+Definition Sentinels_st_admissible : AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rst AI0c.Sentinels.Ist AI0c.Split.obs_split
+  := @AI0c.Sentinels.st_admissible.
+Definition Sentinels_k0s_treatment : AI0c.AI0c.Treatment AI0c.Sentinels.Est AI0c.Split.Osplit
+         AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rst AI0c.Sentinels.Ist AI0c.Split.obs_split
+         AI0c.Sentinels.K0s
+  := @AI0c.Sentinels.k0s_treatment.
+Definition Sentinels_stuck_twin :
+         AI0c.Split.c1_of AI0c.Split.x0 = AI0c.Split.body0 /\
+         AI0c.Sentinels.Ist AI0c.Split.twin0 /\
+         AI0c.Split.obs_split AI0c.Split.body0 AI0c.Split.twin0 /\
+         ~ AI0c.AI0c.Halts AI0c.Sentinels.Rst AI0c.Split.twin0
+  := @AI0c.Sentinels.stuck_twin.
+Definition Sentinels_d0_fails_twins_halt :
+         forall K : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Sentinels.Rst,
+         AI0c.AI0c.Obligations AI0c.Sentinels.Est AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
+           AI0c.Sentinels.Rst K ->
+         AI0c.AI0c.is_outside
+           (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rst K AI0c.Split.d0) = false ->
+         ~ (forall fs : AI0c.AI0c.fsnap,
+              AI0c.AI0c.KPass AI0c.Split.Lsplit AI0c.Sentinels.Rst K AI0c.Split.d0 fs ->
+              forall c : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                AI0c.AI0c.Reach AI0c.Sentinels.Rst
+                  (AI0c.AI0c.start AI0c.Sentinels.Rst
+                     (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) c ->
+                AI0c.AI0c.Halts AI0c.Sentinels.Rst c ->
+                forall c' : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                  AI0c.Sentinels.Ist c' -> AI0c.Split.obs_split c c' ->
+                  AI0c.AI0c.Halts AI0c.Sentinels.Rst c')
+  := @AI0c.Sentinels.d0_fails_twins_halt.
+Definition Sentinels_stuck_pass_refuted : forall battery : list AI0c.AI0c.Witness,
+         ~ (AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rst
+              AI0c.Sentinels.Ist AI0c.Split.obs_split /\
+            exists K : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Sentinels.Rst,
+              AI0c.AI0c.Treatment AI0c.Sentinels.Est AI0c.Split.Osplit AI0c.Toy.Wtoy
+                AI0c.Split.Lsplit AI0c.Sentinels.Rst AI0c.Sentinels.Ist AI0c.Split.obs_split K /\
+              AI0c.AI0c.ai0c_no_contradiction_stmt AI0c.Split.Lsplit AI0c.Sentinels.Rst K battery /\
+              List.Forall (fun d : AI0c.AI0c.Doc =>
+                AI0c.AI0c.ReachesBody AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rst K d /\
+                (forall fs : AI0c.AI0c.fsnap,
+                   AI0c.AI0c.KPass AI0c.Split.Lsplit AI0c.Sentinels.Rst K d fs ->
+                   forall c : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                     AI0c.AI0c.Reach AI0c.Sentinels.Rst
+                       (AI0c.AI0c.start AI0c.Sentinels.Rst (AI0c.AI0c.pass_io AI0c.Toy.Wtoy d fs)) c ->
+                     AI0c.AI0c.Halts AI0c.Sentinels.Rst c ->
+                     forall c' : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                       AI0c.Sentinels.Ist c' -> AI0c.Split.obs_split c c' ->
+                       AI0c.AI0c.Halts AI0c.Sentinels.Rst c') /\
+                AI0c.AI0c.is_outside
+                  (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rst K d) = false)
+                [AI0c.Split.d0])
+  := @AI0c.Sentinels.stuck_pass_refuted.
+Definition Sentinels_only_twins_halt_fails :
+         AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rst
+           AI0c.Sentinels.Ist AI0c.Split.obs_split /\
+         AI0c.AI0c.Treatment AI0c.Sentinels.Est AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit
+           AI0c.Sentinels.Rst AI0c.Sentinels.Ist AI0c.Split.obs_split AI0c.Sentinels.K0s /\
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rst
+           AI0c.Sentinels.K0s AI0c.Split.d0) = false /\
+         AI0c.AI0c.ReachesBody AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rst
+           AI0c.Sentinels.K0s AI0c.Split.d0 /\
+         ~ (forall fs : AI0c.AI0c.fsnap,
+              AI0c.AI0c.KPass AI0c.Split.Lsplit AI0c.Sentinels.Rst AI0c.Sentinels.K0s AI0c.Split.d0 fs ->
+              forall c : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                AI0c.AI0c.Reach AI0c.Sentinels.Rst
+                  (AI0c.AI0c.start AI0c.Sentinels.Rst
+                     (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) c ->
+                AI0c.AI0c.Halts AI0c.Sentinels.Rst c ->
+                forall c' : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+                  AI0c.Sentinels.Ist c' -> AI0c.Split.obs_split c c' ->
+                  AI0c.AI0c.Halts AI0c.Sentinels.Rst c')
+  := @AI0c.Sentinels.only_twins_halt_fails.
+(* B. ReachesBody's every-pass clause refutes a PASS whose second pass misses the body *)
+Definition Sentinels_k2_second_pass_files :
+         AI0c.AI0c.KPass AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.K2 AI0c.Sentinels.d2
+           AI0c.Sentinels.fs1 /\
+         (forall cfg : AI0c.AI0c.kCfg AI0c.Sentinels.K2,
+            ~ AI0c.AI0c.k_gamma_files AI0c.Sentinels.K2
+                (AI0c.AI0c.k_init_files AI0c.Sentinels.K2 cfg) AI0c.Sentinels.fs1)
+  := @AI0c.Sentinels.k2_second_pass_files.
+Definition Sentinels_two_pass_refuted :
+         forall (Inv : AI0c.AI0c.conf AI0c.Toy.Rtoy -> Prop)
+           (same_obs : AI0c.AI0c.conf AI0c.Toy.Rtoy -> AI0c.AI0c.conf AI0c.Toy.Rtoy -> Prop)
+           (battery : list AI0c.AI0c.Witness),
+         ~ (AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Sentinels.L2 AI0c.Toy.Rtoy Inv same_obs /\
+            exists K : AI0c.AI0c.Kernel AI0c.Sentinels.L2 AI0c.Toy.Rtoy,
+              AI0c.AI0c.Treatment AI0c.Toy.Etoy AI0c.Sentinels.O2 AI0c.Toy.Wtoy AI0c.Sentinels.L2
+                AI0c.Toy.Rtoy Inv same_obs K /\
+              AI0c.AI0c.ai0c_no_contradiction_stmt AI0c.Sentinels.L2 AI0c.Toy.Rtoy K battery /\
+              List.Forall (fun d : AI0c.AI0c.Doc =>
+                ((exists c : AI0c.AI0c.conf AI0c.Toy.Rtoy,
+                    AI0c.AI0c.Reach AI0c.Toy.Rtoy
+                      (AI0c.AI0c.start AI0c.Toy.Rtoy (AI0c.AI0c.pass_io AI0c.Toy.Wtoy d
+                         (PS.Values.io_fs (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d)))) c /\
+                    AI0c.AI0c.BodyStart AI0c.Sentinels.L2 AI0c.Toy.Rtoy d c) /\
+                 (forall fs : AI0c.AI0c.fsnap,
+                    AI0c.AI0c.KPass AI0c.Sentinels.L2 AI0c.Toy.Rtoy K d fs ->
+                    exists c : AI0c.AI0c.conf AI0c.Toy.Rtoy,
+                      AI0c.AI0c.Reach AI0c.Toy.Rtoy
+                        (AI0c.AI0c.start AI0c.Toy.Rtoy (AI0c.AI0c.pass_io AI0c.Toy.Wtoy d fs)) c /\
+                      AI0c.AI0c.BodyStart AI0c.Sentinels.L2 AI0c.Toy.Rtoy d c)) /\
+                AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Sentinels.L2 AI0c.Toy.Rtoy Inv same_obs K d /\
+                AI0c.AI0c.is_outside
+                  (AI0c.AI0c.decide_doc AI0c.Sentinels.L2 AI0c.Toy.Rtoy K d) = false)
+                [AI0c.Sentinels.d2])
+  := @AI0c.Sentinels.two_pass_refuted.
+Definition Sentinels_only_every_pass_fails :
+         AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.I2
+           (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) /\
+         AI0c.AI0c.Treatment AI0c.Toy.Etoy AI0c.Sentinels.O2 AI0c.Toy.Wtoy AI0c.Sentinels.L2
+           AI0c.Toy.Rtoy AI0c.Sentinels.I2 (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) AI0c.Sentinels.K2 /\
+         AI0c.AI0c.is_outside
+           (AI0c.AI0c.decide_doc AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.K2 AI0c.Sentinels.d2) =
+           false /\
+         AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.I2
+           (@eq (AI0c.AI0c.conf AI0c.Toy.Rtoy)) AI0c.Sentinels.K2 AI0c.Sentinels.d2 /\
+         (exists c : AI0c.AI0c.conf AI0c.Toy.Rtoy,
+            AI0c.AI0c.Reach AI0c.Toy.Rtoy
+              (AI0c.AI0c.start AI0c.Toy.Rtoy (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Sentinels.d2
+                 (PS.Values.io_fs (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy AI0c.Sentinels.d2)))) c /\
+            AI0c.AI0c.BodyStart AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.d2 c) /\
+         ~ (forall fs : AI0c.AI0c.fsnap,
+              AI0c.AI0c.KPass AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.K2 AI0c.Sentinels.d2 fs ->
+              exists c : AI0c.AI0c.conf AI0c.Toy.Rtoy,
+                AI0c.AI0c.Reach AI0c.Toy.Rtoy
+                  (AI0c.AI0c.start AI0c.Toy.Rtoy
+                     (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Sentinels.d2 fs)) c /\
+                AI0c.AI0c.BodyStart AI0c.Sentinels.L2 AI0c.Toy.Rtoy AI0c.Sentinels.d2 c)
+  := @AI0c.Sentinels.only_every_pass_fails.
+(* C. Kill68's no-layout KILL is refuted by either upper bound *)
+Definition Sentinels_kill68_obs_upper_fails :
+         ~ (forall c c' : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+              AI0c.Sentinels.Iloose c -> AI0c.Sentinels.Iloose c' -> AI0c.Sentinels.same_obs_b c c' ->
+              Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf AI0c.Sentinels.Rb)
+                (AI0c.AI0c.twin AI0c.Sentinels.Rb) c c')
+  := @AI0c.Sentinels.kill68_obs_upper_fails.
+Definition Sentinels_kill68_inv_upper_fails :
+         ~ (forall c : AI0c.AI0c.conf AI0c.Sentinels.Rb, AI0c.Sentinels.Iloose c ->
+              exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+                AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rb c0 /\
+                (c1 = c0 \/ AI0c.AI0c.twin AI0c.Sentinels.Rb c0 c1) /\
+                AI0c.AI0c.Reach AI0c.Sentinels.Rb c1 c)
+  := @AI0c.Sentinels.kill68_inv_upper_fails.
+Definition Sentinels_kill68_refuted : forall d : AI0c.AI0c.Doc,
+         ~ (AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb
+              AI0c.Sentinels.Iloose AI0c.Sentinels.same_obs_b /\
+            (exists K0 : AI0c.AI0c.Kernel AI0c.Toy.Ltoy AI0c.Sentinels.Rb,
+               AI0c.AI0c.Obligations AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy
+                 AI0c.Sentinels.Rb K0 /\
+               AI0c.AI0c.DesignRequirements AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb K0 /\
+               AI0c.AI0c.Pinned AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb K0 /\
+               AI0c.AI0c.is_outside
+                 (AI0c.AI0c.decide_doc AI0c.Toy.Ltoy AI0c.Sentinels.Rb K0 d) = false) /\
+            (forall K : AI0c.AI0c.Kernel AI0c.Toy.Ltoy AI0c.Sentinels.Rb,
+               AI0c.AI0c.Treatment AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy
+                 AI0c.Sentinels.Rb AI0c.Sentinels.Iloose AI0c.Sentinels.same_obs_b K ->
+               AI0c.AI0c.is_outside
+                 (AI0c.AI0c.decide_doc AI0c.Toy.Ltoy AI0c.Sentinels.Rb K d) = true))
+  := @AI0c.Sentinels.kill68_refuted.
+Definition Sentinels_kill68_not_admissible :
+         ~ AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb
+             AI0c.Sentinels.Iloose AI0c.Sentinels.same_obs_b
+  := @AI0c.Sentinels.kill68_not_admissible.
+Definition Sentinels_kill68_rest : forall d : AI0c.AI0c.Doc,
+         AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) <> None ->
+         AI0c.AI0c.BodySplit AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb
+           AI0c.Sentinels.Iloose AI0c.Sentinels.same_obs_b d /\
+         AI0c.AI0c.Obligations AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy AI0c.Toy.Ltoy
+           AI0c.Sentinels.Rb AI0c.Sentinels.K0b /\
+         AI0c.AI0c.DesignRequirements AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb
+           AI0c.Sentinels.K0b /\
+         AI0c.AI0c.Pinned AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Sentinels.Rb AI0c.Sentinels.K0b /\
+         AI0c.AI0c.is_outside
+           (AI0c.AI0c.decide_doc AI0c.Toy.Ltoy AI0c.Sentinels.Rb AI0c.Sentinels.K0b d) = false
+  := @AI0c.Sentinels.kill68_rest.
 
 (* LoopTable.v *)
 Definition LoopTable_loop_table_ok : AI0c.LoopTable.table_failures = nil
   := @AI0c.LoopTable.loop_table_ok.
+
+(* The DEFINITIONAL EQUATIONS (version 9; review 8, R8C-2, R8F-4): each statement-layer
+   definition's body written out, so that a change to a body fails here even where every
+   proof survives it. Check.defs lists their names. *)
+Definition AtBoundary_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.AtBoundary L R c =
+         ((exists (m l co s : Z) (t : list (Z * list Z)) (p : option (Z * Z * Z)),
+              AI0c.AI0c.Bnd L R c m l co s t p) \/
+           (exists (ty sp : Z) (r : list Z) (d : nat) (p : option (Z * Z * Z)), AI0c.AI0c.BndTok L R c ty sp r d p) \/
+           (exists e : AI0c.AI0c.LevelEvent, AI0c.AI0c.lev R c = Some e) \/ (exists b : bool, AI0c.AI0c.pb R c = Some b))
+  := fun L R c => eq_refl.
+Definition Bnd_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R) (main line col scan : Z) (tau : list (Z * list Z))
+         (pend : option (Z * Z * Z)),
+         AI0c.AI0c.Bnd L R c main line col scan tau pend =
+         (AI0c.AI0c.dispatch R c = Some pend /\
+           AI0c.AI0c.l_stack L (AI0c.AI0c.store R c) =
+           Some
+             (List.map (fun lv : Z * list Z => AI0c.AI0c.LvToks AI0c.AI0c.tt_backed_up (fst lv) (snd lv)) tau ++
+              [AI0c.AI0c.LvFile main line col scan; AI0c.AI0c.LvTerminal]))
+  := fun L R c main line col scan tau pend => eq_refl.
+Definition BndTok_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R) (ty startp : Z) (rest : list Z) (depth : nat)
+         (pend : option (Z * Z * Z)),
+         AI0c.AI0c.BndTok L R c ty startp rest depth pend =
+         (AI0c.AI0c.dispatch R c = Some pend /\
+           (exists below : list AI0c.AI0c.LevelView,
+              AI0c.AI0c.l_stack L (AI0c.AI0c.store R c) = Some (AI0c.AI0c.LvToks ty startp rest :: below) /\
+              List.length below = depth))
+  := fun L R c ty startp rest depth pend => eq_refl.
+Definition BodySplit_eq : forall (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World)
+         (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.BodySplit O W L R Inv same_obs d =
+         (forall c : AI0c.AI0c.conf R,
+           AI0c.AI0c.NotLate L R d (AI0c.AI0c.pass_io W d (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d))) c ->
+           AI0c.AI0c.AtBoundary L R c ->
+           exists c' : AI0c.AI0c.conf R,
+             Inv c' /\
+             same_obs c c' /\
+             (exists
+                (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (rc' : Z) (pdf' : bool) 
+              (err' : option AI0c.AI0c.ErrInfo),
+                AI0c.AI0c.RunEnds O R c rc pdf err /\
+                AI0c.AI0c.RunEnds O R c' rc' pdf' err' /\ ~ (rc = rc' /\ pdf = pdf' /\ err = err')))
+  := fun O W L R Inv same_obs d => eq_refl.
+Definition BodyStart_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (d : AI0c.AI0c.Doc) (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.BodyStart L R d c =
+         (exists bl bc : Z,
+             AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) = Some (bl, bc) /\
+             (exists (above : list AI0c.AI0c.LevelView) (m l co s : Z),
+                AI0c.AI0c.l_stack L (AI0c.AI0c.store R c) = Some (above ++ [AI0c.AI0c.LvFile m l co s; AI0c.AI0c.LvTerminal]) /\
+                ((bl < l)%Z \/ bl = l /\ (bc <= co)%Z)))
+  := fun L R d c => eq_refl.
+Definition CauseAgreesAt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (inst : AI0c.AI0c.Installation)
+         (oracle_cause : AI0c.AI0c.Doc -> option AI0c.AI0c.ErrInfo -> Prop) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.CauseAgreesAt E O W inst oracle_cause d =
+         (AI0c.AI0c.Installed E W inst d ->
+           forall (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.Protocol E O W d v e -> forall e' : option AI0c.AI0c.ErrInfo, oracle_cause d e' -> e' = e)
+  := fun E O W inst oracle_cause d => eq_refl.
+Definition FaithfulCause_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (inst : AI0c.AI0c.Installation)
+         (oracle_cause : AI0c.AI0c.Doc -> option AI0c.AI0c.ErrInfo -> Prop),
+         AI0c.AI0c.FaithfulCause E O W inst oracle_cause =
+         (forall d : AI0c.AI0c.Doc,
+           AI0c.AI0c.Installed E W inst d ->
+           forall (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.Protocol E O W d v e -> forall e' : option AI0c.AI0c.ErrInfo, oracle_cause d e' -> e' = e)
+  := fun E O W inst oracle_cause => eq_refl.
+Definition FaithfulEngine_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (inst : AI0c.AI0c.Installation)
+         (oracle : AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop),
+         AI0c.AI0c.FaithfulEngine E O W inst oracle =
+         (forall d : AI0c.AI0c.Doc,
+           AI0c.AI0c.Installed E W inst d ->
+           forall (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.Protocol E O W d v e -> forall v' : AI0c.AI0c.Verdict, oracle d (AI0c.AI0c.OVerdict v') -> v' = v)
+  := fun E O W inst oracle => eq_refl.
+Definition Halts_eq : forall (R : AI0c.AI0c.Resumable) (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.Halts R c =
+         (exists (code : Z) (st : PS.Values.state),
+             AI0c.AI0c.HaltsBefore R (fun ign : AI0c.AI0c.conf R => False) (fun ign : AI0c.AI0c.conf R => True) c code st)
+  := fun R c => eq_refl.
+Definition HeightStep_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c c1 : AI0c.AI0c.conf R),
+         AI0c.AI0c.HeightStep L R c c1 =
+         (exists lvs lvs1 : list AI0c.AI0c.LevelView,
+             AI0c.AI0c.l_stack L (AI0c.AI0c.store R c) = Some lvs /\
+             AI0c.AI0c.l_stack L (AI0c.AI0c.store R c1) = Some lvs1 /\
+             match AI0c.AI0c.lev R c1 with
+             | Some (AI0c.AI0c.EvPush lv0 d) => List.length lvs = d /\ List.length lvs1 = S d
+             | Some (AI0c.AI0c.EvPop lv0 d) => List.length lvs = S d /\ List.length lvs1 = d
+             | None => List.length lvs1 = List.length lvs
+             end)
+  := fun L R c c1 => eq_refl.
+Definition Installed_eq : forall (E : AI0c.AI0c.Engine) (W : AI0c.AI0c.World)
+         (inst : AI0c.AI0c.Installation) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.Installed E W inst d =
+         (AI0c.AI0c.e_rev E = AI0c.AI0c.inst_rev inst /\
+           PS.Values.io_char_signed (AI0c.AI0c.w_doc_io W d) = AI0c.AI0c.inst_char_signed inst /\
+           AI0c.AI0c.w_tree_digest W (AI0c.AI0c.w_doc_io W d) = AI0c.AI0c.inst_tree inst /\ AI0c.AI0c.inst_fs inst = AI0c.AI0c.fs_exact)
+  := fun E W inst d => eq_refl.
+Definition KPass_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+         AI0c.AI0c.KPass L R K d fs =
+         (exists (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (f : AI0c.AI0c.kF K) (a : AI0c.AI0c.kA K),
+             AI0c.AI0c.k_parse K d = Some (cfg, B) /\ AI0c.AI0c.k_gamma_files K f fs /\ AI0c.AI0c.k_a0 K cfg f = Some a)
+  := fun L R K d fs => eq_refl.
+Definition KeyHolds_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+         (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.KeyHolds L R K key c =
+         (List.Forall (fun p : AI0c.AI0c.obsloc * AI0c.AI0c.kAV K => AI0c.AI0c.k_av_gamma K (snd p) (fst p) (AI0c.AI0c.store R c))
+             (AI0c.AI0c.key_reads key))
+  := fun L R K key c => eq_refl.
+Definition NotLate_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (d : AI0c.AI0c.Doc) (x : PS.Values.io) (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.NotLate L R d x c =
+         (AI0c.AI0c.Until R (fun y : AI0c.AI0c.conf R => y = c) (fun y : AI0c.AI0c.conf R => ~ AI0c.AI0c.BodyStart L R d y)
+             (AI0c.AI0c.start R x) c)
+  := fun L R d x c => eq_refl.
+Definition ObsClosed_eq : forall (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (P : AI0c.AI0c.conf R -> Prop),
+         AI0c.AI0c.ObsClosed R Inv same_obs P =
+         (forall c c' : AI0c.AI0c.conf R, Inv c -> Inv c' -> same_obs c c' -> AI0c.AI0c.Halts R c' -> P c -> P c')
+  := fun R Inv same_obs P => eq_refl.
+Definition OracleAgreesAt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (inst : AI0c.AI0c.Installation)
+         (oracle : AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.OracleAgreesAt E O W inst oracle d =
+         (AI0c.AI0c.Installed E W inst d ->
+           forall (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.Protocol E O W d v e -> forall v' : AI0c.AI0c.Verdict, oracle d (AI0c.AI0c.OVerdict v') -> v' = v)
+  := fun E O W inst oracle d => eq_refl.
+Definition Pass_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap)
+         (r : AI0c.AI0c.PassOut AI0c.AI0c.fsnap),
+         AI0c.AI0c.Pass E O W d fs r =
+         (exists (fuel : nat) (code : Z) (st : PS.Values.state),
+             AI0c.AI0c.job E fuel (AI0c.AI0c.pass_io W d fs) = PS.Interp.EHalt code st /\
+             r = AI0c.AI0c.PO code (AI0c.AI0c.ob_pdf O st) (AI0c.AI0c.ob_err O st) (AI0c.AI0c.ob_files O st))
+  := fun E O W d fs r => eq_refl.
+Definition Pinned_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Pinned W L R K =
+         (forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (f : AI0c.AI0c.kF K) 
+             (fs : AI0c.AI0c.fsnap) (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.k_gamma_files K f fs ->
+           AI0c.AI0c.k_a0 K cfg f = Some a ->
+           AI0c.AI0c.Until R (AI0c.AI0c.k_body_start K cfg B) (fun ign : AI0c.AI0c.conf R => True)
+             (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c ->
+           AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) <> None /\
+           AI0c.AI0c.Until R (AI0c.AI0c.k_body_start K cfg B) (fun y : AI0c.AI0c.conf R => ~ AI0c.AI0c.BodyStart L R d y)
+             (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c)
+  := fun W L R K => eq_refl.
+Definition Protocol_eq : forall (E : AI0c.AI0c.Engine) (O0 : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (d : AI0c.AI0c.Doc) (v : AI0c.AI0c.Verdict)
+         (err : option AI0c.AI0c.ErrInfo),
+         AI0c.AI0c.Protocol E O0 W d v err =
+         (AI0c.AI0c.LoopRel (AI0c.AI0c.Pass E O0 W d) 0 (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d)) v err)
+  := fun E O0 W d v err => eq_refl.
+Definition Reached_eq : forall (W : AI0c.AI0c.World) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.Reached W R c =
+         (exists (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap), AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c)
+  := fun W R c => eq_refl.
+Definition ReachesBody_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.ReachesBody W L R K d =
+         ((exists c : AI0c.AI0c.conf R,
+              AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d)))) c /\
+              AI0c.AI0c.BodyStart L R d c) /\
+           (forall fs : AI0c.AI0c.fsnap,
+            AI0c.AI0c.KPass L R K d fs ->
+            exists c : AI0c.AI0c.conf R,
+              AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c /\ AI0c.AI0c.BodyStart L R d c))
+  := fun W L R K d => eq_refl.
+Definition RunEnds_eq : forall (O : AI0c.AI0c.Observation) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R) (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo),
+         AI0c.AI0c.RunEnds O R c rc pdf err =
+         (exists st : PS.Values.state,
+             AI0c.AI0c.HaltsBefore R (fun ign : AI0c.AI0c.conf R => False) (fun ign : AI0c.AI0c.conf R => True) c rc st /\
+             AI0c.AI0c.ob_pdf O st = pdf /\ AI0c.AI0c.ob_err O st = err)
+  := fun O R c rc pdf err => eq_refl.
+Definition Treatment_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Treatment E O W L R Inv same_obs K =
+         (AI0c.AI0c.Obligations E O W L R K /\
+           AI0c.AI0c.DesignRequirements W L R K /\
+           AI0c.AI0c.Pinned W L R K /\
+           (forall a : AI0c.AI0c.kA K, AI0c.AI0c.ObsClosed R Inv same_obs (AI0c.AI0c.k_gamma K a)) /\
+           (forall (B : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)),
+            AI0c.AI0c.ObsClosed R Inv same_obs (AI0c.AI0c.k_occurs K B u)) /\
+           (forall (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+              (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+            List.In (key, cs) (AI0c.AI0c.k_cache K) -> AI0c.AI0c.ObsClosed R Inv same_obs (AI0c.AI0c.KeyHolds L R K key)))
+  := fun E O W L R Inv same_obs K => eq_refl.
+Definition TwinsHalt_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (K : AI0c.AI0c.Kernel L R)
+         (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.TwinsHalt W L R Inv same_obs K d =
+         (forall fs : AI0c.AI0c.fsnap,
+           AI0c.AI0c.KPass L R K d fs ->
+           forall c : AI0c.AI0c.conf R,
+           AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c ->
+           AI0c.AI0c.Halts R c -> forall c' : AI0c.AI0c.conf R, Inv c' -> same_obs c c' -> AI0c.AI0c.Halts R c')
+  := fun W L R Inv same_obs K d => eq_refl.
+Definition agrees_with_eq : forall (v : AI0c.AI0c.KVerdict) (g : AI0c.AI0c.OracleOut),
+         AI0c.AI0c.agrees_with v g =
+         (match v with
+           | AI0c.AI0c.KReady =>
+               match g with
+               | AI0c.AI0c.OVerdict (AI0c.AI0c.VFails rc0 pdf0) => False
+               | _g0 => True
+               end
+           | AI0c.AI0c.KNotReady rc pdf e0 =>
+               match g with
+               | AI0c.AI0c.OVerdict AI0c.AI0c.VCompiles => False
+               | AI0c.AI0c.OVerdict (AI0c.AI0c.VFails rc' pdf') => rc = rc' /\ pdf = pdf'
+               | _g0 => True
+               end
+           | AI0c.AI0c.KOutside w0 => True
+           end)
+  := fun v g => eq_refl.
+Definition ai0c_kill_stmt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.ai0c_kill_stmt E O W L R Inv same_obs d =
+         (AI0c.AI0c.ObsAdmissible W L R Inv same_obs /\
+           (exists K0 : AI0c.AI0c.Kernel L R,
+              AI0c.AI0c.Obligations E O W L R K0 /\
+              AI0c.AI0c.DesignRequirements W L R K0 /\
+              AI0c.AI0c.Pinned W L R K0 /\ AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K0 d) = false) /\
+           (forall K : AI0c.AI0c.Kernel L R,
+            AI0c.AI0c.Treatment E O W L R Inv same_obs K -> AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = true))
+  := fun E O W L R Inv same_obs d => eq_refl.
+Definition ai0c_no_contradiction_stmt_eq : forall (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R) (battery : list AI0c.AI0c.Witness),
+         AI0c.AI0c.ai0c_no_contradiction_stmt L R K battery =
+         (forall w : AI0c.AI0c.Witness,
+           List.In w battery -> AI0c.AI0c.agrees_with (AI0c.AI0c.decide_doc L R K (AI0c.AI0c.w_doc w)) (AI0c.AI0c.w_grade w))
+  := fun L R K battery => eq_refl.
+Definition ai0c_pass_stmt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+         AI0c.AI0c.ai0c_pass_stmt E O W L R Inv same_obs battery members =
+         (AI0c.AI0c.ObsAdmissible W L R Inv same_obs /\
+           (exists K : AI0c.AI0c.Kernel L R,
+              AI0c.AI0c.Treatment E O W L R Inv same_obs K /\
+              AI0c.AI0c.ai0c_no_contradiction_stmt L R K battery /\
+              List.Forall
+                (fun d : AI0c.AI0c.Doc =>
+                 AI0c.AI0c.ReachesBody W L R K d /\
+                 AI0c.AI0c.TwinsHalt W L R Inv same_obs K d /\ AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false)
+                members))
+  := fun E O W L R Inv same_obs battery members => eq_refl.
+Definition decide_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+         AI0c.AI0c.decide L R K cfg B =
+         (AI0c.AI0c.protocol_loop (AI0c.AI0c.kpass L R K cfg B) (AI0c.AI0c.k_init_files K cfg))
+  := fun L R K cfg B => eq_refl.
+Definition decide_doc_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (d : AI0c.AI0c.Doc),
+         AI0c.AI0c.decide_doc L R K d =
+         (match AI0c.AI0c.k_parse K d with
+           | Some (cfg, B) => AI0c.AI0c.decide L R K cfg B
+           | None => AI0c.AI0c.KOutside AI0c.AI0c.WParse
+           end)
+  := fun L R K d => eq_refl.
+Definition hist_ok_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (c : AI0c.AI0c.conf R),
+         AI0c.AI0c.hist_ok L R c =
+         (exists h : Z, AI0c.AI0c.l_history L (AI0c.AI0c.store R c) = Some h /\ (h <= AI0c.AI0c.warning_issued)%Z)
+  := fun L R c => eq_refl.
+Definition is_outside_eq : forall v : AI0c.AI0c.KVerdict,
+         AI0c.AI0c.is_outside v =
+         (match v with
+           | AI0c.AI0c.KOutside w0 => true
+           | _v0 => false
+           end)
+  := fun v => eq_refl.
+Definition kpass_exact_stmt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kpass_exact_stmt E O W L R K =
+         (AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (f : AI0c.AI0c.kF K) 
+             (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (f' : AI0c.AI0c.kF K),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.kpass L R K cfg B f = AI0c.AI0c.PEnded rc pdf err f' ->
+           forall fs : AI0c.AI0c.fsnap,
+           AI0c.AI0c.k_gamma_files K f fs ->
+           exists fs' : AI0c.AI0c.fsnap,
+             AI0c.AI0c.Pass E O W d fs (AI0c.AI0c.PO rc pdf err fs') /\ AI0c.AI0c.k_gamma_files K f' fs')
+  := fun E O W L R K => eq_refl.
+Definition pass_io_eq : forall (W : AI0c.AI0c.World) (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+         AI0c.AI0c.pass_io W d fs =
+         (AI0c.AI0c.w_next_pass W (AI0c.AI0c.w_doc_io W d) (AI0c.AI0c.w_clear W d fs))
+  := fun W d fs => eq_refl.
+Definition static_cause_at_stmt_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_cause_at_stmt E O W L R K =
+         (forall oracle_cause : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> option AI0c.AI0c.ErrInfo -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (rc : Z) (pdf : bool)
+             (err : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.CauseAgreesAt E O W (AI0c.AI0c.k_inst K cfg) (oracle_cause (AI0c.AI0c.k_inst K cfg)) d ->
+           AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KNotReady rc pdf err ->
+           forall e' : option AI0c.AI0c.ErrInfo, oracle_cause (AI0c.AI0c.k_inst K cfg) d e' -> e' = err)
+  := fun E O W L R K => eq_refl.
+Definition static_cause_pdflatex_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_cause_pdflatex_stmt E O W L R K =
+         (forall oracle_cause : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> option AI0c.AI0c.ErrInfo -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (rc : Z) (pdf : bool)
+             (err : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.FaithfulCause E O W (AI0c.AI0c.k_inst K cfg) (oracle_cause (AI0c.AI0c.k_inst K cfg)) ->
+           AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KNotReady rc pdf err ->
+           forall e' : option AI0c.AI0c.ErrInfo, oracle_cause (AI0c.AI0c.k_inst K cfg) d e' -> e' = err)
+  := fun E O W L R K => eq_refl.
+Definition static_decider_exact_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_decider_exact_stmt E O W L R K =
+         (AI0c.AI0c.Obligations E O W L R K ->
+           forall d : AI0c.AI0c.Doc,
+           AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false ->
+           (AI0c.AI0c.decide_doc L R K d = AI0c.AI0c.KReady <->
+            (exists e : option AI0c.AI0c.ErrInfo, AI0c.AI0c.Protocol E O W d AI0c.AI0c.VCompiles e)) /\
+           (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo),
+            AI0c.AI0c.decide_doc L R K d = AI0c.AI0c.KNotReady rc pdf err <->
+            AI0c.AI0c.Protocol E O W d (AI0c.AI0c.VFails rc pdf) err))
+  := fun E O W L R K => eq_refl.
+Definition static_not_ready_at_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_not_ready_at_stmt E O W L R K =
+         (forall oracle : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (rc : Z) (pdf : bool)
+             (err : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.OracleAgreesAt E O W (AI0c.AI0c.k_inst K cfg) (oracle (AI0c.AI0c.k_inst K cfg)) d ->
+           AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KNotReady rc pdf err ->
+           forall v : AI0c.AI0c.Verdict, oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict v) -> v = AI0c.AI0c.VFails rc pdf)
+  := fun E O W L R K => eq_refl.
+Definition static_not_ready_pdflatex_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_not_ready_pdflatex_stmt E O W L R K =
+         (forall oracle : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (rc : Z) (pdf : bool)
+             (err : option AI0c.AI0c.ErrInfo),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.FaithfulEngine E O W (AI0c.AI0c.k_inst K cfg) (oracle (AI0c.AI0c.k_inst K cfg)) ->
+           AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KNotReady rc pdf err ->
+           forall v : AI0c.AI0c.Verdict, oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict v) -> v = AI0c.AI0c.VFails rc pdf)
+  := fun E O W L R K => eq_refl.
+Definition static_ready_iff_at_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_ready_iff_at_stmt E O W L R K =
+         (forall oracle : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.OracleAgreesAt E O W (AI0c.AI0c.k_inst K cfg) (oracle (AI0c.AI0c.k_inst K cfg)) d ->
+           (AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KReady ->
+            forall v : AI0c.AI0c.Verdict, oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict v) -> v = AI0c.AI0c.VCompiles) /\
+           (oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict AI0c.AI0c.VCompiles) ->
+            AI0c.AI0c.is_outside (AI0c.AI0c.decide L R K cfg B) = false -> AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KReady))
+  := fun E O W L R K => eq_refl.
+Definition static_ready_iff_pdflatex_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.static_ready_iff_pdflatex_stmt E O W L R K =
+         (forall oracle : AI0c.AI0c.Installation -> AI0c.AI0c.Doc -> AI0c.AI0c.OracleOut -> Prop,
+           AI0c.AI0c.Obligations E O W L R K ->
+           forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+           AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+           AI0c.AI0c.FaithfulEngine E O W (AI0c.AI0c.k_inst K cfg) (oracle (AI0c.AI0c.k_inst K cfg)) ->
+           (AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KReady ->
+            forall v : AI0c.AI0c.Verdict, oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict v) -> v = AI0c.AI0c.VCompiles) /\
+           (oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict AI0c.AI0c.VCompiles) ->
+            AI0c.AI0c.is_outside (AI0c.AI0c.decide L R K cfg B) = false -> AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KReady))
+  := fun E O W L R K => eq_refl.

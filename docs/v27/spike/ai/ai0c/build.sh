@@ -7,9 +7,14 @@
 #   Holes.v      the scoping's holes, stated, in LaTeX's measured order
 #   Toy.v        every Obligation, DesignRequirement and the Treatment hold together
 #   Split.v      the KILL fires where what the observer equivalence forgets decides
+#   Sentinels.v  the member conditions and the upper bounds refute what they were added
+#                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
+#                the body start, Kill68's no-layout KILL (version 9)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
-#   Check.v      every cited theorem bound to its full statement, by its fully qualified name
+#   Check.v      every cited theorem bound to its full statement, by its fully qualified name,
+#                and every statement-layer definition's body by a definitional equation
 #   Check.heads  the sorted list of Check.v's heads, which stage 3 compares exactly
+#   Check.defs   the sorted list of the definitions Check.v's equations pin (version 9)
 #   h2.sha256    the sha256 of h2/coq's three files, pinned before they are compiled (stage 0)
 # Every stage fails closed: a parser that sees output it does not expect fails.
 set -u
@@ -17,7 +22,7 @@ cd ${0:a:h}
 here=$PWD
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 H2=../../h2/coq
-FILES=(AI0c Proofs Holes Toy Split LoopTable)
+FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
 for tool in coqc coqchk; do
   ver=$($tool --version | head -1); echo $ver
@@ -172,11 +177,19 @@ echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's s
 #    anywhere in a statement; and the sorted heads, one per line, must be byte for byte
 #    the committed manifest Check.heads, so a dropped, added or doubled binding fails (the
 #    message names it). Check.v's and Check.heads' sha256 are printed.
+#    Since version 9 (review 8, R8C-2, R8F-4) Check.v also holds DEFINITIONAL EQUATIONS
+#      Definition <Name>_eq : forall <binders>, AI0c.AI0c.<Name> <args> = (<body>)
+#        := fun <args> => eq_refl.
+#    with the same refusals on the statement, the left side AI0c.AI0c.<Name> applied to the
+#    fun's own arguments in order, at most one equation per name; and the sorted names,
+#    one per line, must be byte for byte the committed manifest Check.defs (the message
+#    names a missing or an extra one). The equations' names join the audit like the rest.
 cat > $tmpd/checkv.pl <<'PERL'
 use strict; use warnings; use Digest::SHA;
-my ($file, $man, @files) = @ARGV; my %F = map { $_ => 1 } @files;
+my ($file, $man, $dman, @files) = @ARGV; my %F = map { $_ => 1 } @files;
 open my $fh, '<', $file or die "cannot read $file\n"; local $/; my $s = <$fh>; close $fh;
 open my $mh, '<', $man or die "cannot read the manifest $man\n"; my $m = <$mh> // ''; close $mh;
+open my $dh, '<', $dman or die "cannot read the manifest $dman\n"; my $dm = <$dh> // ''; close $dh;
 my ($t, $d) = ('', 0);                     # strip comments; Coq's nest
 for (my $i = 0; $i < length $s; $i++) {
   my $two = substr($s, $i, 2);
@@ -190,16 +203,34 @@ $t =~ /ltac/ and die "a tactic in a statement\n";
 my $pre = "From Coq Require Import ZArith List.\nFrom AI0c Require " . join(' ', @files)
           . ".\nImport ListNotations.";
 $t =~ s/\A\s*\Q$pre\E(?=\s)//s or die "the preamble is not the three expected lines\n";
-my (%seen, @heads, @body);
-while ($t =~ /\G\s*Definition\s+(\S+)\s+:(.*?):=\s*\@(\S+?)\.(?=\s|\z)/gcs) {
-  my ($b, $ty, $h) = ($1, $2, $3);
+my (%seen, @heads, @body, @eqs, %eqn);
+my $id = qr/[A-Za-z][A-Za-z0-9_']*/;
+while ($t =~ /\G\s*Definition\s+(\S+)\s+:/gc) {
+  my $b = $1;
+  $t =~ /\G(.*?):=/gcs or die "binding $b: no :=\n";
+  my $ty = $1;
   $ty =~ /\.(\s|\z)/ and die "binding $b: its statement ends a command\n";
   $ty =~ /(?<![A-Za-z0-9_'])_(?![A-Za-z0-9_'])/ and die "binding $b: a hole `_` in its statement\n";
   $ty =~ /\?/ and die "binding $b: a `?` (an existential) in its statement\n";
-  $h =~ /\AAI0c\.([^.\s]+)\.([^.\s]+)\z/ && $F{$1} or die "binding $b: its head $h is not AI0c.<File>.<name>\n";
-  $b eq "$1_$2" or die "binding $b is not named after its head $h\n";
   $seen{$b}++ and die "binding $b twice\n";
-  push @heads, $h; push @body, $ty;
+  if ($t =~ /\G\s*\@(\S+?)\.(?=\s|\z)/gc) {
+    my $h = $1;
+    $h =~ /\AAI0c\.([^.\s]+)\.([^.\s]+)\z/ && $F{$1} or die "binding $b: its head $h is not AI0c.<File>.<name>\n";
+    $b eq "$1_$2" or die "binding $b is not named after its head $h\n";
+    push @heads, $h; push @body, $ty;
+  } elsif ($t =~ /\G\s*fun((?:\s+$id)+)\s*=>\s*eq_refl\.(?=\s|\z)/gc) {
+    my @args = split ' ', $1;
+    $b =~ /\A($id)_eq\z/ or die "equation $b is not named <Name>_eq\n";
+    my $n = $1;
+    $ty =~ /\A\s*forall\s.*?,\s*AI0c\.AI0c\.\Q$n\E((?:\s+$id)*)\s*=\s*\(.*\)\s*\z/s
+      or die "equation $b: not forall <binders>, AI0c.AI0c.$n <args> = (<body>)\n";
+    my @lhs = split ' ', $1;
+    "@lhs" eq "@args" or die "equation $b: AI0c.AI0c.$n is applied to (@lhs), its fun binds (@args)\n";
+    $eqn{"AI0c.AI0c.$n"}++ and die "two equations for AI0c.AI0c.$n\n";
+    push @eqs, "AI0c.AI0c.$n"; push @body, $ty;
+  } else {
+    die "binding $b: neither := \@<head>. nor := fun <args> => eq_refl.\n";
+  }
 }
 my $rest = substr($t, pos($t) // 0); $rest =~ s/\A\s+//;
 length $rest and die "not a binding: " . substr($rest, 0, 70) . "\n";
@@ -223,15 +254,27 @@ if ($m ne $want) {
   print STDERR "twice in Check.v: $_\n" for grep { $inc{$_} > 1 } sort keys %inc;
   die "the sorted heads are not Check.heads (" . scalar(@heads) . " heads, " . scalar(@ml) . " manifest lines)\n";
 }
+my $wantd = join('', map { "$_\n" } sort @eqs);
+if ($dm ne $wantd) {
+  my (%ind, %ine); my @dl = split /\n/, $dm, -1; pop @dl if @dl && $dl[-1] eq '';
+  $ind{$_}++ for @dl; $ine{$_}++ for @eqs;
+  print STDERR "no equation in Check.v: $_\n" for grep { !$ine{$_} } sort keys %ind;
+  print STDERR "not in Check.defs: $_\n" for grep { !$ind{$_} } sort keys %ine;
+  print STDERR "twice in Check.defs: $_\n" for grep { $ind{$_} > 1 } sort keys %ind;
+  die "the equations are not Check.defs (" . scalar(@eqs) . " equations, " . scalar(@dl) . " manifest lines)\n";
+}
 print "S ", Digest::SHA::sha256_hex($s), " ", Digest::SHA::sha256_hex($m), "\n";
+print "E ", scalar(@eqs), "\n";
 print "H $_\n" for @heads;
 print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
 PERL
-cv=$(perl $tmpd/checkv.pl Check.v Check.heads $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
+cv=$(perl $tmpd/checkv.pl Check.v Check.heads Check.defs $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
 sl=$(print -r -- "$cv" | sed -n 's/^S //p'); csha=(${=sl})
 (( ${#csha} == 2 )) || { print -r -- "$cv" | head -3; echo "FAIL: Check.v's form: no sha256 line"; exit 1; }
 cheads=(${(f)"$(print -r -- "$cv" | sed -n 's/^H //p')"})
 cnames=(${(f)"$(print -r -- "$cv" | sed -n 's/^N //p')"})
+neq=$(print -r -- "$cv" | sed -n 's/^E //p')
+[[ $neq == <1-> ]] || { echo "FAIL: Check.v's form: no equation count"; exit 1; }
 lv=$tmpd/Loc.v
 print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
 for q in $cheads $cnames; do print "Locate $q." >> $lv; done
@@ -249,7 +292,7 @@ for q in $cheads $cnames; do
   fi
 done
 echo "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
-echo "Check.v: ${#cheads} bindings, each head a Constant; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
+echo "Check.v: ${#cheads} bindings, each head a Constant; $neq definitional equations, exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
 #    included, and of every name Check.v mentions, by its FULLY QUALIFIED name, with Coq's
@@ -314,7 +357,7 @@ badloc=$(print -r -- "$res" | while read -r kind q; do
 if [[ -n $badloc ]]; then print -r -- "$badloc"; echo "FAIL: an assumption that is not one of Coq's primitives"; exit 1; fi
 (( nres == nused )) || { echo "FAIL: $nused assumptions, $nres resolved"; exit 1; }
 (( blocks == n && nsearch >= 300 )) || { echo "FAIL: audit covered $blocks of $n names"; exit 1; }
-echo "audit: $nsearch constants in the seven libraries and Check.v's $(( n - nsearch )) names, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
+echo "audit: $nsearch constants in the ${#AUD} libraries and Check.v's $(( n - nsearch )) names, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
 
 # 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.

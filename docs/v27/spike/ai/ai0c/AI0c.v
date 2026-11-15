@@ -5,7 +5,7 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 8. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 9. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
@@ -25,7 +25,18 @@
    on the model being Stuck on a twin (R7C-1), so each PASS member must have halting
    twins; the pin is asked on every pass (R7C-2, R7F-7); and nothing bounded the observer
    equivalence or the invariant from below in Coq (R7F-2), so both lower bounds are now
-   fields of ObsAdmissible over AI-7's trusted twin relation. Here:
+   fields of ObsAdmissible over AI-7's trusted twin relation. Version 9 answers review 8
+   (NOTE.md §2): the UPPER bounds are Coq fields too, relative to the same [twin]
+   (R8F-2): the observer equivalence relates, on Inv, only configurations a chain of twins
+   joins (adm_obs_upper), and Inv holds nothing beyond the runs from reached
+   configurations and their twins (adm_inv_upper), so Inv is determined by [twin]
+   (Proofs.v, inv_determined) and the trust for PASS and KILL alike rests on the one
+   definition [twin] and scan's flag; a `%&` first line, which can pick another format and
+   TCX, is GRAY (R8F-3, rule (d) of body_pos); [twin]'s memory clause says that no run from
+   a twin exceeds AI-5's proved bound (R8F-5); and Check.v pins the body of every
+   Prop-valued definition the PASS, KILL and ready_iff statements reach by a definitional
+   equation, while Sentinels.v proves in the build that the member conditions and the
+   upper bounds refute what they were added to refute (R8C-2, R8F-4). Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
@@ -39,8 +50,10 @@
    the model halts; (viii) a PASS member's twins halt wherever its passes halt
    (TwinsHalt), so there the closure is unrestricted; (ix) the invariant contains, and
    the equivalence relates, every twin of a reached configuration (ObsAdmissible's lower
-   bounds); the KILL is about what that equivalence forgets, for ONE (invariant,
-   equivalence) that grades both PASS and KILL.
+   bounds), and the equivalence relates on Inv only twins, and Inv holds only the runs
+   from reached configurations and their twins (its upper bounds); the KILL is about what
+   that equivalence forgets, for ONE (invariant, equivalence) that grades both PASS and
+   KILL.
 
    STATEMENTS ONLY. Every statement is a Definition of a Prop, so nothing here can be
    mistaken for proved. The only proof terms are the tests of §11. The theorems of §10 are
@@ -56,7 +69,7 @@
    properties the theorems do not need (each says why it is there). NOTE.md maps every
    definition to AI-scoping.md, lists what is trusted (§5), and records the report's gaps. *)
 
-From Coq Require Import ZArith List Bool PArray.
+From Coq Require Import ZArith List Bool PArray Relation_Operators.
 From PS Require Import Syntax Values Interp.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -360,17 +373,30 @@ Record Resumable : Type := mkRes {
   (* TWINS (review 7, R7F-2): [twin c c'] holds iff c' differs from c only in what layout
      decides: the contents of node lists and their allocation effects (which mem cells
      hold them, pointers renamed accordingly, the allocator's free lists, memory
-     statistics), while the token lists of whatsit and mark nodes, the values of §3.1's
-     node-list observers and whether memory use is within AI-5's proved bound are c's;
-     and c' is coherent and well-formed (well-formed node lists; the program point, the
-     input stack, eqtb up to renamed pointers, every token list outside node lists and
-     the io are c's). So [twin] lies inside what an admissible [same_obs] may forget
-     (its upper bound, §10b), and the two bounds can be met together. TRUSTED, like
-     [scan]'s flag: AI-7 defines it against the program text, nothing here checks it
-     (NOTE.md §5). It is on Resumable, not on Layout, because it relates CONFIGURATIONS,
-     which may hold control state outside the PS store (AI-7's KILL (c)), and [conf]
-     exists only here; the Layout reads PS states. ObsAdmissible (§10b) bounds part (3)'s
-     invariant and observer equivalence from below by it. *)
+     statistics), while the token lists of whatsit and mark nodes and the values of
+     §3.1's node-list observers are c's; c' is coherent and well-formed (well-formed node
+     lists; the program point, the input stack, eqtb up to renamed pointers, every token
+     list outside node lists and the io are c's); and NO RUN FROM c' EXCEEDS AI-5's
+     PROVED BOUND on main memory (version 9; review 8, R8F-5). AI-5 is the capacities
+     milestone of AI-scoping.md (b3828c3b, §3.5 item 4 and §8.2's row AI-5): its
+     fragmentation lemma bounds lo_mem_max by a function of var_used's peak and the finitely
+     many node sizes, and a document past the proved bound is outside the tier, never READY
+     [R]. Nothing there puts that bound BELOW main memory's size with a margin [I: a proved
+     bound is compared with the limit itself, §3.5 item 2's side condition v0 + peak <=
+     limit]: so a configuration from which some run exhausts main memory where c's run does
+     not is NOT a twin of c, and such memory-exhaustion splits are trusted OUT by this
+     definition, not excluded by any Coq check. Version 8 asked only that memory use be
+     within the bound at c' itself: a twin at the bound has a successor past it, which
+     adm_inv_lower and adm_step force into every admissible Inv. [twin] is what an
+     admissible [same_obs] may forget at most and must forget at least, and what Inv may add
+     to the reached configurations: ObsAdmissible (§10b) bounds part (3)'s invariant and
+     observer equivalence from below AND from above by it, in Coq. TRUSTED, like [scan]'s
+     flag: AI-7 defines it against the program text, nothing here checks it (NOTE.md §5).
+     Too small (equality where node lists could differ) brings back a trivial PASS where
+     layout matters; too large (relating configurations that differ outside node lists) lets
+     a KILL fire for a reason other than layout. It is on Resumable, not on Layout, because
+     it relates CONFIGURATIONS, which may hold control state outside the PS store (AI-7's
+     KILL (c)), and [conf] exists only here; the Layout reads PS states. *)
   twin : conf -> conf -> Prop }.
 
 Section Runs.
@@ -1254,11 +1280,13 @@ End Judgement.
      [R: local TL2026's copy]); firm_up_the_line moves the line only when pausing > 0 and
      interaction > nonstop_mode (l.8874-8888), and the oracle runs nonstopmode; the first
      line's %& is parsed from a separate read of the file (texmfmp.c parse_first_line,
-     l.2120-2175), and the terminal's `**main.tex` line lies below the main file's own
-     start (begin_file_reading sets start := first, l.8319-8329); the UTF-8 BOM is
-     skipped on WIN32 only (texmfmp.c l.2581-2611), not on the oracle's Linux, so its
-     bytes count as columns; the normal sup_mark branch moves loc, not the buffer
-     (l.8643-8657). So body_pos is None (GRAY) when
+     l.2128-2196), so it moves no column, but it can pick ANOTHER format and a TCX file
+     (below, (d)), and then the pinned format and its identity xord do not hold: they hold
+     only WITHOUT a `%&` first line (review 8, R8F-3); the terminal's `**main.tex` line lies
+     below the main file's own start (begin_file_reading sets start := first, l.8319-8329);
+     the UTF-8 BOM is skipped on WIN32 only (texmfmp.c l.2581-2611), not on the oracle's
+     Linux, so its bytes count as columns; the normal sup_mark branch moves loc, not the
+     buffer (l.8643-8657). So body_pos is None (GRAY) when
      (a) the literal's line, from its start up to and including the literal's first
          byte, holds two consecutive equal bytes: exact for the shift, conservative
          otherwise. `\usepackage{hyperref}\begin{document}` is GRAY by its `pp`, and so
@@ -1268,7 +1296,27 @@ End Judgement.
      (c) d_main also holds another spelling of the environment's start: `\begin`, then
          one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
          `{document}` (review 7, R7C-2, R7F-6). `\begin{ document}` is not one: its
-         argument is ` document`, another environment, so it does not make d GRAY.
+         argument is ` document`, another environment, so it does not make d GRAY;
+     (d) d_main's first line begins with `%&` (review 8, R8F-3). texmfmp.c calls
+         parse_first_line on the main input file when texmf.cnf's parse_first_line is
+         set and no format or no TCX was named on the command line (l.984-987; local
+         TL2026's texmf-dist/web2c/texmf.cnf l.746 sets parse_first_line = t, unset
+         only for tex and initex at l.752-753 [R]; the pinned image's copy is unchecked
+         here; the oracle's argv names neither); its test is first_line[0] == '%' &&
+         first_line[1] == '&' (l.2138) on kpathsea's read_line, which reads up to the
+         first LF or CR and silently drops NUL bytes (kpathsea/line.c l.57-61). The line
+         may name a format, which is loaded instead of the pinned one (texmfmp.c
+         l.2155-2171), and a TCX by -translate-file or --translate-file (l.2175-2193),
+         whose xord replaces the format's (tex.ch l.4703-4707) [R: texk/web2c of
+         ~/.cache/lp-spike-h1/src]. Then neither rule (a)'s identity xord nor the pinned
+         format holds, so d is GRAY whatever the line names (conservative where it names
+         nothing loadable). By the same test a leading space, a UTF-8 BOM (on Linux) or a
+         line end (CR or LF) before the `%&` leaves the line unparsed, and a NUL before
+         it does not (the bp_pct_amp tests of §11). The oracle's graded argv is an
+         allow-list that refuses a format selector and -translate-file on the command
+         line (15c59737:scripts/tools/_oracle.py l.629-652, check_engine_argv l.677-700
+         [R]); it does not see this in-file route: that is for the oracle and World
+         owners (NOTE.md §6), outside AI-0c.
    - GRAY BY THE LITERAL. body_pos is also None when the literal is absent from d_main or
      occurs in it twice or more: the literal only in an \input file or built by
      \csname, a commented copy on another line, filecontents or verbatim examples of it,
@@ -1282,13 +1330,16 @@ End Judgement.
      not bound it. KILL side: conservative, since a loose pin only admits more treatments
      and so makes the KILL harder. PASS side: ai0c_pass_stmt asks ReachesBody of every
      listed member: a BodyStart on its first pass AND on every pass its kernel's abstract
-     files allow, so a later pass whose files (written by pass 1) hold the body is
-     covered too (review 7, R7C-2, R7F-7). [I] ReachesBody does not exclude a literal the
-     run passes only AFTER the real body began: one skipped inside \iffalse after a body
-     begun by \csname. There the pin is loose up to that literal on both sides, and part
-     (3) must keep such documents out of PASS (3)'s members. Version 7's other example of
-     this class, the real begin written `\begin {document}` with the unique literal in a
-     later comment, is GRAY by (c) since version 8.
+     files allow, so a later pass whose files (written by pass 1) hold the body is covered
+     too (review 7, R7C-2, R7F-7). A kernel that decides d runs that later pass (Proofs.v,
+     decided_kpass_next), and Sentinels.v's two-pass toy, whose second pass never reaches a
+     BodyStart, has its PASS refuted by this clause alone (two_pass_refuted,
+     only_every_pass_fails; review 8, R8C-2, R8F-4). [I] ReachesBody does not exclude a
+     literal the run passes only AFTER the real body began: one skipped inside \iffalse
+     after a body begun by \csname. There the pin is loose up to that literal on both sides,
+     and part (3) must keep such documents out of PASS (3)'s members. Version 7's other
+     example of this class, the real begin written `\begin {document}` with the unique
+     literal in a later comment, is GRAY by (c) since version 8.
    - THE EARLY-LITERAL RESIDUAL (review 7, R7F-6). A unique literal the run passes BEFORE
      the real body starts, without executing it: skipped inside \iffalse, in a macro
      body (\newcommand, \typeout's text), or in a comment made by a catcode-14 byte other
@@ -1302,7 +1353,9 @@ End Judgement.
      documents out of KILL witnesses as well as out of PASS members.
    - [same_obs] is §3.1's observer equivalence, a parameter part (3) fixes. It must be
      ADMISSIBLE: an equivalence (review 5, R5M-7) that relates every two configurations
-     of Inv that are twins (adm_obs_lower; review 7, R7F-2) and keeps what the
+     of Inv that are twins (adm_obs_lower; review 7, R7F-2), relates two configurations of
+     Inv only if a chain of twins joins them (adm_obs_upper: the reflexive, symmetric and
+     transitive closure of [twin]; review 8, R8F-2), and keeps what the
      Obligations read at a configuration of γ and what the Layout names outside node
      lists: the dispatch SHAPE (big_switch or reswitch, and the reswitch's cmd, but not
      chr or cs, which with e-TeX's sparse registers can be a mem pointer), lev's shape
@@ -1318,10 +1371,14 @@ End Judgement.
      degenerate treatments.
    - [Inv] is part (3)'s INVARIANT (review 6, R6C-2, R6M-2, F6-3, A6-1): every pass starts
      in it, step keeps it, on every step from it the stack's height is coherent
-     (HeightStep), and it contains every twin of a reached configuration (adm_inv_lower;
-     review 7, R7F-2). So Proofs.v's run lemmas hold from any configuration of Inv, not
-     only from one job's reached ones, and Inv contains every reached configuration
-     (reached_inv). Inv is MEANT to contain unreached twins: io_fs never changes along a
+     (HeightStep), it contains every twin of a reached configuration (adm_inv_lower;
+     review 7, R7F-2), and it holds nothing else: every configuration of Inv is reached by
+     a run from a reached configuration or from one of its twins (adm_inv_upper; review 8,
+     R8F-2). So Inv is NOT a free parameter: it is exactly that set (Proofs.v,
+     inv_determined), fixed by [twin], and part (3) chooses only [same_obs]. Proofs.v's
+     run lemmas hold from any configuration of Inv, not only from one job's reached ones,
+     and Inv contains every reached configuration (reached_inv). Inv is MEANT to contain
+     unreached twins: io_fs never changes along a
      run (Values.v has no setter for it, l.192-204), so a REACHED twin of c that shares
      c's io lies on c's own deterministic run, and version 6's split over reached twins
      could not hold for pdfTeX under any io-keeping [same_obs] (review 6's
@@ -1334,16 +1391,17 @@ End Judgement.
      twins that would tell it apart are Stuck or diverge, and PASS (3) then rests on the
      MODEL being Stuck on an unreached twin: review 7's R7StuckPass proved PASS on a d0
      under the very (Inv, same_obs) under which Split.v's KILL fires on d0 when that twin
-     halts. So PASS (3) asks, per member and exactly where the kernel decides it, that
-     every Inv twin of a configuration from which the model halts, reached on a pass the
-     protocol may run on the member (KPass), halts too (TwinsHalt). There ObsClosed is the
-     unrestricted closure (Proofs.v, closed_on_member, pass_closed_on_members), and the
-     unrestricted closure always implies ObsClosed (obs_closed_weaker), so the
-     restriction only ADDS treatments: the KILL side stays conservative toward Stuck
-     twins. A member with a Stuck twin cannot be listed: F21's grading precondition (the
-     translator's sites the model is Stuck on) is a Coq obligation on each member,
-     TwinsHalt, and not a statement about the battery's reach. It is not global: a
-     layout-dependent loop in one document forbids no other document's PASS.
+     halts (Sentinels.v ports it and refutes it in the build: stuck_pass_refuted,
+     only_twins_halt_fails). So PASS (3) asks, per member and exactly where the kernel
+     decides it, that every Inv twin of a configuration from which the model halts, reached
+     on a pass the protocol may run on the member (KPass), halts too (TwinsHalt). There
+     ObsClosed is the unrestricted closure (Proofs.v, closed_on_member,
+     pass_closed_on_members), and the unrestricted closure always implies ObsClosed
+     (obs_closed_weaker), so the restriction only ADDS treatments: the KILL side stays
+     conservative toward Stuck twins. A member with a Stuck twin cannot be listed: F21's
+     grading precondition (the translator's sites the model is Stuck on) is a Coq obligation
+     on each member, TwinsHalt, and not a statement about the battery's reach. It is not
+     global: a layout-dependent loop in one document forbids no other document's PASS.
    - WHAT CLOSURE BUYS (Proofs.v, treatment_outside_if_split): a treatment is Outside on
      d whenever every boundary where its body could start on d's first pass (NotLate)
      has a twin in Inv, related by [same_obs], with both runs halting and with different
@@ -1353,32 +1411,38 @@ End Judgement.
      per-case fact treatment_case_blind is cache_sound moved along the closure (review
      5, R5M-5).
    - THE ONE GRADING (review 6, R6C-3, R6M-4). PASS and KILL are claims about ONE (Inv,
-     same_obs), which part (3) commits before any battery is graded. That is what makes
-     them exclusive: a listed PASS member is never a KILL witness (pass_kill_exclusive).
-     The KILL is entirely about what [same_obs] forgets: under equality the KILL's own
-     K0 is a treatment, so the KILL never fires (kill_never_under_eq).
-   - TRUSTED, not checked (NOTE.md §5). [twin]'s meaning (§3). Inv's UPPER bound: every
-     configuration it adds to the reached ones has well-formed node lists and stays
-     within AI-5's memory bound (a reached configuration is in Inv whatever its memory
-     use). [same_obs]'s UPPER bound: it forgets only what layout decides, node-list
-     contents and their allocation effects (pointer renaming, the allocator's state,
-     memory statistics), and it keeps the token lists of whatsit and mark nodes, §3.1's
-     node-list observers, and whether memory use is within AI-5's proved bound (review
-     6, R6M-4; review 7, R7C-4 (a)). Without those, twins with deferred \write or mark
-     tokens, or with memory nearly exhausted, split every class and the KILL fires for
-     reasons that are not layout. The Layout names no node-list cell and the allocator's
-     abstraction is AI-2's (§4.3), so the upper bounds cannot be stated here. Coq CHECKS
-     the LOWER bounds, relative to [twin] (adm_inv_lower, adm_obs_lower; review 7,
-     R7F-2), so the trust in them is the one definition [twin] with its stated meaning,
-     not a per-grading choice. Plainly: [same_obs := eq] makes the KILL impossible
-     (kill_never_under_eq, proved), and it is not admissible wherever some reached
-     configuration has a twin other than itself, whatever Inv (eq_not_admissible, proved;
-     Split.v has one). [Inv := Reached] is not admissible wherever some reached
-     configuration has a twin no run reaches, whatever same_obs (reached_not_admissible,
-     proved; Split.v has one); for pdfTeX that is [I] every reached configuration whose
-     node lists could be otherwise, since a twin that shares c's io and is reached lies on
-     c's own run. [Inv := True] can make the KILL fire for reasons part (3) must exclude:
-     Split.v's twin is in no run, and Inv's upper bound is what excludes ill-formed ones.
+     same_obs), which part (3) commits before any battery is graded (since version 9 Inv is
+     fixed by [twin], inv_determined, so what part (3) commits is same_obs). That is what
+     makes them exclusive: a listed PASS member is never a KILL witness
+     (pass_kill_exclusive). The KILL is entirely about what [same_obs] forgets: under
+     equality the KILL's own K0 is a treatment, so the KILL never fires
+     (kill_never_under_eq).
+   - WHAT IS TRUSTED, AND WHAT COQ CHECKS (NOTE.md §5; review 8, R8F-2). Since version 9
+     both bounds of both parameters are Coq fields of ObsAdmissible, each relative to
+     [twin]: Inv's lower bound (adm_inv_lower) and upper bound (adm_inv_upper), and
+     [same_obs]'s lower bound (adm_obs_lower) and upper bound (adm_obs_upper). Version 8
+     stated the upper bounds in prose only ("they need a Layout reader for node lists"),
+     but [twin]'s trusted meaning (§3) is exactly what that prose said, so they need no
+     reader: what layout decides is what [twin] relates. So the trust for PASS and KILL
+     alike is the one definition [twin] (with [scan]'s flag and §5's other bindings), not
+     a per-grading choice. What a wrong [twin] does: too SMALL (equality where node lists
+     could differ) brings back a trivial PASS where layout matters, since [same_obs :=
+     eq] is then admissible and makes the KILL impossible (kill_never_under_eq;
+     kill_needs_twin: wherever [twin] is contained in equality no KILL holds, whatever
+     same_obs); too LARGE (relating configurations that differ outside node lists, in a
+     \write's or a mark's tokens, an observer's value, or a run that exhausts memory) lets
+     a KILL fire for a reason other than layout. Plainly: [same_obs := eq] is not
+     admissible wherever some reached configuration has a twin other than itself,
+     whatever Inv (eq_not_admissible, proved; Split.v has one). [Inv := Reached] is not
+     admissible wherever some reached configuration has a twin no run reaches, whatever
+     same_obs (reached_not_admissible, proved; Split.v has one); for pdfTeX that is [I]
+     every reached configuration whose node lists could be otherwise, since a twin that
+     shares c's io and is reached lies on c's own run. [Inv := True] is not admissible
+     wherever some configuration is neither reached nor run from a twin of a reached one
+     (adm_inv_upper): Kill68's no-layout KILL (review 6's toy, ported by part 2 of
+     version 8), admissible in version 8, is now REFUTED in the build (Sentinels.v), by
+     either upper bound. Split.v's KILL, which is about a forgotten node list, survives
+     both (split_kill_with_upper).
    - PASS (2) and (3) are about ONE kernel (review 4, M4-10): no contradiction on the
      battery, and a verdict for each listed member. That the kernel was frozen before the
      sealed witnesses were drawn is protocol, not Coq: a kernel keyed on one document's
@@ -1465,15 +1529,32 @@ Fixpoint other_begin (t : list Z) : bool :=
        end) || other_begin t'
   end.
 
+(* The file's first line as kpathsea's read_line returns it to texmfmp.c's
+   parse_first_line: the bytes up to the first LF or CR, NUL bytes dropped
+   (kpathsea/line.c l.57-61). *)
+Fixpoint first_line (t : list Z) : list Z :=
+  match t with
+  | [] => []
+  | b :: t' =>
+      if (b =? 10) || (b =? 13) then [] else
+      if b =? 0 then first_line t' else b :: first_line t'
+  end.
+
+(* §10b's (d): parse_first_line's test, first_line[0] == '%' && first_line[1] == '&'
+   (texmfmp.c l.2138). *)
+Definition pct_amp_line (t : list Z) : bool := is_prefix [37; 38] (first_line t).
+
 (* The END of the unique literal \begin{document} in the main file's text: its line, and
    the column after its closing brace (the literal has no line end, so its 16 bytes are
    16 columns). None (GRAY) if the literal is absent or occurs twice or more (review 6,
-   R6M-6), and on §10b's three lexical classes (review 7, R7F-1, R7C-2): (a) two
-   consecutive equal bytes on the literal's line up to and including its first byte,
-   where a ^^ reduction could shift TeX's buffer; (b) a `%` before it on its line; (c)
-   another spelling `\begin <separators> {document}` anywhere in the text. *)
+   R6M-6), on §10b's three lexical classes (review 7, R7F-1, R7C-2): (a) two consecutive
+   equal bytes on the literal's line up to and including its first byte, where a ^^
+   reduction could shift TeX's buffer; (b) a `%` before it on its line; (c) another
+   spelling `\begin <separators> {document}` anywhere in the text; and (d) a first line
+   that parse_first_line reads as `%&`, which can pick another format and TCX (review 8,
+   R8F-3). *)
 Definition body_pos (main : list Z) : option (Z * Z) :=
-  if other_begin main then None else
+  if pct_amp_line main || other_begin main then None else
   match locate begin_document main 1 0 [] with
   | Some (l, c, pre, rest) =>
       if has_pair (92 :: pre) || existsb (Z.eqb 37) pre then None else
@@ -1553,22 +1634,32 @@ Definition Halts (c : conf R) : Prop :=
   exists code st, HaltsBefore R (fun _ => False) (fun _ => True) c code st.
 
 (* Part (3)'s (Inv, same_obs) is ADMISSIBLE: Inv is an invariant of every pass that keeps
-   the stack's height coherent and contains every twin of a reached configuration, and
-   same_obs is an equivalence that relates every two twins in Inv and keeps what the
-   Obligations read and the Layout names outside node lists (the list above). The two
-   lower bounds (adm_inv_lower, adm_obs_lower) are review 7's R7F-2: without them
-   same_obs := eq, or Inv := Reached, met every bound and gave review 1's trivial PASS
-   (review 7's pass_under_eq); Proofs.v's eq_not_admissible and reached_not_admissible
-   say when they now fail. *)
+   the stack's height coherent, contains every twin of a reached configuration and holds
+   nothing but the runs from reached configurations and their twins; same_obs is an
+   equivalence that relates every two twins in Inv, relates two configurations of Inv only
+   if a chain of twins joins them, and keeps what the Obligations read and the Layout
+   names outside node lists (the list above). The two lower bounds (adm_inv_lower,
+   adm_obs_lower) are review 7's R7F-2: without them same_obs := eq, or Inv := Reached,
+   met every bound and gave review 1's trivial PASS (review 7's pass_under_eq); Proofs.v's
+   eq_not_admissible and reached_not_admissible say when they now fail. The two upper
+   bounds (adm_inv_upper, adm_obs_upper) are review 8's R8F-2: without them a KILL could
+   fire over a pair that forgets state no layout holds (Kill68, refuted in Sentinels.v),
+   and an observer equivalence could relate configurations of different documents
+   (Toy.v's obs_toy, now not admissible: toy_obs_not_admissible). With all four, Inv is
+   determined by [twin] (Proofs.v, inv_determined). *)
 Record ObsAdmissible : Prop := mkAdmissible {
   adm_start : forall d fs, Inv (start R (pass_io W d fs));
   adm_step : forall c c1, Inv c -> step R c = SNext c1 -> Inv c1;
   adm_height : forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1;
   adm_inv_lower : forall c c', Reached c -> twin R c c' -> Inv c';
+  adm_inv_upper : forall c, Inv c ->
+    exists c0 c1, Reached c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c;
   adm_refl : forall c, same_obs c c;
   adm_sym : forall c c', same_obs c c' -> same_obs c' c;
   adm_trans : forall c1 c2 c3, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3;
   adm_obs_lower : forall c c', Inv c -> Inv c' -> twin R c c' -> same_obs c c';
+  adm_obs_upper : forall c c', Inv c -> Inv c' -> same_obs c c' ->
+    clos_refl_sym_trans (conf R) (twin R) c c';
   adm_keeps : forall c c', same_obs c c' ->
     disp_shape (dispatch R c) = disp_shape (dispatch R c') /\
     ev_shape (lev R c) = ev_shape (lev R c') /\
@@ -1930,3 +2021,29 @@ Example bp_bom : body_pos ([239; 187; 191] ++ begin_document) = Some (1, 19) := 
 Example bp_trailing_cr : body_pos (begin_document ++ [13]) = Some (1, 16) := eq_refl.
 
 Example bp_sp_alone : body_pos begin_sp_doc = None := eq_refl.
+
+(* version 9: a first line parse_first_line reads as `%&` (§10b's (d); review 8, R8F-3).
+   `%&latex` LF, a bare `%&` LF, and `%&x` ended by CR LF are GRAY; so is `%&x` after a
+   NUL byte, which read_line drops. A leading space, a UTF-8 BOM or a first line ended by
+   CR before the `%&` leave the line unparsed, and a plain `%` comment line is not one. *)
+Example bp_pct_amp :
+  body_pos ([37; 38; 108; 97; 116; 101; 120; 10] ++ begin_document) = None := eq_refl.
+
+Example bp_pct_amp_bare : body_pos ([37; 38; 10] ++ begin_document) = None := eq_refl.
+
+Example bp_pct_amp_crlf :
+  body_pos ([37; 38; 120; 13; 10] ++ begin_document) = None := eq_refl.
+
+Example bp_nul_pct_amp :
+  body_pos ([0; 37; 38; 120; 10] ++ begin_document) = None := eq_refl.
+
+Example bp_sp_pct_amp :
+  body_pos ([32; 37; 38; 120; 10] ++ begin_document) = Some (2, 16) := eq_refl.
+
+Example bp_bom_pct_amp :
+  body_pos ([239; 187; 191; 37; 38; 120; 10] ++ begin_document) = Some (2, 16) := eq_refl.
+
+Example bp_cr_pct_amp :
+  body_pos ([13; 37; 38; 120; 10] ++ begin_document) = Some (3, 16) := eq_refl.
+
+Example bp_pct_lf : body_pos ([37; 10] ++ begin_document) = Some (2, 16) := eq_refl.

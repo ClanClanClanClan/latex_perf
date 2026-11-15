@@ -1,7 +1,8 @@
-(* AI-0c part 1, version 8: the KILL FIRES where, and only because, what the observer
+(* AI-0c part 1, version 9: the KILL FIRES where, and only because, what the observer
    equivalence forgets decides the outcome, over a twin in part (3)'s invariant that NO
-   RUN REACHES (review 5, R5M-1, R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1); and
-   the two lower bounds of ObsAdmissible bind (review 7, R7F-2).
+   RUN REACHES (review 5, R5M-1, R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1); the
+   two lower bounds of ObsAdmissible bind (review 7, R7F-2); and the KILL survives its two
+   upper bounds (review 8, R8F-2).
 
    A toy step* with a configuration the Layout cannot read: a one-bit "node list" built
    from the PREAMBLE's text, which stays in the io. The job's io carries the main file's
@@ -17,24 +18,29 @@
    no_reached_split). Here AI-7's twin relation (AI0c.v §3) is [bit_twin]: two
    configurations are twins iff they differ at most in the bit. The twin of d0's body
    start, [twin0], has the same program point, position and io and the other bit: no run
-   reaches it (twin_unreached), and it is in Inv := every configuration, which is
-   admissible (pass starts, step closure, height coherence, and both lower bounds).
+   reaches it (twin_unreached). Inv is the one admissible invariant for this [twin]
+   (Proofs.v, inv_determined): the configurations a run reaches from a reached
+   configuration or from one of its twins, so twin0 is in it (twin0_inv). Version 8's
+   Inv := every configuration is not admissible since version 9 (it holds configurations
+   at a program point no run has, which adm_inv_upper refuses). The observer equivalence
+   forgets the bit and nothing else: it IS the twin relation (obs_split_twin), so both
+   upper bounds hold.
    - A kernel that sees the bit is Pinned, meets the Obligations and the
      DesignRequirements, and decides d0 (k0_decides).
-   - Under an admissible [same_obs] that forgets the bit, d0's body-start class is split
-     by the unreached twin, whose run halts with rc 1 (split_body), so every treatment is
-     Outside on d0 and the KILL fires (split_kill).
+   - Under that admissible [same_obs], d0's body-start class is split by the unreached
+     twin, whose run halts with rc 1 (split_body), so every treatment is Outside on d0
+     and the KILL fires (split_kill), with both upper bounds written out
+     (split_kill_with_upper; review 8's split_kill_with_upper).
    - Equality is NOT admissible here, whatever Inv: d0's body start is reached and has a
      twin other than itself (split_eq_not_admissible, from Proofs.v's eq_not_admissible),
      so review 7's pass_under_eq, which needed ObsAdmissible Inv eq, gives no PASS here
      (split_no_pass_under_eq). Nor is Inv := Reached, whatever same_obs: the twin is
      unreached (split_reached_not_admissible). The KILL still does not fire under
      equality (no_kill_under_eq), now also because ObsAdmissible fails.
-   So whether the KILL fires is decided by what [same_obs] forgets, on Inv; that it is
-   LAYOUT that is forgotten (same_obs's upper bound), that Inv's twins are well-formed
-   (Inv's upper bound), and that [twin] means what AI0c.v §3 says, are part (3)'s and
-   AI-7's obligations (AI0c.v §10b, NOTE.md §5). *)
-From Coq Require Import ZArith List Bool PArray Uint63 Lia.
+   So whether the KILL fires is decided by what [same_obs] forgets, on Inv, between the two
+   bounds Coq now checks relative to [twin]; that what is forgotten is LAYOUT is [twin]'s
+   meaning (AI0c.v §3), AI-7's trusted obligation (AI0c.v §10b, NOTE.md §5). *)
+From Coq Require Import ZArith List Bool PArray Uint63 Lia Relation_Operators.
 From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c Proofs Toy.
 Import ListNotations.
@@ -307,26 +313,50 @@ Proof.
   unfold c1_of in E. injection E as Hbit _ _ Hx. subst x. discriminate.
 Qed.
 
+(* d0's body start is reached, and twin0 is its twin, other than itself. *)
+Lemma body0_reached : Reached Wtoy Rsplit body0.
+Proof. exists d0, (io_fs (w_doc_io Wtoy d0)). eapply reach_step; [reflexivity|constructor]. Qed.
+
+Lemma body0_twin0 : twin Rsplit body0 twin0 /\ twin0 <> body0.
+Proof. split; [repeat split|discriminate]. Qed.
+
 (* ------------------------------------------------------------ forgetting the bit *)
 
-(* Inv: every configuration. An invariant: pass starts, step closure, height coherence. *)
-Definition Isplit : SC -> Prop := fun _ => True.
+(* Inv: the configurations a run reaches from a reached configuration or from one of its
+   twins, the one admissible invariant for bit_twin (Proofs.v, inv_determined). *)
+Definition Isplit (c : SC) : Prop :=
+  exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twin Rsplit c0 c1) /\ Reach Rsplit c1 c.
+
+Lemma twin0_inv : Isplit twin0.
+Proof.
+  exists body0, twin0. split; [exact body0_reached|]. split; [right; exact (proj1 body0_twin0)|].
+  constructor.
+Qed.
 
 (* Keeps the program point, the position and the whole io; forgets the node bit. *)
 Definition obs_split (c c' : SC) : Prop :=
   sc_pc c = sc_pc c' /\ sc_line c = sc_line c' /\ sc_col c = sc_col c' /\ sc_io c = sc_io c'.
 
+(* It IS the twin relation (review 8: obs_split equals bit_twin). *)
+Lemma obs_split_twin : forall c c', obs_split c c' <-> twin Rsplit c c'.
+Proof. intros c c'. apply iff_refl. Qed.
+
 Lemma split_admissible : ObsAdmissible Wtoy Lsplit Rsplit Isplit obs_split.
 Proof.
   constructor.
-  - intros; exact I.
-  - intros; exact I.
+  - intros d fs. exists (start Rsplit (pass_io Wtoy d fs)), (start Rsplit (pass_io Wtoy d fs)).
+    split; [exists d, fs; constructor|]. split; [left; reflexivity|constructor].
+  - intros c c1 (c0 & c2 & Hr & Ht & Hc) Hs. exists c0, c2.
+    split; [exact Hr|]. split; [exact Ht|exact (reach_snoc _ _ _ _ Hc Hs)].
   - intros c c1 _ Hs. exact (split_height c c1 Hs).
-  - intros; exact I.                                            (* Inv's lower bound *)
+  - intros c c' Hr Ht. exists c, c'.                             (* Inv's lower bound *)
+    split; [exact Hr|]. split; [right; exact Ht|constructor].
+  - intros c Hi. exact Hi.                                       (* Inv's upper bound *)
   - intros c; repeat split.
   - intros c c' (H1 & H2 & H3 & H4); repeat split; congruence.
   - intros c1 c2 c3 (H1 & H2 & H3 & H4) (G1 & G2 & G3 & G4); repeat split; congruence.
   - intros c c' _ _ Ht. exact Ht.                    (* same_obs's lower bound: twins *)
+  - intros c c' _ _ Hs. apply rst_step. exact Hs.    (* same_obs's upper bound *)
   - intros c c' (H1 & H2 & H3 & H4). cbn. rewrite H1.
     split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
     split; [reflexivity|].
@@ -345,7 +375,7 @@ Proof.
     - reflexivity.
     - exfalso. inversion Hu as [c3 c4 Hq _ _ | c3 c4 c5 Hq _ _ _]; subst;
         exact (Hq (proj2 (c1_body_start d0 _ 1 17 pos_d0))). }
-  subst c. exists twin0. split; [exact I|]. split; [repeat split|].
+  subst c. exists twin0. split; [exact twin0_inv|]. split; [repeat split|].
   exists 0, true, None, 1, true, None. split; [|split].
   - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
   - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
@@ -358,6 +388,20 @@ Proof.
   apply kill_of_split; [exact split_admissible|exact split_body|].
   exists K0. split; [exact k0_obligations|]. split; [exact k0_design|].
   split; [exact k0_pinned|]. rewrite k0_decides. reflexivity.
+Qed.
+
+(* The KILL survives ObsAdmissible's two upper bounds, written out (version 9; review 8,
+   R8F-2: fresh's split_kill_with_upper, Upper.v): this KILL is about the forgotten node
+   bit, which [twin] relates. *)
+Theorem split_kill_with_upper :
+  (forall c c', Isplit c -> Isplit c' -> obs_split c c' ->
+     clos_refl_sym_trans (conf Rsplit) (twin Rsplit) c c') /\
+  (forall c, Isplit c ->
+     exists c0 c1, Reached Wtoy Rsplit c0 /\ (c1 = c0 \/ twin Rsplit c0 c1) /\ Reach Rsplit c1 c) /\
+  ai0c_kill_stmt Esplit Osplit Wtoy Lsplit Rsplit Isplit obs_split d0.
+Proof.
+  split; [exact (adm_obs_upper _ _ _ _ _ split_admissible)|].
+  split; [exact (adm_inv_upper _ _ _ _ _ split_admissible)|exact split_kill].
 Qed.
 
 (* ...and under equality it does not: the same kernel is then a treatment... *)
@@ -376,12 +420,8 @@ Proof. exact (kill_never_under_eq Esplit Osplit Wtoy Lsplit Rsplit Isplit d0). Q
 
 (* ------------------------------------------------------------ the lower bounds bind *)
 
-(* d0's body start is reached, and twin0 is its twin, other than itself. *)
-Lemma body0_reached : Reached Wtoy Rsplit body0.
-Proof. exists d0, (io_fs (w_doc_io Wtoy d0)). eapply reach_step; [reflexivity|constructor]. Qed.
-
-Lemma body0_twin0 : twin Rsplit body0 twin0 /\ twin0 <> body0.
-Proof. split; [repeat split|discriminate]. Qed.
+(* body0_reached and body0_twin0 (above): d0's body start is reached, and twin0 is its
+   twin, other than itself. *)
 
 (* Equality is not admissible here, whatever Inv (review 7, R7F-2)... *)
 Theorem split_eq_not_admissible : forall Inv, ~ ObsAdmissible Wtoy Lsplit Rsplit Inv (@eq SC).

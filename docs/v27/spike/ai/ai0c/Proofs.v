@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 8: the PROOF that §10's theorems follow from the Obligations, for
+(* AI-0c part 1, version 9: the PROOF that §10's theorems follow from the Obligations, for
    EVERY Engine, Observation, World, Layout, Resumable and Kernel; that the world premises
    give the per-document ones; what closure under the observer equivalence does to a
    treatment's verdict, and that the KILL fires where the body-start class is split over
@@ -10,7 +10,15 @@
    only adds treatments (obs_closed_weaker) (review 7, R7C-1); that equality, and Inv :=
    Reached, are not admissible wherever AI-7's twin relation relates a reached
    configuration to another, resp. an unreached, one (eq_not_admissible,
-   reached_not_admissible; review 7, R7F-2); that PASS and KILL speak only of documents
+   reached_not_admissible; review 7, R7F-2); that with ObsAdmissible's two upper bounds
+   (version 9; review 8, R8F-2) Inv is determined by AI-7's twin relation
+   (inv_determined) and no KILL holds where that relation is contained in equality,
+   whatever Inv and same_obs (kill_needs_twin; review 8's kill_never_under_upper); that a
+   kernel that decides a document runs its second pass from the files its first pass
+   writes, so the every-pass clauses of ReachesBody and TwinsHalt bind there
+   (decided_kpass_next; review 8, R8F-4); that every PASS member reaches its body start
+   on its first pass and on every pass KPass describes, written out
+   (pass_members_reach_body; review 8, R8C-2); that PASS and KILL speak only of documents
    the model decides; and that the relational protocol loop agrees with the functional
    one for every deterministic pass.
 
@@ -33,7 +41,7 @@
 
    What the proof uses, and so what an Obligation must say, is visible below; what it
    discards ([_] patterns) is what NOTE.md §1 calls admission. *)
-From Coq Require Import ZArith List Bool Lia.
+From Coq Require Import ZArith List Bool Lia Relation_Operators.
 From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c.
 Import ListNotations.
@@ -617,6 +625,15 @@ Qed.
 
 (* ------------------------------------------------------------- treatments *)
 
+(* A relation contained in equality has equality as its reflexive, symmetric and
+   transitive closure (review 8's Upper.v, rst_eq). *)
+Theorem rst_eq : forall (A : Type) (r : A -> A -> Prop), (forall x y, r x y -> x = y) ->
+  forall x y, clos_refl_sym_trans A r x y -> x = y.
+Proof.
+  intros A r Hr x y H. induction H as [x y H|x|x y _ IH|x y z _ IH1 _ IH2];
+    [exact (Hr _ _ H)|reflexivity|symmetry; exact IH|congruence].
+Qed.
+
 Section TreatmentFacts.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
           (Inv : conf R -> Prop) (same_obs : conf R -> conf R -> Prop).
@@ -635,6 +652,18 @@ Qed.
 Theorem reached_inv : ObsAdmissible W L R Inv same_obs -> forall c, Reached W R c -> Inv c.
 Proof.
   intros Ha c [d [fs Hr]]. exact (inv_reach Ha _ _ (adm_start _ _ _ _ _ Ha d fs) Hr).
+Qed.
+
+(* Inv is NOT a free parameter (version 9; review 8, R8F-2): an admissible Inv is exactly
+   the configurations some run reaches from a reached configuration or from one of its
+   twins. adm_start, adm_step and adm_inv_lower give one inclusion, adm_inv_upper the
+   other. So part (3) chooses only same_obs, and [twin] fixes Inv. *)
+Theorem inv_determined : ObsAdmissible W L R Inv same_obs ->
+  forall c, Inv c <-> exists c0 c1, Reached W R c0 /\ (c1 = c0 \/ twin R c0 c1) /\ Reach R c1 c.
+Proof.
+  intros Ha c. split; [exact (adm_inv_upper _ _ _ _ _ Ha c)|].
+  intros (c0 & c1 & Hr & Ht & Hc). apply (inv_reach Ha c1 c); [|exact Hc].
+  destruct Ht as [->|Ht]; [exact (reached_inv Ha c0 Hr)|exact (adm_inv_lower _ _ _ _ _ Ha c0 c1 Hr Ht)].
 Qed.
 
 (* step is a function, so a run ends in at most one way. *)
@@ -828,6 +857,24 @@ Proof.
   rewrite (Hall K0 HT) in Ho. discriminate.
 Qed.
 
+(* Where AI-7's twin relation is contained in equality (no node lists can differ), no
+   KILL holds, whatever Inv and same_obs: ObsAdmissible's upper bound (adm_obs_upper)
+   makes same_obs equality on Inv, so every closure holds and the KILL's own K0 is a
+   treatment (version 9; review 8, R8F-2: fresh's kill_never_under_upper, Upper.v). So a
+   KILL needs a [twin] other than equality: the KILL's meaning rests on [twin]. *)
+Theorem kill_needs_twin : forall d, (forall c c', twin R c c' -> c = c') ->
+  ~ ai0c_kill_stmt E O W L R Inv same_obs d.
+Proof.
+  intros d Htw [Ha [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
+  assert (Hcl : forall P : conf R -> Prop, ObsClosed R Inv same_obs P).
+  { intros P c c' Hi Hi' Hs _ Hp.
+    rewrite <- (rst_eq _ _ Htw _ _ (adm_obs_upper _ _ _ _ _ Ha c c' Hi Hi' Hs)). exact Hp. }
+  assert (HT : Treatment E O W L R Inv same_obs K0).
+  { split; [exact Hob|]. split; [exact Hdr|]. split; [exact Hpin|].
+    split; [intros a; apply Hcl|]. split; [intros B u; apply Hcl|]. intros key cs _; apply Hcl. }
+  rewrite (Hall K0 HT) in Ho. discriminate.
+Qed.
+
 (* A document whose main file has no unique literal \begin{document} has no body start,
    so no pinned kernel decides it: it is neither a PASS member nor a KILL witness. This
    restates Pinned's first conjunct (review 6, R6M-6). *)
@@ -890,6 +937,33 @@ Proof.
     unfold kpass. rewrite Ha0. reflexivity.
 Qed.
 
+(* A kernel that decides d also runs d's SECOND pass, from the files its first pass
+   writes: whatever the first pass's rc, the loop runs kpass again from the abstract files
+   it ends with (a confirming pass after rc 0, a retry otherwise), and a pass without a
+   start state is Outside; kpass_exact gives that those abstract files describe the files
+   the engine's first pass writes. So KPass holds there, and ReachesBody's and TwinsHalt's
+   every-pass clauses bind on a file system that only a non-initial abstract file state
+   may describe (version 9; review 8, R8F-4; Sentinels.v's two-pass toy). *)
+Theorem decided_kpass_next : forall K : Kernel L R, Obligations E O W L R K ->
+  forall d, is_outside (decide_doc L R K d) = false ->
+  exists rc pdf err fs1, Pass E O W d (io_fs (w_doc_io W d)) (PO rc pdf err fs1) /\
+                         KPass L R K d fs1.
+Proof.
+  intros K Hob d Ho. unfold decide_doc in Ho.
+  destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|discriminate].
+  unfold decide, protocol_loop, max_passes in Ho. cbn [retry] in Ho.
+  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f1] eqn:Hk1;
+    [discriminate|].
+  destruct (kpass_exact E O W L R K Hob d cfg B (k_init_files K cfg) rc pdf err f1 Hp Hk1
+              (io_fs (w_doc_io W d)) (ob_init _ _ _ _ _ _ Hob d cfg B Hp)) as [fs1 [Hpass Hg]].
+  exists rc, pdf, err, fs1. split; [exact Hpass|].
+  destruct (k_a0 K cfg f1) as [a|] eqn:Ha.
+  - exists cfg, B, f1, a. split; [exact Hp|]. split; [exact Hg|exact Ha].
+  - exfalso.
+    assert (Hk2 : kpass L R K cfg B f1 = POutside WPreamble) by (unfold kpass; rewrite Ha; reflexivity).
+    destruct (rc =? 0)%Z; rewrite Hk2 in Ho; discriminate.
+Qed.
+
 (* On a member whose twins halt (TwinsHalt), the closure toward halting twins is the
    UNRESTRICTED closure at every configuration its passes reach from which the model
    halts (review 7, R7C-1). *)
@@ -937,6 +1011,21 @@ Proof.
   - intros B u. exact (closed_on_member K d _ Ha Ht (Ho B u) fs Hkp c Hr Hh c' Hi' Hs).
   - intros key cs Hin.
     exact (closed_on_member K d _ Ha Ht (Hk key cs Hin) fs Hkp c Hr Hh c' Hi' Hs).
+Qed.
+
+(* Every PASS member reaches its statement body start on its first pass and on every pass
+   KPass describes, with the clause written out, so that weakening ReachesBody breaks
+   Check.v's binding of this theorem (review 8, R8C-2's pass_members_reach_body). *)
+Theorem pass_members_reach_body : forall battery members,
+  ai0c_pass_stmt E O W L R Inv same_obs battery members ->
+  exists K : Kernel L R, Treatment E O W L R Inv same_obs K /\
+    Forall (fun d => is_outside (decide_doc L R K d) = false /\
+      (exists c, Reach R (start R (pass_io W d (io_fs (w_doc_io W d)))) c /\ BodyStart L R d c) /\
+      forall fs, KPass L R K d fs ->
+        exists c, Reach R (start R (pass_io W d fs)) c /\ BodyStart L R d c) members.
+Proof.
+  intros battery members [_ [K [HT [_ Hm]]]]. exists K. split; [exact HT|].
+  eapply Forall_impl; [|exact Hm]. intros d [[H1 H2] [_ Hd]]. split; [exact Hd|]. split; assumption.
 Qed.
 
 End TreatmentFacts.
@@ -989,7 +1078,7 @@ Qed.
 Theorem body_pos_line : forall t bl bc, body_pos t = Some (bl, bc) -> (1 <= bl)%Z.
 Proof.
   intros t bl bc H. unfold body_pos in H.
-  destruct (other_begin t); [discriminate|].
+  destruct (pct_amp_line t || other_begin t); [discriminate|].
   destruct (locate begin_document t 1 0 []) as [[[[l c] pre] rest]|] eqn:E; [|discriminate].
   destruct (has_pair (92%Z :: pre) || existsb (Z.eqb 37) pre); [discriminate|].
   destruct (locate begin_document rest l (c + 16)%Z []); [discriminate|].

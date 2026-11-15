@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 8: the Obligations, the DesignRequirements and the Treatment of
+(* AI-0c part 1, version 9: the Obligations, the DesignRequirements and the Treatment of
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
@@ -7,22 +7,25 @@
       same_obs) whose Inv is an invariant of every pass (review 6, R6C-2).
    2. They do not discriminate on their own (review 3, H1, M4). The toy's step* has no
       intermediate configurations: one step runs the whole job at the next fuel. Under it
-      no hole, no page-builder entry and no scan can occur, every configuration looks
-      alike, and a kernel with one cache entry whose read set is EMPTY is a Treatment even
-      for the coarsest admissible [same_obs] (all configurations alike) and the loosest
-      Inv (every configuration): PASS (2) and (3) hold for it on every battery its
-      protocol grades (toy_pass) and the KILL cannot fire (toy_no_kill). With the body
-      start pinned, what remains for AI-0c's PASS (3) and KILL to discriminate rests on
-      three things: AI-7's step* being pdfTeX's program, statement by statement, part
-      (3)'s [same_obs], and part (3)'s [Inv] (NOTE.md §5, §6; review 6, R6C-3). Split.v
-      shows the KILL firing on a finer step* where a forgotten node list decides the
-      outcome.
+      no hole, no page-builder entry and no scan can occur, and no node list can differ,
+      so AI-7's twin relation (AI0c.v §3, review 7's R7F-2) is EQUALITY: a
+      configuration's only twin is itself. Since version 9 ObsAdmissible bounds the
+      observer equivalence and the invariant from ABOVE by that relation too (review 8,
+      R8F-2), so the only admissible Inv is [Inv := Reached] (inv_determined, for twin :=
+      eq), on which the only admissible [same_obs] is equality (toy_admissible): version 8's
+      "coarsest admissible same_obs", obs_toy, related configurations of different
+      documents and is no longer admissible for any Inv (toy_obs_not_admissible). Under
+      that one pair a kernel with one cache entry whose read set is EMPTY is a Treatment
+      (toy_treatment): PASS (2) and (3) hold for it on every battery its protocol grades
+      (toy_pass) and the KILL cannot fire (toy_no_kill; also kill_never_under_eq and
+      kill_needs_twin). With the body start pinned, what remains for AI-0c's PASS (3) and
+      KILL to discriminate rests on two things: AI-7's step* being pdfTeX's program,
+      statement by statement, with its twin relation relating what layout decides, and
+      part (3)'s [same_obs] (NOTE.md §5, §6; review 6, R6C-3). Split.v shows the KILL
+      firing on a finer step* where a forgotten node list decides the outcome.
 
-   AI-7's twin relation (AI0c.v §3, review 7's R7F-2) is EQUALITY here: the toy has no node
-   lists, so a configuration's only twin is itself, and ObsAdmissible's lower bounds hold
-   for every (Inv, same_obs). Every configuration of the toy halts, so every PASS member
-   has halting twins (toy_twins_halt) and reaches its body start on every pass
-   (toy_reaches_body).
+   Every configuration of the toy halts, so every PASS member has halting twins
+   (toy_twins_halt) and reaches its body start on every pass (toy_reaches_body).
 
    The toy's job carries the main file's text in io_stdin, and its Layout reads the main
    file's position from it: that is the TOY's binding of d_main to the engine's input
@@ -31,8 +34,10 @@
    §5; review 6, F6-4).
 
    Provenance: review 3's new-vacuity lens (~/.cache/lp-ai0c/review3/newvac/orig/NonVac.v),
-   ported to version 4 and extended to the DesignRequirements and the Treatment. *)
-From Coq Require Import ZArith List Bool PArray Uint63 Lia.
+   ported to version 4 and extended to the DesignRequirements and the Treatment; version
+   9's toy_obs_not_admissible is review 8's toy_obs_not_upper (review8/fresh/upper/Upper.v)
+   with the upper bound as ObsAdmissible's field. *)
+From Coq Require Import ZArith List Bool PArray Uint63 Lia Relation_Operators.
 From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c Proofs.
 Import ListNotations.
@@ -386,36 +391,53 @@ Proof.
   - exfalso. apply Hnb. exact (toy_body_start d fs 0 bl bc E).
 Qed.
 
-Definition Itoy : conf Rtoy -> Prop := fun _ => True.
-(* The coarsest admissible equivalence here: it keeps only whether a configuration is the
-   job's start, since every other observer is constant. *)
+(* The toy's invariant: the reached configurations. With twin := eq this is the one
+   admissible Inv (Proofs.v, inv_determined: a twin of a reached configuration is itself). *)
+Definition Itoy : conf Rtoy -> Prop := Reached Wtoy Rtoy.
+
+(* Version 8's "coarsest admissible equivalence": it keeps only whether a configuration is
+   the job's start, since every other observer is constant. It relates the starts of two
+   documents with different text, which no chain of twins joins, so since version 9 it is
+   admissible for no Inv (toy_obs_not_admissible; review 8's toy_obs_not_upper). *)
 Definition obs_toy (c c' : conf Rtoy) : Prop := snd c = O <-> snd c' = O.
 
-(* Even the coarsest observer equivalence, with the loosest invariant, is admissible
-   here, and admits this kernel: the step* is too coarse for "without concrete layout"
-   to mean anything (NOTE.md §5). *)
-Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy obs_toy.
+(* Equality on the reached configurations is admissible here, and admits this kernel: the
+   step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). *)
+Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)).
 Proof.
   constructor.
-  - intros; exact I.
-  - intros; exact I.
+  - intros d fs. exists d, fs. constructor.
+  - intros c c1 [d [fs Hr]] Hs. exists d, fs. exact (reach_snoc _ _ _ _ Hr Hs).
   - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
     intros st. eexists. split; reflexivity.
-  - intros; exact I.
-  - intros c; unfold obs_toy; tauto.
-  - intros c c'; unfold obs_toy; tauto.
-  - intros c1 c2 c3; unfold obs_toy; tauto.
-  - intros c c' _ _ Ht. cbn in Ht. subst c'. unfold obs_toy; tauto.
-  - intros [x n] [x' n'] Hs. unfold obs_toy in Hs. cbn in Hs.
-    split; [|split; [reflexivity|split; [reflexivity|split; [reflexivity|]]]].
-    + cbn. destruct n as [|n], n' as [|n']; cbn; try reflexivity.
-      * exfalso. pose proof (proj1 Hs eq_refl). discriminate.
-      * exfalso. pose proof (proj2 Hs eq_refl). discriminate.
-    + split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
-      split; reflexivity.
+  - intros c c' Hr Ht. cbn in Ht. subst c'. exact Hr.
+  - intros c Hr. exists c, c. split; [exact Hr|]. split; [left; reflexivity|constructor].
+  - intros c; reflexivity.
+  - intros c c' H; symmetry; exact H.
+  - intros c1 c2 c3 H1 H2; congruence.
+  - intros c c' _ _ Ht. exact Ht.
+  - intros c c' _ _ <-. apply rst_refl.
+  - intros c c' <-. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+    split; [reflexivity|]. split; [tauto|]. split; [intros b; reflexivity|reflexivity].
 Qed.
 
-Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy Ktoy.
+(* Two documents with different text: their passes start in different configurations,
+   which obs_toy relates and no chain of twins (equality) joins. *)
+Definition dA : Doc := mkDoc [] [].
+Definition dB : Doc := mkDoc [] [65].
+
+Theorem toy_obs_not_admissible : forall Inv, ~ ObsAdmissible Wtoy Ltoy Rtoy Inv obs_toy.
+Proof.
+  intros Inv Ha.
+  pose proof (adm_start _ _ _ _ _ Ha dA []) as HA. pose proof (adm_start _ _ _ _ _ Ha dB []) as HB.
+  assert (Hs : obs_toy (start Rtoy (pass_io Wtoy dA [])) (start Rtoy (pass_io Wtoy dB []))).
+  { unfold obs_toy. cbn. tauto. }
+  pose proof (rst_eq _ _ (fun c c' (h : twin Rtoy c c') => h) _ _
+                (adm_obs_upper _ _ _ _ _ Ha _ _ HA HB Hs)) as E.
+  cbn in E. injection E as E. discriminate E.
+Qed.
+
+Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) Ktoy.
 Proof.
   split; [exact toy_obligations|]. split; [exact toy_design|]. split; [exact toy_pinned|].
   split; [intros a c c' _ _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ _ H; exact H|].
@@ -458,18 +480,17 @@ Proof.
 Qed.
 
 (* Every configuration of the toy halts, so every document's twins halt. *)
-Theorem toy_twins_halt : forall d, TwinsHalt Wtoy Ltoy Rtoy Itoy obs_toy Ktoy d.
+Theorem toy_twins_halt : forall d, TwinsHalt Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) Ktoy d.
 Proof.
   intros d fs _ c _ _ [x n] _ _. exists 0, (toy_halt_state x).
   apply toy_halts_from. intros _ [].
 Qed.
 
-(* PASS (2) and (3) hold for the toy with the coarsest observer equivalence, on every
-   battery its protocol grades, for any members whose main file has a body start
-   (review 5, A5-7)... *)
+(* PASS (2) and (3) hold for the toy under its one admissible pair, on every battery its
+   protocol grades, for any members whose main file has a body start (review 5, A5-7)... *)
 Theorem toy_pass : forall battery members, graded battery ->
   Forall (fun d => body_pos (d_main d) <> None) members ->
-  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy battery members.
+  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) battery members.
 Proof.
   intros battery members Hg Hm. split; [exact toy_admissible|]. exists Ktoy.
   split; [exact toy_treatment|]. split.
@@ -487,7 +508,7 @@ Qed.
 (* ...and the KILL cannot fire on any document: where the main file has a body start the
    toy kernel is a treatment that decides it, and where it has none no pinned kernel
    decides it. *)
-Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy d.
+Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) d.
 Proof.
   intros d [_ [[K0 [Hob [_ [Hpin Ho]]]] Hall]].
   destruct (body_pos (d_main d)) as [p|] eqn:E.

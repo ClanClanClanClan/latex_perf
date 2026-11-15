@@ -1,12 +1,18 @@
-(* AI-0c part 1, version 7: the PROOF that §10's theorems follow from the Obligations, for
+(* AI-0c part 1, version 8: the PROOF that §10's theorems follow from the Obligations, for
    EVERY Engine, Observation, World, Layout, Resumable and Kernel; that the world premises
    give the per-document ones; what closure under the observer equivalence does to a
    treatment's verdict, and that the KILL fires where the body-start class is split over
    twins of part (3)'s invariant that halt differently (review 5, R5M-1, R5M-5; review 6,
    R6C-2, R6M-2, R6M-3, F6-3, A6-1); that PASS and KILL, graded under one (Inv, same_obs),
    exclude each other, and that under equality the KILL never fires (review 6, R6C-3,
-   R6M-4); that PASS and KILL speak only of documents the model decides; and that the
-   relational protocol loop agrees with the functional one for every deterministic pass.
+   R6M-4); that on a PASS member, whose twins halt, the closure is unrestricted
+   (closed_on_member, pass_closed_on_members), and that the restriction to halting twins
+   only adds treatments (obs_closed_weaker) (review 7, R7C-1); that equality, and Inv :=
+   Reached, are not admissible wherever AI-7's twin relation relates a reached
+   configuration to another, resp. an unreached, one (eq_not_admissible,
+   reached_not_admissible; review 7, R7F-2); that PASS and KILL speak only of documents
+   the model decides; and that the relational protocol loop agrees with the functional
+   one for every deterministic pass.
 
    Provenance: review 3's composition lens proved version 3's theorems
    (~/.cache/lp-ai0c/review3/composition/r2/Compose.v, 594 lines, audited against the
@@ -796,19 +802,21 @@ Proof.
 Qed.
 
 (* PASS and KILL are graded under ONE (Inv, same_obs): a member PASS lists is never a
-   KILL witness (review 6, R6C-3, R6M-4). *)
+   KILL witness (review 6, R6C-3, R6M-4). Re-proved for version 8's member conditions. *)
 Theorem pass_kill_exclusive : forall battery members d,
   ai0c_pass_stmt E O W L R Inv same_obs battery members -> In d members ->
   ~ ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
-  intros battery members d [_ [_ [K [HT [_ Hm]]]]] Hin [_ [_ Hall]].
-  rewrite Forall_forall in Hm. pose proof (Hm d Hin) as H1. rewrite (Hall K HT) in H1.
+  intros battery members d [_ [K [HT [_ Hm]]]] Hin [_ [_ Hall]].
+  rewrite Forall_forall in Hm. destruct (Hm d Hin) as [_ [_ H1]]. rewrite (Hall K HT) in H1.
   discriminate.
 Qed.
 
 (* Under equality the KILL never fires, whatever Inv: the KILL's own K0 is then a
    treatment. So the KILL is entirely about what same_obs forgets (review 6, R6M-4;
-   first proved by review 6's meaning lens, R6MEq.v). *)
+   first proved by review 6's meaning lens, R6MEq.v). Since version 8 equality is also
+   not admissible wherever a reached configuration has a twin other than itself
+   (eq_not_admissible below). *)
 Theorem kill_never_under_eq : forall d, ~ ai0c_kill_stmt E O W L R Inv (@eq (conf R)) d.
 Proof.
   intros d [_ [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
@@ -839,7 +847,8 @@ Proof.
 Qed.
 
 (* A KILL is about a document the model gives a verdict (so not a Stuck site, F21). It
-   covers d only: a Stuck twin is excluded by ObsClosed and BodySplit (review 6, R6M-3). *)
+   covers d only: on the KILL side a Stuck twin is excluded by ObsClosed and BodySplit
+   (review 6, R6M-3); on the PASS side by TwinsHalt (review 7, R7C-1). *)
 Theorem kill_has_verdict : forall d,
   ai0c_kill_stmt E O W L R Inv same_obs d -> exists v e, Protocol E O W d v e.
 Proof.
@@ -856,44 +865,135 @@ Theorem pass_member_has_verdict : forall battery members,
   ai0c_pass_stmt E O W L R Inv same_obs battery members ->
   Forall (fun d => exists v e, Protocol E O W d v e) members.
 Proof.
-  intros battery members [_ [_ [K [[Hob _] [_ Hm]]]]].
-  apply Forall_forall. intros d Hin. rewrite Forall_forall in Hm. pose proof (Hm d Hin) as Ho.
+  intros battery members [_ [K [[Hob _] [_ Hm]]]].
+  apply Forall_forall. intros d Hin. rewrite Forall_forall in Hm.
+  destruct (Hm d Hin) as [_ [_ Ho]].
   destruct (decider_exact E O W L R K Hob d Ho) as [HR HN].
   destruct (decide_doc L R K d) as [|rc pdf err|w] eqn:Hd; try discriminate.
   - destruct (proj1 HR eq_refl) as [e He]. eauto.
   - exists (VFails rc pdf), err. exact (proj1 (HN rc pdf err) eq_refl).
 Qed.
 
+(* A kernel that decides d runs d's first pass: KPass holds from the document's own files
+   (ob_init gives the abstract files' meaning there; without a start state the protocol
+   is Outside at once). *)
+Theorem decided_kpass : forall K : Kernel L R, Obligations E O W L R K ->
+  forall d, is_outside (decide_doc L R K d) = false -> KPass L R K d (io_fs (w_doc_io W d)).
+Proof.
+  intros K Hob d Ho. unfold decide_doc in Ho.
+  destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|discriminate].
+  destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0.
+  - exists cfg, B, (k_init_files K cfg), a. split; [exact Hp|].
+    split; [exact (ob_init _ _ _ _ _ _ Hob d cfg B Hp)|exact Ha0].
+  - exfalso. unfold decide, protocol_loop, max_passes in Ho.
+    rewrite (retry_first_outside _ 2 _ WPreamble) in Ho; [discriminate|].
+    unfold kpass. rewrite Ha0. reflexivity.
+Qed.
+
+(* On a member whose twins halt (TwinsHalt), the closure toward halting twins is the
+   UNRESTRICTED closure at every configuration its passes reach from which the model
+   halts (review 7, R7C-1). *)
+Theorem closed_on_member : forall (K : Kernel L R) d (P : conf R -> Prop),
+  ObsAdmissible W L R Inv same_obs -> TwinsHalt W L R Inv same_obs K d ->
+  ObsClosed R Inv same_obs P ->
+  forall fs, KPass L R K d fs ->
+  forall c, Reach R (start R (pass_io W d fs)) c -> Halts R c ->
+  forall c', Inv c' -> same_obs c c' -> P c -> P c'.
+Proof.
+  intros K d P Ha Ht Hc fs Hk c Hr Hh c' Hi' Hs Hp.
+  apply (Hc c c'); [|exact Hi'|exact Hs|exact (Ht fs Hk c Hr Hh c' Hi' Hs)|exact Hp].
+  exact (inv_reach Ha _ _ (adm_start _ _ _ _ _ Ha d fs) Hr).
+Qed.
+
+(* The unrestricted closure implies the closure toward halting twins: restricting it only
+   ADDS treatments, so on the KILL side the restriction is conservative toward Stuck
+   twins (review 7, R7C-1). *)
+Theorem obs_closed_weaker : forall P : conf R -> Prop,
+  (forall c c', Inv c -> Inv c' -> same_obs c c' -> P c -> P c') ->
+  ObsClosed R Inv same_obs P.
+Proof. intros P H c c' Hi Hi' Hs _ Hp. exact (H c c' Hi Hi' Hs Hp). Qed.
+
+(* So a PASS's treatment cannot tell apart, by γ, occurrence or a cached key, any member's
+   halting configuration from any of its Inv twins related by same_obs, Stuck twins
+   included: PASS (3) no longer rests on the model being Stuck on a twin (review 7,
+   R7C-1, R7StuckPass). *)
+Theorem pass_closed_on_members : forall battery members,
+  ai0c_pass_stmt E O W L R Inv same_obs battery members ->
+  exists K : Kernel L R, Treatment E O W L R Inv same_obs K /\
+    Forall (fun d => is_outside (decide_doc L R K d) = false /\
+      forall fs, KPass L R K d fs ->
+      forall c, Reach R (start R (pass_io W d fs)) c -> Halts R c ->
+      forall c', Inv c' -> same_obs c c' ->
+        (forall a, k_gamma K a c -> k_gamma K a c') /\
+        (forall B u, k_occurs K B u c -> k_occurs K B u c') /\
+        (forall key cs, In (key, cs) (k_cache K) -> KeyHolds L R K key c -> KeyHolds L R K key c'))
+      members.
+Proof.
+  intros battery members [Ha [K [HT [_ Hm]]]]. exists K. split; [exact HT|].
+  destruct HT as [_ [_ [_ [Hg [Ho Hk]]]]].
+  eapply Forall_impl; [|exact Hm]. intros d [_ [Ht Hd]]. split; [exact Hd|].
+  intros fs Hkp c Hr Hh c' Hi' Hs. split; [|split].
+  - intros a. exact (closed_on_member K d _ Ha Ht (Hg a) fs Hkp c Hr Hh c' Hi' Hs).
+  - intros B u. exact (closed_on_member K d _ Ha Ht (Ho B u) fs Hkp c Hr Hh c' Hi' Hs).
+  - intros key cs Hin.
+    exact (closed_on_member K d _ Ha Ht (Hk key cs Hin) fs Hkp c Hr Hh c' Hi' Hs).
+Qed.
+
 End TreatmentFacts.
+
+(* The LOWER bounds of ObsAdmissible, in Coq (review 7, R7F-2): equality and the reached
+   configurations are no longer admissible choices wherever AI-7's twin relation relates
+   a reached configuration to another one, resp. to an unreached one. *)
+Section LowerBounds.
+Variables (W : World) (L : Layout) (R : Resumable).
+
+Theorem eq_not_admissible : forall c c', Reached W R c -> twin R c c' -> c' <> c ->
+  forall Inv, ~ ObsAdmissible W L R Inv (@eq (conf R)).
+Proof.
+  intros c c' Hr Ht Hne Inv Ha.
+  pose proof (reached_inv W L R Inv (@eq (conf R)) Ha c Hr) as Hi.
+  pose proof (adm_inv_lower _ _ _ _ _ Ha c c' Hr Ht) as Hi'.
+  apply Hne. symmetry. exact (adm_obs_lower _ _ _ _ _ Ha c c' Hi Hi' Ht).
+Qed.
+
+Theorem reached_not_admissible : forall c c', Reached W R c -> twin R c c' -> ~ Reached W R c' ->
+  forall same_obs, ~ ObsAdmissible W L R (Reached W R) same_obs.
+Proof.
+  intros c c' Hr Ht Hn same_obs Ha. exact (Hn (adm_inv_lower _ _ _ _ _ Ha c c' Hr Ht)).
+Qed.
+
+End LowerBounds.
 
 (* body_pos's line is TeX's, counted from 1: so a level at line 0 (the toys' state before
    the main file is read) is never at or past it. *)
-Lemma locate_line : forall p n t, (length t <= n)%nat -> forall l c l' c' r,
-  locate p t l c = Some (l', c', r) -> (l <= l')%Z.
+Lemma locate_line : forall p n t, (length t <= n)%nat -> forall l c pre l' c' pre' r,
+  locate p t l c pre = Some (l', c', pre', r) -> (l <= l')%Z.
 Proof.
-  intros p n. induction n as [|n IH]; intros t Hlen l c l' c' r H.
+  intros p n. induction n as [|n IH]; intros t Hlen l c pre l' c' pre' r H.
   - destruct t as [|b t']; [|simpl in Hlen; lia].
-    simpl in H. destruct (is_prefix p []); [injection H as <- _ _; lia|discriminate].
+    simpl in H. destruct (is_prefix p []); [injection H as <- _ _ _; lia|discriminate].
   - destruct t as [|b t'].
-    + simpl in H. destruct (is_prefix p []); [injection H as <- _ _; lia|discriminate].
-    + simpl in H. destruct (is_prefix p (b :: t')); [injection H as <- _ _; lia|].
+    + simpl in H. destruct (is_prefix p []); [injection H as <- _ _ _; lia|discriminate].
+    + simpl in H. destruct (is_prefix p (b :: t')); [injection H as <- _ _ _; lia|].
       simpl in Hlen.
       destruct (b =? 13)%Z.
       * destruct t' as [|b2 t'']; [discriminate|]. simpl in Hlen.
         destruct (b2 =? 10)%Z.
-        -- pose proof (IH t'' ltac:(lia) _ _ _ _ _ H). lia.
-        -- pose proof (IH (b2 :: t'') ltac:(simpl; lia) _ _ _ _ _ H). lia.
+        -- pose proof (IH t'' ltac:(lia) _ _ _ _ _ _ _ H). lia.
+        -- pose proof (IH (b2 :: t'') ltac:(simpl; lia) _ _ _ _ _ _ _ H). lia.
       * destruct (b =? 10)%Z.
-        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ H). lia.
-        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ H). lia.
+        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ _ _ H). lia.
+        -- pose proof (IH t' ltac:(lia) _ _ _ _ _ _ _ H). lia.
 Qed.
 
 Theorem body_pos_line : forall t bl bc, body_pos t = Some (bl, bc) -> (1 <= bl)%Z.
 Proof.
   intros t bl bc H. unfold body_pos in H.
-  destruct (locate begin_document t 1 0) as [[[l c] rest]|] eqn:E; [|discriminate].
-  destruct (locate begin_document rest l (c + 16)); [discriminate|].
-  injection H as <- _. exact (locate_line _ _ t (le_n _) _ _ _ _ _ E).
+  destruct (other_begin t); [discriminate|].
+  destruct (locate begin_document t 1 0 []) as [[[[l c] pre] rest]|] eqn:E; [|discriminate].
+  destruct (has_pair (92%Z :: pre) || existsb (Z.eqb 37) pre); [discriminate|].
+  destruct (locate begin_document rest l (c + 16)%Z []); [discriminate|].
+  injection H as <- _. exact (locate_line _ _ t (le_n _) _ _ _ _ _ _ _ E).
 Qed.
 
 (* A stack of two levels is the main file's level over the terminal with nothing above. *)

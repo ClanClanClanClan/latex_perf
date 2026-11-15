@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 7: the Obligations, the DesignRequirements and the Treatment of
+(* AI-0c part 1, version 8: the Obligations, the DesignRequirements and the Treatment of
    §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
@@ -17,6 +17,12 @@
       (3)'s [same_obs], and part (3)'s [Inv] (NOTE.md §5, §6; review 6, R6C-3). Split.v
       shows the KILL firing on a finer step* where a forgotten node list decides the
       outcome.
+
+   AI-7's twin relation (AI0c.v §3, review 7's R7F-2) is EQUALITY here: the toy has no node
+   lists, so a configuration's only twin is itself, and ObsAdmissible's lower bounds hold
+   for every (Inv, same_obs). Every configuration of the toy halts, so every PASS member
+   has halting twins (toy_twins_halt) and reaches its body start on every pass
+   (toy_reaches_body).
 
    The toy's job carries the main file's text in io_stdin, and its Layout reads the main
    file's position from it: that is the TOY's binding of d_main to the engine's input
@@ -57,7 +63,8 @@ Definition dstore (c : dconf) : state :=
 Definition Rdeep : Resumable :=
   mkRes dconf dstore (fun x => (x, O)) dstep
         (fun c => if Nat.eqb (snd c) 0 then None else Some None)
-        (fun _ => None) (fun _ => None) (fun _ => None).
+        (fun _ => None) (fun _ => None) (fun _ => None)
+        (fun c c' => c = c').                  (* twin: no node lists, so equality *)
 
 Lemma dstep_eq : forall c, step Rdeep c = dstep c.
 Proof. reflexivity. Qed.
@@ -394,9 +401,11 @@ Proof.
   - intros; exact I.
   - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
     intros st. eexists. split; reflexivity.
+  - intros; exact I.
   - intros c; unfold obs_toy; tauto.
   - intros c c'; unfold obs_toy; tauto.
   - intros c1 c2 c3; unfold obs_toy; tauto.
+  - intros c c' _ _ Ht. cbn in Ht. subst c'. unfold obs_toy; tauto.
   - intros [x n] [x' n'] Hs. unfold obs_toy in Hs. cbn in Hs.
     split; [|split; [reflexivity|split; [reflexivity|split; [reflexivity|]]]].
     + cbn. destruct n as [|n], n' as [|n']; cbn; try reflexivity.
@@ -434,13 +443,25 @@ Definition graded (battery : list Witness) : Prop :=
   forall w, In w battery -> forall v, w_grade w = OVerdict v ->
     exists e, Protocol Etoy Otoy Wtoy (w_doc w) v e.
 
-(* Every document with a body start reaches it on its first pass, one step in. *)
-Lemma toy_reaches_body : forall d, body_pos (d_main d) <> None -> ReachesBody Wtoy Ltoy Rtoy d.
+(* Every document with a body start reaches it on every pass, one step in. *)
+Theorem toy_reaches_body : forall d, body_pos (d_main d) <> None ->
+  ReachesBody Wtoy Ltoy Rtoy Ktoy d.
 Proof.
   intros d H. destruct (body_pos (d_main d)) as [[bl bc]|] eqn:E; [|contradiction].
-  exists (pass_io Wtoy d (io_fs (w_doc_io Wtoy d)), 1%nat). split.
-  - eapply reach_step; [reflexivity|constructor].
-  - exact (toy_body_start d _ 0 bl bc E).
+  split.
+  - exists (pass_io Wtoy d (io_fs (w_doc_io Wtoy d)), 1%nat). split.
+    + eapply reach_step; [reflexivity|constructor].
+    + exact (toy_body_start d _ 0 bl bc E).
+  - intros fs _. exists (pass_io Wtoy d fs, 1%nat). split.
+    + eapply reach_step; [reflexivity|constructor].
+    + exact (toy_body_start d fs 0 bl bc E).
+Qed.
+
+(* Every configuration of the toy halts, so every document's twins halt. *)
+Theorem toy_twins_halt : forall d, TwinsHalt Wtoy Ltoy Rtoy Itoy obs_toy Ktoy d.
+Proof.
+  intros d fs _ c _ _ [x n] _ _. exists 0, (toy_halt_state x).
+  apply toy_halts_from. intros _ [].
 Qed.
 
 (* PASS (2) and (3) hold for the toy with the coarsest observer equivalence, on every
@@ -450,8 +471,7 @@ Theorem toy_pass : forall battery members, graded battery ->
   Forall (fun d => body_pos (d_main d) <> None) members ->
   ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy obs_toy battery members.
 Proof.
-  intros battery members Hg Hm. split; [exact toy_admissible|].
-  split; [eapply Forall_impl; [|exact Hm]; exact toy_reaches_body|]. exists Ktoy.
+  intros battery members Hg Hm. split; [exact toy_admissible|]. exists Ktoy.
   split; [exact toy_treatment|]. split.
   - intros w Hin. unfold decide_doc. cbn [k_parse Ktoy]. unfold toy_parse.
     destruct (body_pos (d_main (w_doc w))); [|exact I]. cbn.
@@ -459,7 +479,9 @@ Proof.
     destruct (Hg w Hin v Ew) as [e He].
     destruct (protocol_functional Etoy Otoy Wtoy toy_fuel _ _ _ _ _ He (toy_protocol (w_doc w)))
       as [-> _]. exact I.
-  - eapply Forall_impl; [|exact Hm]. intros d Hd. rewrite (toy_ready d Hd). reflexivity.
+  - eapply Forall_impl; [|exact Hm]. intros d Hd.
+    split; [exact (toy_reaches_body d Hd)|]. split; [exact (toy_twins_halt d)|].
+    rewrite (toy_ready d Hd). reflexivity.
 Qed.
 
 (* ...and the KILL cannot fire on any document: where the main file has a body start the

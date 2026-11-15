@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 7: what a hole can STATE. Review 3 proved, against version 3,
+(* AI-0c part 1, version 8: what a hole can STATE. Review 3 proved, against version 3,
    that the scoping's own holes could not be stated for any kernel (review3/faith/probe/
    Hole2.v, vacuity3/HoleSplit.v, port2/new/ScanAnchor.v, port2/new/Coherence.v). Each
    test below is such a situation as a small trace of input-stack events, coherent with
@@ -56,7 +56,8 @@
    pinned image before it relies on them.
 
    Simplifications, which the statements do not depend on: the plainest kernel
-   (γ a c := a = c); the history is spotless and there are no capacity globals, so hist_ok
+   (γ a c := a = c); AI-7's twin relation (AI0c.v §3, version 8) is equality, since a
+   trace has no node lists; the history is spotless and there are no capacity globals, so hist_ok
    and the capacity conditions hold throughout; a trace shows the new level on top at its
    push step, where a statement-level step* would show it a few statements later
    (AI0c.v §3; heights are all coherence compares). Only parameter levels, the macro
@@ -99,7 +100,8 @@ Definition Rtr : Resumable :=
   mkRes nat st_at (fun _ => 0%nat)
         (fun n => if Nat.ltb (S n) (List.length tr) then SNext (S n) else SHalted 0 (st_at n))
         (fun _ => None) (fun n => tc_lev (at_ n)) (fun n => tc_scan (at_ n))
-        (fun n => tc_pb (at_ n)).
+        (fun n => tc_pb (at_ n))
+        (fun n n' => n = n').                  (* twin: a trace has no node lists *)
 
 Definition Ltr : Layout :=
   mkLayout (fun st => Some (tc_stack (at_ (Z.to_nat (fsp st))))) ltok ltoklist

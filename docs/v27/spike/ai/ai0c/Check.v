@@ -119,6 +119,112 @@ Definition Proofs_body_pos_line : forall t bl bc,
          AI0c.AI0c.body_pos t = Some (bl, bc) -> (1 <= bl)%Z
   := @AI0c.Proofs.body_pos_line.
 
+(* version 8: PASS members' twins halt (review 7, R7C-1); the lower bounds (R7F-2) *)
+Definition Proofs_decided_kpass : forall E O W L R K,
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall d, AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false ->
+           AI0c.AI0c.KPass L R K d (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d))
+  := @AI0c.Proofs.decided_kpass.
+Definition Proofs_closed_on_member : forall W L R Inv same_obs K d P,
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs ->
+         AI0c.AI0c.TwinsHalt W L R Inv same_obs K d ->
+         AI0c.AI0c.ObsClosed R Inv same_obs P ->
+         forall fs, AI0c.AI0c.KPass L R K d fs ->
+         forall c, AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c ->
+           AI0c.AI0c.Halts R c ->
+           forall c', Inv c' -> same_obs c c' -> P c -> P c'
+  := @AI0c.Proofs.closed_on_member.
+Definition Proofs_obs_closed_weaker : forall R Inv same_obs (P : AI0c.AI0c.conf R -> Prop),
+         (forall c c', Inv c -> Inv c' -> same_obs c c' -> P c -> P c') ->
+         AI0c.AI0c.ObsClosed R Inv same_obs P
+  := @AI0c.Proofs.obs_closed_weaker.
+Definition Proofs_pass_closed_on_members : forall E O W L R Inv same_obs battery members,
+         AI0c.AI0c.ai0c_pass_stmt E O W L R Inv same_obs battery members ->
+         exists K, AI0c.AI0c.Treatment E O W L R Inv same_obs K /\
+           List.Forall (fun d =>
+             AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc L R K d) = false /\
+             forall fs, AI0c.AI0c.KPass L R K d fs ->
+             forall c, AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c ->
+               AI0c.AI0c.Halts R c ->
+               forall c', Inv c' -> same_obs c c' ->
+                 (forall a, AI0c.AI0c.k_gamma K a c -> AI0c.AI0c.k_gamma K a c') /\
+                 (forall B u, AI0c.AI0c.k_occurs K B u c -> AI0c.AI0c.k_occurs K B u c') /\
+                 (forall key cs, List.In (key, cs) (AI0c.AI0c.k_cache K) ->
+                    AI0c.AI0c.KeyHolds L R K key c -> AI0c.AI0c.KeyHolds L R K key c'))
+             members
+  := @AI0c.Proofs.pass_closed_on_members.
+Definition Proofs_eq_not_admissible : forall W L R c c',
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> c' <> c ->
+         forall Inv, ~ AI0c.AI0c.ObsAdmissible W L R Inv (@eq (AI0c.AI0c.conf R))
+  := @AI0c.Proofs.eq_not_admissible.
+Definition Proofs_reached_not_admissible : forall W L R c c',
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> ~ AI0c.AI0c.Reached W R c' ->
+         forall same_obs, ~ AI0c.AI0c.ObsAdmissible W L R (AI0c.AI0c.Reached W R) same_obs
+  := @AI0c.Proofs.reached_not_admissible.
+
+(* AI0c.v §11: body_pos on review 7's cases and on version 7's (review 7, R7F-1, R7C-2,
+   R7F-6) *)
+Definition AI0c_begin_document_split :
+         AI0c.AI0c.begin_document = AI0c.AI0c.begin_cs ++ AI0c.AI0c.env_document
+  := @AI0c.AI0c.begin_document_split.
+Definition AI0c_bp_hat0 : AI0c.AI0c.body_pos AI0c.AI0c.hat0_text = None
+  := @AI0c.AI0c.bp_hat0.
+Definition AI0c_bp_hat1 : AI0c.AI0c.body_pos AI0c.AI0c.hat1_text = None
+  := @AI0c.AI0c.bp_hat1.
+Definition AI0c_bp_hat0x : AI0c.AI0c.body_pos AI0c.AI0c.hat0x_text = Some (4%Z, 26%Z)
+  := @AI0c.AI0c.bp_hat0x.
+Definition AI0c_bp_hat1x : AI0c.AI0c.body_pos AI0c.AI0c.hat1x_text = None
+  := @AI0c.AI0c.bp_hat1x.
+Definition AI0c_bp_space_then_comment :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_sp_doc ++ [10%Z; 37%Z; 32%Z] ++
+                             AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_space_then_comment.
+Definition AI0c_bp_comment_split :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_cs ++ [37%Z; 10%Z] ++ AI0c.AI0c.env_document ++
+                             [10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_comment_split.
+Definition AI0c_bp_usepackage :
+         AI0c.AI0c.body_pos (AI0c.AI0c.usepackage_hyperref ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_usepackage.
+Definition AI0c_bp_after_percent :
+         AI0c.AI0c.body_pos ([120%Z; 92%Z; 37%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_after_percent.
+Definition AI0c_bp_after_end :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_document ++ [10%Z] ++ AI0c.AI0c.end_document ++
+                             [10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_after_end.
+Definition AI0c_bp_space_inside :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_sp_env ++ [10%Z] ++ AI0c.AI0c.begin_document) =
+           Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_space_inside.
+Definition AI0c_bp_unique : AI0c.AI0c.body_pos AI0c.AI0c.begin_document = Some (1%Z, 16%Z)
+  := @AI0c.AI0c.bp_unique.
+Definition AI0c_bp_z : AI0c.AI0c.body_pos ([90%Z] ++ AI0c.AI0c.begin_document) = Some (1%Z, 17%Z)
+  := @AI0c.AI0c.bp_z.
+Definition AI0c_bp_twice :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_document ++ [10%Z] ++ AI0c.AI0c.begin_document) = None
+  := @AI0c.AI0c.bp_twice.
+Definition AI0c_bp_empty : AI0c.AI0c.body_pos [] = None
+  := @AI0c.AI0c.bp_empty.
+Definition AI0c_bp_crlf :
+         AI0c.AI0c.body_pos ([65%Z; 13%Z; 10%Z] ++ AI0c.AI0c.begin_document) = Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_crlf.
+Definition AI0c_bp_cr :
+         AI0c.AI0c.body_pos ([65%Z; 13%Z] ++ AI0c.AI0c.begin_document) = Some (2%Z, 16%Z)
+  := @AI0c.AI0c.bp_cr.
+Definition AI0c_bp_cr_crlf :
+         AI0c.AI0c.body_pos ([65%Z; 13%Z; 13%Z; 10%Z] ++ AI0c.AI0c.begin_document) =
+           Some (3%Z, 16%Z)
+  := @AI0c.AI0c.bp_cr_crlf.
+Definition AI0c_bp_bom :
+         AI0c.AI0c.body_pos ([239%Z; 187%Z; 191%Z] ++ AI0c.AI0c.begin_document) = Some (1%Z, 19%Z)
+  := @AI0c.AI0c.bp_bom.
+Definition AI0c_bp_trailing_cr :
+         AI0c.AI0c.body_pos (AI0c.AI0c.begin_document ++ [13%Z]) = Some (1%Z, 16%Z)
+  := @AI0c.AI0c.bp_trailing_cr.
+Definition AI0c_bp_sp_alone : AI0c.AI0c.body_pos AI0c.AI0c.begin_sp_doc = None
+  := @AI0c.AI0c.bp_sp_alone.
+
 (* Holes.v *)
 Definition Holes_emph_execution_hole : forall O,
          AI0c.AI0c.SoundRes O (AI0c.Holes.Ltr AI0c.Holes.tr_emph) (AI0c.Holes.Rtr AI0c.Holes.tr_emph)
@@ -237,13 +343,21 @@ Definition Toy_toy_no_kill : forall d,
 Definition Toy_toy_protocol : forall d,
          AI0c.AI0c.Protocol AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy d AI0c.AI0c.VCompiles None
   := @AI0c.Toy.toy_protocol.
+Definition Toy_toy_reaches_body : forall d,
+         AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) <> None ->
+         AI0c.AI0c.ReachesBody AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Toy.Rtoy AI0c.Toy.Ktoy d
+  := @AI0c.Toy.toy_reaches_body.
+Definition Toy_toy_twins_halt : forall d,
+         AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Toy.Ltoy AI0c.Toy.Rtoy AI0c.Toy.Itoy
+           AI0c.Toy.obs_toy AI0c.Toy.Ktoy d
+  := @AI0c.Toy.toy_twins_halt.
 
 (* Split.v *)
 Definition Split_split_admissible : AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit
          AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Split.obs_split
   := @AI0c.Split.split_admissible.
 Definition Split_twin_unreached : forall x,
-         ~ AI0c.AI0c.Reach AI0c.Split.Rsplit (AI0c.AI0c.start AI0c.Split.Rsplit x) AI0c.Split.twin
+         ~ AI0c.AI0c.Reach AI0c.Split.Rsplit (AI0c.AI0c.start AI0c.Split.Rsplit x) AI0c.Split.twin0
   := @AI0c.Split.twin_unreached.
 Definition Split_split_body : AI0c.AI0c.BodySplit AI0c.Split.Osplit AI0c.Toy.Wtoy
          AI0c.Split.Lsplit AI0c.Split.Rsplit AI0c.Split.Isplit AI0c.Split.obs_split AI0c.Split.d0
@@ -260,6 +374,24 @@ Definition Split_no_kill_under_eq : ~ AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit
          AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit AI0c.Split.Isplit
          (@eq AI0c.Split.SC) AI0c.Split.d0
   := @AI0c.Split.no_kill_under_eq.
+Definition Split_body0_reached : AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit AI0c.Split.body0
+  := @AI0c.Split.body0_reached.
+Definition Split_body0_twin0 :
+         AI0c.AI0c.twin AI0c.Split.Rsplit AI0c.Split.body0 AI0c.Split.twin0 /\
+         AI0c.Split.twin0 <> AI0c.Split.body0
+  := @AI0c.Split.body0_twin0.
+Definition Split_split_eq_not_admissible : forall Inv,
+         ~ AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit Inv
+             (@eq AI0c.Split.SC)
+  := @AI0c.Split.split_eq_not_admissible.
+Definition Split_split_no_pass_under_eq : forall Inv battery members,
+         ~ AI0c.AI0c.ai0c_pass_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy
+             AI0c.Split.Lsplit AI0c.Split.Rsplit Inv (@eq AI0c.Split.SC) battery members
+  := @AI0c.Split.split_no_pass_under_eq.
+Definition Split_split_reached_not_admissible : forall same_obs,
+         ~ AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit
+             (AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit) same_obs
+  := @AI0c.Split.split_reached_not_admissible.
 
 (* LoopTable.v *)
 Definition LoopTable_loop_table_ok : AI0c.LoopTable.table_failures = nil

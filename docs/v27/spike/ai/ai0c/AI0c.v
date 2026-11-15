@@ -5,21 +5,27 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 7. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 8. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
    macro's second argument, an argument scanned before the page builder runs), that its
    stack coherence forced AI-7's step to be atomic over pdfTeX's multi-statement stack
    windows, and that its PASS and KILL did not discriminate; version 4 answered that.
-   Reviews 4, 5 and 6 found no wrong verdict. Version 6 answered review 5: a treatment's
+   Reviews 4 to 7 found no wrong verdict. Version 6 answered review 5: a treatment's
    body start was bounded, the observer equivalence was bounded from below, the None
    rule for an argument's scan could no longer be dodged by an earlier push. Version 7
-   answers review 6 (NOTE.md §2), whose findings all limit what PASS and KILL MEAN:
-   version 6's pin ("no page builder entry first") bound inside \documentclass, its body
-   start came after the .aux read, its split needed a REACHED twin that no io-keeping
-   observer equivalence can give for pdfTeX, a Stuck twin could split a class, and the
-   tokenization-time table was tested on the stack's top at the scan's end. Here:
+   answered review 6: version 6's pin ("no page builder entry first") bound inside
+   \documentclass, its body start came after the .aux read, its split needed a REACHED
+   twin that no io-keeping observer equivalence can give for pdfTeX, a Stuck twin could
+   split a class, and the tokenization-time table was tested on the stack's top at the
+   scan's end. Version 8 answers review 7 (NOTE.md §2): the literal's column is TeX's
+   buffer column only where no ^^ reduction can shift the line (R7F-1), so body_pos is
+   GRAY on three lexical classes; a closure restricted to halting twins let PASS (3) rest
+   on the model being Stuck on a twin (R7C-1), so each PASS member must have halting
+   twins; the pin is asked on every pass (R7C-2, R7F-7); and nothing bounded the observer
+   equivalence or the invariant from below in Coq (R7F-2), so both lower bounds are now
+   fields of ObsAdmissible over AI-7's trusted twin relation. Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
@@ -30,7 +36,10 @@
    over, starts its body no later than the step at which the main file passes the end of
    its unique literal \begin{document}, and cannot tell apart configurations of part (3)'s
    INVARIANT that part (3)'s observer equivalence relates, toward every twin from which
-   the model halts; the KILL is about what that equivalence forgets, for ONE (invariant,
+   the model halts; (viii) a PASS member's twins halt wherever its passes halt
+   (TwinsHalt), so there the closure is unrestricted; (ix) the invariant contains, and
+   the equivalence relates, every twin of a reached configuration (ObsAdmissible's lower
+   bounds); the KILL is about what that equivalence forgets, for ONE (invariant,
    equivalence) that grades both PASS and KILL.
 
    STATEMENTS ONLY. Every statement is a Definition of a Prop, so nothing here can be
@@ -347,7 +356,22 @@ Record Resumable : Type := mkRes {
      program text (review 6, R6C-4, R6M-5) *)
   scan : conf -> option (Z * list Z * bool);
   (* Some true: at build_page's entry; Some false: just returned from it *)
-  pb : conf -> option bool }.
+  pb : conf -> option bool;
+  (* TWINS (review 7, R7F-2): [twin c c'] holds iff c' differs from c only in what layout
+     decides: the contents of node lists and their allocation effects (which mem cells
+     hold them, pointers renamed accordingly, the allocator's free lists, memory
+     statistics), while the token lists of whatsit and mark nodes, the values of §3.1's
+     node-list observers and whether memory use is within AI-5's proved bound are c's;
+     and c' is coherent and well-formed (well-formed node lists; the program point, the
+     input stack, eqtb up to renamed pointers, every token list outside node lists and
+     the io are c's). So [twin] lies inside what an admissible [same_obs] may forget
+     (its upper bound, §10b), and the two bounds can be met together. TRUSTED, like
+     [scan]'s flag: AI-7 defines it against the program text, nothing here checks it
+     (NOTE.md §5). It is on Resumable, not on Layout, because it relates CONFIGURATIONS,
+     which may hold control state outside the PS store (AI-7's KILL (c)), and [conf]
+     exists only here; the Layout reads PS states. ObsAdmissible (§10b) bounds part (3)'s
+     invariant and observer equivalence from below by it. *)
+  twin : conf -> conf -> Prop }.
 
 Section Runs.
 Variable R : Resumable.
@@ -1019,9 +1043,11 @@ Definition av_local_stmt : Prop :=
      the file scan's table unstated (review 6, R6C-4; Holes.v test 8).
    - [arg_scan] = None, "scanned before this segment began": no scan in the segment
      that stores these tokens tokenized any of them (NoTokScan). So a kernel cannot
-     declare None for an argument whose tokens the engine tokenizes inside the segment,
-     whatever was pushed before (review 4, M4-4; review 5, R5C-1, R5M-3), and whatever
-     is on top when the scan ends (review 6, R6M-5; Holes.v test 7).
+     declare None for an argument whose tokens the engine tokenizes during a scan in the
+     segment, whatever was pushed before (review 4, M4-4; review 5, R5C-1, R5M-3), and
+     whatever is on top when the scan ends (review 6, R6M-5; Holes.v test 7). A token
+     tokenized inside the segment but BEFORE the scan that stores it (exception (1)
+     below) does not count (review 7, R7C-4 (b)).
    Both rules tie by tokens, so they also refuse a truthful declaration when another
    argument with equal tokens is tokenized in the same segment under another table; the
    kernel then cuts the segment there (completeness only).
@@ -1170,16 +1196,18 @@ End Judgement.
 
 (* ======================================================================== §10b treatment *)
 
-(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3 H1, 4, 5, 6).
-   §10's theorems hold for EVERY kernel that meets the Obligations, an engine-simulating
-   one included, so "a sound treatment exists" is met trivially and "the only sound
-   treatment is Outside" can never fire against such a kernel. The KILL's own words name
-   the restriction: "without concrete layout". A TREATMENT is a kernel that
+(* What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3 H1, 4, 5, 6,
+   7). §10's theorems hold for EVERY kernel that meets the Obligations, an
+   engine-simulating one included, so "a sound treatment exists" is met trivially and "the
+   only sound treatment is Outside" can never fire against such a kernel. The KILL's own
+   words name the restriction: "without concrete layout". A TREATMENT is a kernel that
    (a) meets the Obligations and the DesignRequirements;
    (b) starts its body no LATER than the STATEMENT's body start (Pinned);
    (c) has γ, occurrence predicate and cached keys closed under part (3)'s observer
        equivalence [same_obs], on part (3)'s invariant [Inv], toward every twin from
        which the model halts (ObsClosed).
+   PASS (3) also asks, of each member it lists, that the member's twins halt wherever its
+   passes do (TwinsHalt): there the closure of (c) is unrestricted.
    - THE BODY START (review 5, R5M-1; review 6, R6C-1, R6M-1, F6-1, F6-2, R6M-6). A kernel
      that chose its own body start could put it after the last page is shipped and
      compute everything before it in k_a0: PASS (3) was then met by an engine run, and
@@ -1187,16 +1215,19 @@ End Judgement.
      (BodyStart) is any configuration at which the main file's level (the file level
      DIRECTLY over the terminal, under ANY levels above it) has (line, column) at or past
      the END of the unique literal `\begin{document}` of d_main (body_pos). A run's first
-     such configuration is the step that reads the literal's `}` while \begin's argument
-     is scanned [R: \begin is \protected\def\begin#1, latex.ltx l.15951; get_x_token calls
-     macro_call before it returns, pdftex.web l.9192-9205, review 6 F6-2]. So the last
-     boundary at or before it is the dispatch point before \begin is fetched: before
-     \begin's body, env/document/before, \document, the .aux read and every begindocument
-     hook (scoping §2.4 (i)). Version 6 asked for a Bnd, which only backed-up lists may
-     cover: its body start first held after \document's hooks and the .aux read (F6-2).
-     A pinned kernel's body start comes no later than that on every pass its abstract
-     files allow; it may come earlier, so a document that fails in its preamble can
-     still be decided from a preamble boundary.
+     such configuration is the one produced by the step that reads the literal's `}`
+     while \begin's argument is scanned [R: \begin is \protected\def\begin#1, latex.ltx
+     l.15951; get_x_token calls macro_call before it returns, pdftex.web l.9192-9205,
+     review 6 F6-2]. So the latest pinned body start is the last boundary up to that
+     configuration: at the latest the pop of a backed-up `\begin` (when a preamble
+     command's \@ifnextchar peeked it, as \@fileswith@ptions does after a package's
+     name, latex.ltx l.19421-19424), otherwise the dispatch before `\begin` is fetched;
+     in either case before \begin's body, env/document/before, \document, the .aux read
+     and the begindocument hooks (scoping §2.4 (i); review 7, R7C-4 (c), R7F-5). Version 6
+     asked for a Bnd, which only backed-up lists may cover: its body start first held
+     after \document's hooks and the .aux read (F6-2). A pinned kernel's body start comes
+     no later than that on every pass its abstract files allow; it may come earlier, so a
+     document that fails in its preamble can still be decided from a preamble boundary.
    - NO PAGE-BUILDER CLAUSE. Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads [M, review 6:
      review6/completeness/tex/pre2.log and pre3.log: article.cls l.274, a blank line,
@@ -1204,53 +1235,115 @@ End Judgement.
      pinned kernel to start inside \documentclass (R6C-1, R6M-1, F6-1). The literal alone
      stops R5M-1's late start. Every page builder entry after the body start is a
      segment end (SegEnd), so it passes through a γ closed under [same_obs].
-   - GRAY BY THE LITERAL. body_pos is None when the literal is absent from d_main or
-     occurs in it twice or more: `\begin {document}`, the literal only in an \input file
-     or built by \csname, a commented copy, filecontents or verbatim examples of it. No
-     pinned kernel decides such a document (Pinned's first conjunct, which
-     pinned_needs_body_start restates), so it is neither a PASS member nor a KILL
-     witness.
-   - THE LATE-LITERAL RESIDUAL. A body begun before its literal is reached (a literal
-     after \end{document}, never executed, or a body begun by \csname
-     document\endcsname) leaves the pin loose on that document: no configuration before
-     the body is a BodyStart, so Pinned does not bound it. KILL side: conservative, since
-     a loose pin only admits more treatments and so makes the KILL harder. PASS side:
-     ai0c_pass_stmt asks ReachesBody of every listed member, a BodyStart on its first
-     pass. [I] ReachesBody does not exclude a literal the run passes only AFTER the real
-     body began: the real one written `\begin {document}` and the unique literal in a
-     later comment, or a literal skipped inside \iffalse after a body begun by \csname.
-     There the pin is loose up to that literal on both sides. Version 6's page-builder
-     clause bounded that case (review 6 judged it sound: "a misplaced literal after the
-     real body cannot be exploited"); with the clause gone it is part of this residual,
-     and part (3) must keep such documents out of PASS (3)'s members.
+   - THE LITERAL'S COLUMN (review 7, R7F-1). BodyStart compares the main file's column,
+     loc - start in TeX's BUFFER, with body_pos's column, which counts FILE BYTES. They
+     differ when the buffer is changed before the literal on its line, and pdfTeX changes
+     it there in one way [R]: an expanded code (^^A, ^^41) in or just after a
+     control-sequence name is reduced IN PLACE and the rest of the line shifts left two
+     or three places (pdftex.web l.8675-8678 and l.8700-8726, "If an expanded code is
+     present", used again by the scan ahead, l.8728-8737). Its trigger is
+     buffer[k] = buffer[k-1] with that byte's catcode sup_mark: a reduction needs two
+     consecutive EQUAL bytes, whatever byte has catcode 7, and it can create a new pair
+     only from one. Nothing else moves positions before the literal on its line [R]: a
+     line is read at buffer[start..] with line := 1 for a file's first line (l.12587-12594)
+     and incr(line) for the next (l.8827-8869), lines ending at LF, CR or CR LF
+     (texmfmp.c input_line, l.2616-2617, l.2652-2658); input_ln strips trailing spaces
+     only, at the line's end (pdftex.web l.1084-1103, texmfmp.c l.2661-2668), and its
+     xord loop keeps the length (texmfmp.c l.2670-2674; the pinned pdflatex format is
+     made with cp227.tcx, fmtutil.cnf l.79, whose 131 entries all map a byte to itself
+     [R: local TL2026's copy]); firm_up_the_line moves the line only when pausing > 0 and
+     interaction > nonstop_mode (l.8874-8888), and the oracle runs nonstopmode; the first
+     line's %& is parsed from a separate read of the file (texmfmp.c parse_first_line,
+     l.2120-2175), and the terminal's `**main.tex` line lies below the main file's own
+     start (begin_file_reading sets start := first, l.8319-8329); the UTF-8 BOM is
+     skipped on WIN32 only (texmfmp.c l.2581-2611), not on the oracle's Linux, so its
+     bytes count as columns; the normal sup_mark branch moves loc, not the buffer
+     (l.8643-8657). So body_pos is None (GRAY) when
+     (a) the literal's line, from its start up to and including the literal's first
+         byte, holds two consecutive equal bytes: exact for the shift, conservative
+         otherwise. `\usepackage{hyperref}\begin{document}` is GRAY by its `pp`, and so
+         is review 7's hat0.tex by `\foo`'s `oo`; the cost on a corpus is unmeasured;
+     (b) a `%` byte comes before the literal on its line: the literal is in a comment,
+         or follows `\%`; GRAY either way, which is conservative;
+     (c) d_main also holds another spelling of the environment's start: `\begin`, then
+         one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
+         `{document}` (review 7, R7C-2, R7F-6). `\begin{ document}` is not one: its
+         argument is ` document`, another environment, so it does not make d GRAY.
+   - GRAY BY THE LITERAL. body_pos is also None when the literal is absent from d_main or
+     occurs in it twice or more: the literal only in an \input file or built by
+     \csname, a commented copy on another line, filecontents or verbatim examples of it,
+     a second literal after \end{document} (review 7, R7F-6). No pinned kernel decides
+     such a document (Pinned's first conjunct, which pinned_needs_body_start restates),
+     so it is neither a PASS member nor a KILL witness.
+   - THE LATE-LITERAL RESIDUAL. A body begun before its literal is reached (by \csname
+     document\endcsname, or by a `\begin{document}` in an \input file, with the unique
+     literal later in d_main: after \end{document}, never executed) leaves the pin loose
+     on that document: no configuration before the body is a BodyStart, so Pinned does
+     not bound it. KILL side: conservative, since a loose pin only admits more treatments
+     and so makes the KILL harder. PASS side: ai0c_pass_stmt asks ReachesBody of every
+     listed member: a BodyStart on its first pass AND on every pass its kernel's abstract
+     files allow, so a later pass whose files (written by pass 1) hold the body is
+     covered too (review 7, R7C-2, R7F-7). [I] ReachesBody does not exclude a literal the
+     run passes only AFTER the real body began: one skipped inside \iffalse after a body
+     begun by \csname. There the pin is loose up to that literal on both sides, and part
+     (3) must keep such documents out of PASS (3)'s members. Version 7's other example of
+     this class, the real begin written `\begin {document}` with the unique literal in a
+     later comment, is GRAY by (c) since version 8.
+   - THE EARLY-LITERAL RESIDUAL (review 7, R7F-6). A unique literal the run passes BEFORE
+     the real body starts, without executing it: skipped inside \iffalse, in a macro
+     body (\newcommand, \typeout's text), or in a comment made by a catcode-14 byte other
+     than `%`, while the real begin is in an \input file, is \csname document\endcsname,
+     or is spelled with bytes (c) does not list (a catcode-9 byte, a ^^ notation, an
+     active character). A comment is skipped by loc := limit + 1 (pdftex.web l.8596,
+     l.8625-8627), so the main file passes the literal's end at once. There the pin lands
+     too EARLY: a treatment must start its body in the preamble. KILL side: NOT
+     conservative (fewer kernels are Pinned, so fewer treatments need be Outside, and the
+     KILL is graded over preamble twins). PASS side: harder. Part (3) must keep such
+     documents out of KILL witnesses as well as out of PASS members.
    - [same_obs] is §3.1's observer equivalence, a parameter part (3) fixes. It must be
-     ADMISSIBLE: an equivalence (review 5, R5M-7) that keeps what the Obligations read at
-     a configuration of γ and what the Layout names outside node lists: the dispatch
-     SHAPE (big_switch or reswitch, and the reswitch's cmd, but not chr or cs, which with
-     e-TeX's sparse registers can be a mem pointer), lev's shape (push or pop, and the
-     depth, which popped_exact reads), pb's VALUE (an entry and a return are not related;
-     review 6, R6M-7), the input stack's shape (level kinds, token types, height),
-     whether history lets the run go on (hist_ok, which every Post needs where it
-     starts), every \catcode and \endlinechar (eqtb entries, which node lists do not
-     change; review 6, R6C-5). It need NOT keep pointers, positions, unread tokens, level
-     labels, scan's pointer or history's value (review 5, R5C-2): those differ between
-     configurations whose node lists differ, since tokens and character nodes share one
-     free list (pdftex.web l.3117-3157, l.9100, l.28850), and box warnings change
-     history. A [same_obs] that forgot a kept item would leave only degenerate
-     treatments.
+     ADMISSIBLE: an equivalence (review 5, R5M-7) that relates every two configurations
+     of Inv that are twins (adm_obs_lower; review 7, R7F-2) and keeps what the
+     Obligations read at a configuration of γ and what the Layout names outside node
+     lists: the dispatch SHAPE (big_switch or reswitch, and the reswitch's cmd, but not
+     chr or cs, which with e-TeX's sparse registers can be a mem pointer), lev's shape
+     (push or pop, and the depth, which popped_exact reads), pb's VALUE (an entry and a
+     return are not related; review 6, R6M-7), the input stack's shape (level kinds,
+     token types, height), whether history lets the run go on (hist_ok, which every Post
+     needs where it starts), every \catcode and \endlinechar (eqtb entries, which node
+     lists do not change; review 6, R6C-5). It need NOT keep pointers, positions, unread
+     tokens, level labels, scan's pointer or history's value (review 5, R5C-2): those
+     differ between configurations whose node lists differ, since tokens and character
+     nodes share one free list (pdftex.web l.3117-3157, l.9100, l.28850), and box
+     warnings change history. A [same_obs] that forgot a kept item would leave only
+     degenerate treatments.
    - [Inv] is part (3)'s INVARIANT (review 6, R6C-2, R6M-2, F6-3, A6-1): every pass starts
-     in it, step keeps it, and on every step from it the stack's height is coherent
-     (HeightStep). So Proofs.v's run lemmas hold from any configuration of Inv, not only
-     from one job's reached ones, and Inv contains every reached configuration
+     in it, step keeps it, on every step from it the stack's height is coherent
+     (HeightStep), and it contains every twin of a reached configuration (adm_inv_lower;
+     review 7, R7F-2). So Proofs.v's run lemmas hold from any configuration of Inv, not
+     only from one job's reached ones, and Inv contains every reached configuration
      (reached_inv). Inv is MEANT to contain unreached twins: io_fs never changes along a
      run (Values.v has no setter for it, l.192-204), so a REACHED twin of c that shares
      c's io lies on c's own deterministic run, and version 6's split over reached twins
      could not hold for pdfTeX under any io-keeping [same_obs] (review 6's
      no_reached_split; Split.v got its twin only because its toy erased the text from
      the io).
-   - CLOSURE ONLY TOWARD HALTING TWINS (ObsClosed; review 6, R6M-3). A twin from which the
-     model is Stuck, or never halts, is GRAY: it binds nothing, so it cannot defeat a
-     treatment, and BodySplit asks that both runs halt.
+   - CLOSURE ONLY TOWARD HALTING TWINS (ObsClosed; review 6, R6M-3; review 7, R7C-1). In
+     ObsClosed a twin from which the model is Stuck, or never halts, binds nothing, and
+     BodySplit asks that both runs halt: on the KILL side a Stuck twin cannot split a
+     class. That restriction alone lets a treatment read forgotten state wherever the
+     twins that would tell it apart are Stuck or diverge, and PASS (3) then rests on the
+     MODEL being Stuck on an unreached twin: review 7's R7StuckPass proved PASS on a d0
+     under the very (Inv, same_obs) under which Split.v's KILL fires on d0 when that twin
+     halts. So PASS (3) asks, per member and exactly where the kernel decides it, that
+     every Inv twin of a configuration from which the model halts, reached on a pass the
+     protocol may run on the member (KPass), halts too (TwinsHalt). There ObsClosed is the
+     unrestricted closure (Proofs.v, closed_on_member, pass_closed_on_members), and the
+     unrestricted closure always implies ObsClosed (obs_closed_weaker), so the
+     restriction only ADDS treatments: the KILL side stays conservative toward Stuck
+     twins. A member with a Stuck twin cannot be listed: F21's grading precondition (the
+     translator's sites the model is Stuck on) is a Coq obligation on each member,
+     TwinsHalt, and not a statement about the battery's reach. It is not global: a
+     layout-dependent loop in one document forbids no other document's PASS.
    - WHAT CLOSURE BUYS (Proofs.v, treatment_outside_if_split): a treatment is Outside on
      d whenever every boundary where its body could start on d's first pass (NotLate)
      has a twin in Inv, related by [same_obs], with both runs halting and with different
@@ -1264,25 +1357,28 @@ End Judgement.
      them exclusive: a listed PASS member is never a KILL witness (pass_kill_exclusive).
      The KILL is entirely about what [same_obs] forgets: under equality the KILL's own
      K0 is a treatment, so the KILL never fires (kill_never_under_eq).
-   - TRUSTED, not checked (NOTE.md §5). Inv's LOWER bound: it contains every coherent,
-     well-formed twin that differs from a reached configuration only in node lists and
-     allocation. Inv's UPPER bound: every configuration it adds to the reached ones has
-     well-formed node lists and stays within AI-5's memory bound (a reached configuration
-     is in Inv whatever its memory use). [same_obs]'s UPPER bound: it forgets only what
-     layout decides, node-list contents and their allocation effects (pointer renaming,
-     the allocator's state, memory statistics), and it keeps the token lists of whatsit
-     and mark nodes, §3.1's node-list observers, and the memory margin (review 6, R6M-4).
-     Without those, twins with deferred \write or mark tokens, or with memory nearly
-     exhausted, split every class and the KILL fires for reasons that are not layout.
-     The Layout names no node-list cell and the allocator's abstraction is AI-2's (§4.3),
-     so these bounds cannot be stated here; Coq checks only the lower bounds
-     (ObsAdmissible). Plainly: [same_obs := eq] makes the KILL impossible
-     (kill_never_under_eq, proved). [Inv := Reached] with a [same_obs] that keeps the io
-     relates c only to configurations of c's own run, so no BodySplit holds there and the
-     proved route to the KILL is closed [R: review 6, no_reached_split]; in review 6's
-     toy the KILL then fails [M: review6 R6MInv.v]; that it can fail to fire by every
-     route for every such pair is [I], not proved. [Inv := True] can make the KILL fire
-     for reasons part (3) must exclude: Split.v's twin is in no run.
+   - TRUSTED, not checked (NOTE.md §5). [twin]'s meaning (§3). Inv's UPPER bound: every
+     configuration it adds to the reached ones has well-formed node lists and stays
+     within AI-5's memory bound (a reached configuration is in Inv whatever its memory
+     use). [same_obs]'s UPPER bound: it forgets only what layout decides, node-list
+     contents and their allocation effects (pointer renaming, the allocator's state,
+     memory statistics), and it keeps the token lists of whatsit and mark nodes, §3.1's
+     node-list observers, and whether memory use is within AI-5's proved bound (review
+     6, R6M-4; review 7, R7C-4 (a)). Without those, twins with deferred \write or mark
+     tokens, or with memory nearly exhausted, split every class and the KILL fires for
+     reasons that are not layout. The Layout names no node-list cell and the allocator's
+     abstraction is AI-2's (§4.3), so the upper bounds cannot be stated here. Coq CHECKS
+     the LOWER bounds, relative to [twin] (adm_inv_lower, adm_obs_lower; review 7,
+     R7F-2), so the trust in them is the one definition [twin] with its stated meaning,
+     not a per-grading choice. Plainly: [same_obs := eq] makes the KILL impossible
+     (kill_never_under_eq, proved), and it is not admissible wherever some reached
+     configuration has a twin other than itself, whatever Inv (eq_not_admissible, proved;
+     Split.v has one). [Inv := Reached] is not admissible wherever some reached
+     configuration has a twin no run reaches, whatever same_obs (reached_not_admissible,
+     proved; Split.v has one); for pdfTeX that is [I] every reached configuration whose
+     node lists could be otherwise, since a twin that shares c's io and is reached lies on
+     c's own run. [Inv := True] can make the KILL fire for reasons part (3) must exclude:
+     Split.v's twin is in no run, and Inv's upper bound is what excludes ill-formed ones.
    - PASS (2) and (3) are about ONE kernel (review 4, M4-10): no contradiction on the
      battery, and a verdict for each listed member. That the kernel was frozen before the
      sealed witnesses were drawn is protocol, not Coq: a kernel keyed on one document's
@@ -1301,9 +1397,12 @@ End Judgement.
 
 (* The bytes of `\begin{document}`. Its backslash occurs only at its first byte, so two
    occurrences in a text cannot overlap: uniqueness may be checked on the text after the
-   first occurrence's end. *)
+   first occurrence's end. It is begin_cs ++ env_document (test begin_document_split). *)
 Definition begin_document : list Z :=
   [92; 98; 101; 103; 105; 110; 123; 100; 111; 99; 117; 109; 101; 110; 116; 125].
+Definition begin_cs : list Z := [92; 98; 101; 103; 105; 110].                 (* \begin *)
+Definition env_document : list Z :=
+  [123; 100; 111; 99; 117; 109; 101; 110; 116; 125].                          (* {document} *)
 
 Fixpoint is_prefix (p t : list Z) : bool :=
   match p, t with
@@ -1312,31 +1411,73 @@ Fixpoint is_prefix (p t : list Z) : bool :=
   | _ :: _, [] => false
   end.
 
-(* (line, column) of the first occurrence of p in t, and the text after that occurrence:
-   TeX's line number (from 1) and loc - start, with input_line ending a line at LF, CR or
-   CR LF (texmfmp.c). *)
-Fixpoint locate (p t : list Z) (line col : Z) {struct t} : option (Z * Z * list Z) :=
-  if is_prefix p t then Some (line, col, skipn (List.length p) t) else
+(* (line, column) of the first occurrence of p in t, the bytes of its line before it
+   (nearest first), and the text after the occurrence: TeX's line number (from 1) and
+   loc - start, with input_line ending a line at LF, CR or CR LF (texmfmp.c). [pre]
+   carries the current line's bytes read so far. *)
+Fixpoint locate (p t : list Z) (line col : Z) (pre : list Z) {struct t}
+  : option (Z * Z * list Z * list Z) :=
+  if is_prefix p t then Some (line, col, pre, List.skipn (List.length p) t) else
   match t with
   | [] => None
   | b :: t' =>
       if b =? 13 then
         match t' with
-        | b2 :: t'' => if b2 =? 10 then locate p t'' (line + 1) 0 else locate p t' (line + 1) 0
+        | b2 :: t'' =>
+            if b2 =? 10 then locate p t'' (line + 1) 0 [] else locate p t' (line + 1) 0 []
         | [] => None
         end
-      else if b =? 10 then locate p t' (line + 1) 0
-      else locate p t' line (col + 1)
+      else if b =? 10 then locate p t' (line + 1) 0 []
+      else locate p t' line (col + 1) (b :: pre)
+  end.
+
+(* Two consecutive equal bytes (§10b's (a): where a ^^ reduction could start). *)
+Fixpoint has_pair (t : list Z) : bool :=
+  match t with
+  | a :: t' => match t' with b :: _ => (a =? b) || has_pair t' | [] => false end
+  | [] => false
+  end.
+
+Definition is_blank (b : Z) : bool := (b =? 32) || (b =? 9) || (b =? 13) || (b =? 10).
+
+(* t follows `\begin` and one separator: zero or more further separators (a space, tab,
+   CR or LF, or a `%`-comment to its line's end; [inc]: inside one), then `{document}`. *)
+Fixpoint seps_then_document (inc : bool) (t : list Z) {struct t} : bool :=
+  match t with
+  | [] => false
+  | b :: t' =>
+      if inc then seps_then_document (negb ((b =? 10) || (b =? 13))) t'
+      else if is_prefix env_document t then true
+      else if is_blank b then seps_then_document false t'
+      else if b =? 37 then seps_then_document true t'
+      else false
+  end.
+
+(* §10b's (c): t holds `\begin`, one or more separators, then `{document}`. *)
+Fixpoint other_begin (t : list Z) : bool :=
+  match t with
+  | [] => false
+  | _ :: t' =>
+      (is_prefix begin_cs t &&
+       match List.skipn (List.length begin_cs) t with
+       | b :: u => (is_blank b || (b =? 37)) && seps_then_document (b =? 37) u
+       | [] => false
+       end) || other_begin t'
   end.
 
 (* The END of the unique literal \begin{document} in the main file's text: its line, and
    the column after its closing brace (the literal has no line end, so its 16 bytes are
-   16 columns). None if it is absent, or occurs twice or more (review 6, R6M-6: the GRAY
-   classes above). *)
+   16 columns). None (GRAY) if the literal is absent or occurs twice or more (review 6,
+   R6M-6), and on §10b's three lexical classes (review 7, R7F-1, R7C-2): (a) two
+   consecutive equal bytes on the literal's line up to and including its first byte,
+   where a ^^ reduction could shift TeX's buffer; (b) a `%` before it on its line; (c)
+   another spelling `\begin <separators> {document}` anywhere in the text. *)
 Definition body_pos (main : list Z) : option (Z * Z) :=
-  match locate begin_document main 1 0 with
-  | Some (l, c, rest) =>
-      match locate begin_document rest l (c + 16) with
+  if other_begin main then None else
+  match locate begin_document main 1 0 [] with
+  | Some (l, c, pre, rest) =>
+      if has_pair (92 :: pre) || existsb (Z.eqb 37) pre then None else
+      match locate begin_document rest l (c + 16) [] with
       | None => Some (l, c + 16)
       | Some _ => None
       end
@@ -1380,7 +1521,8 @@ Definition NotLate (d : Doc) (x : io) (c : conf R) : Prop :=
   Until R (fun y => y = c) (fun y => ~ BodyStart d y) (start R x) c.
 
 (* A kernel whose body start is never late, on every pass its abstract files allow, and
-   which decides only documents with a statement body start. *)
+   which decides only documents with a statement body start. Unchanged since version 7;
+   its antecedent without the Until is KPass below. *)
 Definition Pinned (K : Kernel L R) : Prop :=
   forall d cfg B f fs a c, k_parse K d = Some (cfg, B) -> k_gamma_files K f fs ->
     k_a0 K cfg f = Some a ->
@@ -1388,23 +1530,45 @@ Definition Pinned (K : Kernel L R) : Prop :=
     body_pos (d_main d) <> None /\
     Until R (k_body_start K cfg B) (fun y => ~ BodyStart d y) (start R (pass_io W d fs)) c.
 
-(* d's first pass reaches its statement body start: on such a document the pin binds. *)
-Definition ReachesBody (d : Doc) : Prop :=
-  exists c, Reach R (start R (pass_io W d (io_fs (w_doc_io W d)))) c /\ BodyStart d c.
+(* The passes the protocol may run on d for K: from every file system fs that some
+   abstract file state f of K's describes, where K parses d and has a start state. Pinned
+   binds the body start on each of them (review 7, R7C-2). *)
+Definition KPass (K : Kernel L R) (d : Doc) (fs : fsnap) : Prop :=
+  exists cfg B f a, k_parse K d = Some (cfg, B) /\ k_gamma_files K f fs /\
+                    k_a0 K cfg f = Some a.
+
+(* d's passes reach its statement body start: its first pass (version 7's condition),
+   and every pass the protocol may run on d for K, so the pin binds on each of them
+   (review 7, R7C-2, R7F-7: a later pass that never passes the main file's literal is
+   no longer outside the pin). *)
+Definition ReachesBody (K : Kernel L R) (d : Doc) : Prop :=
+  (exists c, Reach R (start R (pass_io W d (io_fs (w_doc_io W d)))) c /\ BodyStart d c) /\
+  (forall fs, KPass K d fs -> exists c, Reach R (start R (pass_io W d fs)) c /\ BodyStart d c).
 
 (* Some document's pass reaches c, from any file system. *)
 Definition Reached (c : conf R) : Prop := exists d fs, Reach R (start R (pass_io W d fs)) c.
 
+(* The model halts from c. *)
+Definition Halts (c : conf R) : Prop :=
+  exists code st, HaltsBefore R (fun _ => False) (fun _ => True) c code st.
+
 (* Part (3)'s (Inv, same_obs) is ADMISSIBLE: Inv is an invariant of every pass that keeps
-   the stack's height coherent, and same_obs is an equivalence that keeps what the
-   Obligations read and the Layout names outside node lists (the list above). *)
+   the stack's height coherent and contains every twin of a reached configuration, and
+   same_obs is an equivalence that relates every two twins in Inv and keeps what the
+   Obligations read and the Layout names outside node lists (the list above). The two
+   lower bounds (adm_inv_lower, adm_obs_lower) are review 7's R7F-2: without them
+   same_obs := eq, or Inv := Reached, met every bound and gave review 1's trivial PASS
+   (review 7's pass_under_eq); Proofs.v's eq_not_admissible and reached_not_admissible
+   say when they now fail. *)
 Record ObsAdmissible : Prop := mkAdmissible {
   adm_start : forall d fs, Inv (start R (pass_io W d fs));
   adm_step : forall c c1, Inv c -> step R c = SNext c1 -> Inv c1;
   adm_height : forall c c1, Inv c -> step R c = SNext c1 -> HeightStep L R c c1;
+  adm_inv_lower : forall c c', Reached c -> twin R c c' -> Inv c';
   adm_refl : forall c, same_obs c c;
   adm_sym : forall c c', same_obs c c' -> same_obs c' c;
   adm_trans : forall c1 c2 c3, same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3;
+  adm_obs_lower : forall c c', Inv c -> Inv c' -> twin R c c' -> same_obs c c';
   adm_keeps : forall c c', same_obs c c' ->
     disp_shape (dispatch R c) = disp_shape (dispatch R c') /\
     ev_shape (lev R c) = ev_shape (lev R c') /\
@@ -1415,14 +1579,20 @@ Record ObsAdmissible : Prop := mkAdmissible {
     (forall b, l_cat L (store R c) b = l_cat L (store R c') b) /\
     l_endlinechar L (store R c) = l_endlinechar L (store R c') }.
 
-(* The model halts from c. *)
-Definition Halts (c : conf R) : Prop :=
-  exists code st, HaltsBefore R (fun _ => False) (fun _ => True) c code st.
-
 (* P is closed toward every twin in Inv, related by same_obs, from which the model halts.
-   A Stuck or diverging twin binds nothing. *)
+   A Stuck or diverging twin binds nothing HERE; PASS (3) asks TwinsHalt of its members,
+   so that on them none is left out (review 7, R7C-1). *)
 Definition ObsClosed (P : conf R -> Prop) : Prop :=
   forall c c', Inv c -> Inv c' -> same_obs c c' -> Halts c' -> P c -> P c'.
+
+(* d's twins halt where its passes do: on every pass the protocol may run on d for K,
+   every Inv twin, related by same_obs, of a reached configuration from which the model
+   halts, halts too. On such a member ObsClosed is the unrestricted closure (Proofs.v,
+   closed_on_member). F21's grading precondition, as a Coq obligation per member. *)
+Definition TwinsHalt (K : Kernel L R) (d : Doc) : Prop :=
+  forall fs, KPass K d fs ->
+    forall c, Reach R (start R (pass_io W d fs)) c -> Halts c ->
+      forall c', Inv c' -> same_obs c c' -> Halts c'.
 
 Definition Treatment (K : Kernel L R) : Prop :=
   Obligations E O W L R K /\ DesignRequirements W L R K /\ Pinned K /\
@@ -1431,13 +1601,16 @@ Definition Treatment (K : Kernel L R) : Prop :=
   (forall key cs, In (key, cs) (k_cache K) -> ObsClosed (KeyHolds L R K key)).
 
 (* PASS (2) and (3): one treatment, no contradiction with the oracle's grades on the
-   battery, and a verdict on each member listed (the simplest member of each witness
-   class), each of which reaches its statement body start on its first pass. *)
+   battery, and for each member listed (the simplest member of each witness class): its
+   passes reach its statement body start, its twins halt where its passes do, and the
+   treatment gives it a verdict. Both member conditions are on the member's own passes,
+   where the kernel decides it, not global (review 7, R7C-1, R7C-2, R7F-7). *)
 Definition ai0c_pass_stmt (battery : list Witness) (members : list Doc) : Prop :=
-  ObsAdmissible /\ Forall ReachesBody members /\
+  ObsAdmissible /\
   exists K : Kernel L R,
     Treatment K /\ ai0c_no_contradiction_stmt L R K battery /\
-    Forall (fun d => is_outside (decide_doc L R K d) = false) members.
+    Forall (fun d => ReachesBody K d /\ TwinsHalt K d /\
+                     is_outside (decide_doc L R K d) = false) members.
 
 (* KILL: a pinned kernel that may see everything decides d, and every treatment is
    Outside. *)
@@ -1661,3 +1834,99 @@ Proof.
   eapply lr_confirm with (pdf := true) (err := None) (s' := 1%nat) (s'' := 2%nat);
     repeat split.
 Qed.
+
+(* body_pos on review 7's cases (review 7, R7F-1, R7C-2, R7F-6), and on version 7's where
+   §10b's (a)-(c) do not apply, whose values are unchanged. hat0.tex and hat1.tex are
+   review 7's (review7/fresh/tex/): three preamble lines, then line 4 is
+   `\def\foo{\A}\begin{document}` or `\def\foo{\^^41}\begin{document}`, then `x` and
+   `\end{document}`. In hat1 TeX's buffer is shifted by three before the literal (its log's
+   context line shows `\def\foo{\A}\begin{document}`); both are GRAY by (a), since
+   `\foo` has `oo`. hat0x and hat1x write `\x` for `\foo`: (a) then tells them apart by
+   hat1x's `^^`. Version 7's values where they differ [M: ~/.cache/lp-ai0c/v8/evals/
+   summary.txt, Eval under c5ad1b32's AI0c.v]: hat0 (4, 28), TeX's column [M: review 7,
+   hat0.log l.29]; hat1 (4, 31), three past TeX's (4, 28) [M: hat1.log l.29]; hat1x
+   (4, 29), past TeX's by the same reduction [I]; the other cases' are in their
+   comments. *)
+(* \documentclass{article} LF \AddToHook{env/document/before}{\errmessage{BEFORE}} LF
+   \AtBeginDocument{\errmessage{HOOK}} LF *)
+Definition hat_head : list Z :=
+  [92; 100; 111; 99; 117; 109; 101; 110; 116; 99; 108; 97; 115; 115; 123; 97; 114; 116; 105;
+   99; 108; 101; 125; 10; 92; 65; 100; 100; 84; 111; 72; 111; 111; 107; 123; 101; 110; 118;
+   47; 100; 111; 99; 117; 109; 101; 110; 116; 47; 98; 101; 102; 111; 114; 101; 125; 123; 92;
+   101; 114; 114; 109; 101; 115; 115; 97; 103; 101; 123; 66; 69; 70; 79; 82; 69; 125; 125;
+   10; 92; 65; 116; 66; 101; 103; 105; 110; 68; 111; 99; 117; 109; 101; 110; 116; 123; 92;
+   101; 114; 114; 109; 101; 115; 115; 97; 103; 101; 123; 72; 79; 79; 75; 125; 125; 10].
+Definition hat_tail : list Z :=   (* LF x LF \end{document} LF *)
+  [10; 120; 10; 92; 101; 110; 100; 123; 100; 111; 99; 117; 109; 101; 110; 116; 125; 10].
+Definition def_foo_A : list Z := [92; 100; 101; 102; 92; 102; 111; 111; 123; 92; 65; 125].
+Definition def_foo_hat : list Z :=
+  [92; 100; 101; 102; 92; 102; 111; 111; 123; 92; 94; 94; 52; 49; 125].
+Definition def_x_A : list Z := [92; 100; 101; 102; 92; 120; 123; 92; 65; 125].
+Definition def_x_hat : list Z := [92; 100; 101; 102; 92; 120; 123; 92; 94; 94; 52; 49; 125].
+Definition hat0_text : list Z := hat_head ++ def_foo_A ++ begin_document ++ hat_tail.
+Definition hat1_text : list Z := hat_head ++ def_foo_hat ++ begin_document ++ hat_tail.
+Definition hat0x_text : list Z := hat_head ++ def_x_A ++ begin_document ++ hat_tail.
+Definition hat1x_text : list Z := hat_head ++ def_x_hat ++ begin_document ++ hat_tail.
+Definition begin_sp_doc : list Z := begin_cs ++ [32] ++ env_document.      (* \begin {document} *)
+Definition begin_sp_env : list Z :=                                        (* \begin{ document} *)
+  [92; 98; 101; 103; 105; 110; 123; 32; 100; 111; 99; 117; 109; 101; 110; 116; 125].
+Definition usepackage_hyperref : list Z :=                       (* \usepackage{hyperref} *)
+  [92; 117; 115; 101; 112; 97; 99; 107; 97; 103; 101; 123; 104; 121; 112; 101; 114; 114; 101;
+   102; 125].
+Definition end_document : list Z :=                                        (* \end{document} *)
+  [92; 101; 110; 100; 123; 100; 111; 99; 117; 109; 101; 110; 116; 125].
+
+Example begin_document_split : begin_document = begin_cs ++ env_document := eq_refl.
+
+Example bp_hat0 : body_pos hat0_text = None := eq_refl.
+
+Example bp_hat1 : body_pos hat1_text = None := eq_refl.
+
+Example bp_hat0x : body_pos hat0x_text = Some (4, 26) := eq_refl.
+
+Example bp_hat1x : body_pos hat1x_text = None := eq_refl.
+
+(* \begin {document} LF % \begin{document}: GRAY by (c) (and by (b)); version 7 gave
+   Some (2, 18), the late literal (review 7, R7C-2) *)
+Example bp_space_then_comment :
+  body_pos (begin_sp_doc ++ [10; 37; 32] ++ begin_document) = None := eq_refl.
+
+(* \begin% LF {document} LF \begin{document}: GRAY by (c); version 7 gave Some (3, 16) *)
+Example bp_comment_split :
+  body_pos (begin_cs ++ [37; 10] ++ env_document ++ [10] ++ begin_document) = None := eq_refl.
+
+(* \usepackage{hyperref}\begin{document}: GRAY by (a), `pp` (the cost of (a)); version 7
+   gave Some (1, 37) *)
+Example bp_usepackage : body_pos (usepackage_hyperref ++ begin_document) = None := eq_refl.
+
+(* x\%\begin{document}: GRAY by (b); version 7 gave Some (1, 19) *)
+Example bp_after_percent : body_pos ([120; 92; 37] ++ begin_document) = None := eq_refl.
+
+(* a second literal after \end{document}: GRAY (twice) *)
+Example bp_after_end :
+  body_pos (begin_document ++ [10] ++ end_document ++ [10] ++ begin_document) = None := eq_refl.
+
+(* \begin{ document} is another environment: not GRAY *)
+Example bp_space_inside :
+  body_pos (begin_sp_env ++ [10] ++ begin_document) = Some (2, 16) := eq_refl.
+
+(* version 7's cases, unchanged *)
+Example bp_unique : body_pos begin_document = Some (1, 16) := eq_refl.
+
+Example bp_z : body_pos ([90] ++ begin_document) = Some (1, 17) := eq_refl.
+
+Example bp_twice : body_pos (begin_document ++ [10] ++ begin_document) = None := eq_refl.
+
+Example bp_empty : body_pos [] = None := eq_refl.
+
+Example bp_crlf : body_pos ([65; 13; 10] ++ begin_document) = Some (2, 16) := eq_refl.
+
+Example bp_cr : body_pos ([65; 13] ++ begin_document) = Some (2, 16) := eq_refl.
+
+Example bp_cr_crlf : body_pos ([65; 13; 13; 10] ++ begin_document) = Some (3, 16) := eq_refl.
+
+Example bp_bom : body_pos ([239; 187; 191] ++ begin_document) = Some (1, 19) := eq_refl.
+
+Example bp_trailing_cr : body_pos (begin_document ++ [13]) = Some (1, 16) := eq_refl.
+
+Example bp_sp_alone : body_pos begin_sp_doc = None := eq_refl.

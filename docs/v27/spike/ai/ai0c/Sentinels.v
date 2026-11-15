@@ -18,18 +18,18 @@
    only_every_pass_fails, kill68_rest, only_late_twins_fail, wide_rest, wide_reloc_flip,
    page_weak_rest) that proves the toy's other conditions, so that it rests on the one
    condition named. Which weakening makes which section fail is MEASURED (NOTE.md §7's
-   discrimination table, from the D_, G_, R8F4_plantK_L2 and R9F_obfield rows of
-   ~/.cache/lp-ai0c/v11/plants/summary.txt: each weakening planted alone, then with each
-   catcher found before it taken out of the way): A fails when TwinsHalt is made vacuous,
-   and not when it is narrowed to the document's first pass (E then fails); B when
-   ReachesBody's every-pass clause is narrowed to the first pass, and when KPass is narrowed
-   to the kernel's initial abstract files; C when adm_obs_upper, or adm_inv_upper, is made
-   True; D when an added Obligations field forbids two distinct twins in a gamma (review 9's
-   obfield); E when TwinsHalt is narrowed to the first pass or made vacuous; F and F rebuilt
-   when adm_obs_upper is True (wide_refuted, wide_reloc_refuted); G when dr_page is
-   version 10's (page_weak_rest). No section here catches a weakening of the lower
-   bounds adm_inv_lower and adm_obs_lower (Proofs.v's inv_determined, eq_not_admissible
-   and reached_not_admissible do), nor of body_pos's rules (a)-(d) (AI0c.v's Examples do).
+   discrimination tables, from the D_, G_, R8F4_plantK_L2, R9F_obfield and R9F_obsfield rows of
+   ~/.cache/lp-ai0c/v11/plants/summary.txt: each weakening planted alone, then with each catcher
+   found before it taken out of the way): A fails when TwinsHalt is made vacuous, and not when it is
+   narrowed to the document's first pass (E then fails); B when ReachesBody's every-pass clause is
+   narrowed to the first pass, and when KPass is narrowed to the kernel's initial abstract files; C
+   when adm_obs_upper, or adm_inv_upper, is made True; D when an added Obligations field forbids two
+   distinct twins in a gamma (review 9's obfield); E when TwinsHalt is narrowed to the first pass or
+   made vacuous; F and F rebuilt when adm_obs_upper is True (wide_refuted, wide_reloc_refuted); G
+   when dr_page is version 10's (page_weak_rest), and when an added ObsAdmissible field asks lev to
+   be None on Inv (review 9's obsfield: page_admissible). No section here catches a weakening of the
+   lower bounds adm_inv_lower and adm_obs_lower (Proofs.v's inv_determined, eq_not_admissible and
+   reached_not_admissible do), nor of body_pos's rules (a)-(d) (AI0c.v's Examples do).
    Once every catcher before it is out of the way, Check.v refuses each of these
    weakenings: at a definitional equation, an eliminator or field binding, or a binding of
    a theorem below, which Check.v writes with the statement it proves or refutes.

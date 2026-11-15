@@ -36,10 +36,10 @@
    a twin exceeds AI-5's proved bound (R8F-5); and Check.v pins the body of every
    Prop-valued definition the PASS, KILL and ready_iff statements reach by a definitional
    equation, while Sentinels.v proves in the build that the member conditions and the
-   upper bounds refute what they were added to refute (R8C-2, R8F-4). Version 10 answers
-   review 9 (NOTE.md §2): [twin] keeps every field pdfTeX's layout routines copy but do not
-   compute, every such field of whatsit and mark nodes included, not only their token
-   lists (R9F-2; §3, and NOTE.md §5's node-field table); records get eliminators (the flag after
+   upper bounds refute what they were added to refute (R8C-2, R8F-4). Version 10 answered
+   review 9 (NOTE.md §2): its [twin] kept every field pdfTeX's layout routines copy but do
+   not compute, whatsit and mark fields included, not only their token lists (R9F-2; a
+   field-by-field table, which version 11 replaces, below); records get eliminators (the flag after
    the imports), so that Check.v pins every inductive's and record's shape and the body of
    every definition the statements reach, computational and toy ones included (R9F-1,
    R9F-3, R9C-F1); and Sentinels.v adds a PASS with a non-trivial halting twin, a Stuck twin

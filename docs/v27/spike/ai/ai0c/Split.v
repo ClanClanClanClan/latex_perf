@@ -1,8 +1,8 @@
-(* AI-0c part 1, version 9: the KILL FIRES where, and only because, what the observer
-   equivalence forgets decides the outcome, over a twin in part (3)'s invariant that NO
-   RUN REACHES (review 5, R5M-1, R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1); the
-   two lower bounds of ObsAdmissible bind (review 7, R7F-2); and the KILL survives its two
-   upper bounds (review 8, R8F-2).
+(* AI-0c part 1, version 10 (as version 9 but for its records' eliminators, l.48-50): the
+   KILL FIRES where, and only because, what the observer equivalence forgets decides the
+   outcome, over a twin in part (3)'s invariant that NO RUN REACHES (review 5, R5M-1,
+   R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1); the two lower bounds of ObsAdmissible
+   bind (review 7, R7F-2); and the KILL survives its two upper bounds (review 8, R8F-2).
 
    A toy step* with a configuration the Layout cannot read: a one-bit "node list" built
    from the PREAMBLE's text, which stays in the io. The job's io carries the main file's

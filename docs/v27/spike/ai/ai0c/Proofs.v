@@ -1,17 +1,17 @@
-(* AI-0c part 1, version 9: the PROOF that §10's theorems follow from the Obligations, for
-   EVERY Engine, Observation, World, Layout, Resumable and Kernel; that the world premises
-   give the per-document ones; what closure under the observer equivalence does to a
-   treatment's verdict, and that the KILL fires where the body-start class is split over
-   twins of part (3)'s invariant that halt differently (review 5, R5M-1, R5M-5; review 6,
-   R6C-2, R6M-2, R6M-3, F6-3, A6-1); that PASS and KILL, graded under one (Inv, same_obs),
-   exclude each other, and that under equality the KILL never fires (review 6, R6C-3,
-   R6M-4); that on a PASS member, whose twins halt, the closure is unrestricted
-   (closed_on_member, pass_closed_on_members), and that the restriction to halting twins
-   only adds treatments (obs_closed_weaker) (review 7, R7C-1); that equality, and Inv :=
-   Reached, are not admissible wherever AI-7's twin relation relates a reached
-   configuration to another, resp. an unreached, one (eq_not_admissible,
-   reached_not_admissible; review 7, R7F-2); that with ObsAdmissible's two upper bounds
-   (version 9; review 8, R8F-2) Inv is determined by AI-7's twin relation
+(* AI-0c part 1, version 10 (as version 9 but for this header): the PROOF that §10's
+   theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
+   Resumable and Kernel; that the world premises give the per-document ones; what closure
+   under the observer equivalence does to a treatment's verdict, and that the KILL fires
+   where the body-start class is split over twins of part (3)'s invariant that halt
+   differently (review 5, R5M-1, R5M-5; review 6, R6C-2, R6M-2, R6M-3, F6-3, A6-1); that
+   PASS and KILL, graded under one (Inv, same_obs), exclude each other, and that under
+   equality the KILL never fires (review 6, R6C-3, R6M-4); that on a PASS member, whose
+   twins halt, the closure is unrestricted (closed_on_member, pass_closed_on_members), and
+   that the restriction to halting twins only adds treatments (obs_closed_weaker) (review
+   7, R7C-1); that equality, and Inv := Reached, are not admissible wherever AI-7's twin
+   relation relates a reached configuration to another, resp. an unreached, one
+   (eq_not_admissible, reached_not_admissible; review 7, R7F-2); that with ObsAdmissible's
+   two upper bounds (version 9; review 8, R8F-2) Inv is determined by AI-7's twin relation
    (inv_determined) and no KILL holds where that relation is contained in equality,
    whatever Inv and same_obs (kill_needs_twin; review 8's kill_never_under_upper); that a
    kernel that decides a document runs its second pass from the files its first pass

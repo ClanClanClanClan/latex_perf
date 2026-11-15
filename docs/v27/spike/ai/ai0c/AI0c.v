@@ -395,16 +395,16 @@ Record Resumable : Type := mkRes {
      penalties and margin kerns, and rebuild ligatures; pdfTeX's font expansion
      (do_subst_font, l.20808) and protrusion (char_pw, l.20862; new_margin_kern, l.20894);
      vsplit (l.27727) and prune_page_top (l.27521); build_page (l.28104) and fire_up
-     (l.28410), with their page_ins nodes and the marks they select; mlist_to_hlist
-     (l.22398); init_span, fin_col, fin_row and fin_align (l.23676-23880); and, inside
-     ship_out, TeX--XeT's reverse (l.38084) and the running dimensions and positions it
-     computes. Allocation effects are which mem cells hold the nodes, pointers renamed
-     accordingly, the allocator's free lists and memory statistics. EVERY FIELD those
-     routines copy but do not compute is c's, on the material both hold: every field of a
-     whatsit node but a running dimension or a snap distance ship_out computes (an
-     \openout's stream, file name, area and extension; a \write's or \closeout's stream;
-     the tokens of a \write, \special or \pdfliteral; a language node's numbers; every
-     pdfTeX whatsit's data, object numbers, identifiers and attributes), a
+     (l.28410), with their page_ins nodes and the marks they select; mlist_to_hlist (l.22398);
+     app_display (l.38380), which places a display; init_span, fin_col, fin_row and fin_align
+     (l.23676-23880); and, inside ship_out, TeX--XeT's reverse (l.38084) and the running
+     dimensions and positions it computes. Allocation effects are which mem cells hold the
+     nodes, pointers renamed accordingly, the allocator's free lists and memory statistics.
+     EVERY FIELD those routines copy but do not compute is c's, on the material both hold:
+     every field of a whatsit node but the positions, running dimensions and snap distances
+     ship_out writes into it (an \openout's stream, file name, area and extension; a \write's
+     or \closeout's stream; the tokens of a \write, \special or \pdfliteral; a language node's
+     numbers; every pdfTeX whatsit's data, object numbers, identifiers and attributes), a
      mark's tokens and class, an insertion's class, floating penalty and \splittopskip, a
      character's code and its font where no expansion substituted one, every glue, kern,
      penalty and rule dimension the input gave, and the values of §3.1's node-list

@@ -1,5 +1,5 @@
-(* AI-0c part 1, version 9: the Obligations, the DesignRequirements and the Treatment of
-   §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
+(* AI-0c part 1, version 10 (as 9): the Obligations, the DesignRequirements and the Treatment
+   of §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
       with its body start pinned: never later than the end of the unique literal

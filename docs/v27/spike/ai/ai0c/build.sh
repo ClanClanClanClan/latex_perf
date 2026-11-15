@@ -189,7 +189,10 @@ fi
 # change files tied in (pdftexdir/change-files.txt: tex.ch0, tex.ch, tex.ch1, tex.pch, and
 # feature files), which the scan does not read; gscan.py takes the three names it needs from
 # tex.ch by hand, cited (EXT_MACROS, EXT_GLOBALS)
-echo "gscan: LIMIT (NOTE §7): the scan reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand)"
+# version 13, part 2b (review 12, R12W-3): nor the C library the closure calls (pdftex.h's
+# pdfmarkchar writes pdf_char_used from pdf_print_char, pdftex.web l.15708; vfpacket.c's
+# vf_packet_length), whose state G does not list
+echo "gscan: LIMIT (NOTE §7): the scan reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
 for f in $FILES Check; do
   coqc -Q $H2 PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"

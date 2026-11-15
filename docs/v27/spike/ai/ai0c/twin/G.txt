@@ -5,14 +5,14 @@
 # and late-literal expansion run). Bodies are macro-expanded (link(p):=, font_id_text(k):=,
 # incr(x) are assignments), WEB control texts are blanked before braces are matched, and a
 # recall check fails the scan if a ":=" in a scanned body is blanked without cause or left
-# unparsed. "<A>" marks input state, which the twin's alignment fixes (listed at the end).
-# A twin may differ from c in G but <A> (AI0c.v §3, (ii)). Font expansion's instances
-# (auto_expand_font, its font arrays, hash, str_pool, str_start, fmem_ptr, font_ptr, pdf_font_elink)
-# are G, not clause (i): they are values scaled by the line's ratio, and never freed.
-# G's eqtb part is the entries these routines' runs assign at the sites listed below (where the
-# location comes from the document's tokens, eq_define's p in prefixed_command, the entries that run
-# assigns) and, as a class, every entry the output routine's run assigns; NOT the document's own
-# copies of a layout value made by other code (\count1=\prevgraf in the body; AI0c.v §3 (ii)).
+# unparsed. "<A>" marks input state (listed at the end). VERSION 13: G is EVIDENCE, not a
+# definition: twin is "two returns of one call of one decision under two legal decisions" (AI0c.v
+# §3), with no alignment, no "differs in G" clause and no copies axis; this list says what the
+# layout routines, the decision spans among them, may assign, which Keeps (AI0c.v §10b) is
+# checked against (NOTE.md §5). Version 12 read it as the twin's may-differ set, with <A> fixed
+# by an alignment of the input state's file levels (review 12, R12C-3, R12W-2..6, R12T-2).
+# Font expansion's instances (auto_expand_font, its font arrays, hash, str_pool, str_start, fmem_ptr,
+# font_ptr, pdf_font_elink) and the eqtb sites below are listed as assigned, nothing more.
 # roots: line_break build_page fire_up vsplit vert_break prune_page_top freeze_page_specs hpack vpackage append_to_vlist mlist_to_hlist app_display fin_align init_span fin_col fin_row init_row init_col ship_out
 # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal_error flush_list flush_node_list free_avail free_node get_avail get_node new_spec overflow search_mem sort_avail succumb
 # input side: back_input begin_token_list do_assignments end_token_list expand get_next get_token get_x_token macro_call main_control prefixed_command scan_toks x_token
@@ -533,7 +533,7 @@ tfm_file (decl l.12612; a font file, opened and closed inside read_font_info; vi
 vf_file (decl l.17989; a font file, opened and closed inside do_vf; via var parameter of b_close): do_vf l.18134
 write_file (decl l.33753; O_L: the \openout streams; via var parameter of a_close, var parameter of a_open_out, write, write_ln): out_what l.36184,36191; print_char l.1645; print_ln l.1610
 
-input state <A> (the twin's alignment fixes it, AI0c.v §3 (A1)-(A3)), in G and in file state:
+input state <A> (version 12's alignment fixed it; since version 13 no twin clause reads it), in G and in file state:
 buffer: the lines read from the files (decl l.1039)
 cur_input: the current input level: state, index, start, loc, limit, name (decl l.7700)
 eof_seen: e-TeX: an open file has reached its end, \everyeof (decl l.37297)

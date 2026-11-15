@@ -58,7 +58,8 @@
 #     lexers must agree on every ":=" of the whole file. The number of lines checked is
 #     printed and must be at least RECALL_FLOOR, so a scan that matched nothing fails.
 #  7. Output: for each global, the routines that assign it and the pdftex.web lines (the line
-#     of the assigned head), with the INPUT STATE the twin's alignment fixes marked.
+#     of the assigned head), with the INPUT STATE marked (version 12's alignment fixed it;
+#     since version 13 G is evidence of what the layout routines assign, AI0c.v §3).
 import re, sys, os, json, collections, hashlib, bisect
 
 W, out = sys.argv[1], sys.argv[2]
@@ -737,7 +738,7 @@ ok = (not disagree and not fail_blank and not fail_kept and not UNPARSED and not
       and len(checked_lines) >= RECALL_FLOOR)
 
 # ---------------------------------------------------------------- 7. input state and output
-# The input state the twin's alignment (AI0c.v §3, (A1)-(A3)) fixes: what says which input has
+# The input state version 12's twin alignment fixed (version 13 has none): what says which input has
 # been consumed and where reading resumes. [R] pdftex.web declarations.
 INPUT_STATE = {
   'cur_input': 'the current input level: state, index, start, loc, limit, name (decl)',
@@ -759,7 +760,7 @@ INPUT_STATE = {
   'read_file': 'the \\openin streams, with their read positions (decl; file state)',
   'read_open': 'the state of each \\openin stream (decl)',
 }
-# NOT input state (version 12's part 2): param_stack and param_ptr. The alignment fixes the FILE
+# NOT input state (version 12's part 2): param_stack and param_ptr. The alignment fixed the FILE
 # side of the input (the files open, their lines and read positions, the \read streams and
 # e-TeX's pseudo files); the input stack's token-list levels are kept in SHAPE by AI0c.v's
 # Keeps (in Coq), and their contents (a macro's body, its parameters) may differ where they
@@ -802,14 +803,14 @@ with open(os.path.join(out, 'G.txt'), 'w') as f:
     f.write('# and late-literal expansion run). Bodies are macro-expanded (link(p):=, font_id_text(k):=,\n')
     f.write('# incr(x) are assignments), WEB control texts are blanked before braces are matched, and a\n')
     f.write('# recall check fails the scan if a ":=" in a scanned body is blanked without cause or left\n')
-    f.write('# unparsed. "<A>" marks input state, which the twin\'s alignment fixes (listed at the end).\n')
-    f.write('# A twin may differ from c in G but <A> (AI0c.v §3, (ii)). Font expansion\'s instances\n')
-    f.write('# (auto_expand_font, its font arrays, hash, str_pool, str_start, fmem_ptr, font_ptr, pdf_font_elink)\n')
-    f.write('# are G, not clause (i): they are values scaled by the line\'s ratio, and never freed.\n')
-    f.write('# G\'s eqtb part is the entries these routines\' runs assign at the sites listed below (where the\n')
-    f.write('# location comes from the document\'s tokens, eq_define\'s p in prefixed_command, the entries that run\n')
-    f.write('# assigns) and, as a class, every entry the output routine\'s run assigns; NOT the document\'s own\n')
-    f.write('# copies of a layout value made by other code (\\count1=\\prevgraf in the body; AI0c.v §3 (ii)).\n')
+    f.write('# unparsed. "<A>" marks input state (listed at the end). VERSION 13: G is EVIDENCE, not a\n')
+    f.write('# definition: twin is "two returns of one call of one decision under two legal decisions" (AI0c.v\n')
+    f.write('# §3), with no alignment, no "differs in G" clause and no copies axis; this list says what the\n')
+    f.write('# layout routines, the decision spans among them, may assign, which Keeps (AI0c.v §10b) is\n')
+    f.write('# checked against (NOTE.md §5). Version 12 read it as the twin\'s may-differ set, with <A> fixed\n')
+    f.write('# by an alignment of the input state\'s file levels (review 12, R12C-3, R12W-2..6, R12T-2).\n')
+    f.write('# Font expansion\'s instances (auto_expand_font, its font arrays, hash, str_pool, str_start, fmem_ptr,\n')
+    f.write('# font_ptr, pdf_font_elink) and the eqtb sites below are listed as assigned, nothing more.\n')
     f.write('# roots: %s\n# stop: %s\n# input side: %s\n' % (' '.join(ROOTS), ' '.join(sorted(STOP)), ' '.join(sorted(INPUT))))
     f.write('# %d globals declared; %d assigned here: %d [L], %d [I]; %d of them input state <A>, so %d\n' % (
         len(glob), len(G), nL, nI, len(inS), len(G) - len(inS)))
@@ -839,7 +840,7 @@ with open(os.path.join(out, 'G.txt'), 'w') as f:
         parts = ['%s l.%s' % (p, ','.join(map(str, sorted(IO[g][p])[:6]))) for p in sorted(IO[g])]
         f.write('%s%s (decl l.%d; %s; via %s): %s\n' % (g, ' <A>' if g in INPUT_STATE else '', glob[g],
                 FILECLASS.get(g, 'unclassified'), ', '.join(sorted(IOHOW[g])), '; '.join(parts)))
-    f.write('\ninput state <A> (the twin\'s alignment fixes it, AI0c.v §3 (A1)-(A3)), in G and in file state:\n')
+    f.write('\ninput state <A> (version 12\'s alignment fixed it; since version 13 no twin clause reads it), in G and in file state:\n')
     for g in sorted(set(inS) | (set(IO) & set(INPUT_STATE))): f.write('%s: %s\n' % (g, INPUT_STATE[g]))
 with open(os.path.join(out, 'G.names'), 'w') as f:
     for x in ('L', 'I'):

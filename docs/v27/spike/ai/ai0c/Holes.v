@@ -1,4 +1,6 @@
-(* AI-0c part 1, version 12 (version 11's but for this header; as version 8 but for the twin
+(* AI-0c part 1, version 13 (version 12's but for this sentence: nothing here reads twin, the
+   bounds or a decision return, and the trace's Resumable has dret None, so SegEnd's DecRet
+   disjunct never holds; version 12's but for this header; as version 8 but for the twin
    sentence at l.62-64 since version 11 and, since version 10, the eliminators' flag):
    what a hole can STATE.
    Review 3 proved, against version 3, that the scoping's own holes could not be stated

@@ -569,7 +569,16 @@ Record Resumable : Type := mkRes {
      outside the tier, never READY [R]. Nothing there puts that bound BELOW the capacity with a
      margin [I: a proved bound is compared with the limit itself, §3.5 item 2's side condition
      v0 + peak <= limit]: so such capacity splits are trusted OUT by this definition, not
-     excluded by any Coq check (NOTE.md §6). A twin's values are values pdfTeX computes on real
+     excluded by any Coq check (NOTE.md §6). Applied to font expansion (version 13, part 2b), the
+     precedent has a bound no decision moves [R: pdftex.web]: fix_expand_value clamps a ratio to
+     the font's stretch and shrink limits, in multiples of its step (l.17548-17576), and
+     get_expand_font makes an instance only for a ratio not yet loaded (l.17578-17595), so an
+     expandable font f has at most stretch_f/step_f + shrink_f/step_f instances, each with
+     nw+ni+nk words of font memory (l.17442-17447) and one name string (l.17398-17408). Where
+     that bound, summed over the document's expandable fonts and added to what the run has used,
+     fits font_max, font_mem_size and the pool (the limit itself, as for main memory), NO legal
+     decision overflows them; past it the document is outside the tier, never READY: a check for
+     AI-5 to add, not made here [I]. A twin's values are values pdfTeX computes on real
      material, so a twin overflows an int32 sum only where some pdfTeX_L layout of the same
      material does (R10F-5; NOTE.md §6).
      [twin] is what an admissible [same_obs] may forget at most and must forget at least, and
@@ -1694,7 +1703,8 @@ End Judgement.
 (* VERSION 13 (review 12; brief §0, §2). This section is version 12's text, and the statements
    it introduces are version 12's, kept under *12 names (ObsAdmissible12, ObsClosed12,
    Treatment12, ai0c_pass12_stmt, ai0c_kill12_stmt, ai0c_kill12_v_stmt) for Sentinels.v's
-   version-12 sections until the next part ports them; §10c below states version 13's PASS and
+   sections A, B and E, which part 2b did not port, and the version-12 records in §D and §F
+   (reloc_pass12, wide_reloc_flip12); §10c below states version 13's PASS and
    KILL under the same names without the 12. What changed, in one place:
    - twin is two returns of one decision call under two legal decisions (§3), and the bounds
      use twinD (twin, one decision kind, Keeps; Keeps also keeps dret) under pdfTeX_L (LReach:
@@ -2157,30 +2167,47 @@ Definition twinK (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
    part of twin's prose Coq can see: every twinD pair is a pair of decision returns, so every
    observer equivalence the bounds allow relates a configuration that is no decision return to
    itself alone (Proofs.v, same_obs_off_dec).
-   WHAT A DECISION SPAN WRITES OF A KEPT ITEM (pdftex.web [R], with twin/G.txt as the evidence
-   of what the spans' code assigns; NOTE.md §5). At every return both configurations are
-   inside the same caller (end_graf or init_math; build_page; vsplit), at no dispatch point,
-   with no stack event and pb None, and no span pushes or pops an input level, so the dispatch
-   shape, lev's shape, pb and the stack's shape agree [R]. No span assigns a \catcode or
-   \endlinechar (G.txt's eqtb sites in the spans are line_break's \leftskip and \rightskip,
-   l.24481, made finite whatever the decision, vsplit's box register, l.27748, after
-   vert_break's return, and fire_up's, downstream) [R]. history: begin_diagnostic sets
-   history:=warning_issued from spotless (l.6214-6216), which hpack's overfull and underfull
-   reports inside post_line_break and the page builder's tracing (l.28263) call; hist_ok
-   compares history <= warning_issued (§4), so it does NOT see that change [R]. An error
-   raised inside a span does change hist_ok: line_break's "Infinite glue shrinkage found in a
-   paragraph" (finite_shrink l.24460-24468, called through check_shrinkage at l.24481 and
-   l.25605 for every glue node the breaking passes scan) is raised whatever the decision, since
-   the scan is pdfTeX's own and the glue is made finite at its first report [R/I]; vert_break's
-   "Infinite glue shrinkage found in box being split" (l.27695-27697) is raised by the scan up
-   to the split point, so where one legal split point lies beyond the first such glue and
-   another before it, the two returns differ in hist_ok and are NOT twinD [R/I]. That is what
-   Keeps excludes: a D3 (or D2 insertion-split) pair whose decision decides whether an
-   infinite-shrink error is reported; the KILL cannot fire through it and the PASS's
-   abstraction is not forced across it (NOTE.md §6). The page builder's own errors ("Infinite
-   glue shrinkage found on current page", l.28239-28246; "Infinite glue shrinkage inserted",
-   l.28341-28350) are raised after the test returns or before the insertion's choice, outside
-   the spans [R]. *)
+   WHAT A DECISION SPAN WRITES OF A KEPT ITEM (version 13, part 2b; NOTE.md §5). Evidence: gscan.py
+   re-run with its roots narrowed to the D1 and D3 spans (line_break, whose span includes
+   post_line_break, and vert_break) reaches 143 routines and 223 globals [M:
+   ~/.cache/lp-ai0c/v13/p2b/gnarrow/]; D2's test and insertion choice are code inside build_page,
+   read by hand (pdftex.web l.28253-28277, l.28361-28380) [R]. Of the kept items:
+   - history (hist_ok): begin_diagnostic sets warning_issued from spotless (l.6214), from hpack's
+     underfull, overfull, tight and loose reports inside post_line_break (l.21178-21211), from
+     \tracingparagraphs and \tracingpages (l.28263); hist_ok compares history <= warning_issued
+     (§4), so it does NOT see it [R]. error sets error_message_issued (l.2028): line_break's
+     "Infinite glue shrinkage found in a paragraph" (finite_shrink, l.24460-24468, through
+     check_shrinkage at l.24481 and l.25605) is raised by the breaking scan, pdfTeX's own, which
+     visits every glue of the paragraph whatever is decided, so it is common to every decision of
+     the call [R/I]; vert_break's "Infinite glue shrinkage found in box being split"
+     (l.27695-27697; D3, and D2's insertion split through l.28371) is raised by vert_break's scan,
+     whose stop (l.27671, the first breakpoint where the box is too full, or a forced one)
+     moves with \splitmaxdepth, a parameter it reads (d, l.27588), and under LegalAll with a split
+     point past pdfTeX's own stop: so one decision may reach an infinitely shrinkable glue and
+     another not [R/I]. Under the protocol's -halt-on-error (NOTE.md F14) that error HALTS the run
+     inside the span: the decision that raises it has no return, so it has no twin, and no twinD
+     pair differs in hist_ok through it (version 13, part 2a said such returns differ in hist_ok
+     and Keeps excludes them; that was wrong, there is no return). What it leaves out: the
+     pdfTeX_L run that takes that decision, which neither the KILL nor pass_meaning covers (the
+     halting-span LIMIT, NOTE.md §6). With \pdfignoreprimitiveerror (is_bit_set(.., 1), l.27694)
+     the report goes to the log only and history is not changed [R].
+   - the input stack (input_ptr, input_stack, cur_input, in_open, line): written in the narrowed
+     closure only on error's interaction branch (error_stop_mode, l.2030: get_token, term_input,
+     begin_file_reading) and by show_context's save and restore of base_ptr; the protocol runs
+     -interaction=nonstopmode (15c59737:scripts/tools/_oracle.py l.102, PROTOCOL), where that branch is
+     not taken [R/I]. No span pushes or pops an input level otherwise, and at every return both
+     configurations are inside the same caller (end_graf or init_math; build_page; vsplit), at no
+     dispatch point, with no stack event and pb None: the dispatch and lev shapes, pb, the stack's
+     shape and dret agree [R].
+   - \catcode and \endlinechar: the narrowed scan's eqtb sites are line_break's \leftskip and
+     \rightskip (l.24481, finite_shrink's replacement glue, decision-independent), and
+     \newlinechar and \tracingonline, which print (l.1674, l.1680) and char_warning (l.13543,
+     l.13550) save and restore [M]; no catcode or \endlinechar [M].
+   - CAPACITIES: font expansion's new instances (auto_expand_font, reached from post_line_break's
+     hpack through do_subst_font and get_expand_font) can exhaust font_max (l.17419-17420),
+     font_mem_size (l.17446-17447) and the string pool (expand_font_name's make_string, l.17408)
+     depending on the decision, which halts the run inside the span: the capacities clause (§3)
+     and AI-5's precedent applied to it (NOTE.md §6). *)
 Definition twinD (L : Layout) (R : Resumable) (lg : Legality) (c c' : conf R) : Prop :=
   twin R lg c c' /\ (exists k, dret R c = Some k /\ dret R c' = Some k) /\ Keeps L R c c'.
 
@@ -2414,8 +2441,8 @@ Definition PageSplitV (d : Doc) : Prop :=
 (* KILL: a pinned kernel that may see everything decides d, d's graded outcome is SPLIT by
    layout, and every treatment is Outside. Version 13 (review 12, R12K-1): the split is a
    conjunct, here version 12's BodySplit or PageSplit (two configurations of a pass the
-   protocol runs, in Inv and related by same_obs, whose GRADED (verdict, cause) differ; the
-   next part replaces them by DecisionSplit). The last conjunct is a THEOREM of the others
+   protocol runs, in Inv and related by same_obs, whose GRADED (verdict, cause) differ; part
+   2a replaced them by DecisionSplit in §10c's KILL). The last conjunct is a THEOREM of the others
    (Proofs.v, kill_of_splits, kill_iff_split), kept so that version 12's reading is implied
    (kill_outside). So a KILL never holds without a layout split, whatever the kernel class
    misses: review 12's Rc.v proved version 12's KILL on a document with neither split,
@@ -2442,8 +2469,9 @@ Definition ai0c_kill12_v_stmt (d : Doc) : Prop :=
 (* ======================================================================== §10c version 13 *)
 
 (* VERSION 13 (review 12; brief §0, §2). The definitions above with a 12 in their name are
-   version 12's PASS and KILL, kept for Sentinels.v's version-12 sections until the next part
-   ports them; BodySplit and PageSplit are RETIRED from the KILL (Proofs.v, same_obs_off_dec,
+   version 12's PASS and KILL, kept for Sentinels.v's §A, §B and §E and the version-12 records
+   of §D and §F (part 2b ported C, D, F, G, H and I and added J and K); BodySplit and PageSplit
+   are RETIRED from the KILL (Proofs.v, same_obs_off_dec,
    page_split_needs_dec, body_split_needs_dec: under the bounds below a configuration that is
    no decision return has no same_obs partner but itself, and neither a page builder entry nor a
    pass's first boundary is a decision return of pdfTeX's [R: dret's prose, §3]). What follows
@@ -2501,7 +2529,7 @@ Definition ObsClosed (P : conf R -> Prop) : Prop :=
    (ObsClosed); pdfTeX_L's runs then cannot differ from pdfTeX's before the fold begins
    (Proofs.v, lpath_reroot, lpass_exact). Without it a kernel whose body start follows a
    preamble paragraph (an \sbox of a \parbox, a \settowidth) could compute that paragraph's
-   layout in k_a0 exactly and decide by it (Sentinels.v §J, which the next part adds). It is a
+   layout in k_a0 exactly and decide by it (Sentinels.v §K: k_weak_rest, k_meaning_fails). It is a
    Treatment condition, like Pinned's: the KILL's K0 need not meet it. Every kernel may meet it,
    by starting its body at a boundary before the pass's first decision return (Toy.v's does). *)
 Definition DecAfterBody (K : Kernel L R) : Prop :=

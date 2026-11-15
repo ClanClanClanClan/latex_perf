@@ -27,6 +27,14 @@
    res_one_alt); the KILL's last conjunct is a theorem of the others (kill_of_splits,
    kill_iff_split; kill_v12, version 12's reading), and the verdict-only strength
    (body_split_of_v, page_split_of_v, kill_v_of_splits, kill_v_iff_split, kill_v_kill).
+   Version 13 (part 2b; brief §2, the sentinels): obs_closed_of_twinD (under the bounds ObsClosed
+   asks only closure along twinD), no_split_of_decided and no_pass_of_split, pass_excludes_kill (a
+   PASS member under one pair is a KILL under NO pair: the KILL's split names no observer
+   equivalence, and pass_meaning uses no upper bound), outside_if_first_rc_differs and
+   outside_if_first_triple_differs (version 12's and version 11's kernel classes as premises: a
+   treatment whose first pass ends with one end is Outside where two pdfTeX_L runs of it end
+   differently), and the helpers looppass_l, runsas_l, first_lpass_exact, dec_segments_of_closed,
+   lreach_invariant, lreached_step, lreached_jump.
    The whole file (version 11's list, its splits GRADED since version 12): the PROOF that
    §10's theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure
@@ -3049,3 +3057,199 @@ Theorem kill_of_decision_split_chosen : forall E O W L R Inv same_obs d,
   forall K : Kernel L R, Treatment E O W L R LegalChosen Inv same_obs K ->
     is_outside (decide_doc L R K d) = true.
 Proof. intros E O W L R Inv same_obs d. exact (kill_of_decision_split E O W L R LegalChosen Inv same_obs d). Qed.
+
+(* ----------------------------------------- version 13, part 2b: what the sentinels use *)
+
+Section SentinelTools.
+Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
+          (lg : Legality) (Inv : conf R -> Prop) (same_obs : conf R -> conf R -> Prop).
+
+Lemma rst_twinD_iff : forall P : conf R -> Prop,
+  (forall c c', twinD L R lg c c' -> (P c <-> P c')) ->
+  forall c c', clos_refl_sym_trans (conf R) (twinD L R lg) c c' -> (P c <-> P c').
+Proof.
+  intros P Hp c c' H. induction H as [x y Ht|x|x y _ IH|x y z _ IH1 _ IH2].
+  - exact (Hp x y Ht).
+  - apply iff_refl.
+  - apply iff_sym. exact IH.
+  - exact (iff_trans IH1 IH2).
+Qed.
+
+(* Under the bounds ObsClosed asks no more than closure along twinD: adm_obs_upper puts every
+   same_obs pair of Inv on a chain of twinD. *)
+Theorem obs_closed_of_twinD : forall P : conf R -> Prop,
+  ObsAdmissible W L R lg Inv same_obs ->
+  (forall c c', twinD L R lg c c' -> (P c <-> P c')) -> ObsClosed L R lg Inv same_obs P.
+Proof.
+  intros P Ha Hp c c' Hi Hi' Hs _ Hc.
+  exact (proj1 (rst_twinD_iff P Hp c c' (adm_obs_upper _ _ _ _ _ _ Ha c c' Hi Hi' Hs)) Hc).
+Qed.
+
+(* A d some treatment decides has no DecisionSplit (kill_of_decision_split, contraposed). *)
+Theorem no_split_of_decided : forall (K : Kernel L R) d,
+  ObsAdmissible W L R lg Inv same_obs -> Treatment E O W L R lg Inv same_obs K ->
+  is_outside (decide_doc L R K d) = false -> ~ DecisionSplit E O W L R lg d.
+Proof.
+  intros K d Ha HT Hd Hs.
+  rewrite (kill_of_decision_split E O W L R lg Inv same_obs d Ha Hs K HT) in Hd. discriminate.
+Qed.
+
+(* A DecisionSplit refutes every PASS that lists d, whatever the battery and the members. *)
+Theorem no_pass_of_split : forall battery members d, In d members ->
+  DecisionSplit E O W L R lg d -> ~ ai0c_pass_stmt E O W L R lg Inv same_obs battery members.
+Proof.
+  intros battery members d Hin Hs [Ha [K [HT [_ Hm]]]].
+  rewrite Forall_forall in Hm. destruct (Hm d Hin) as [_ [_ Hd]].
+  exact (no_split_of_decided K d Ha HT Hd Hs).
+Qed.
+
+(* A PASS member under ONE pair has no DecisionSplit, so it is a KILL under NO pair (Inv',
+   same_obs'), admissible or not (version 13; version 12's pass_kill_exclusive is under one
+   pair). The KILL's split is d's own and names no observer equivalence; pass_meaning, which
+   this rests on, does not use adm_obs_upper (it uses adm_inv_upper, in lmain) [M: with that
+   field made True this file still compiles but for same_obs_off_dec, page_split_needs_dec,
+   body_split_needs_dec, keepsD_admissible, lreached_admissible and obs_closed_of_twinD,
+   ~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt]. So no weakening of adm_obs_upper turns a
+   PASS member into a KILL (Sentinels.v §F). *)
+Theorem pass_excludes_kill : forall battery members d,
+  ai0c_pass_stmt E O W L R lg Inv same_obs battery members -> In d members ->
+  ~ DecisionSplit E O W L R lg d /\
+  (forall Inv' same_obs', ~ ai0c_kill_stmt E O W L R lg Inv' same_obs' d).
+Proof.
+  intros battery members d Hp Hin.
+  assert (Hn : ~ DecisionSplit E O W L R lg d).
+  { intros Hs. exact (no_pass_of_split battery members d Hin Hs Hp). }
+  split; [exact Hn|]. intros Inv' so' (_ & _ & Hs & _). exact (Hn Hs).
+Qed.
+
+(* pdfTeX's own loop passes and roles are pdfTeX_L's (pass_lpass). *)
+Lemma looppass_l : ai7_agrees_stmt E R ->
+  forall d k fs, LoopPass E O W d k fs -> LLoopPass O W L R lg d k fs.
+Proof.
+  intros Hai d k fs H. induction H as [|k fs rc pdf err fs' _ IH Hp Hrc Hk].
+  - apply llp_first.
+  - exact (llp_next O W L R lg d k fs rc pdf err fs' IH (pass_lpass E O W L R lg Hai d _ _ Hp) Hrc Hk).
+Qed.
+
+Lemma runsas_l : ai7_agrees_stmt E R ->
+  forall d ro fs, RunsAs E O W d ro fs -> LRunsAs O W L R lg d ro fs.
+Proof.
+  intros Hai d [k|] fs H; simpl in *.
+  - exact (looppass_l Hai d k fs H).
+  - destruct H as (k & fs0 & pdf & err & Hl & Hp). exists k, fs0, pdf, err.
+    split; [exact (looppass_l Hai d k fs0 Hl)|exact (pass_lpass E O W L R lg Hai d _ _ Hp)].
+Qed.
+
+(* The first pass of a treatment is exact on every pdfTeX_L run of it (lpass_exact from the
+   document's own files). *)
+Lemma first_lpass_exact : forall (K : Kernel L R) d cfg B po,
+  ObsAdmissible W L R lg Inv same_obs -> Treatment E O W L R lg Inv same_obs K ->
+  k_parse K d = Some (cfg, B) ->
+  (forall w, kpass L R K cfg B (k_init_files K cfg) <> POutside w) ->
+  LPass O W L R lg d (io_fs (w_doc_io W d)) po ->
+  exists rc pdf err fs', po = PO rc pdf err fs' /\
+    EndsAs L R K (kpass L R K cfg B (k_init_files K cfg)) rc pdf err fs'.
+Proof.
+  intros K d cfg B po Ha (Hob & Hdr & _ & Hcl & _ & _ & Hdab) Hp Hno Hl.
+  exact (lpass_exact E O W L R lg Inv same_obs K Hob (dr_dec _ _ _ _ Hdr) Hdab Ha Hcl
+           d cfg B _ _ po Hp Hno (ob_init _ _ _ _ _ _ Hob d cfg B Hp) Hl).
+Qed.
+
+(* VERSION 12'S KERNEL CLASS, as a premise (no pass ends with a set of alternatives; Sentinels.v
+   §H (c)'s weakening): such a treatment is Outside on d wherever two pdfTeX_L runs of d's first
+   pass differ in whether rc is 0. *)
+Theorem outside_if_first_rc_differs : forall (K : Kernel L R) d,
+  ObsAdmissible W L R lg Inv same_obs -> Treatment E O W L R lg Inv same_obs K ->
+  (forall cfg B f alts, kpass L R K cfg B f <> PEndedAlt alts) ->
+  forall rc pdf err fs rc' pdf' err' fs',
+    LPass O W L R lg d (io_fs (w_doc_io W d)) (PO rc pdf err fs) ->
+    LPass O W L R lg d (io_fs (w_doc_io W d)) (PO rc' pdf' err' fs') ->
+    (rc =? 0) <> (rc' =? 0) -> is_outside (decide_doc L R K d) = true.
+Proof.
+  intros K d Ha HT Hcls rc pdf err fs rc' pdf' err' fs' H1 H2 Hne.
+  unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
+  unfold decide, protocol_loop, max_passes.
+  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc0 pdf0 err0 f0|b f0|alts] eqn:Hk.
+  - rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity.
+  - exfalso.
+    assert (Hno : forall w, kpass L R K cfg B (k_init_files K cfg) <> POutside w)
+      by (intros w; rewrite Hk; discriminate).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H1) as (r1 & p1 & e1 & f1 & Heq1 & al1 & Hin1 & Hal1).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H2) as (r2 & p2 & e2 & f2 & Heq2 & al2 & Hin2 & Hal2).
+    injection Heq1 as <- <- <- <-. injection Heq2 as <- <- <- <-.
+    rewrite Hk in Hin1, Hin2. destruct Hin1 as [<-|[]]. destruct Hin2 as [<-|[]].
+    destruct Hal1 as (-> & _). destruct Hal2 as (-> & _). exact (Hne eq_refl).
+  - exfalso.
+    assert (Hno : forall w, kpass L R K cfg B (k_init_files K cfg) <> POutside w)
+      by (intros w; rewrite Hk; discriminate).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H1) as (r1 & p1 & e1 & f1 & Heq1 & al1 & Hin1 & Hal1).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H2) as (r2 & p2 & e2 & f2 & Heq2 & al2 & Hin2 & Hal2).
+    injection Heq1 as <- <- <- <-. injection Heq2 as <- <- <- <-.
+    rewrite Hk in Hin1, Hin2. destruct Hin1 as [<-|[]]. destruct Hin2 as [<-|[]].
+    destruct Hal1 as (Hb1 & _). destruct Hal2 as (Hb2 & _). apply Hne. congruence.
+  - exfalso. exact (Hcls cfg B _ alts Hk).
+Qed.
+
+(* VERSION 11'S KERNEL CLASS, as a premise (every pass's triple exact, StatesTriple;
+   Sentinels.v §H (a)'s weakening): such a treatment is Outside on d wherever two pdfTeX_L runs
+   of d's first pass end with different (rc, pdf, err). *)
+Theorem outside_if_first_triple_differs : forall (K : Kernel L R) d,
+  ObsAdmissible W L R lg Inv same_obs -> Treatment E O W L R lg Inv same_obs K ->
+  (forall cfg B f, StatesTriple (kpass L R K cfg B f)) ->
+  forall rc pdf err fs rc' pdf' err' fs',
+    LPass O W L R lg d (io_fs (w_doc_io W d)) (PO rc pdf err fs) ->
+    LPass O W L R lg d (io_fs (w_doc_io W d)) (PO rc' pdf' err' fs') ->
+    ~ (rc = rc' /\ pdf = pdf' /\ err = err') -> is_outside (decide_doc L R K d) = true.
+Proof.
+  intros K d Ha HT Hcls rc pdf err fs rc' pdf' err' fs' H1 H2 Hne.
+  unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
+  unfold decide, protocol_loop, max_passes.
+  pose proof (Hcls cfg B (k_init_files K cfg)) as Hst.
+  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc0 pdf0 err0 f0|b f0|alts] eqn:Hk;
+    simpl in Hst; try contradiction.
+  - rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity.
+  - exfalso.
+    assert (Hno : forall w, kpass L R K cfg B (k_init_files K cfg) <> POutside w)
+      by (intros w; rewrite Hk; discriminate).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H1) as (r1 & p1 & e1 & f1 & Heq1 & al1 & Hin1 & Hal1).
+    destruct (first_lpass_exact K d cfg B _ Ha HT Hp Hno H2) as (r2 & p2 & e2 & f2 & Heq2 & al2 & Hin2 & Hal2).
+    injection Heq1 as <- <- <- <-. injection Heq2 as <- <- <- <-.
+    rewrite Hk in Hin1, Hin2. destruct Hin1 as [<-|[]]. destruct Hin2 as [<-|[]].
+    destruct Hal1 as (-> & -> & -> & _). destruct Hal2 as (-> & -> & -> & _). auto.
+Qed.
+
+End SentinelTools.
+
+(* A kernel that never holds a hole open meets dec_segments_stmt. *)
+Lemma dec_segments_of_closed : forall (L : Layout) (R : Resumable) (K : Kernel L R),
+  (forall a, k_open K a = [] /\ k_popped K a = None) -> dec_segments_stmt L R K.
+Proof. intros L R K H a c _ _. exact (H a). Qed.
+
+(* An invariant of pdfTeX_L's steps and jumps is one of its runs. *)
+Lemma lreach_invariant : forall (L : Layout) (R : Resumable) (lg : Legality) (P : conf R -> Prop),
+  (forall a b, step R a = SNext b -> P a -> P b) ->
+  (forall a b, twinD L R lg a b -> P a -> P b) ->
+  forall a b, LReach L R lg a b -> P a -> P b.
+Proof.
+  intros L R lg P Hs Ht a b H. induction H as [a b [H|H]|a|a y b _ IH1 _ IH2]; intros Ha.
+  - exact (Hs a b H Ha).
+  - exact (Ht a b H Ha).
+  - exact Ha.
+  - exact (IH2 (IH1 Ha)).
+Qed.
+
+(* Twins keep a boundary's every predicate that Keeps fixes; and LReached is closed under steps
+   and jumps (the admissible Inv's lower bound). *)
+Lemma lreached_step : forall W L R lg c c1, LReached W L R lg c -> step R c = SNext c1 ->
+  LReached W L R lg c1.
+Proof.
+  intros W L R lg c c1 [d [fs Hl]] Hs. exists d, fs.
+  eapply rt_trans; [exact Hl|apply rt_step; left; exact Hs].
+Qed.
+
+Lemma lreached_jump : forall W L R lg c c', LReached W L R lg c -> twinD L R lg c c' ->
+  LReached W L R lg c'.
+Proof.
+  intros W L R lg c c' [d [fs Hl]] Ht. exists d, fs.
+  eapply rt_trans; [exact Hl|apply rt_step; right; exact Ht].
+Qed.

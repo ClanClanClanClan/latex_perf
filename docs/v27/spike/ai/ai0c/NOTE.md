@@ -2727,6 +2727,140 @@ audit finds [M: §7]).
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
+**Version 12, part 3: the build side, the plants and the reproducers (brief §3-§5)** [M unless
+tagged]. This block is part 3's; from "Where it ran" on, this section is still version 11's
+run, to be regenerated for version 12 (§6 of the brief, not done here).
+
+- **What build.sh checks since part 3** [R: build.sh at this commit].
+  - **G** (brief §3; part 2's check, l.156-184). Where a pdftex.web with
+    `twin/pdftex.web.sha256`'s hash is found (`$PDFTEX_WEB`, else the spike's source tree),
+    gscan.py is re-run: its recall check must pass, `twin/G.txt` must be its output byte for
+    byte, and precision_check.py must confirm every entry. Elsewhere the log prints a LIMIT
+    line and the last line names `twin/G.txt's provenance` (row V12_noweb). Part 3 adds one
+    line every build prints (l.185-189): `gscan: LIMIT (NOTE §7): the scan reads pdftex.web
+    alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by
+    hand)`. pdfTeX is built from pdftex.web with 23 change files tied in, in the order
+    `pdftexdir/am/pdftex.am` and `synctexdir/am/synctex.am` give (tex.ch0, tex.ch, the
+    feature files, the eight synctex files, pdftex.ch, char-warning-pdftex.ch,
+    tex-binpool.ch; `pdftexdir/change-files.txt` names only four) [R]; gscan.py takes
+    `orig_char_info`, `orig_char_info_end` and `expand_depth_count` from tex.ch by hand (its
+    EXT_MACROS, EXT_GLOBALS) [R]. The scan cannot be run on the built program's text as it
+    is: on pdftex.web tied with the 23 files (`tie -m`, no errors), gscan.py's own recall
+    check FAILS, 949 `:=` kept but unparsed (680 globals declared, 491 assigned) [M:
+    `~/.cache/lp-ai0c/v12/p3/tied/gscan.log`]. So the LIMIT row stays.
+  - **Check.v's comments** (brief §4, R11T-1; l.340-367). checkv.pl strips comments as Coq
+    lexes them: comments nest, and a string literal is lexed inside a comment as outside one,
+    as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between them.
+    A string outside every comment is still refused, and an unclosed one fails. Against
+    Coq 8.18.0's own lexer (coqc, then `Search _ inside`) on 1300 random files of definitions
+    and comment blobs, the loop sees the same definitions wherever Coq accepts the file; the
+    three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
+    grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
+  - **Check's constants** (brief §4; l.806-808, l.836-852). Stage 4's audit compares the
+    Check library's `Search _ inside AI0c.Check` entries with the bindings checkv.pl parsed
+    (its T and P lines), both ways, and names a constant that is only one of them. The log
+    line is `audit: the Check library's 543 constants are exactly the bindings checkv.pl
+    parsed`.
+- **Builds** of the candidate commit `d793c74c` (this commit's tree but NOTE.md, which the
+  build does not read), under `~/.cache/lp-ai0c/v12/`:
+  - `build-worktree-p3.out`, in the worktree, where git sees `f4f50725` and `15c59737`: last
+    line `ALL OK`, rc 0;
+  - `build-fresh-archive-d793c74c.out`, from a fresh `git archive` of `d793c74c`'s
+    `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-d793c74c/`): `ALL OK EXCEPT
+    h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git
+    cannot see 15c59737 here`, rc 0;
+  - `build-clone-shared-d793c74c.out`, from a `git clone --shared` checkout of `d793c74c`,
+    sparse to those two directories (`clone-d793c74c/`): `ALL OK`, rc 0.
+
+  The clone's log is the worktree's but for the time line; the archive's differs in the two
+  lines that name what git cannot see there, and its last line [M: `diff`]. All three print
+  the G check (`ok twin/G.txt is gscan.py's output on pdftex.web (38537f10...)`, the two
+  precision lines), the change-file LIMIT line, and `audit: the Check library's 543 constants
+  are exactly the bindings checkv.pl parsed`; the counts are part 2's (240 heads, 303
+  equations, 350 pins, 543 statements; the audit 1844 constants and 741 names, 27
+  assumptions, all among the 59 Primitive declarations). Against part 2's worktree log
+  (`build-worktree-p2.out`) the sha256 of build.sh, Check.v and Sentinels.v (whose header
+  changed, its line count kept) differ, and the change-file LIMIT line and the Check line are
+  new [M: `diff`].
+- **Plants** [M: `~/.cache/lp-ai0c/v12/plants/summary.txt`, made by `plants/plant.sh` with
+  `rows10.zsh`, `rows11.zsh` and `rows12.zsh`; one `.diff` and one `.out` per row, and for a
+  Coq-stage FAIL `[at <declaration>, l.<n> of <file>]` in the planted copy]. 287 rows: version
+  11's 237, of which 38 are ported to version 12's text and 2 given the spike's pdftex.web
+  (rows12.zsh says how; V11_G_line's stage moves to the G check), and 50 new: review 11's (closure's own `R11C_*`, fresh's
+  plant_drpage and CatConflict, trust's pc1, pp1, v1-v5 and beltsample), the new layers of
+  version 11's chains, and §1-§4's `V12_*` rows. Its last line:
+  ```
+  REV=d793c74c tree=bd00b7b3d12baae36c6b77322f85be65d72bccea rows=287 as-wanted=287 WRONG=0: refused=259, controls ALL OK=2, SHA rows ALL OK=6, LIMIT rows ALL OK EXCEPT provenance=11, BARE rows=20 of which ALL OK=8
+  ```
+  The first run (`summary-first.txt`; 286 rows, 279 as wanted, 7 WRONG) ported 34 rows; six
+  more version 11 scripts were broken by version 12 before their stage (V13_why_confirm at
+  Proofs.v's kernel_role, which writes the confirming pass's match out; L_record_component,
+  R9F_obfield_L2 and R10C_V10_obfield_L2 at §H's new kernels; L_stdlib_changed and
+  L_stdlib_whitelist, run with a HOME where the spike's pdftex.web is not, at the G check),
+  and V12_pc1_L3 was refused by stage 4's count guard, not predicted, so V12_pc1_L4 takes the
+  guard out too. These seven were re-run with their ports [M: `run2.log`]. The per-row
+  table, made by `~/.cache/lp-ai0c/v12/tools/planttable12.py`, is `plants/table12.md`.
+- **The discrimination tables, version 12's rows** [M: made from the summary by
+  `~/.cache/lp-ai0c/v12/tools/disctable12.py`, saved as `plants/disctable12.md`; a catcher's
+  line is of the planted copy]:
+  | condition | the plant weakens it: | refused, layer by layer (each layer with the catchers before it taken out of the way) |
+  |---|---|---|
+  | adm_inv_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_IL: Proofs.v `inv_determined` (l.1072); D_IL_L2: Proofs.v `eq_not_admissible` (l.1586); D_IL_L3: Proofs.v `reached_not_admissible` (l.1588); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.492) |
+  | adm_obs_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_OL: Proofs.v `eq_not_admissible` (l.1590); D_OL_L2: Check.v `AI0c_adm_obs_lower` (l.528) |
+  | adm_inv_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof; version 12: over twinK, bullets as D_OU's | D_IU: Proofs.v `inv_determined` (l.1070); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.757); D_IU_L3: Check.v `AI0c_adm_inv_upper` (l.503) |
+  | adm_obs_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof (version 11: also G's `page_admissible` and F's `wide_reloc_flip` bullet `exact I`; version 12: the bound over twinK, and the bullet in each field-by-field construction, toy, split, cq_admissible and wide_reloc_flip's block, and in Proofs.v's admissible_of_keeps and keeps_admissible) | D_OU: Proofs.v `kill_needs_twin` (l.1403); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.440); D_OU_L3: Sentinels.v `kill68_refuted` (l.753); D_OU_L4: Sentinels.v `wide_refuted` (l.1523); D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1604); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.540) |
+  | page_segments_stmt's second conjunct, no hole open or resumed at a page builder entry (version 11; review 10, R10F-3) | dropped: version 10's page_segments_stmt; the toys' design proofs given version 10's bullet | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1323); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3035) |
+  | ObsAdmissible's field set (version 10; review 9, R9F-1) | an added field `adm_no_events` (review 9's obsfield): one bullet in each construction, Proofs.v's admissible_of_keeps and admissible_of_so given it as a premise (version 12), keeps_admissible given nothing | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346); R9F_obsfield_L4: Check.v `AI0c_ObsAdmissible_ind` (l.2060) |
+  | the kernel class: a pass may end with only what the protocol consumes, EndsRc (version 12; review 11, R11F-1) | version 11's class, every pass's triple exact: SoundRes's EndsRc case False (main's and main_trace's EndsRc cases given `destruct Hsr.`) | V12_class11: Sentinels.v `klo_obligations` (l.2593); V12_class11_L2: Check.v `SoundRes_eq` (l.2416) |
+  | the keeps clause, twinK = twin /\ Keeps (version 12; review 11, R11F-2, R11X-1) | dropped: twinK := twin (part 2's plant) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632) |
+  | the keeps clause, with twinK's shape kept | dropped: twinK := twin /\ True, Proofs.v's twinK_of_keeps given `exact I` | V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661); V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); V12_keeps_true_L5: Check.v `twinK_eq` (l.6159) |
+
+  | sentinel | the weakenings it refuses (row: where) | note |
+  |---|---|---|
+  | G (`page_weak_rest`, `page_v10_kill_refuted`; `page_admissible`; version 11) | G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946) | with version 10's dr_page, K1p, whose hole is open at d0's page builder entry, is a treatment that decides d0: the KILL that `page_kill` proves through kill_of_page_split is lost; and an added ObsAdmissible field `adm_no_events` (review 9's obsfield, review 10's port of it) fails at G's `page_admissible` once version 12's keeps_admissible is out of the way (R9F_obsfield_L2), which the plant's bullet `intros c _; reflexivity` does not prove and no proof can, since Rp's lev is a push at pc 2, which d0's run reaches [I] |
+  | H (`klo_obligations`, so `lo_treatment`, `lo_no_kill`; `v11_outside_if_page_split11`; version 12) | V12_class11: Sentinels.v `klo_obligations` (l.2593); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473) | under version 11's class no kernel can end lo0's first pass without its error, so Klo, the treatment that decides d0, fails its obligations; and version 11's PageSplit route, stated as a weakening, needs dr_page's second conjunct |
+  | I (`obs_q_twinK`, so `cq_no_twin_after`; `cq_admissible`; version 12) | V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346) | without the keeps clause the twins the bounds use at q4 may differ in \catcode64, which obs_q's second conjunct forbids; and Rq's lev is not None on Iq, so the added obsfield fails at cq_admissible |
+  | Proofs.v's `keeps_chain`, `cat_conflict_unsat`, `endline_conflict_unsat` (version 12) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632); V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661) |  |
+  | Proofs.v's `keeps_admissible` (version 12) | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_V10_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_F_obsfield: Proofs.v `keeps_admissible` (l.1656) | an added ObsAdmissible field that no five bounds give |
+
+  | plant | refused, layer by layer (each BARE layer with the checks before it taken out of build.sh) |
+  |---|---|
+  | the five variables build.sh unsets pointed at a missing directory (review 11 closure's T_env) | R11C_T_env: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R11C_T_env_BARE: `FAIL: coqc 8.18.0 required` (The path for Coq libraries is wrong. \| Coq libraries are shipped in the coq-stdlib package. \| Please check the COQLIB env variable or the -c...) |
+  | review 11 trust's pc1 (R11T-1): an Import and a Definition between two comments whose strings hold a comment opener and a closer, in Check.v (version 12: checkv.pl lexes strings in comments; stage 4 compares Check's constants with its bindings) | V12_pc1: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition hidden_extra : nat := 0. \| Definition Pr); V12_pc1_L2: `FAIL: the Check library's 544 constants are not the 543 bindings checkv.pl parsed` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L3: `FAIL: the Check library's constants were not compared with checkv.pl's bindings` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+  | pc1 with no Definition (an Import only) | V12_pc1_import: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition Proofs_kpass_exact : forall E O W L R ); V12_pc1_import_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+  | review 11 trust's beltsample.v: a Notation and a Module between the same two comments | V12_beltsample: `FAIL: a forbidden command (assumption, module, flag, search blacklist or reduction strateg...` (Check.v:114:Module Foo. End Foo.) |
+  | gscan.py's recall check defeated (version 12; review 11, R11F-3): the cleaner reverted to version 11's; control texts not blanked first; no roots | V12_gscan_v11_cleaner: `FAIL: gscan.py's recall check (rc 1)` (441 routines; 439 globals; 37 eqtb sites; 574 globals declared; 14 input state \| recall: 4300 lines checked (floor 1000); 5713 ":=": 5538 ke...); V12_gscan_ctl_not_first: `FAIL: gscan.py's recall check (rc 1)` (447 routines; 442 globals; 38 eqtb sites; 568 globals declared; 15 input state \| recall: 4361 lines checked (floor 1000); 5792 ":=": 5687 ke...); V12_gscan_no_roots: `FAIL: gscan.py's recall check (rc 1)` (0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state \| recall: 0 lines checked (floor 1000); 0 ":=": 0 kept and parsed, ...) |
+  | a wrong scan the recall check passes (a left side's brackets matched flat); with its own G.txt; with precision_check.py stubbed too | V12_gscan_flat: `FAIL: twin/G.txt is not gscan.py's output` (--- \| > # outside it; 39 eqtb assignment sites. Writes to mem (1174 sites, through the field macros link, \| 33c33); V12_gscan_flat_G: `FAIL: precision_check.py (rc 1)` (UNCONFIRMED ('global', 'width_base', 'letter_space_font', 17744, 'font_info[width_base[k] + i].sc :=') \| precision: 85 eqtb site entries: 84...); V12_gscan_flat_G_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+  | twin/G.txt edited (version 11's V11_G_line, and part 3's copy of it); and with no pdftex.web (LIMIT) | V11_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_noweb: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; V12_noweb_G_line: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+  | a planted pdftex.web (make_string's l.1335 assignment deleted), its sha256 pinned and G.txt regenerated from it (LIMIT) | V12_web_repinned: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+- **Reproducers** [M: `~/.cache/lp-ai0c/v12/repro/`, `rerun.sh`; version 11's outputs in
+  `v11-results/`]:
+  - review 11 fresh's `CatConflict.v`, as it is, FAILS against version 12 at l.19, its
+    `adm_obs_lower` step: the bound takes a twinK and it has a twin (`r11fresh/`). Its port
+    `v12/CatConflict12.v` compiles: the same argument over twinK, and its premise
+    unsatisfiable for every Resumable (`cat_twinK_premise_unsat`, from Proofs.v's
+    `cat_conflict_unsat`).
+  - `v12/Lo0.v`, the lo0-shaped toy: `lo_no_kill`, `lo_page_split11`, `lo_no_page_split`,
+    `lo_v11_kill`, `lo_treatment` and §H's `fw_*`, bound and printed; it compiles.
+  - `FlipUnderPlant12.v` (version 11's flip, its ObsAdmissible block version 12's
+    `wide_reloc_flip`'s with the `adm_obs_upper` bullet `exact I`) compiles against the
+    D_OU_L6 plant's tree and fails against the archive at that bullet (l.33): the weakening
+    still turns §D's PASS on d0 into a KILL on the same d0.
+  - Print Assumptions of CatConflict12 (2 names), Lo0 (27), FlipUnderPlant12 under the plant
+    (27) and the ported Reloc (27): all among Coq's 59 Primitive declarations
+    (`chk12.txt`).
+  - Version 11's reproducers re-run as they are: their outputs differ from version 11's only
+    in files that version 12's interface reaches, each at its first such line: ObsAdmissible's
+    bounds over twinK (part 2), BodySplit's Engine argument and graded outcome (part 1), and
+    PassRes's PEndedRc (part 1). The ports (`v12ports/`, `p12.py`): J9t7 compiles with
+    version 8's values (14, 0); r9fresh's Reloc compiles; Kill69, Late69 and R6MKeep9 get
+    past their ObsAdmissible proofs and stop at a statement about version 11's BodySplit,
+    whose version 12 counterpart would be a new proof; RelocKill stops at its own copy of a
+    version 11 argument over twin. What those files showed is carried by Sentinels.v and
+    the chains above. Every version 11 file that compiles still has only Primitive
+    assumptions; Neg is still refused [M: `results12.txt`, `v12.txt`, `v12ports.txt`,
+    `chk.txt`, `chk12.txt`].
+
 **Where it ran.** The build was run on this commit's tree before the commit was made: tree
 `f1eceea2`, the tree of the commit object `a1759151` made for the run (not on any branch),
 which is this commit's but for NOTE.md, which the build does not read [M: `git diff --stat`

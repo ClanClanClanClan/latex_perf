@@ -100,7 +100,12 @@
    fields and adm_keeps, ObsAdmissible's eliminator, Split.v's Isplit, and the theorems that
    state the bounds) are reprinted by Coq, and the fourteen new theorems (Proofs.v's Keeps
    theorems, Sentinels.v §I) and the fourteen objects they reach first are bound and pinned at
-   the end (the same gen12.py, ~/.cache/lp-ai0c/v12/p2/gen/spec_changed.txt, spec_new.txt). *)
+   the end (the same gen12.py, ~/.cache/lp-ai0c/v12/p2/gen/spec_changed.txt, spec_new.txt).
+   Version 12, part 3 (review 11, R11T-1): stage 3 strips this file's comments as Coq lexes
+   them, a string inside a comment included, so two comments whose strings hold a comment
+   opener and a comment closer no longer hide the code between them (review11/trust/pc1);
+   and stage 4 requires the Check library's constants to be exactly the bindings stage 3
+   parsed. *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.

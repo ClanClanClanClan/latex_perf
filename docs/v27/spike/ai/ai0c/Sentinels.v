@@ -1,25 +1,25 @@
-(* AI-0c part 1, version 12: SENTINELS (review 8, R8C-2, R8F-2, R8F-4; review 9, R9F-1,
-   R9F-4; review 10, R10F-3, R10F-4; review 11, R11F-1). What each section PROVES is said
-   below, and no more is claimed here. Version 12 (part 1): C's, F's and G's splits are in the
-   GRADED outcome, on the document's confirming pass (b_confirm, Split.v's split_confirm);
-   H (version 12) proves, on lo0's shape, that the twins differ only in the first pass's
-   error, so the graded PageSplit fails, a treatment ending that pass with EndsRc decides
-   the document and no KILL holds, while under version 11's class (every pass's triple
-   exact) the KILL holds (lo_no_page_split, lo_treatment, lo_no_kill, lo_v11_kill); and, on a
-   split that shows only through the second pass's files, that the graded PageSplit and the
-   KILL hold where version 11's first-pass split does not (fw_page_split, fw_kill,
-   fw_no_split11). Version 12 (part 2; review 11, R11F-2, R11X-1): I ports review 11's
-   CatConflict.v under version 11's bounds, over every twin (cat_conflict11,
-   cat_conflict11_no_pass_no_kill: one reached configuration with a twin of another \catcode
-   leaves no admissible pair, so no PASS and no KILL on any document), states its premise
-   unsatisfiable on twinK (cat_conflict12_unsat), and builds cq0's shape: under version 11's
-   bounds no pair is admissible (cq_no_admissible11, cq_no_pass_no_kill11); under version
-   12's the configuration after the output routine's \catcode assignment has no twin but
-   itself (cq_no_twin_after), the page builder entry before it has one (cq_twin_before), and
-   the KILL follows from that entry (cq_admissible, cq_page_split, cq_kill). C's and F's
-   bound sentinels are stated over twinK, which is the toys' twin there. The discrimination
-   table below is version 11's; H's and I's rows are not measured yet (NOTE.md §7). Version
-   11's text:
+(* AI-0c part 1, version 12: SENTINELS (reviews 8-11). What each section PROVES is said
+   below, and no more is claimed here. Version 12 (part 1; review 11, R11F-1): C's, F's and
+   G's splits are in the GRADED outcome, on the confirming pass (b_confirm, Split.v's
+   split_confirm); H proves, on lo0's shape (twins differing only in the first pass's
+   error), that the graded PageSplit fails and a treatment ending that pass with EndsRc
+   decides the document, so no KILL, while under version 11's class (every pass's triple
+   exact) the KILL holds (lo_no_page_split, lo_treatment, lo_no_kill, lo_v11_kill); and, on
+   a split shown only through the second pass's files, the graded PageSplit and the KILL
+   where version 11's first-pass split fails (fw_page_split, fw_kill, fw_no_split11). Part
+   2 (R11F-2, R11X-1): I ports CatConflict.v under version 11's bounds (one reached
+   configuration with a twin of another \catcode: no admissible pair, no PASS, no KILL;
+   cat_conflict11, cat_conflict11_no_pass_no_kill), its premise unsatisfiable on twinK
+   (cat_conflict12_unsat), and cq0's shape: no admissible pair under version 11's bounds
+   (cq_no_admissible11, cq_no_pass_no_kill11); under version 12's, after the output
+   routine's \catcode assignment no twin but itself (cq_no_twin_after), before it a twin
+   (cq_twin_before), and the KILL from there (cq_admissible, cq_page_split, cq_kill). C's
+   and F's bound sentinels are over twinK, the toys' twin. MEASURED (part 3; rows V12_*,
+   G_drpage_* and R9F_obsfield* of ~/.cache/lp-ai0c/v12/plants/summary.txt): H fails under
+   version 11's class (klo_obligations) and in G's dr_page row
+   (v11_outside_if_page_split11, after page_weak_rest); I when keeps is dropped, twinK's
+   shape kept (obs_q_twinK, after Proofs.v's keeps_chain and *_conflict_unsat), and under
+   obsfield (cq_admissible, after keeps_admissible and page_admissible). Version 11's text:
    A refutes a PASS by TwinsHalt, on the document's FIRST pass; B refutes a PASS by
    ReachesBody's every-pass clause; C refutes Kill68's KILL by either upper bound, where
    twin is equality (so kill_needs_twin refutes it too: review 9, R9F-4); D (version 10)

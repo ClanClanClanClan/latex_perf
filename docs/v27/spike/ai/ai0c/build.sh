@@ -182,6 +182,11 @@ else
   exc+=("twin/G.txt's provenance: no pdftex.web with the pinned sha256 here")
   echo "gscan: LIMIT (NOTE §7): no pdftex.web with sha256 $wsha at $web, so twin/G.txt is NOT CHECKED here"
 fi
+# what no copy checks (version 12, part 3): pdfTeX is built from pdftex.web with web2c's
+# change files tied in (pdftexdir/change-files.txt: tex.ch0, tex.ch, tex.ch1, tex.pch, and
+# feature files), which the scan does not read; gscan.py takes the three names it needs from
+# tex.ch by hand, cited (EXT_MACROS, EXT_GLOBALS)
+echo "gscan: LIMIT (NOTE §7): the scan reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand)"
 for f in $FILES Check; do
   coqc -Q $H2 PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"
@@ -332,20 +337,34 @@ echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's s
 #    Definition fills it from the head); every other `_` still is; (e) a `?` is refused
 #    where it begins an existential (`?x`, `?[x]`), not in `=?`, `<?` or `?=`; (f) the
 #    preamble imports Uint63, so that the toys' primitive integers print and parse.
+#    Since version 12 (review 11, R11T-1): checkv.pl strips comments as Coq lexes them,
+#    strings inside comments included, as decl.pl does: `(* "(*" *) ... (* "*)" *)` is two
+#    comments with code between them, which version 11's stripper read as one comment, so
+#    an Import and a Definition there compiled into Check unseen (review11/trust/pc1). And
+#    stage 4's audit compares the Check library's constants, as `Search _ inside AI0c.Check`
+#    lists them, with the bindings checkv.pl parsed (its T and P lines): a constant of
+#    Check that checkv.pl did not see fails, by name.
 cat > $tmpd/checkv.pl <<'PERL'
 use strict; use warnings; use Digest::SHA;
 my ($file, $man, $dman, $stand, @files) = @ARGV; my %F = map { $_ => 1 } @files;
 open my $fh, '<', $file or die "cannot read $file\n"; local $/; my $s = <$fh>; close $fh;
 open my $mh, '<', $man or die "cannot read the manifest $man\n"; my $m = <$mh> // ''; close $mh;
 open my $dh, '<', $dman or die "cannot read the manifest $dman\n"; my $dm = <$dh> // ''; close $dh;
-my ($t, $d) = ('', 0);                     # strip comments; Coq's nest
+# strip the comments as Coq lexes them (version 12; review 11, R11T-1): comments nest, and
+# a string literal is lexed inside a comment as outside one, so a "(*" or "*)" in it opens or
+# closes nothing (decl.pl's lexer, stage 1); a string outside every comment is kept, and
+# refused below
+my ($t, $d, $q) = ('', 0, 0);              # comment depth, inside a string
 for (my $i = 0; $i < length $s; $i++) {
-  my $two = substr($s, $i, 2);
+  my $c = substr($s, $i, 1); my $two = substr($s, $i, 2);
+  if ($q) { if ($two eq '""') { $t .= '""' unless $d; $i++; next } $q = 0 if $c eq '"'; $t .= $c unless $d; next }
+  if ($c eq '"') { $q = 1; $t .= $c unless $d; next }
   if ($two eq '(*') { $d++; $i++; next }
   if ($d && $two eq '*)') { $d--; $i++; next }
-  $t .= substr($s, $i, 1) unless $d;
+  $t .= $c unless $d;
 }
 $d == 0 or die "an unclosed comment\n";
+$q and die "an unclosed string literal\n";
 $t =~ /"/ and die "a string literal\n";
 $t =~ /ltac/ and die "a tactic in a statement\n";
 my $pre = "From Coq Require Import ZArith List Uint63.\nFrom AI0c Require " . join(' ', @files)
@@ -784,6 +803,9 @@ echo "stdlib: LIMIT (NOTE §7): nothing compares this sha256; a changed library 
 #    assumption used must be, by About's "Expands to", one of the names Coq's three
 #    primitive files declare with `Primitive`: the whitelist is read from the installed
 #    files, so an Axiom of PArray (array_ext, ...) fails (A5-3).
+#    Since version 12 (review 11, R11T-1): Check's Search entries must be exactly the
+#    bindings checkv.pl parsed at stage 3, both ways, and a constant that is only one of
+#    them is named.
 wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt63 \
                  Floats/PrimFloat:Coq.Floats.PrimFloat Array/PArray:Coq.Array.PArray; do
   awk -v base=${spec#*:} '
@@ -812,7 +834,22 @@ for f in $AUD; do
     echo "FAIL: $f: $nent Search entries, $ok of the form $f.<name> (a nested module's name is refused)"; exit 1
   fi
   for e in ${(f)entries}; do names+=("AI0c.${e%%:*}"); done
+  if [[ $f == Check ]]; then
+    # version 12 (review 11, R11T-1): the Check library's constants are exactly the bindings
+    # checkv.pl parsed (stage 3's T and P lines), so nothing compiles into Check that the
+    # form check, Stand.v and the manifests did not see
+    cc=(${(o)${(f)"$(print -r -- "$entries" | sed 's/:.*//; s/^Check\.//')"}})
+    cp=(${(o)tb} ${pb}); cp=(${(o)cp})
+    if [[ ${(j: :)cc} != ${(j: :)cp} ]]; then
+      for x in ${cc:|cp}; do echo "compiled into Check, not parsed by checkv.pl: Check.$x"; done
+      for x in ${cp:|cc}; do echo "parsed by checkv.pl, not compiled into Check: Check.$x"; done
+      echo "FAIL: the Check library's ${#cc} constants are not the ${#cp} bindings checkv.pl parsed"; exit 1
+    fi
+    ncheck=${#cc}
+  fi
 done
+(( ${ncheck:-0} == nbind )) || { echo "FAIL: the Check library's constants were not compared with checkv.pl's bindings"; exit 1; }
+echo "audit: the Check library's $ncheck constants are exactly the bindings checkv.pl parsed"
 nsearch=${#names}
 names+=($cheads $cnames)
 n=${#names}

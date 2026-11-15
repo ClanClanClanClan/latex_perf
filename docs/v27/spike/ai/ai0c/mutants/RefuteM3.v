@@ -8,7 +8,7 @@ Definition toy_late (f : nat) : PassRes nat :=
 Theorem m3_wrong : ~ loop_rel_agrees_stmt.
 Proof.
   intros H. destruct (H nat toy_late 0%nat
-                   ltac:(intros f rc0 f' Hx; unfold toy_late in Hx; destruct (Nat.ltb f 3); discriminate Hx))
+                   ltac:(intros f; unfold toy_late; destruct (Nat.ltb f 3); exact I))
     as [[_ Hr] _].
   assert (D : exists e, LoopRel (rel_of toy_late) 0 0%nat VCompiles e).
   { exists None.

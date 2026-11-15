@@ -6,7 +6,13 @@
    decides the document, so no KILL, while under version 11's class (every pass's triple
    exact) the KILL holds (lo_no_page_split, lo_treatment, lo_no_kill, lo_v11_kill); and, on
    a split shown only through the second pass's files, the graded PageSplit and the KILL
-   where version 11's first-pass split fails (fw_page_split, fw_kill, fw_no_split11). Part
+   where version 11's first-pass split fails (fw_page_split, fw_kill, fw_no_split11).
+   Version 13 (part 1; review 12, R12K-1): H (c) ports review 12's Rc.v: on a document whose
+   first-pass rc moves with layout while its graded outcome does not, neither split holds
+   and version 13's KILL fails by its split conjunct (rc_no_kill_split), a treatment ending
+   that pass with two alternatives decides it (rc_treatment, rc_no_kill) and PASS holds on
+   [d0] (rc_pass), while under version 12's class and version 12's KILL, the weakening, the
+   KILL holds (rc_kill12, rc_summary). Part
    2 (R11F-2, R11X-1): I ports CatConflict.v under version 11's bounds (one reached
    configuration with a twin of another \catcode: no admissible pair, no PASS, no KILL;
    cat_conflict11, cat_conflict11_no_pass_no_kill), its premise unsatisfiable on twinK
@@ -1545,7 +1551,7 @@ Theorem wide_rest :
   (forall K : Kernel Lsplit Rsplit, Treatment Esplit Osplit Wtoy Lsplit Rsplit Isplit obs_wide K ->
      is_outside (decide_doc Lsplit Rsplit K d0) = true).
 Proof.
-  destruct split_kill as [_ [Hk0 Hall]].
+  destruct split_kill as [_ [Hk0 [_ Hall]]].
   split; [intros c; repeat split|].
   split; [intros c c' (H1 & H2 & H3); repeat split; congruence|].
   split; [intros c1 c2 c3 (H1 & H2 & H3) (G1 & G2 & G3); repeat split; congruence|].
@@ -2453,21 +2459,22 @@ Definition PageSplit11 (O : Observation) (W : World) (L : Layout) (R : Resumable
         ~ (rc = rc' /\ pdf = pdf' /\ err = err').
 
 (* Version 11's KILL route, for version 11's class: a treatment that ends every pass with its
-   exact triple (no PEndedRc) is Outside wherever version 11's first-pass split holds.
-   Version 11's own proof (treatment_outside_if_page_split at f50969f5), with the class as a
-   premise. *)
+   exact triple (StatesTriple: no PEndedRc and, since version 13, no set of alternatives) is
+   Outside wherever version 11's first-pass split holds. Version 11's own proof
+   (treatment_outside_if_page_split at f50969f5), with the class as a premise. *)
 Theorem v11_outside_if_page_split11 : forall E O W L R Inv same_obs d,
   ObsAdmissible W L R Inv same_obs -> PageSplit11 O W L R Inv same_obs d ->
   forall K : Kernel L R, Treatment E O W L R Inv same_obs K ->
-    (forall cfg B f rc0 f', kpass L R K cfg B f <> PEndedRc rc0 f') ->
+    (forall cfg B f, StatesTriple (kpass L R K cfg B f)) ->
     is_outside (decide_doc L R K d) = true.
 Proof.
   intros E O W L R Inv same_obs d Ha Hsplit K [Hob [Hdr [Hpin [Hg _]]]] Hx.
   unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
   unfold decide, protocol_loop, max_passes.
-  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f'|rc0 f'] eqn:Hk.
+  pose proof (Hx cfg B (k_init_files K cfg)) as Hst.
+  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f'|rc0 f'|alts] eqn:Hk;
+    simpl in Hst; try contradiction.
   { rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity. }
-  2: { exfalso. exact (Hx _ _ _ _ _ Hk). }
   exfalso.
   unfold kpass in Hk. destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0;
     [|discriminate].
@@ -2504,8 +2511,8 @@ Proof.
   assert (Hbc' : AtBoundary L R c') by exact (admissible_boundary W L R Inv same_obs Ha c_s c' Hs Hbs').
   pose proof (main E O W L R K Inv (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob
                    B _ n' Hno) as [Hm _].
-  destruct (Hm [] a' c_s Hics Hga' Hbs' I Hf') as (r1 & st & Hh & -> & <- & <- & _).
-  destruct (Hm [] a' c' Hi' Hgc' Hbc' I Hf') as (r2 & st' & Hh2 & -> & Hpdf' & Herr' & _).
+  destruct (Hm [] a' c_s Hics Hga' Hbs' I Hf') as (r1 & st & Hh & al1 & [<-|[]] & -> & <- & <- & _).
+  destruct (Hm [] a' c' Hi' Hgc' Hbc' I Hf') as (r2 & st' & Hh2 & al2 & [<-|[]] & -> & Hpdf' & Herr' & _).
   assert (E1 : RunEnds O R c_s rc (ob_pdf O st) (ob_err O st)) by (exists st; auto).
   assert (E2 : RunEnds O R c' rc (ob_pdf O st) (ob_err O st))
     by (exists st'; rewrite Hpdf', Herr'; auto).
@@ -2632,11 +2639,11 @@ Lemma klo_decides : decide_doc Lsplit (Rh out_lo) Klo d0 = KReady.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Klo is a treatment that decides d0, and it ends a pass with PEndedRc: it is not in
-   version 11's class. *)
+   version 11's class (StatesTriple, every pass's triple stated). *)
 Theorem lo_treatment :
   Treatment (Eh out_lo) Oh Wtoy Lsplit (Rh out_lo) (Ih out_lo) hg_twin Klo /\
   is_outside (decide_doc Lsplit (Rh out_lo) Klo d0) = false /\
-  ~ (forall cfg B f rc0 f', kpass Lsplit (Rh out_lo) Klo cfg B f <> PEndedRc rc0 f').
+  ~ (forall cfg B f, StatesTriple (kpass Lsplit (Rh out_lo) Klo cfg B f)).
 Proof.
   split; [|split; [rewrite klo_decides; reflexivity|]].
   - split; [exact klo_obligations|]. split; [exact klo_design|]. split; [exact klo_pinned|].
@@ -2644,13 +2651,13 @@ Proof.
             split; [rewrite <- H1; exact Hpc|rewrite <- H4; exact Hf]|].
     split; [intros B u c c' _ _ (H1 & _) _ [Ha Hp]; split; [exact Ha|rewrite <- H1; exact Hp]|].
     intros key cs _ c c' _ _ _ _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
-  - intros H. apply (H d0 tt false false true). vm_compute. reflexivity.
+  - intros H. specialize (H d0 tt false). vm_compute in H. exact H.
 Qed.
 
 (* So the KILL does not hold on d0. *)
 Theorem lo_no_kill : ~ ai0c_kill_stmt (Eh out_lo) Oh Wtoy Lsplit (Rh out_lo) (Ih out_lo) hg_twin d0.
 Proof.
-  intros [_ [_ Hall]]. destruct lo_treatment as [HT [Hd _]]. rewrite (Hall Klo HT) in Hd.
+  intros [_ [_ [_ Hall]]]. destruct lo_treatment as [HT [Hd _]]. rewrite (Hall Klo HT) in Hd.
   discriminate.
 Qed.
 
@@ -2695,9 +2702,9 @@ Proof.
   - intros (_ & _ & H). discriminate H.
 Qed.
 
-(* Under version 11's class, stated as the weakening (a treatment with no PEndedRc pass), the
-   KILL holds on d0: the same pinned Klo decides it, and every treatment in the class is
-   Outside. *)
+(* Under version 11's class, stated as the weakening (a treatment that states every pass's
+   triple, StatesTriple), the KILL holds on d0, in version 12's form (no split conjunct): the
+   same pinned Klo decides it, and every treatment in the class is Outside. *)
 Theorem lo_v11_kill :
   ObsAdmissible Wtoy Lsplit (Rh out_lo) (Ih out_lo) hg_twin /\
   (exists K0 : Kernel Lsplit (Rh out_lo),
@@ -2706,7 +2713,7 @@ Theorem lo_v11_kill :
      is_outside (decide_doc Lsplit (Rh out_lo) K0 d0) = false) /\
   (forall K : Kernel Lsplit (Rh out_lo),
      Treatment (Eh out_lo) Oh Wtoy Lsplit (Rh out_lo) (Ih out_lo) hg_twin K ->
-     (forall cfg B f rc0 f', kpass Lsplit (Rh out_lo) K cfg B f <> PEndedRc rc0 f') ->
+     (forall cfg B f, StatesTriple (kpass Lsplit (Rh out_lo) K cfg B f)) ->
      is_outside (decide_doc Lsplit (Rh out_lo) K d0) = true).
 Proof.
   split; [exact (h_admissible out_lo)|]. split.
@@ -2955,6 +2962,545 @@ Proof.
   destruct (h_halt_out out_fw _ _ _ _ _ Hh') as [b' [-> ->]].
   rewrite Hio in Hp, He, Hne. rewrite Hio' in Hp', He', Hne. subst.
   apply Hne. destruct b, b'; cbn; repeat split.
+Qed.
+
+(* ------------------------------------------------- (c) an rc bit that layout moves *)
+
+(* Version 13 (review 12, R12K-1; review 12's ~/.cache/lp-ai0c/review12/killmeaning/coq/Rc.v,
+   sha256 58ab3912..., ported): version 12's class made a kernel fix, of every pass of the loop
+   it ended, whether its rc is 0 (EndsRc rc0, PEndedRc rc0), while the graded outcome need
+   not depend on that bit, since a confirmed pass and a retried one can reach the same
+   (verdict, cause). On review 12's constructed rg0/rg1 (\looseness=0 against =1 over review
+   10's pt0 with lo0's \seen gate) the first pass's rc moves with layout and both continuations
+   compile [M: review12/killmeaning/tex/proto.out]. The toy, on §H's step*: on a pass from no
+   files the bit layout sets decides the rc only, 0 with a PDF or 1 with an error and no PDF;
+   both write the aux file; every pass from the aux file compiles.
+   - Neither version 12 split holds: every configuration of every pass the protocol runs, in
+     either role, grades VCompiles with no cause (rc_graded, rc_no_page_split,
+     rc_no_body_split), so version 13's KILL, which holds a split as a conjunct, fails by that
+     conjunct alone (rc_no_kill_split).
+   - Krc ends the first pass with TWO alternatives (rc 0 with a PDF; rc 1 with the error), the
+     same files, and never reads the bit: it is a treatment that decides d0, outside version
+     12's class (rc_treatment), so no treatment is Outside and the KILL fails by its last
+     conjunct too (rc_no_kill), and PASS holds on [d0] (rc_pass).
+   - Under version 12's class (no set of alternatives, stated as the premise) and version 12's
+     KILL (no split conjunct), the weakening: the KILL holds (rc_kill12, through
+     rc_v12_outside, review 12's rc_every_treatment_outside, and K0rc, review 12's pinned
+     kernel that reads the bit). rc_summary collects it. *)
+
+Definition out_rc (b : bool) (x : io) : Z * state :=
+  match io_fs x with
+  | [] => if b then (0, hst 0 true [aux1] x) else (1, hst 1 false [aux1] x)
+  | _ :: _ => (0, hst 0 true (io_fs x) x)
+  end.
+
+(* The protocol's loop on d0: only its first pass is a pass of the loop (rc 0). *)
+Lemma rc_loop : forall k fs, LoopPass (Eh out_rc) Oh Wtoy d0 k fs -> k = 0%nat /\ fs = [].
+Proof.
+  intros k fs H. induction H as [|k fs rc pdf err fs' H IH Hpass Hrc Hk].
+  - split; reflexivity.
+  - destruct IH as [-> ->]. pose proof (h_pass_only out_rc d0 [] _ Hpass) as Hq.
+    cbn in Hq. injection Hq as -> _ _ _. exfalso. apply Hrc. reflexivity.
+Qed.
+
+(* The graded outcome of every configuration of a pass the protocol runs on d0, in its role,
+   whatever its bit: VCompiles, no cause. *)
+Lemma rc_graded : forall ro fs c v e, RunsAs (Eh out_rc) Oh Wtoy d0 ro fs ->
+  sc_io c = pass_io Wtoy d0 fs -> GradedIn (Eh out_rc) Oh Wtoy (Rh out_rc) d0 ro c v e ->
+  v = VCompiles /\ e = None.
+Proof.
+  assert (Hcomp : LoopRel (Pass (Eh out_rc) Oh Wtoy d0) 1 [aux1] VCompiles None).
+  { change VCompiles with (verdict_of 0 true).
+    eapply lr_confirm with (s' := [aux1]) (s'' := [aux1]) (pdf := true) (err := None);
+      exact (h_pass out_rc d0 [aux1]). }
+  assert (Hpf : forall s r1 r2, Pass (Eh out_rc) Oh Wtoy d0 s r1 ->
+                  Pass (Eh out_rc) Oh Wtoy d0 s r2 -> r1 = r2)
+    by exact (pass_functional _ _ _ (h_fuel out_rc) d0).
+  intros ro fs c v e Hruns Hio (rc & st & Hh & Hg).
+  destruct (h_halt_out out_rc _ _ _ _ _ Hh) as [b [-> ->]]. rewrite Hio in Hg.
+  destruct ro as [k|].
+  - destruct (rc_loop k fs Hruns) as [-> ->].
+    destruct b; cbn in Hg; inversion Hg; subst;
+      try (exfalso; match goal with H : 0 <> 0 |- _ => exact (H eq_refl) end);
+      try (exfalso; unfold max_passes in *; lia).
+    + match goal with H : Pass _ _ _ _ _ _ |- _ =>
+        pose proof (h_pass_only out_rc d0 _ _ H) as Hq end.
+      cbn in Hq. injection Hq as -> -> -> _. split; reflexivity.
+    + match goal with H : LoopRel _ _ _ _ _ |- _ =>
+        exact (looprel_functional _ Hpf _ _ _ _ H _ _ Hcomp) end.
+  - destruct Hruns as (k & fs0 & pdf & err & Hlp & Hpass).
+    destruct (rc_loop k fs0 Hlp) as [-> ->].
+    pose proof (h_pass_only out_rc d0 [] _ Hpass) as Hq. cbn in Hq.
+    injection Hq as _ _ Hfs. subst fs.
+    destruct b; cbn in Hg; destruct Hg as [-> ->]; split; reflexivity.
+Qed.
+
+Theorem rc_no_page_split : ~ PageSplit (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0.
+Proof.
+  intros (ro & fs & c_b & c_s & Hruns & Hrb & _ & Hbcs & _ & c' & _ & Hs &
+          v & e & v' & e' & G1 & G2 & Hne).
+  assert (Hio : sc_io c_s = pass_io Wtoy d0 fs)
+    by exact (h_io out_rc _ _ (reach_trans _ _ _ _ Hrb Hbcs)).
+  assert (Hio' : sc_io c' = pass_io Wtoy d0 fs)
+    by (destruct Hs as (_ & _ & _ & H4 & _); congruence).
+  destruct (rc_graded ro fs c_s v e Hruns Hio G1) as [-> ->].
+  destruct (rc_graded ro fs c' v' e' Hruns Hio' G2) as [-> ->].
+  apply Hne. auto.
+Qed.
+
+Theorem rc_no_body_split : ~ BodySplit (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0.
+Proof.
+  intros (ro & fs & Hruns & Hsplit).
+  assert (Hnl : NotLate Lsplit (Rh out_rc) d0 (pass_io Wtoy d0 fs)
+                        (mkSC 1 false 1 17 (pass_io Wtoy d0 fs))).
+  { unfold NotLate. apply until_eq_end with (P := BodyStart Lsplit (Rh out_rc) d0).
+    exact (h_pinned_gen out_rc (BodyStart Lsplit (Rh out_rc) d0) d0 fs _ 1 17 pos_d0
+             (fun _ => iff_refl _) (h_a0_until out_rc d0 fs 1 17 pos_d0)). }
+  assert (Hb : AtBoundary Lsplit (Rh out_rc) (mkSC 1 false 1 17 (pass_io Wtoy d0 fs)))
+    by (left; exists 0, 1, 17, 0, [], None; split; reflexivity).
+  destruct (Hsplit _ Hnl Hb) as (c' & _ & Hs & v & e & v' & e' & G1 & G2 & Hne).
+  assert (Hio' : sc_io c' = pass_io Wtoy d0 fs)
+    by (destruct Hs as (_ & _ & _ & H4 & _); exact (eq_sym H4)).
+  destruct (rc_graded ro fs (mkSC 1 false 1 17 (pass_io Wtoy d0 fs)) v e Hruns eq_refl G1)
+    as [-> ->].
+  destruct (rc_graded ro fs c' v' e' Hruns Hio' G2) as [-> ->].
+  apply Hne. auto.
+Qed.
+
+(* Version 13's KILL fails on d0 by its split conjunct alone. *)
+Theorem rc_no_kill_split : ~ ai0c_kill_stmt (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0.
+Proof. intros (_ & _ & [Hs|Hs] & _); [exact (rc_no_body_split Hs)|exact (rc_no_page_split Hs)]. Qed.
+
+(* The treatment: Klo's states (the phase, and whether the pass starts from the aux file), on
+   out_rc. From no aux file it ends the pass with TWO alternatives, rc 0 with a PDF and no
+   error, or rc 1 with no PDF and the error [1], the aux file written either way; it never
+   reads the bit. *)
+Definition Krc : Kernel Lsplit (Rh out_rc) :=
+  mkKernel Lsplit (Rh out_rc) (bool * bool) bool (bool * option bool) bool bool unit Doc unit unit
+    kparse (fun _ => false) (fun _ f => Some (false, f))
+    (fun a w => (fst w, match snd w with Some h => h | None => snd a end)) (fun a => snd a)
+    (fun _ a => CutSeg (mkSeg (fst a) []))
+    [(mkKey false [], [(true, Post (true, None) (fun _ => []));
+                       (false, Post (true, None) (fun _ => []))]);
+     (mkKey true [], [(true, Ends 0 true None (true, Some true));
+                      (false, EndsAlt [AExact 0 true None (true, Some true);
+                                       AExact 1 false (Some (mkErr [1] [] None)) (true, Some true)])])]
+    (fun _ _ => true) Bool.eqb (fun g a _ => Some (Bool.eqb g (snd a)))
+    (fun _ dl => match dl with [] => true | _ :: _ => false end)
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun a c => (if fst a then sc_pc c = 2%nat else sc_pc c = 1%nat) /\
+                io_fs (sc_io c) = files_lo (snd a))
+    (fun f fs => fs = files_lo f) (fun _ _ _ => True)
+    (fun g c _ => io_fs (sc_io c) = files_lo g)
+    (fun _ u c => sg_args u = [] /\ (if sg_kind u then sc_pc c = 2%nat else sc_pc c = 1%nat))
+    (fun _ _ c c' => PageStart (Rh out_rc) c /\ PageEnd (Rh out_rc) c')
+    (fun d _ c => BodyStart Lsplit (Rh out_rc) d c)
+    (fun d => mkInst (e_rev (Eh out_rc)) (io_char_signed (w_doc_io Wtoy d))
+                     (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
+    (fun _ _ => None).
+
+Lemma krc_obligations : Obligations (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) Krc.
+Proof.
+  constructor.
+  - exact (h_fuel out_rc).
+  - exact (h_ai7 out_rc).
+  - exact (h_lev out_rc).
+  - intros key cs Hin. destruct Hin as [Heq|[Heq|[]]]; injection Heq as <- <-.
+    + (* the body's segment: one step to the page builder's entry *)
+      intros B u c a r Hsk _ [Hpc Hf] _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]].
+      apply Bool.eqb_prop in Hsk. cbn in Hsk. rewrite <- Hsk in Hocc.
+      destruct c as [pc bit l co x]; destruct a as [ph h]. cbn in Hocc, Hpc, Hf. subst pc.
+      destruct ph; [discriminate Hpc|].
+      assert (Hr : r = Post (true, None) (fun _ => [])).
+      { destruct pre as [|e1 [|e2 pre]]; cbn in Hcs.
+        - inversion Hcs; subst; reflexivity.
+        - inversion Hcs; subst; reflexivity.
+        - destruct pre; discriminate. }
+      subst r. cbn. intros _ _.
+      exists (mkSC 2 (pre_bit (io_stdin x)) l co x). split; [|split; [apply h_hist|split]].
+      * apply until_one; [split; [apply h_hist|intros g' pk en []]|reflexivity|].
+        right; left. reflexivity.
+      * intros g' pk en [].
+      * cbn. split; [reflexivity|exact Hf].
+    + (* the entry's segment: the run halts as out_rc says, in one of the alternatives *)
+      intros B u c a r Hsk _ [Hpc Hf] _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]].
+      apply Bool.eqb_prop in Hsk. cbn in Hsk. rewrite <- Hsk in Hocc.
+      destruct c as [pc bit l co x]; destruct a as [ph h]. cbn in Hocc, Hpc, Hf, Hgm. subst pc.
+      destruct ph; [|discriminate Hpc].
+      rewrite Hf in Hgm. apply files_lo_inj in Hgm.
+      destruct pre as [|e1 [|e2 pre]]; cbn in Hcs.
+      * inversion Hcs; subst. cbn in Hf |- *.
+        exists (hst 0 true [aux1] x). split; [|auto].
+        apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+      * inversion Hcs; subst. cbn in Hf |- *. destruct bit.
+        -- exists 0, (hst 0 true [aux1] x). split.
+           ++ apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+           ++ exists (AExact 0 true None (true, Some true)). split; [left; reflexivity|].
+              cbn. auto.
+        -- exists 1, (hst 1 false [aux1] x). split.
+           ++ apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+           ++ exists (AExact 1 false (Some (mkErr [1] [] None)) (true, Some true)).
+              split; [right; left; reflexivity|]. cbn. auto.
+      * destruct pre; discriminate.
+  - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros g [ph h] u bb B Hge [pc bit l co x] [_ Hf] _ _. injection Hge as <-. cbn in *.
+    rewrite Hf. split; [intros H; apply files_lo_inj in H; subst; apply Bool.eqb_reflx|].
+    intros H. apply Bool.eqb_prop in H. subst. reflexivity.
+  - intros B [ph h] c [Hpc _] _. cbn. split; [reflexivity|]. destruct ph; exact Hpc.
+  - intros a c _. split; [intros d H; discriminate|intros d []].
+  - intros B u c c' [_ Hpe]. right; right; right. exists false. exact Hpe.
+  - intros [ph h] c [Hpc _]. eexists. split; reflexivity.
+  - intros a dl c Hcap _. destruct dl; [|discriminate].
+    split; [intros g lim []|intros g pk en []].
+  - intros d cfg B f fs a Hp Hgf Ha0. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    injection Ha0 as <-. exists (mkSC 1 false bl bc (pass_io Wtoy d fs)). split.
+    + exact (h_a0_until out_rc d fs bl bc E).
+    + split; [left; exists 0, bl, bc, 0, [], None; split; reflexivity|].
+      split; [apply h_hist|]. cbn. split; [reflexivity|exact Hgf].
+  - intros d cfg B _. reflexivity.
+  - intros d cfg B H. destruct (kparse_some _ _ _ H) as [-> _]. repeat split.
+Qed.
+
+Lemma krc_design : DesignRequirements Wtoy Lsplit (Rh out_rc) Krc.
+Proof.
+  constructor.
+  - intros av l s1 s2 _. split; intros _; exact I.
+  - intros B [k args] c a _ _ [Hargs _] i arg Hn. cbn in Hargs, Hn. subst args.
+    destruct i; discriminate.
+  - intros a c _ cid cv [].
+  - split.
+    + intros B u c c' Hp. split; [intros [_ H]; exact H|intros H; split; assumption].
+    + intros a c _ _. split; reflexivity.
+  - intros d fs. reflexivity.
+Qed.
+
+Lemma krc_pinned : Pinned Wtoy Lsplit (Rh out_rc) Krc.
+Proof. intros d cfg B f fs a c Hp _ _ H. exact (h_kparse out_rc d cfg B fs c Hp H). Qed.
+
+Lemma krc_decides : decide_doc Lsplit (Rh out_rc) Krc d0 = KReady.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Krc is a treatment that decides d0, and it ends a pass with a set of alternatives: it is
+   not in version 12's class. *)
+Theorem rc_treatment :
+  Treatment (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin Krc /\
+  is_outside (decide_doc Lsplit (Rh out_rc) Krc d0) = false /\
+  ~ (forall cfg B f alts, kpass Lsplit (Rh out_rc) Krc cfg B f <> PEndedAlt alts).
+Proof.
+  split; [|split; [rewrite krc_decides; reflexivity|]].
+  - split; [exact krc_obligations|]. split; [exact krc_design|]. split; [exact krc_pinned|].
+    split; [intros a c c' _ _ (H1 & _ & _ & H4 & _) _ [Hpc Hf];
+            split; [rewrite <- H1; exact Hpc|rewrite <- H4; exact Hf]|].
+    split; [intros B u c c' _ _ (H1 & _) _ [Ha Hp]; split; [exact Ha|rewrite <- H1; exact Hp]|].
+    intros key cs _ c c' _ _ _ _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros H. apply (H d0 tt false
+      [AExact 0 true None true; AExact 1 false (Some (mkErr [1] [] None)) true]).
+    vm_compute. reflexivity.
+Qed.
+
+(* So version 13's KILL fails on d0 by its last conjunct too. *)
+Theorem rc_no_kill : ~ ai0c_kill_stmt (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0.
+Proof.
+  intros [_ [_ [_ Hall]]]. destruct rc_treatment as [HT [Hd _]]. rewrite (Hall Krc HT) in Hd.
+  discriminate.
+Qed.
+
+(* Every configuration of hstep's toys halts. *)
+Lemma h_all_halt : forall out c, Halts (Rh out) c.
+Proof.
+  intros out [[|[|pc]] b l co x]; do 2 eexists.
+  - do 2 (eapply hb_more; [exact I|reflexivity|intros []|]). apply hb_now; [exact I|reflexivity].
+  - eapply hb_more; [exact I|reflexivity|intros []|]. apply hb_now; [exact I|reflexivity].
+  - apply hb_now; [exact I|reflexivity].
+Qed.
+
+(* And PASS holds on [d0]: Krc decides it, its passes reach its body start, and its twins
+   halt. *)
+Theorem rc_pass : ai0c_pass_stmt (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin [] [d0].
+Proof.
+  split; [exact (h_admissible out_rc)|]. exists Krc. split; [exact (proj1 rc_treatment)|]. split.
+  - intros w [].
+  - constructor; [|constructor]. split; [|split].
+    + split.
+      * destruct (h_c1_body_start out_rc d0 (io_fs (w_doc_io Wtoy d0)) 1 17 pos_d0) as [Hs Hb].
+        exists (mkSC 1 false 1 17 (pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0)))).
+        split; [eapply reach_step; [exact Hs|constructor]|exact Hb].
+      * intros fs _. destruct (h_c1_body_start out_rc d0 fs 1 17 pos_d0) as [Hs Hb].
+        exists (mkSC 1 false 1 17 (pass_io Wtoy d0 fs)).
+        split; [eapply reach_step; [exact Hs|constructor]|exact Hb].
+    + intros fs _ c _ _ c' _ _. exact (h_all_halt out_rc c').
+    + rewrite krc_decides. reflexivity.
+Qed.
+
+(* A pinned kernel that may see everything decides d0: it reads the bit at the entry. Its
+   abstract state is (phase, bit, aux file present); w = 0 moves to the entry, 1 writes the
+   aux file, 2 keeps the files. Review 12's K0rc, verbatim but for its name's file. *)
+Definition K0rc : Kernel Lsplit (Rh out_rc) :=
+  mkKernel Lsplit (Rh out_rc) (bool * bool * bool) bool nat bool (bool * bool) unit Doc unit unit
+    kparse (fun _ => false) (fun d f => Some (false, pre_bit (d_main d), f))
+    (fun a w => match w with
+                | O => (true, snd (fst a), snd a)
+                | 1%nat => (fst (fst a), snd (fst a), true)
+                | _ => a
+                end)
+    (fun a => snd a)
+    (fun _ a => CutSeg (mkSeg (fst (fst a)) []))
+    [(mkKey false [], [((false, false), Post 0%nat (fun _ => []));
+                       ((false, true), Post 0%nat (fun _ => []));
+                       ((true, false), Post 0%nat (fun _ => []));
+                       ((true, true), Post 0%nat (fun _ => []))]);
+     (mkKey true [], [((false, true), Ends 0 true None 1%nat);
+                      ((false, false), Ends 1 false (Some (mkErr [1] [] None)) 1%nat);
+                      ((true, true), Ends 0 true None 2%nat);
+                      ((true, false), Ends 0 true None 2%nat)])]
+    (fun _ _ => true) Bool.eqb
+    (fun g a _ => Some (Bool.eqb (fst g) (snd a) && Bool.eqb (snd g) (snd (fst a))))
+    (fun _ dl => match dl with [] => true | _ :: _ => false end)
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun a c => (if fst (fst a) then sc_pc c = 2%nat /\ sc_bit c = snd (fst a)
+                 else sc_pc c = 1%nat /\ pre_bit (io_stdin (sc_io c)) = snd (fst a)) /\
+                io_fs (sc_io c) = files_lo (snd a))
+    (fun f fs => fs = files_lo f) (fun _ _ _ => True)
+    (fun g c u => io_fs (sc_io c) = files_lo (fst g) /\
+                  (if sg_kind u then sc_bit c else pre_bit (io_stdin (sc_io c))) = snd g)
+    (fun _ u c => sg_args u = [] /\ (if sg_kind u then sc_pc c = 2%nat else sc_pc c = 1%nat))
+    (fun _ _ c c' => PageStart (Rh out_rc) c /\ PageEnd (Rh out_rc) c')
+    (fun d _ c => BodyStart Lsplit (Rh out_rc) d c)
+    (fun d => mkInst (e_rev (Eh out_rc)) (io_char_signed (w_doc_io Wtoy d))
+                     (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
+    (fun _ _ => None).
+
+Lemma k0rc_obligations : Obligations (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) K0rc.
+Proof.
+  constructor.
+  - exact (h_fuel out_rc).
+  - exact (h_ai7 out_rc).
+  - exact (h_lev out_rc).
+  - intros key cs Hin. destruct Hin as [Heq|[Heq|[]]]; injection Heq as <- <-.
+    + intros B u c a r Hsk _ [Hpb Hf] _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]].
+      apply Bool.eqb_prop in Hsk. cbn in Hsk. rewrite <- Hsk in Hocc.
+      destruct c as [pc bit l co x]; destruct a as [[ph b] h]. cbn in Hocc, Hpb, Hf. subst pc.
+      destruct ph; [destruct Hpb as [Hpb _]; discriminate Hpb|]. destruct Hpb as [_ Hb].
+      assert (Hr : r = Post 0%nat (fun _ => [])).
+      { destruct pre as [|e1 [|e2 [|e3 [|e4 pre]]]]; cbn in Hcs.
+        - inversion Hcs; subst; reflexivity.
+        - inversion Hcs; subst; reflexivity.
+        - inversion Hcs; subst; reflexivity.
+        - inversion Hcs; subst; reflexivity.
+        - destruct pre; discriminate. }
+      subst r. cbn. intros _ _.
+      exists (mkSC 2 (pre_bit (io_stdin x)) l co x). split; [|split; [apply h_hist|split]].
+      * apply until_one; [split; [apply h_hist|intros g' pk en []]|reflexivity|].
+        right; left. reflexivity.
+      * intros g' pk en [].
+      * cbn. split; [split; [reflexivity|exact Hb]|exact Hf].
+    + intros B u c a r Hsk _ [Hpb Hf] _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]].
+      apply Bool.eqb_prop in Hsk. cbn in Hsk. rewrite <- Hsk in Hocc.
+      destruct c as [pc bit l co x]; destruct a as [[ph b] h]. cbn in Hocc, Hpb, Hf, Hgm.
+      rewrite <- Hsk in Hgm. subst pc.
+      destruct ph; [|destruct Hpb as [Hpb _]; discriminate Hpb]. destruct Hpb as [_ Hb].
+      subst bit. destruct Hgm as [Hgf Hgb]. rewrite Hf in Hgf. apply files_lo_inj in Hgf.
+      destruct pre as [|e1 [|e2 [|e3 [|e4 pre]]]]; cbn in Hcs.
+      * inversion Hcs; subst. cbn in Hf |- *.
+        exists (hst 0 true [aux1] x). split; [|auto].
+        apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+      * inversion Hcs; subst. cbn in Hf |- *.
+        exists (hst 1 false [aux1] x). split; [|auto].
+        apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+      * inversion Hcs; subst. cbn in Hf |- *.
+        exists (hst 0 true [aux1] x). split; [|auto].
+        apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+      * inversion Hcs; subst. cbn in Hf |- *.
+        exists (hst 0 true [aux1] x). split; [|auto].
+        apply hb_now; [exact I|]. cbn. unfold out_rc. rewrite Hf. reflexivity.
+      * destruct pre; discriminate.
+  - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros [g1 g2] [[ph b] h] [sk args] bb B Hge [pc bit l co x] [Hpb Hf] _ [_ Hocc].
+    injection Hge as <-. cbn in Hpb, Hf, Hocc |- *. rewrite Hf.
+    assert (Hk : (if sk then bit else pre_bit (io_stdin x)) = b).
+    { destruct ph, sk; destruct Hpb as [Hpc Hb]; subst pc; try discriminate Hocc; exact Hb. }
+    rewrite Hk. split.
+    + intros [H1 H2]. apply files_lo_inj in H1. subst. rewrite !Bool.eqb_reflx. reflexivity.
+    + intros H. apply andb_prop in H. destruct H as [H1 H2].
+      apply Bool.eqb_prop in H1. apply Bool.eqb_prop in H2. subst. split; reflexivity.
+  - intros B [[ph b] h] c [Hpc _] _. cbn. split; [reflexivity|].
+    destruct ph; [exact (proj1 Hpc)|exact (proj1 Hpc)].
+  - intros a c _. split; [intros d H; discriminate|intros d []].
+  - intros B u c c' [_ Hpe]. right; right; right. exists false. exact Hpe.
+  - intros a c _. eexists. split; reflexivity.
+  - intros a dl c Hcap _. destruct dl; [|discriminate].
+    split; [intros g lim []|intros g pk en []].
+  - intros d cfg B f fs a Hp Hgf Ha0. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    injection Ha0 as <-. exists (mkSC 1 false bl bc (pass_io Wtoy d fs)). split.
+    + exact (h_a0_until out_rc d fs bl bc E).
+    + split; [left; exists 0, bl, bc, 0, [], None; split; reflexivity|].
+      split; [apply h_hist|]. cbn. split; [split; reflexivity|exact Hgf].
+  - intros d cfg B _. reflexivity.
+  - intros d cfg B H. destruct (kparse_some _ _ _ H) as [-> _]. repeat split.
+Qed.
+
+Lemma k0rc_design : DesignRequirements Wtoy Lsplit (Rh out_rc) K0rc.
+Proof.
+  constructor.
+  - intros av l s1 s2 _. split; intros _; exact I.
+  - intros B [k args] c a _ _ [Hargs _] i arg Hn. cbn in Hargs, Hn. subst args.
+    destruct i; discriminate.
+  - intros a c _ cid cv [].
+  - split.
+    + intros B u c c' Hp. split; [intros [_ H]; exact H|intros H; split; assumption].
+    + intros a c _ _. split; reflexivity.
+  - intros d fs. reflexivity.
+Qed.
+
+Lemma k0rc_pinned : Pinned Wtoy Lsplit (Rh out_rc) K0rc.
+Proof. intros d cfg B f fs a c Hp _ _ H. exact (h_kparse out_rc d cfg B fs c Hp H). Qed.
+
+Lemma k0rc_decides : decide_doc Lsplit (Rh out_rc) K0rc d0 = KReady.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Under version 12's class (no set of alternatives), every treatment is Outside on d0: at
+   d0's page builder entry q0 its γ holds the twin q0' too (closure), the fold decides both
+   from one abstract state, and the pass result it reaches must state for both whether rc is
+   0 (EndsAs), which differs (0 against 1). Review 12's rc_every_treatment_outside, with
+   version 12's class as the premise. *)
+Theorem rc_v12_outside : forall K : Kernel Lsplit (Rh out_rc),
+  Treatment (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin K ->
+  (forall cfg B f alts, kpass Lsplit (Rh out_rc) K cfg B f <> PEndedAlt alts) ->
+  is_outside (decide_doc Lsplit (Rh out_rc) K d0) = true.
+Proof.
+  intros K [Hob [Hdr [Hpin [Hg _]]]] Hx.
+  pose proof (h_admissible out_rc) as Ha.
+  unfold decide_doc. destruct (k_parse K d0) as [[cfg B]|] eqn:Hp; [|reflexivity].
+  assert (Hcore : forall r, kpass Lsplit (Rh out_rc) K cfg B (k_init_files K cfg) = r ->
+                    (forall w, r <> POutside w) -> False).
+  { intros r Hk Hno.
+    assert (Hk' := Hk).
+    unfold kpass in Hk. destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0;
+      [|subst r; exact (Hno _ eq_refl)].
+    set (fs := io_fs (w_doc_io Wtoy d0)) in *.
+    pose proof (ob_init _ _ _ _ _ _ Hob d0 cfg B Hp) as Hinit.
+    destruct (ob_a0 _ _ _ _ _ _ Hob d0 cfg B _ fs a Hp Hinit Ha0) as [c [Hu [Hb0 [_ Hg0]]]].
+    destruct (Hpin d0 cfg B _ fs a c Hp Hinit Ha0 Hu) as [_ Hu'].
+    destruct (h_c0_q0 out_rc) as (Hrb & Hbs & Hbcs & Hps).
+    assert (Hcb : Reach (Rh out_rc) c (mkSC 1 false 1 17 x0)).
+    { destruct (until_inv _ _ _ _ _ Hu') as [Hq0 [x [Hx' [Hsx _]]]].
+      destruct (reach_last _ _ _ Hrb) as [Heq|[y [Hy Hsy]]].
+      - exfalso. rewrite <- Heq in Hbs. exact (Hq0 Hbs).
+      - destruct (strict_split _ _ _ _ _ Hx' Hsx _ _ Hy Hsy) as [[_ Hn]|Hr];
+          [exfalso; exact (Hn Hbs)|exact Hr]. }
+    assert (Hcs : Reach (Rh out_rc) c q0) by exact (reach_trans _ _ _ _ Hcb Hbcs).
+    assert (Hic : Ih out_rc c)
+      by exact (inv_reach _ _ _ _ _ Ha _ _ (adm_start _ _ _ _ _ Ha d0 fs)
+                          (until_reach _ _ _ _ _ Hu)).
+    destruct (main_trace (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) K (Ih out_rc)
+                (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob B _ (k_fuel K) Hno)
+      as [Ht _].
+    destruct (Ht [] a c Hic Hg0 Hb0 I Hk q0 Hcs Hps) as [n' [fr' [a' [Hga' Hf']]]].
+    destruct (proj2 (dr_page _ _ _ _ Hdr) a' q0 Hga' Hps) as [Hop Hpop].
+    assert (Hfr : fr' = []).
+    { destruct n' as [|n'']; [simpl in Hf'; exact (False_ind _ (Hno _ (eq_sym Hf')))|].
+      simpl in Hf'. rewrite Hpop in Hf'.
+      destruct (negb (nat_list_eqb (k_open K a') (map fst fr'))) eqn:Hn;
+        [exact (False_ind _ (Hno _ (eq_sym Hf')))|].
+      apply negb_false_iff, nat_list_eqb_eq in Hn. rewrite Hop in Hn.
+      destruct fr'; [reflexivity|discriminate]. }
+    subst fr'.
+    assert (Hics : Ih out_rc q0) by exact (inv_reach _ _ _ _ _ Ha _ _ Hic Hcs).
+    destruct (h_q0_twin out_rc) as [Hi' Ht'].
+    assert (Hq0 : HaltsBefore (Rh out_rc) (fun _ => False) (fun _ => True) q0 0
+                              (hst 0 true [aux1] x0))
+      by (apply hb_now; [exact I|reflexivity]).
+    assert (Hq0' : HaltsBefore (Rh out_rc) (fun _ => False) (fun _ => True) q0' 1
+                               (hst 1 false [aux1] x0))
+      by (apply hb_now; [exact I|reflexivity]).
+    assert (Hh' : Halts (Rh out_rc) q0') by (exists 1, (hst 1 false [aux1] x0); exact Hq0').
+    assert (Hgc' : k_gamma K a' q0') by exact (Hg a' q0 q0' Hics Hi' Ht' Hh' Hga').
+    assert (Hbs' : AtBoundary Lsplit (Rh out_rc) q0) by (right; right; right; exists true; exact Hps).
+    assert (Hbc' : AtBoundary Lsplit (Rh out_rc) q0')
+      by exact (admissible_boundary Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin Ha q0 q0' Ht' Hbs').
+    pose proof (main (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) K (Ih out_rc)
+                  (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob B _ n' Hno) as [Hm _].
+    destruct (Hm [] a' q0 Hics Hga' Hbs' I Hf') as (r1 & st1 & Hh1 & He1).
+    destruct (Hm [] a' q0' Hi' Hgc' Hbc' I Hf') as (r2 & st2 & Hh2 & He2).
+    destruct (halts_functional (Rh out_rc) _ _ _ _ _ _ _ _ _ Hh1 Hq0) as [-> ->].
+    destruct (halts_functional (Rh out_rc) _ _ _ _ _ _ _ _ _ Hh2 Hq0') as [-> ->].
+    destruct r as [w|rc pdf err f1|rc0 f1|alts].
+    - exact (Hno w eq_refl).
+    - destruct He1 as (al1 & [<-|[]] & H1 & _). destruct He2 as (al2 & [<-|[]] & H2 & _).
+      rewrite <- H1 in H2. discriminate H2.
+    - destruct He1 as (al1 & [<-|[]] & H1 & _). destruct He2 as (al2 & [<-|[]] & H2 & _).
+      rewrite <- H1 in H2. discriminate H2.
+    - exact (Hx cfg B (k_init_files K cfg) alts Hk'). }
+  unfold decide, protocol_loop, max_passes.
+  destruct (kpass Lsplit (Rh out_rc) K cfg B (k_init_files K cfg)) as [w|rc pdf err f'|rc0 f'|alts] eqn:Hk.
+  - rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity.
+  - exfalso. exact (Hcore _ eq_refl ltac:(intros w H; discriminate)).
+  - exfalso. exact (Hcore _ eq_refl ltac:(intros w H; discriminate)).
+  - exfalso. exact (Hcore _ eq_refl ltac:(intros w H; discriminate)).
+Qed.
+
+(* Under version 12's class and version 12's KILL (no split conjunct), written out: the
+   weakening, under which review 12's KILL holds on d0. *)
+Theorem rc_kill12 :
+  ObsAdmissible Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin /\
+  (exists K0 : Kernel Lsplit (Rh out_rc),
+     Obligations (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) K0 /\
+     DesignRequirements Wtoy Lsplit (Rh out_rc) K0 /\ Pinned Wtoy Lsplit (Rh out_rc) K0 /\
+     is_outside (decide_doc Lsplit (Rh out_rc) K0 d0) = false) /\
+  (forall K : Kernel Lsplit (Rh out_rc),
+     Treatment (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin K ->
+     (forall cfg B f alts, kpass Lsplit (Rh out_rc) K cfg B f <> PEndedAlt alts) ->
+     is_outside (decide_doc Lsplit (Rh out_rc) K d0) = true).
+Proof.
+  split; [exact (h_admissible out_rc)|]. split.
+  - exists K0rc. split; [exact k0rc_obligations|]. split; [exact k0rc_design|].
+    split; [exact k0rc_pinned|]. rewrite k0rc_decides. reflexivity.
+  - exact rc_v12_outside.
+Qed.
+
+(* The twins at d0's page builder entry grade alike on the pass they are on, and the
+   protocol's own outcome on d0 is VCompiles with no cause. *)
+Theorem rc_twins_grade_alike :
+  GradedIn (Eh out_rc) Oh Wtoy (Rh out_rc) d0 (RLoop 0) q0 VCompiles None /\
+  GradedIn (Eh out_rc) Oh Wtoy (Rh out_rc) d0 (RLoop 0) q0' VCompiles None /\
+  Protocol (Eh out_rc) Oh Wtoy d0 VCompiles None.
+Proof.
+  assert (Hc : LoopAfter (Pass (Eh out_rc) Oh Wtoy d0) 0
+                 (PO 0 true None [aux1]) VCompiles None).
+  { change VCompiles with (verdict_of 0 true).
+    eapply la_confirm with (s'' := [aux1]). exact (h_pass out_rc d0 [aux1]). }
+  split; [|split].
+  - exists 0, (hst 0 true [aux1] x0). split; [apply hb_now; [exact I|reflexivity]|].
+    exact Hc.
+  - exists 1, (hst 1 false [aux1] x0). split; [apply hb_now; [exact I|reflexivity]|].
+    apply la_retry; [discriminate|unfold max_passes; lia|].
+    change VCompiles with (verdict_of 0 true).
+    eapply lr_confirm with (s' := [aux1]) (s'' := [aux1]) (pdf := true) (err := None);
+      exact (h_pass out_rc d0 [aux1]).
+  - unfold Protocol. change VCompiles with (verdict_of 0 true).
+    eapply lr_confirm with (s' := [aux1]) (s'' := [aux1]) (pdf := true) (err := None);
+      [exact (h_pass out_rc d0 [])|exact (h_pass out_rc d0 [aux1])].
+Qed.
+
+(* All of it: version 12's KILL under version 12's class; neither split; version 13's KILL
+   false; PASS on [d0]. *)
+Theorem rc_summary :
+  (ObsAdmissible Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin /\
+   (exists K0 : Kernel Lsplit (Rh out_rc),
+      Obligations (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) K0 /\
+      DesignRequirements Wtoy Lsplit (Rh out_rc) K0 /\ Pinned Wtoy Lsplit (Rh out_rc) K0 /\
+      is_outside (decide_doc Lsplit (Rh out_rc) K0 d0) = false) /\
+   (forall K : Kernel Lsplit (Rh out_rc),
+      Treatment (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin K ->
+      (forall cfg B f alts, kpass Lsplit (Rh out_rc) K cfg B f <> PEndedAlt alts) ->
+      is_outside (decide_doc Lsplit (Rh out_rc) K d0) = true)) /\
+  ~ PageSplit (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0 /\
+  ~ BodySplit (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0 /\
+  ~ ai0c_kill_stmt (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin d0 /\
+  ai0c_pass_stmt (Eh out_rc) Oh Wtoy Lsplit (Rh out_rc) (Ih out_rc) hg_twin [] [d0].
+Proof.
+  split; [exact rc_kill12|]. split; [exact rc_no_page_split|]. split; [exact rc_no_body_split|].
+  split; [exact rc_no_kill|exact rc_pass].
 Qed.
 
 (* ======================================================================= I. a kept item layout changes *)

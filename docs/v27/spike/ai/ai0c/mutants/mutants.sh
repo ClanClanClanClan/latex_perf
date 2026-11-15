@@ -28,6 +28,12 @@
 # confirming-pass match a PEndedRc case; each mutant changes the PEnded branch, which is the
 # one the oracle's table exercises (j2's pattern holds the new case), and RefuteM1-3 give
 # loop_rel_agrees_stmt's new premise (every pass's triple stated) for their toys.
+# Version 13 (review 12, R12K-1): retry is loop_dec's decision, which reads every END of a pass
+# (over_alts: the one end of a PEnded or PEndedRc pass, each alternative of a PEndedAlt set);
+# each mutant changes the exact end's branch (AExact), which is the one the oracle's table
+# exercises, and j8 the confirming pass's Outside reason there (over_alts handles Outside for
+# every pass, so j8 rewrites that pass's result to Outside WNoSummary); RefuteM1-3 give
+# loop_rel_agrees_stmt's premise, now StatesTriple, for their toys.
 set -u
 here=${0:a:h}
 cd $here/..
@@ -73,14 +79,14 @@ for m in m1 m2 m3; do
 done
 jmutate() {  # $1 = mutant, $2 = directory
   case $1 in
-    j1) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
-    j2) perl -0pi -e 's/(      if rc =\? 0 then\n)(        match pass f\x27 with\n        \| POutside w => KOutside w\n        \| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2\n        \| PEndedRc _ _ => KOutside WUngraded\n        end\n)/$1        match left\x27 with\n        | O => kverdict_of rc pdf err\n        | S _ =>\n$2        end\n/' $2/AI0c.v ;;
-    j3) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err/' $2/AI0c.v ;;
-    j4) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
-    j5) perl -0pi -e 's/\| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/| PEnded rc2 pdf2 err2 f2 => if (rc2 =? 0) && pdf2 then kverdict_of rc2 pdf2 err2 else match left\x27 with O => kverdict_of rc2 pdf2 err2 | S _ => retry pass left\x27 f2 end/' $2/AI0c.v ;;
-    j6) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 (pdf && pdf2) err2/' $2/AI0c.v ;;
-    j7) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && (pdf || negb (Nat.eqb left\x27 O)) then\n        match pass f\x27 with/' $2/AI0c.v ;;
-    j8) perl -0pi -e 's/(        match pass f\x27 with\n)        \| POutside w => KOutside w\n/$1        | POutside _ => KOutside WNoSummary\n/' $2/AI0c.v ;;
+    j1) perl -0pi -e 's/        if rc =\? 0 then\n          over_alts \(pass f\x27\)/        if pdf then\n          over_alts (pass f\x27)/' $2/AI0c.v ;;
+    j2) perl -0pi -e 's/(        if rc =\? 0 then\n)(          over_alts \(pass f\x27\) \(fun al2 =>\n            match al2 with\n            \| AExact rc2 pdf2 err2 _ => DDecided \(verdict_of rc2 pdf2\) err2\n            \| ARc _ _ => DOutside WUngraded\n            end\)\n)/$1          match left\x27 with\n          | O => DDecided (verdict_of rc pdf) err\n          | S _ =>\n$2          end\n/' $2/AI0c.v ;;
+    j3) perl -0pi -e 's/AExact rc2 pdf2 err2 _ => DDecided \(verdict_of rc2 pdf2\) err2/AExact rc2 pdf2 err2 _ => DDecided (verdict_of rc2 pdf2) err/' $2/AI0c.v ;;
+    j4) perl -0pi -e 's/        if rc =\? 0 then\n          over_alts \(pass f\x27\)/        if (rc =? 0) && pdf then\n          over_alts (pass f\x27)/' $2/AI0c.v ;;
+    j5) perl -0pi -e 's/\| AExact rc2 pdf2 err2 _ => DDecided \(verdict_of rc2 pdf2\) err2/| AExact rc2 pdf2 err2 f2 => if (rc2 =? 0) && pdf2 then DDecided (verdict_of rc2 pdf2) err2 else match left\x27 with O => DDecided (verdict_of rc2 pdf2) err2 | S _ => loop_dec pass left\x27 f2 end/' $2/AI0c.v ;;
+    j6) perl -0pi -e 's/AExact rc2 pdf2 err2 _ => DDecided \(verdict_of rc2 pdf2\) err2/AExact rc2 pdf2 err2 _ => DDecided (verdict_of rc2 (pdf && pdf2)) err2/' $2/AI0c.v ;;
+    j7) perl -0pi -e 's/        if rc =\? 0 then\n          over_alts \(pass f\x27\)/        if (rc =? 0) && (pdf || negb (Nat.eqb left\x27 O)) then\n          over_alts (pass f\x27)/' $2/AI0c.v ;;
+    j8) perl -0pi -e 's/(        if rc =\? 0 then\n          )over_alts \(pass f\x27\) \(fun al2 =>/$1over_alts (match pass f\x27 with POutside _ => POutside WNoSummary | r2 => r2 end) (fun al2 =>/' $2/AI0c.v ;;
   esac
 }
 tabline=$(grep -n '^Example loop_table_ok ' LoopTable.v | cut -d: -f1)

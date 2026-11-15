@@ -157,8 +157,9 @@ loop, `cqo0`/`cqo1`; §6) ran the local TL2026 pdflatex on tiny test files of th
 
   Every finding limits where a KILL FIRES, where PASS and KILL can HOLD, what `twin` HOLDS,
   or what the build SEES:
-  - **An ungraded error counted** (R11F-1, HIGH). The protocol grades one pass's (rc, pdf,
-    err) and reads only whether rc is 0, and the files, of every other pass. Yet a kernel
+  - **An ungraded error counted** (R11F-1, HIGH). The protocol grades one pass's (rc, pdf),
+    the cause reported beside it, and reads only whether rc is 0, and the files, of every
+    other pass. Yet a kernel
     had to state every pass's exact triple, and the splits compared the first pass's. On
     review 11's constructed lo0, whose verdict and cause do not depend on layout, every
     treatment was Outside and the KILL fired.
@@ -812,49 +813,127 @@ loop, `cqo0`/`cqo1`; §6) ran the local TL2026 pdflatex on tiny test files of th
        kernel decides it; it is not global. A layout-dependent loop in one document forbids
        no other document's PASS. It is F21's grading precondition as a Coq obligation on
        each member (§4 F21, §6).
-   - **The kernel class states only what the protocol consumes** (version 12; review 11,
-     R11F-1). The protocol GRADES one pass's (rc, pdf, err): the confirming pass, after a
-     pass with rc 0, or the loop's last pass when it fails (LoopRel, AI0c.v l.206-216). From
-     every other pass it reads only whether rc is 0 and the files the pass leaves, and with
-     `max_passes` = 3 it never grades the first [R]. Version 11's class made a kernel state
-     every pass's exact triple (`Ends rc pdf err w`, `PEnded`, `kpass_exact_stmt`). So on a
-     document whose first-pass error moves with layout while its verdict and cause do not
-     (review 11's lo0, §6), no treatment could decide it, and "every treatment is Outside"
-     held for a reason the oracle never sees. Version 12:
-     - `Res` has `EndsRc rc0 w` (AI0c.v l.789): the job halts inside the segment, its rc is
-       0 iff rc0, the files are as for `Ends`, and nothing is said of rc's value, the PDF or
-       the error (its `SoundRes` case, l.1121). The fold ends such a pass with `PEndedRc rc0
-       files` (`PassRes`, l.868; `res`, l.1002).
-     - `retry` (l.886) reads a `PEndedRc` pass as LoopRel reads a pass it may retry: rc0
-       chooses between the confirming pass and another pass of the loop. Where the loop would
-       GRADE it, as the confirming pass or as the last pass when it fails, the job is Outside
-       with the new reason `WUngraded` (l.861). §11's tests `lo_retry`,
-       `rc0_ungraded_then_graded`, `ungraded_last`, `ungraded_confirm`, `ungraded_confirm2`
-       and `ungraded_four` (l.2169-2196) fix each branch.
-     - `kpass_exact_stmt` (l.1362) has two conjuncts: version 11's for `PEnded`, the triple
-       exact, and one for `PEndedRc`, whether rc is 0 exact. The files are in γ in both.
-     - **Why this design** [I]. The exact constructor keeps version 11's meaning, so every
-       existing kernel, the loop table and the mutants stand unchanged; the new one states
-       exactly what lr_retry and lr_confirm consume. The brief's alternative, one ended
-       constructor with an optional triple, would carry an rc0 beside a stated rc, which
-       could disagree. `loop_rel_agrees_stmt` (l.2220) now quantifies over pass functions
-       that state every triple, since `rel_of` relates a `PEndedRc` pass to no outcome (the
-       oracle has none). The `PEndedRc` branches are checked by the named tests, and their
-       soundness against LoopRel over the engine's passes is `retry_sound` (Proofs.v l.833)
-       and `decider_exact`.
-     - **Re-proved with nothing admitted.** `main` and `main_trace` for every pass the fold
-       ends (Proofs.v l.407, l.512, stated through `EndsAs`, l.393); `kpass_exact_gen` and
-       `kpass_exact` (l.622, l.645); `retry_sound` (l.833), now from `cont_uniform` and
-       `retry_uniform` (l.762, l.819), which give ONE (verdict, cause) for every outcome a
-       pass result allows; `decider_exact`, the pdflatex corollaries and `decided_kpass_next`
-       (l.1480). The toys' and sentinels' kernels end their passes with `Ends` and compile
-       unchanged.
-     - **Sentinels.v §H (a)** (l.2188) is lo0's shape. `Klo` (l.2533) ends the first pass
-       with `EndsRc false` and never reads the bit. It is a treatment that decides d0
-       (`lo_treatment`, l.2636), so no KILL holds (`lo_no_kill`, l.2651). Under version 11's
-       class, stated as the weakening "a treatment with no PEndedRc pass", the KILL holds on
-       the same d0 (`lo_v11_kill`, l.2701, through version 11's split `PageSplit11`,
-       l.2445, and its proof `v11_outside_if_page_split11`, l.2459).
+   - **The kernel class is the alternative-outcome class** (version 13; review 12, R12K-1,
+     HIGH). The protocol GRADES one pass's (rc, pdf), the cause reported beside it: the
+     confirming pass, after a pass with rc 0, or the loop's last pass when it fails
+     (LoopRel, AI0c.v l.215-225). From every other pass it reads only whether rc is 0 and the
+     files the pass leaves, and with `max_passes` = 3 it never grades the first [R].
+     - **Why version 12's class was not enough.** Version 11's class made a kernel state every
+       pass's exact triple; version 12 (review 11, R11F-1) let a pass of the loop end with
+       `EndsRc rc0 w` / `PEndedRc rc0 files`, the rc bit and the files only. But that still
+       fixed, of every pass of the loop, WHETHER its rc is 0, while the graded outcome need not
+       depend on that bit: a confirmed pass and a retried one can reach the same (verdict,
+       cause). Review 12 proved it in Coq (its Rc.v) and measured it on a constructed pair:
+       rg0 and rg1 differ only in `\looseness=0` against `=1`; rg0's first pass has rc 0, rg1's
+       rc 1 (`! page total over 40pt before the aux.`) and an aux without
+       `\@abspage@last`, and both end VCompiles with no cause [R: review 12's
+       `~/.cache/lp-ai0c/review12/killmeaning/tex/proto.out`, which ran the oracle's loop by
+       hand]. So the first pass's rc AND its files move with layout, every treatment was
+       Outside, and version 12's KILL held where neither split did.
+     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.827): a
+       finite set of ALTERNATIVES, each an `Alt` (l.810) that is an exact end `AExact rc pdf
+       err w` (what `Ends` states) or an rc-bit end `ARc rc0 w` (what `EndsRc` states), each
+       with its own write set. Its `SoundRes` case (l.1290) says the job halts inside the
+       segment and its outcome satisfies ONE alternative, with that alternative's files in
+       γ (`AltHolds`, l.1262): the real outcome lies in one alternative's γ. The fold ends
+       such a pass with `PEndedAlt` (`PassRes`, l.910; `res`, l.1156). So per alternative a
+       kernel states only what LoopRel consumes from the pass in its role: at a pass the
+       loop may retry or confirm from, the rc bit and the files (`ARc`); where the loop
+       grades it, the exact triple (`AExact`). That triple is exactly what the graded
+       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.201-202:
+       `VCompiles` only for (0, true), `VFails rc pdf` otherwise]. An alternative always
+       carries files, also at the confirming pass, whose files no pass reads; a kernel
+       that states nothing there uses an abstract file value whose `k_gamma_files` holds of
+       every file system, since `kF` is its own type [I].
+     - **The loop** (`loop_dec`, l.1036; `retry`, l.1069, is its verdict). The loop now
+       computes a `Decision` (l.927): the graded (verdict, cause), or Outside with a reason.
+       At each pass it takes every END of the pass result (`over_alts`, l.1008: the one end
+       of a `PEnded` or `PEndedRc` pass, each alternative of a `PEndedAlt` set), continues
+       from it as version 12 did (an exact end as version 11's `PEnded`, an rc-bit end as
+       version 12's `PEndedRc`, Outside `WUngraded` where the loop would grade it), and
+       combines the continuations with `agree` (l.981): their common (verdict, cause) where
+       every one is decided and they are equal, else Outside (the first Outside
+       alternative's reason, or the new `WAlternatives`, l.904, where two decided ones
+       differ or the set is empty). The confirming pass is read the same way: each of its
+       ends is graded, and they must agree. The comparison is on the verdict AND the cause
+       (`dec_eqb`, l.971): `KReady` drops the cause, so the loop's decision carries it, and a
+       kernel that decides gives one cause too. `over_alts_iff` and `loop_dec_S` (Proofs.v
+       l.841, l.807) prove it: a set decides (v, e) iff it is nonempty and every
+       alternative's continuation decides (v, e).
+     - **Tests** (AI0c.v §11, l.2427-2473): `alt_agree` (review 12's Rc.v shape, two rc-bit
+       alternatives, KReady), `alt_exact_agree` (the same, two exact ones), `alt_files_agree`
+       (rg0/rg1's shape: the alternatives' files differ too, KReady), `alt_split` (the
+       continuations' verdicts differ: Outside `WAlternatives`), `alt_cause` (two compiling
+       ends of the confirming pass with different causes: Outside), `alt_empty`,
+       `alt_ungraded_last` and `alt_one` (a set of one exact end decides what toy_fail's
+       `PEnded` passes do). `loop_rel_agrees_stmt` (l.2510) now quantifies over pass
+       functions that state every triple (`StatesTriple`, l.2502), since `rel_of` relates no
+       set of alternatives to an outcome either; mutants/RefuteM1-3 discharge it so.
+     - **Version 12's ends are the one-alternative cases** (Proofs.v l.2143-2177): rewriting
+       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.1018)
+       changes no decision (`loop_one_alt`); `Ends` and `EndsRc` are sound exactly where
+       their one-alternative `EndsAlt` is (`sound_one_alt`); and the fold ends a pass with
+       the one-alternative form of version 12's result (`res_one_alt`). Every existing
+       kernel, toy and sentinel compiles unchanged but for the KILL's new conjunct (below)
+       and version 11's class premise in §H (a) (now `StatesTriple`). The eight loop
+       mutants of mutants/mutants.sh were ported to `loop_dec`'s exact-end branch (j8 now
+       rewrites the confirming pass's result to Outside `WNoSummary`), and the loop table
+       refuses each with the same number of wrong rows as version 12 did (186, 36, 210, 107,
+       186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v13/build-worktree-p1.out` against
+       `~/.cache/lp-ai0c/v12/build-worktree-p4.out`].
+     - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.415, l.528)
+       for every pass the fold ends, through `EndsAs` (l.405: ONE of the pass result's ends
+       holds); `kpass_exact_gen` and `kpass_exact` (l.641, l.664), whose statement
+       `kpass_exact_stmt` (AI0c.v l.1535) gains a third conjunct for `PEndedAlt`;
+       `cont_uniform` (l.958), now on the loop's DECISION: one (verdict, cause) is the
+       protocol's continuation after every outcome the pass result allows, each alternative
+       included, since `agree` decides only where all do (`agree_decided`,
+       `over_alts_decided`, `confirm_after`, l.758, l.775, l.935); `retry_uniform`,
+       `retry_sound` and `decider_exact` (l.1000, l.1012, l.1027); `kernel_loop` (l.1055: at
+       the loop's pass k the kernel is in the files of the end the real run's outcome lies
+       in, with the same decision); `kernel_role` (l.1089); `decided_kpass_next` (l.1743).
+       `graded_functional`, `graded_from_start` and `graded_protocol` do not read the class
+       and compile unchanged. No Obligation was added. Print Assumptions on `rc_summary`,
+       `kill_iff_split` and `decider_exact`: primitives only; `loop_one_alt` is closed [M:
+       `~/.cache/lp-ai0c/v13/p1/pa/PA.v`].
+   - **A KILL means a split, by definition** (version 13; review 12, R12K-1). `ai0c_kill_stmt`
+     (AI0c.v l.2300) is now `ObsAdmissible` /\ the K0 conjunct /\ (`BodySplit` d \/
+     `PageSplit` d) /\ (every treatment is Outside). The last conjunct is a THEOREM of the
+     others (`kill_of_splits`, `kill_iff_split`, Proofs.v l.1541, l.1551), kept so that
+     version 12's reading is implied (`kill_v12`, l.1563). A KILL can then never hold without
+     a layout split, whatever the kernel class misses. This part keeps version 12's splits;
+     the next part replaces them by `DecisionSplit`. `kill_of_split` and
+     `kill_of_page_split` give the new conjunct; every theorem that destructs the KILL
+     (`pass_kill_exclusive`, `kill_never_under_eq`, `kill_needs_twin`, Toy.v's
+     `toy_no_kill`, Sentinels.v's `wide_rest` and `lo_no_kill`) reads one more conjunct.
+   - **Two strengths of the KILL** (version 13; review 12, R12K-2, LOW). The oracle grades
+     (rc, PDF written) and reports the cause beside it (`_oracle.py` l.2290-2311,
+     first_error_block: "A DIAGNOSTIC, NOT EVIDENCE"), while `BodySplit` and `PageSplit`
+     count a difference in the cause alone. Both strengths are stated: `BodySplitV` and
+     `PageSplitV` (AI0c.v l.2275, l.2282), whose graded VERDICTS differ, and
+     `ai0c_kill_v_stmt` (l.2311) over them, with `kill_v_of_splits` and `kill_v_iff_split`
+     (Proofs.v l.1594, l.1607). A verdict-only split is a split (`body_split_of_v`,
+     `page_split_of_v`), so the verdict-only KILL is a KILL (`kill_v_kill`, l.1619). Which
+     strength a KILL may rest on is the owner's decision (§6); every KILL is to be reported
+     with its strength.
+   - **Sentinels.v §H (c)** (l.2967-3504) ports review 12's Rc.v. On `out_rc` (l.2991), a
+     pass from no files ends rc 0 with a PDF or rc 1 with an error by the bit layout sets,
+     writes the aux file either way, and every pass from the aux file compiles.
+     - Neither version 12 split holds: every configuration of every pass the protocol runs,
+       in either role, grades VCompiles with no cause (`rc_no_page_split`,
+       `rc_no_body_split`, l.3038, l.3051), so version 13's KILL fails by its split conjunct
+       alone (`rc_no_kill_split`, l.3071).
+     - `Krc` (l.3078) ends the first pass with TWO exact alternatives and never reads the
+       bit. It is a treatment that decides d0, outside version 12's class (`rc_treatment`,
+       l.3185), so the KILL also fails by its last conjunct (`rc_no_kill`, l.3202), and PASS
+       holds on [d0] (`rc_pass`, l.3219).
+     - Under version 12's class (no set of alternatives, the premise) and version 12's KILL
+       (no split conjunct), the weakening, the KILL holds (`rc_kill12`, l.3444, through
+       `rc_v12_outside`, l.3366, review 12's proof, and `K0rc`, l.3238, the pinned kernel that
+       reads the bit). `rc_summary` (l.3487) collects all of it. So each weakening has a
+       sentinel: the split conjunct dropped breaks `rc_no_kill_split`, version 12's class
+       breaks `Krc` and with it `rc_treatment`, `rc_no_kill` and `rc_pass` [I: by the proofs;
+       the plant rows are version 13's evidence part].
    - **What closure buys** (`treatment_outside_if_split`, Proofs.v l.1233). A treatment is
      Outside on d whenever, on some pass the protocol runs on d (`RunsAs`, AI0c.v l.2044),
      every NotLate boundary of that pass has a twin in Inv that `same_obs` relates to it,
@@ -1073,8 +1152,9 @@ loop, `cqo0`/`cqo1`; §6) ran the local TL2026 pdflatex on tiny test files of th
      PASS (3) asks, for each listed member, `ReachesBody K d`, `TwinsHalt K d` and a
      verdict. `pass_kill_exclusive` and `pass_member_has_verdict` (Proofs.v l.1365, l.1443)
      are proved for these member conditions.
-   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.2020): some pinned kernel with no observer
-     restriction decides the document, and every treatment is Outside on it. So the KILL
+   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.2300): some pinned kernel with no observer
+     restriction decides the document, the document is split (since version 13 a
+     conjunct; above), and every treatment is Outside on it. So the KILL
      fires neither because the model has no verdict on d, nor because of where the body
      starts. `kill_has_verdict` covers d only; a Stuck TWIN is excluded by `ObsClosed` and
      `BodySplit`.

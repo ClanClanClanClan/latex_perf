@@ -17,6 +17,16 @@
    review 11's premise is unsatisfiable on twinK (cat_conflict_unsat, endline_conflict_unsat);
    and where every twin keeps (every toy), version 11's eleven fields give ObsAdmissible
    (admissible_of_keeps, admissible_of_so).
+   Version 13 (part 1; review 12, R12K-1, R12K-2): the ALTERNATIVE-OUTCOME class. main and
+   main_trace for every pass the fold ends, a set of alternatives included (EndsAs: one of
+   its ends holds); kpass_exact's third conjunct; the loop's decision is agree over every
+   end's continuation (loop_dec_S, over_alts_iff: decided iff every alternative decides the
+   same (verdict, cause)); cont_uniform, retry_uniform, retry_sound, decider_exact, kernel_loop,
+   kernel_role and decided_kpass_next re-proved on the decision (Decision), with no Obligation
+   added; version 12's ends are the one-alternative cases (loop_one_alt, sound_one_alt,
+   res_one_alt); the KILL's last conjunct is a theorem of the others (kill_of_splits,
+   kill_iff_split; kill_v12, version 12's reading), and the verdict-only strength
+   (body_split_of_v, page_split_of_v, kill_v_of_splits, kill_v_iff_split, kill_v_kill).
    The whole file (version 11's list, its splits GRADED since version 12): the PROOF that
    §10's theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure
@@ -389,14 +399,12 @@ Variable Hob : Obligations E O W L R K.
 
 (* Version 12 (review 11, R11F-1): what a pass the fold ends says of the halt that ends the
    run: the exact (rc, pdf, err) where it is PEnded, whether rc is 0 where it is PEndedRc,
-   and the files in γ either way. *)
+   and the files in γ either way. Version 13 (review 12, R12K-1): ONE OF its ends holds
+   (AltHolds), the one end of a PEnded or PEndedRc pass, one alternative of a PEndedAlt
+   pass; an Outside pass has none. *)
 Definition EndsAs (r : PassRes (kF K)) (rc : Z) (pdf : bool) (err : option ErrInfo)
     (fs : fsnap) : Prop :=
-  match r with
-  | POutside _ => False
-  | PEnded rc' pdf' err' f' => rc = rc' /\ pdf = pdf' /\ err = err' /\ k_gamma_files K f' fs
-  | PEndedRc rc0 f' => (rc =? 0)%Z = rc0 /\ k_gamma_files K f' fs
-  end.
+  exists al, In al (alts_of r) /\ AltHolds L R K al rc pdf err fs.
 
 Definition Goal (r : PassRes (kF K)) (c : conf R) : Prop :=
   exists rc st, HaltsBefore R (fun _ => False) (fun _ => True) c rc st /\
@@ -453,7 +461,7 @@ Proof.
       pose proof (proj2 (ob_popped _ _ _ _ _ _ Hob a c Hg) d0 Hin0 Hhe0) as Hp'. congruence.
   - (* res (S n) *)
     intros fr a c r0 B0 u c0 Hr Hg Hfr Hsr Hres.
-    destruct r0 as [w dd|rc' pdf' err' w|rc0 w|i j w_h k]; simpl in Hres.
+    destruct r0 as [w dd|rc' pdf' err' w|rc0 w|alts|i j w_h k]; simpl in Hres.
     + (* Post *)
       destruct (k_cap_ok K a (dd a)) eqn:Hcap; [|outside Hno].
       destruct (ob_caps _ _ _ _ _ _ Hob a (dd a) c Hcap Hg) as [Hcc Hcf].
@@ -468,10 +476,18 @@ Proof.
       exists rc, st. split; [|exact Hrest]. eapply step_halts; [exact Hx|exact Hsx|exact Hh].
     + (* Ends: the exact triple *)
       subst r. simpl in Hsr. destruct Hsr as [st [Hh [Hpdf [Herr Hfiles]]]].
-      exists rc', st. split; [eapply hb_weaken; exact Hh|]. simpl. auto.
+      exists rc', st. split; [eapply hb_weaken; exact Hh|].
+      exists (AExact rc' pdf' err' (k_files K (k_apply K a w))). split; [left; reflexivity|].
+      simpl. auto.
     + (* EndsRc: whether rc is 0, and the files *)
       subst r. simpl in Hsr. destruct Hsr as [rc [st [Hh [Hz Hfiles]]]].
-      exists rc, st. split; [eapply hb_weaken; exact Hh|]. simpl. auto.
+      exists rc, st. split; [eapply hb_weaken; exact Hh|].
+      exists (ARc rc0 (k_files K (k_apply K a w))). split; [left; reflexivity|]. simpl. auto.
+    + (* EndsAlt (version 13): one alternative, with its files *)
+      subst r. simpl in Hsr. destruct Hsr as [rc [st [Hh [al [Hin Hal]]]]].
+      exists rc, st. split; [eapply hb_weaken; exact Hh|].
+      exists (alt_map (fun w => k_files K (k_apply K a w)) al).
+      split; [simpl; apply in_map; exact Hin|exact Hal].
     + (* Hole: only the push, its depth, γ there and the continuation are used *)
       simpl in Hsr.
       destruct Hsr as [arg [c_h [lv [d [_ [Hnth [Hev [Hgh Hcont]]]]]]]].
@@ -565,7 +581,7 @@ Proof.
       pose proof (proj2 (ob_popped _ _ _ _ _ _ Hob a c Hg) d0 Hin0 Hhe0) as Hp'. congruence.
   - (* res (S n) *)
     intros fr a c r0 B0 u c0 Hr Hg Hfr Hsr Hres xs c_s Hxs Hsxs Hps.
-    destruct r0 as [w dd|rc' pdf' err' w|rc0 w|i j w_h k]; simpl in Hres.
+    destruct r0 as [w dd|rc' pdf' err' w|rc0 w|alts|i j w_h k]; simpl in Hres.
     + (* Post: c_s is not strictly inside the segment, which ends at the first entry *)
       destruct (k_cap_ok K a (dd a)) eqn:Hcap; [|outside Hno].
       destruct (ob_caps _ _ _ _ _ _ Hob a (dd a) c Hcap Hg) as [Hcc Hcf].
@@ -583,6 +599,9 @@ Proof.
       simpl in Hsr. destruct Hsr as [st [Hh _]]. exfalso.
       apply (hb_strict _ _ _ _ _ Hh _ _ Hxs Hsxs). right; left. exact Hps.
     + (* EndsRc: likewise *)
+      simpl in Hsr. destruct Hsr as [rc [st [Hh _]]]. exfalso.
+      apply (hb_strict _ _ _ _ _ Hh _ _ Hxs Hsxs). right; left. exact Hps.
+    + (* EndsAlt (version 13): likewise *)
       simpl in Hsr. destruct Hsr as [rc [st [Hh _]]]. exfalso.
       apply (hb_strict _ _ _ _ _ Hh _ _ Hxs Hsxs). right; left. exact Hps.
     + (* Hole: c_s is at or after the push, where the fold resumes *)
@@ -644,17 +663,22 @@ Qed.
 
 Theorem kpass_exact : forall E O W L R K, kpass_exact_stmt E O W L R K.
 Proof.
-  intros E O W L R K Hob. split.
+  intros E O W L R K Hob. split; [|split].
   - intros d cfg B f rc pdf err f' Hparse Hk fs Hgf.
     destruct (kpass_exact_gen E O W L R K Hob d cfg B f _ fs Hparse Hk
                 ltac:(intros ? ?; discriminate) Hgf)
-      as (rc1 & pdf1 & err1 & fs' & Hp & -> & -> & -> & Hg').
+      as (rc1 & pdf1 & err1 & fs' & Hp & al & [<-|[]] & -> & -> & -> & Hg').
     exists fs'. split; assumption.
   - intros d cfg B f rc0 f' Hparse Hk fs Hgf.
     destruct (kpass_exact_gen E O W L R K Hob d cfg B f _ fs Hparse Hk
                 ltac:(intros ? ?; discriminate) Hgf)
-      as (rc & pdf & err & fs' & Hp & Hz & Hg').
+      as (rc & pdf & err & fs' & Hp & al & [<-|[]] & Hz & Hg').
     exists rc, pdf, err, fs'. auto.
+  - intros d cfg B f alts Hparse Hk fs Hgf.
+    destruct (kpass_exact_gen E O W L R K Hob d cfg B f _ fs Hparse Hk
+                ltac:(intros ? ?; discriminate) Hgf)
+      as (rc & pdf & err & fs' & Hp & Hends).
+    exists rc, pdf, err, fs'. split; [exact Hp|exact Hends].
 Qed.
 
 (* Version 12 (review 11, R11F-1): LoopAfter is LoopRel from a pass's outcome on. *)
@@ -684,6 +708,157 @@ Definition matches (kv : KVerdict) (v : Verdict) (e : option ErrInfo) : Prop :=
   | KNotReady rc pdf err => v = VFails rc pdf /\ e = err
   | KOutside _ => False
   end.
+
+(* ------------------------------------------- version 13: the alternatives' agreement *)
+
+Lemma zs_eqb_true : forall x y, zs_eqb x y = true -> x = y.
+Proof.
+  induction x as [|a x IH]; intros [|b y] H; simpl in H; try discriminate; [reflexivity|].
+  apply andb_prop in H. destruct H as [H1 H2]. apply Z.eqb_eq in H1. subst b.
+  rewrite (IH y H2). reflexivity.
+Qed.
+
+Lemma zss_eqb_true : forall x y, zss_eqb x y = true -> x = y.
+Proof.
+  induction x as [|a x IH]; intros [|b y] H; simpl in H; try discriminate; [reflexivity|].
+  apply andb_prop in H. destruct H as [H1 H2].
+  rewrite (zs_eqb_true _ _ H1), (IH y H2). reflexivity.
+Qed.
+
+Lemma err_eqb_true : forall x y, err_eqb x y = true -> x = y.
+Proof.
+  intros [[m1 c1 l1]|] [[m2 c2 l2]|] H; simpl in H; try discriminate; [|reflexivity].
+  apply andb_prop in H. destruct H as [H H3]. apply andb_prop in H. destruct H as [H1 H2].
+  rewrite (zs_eqb_true _ _ H1), (zss_eqb_true _ _ H2).
+  destruct l1 as [l1|], l2 as [l2|]; try discriminate H3; [|reflexivity].
+  apply Z.eqb_eq in H3. subst. reflexivity.
+Qed.
+
+Lemma dec_eqb_true : forall d1 d2, dec_eqb d1 d2 = true -> d1 = d2.
+Proof.
+  intros [v1 e1|w1] [v2 e2|w2] H; simpl in H; try discriminate.
+  apply andb_prop in H. destruct H as [Hv He]. rewrite (err_eqb_true _ _ He).
+  destruct v1 as [|rc1 pdf1], v2 as [|rc2 pdf2]; simpl in Hv; try discriminate Hv; [reflexivity|].
+  apply andb_prop in Hv. destruct Hv as [H1 H2]. apply Z.eqb_eq in H1. apply Bool.eqb_prop in H2.
+  subst. reflexivity.
+Qed.
+
+Lemma agree_cons2 : forall d d1 ds, agree (d :: d1 :: ds) =
+  match d with
+  | DOutside w => DOutside w
+  | DDecided _ _ =>
+      match agree (d1 :: ds) with
+      | DOutside w => DOutside w
+      | DDecided v e => if dec_eqb d (DDecided v e) then d else DOutside WAlternatives
+      end
+  end.
+Proof. reflexivity. Qed.
+
+(* agree decides (v, e) only where every alternative's decision is (v, e). *)
+Lemma agree_decided : forall ds v e, agree ds = DDecided v e ->
+  forall d, In d ds -> d = DDecided v e.
+Proof.
+  induction ds as [|d0 ds IH]; intros v e H d Hin; [destruct Hin|].
+  destruct ds as [|d1 ds'].
+  - destruct Hin as [<-|[]]. exact H.
+  - rewrite agree_cons2 in H.
+    destruct d0 as [v0 e0|w0]; cbv beta iota in H; [|discriminate].
+    revert H. case_eq (agree (d1 :: ds')); [intros v1 e1 Ha|intros w1 Ha H; discriminate].
+    cbv beta iota.
+    case_eq (dec_eqb (DDecided v0 e0) (DDecided v1 e1)); intros Heq H; [|discriminate].
+    apply dec_eqb_true in Heq. injection Heq as -> ->. injection H as -> ->.
+    destruct Hin as [<-|Hin]; [reflexivity|]. exact (IH _ _ Ha d Hin).
+Qed.
+
+(* A pass result decides (v, e) only where it is not Outside and every one of its ends
+   decides (v, e). *)
+Lemma over_alts_decided : forall (Fx : Type) (r : PassRes Fx) (k : Alt Fx -> Decision) v e,
+  over_alts r k = DDecided v e ->
+  (forall w, r <> POutside w) /\ forall al, In al (alts_of r) -> k al = DDecided v e.
+Proof.
+  intros Fx r k v e H. destruct r as [w|rc pdf err f|rc0 f|alts]; simpl in H.
+  - discriminate.
+  - split; [intros w' Hw; discriminate|]. intros al [<-|[]]. exact H.
+  - split; [intros w' Hw; discriminate|]. intros al [<-|[]]. exact H.
+  - split; [intros w' Hw; discriminate|]. intros al Hin.
+    exact (agree_decided _ _ _ H _ (in_map k _ _ Hin)).
+Qed.
+
+(* The confirming pass's grading of one end, and the loop's continuation after one end of the
+   loop's pass with left' passes left: loop_dec's own, named. *)
+Definition graded_k {Fx : Type} (al : Alt Fx) : Decision :=
+  match al with
+  | AExact rc2 pdf2 err2 _ => DDecided (verdict_of rc2 pdf2) err2
+  | ARc _ _ => DOutside WUngraded
+  end.
+
+Definition cont {Fx : Type} (pass : Fx -> PassRes Fx) (left' : nat) (al : Alt Fx) : Decision :=
+  match al with
+  | AExact rc pdf err f' =>
+      if (rc =? 0)%Z then over_alts (pass f') graded_k
+      else match left' with O => DDecided (VFails rc pdf) err | S _ => loop_dec pass left' f' end
+  | ARc rc0 f' =>
+      if rc0 then over_alts (pass f') graded_k
+      else match left' with O => DOutside WUngraded | S _ => loop_dec pass left' f' end
+  end.
+
+(* The loop's pass, with passes left: its decision is over_alts of the continuation after each
+   of the pass's ends (cont), which over_alts_iff reads for a set of alternatives. *)
+Theorem loop_dec_S : forall (Fx : Type) (pass : Fx -> PassRes Fx) n f,
+  loop_dec pass (S n) f = over_alts (pass f) (cont pass n).
+Proof. reflexivity. Qed.
+
+Lemma zs_eqb_refl : forall x, zs_eqb x x = true.
+Proof. induction x as [|a x IH]; simpl; [reflexivity|]. rewrite Z.eqb_refl, IH. reflexivity. Qed.
+
+Lemma zss_eqb_refl : forall x, zss_eqb x x = true.
+Proof. induction x as [|a x IH]; simpl; [reflexivity|]. rewrite zs_eqb_refl, IH. reflexivity. Qed.
+
+Lemma err_eqb_refl : forall x, err_eqb x x = true.
+Proof.
+  intros [[m c [l|]]|]; simpl; rewrite ?zs_eqb_refl, ?zss_eqb_refl, ?Z.eqb_refl; reflexivity.
+Qed.
+
+Lemma dec_eqb_refl_decided : forall v e, dec_eqb (DDecided v e) (DDecided v e) = true.
+Proof.
+  intros [|rc pdf] e; simpl; rewrite err_eqb_refl, ?Z.eqb_refl, ?Bool.eqb_reflx; reflexivity.
+Qed.
+
+Lemma agree_all : forall ds v e, ds <> [] -> (forall d, In d ds -> d = DDecided v e) ->
+  agree ds = DDecided v e.
+Proof.
+  induction ds as [|d0 ds IH]; intros v e Hne H; [contradiction|].
+  destruct ds as [|d1 ds'].
+  - exact (H d0 (or_introl eq_refl)).
+  - rewrite agree_cons2, (H d0 (or_introl eq_refl)). cbv beta iota.
+    rewrite (IH v e ltac:(discriminate) (fun d Hd => H d (or_intror Hd))). cbv beta iota.
+    rewrite dec_eqb_refl_decided. reflexivity.
+Qed.
+
+(* Version 13 (review 12, R12K-1): a pass that ended in a set of alternatives decides (v, e)
+   IFF the set is nonempty and EVERY alternative's continuation decides the same (v, e);
+   otherwise it is Outside. With loop_dec_S, that is what the loop does at every pass. *)
+Theorem over_alts_iff : forall (Fx : Type) (alts : list (Alt Fx)) (k : Alt Fx -> Decision) v e,
+  over_alts (PEndedAlt alts) k = DDecided v e <->
+  alts <> [] /\ forall al, In al alts -> k al = DDecided v e.
+Proof.
+  intros Fx alts k v e. simpl. split.
+  - intros H. split.
+    + intros ->. simpl in H. discriminate.
+    + intros al Hin. exact (agree_decided _ _ _ H _ (in_map k _ _ Hin)).
+  - intros [Hne H]. apply agree_all.
+    + destruct alts; [contradiction|discriminate].
+    + intros d Hd. apply in_map_iff in Hd. destruct Hd as (al & <- & Hin). exact (H al Hin).
+Qed.
+
+Lemma decide_decided : forall (L : Layout) (R : Resumable) (K : Kernel L R) cfg B,
+  is_outside (decide L R K cfg B) = false ->
+  exists v e, loop_dec (kpass L R K cfg B) max_passes (k_init_files K cfg) = DDecided v e.
+Proof.
+  intros L R K cfg B Hout. unfold decide, protocol_loop, retry in Hout.
+  destruct (loop_dec (kpass L R K cfg B) max_passes (k_init_files K cfg)) as [v e|w];
+    [eauto|discriminate].
+Qed.
 
 Section ProtoLayer.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
@@ -754,77 +929,81 @@ Qed.
 Variable Hob : Obligations E O W L R K.
 Let kgen := kpass_exact_gen E O W L R K Hob.
 
+(* Version 13 (review 12, R12K-1): where the loop's pass ended with rc 0 and left files fs'
+   that the abstract files f1 describe, the confirming pass's decision from f1 is the
+   protocol's continuation: every end of that pass is graded, and they agree. *)
+Lemma confirm_after : forall d cfg B, k_parse K d = Some (cfg, B) ->
+  forall k f1 fs' v e pdf err,
+    over_alts (kpass L R K cfg B f1) graded_k = DDecided v e -> k_gamma_files K f1 fs' ->
+    LoopAfter (Pass E O W d) k (PO 0 pdf err fs') v e.
+Proof.
+  intros d cfg B Hparse k f1 fs' v e pdf err Hc Hg1.
+  destruct (over_alts_decided _ _ _ _ _ Hc) as [Hno Hall].
+  destruct (kgen d cfg B f1 _ fs' Hparse eq_refl Hno Hg1)
+    as (rc2 & pdf2 & err2 & fs'' & Hpass & al2 & Hin & Hal).
+  specialize (Hall al2 Hin).
+  destruct al2 as [rc3 pdf3 err3 f3|rc0 f3]; simpl in Hall; [|discriminate Hall].
+  simpl in Hal. destruct Hal as (-> & -> & -> & _). injection Hall as <- <-.
+  eapply la_confirm. exact Hpass.
+Qed.
+
 (* Version 12 (review 11, R11F-1): the kernel's loop from its pass with abstract files f, at
    the protocol's pass k, is sound UNIFORMLY: one (v, e), the verdict's and the cause the
    kernel's graded pass states, is the protocol's continuation after EVERY outcome of that
    pass that the kernel's pass result allows (EndsAs: the exact triple, or only whether rc
-   is 0, with the files in γ). Its pass is then not Outside. *)
+   is 0, with the files in γ). Its pass is then not Outside. Version 13 (review 12, R12K-1):
+   stated on the loop's DECISION, the (verdict, cause) itself (KReady drops the cause), and
+   for every END the pass result allows, of a set of alternatives too: each alternative's
+   continuation decides (v, e), since agree decides only where all do. *)
 Lemma cont_uniform : forall d cfg B, k_parse K d = Some (cfg, B) ->
-  forall j k f, (j + k = max_passes)%nat -> (1 <= j)%nat ->
-    is_outside (retry (kpass L R K cfg B) j f) = false ->
+  forall j k f v e, (j + k = max_passes)%nat -> (1 <= j)%nat ->
+    loop_dec (kpass L R K cfg B) j f = DDecided v e ->
     (forall w, kpass L R K cfg B f <> POutside w) /\
-    exists v e, matches (retry (kpass L R K cfg B) j f) v e /\
-      forall rc pdf err fs', EndsAs L R K (kpass L R K cfg B f) rc pdf err fs' ->
-        LoopAfter (Pass E O W d) k (PO rc pdf err fs') v e.
+    forall rc pdf err fs', EndsAs L R K (kpass L R K cfg B f) rc pdf err fs' ->
+      LoopAfter (Pass E O W d) k (PO rc pdf err fs') v e.
 Proof.
-  intros d cfg B Hparse j. induction j as [|j IH]; intros k f Hjk Hj Hout; [lia|].
-  cbn [retry] in Hout |- *.
-  destruct (kpass L R K cfg B f) as [w|rc pdf err f1|rc0 f1] eqn:Hp; [discriminate| |].
-  - split; [intros w' H; discriminate|].
-    destruct (rc =? 0)%Z eqn:Hrc.
-    + apply Z.eqb_eq in Hrc. subst rc.
-      destruct (kpass L R K cfg B f1) as [w|rc2 pdf2 err2 f2|rc0' f2] eqn:Hp2;
-        [discriminate| |discriminate].
-      exists (verdict_of rc2 pdf2), err2. split.
-      * unfold matches, kverdict_of, verdict_of. destruct ((rc2 =? 0)%Z && pdf2); auto.
-      * intros rc' pdf' err' fs' (-> & -> & -> & Hg1).
-        destruct (kgen d cfg B f1 _ fs' Hparse Hp2 ltac:(intros ? ?; discriminate) Hg1)
-          as (rc3 & pdf3 & err3 & fs'' & Hpass & -> & -> & -> & _).
-        eapply la_confirm. exact Hpass.
-    + apply Z.eqb_neq in Hrc. destruct j as [|j'].
-      * exists (VFails rc pdf), err. split; [simpl; auto|].
-        intros rc' pdf' err' fs' (-> & -> & -> & _).
-        apply la_fail_last; [assumption|unfold max_passes in *; lia].
-      * destruct (IH (S k) f1 ltac:(lia) ltac:(lia) Hout) as [Hno1 [v [e [Hm Hc]]]].
-        exists v, e. split; [exact Hm|].
-        intros rc' pdf' err' fs' (-> & -> & -> & Hg1).
-        apply la_retry; [assumption|unfold max_passes in *; lia|].
-        destruct (kgen d cfg B f1 _ fs' Hparse eq_refl Hno1 Hg1)
-          as (rc3 & pdf3 & err3 & fs'' & Hpass & Hends).
-        apply (proj2 (looprel_after _ _ _ _ _ _)). exists (PO rc3 pdf3 err3 fs'').
-        split; [exact Hpass|exact (Hc _ _ _ _ Hends)].
-  - split; [intros w' H; discriminate|].
-    destruct rc0.
-    + destruct (kpass L R K cfg B f1) as [w|rc2 pdf2 err2 f2|rc0' f2] eqn:Hp2;
-        [discriminate| |discriminate].
-      exists (verdict_of rc2 pdf2), err2. split.
-      * unfold matches, kverdict_of, verdict_of. destruct ((rc2 =? 0)%Z && pdf2); auto.
-      * intros rc' pdf' err' fs' (Hz & Hg1). apply Z.eqb_eq in Hz. subst rc'.
-        destruct (kgen d cfg B f1 _ fs' Hparse Hp2 ltac:(intros ? ?; discriminate) Hg1)
-          as (rc3 & pdf3 & err3 & fs'' & Hpass & -> & -> & -> & _).
-        eapply la_confirm. exact Hpass.
-    + destruct j as [|j']; [discriminate|].
-      destruct (IH (S k) f1 ltac:(lia) ltac:(lia) Hout) as [Hno1 [v [e [Hm Hc]]]].
-      exists v, e. split; [exact Hm|].
-      intros rc' pdf' err' fs' (Hz & Hg1). apply Z.eqb_neq in Hz.
-      apply la_retry; [assumption|unfold max_passes in *; lia|].
-      destruct (kgen d cfg B f1 _ fs' Hparse eq_refl Hno1 Hg1)
-        as (rc3 & pdf3 & err3 & fs'' & Hpass & Hends).
-      apply (proj2 (looprel_after _ _ _ _ _ _)). exists (PO rc3 pdf3 err3 fs'').
-      split; [exact Hpass|exact (Hc _ _ _ _ Hends)].
+  intros d cfg B Hparse j. induction j as [|j IH]; intros k f v e Hjk Hj Hd; [lia|].
+  rewrite loop_dec_S in Hd.
+  destruct (over_alts_decided _ _ _ _ _ Hd) as [Hno Hall].
+  split; [exact Hno|].
+  intros rc pdf err fs' (al & Hin & Hal). specialize (Hall al Hin).
+  (* the loop's next pass, from the files an end describes, when rc is not 0 *)
+  assert (Hnext : forall f1 j', j = S j' -> (rc =? 0)%Z = false -> k_gamma_files K f1 fs' ->
+            loop_dec (kpass L R K cfg B) j f1 = DDecided v e ->
+            LoopAfter (Pass E O W d) k (PO rc pdf err fs') v e).
+  { intros f1 j' -> Hz Hg1 Hl. apply Z.eqb_neq in Hz.
+    destruct (IH (S k) f1 v e ltac:(lia) ltac:(lia) Hl) as [Hno1 Hc].
+    apply la_retry; [exact Hz|unfold max_passes in *; lia|].
+    destruct (kgen d cfg B f1 _ fs' Hparse eq_refl Hno1 Hg1)
+      as (rc3 & pdf3 & err3 & fs'' & Hpass & Hends).
+    apply (proj2 (looprel_after _ _ _ _ _ _)). exists (PO rc3 pdf3 err3 fs'').
+    split; [exact Hpass|exact (Hc _ _ _ _ Hends)]. }
+  destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal; unfold cont in Hall.
+  - destruct Hal as (<- & <- & <- & Hg1).
+    revert Hall. destruct (rc =? 0)%Z eqn:Hz; intros Hall; cbv beta iota in Hall.
+    + apply Z.eqb_eq in Hz. subst rc.
+      exact (confirm_after d cfg B Hparse k f1 fs' v e pdf err Hall Hg1).
+    + destruct j as [|j']; cbv beta iota in Hall.
+      * injection Hall as <- <-.
+        apply la_fail_last; [apply Z.eqb_neq; exact Hz|unfold max_passes in *; lia].
+      * exact (Hnext f1 j' eq_refl eq_refl Hg1 Hall).
+  - destruct Hal as (Hz0 & Hg1). subst rc0.
+    revert Hall. destruct (rc =? 0)%Z eqn:Hz; intros Hall; cbv beta iota in Hall.
+    + apply Z.eqb_eq in Hz. subst rc.
+      exact (confirm_after d cfg B Hparse k f1 fs' v e pdf err Hall Hg1).
+    + destruct j as [|j']; cbv beta iota in Hall; [discriminate Hall|].
+      exact (Hnext f1 j' eq_refl eq_refl Hg1 Hall).
 Qed.
 
 (* The kernel's loop is sound from every file system its abstract files allow, with ONE
    (v, e) for all of them. *)
 Lemma retry_uniform : forall d cfg B, k_parse K d = Some (cfg, B) ->
-  forall j k f, (j + k = max_passes)%nat -> (1 <= j)%nat ->
-    is_outside (retry (kpass L R K cfg B) j f) = false ->
-    exists v e, matches (retry (kpass L R K cfg B) j f) v e /\
-      forall fs, k_gamma_files K f fs -> LoopRel (Pass E O W d) k fs v e.
+  forall j k f v e, (j + k = max_passes)%nat -> (1 <= j)%nat ->
+    loop_dec (kpass L R K cfg B) j f = DDecided v e ->
+    forall fs, k_gamma_files K f fs -> LoopRel (Pass E O W d) k fs v e.
 Proof.
-  intros d cfg B Hparse j k f Hjk Hj Hout.
-  destruct (cont_uniform d cfg B Hparse j k f Hjk Hj Hout) as [Hno [v [e [Hm Hc]]]].
-  exists v, e. split; [exact Hm|]. intros fs Hgf.
+  intros d cfg B Hparse j k f v e Hjk Hj Hd fs Hgf.
+  destruct (cont_uniform d cfg B Hparse j k f v e Hjk Hj Hd) as [Hno Hc].
   destruct (kgen d cfg B f _ fs Hparse eq_refl Hno Hgf) as (rc & pdf & err & fs' & Hpass & Hends).
   apply (proj2 (looprel_after _ _ _ _ _ _)). exists (PO rc pdf err fs').
   split; [exact Hpass|exact (Hc _ _ _ _ Hends)].
@@ -836,15 +1015,14 @@ Lemma retry_sound : forall d cfg B, k_parse K d = Some (cfg, B) ->
     (forall rc pdf err, retry (kpass L R K cfg B) j f = KNotReady rc pdf err ->
        LoopRel (Pass E O W d) k fs (VFails rc pdf) err).
 Proof.
-  intros d cfg B Hparse j k f fs Hjk Hj Hgf. split.
-  - intros Hr.
-    destruct (retry_uniform d cfg B Hparse j k f Hjk Hj ltac:(rewrite Hr; reflexivity))
-      as [v [e [Hm Hc]]].
-    rewrite Hr in Hm. simpl in Hm. subst v. exists e. exact (Hc fs Hgf).
-  - intros rc pdf err Hr.
-    destruct (retry_uniform d cfg B Hparse j k f Hjk Hj ltac:(rewrite Hr; reflexivity))
-      as [v [e [Hm Hc]]].
-    rewrite Hr in Hm. destruct Hm as [-> ->]. exact (Hc fs Hgf).
+  intros d cfg B Hparse j k f fs Hjk Hj Hgf. unfold retry. split.
+  - intros Hr. destruct (loop_dec (kpass L R K cfg B) j f) as [v e|w] eqn:Hd; [|discriminate].
+    destruct v as [|rc pdf]; [|discriminate]. exists e.
+    exact (retry_uniform d cfg B Hparse j k f _ _ Hjk Hj Hd fs Hgf).
+  - intros rc pdf err Hr. destruct (loop_dec (kpass L R K cfg B) j f) as [v e|w] eqn:Hd;
+      [|discriminate].
+    destruct v as [|rc' pdf']; [discriminate|]. injection Hr as -> -> ->.
+    exact (retry_uniform d cfg B Hparse j k f _ _ Hjk Hj Hd fs Hgf).
 Qed.
 Lemma decider_exact_from : static_decider_exact_stmt E O W L R K.
 Proof.
@@ -871,39 +1049,39 @@ Qed.
 
 (* Version 12 (review 11, R11F-1): a kernel that decides d follows the protocol's loop: at
    the loop's pass k from files fs it is in an abstract file state that describes fs, with
-   its loop from there equal to its verdict. *)
+   its loop from there equal to its loop from the start. Version 13 (review 12, R12K-1): the
+   loop's DECISION, and from the end of the pass before that the real run's outcome lies in:
+   since the set's decision is every alternative's, it is that end's too. *)
 Lemma kernel_loop : forall d cfg B, k_parse K d = Some (cfg, B) ->
   is_outside (decide L R K cfg B) = false ->
   forall k fs, LoopPass E O W d k fs ->
     exists f, k_gamma_files K f fs /\ (k < max_passes)%nat /\
-              retry (kpass L R K cfg B) (max_passes - k) f = decide L R K cfg B.
+              loop_dec (kpass L R K cfg B) (max_passes - k) f =
+              loop_dec (kpass L R K cfg B) max_passes (k_init_files K cfg).
 Proof.
   intros d cfg B Hparse Hout k fs H.
+  destruct (decide_decided L R K cfg B Hout) as (v & e & Hd0).
   induction H as [|k fs rc pdf err fs' H IH Hpass Hrc Hk].
   - exists (k_init_files K cfg). split; [exact (ob_init _ _ _ _ _ _ Hob d cfg B Hparse)|].
     split; [unfold max_passes; lia|reflexivity].
   - destruct IH as [f [Hgf [Hlt Hret]]].
-    assert (Hout' : is_outside (retry (kpass L R K cfg B) (max_passes - k) f) = false)
-      by (rewrite Hret; exact Hout).
-    destruct (cont_uniform d cfg B Hparse (max_passes - k) k f
-                ltac:(unfold max_passes in *; lia) ltac:(unfold max_passes in *; lia) Hout')
-      as [Hno _].
+    rewrite Hd0 in Hret |- *. unfold max_passes in *.
+    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
+    rewrite loop_dec_S in Hret.
+    destruct (over_alts_decided _ _ _ _ _ Hret) as [Hno Hall].
     destruct (kgen d cfg B f _ fs Hparse eq_refl Hno Hgf)
-      as (rc1 & pdf1 & err1 & fs1 & Hpass1 & Hends).
+      as (rc1 & pdf1 & err1 & fs1 & Hpass1 & al & Hin & Hal).
     pose proof (pass_functional (ob_fuel _ _ _ _ _ _ Hob) d fs _ _ Hpass Hpass1) as Heq.
     injection Heq as <- <- <- <-.
-    unfold max_passes in *.
-    replace (3 - k)%nat with (S (S (1 - k))) in Hret by lia.
-    cbn [retry] in Hret.
-    destruct (kpass L R K cfg B f) as [w|rc' pdf' err' f1|rc0 f1] eqn:Hp; simpl in Hends.
-    + contradiction.
-    + destruct Hends as (<- & <- & <- & Hg1).
-      rewrite (proj2 (Z.eqb_neq _ _) Hrc) in Hret.
-      exists f1. split; [exact Hg1|]. split; [lia|].
-      replace (3 - S k)%nat with (S (1 - k)) by lia. exact Hret.
-    + destruct Hends as (Hz & Hg1). rewrite (proj2 (Z.eqb_neq _ _) Hrc) in Hz. subst rc0.
-      exists f1. split; [exact Hg1|]. split; [lia|].
-      replace (3 - S k)%nat with (S (1 - k)) by lia. exact Hret.
+    specialize (Hall al Hin).
+    assert (Hz : (rc =? 0)%Z = false) by (apply Z.eqb_neq; exact Hrc).
+    replace (2 - k)%nat with (S (1 - k)) in Hall by lia.
+    replace (3 - S k)%nat with (S (1 - k)) by lia.
+    destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal; unfold cont in Hall.
+    + destruct Hal as (<- & _ & _ & Hg1). rewrite Hz in Hall. cbv beta iota in Hall.
+      exists f1. split; [exact Hg1|]. split; [lia|exact Hall].
+    + destruct Hal as (Hz' & Hg1). rewrite Hz in Hz'. subst rc0. cbv beta iota in Hall.
+      exists f1. split; [exact Hg1|]. split; [lia|exact Hall].
 Qed.
 
 (* ... and on every pass the protocol runs, in its role, the kernel's pass is not Outside and
@@ -918,43 +1096,38 @@ Lemma kernel_role : forall d cfg B, k_parse K d = Some (cfg, B) ->
         | RConfirm => v = verdict_of rc pdf /\ e = err
         end.
 Proof.
-  intros d cfg B Hparse Hout [k|] fs Hruns; simpl in Hruns.
+  intros d cfg B Hparse Hout [k|] fs Hruns; simpl in Hruns;
+    destruct (decide_decided L R K cfg B Hout) as (v & e & Hd0).
   - destruct (kernel_loop d cfg B Hparse Hout k fs Hruns) as [f [Hgf [Hlt Hret]]].
-    assert (Hout' : is_outside (retry (kpass L R K cfg B) (max_passes - k) f) = false)
-      by (rewrite Hret; exact Hout).
-    destruct (cont_uniform d cfg B Hparse (max_passes - k) k f
-                ltac:(unfold max_passes in *; lia) ltac:(unfold max_passes in *; lia) Hout')
-      as [Hno [v [e [_ Hc]]]].
+    rewrite Hd0 in Hret.
+    destruct (cont_uniform d cfg B Hparse (max_passes - k) k f v e
+                ltac:(unfold max_passes in *; lia) ltac:(unfold max_passes in *; lia) Hret)
+      as [Hno Hc].
     exists f. split; [exact Hgf|]. split; [exact Hno|]. exists v, e. exact Hc.
   - destruct Hruns as (k & fs0 & pdf & err & Hlp & Hpass).
     destruct (kernel_loop d cfg B Hparse Hout k fs0 Hlp) as [f0 [Hgf0 [Hlt Hret]]].
-    assert (Hout' : is_outside (retry (kpass L R K cfg B) (max_passes - k) f0) = false)
-      by (rewrite Hret; exact Hout).
-    destruct (cont_uniform d cfg B Hparse (max_passes - k) k f0
-                ltac:(unfold max_passes in *; lia) ltac:(unfold max_passes in *; lia) Hout')
-      as [Hno0 _].
+    rewrite Hd0 in Hret. unfold max_passes in *.
+    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
+    rewrite loop_dec_S in Hret.
+    destruct (over_alts_decided _ _ _ _ _ Hret) as [Hno0 Hall].
     destruct (kgen d cfg B f0 _ fs0 Hparse eq_refl Hno0 Hgf0)
-      as (rc1 & pdf1 & err1 & fs1 & Hpass1 & Hends).
+      as (rc1 & pdf1 & err1 & fs1 & Hpass1 & al & Hin & Hal).
     pose proof (pass_functional (ob_fuel _ _ _ _ _ _ Hob) d fs0 _ _ Hpass Hpass1) as Heq.
     injection Heq as <- <- <- <-.
-    unfold max_passes in *.
-    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
-    cbn [retry] in Hret.
+    specialize (Hall al Hin).
+    (* the confirming pass, from the files of the end the real run's outcome lies in *)
     assert (Hconf : exists f1, k_gamma_files K f1 fs /\
-              match kpass L R K cfg B f1 with
-              | POutside w => KOutside w
-              | PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2
-              | PEndedRc _ _ => KOutside WUngraded
-              end = decide L R K cfg B).
-    { destruct (kpass L R K cfg B f0) as [w|rc' pdf' err' f1|rc0 f1] eqn:Hp; simpl in Hends.
-      - contradiction.
-      - destruct Hends as (<- & <- & <- & Hg1). exists f1. split; [exact Hg1|exact Hret].
-      - destruct Hends as (Hz & Hg1). subst rc0. exists f1. split; [exact Hg1|exact Hret]. }
+              over_alts (kpass L R K cfg B f1) graded_k = DDecided v e).
+    { destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal; unfold cont in Hall.
+      - destruct Hal as (<- & _ & _ & Hg1). exists f1. split; [exact Hg1|exact Hall].
+      - destruct Hal as (Hz & Hg1). subst rc0. exists f1. split; [exact Hg1|exact Hall]. }
     destruct Hconf as [f1 [Hg1 Hc1]].
-    destruct (kpass L R K cfg B f1) as [w|rc2 pdf2 err2 f2|rc0 f2] eqn:Hp1;
-      [rewrite <- Hc1 in Hout; discriminate| |rewrite <- Hc1 in Hout; discriminate].
-    exists f1. rewrite Hp1. split; [exact Hg1|]. split; [intros w H; discriminate|].
-    exists (verdict_of rc2 pdf2), err2. intros rc pdf' err' fs' (-> & -> & -> & _). auto.
+    destruct (over_alts_decided _ _ _ _ _ Hc1) as [Hno1 Hall1].
+    exists f1. split; [exact Hg1|]. split; [exact Hno1|].
+    exists v, e. intros rc pdf' err' fs' (al2 & Hin2 & Hal2).
+    specialize (Hall1 al2 Hin2).
+    destruct al2 as [rc2 pdf2 err2 f2|rc0 f2]; simpl in Hall1; [|discriminate Hall1].
+    injection Hall1 as <- <-. simpl in Hal2. destruct Hal2 as (-> & -> & -> & _). auto.
 Qed.
 
 End ProtoLayer.
@@ -1218,7 +1391,7 @@ Qed.
 
 Lemma retry_first_outside : forall {Fx : Type} (pass : Fx -> PassRes Fx) n f w,
   pass f = POutside w -> retry pass (S n) f = KOutside w.
-Proof. intros Fx pass n f w H. simpl. rewrite H. reflexivity. Qed.
+Proof. intros Fx pass n f w H. unfold retry. rewrite loop_dec_S, H. reflexivity. Qed.
 
 (* What closure does to a verdict: a treatment is Outside on every document whose
    body-start classes are split, on a pass the protocol runs, over twins of Inv whose graded
@@ -1275,7 +1448,7 @@ Theorem kill_of_split : forall d,
                            Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
   ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
-  intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|].
+  intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|]. split; [left; exact Hsplit|].
   intros K HK. exact (treatment_outside_if_split d Ha Hsplit K HK).
 Qed.
 
@@ -1356,8 +1529,98 @@ Theorem kill_of_page_split : forall d,
                            Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
   ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
-  intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|].
+  intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|]. split; [right; exact Hsplit|].
   intros K HK. exact (treatment_outside_if_page_split d Ha Hsplit K HK).
+Qed.
+
+(* Version 13 (review 12, R12K-1): the KILL's last conjunct is a THEOREM of the others: where
+   a pinned kernel decides d and d is split (BodySplit or PageSplit), every treatment is
+   Outside, by the two theorems above. So the KILL is exactly its first three conjuncts
+   (kill_iff_split), and it implies version 12's reading (kill_v12), whose three conjuncts
+   it keeps. The next part replaces the split by DecisionSplit. *)
+Theorem kill_of_splits : forall d,
+  ObsAdmissible W L R Inv same_obs ->
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
+  (BodySplit E O W L R Inv same_obs d \/ PageSplit E O W L R Inv same_obs d) ->
+  ai0c_kill_stmt E O W L R Inv same_obs d.
+Proof.
+  intros d Ha HK0 [Hs|Hs]; [exact (kill_of_split d Ha Hs HK0)|exact (kill_of_page_split d Ha Hs HK0)].
+Qed.
+
+Theorem kill_iff_split : forall d,
+  ai0c_kill_stmt E O W L R Inv same_obs d <->
+  ObsAdmissible W L R Inv same_obs /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) /\
+  (BodySplit E O W L R Inv same_obs d \/ PageSplit E O W L R Inv same_obs d).
+Proof.
+  intros d. split.
+  - intros (Ha & HK0 & Hs & _). auto.
+  - intros (Ha & HK0 & Hs). exact (kill_of_splits d Ha HK0 Hs).
+Qed.
+
+Theorem kill_v12 : forall d,
+  ai0c_kill_stmt E O W L R Inv same_obs d ->
+  ObsAdmissible W L R Inv same_obs /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) /\
+  (forall K : Kernel L R, Treatment E O W L R Inv same_obs K ->
+     is_outside (decide_doc L R K d) = true).
+Proof. intros d (Ha & HK0 & _ & Hall). auto. Qed.
+
+(* Version 13 (review 12, R12K-2): a verdict-only split is a split, so the verdict-only KILL
+   is a KILL (kill_v_kill), and its last conjunct too is a theorem of the others
+   (kill_v_of_splits, kill_v_iff_split). *)
+Theorem body_split_of_v : forall d,
+  BodySplitV E O W L R Inv same_obs d -> BodySplit E O W L R Inv same_obs d.
+Proof.
+  intros d (ro & fs & Hruns & H). exists ro, fs. split; [exact Hruns|].
+  intros c Hnl Hb. destruct (H c Hnl Hb) as (c' & Hi & Hs & v & e & v' & e' & G1 & G2 & Hne).
+  exists c'. split; [exact Hi|]. split; [exact Hs|].
+  exists v, e, v', e'. split; [exact G1|]. split; [exact G2|]. intros [Hv _]. exact (Hne Hv).
+Qed.
+
+Theorem page_split_of_v : forall d,
+  PageSplitV E O W L R Inv same_obs d -> PageSplit E O W L R Inv same_obs d.
+Proof.
+  intros d (ro & fs & c_b & c_s & Hruns & Hrb & Hbs & Hbcs & Hps & c' & Hi & Hs &
+            v & e & v' & e' & G1 & G2 & Hne).
+  exists ro, fs, c_b, c_s. split; [exact Hruns|]. split; [exact Hrb|]. split; [exact Hbs|].
+  split; [exact Hbcs|]. split; [exact Hps|]. exists c'. split; [exact Hi|]. split; [exact Hs|].
+  exists v, e, v', e'. split; [exact G1|]. split; [exact G2|]. intros [Hv _]. exact (Hne Hv).
+Qed.
+
+Theorem kill_v_of_splits : forall d,
+  ObsAdmissible W L R Inv same_obs ->
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
+  (BodySplitV E O W L R Inv same_obs d \/ PageSplitV E O W L R Inv same_obs d) ->
+  ai0c_kill_v_stmt E O W L R Inv same_obs d.
+Proof.
+  intros d Ha HK0 Hs. split; [exact Ha|]. split; [exact HK0|]. split; [exact Hs|].
+  intros K HK. destruct Hs as [Hs|Hs].
+  - exact (treatment_outside_if_split d Ha (body_split_of_v d Hs) K HK).
+  - exact (treatment_outside_if_page_split d Ha (page_split_of_v d Hs) K HK).
+Qed.
+
+Theorem kill_v_iff_split : forall d,
+  ai0c_kill_v_stmt E O W L R Inv same_obs d <->
+  ObsAdmissible W L R Inv same_obs /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) /\
+  (BodySplitV E O W L R Inv same_obs d \/ PageSplitV E O W L R Inv same_obs d).
+Proof.
+  intros d. split.
+  - intros (Ha & HK0 & Hs & _). auto.
+  - intros (Ha & HK0 & Hs). exact (kill_v_of_splits d Ha HK0 Hs).
+Qed.
+
+Theorem kill_v_kill : forall d,
+  ai0c_kill_v_stmt E O W L R Inv same_obs d -> ai0c_kill_stmt E O W L R Inv same_obs d.
+Proof.
+  intros d (Ha & HK0 & [Hs|Hs] & Hall); (split; [exact Ha|]); (split; [exact HK0|]);
+    (split; [|exact Hall]); [left; exact (body_split_of_v d Hs)|right; exact (page_split_of_v d Hs)].
 Qed.
 
 (* PASS and KILL are graded under ONE (Inv, same_obs): a member PASS lists is never a
@@ -1366,7 +1629,7 @@ Theorem pass_kill_exclusive : forall battery members d,
   ai0c_pass_stmt E O W L R Inv same_obs battery members -> In d members ->
   ~ ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
-  intros battery members d [_ [K [HT [_ Hm]]]] Hin [_ [_ Hall]].
+  intros battery members d [_ [K [HT [_ Hm]]]] Hin [_ [_ [_ Hall]]].
   rewrite Forall_forall in Hm. destruct (Hm d Hin) as [_ [_ H1]]. rewrite (Hall K HT) in H1.
   discriminate.
 Qed.
@@ -1378,7 +1641,7 @@ Qed.
    (eq_not_admissible below). *)
 Theorem kill_never_under_eq : forall d, ~ ai0c_kill_stmt E O W L R Inv (@eq (conf R)) d.
 Proof.
-  intros d [_ [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
+  intros d [_ [[K0 [Hob [Hdr [Hpin Ho]]]] [_ Hall]]].
   assert (HT : Treatment E O W L R Inv (@eq (conf R)) K0).
   { split; [exact Hob|]. split; [exact Hdr|]. split; [exact Hpin|].
     split; [intros a c c' _ _ Heq _ H; subst c'; exact H|].
@@ -1397,7 +1660,7 @@ Qed.
 Theorem kill_needs_twin : forall d, (forall c c', twinK L R c c' -> c = c') ->
   ~ ai0c_kill_stmt E O W L R Inv same_obs d.
 Proof.
-  intros d Htw [Ha [[K0 [Hob [Hdr [Hpin Ho]]]] Hall]].
+  intros d Htw [Ha [[K0 [Hob [Hdr [Hpin Ho]]]] [_ Hall]]].
   assert (Hcl : forall P : conf R -> Prop, ObsClosed R Inv same_obs P).
   { intros P c c' Hi Hi' Hs _ Hp.
     rewrite <- (rst_eq _ _ Htw _ _ (adm_obs_upper _ _ _ _ _ Ha c c' Hi Hi' Hs)). exact Hp. }
@@ -1484,29 +1747,28 @@ Theorem decided_kpass_next : forall K : Kernel L R, Obligations E O W L R K ->
 Proof.
   intros K Hob d Ho. unfold decide_doc in Ho.
   destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|discriminate].
-  unfold decide, protocol_loop, max_passes in Ho. cbn [retry] in Ho.
-  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f1|rc0 f1] eqn:Hk1;
-    [discriminate| |].
-  - destruct (proj1 (kpass_exact E O W L R K Hob) d cfg B (k_init_files K cfg) rc pdf err f1 Hp
-                Hk1 (io_fs (w_doc_io W d)) (ob_init _ _ _ _ _ _ Hob d cfg B Hp)) as [fs1 [Hpass Hg]].
-    exists rc, pdf, err, fs1. split; [exact Hpass|].
-    destruct (k_a0 K cfg f1) as [a|] eqn:Ha.
-    + exists cfg, B, f1, a. split; [exact Hp|]. split; [exact Hg|exact Ha].
-    + exfalso.
-      assert (Hk2 : kpass L R K cfg B f1 = POutside WPreamble)
-        by (unfold kpass; rewrite Ha; reflexivity).
-      destruct (rc =? 0)%Z; rewrite Hk2 in Ho; discriminate.
-  - (* version 12: a first pass the kernel ends with PEndedRc runs the second pass too *)
-    destruct (proj2 (kpass_exact E O W L R K Hob) d cfg B (k_init_files K cfg) rc0 f1 Hp
-                Hk1 (io_fs (w_doc_io W d)) (ob_init _ _ _ _ _ _ Hob d cfg B Hp))
-      as (rc & pdf & err & fs1 & Hpass & _ & Hg).
-    exists rc, pdf, err, fs1. split; [exact Hpass|].
-    destruct (k_a0 K cfg f1) as [a|] eqn:Ha.
-    + exists cfg, B, f1, a. split; [exact Hp|]. split; [exact Hg|exact Ha].
-    + exfalso.
-      assert (Hk2 : kpass L R K cfg B f1 = POutside WPreamble)
-        by (unfold kpass; rewrite Ha; reflexivity).
-      destruct rc0; rewrite Hk2 in Ho; discriminate.
+  destruct (decide_decided L R K cfg B Ho) as (v & e & Hd).
+  unfold max_passes in Hd. rewrite loop_dec_S in Hd.
+  destruct (over_alts_decided _ _ _ _ _ Hd) as [Hno Hall].
+  destruct (kpass_exact_gen E O W L R K Hob d cfg B (k_init_files K cfg) _ (io_fs (w_doc_io W d))
+              Hp eq_refl Hno (ob_init _ _ _ _ _ _ Hob d cfg B Hp))
+    as (rc & pdf & err & fs1 & Hpass & al & Hin & Hal).
+  exists rc, pdf, err, fs1. split; [exact Hpass|].
+  specialize (Hall al Hin).
+  (* the end the real run's outcome lies in describes fs1 by its files f1 (version 13: of a
+     set of alternatives too, since the set decides only where each of its ends does); a
+     pass from f1 without a start state is Outside, which that end's continuation is not *)
+  destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal;
+    [destruct Hal as (_ & _ & _ & Hg1)|destruct Hal as (_ & Hg1)];
+    (destruct (k_a0 K cfg f1) as [a|] eqn:Ha;
+     [exists cfg, B, f1, a; split; [exact Hp|]; split; [exact Hg1|exact Ha]|exfalso]);
+    (assert (Hk2 : kpass L R K cfg B f1 = POutside WPreamble)
+       by (unfold kpass; rewrite Ha; reflexivity));
+    unfold cont in Hall; revert Hall.
+  - destruct (rc' =? 0)%Z; intros Hall; cbv beta iota in Hall;
+      [|rewrite loop_dec_S in Hall]; rewrite Hk2 in Hall; simpl in Hall; discriminate Hall.
+  - destruct rc0; intros Hall; cbv beta iota in Hall;
+      [|rewrite loop_dec_S in Hall]; rewrite Hk2 in Hall; simpl in Hall; discriminate Hall.
 Qed.
 
 (* On a member whose twins halt (TwinsHalt), the closure toward halting twins is the
@@ -1785,92 +2047,142 @@ Qed.
 
 Local Open Scope Z_scope.
 
-Ltac rw_p :=
-  simpl; repeat (match goal with H : ?q ?x = PEnded _ _ _ _ |- context [?q ?x] => rewrite H end; simpl).
-
 Ltac open_rel H :=
   unfold rel_of in H;
   match type of H with
   | match ?ps with _ => _ end =>
-      destruct ps eqn:?; [contradiction | destruct H as [? [? [? ?]]]; subst | contradiction]
+      destruct ps eqn:?; [contradiction | destruct H as [? [? [? ?]]]; subst | contradiction | contradiction]
   end.
 
-(* Every derivation of LoopRel is retry's answer: no extra verdicts. *)
+(* Every derivation of LoopRel is the loop's decision: no extra verdicts. Version 13: stated on
+   the decision (loop_dec), whose KVerdict retry is. *)
 Lemma loop_sound {Fx : Type} (p : Fx -> PassRes Fx) :
   forall k f v e, LoopRel (rel_of p) k f v e ->
-    forall n, (k < max_passes)%nat -> (k + n = max_passes)%nat -> matches (retry p n f) v e.
+    forall n, (k < max_passes)%nat -> (k + n = max_passes)%nat -> loop_dec p n f = DDecided v e.
 Proof.
   intros k f v e H. induction H as [k s rc pdf err s' Hp Hrc Hk
                                    | k s rc pdf err s' v e Hp Hrc Hk HL IH
                                    | k s pdf err s' rc2 pdf2 err2 s'' Hp1 Hp2];
     intros n Hlt Hn; unfold max_passes in *.
-  - open_rel Hp. assert (n = 1%nat) by lia. subst n. rw_p.
-    rewrite (proj2 (Z.eqb_neq _ _) Hrc). simpl. split; reflexivity.
-  - open_rel Hp. destruct n as [|[|n]]; try lia. rw_p.
-    rewrite (proj2 (Z.eqb_neq _ _) Hrc). simpl.
-    pose proof (IH (S n) ltac:(lia) ltac:(lia)) as M. simpl in M. exact M.
-  - open_rel Hp1. open_rel Hp2. destruct n as [|n]; try lia. rw_p.
-    unfold kverdict_of, verdict_of.
-    destruct ((_ =? 0) && _); simpl; [reflexivity | split; reflexivity].
+  - open_rel Hp. assert (n = 1%nat) by lia. subst n.
+    rewrite loop_dec_S. match goal with E : p s = _ |- _ => rewrite E end. simpl.
+    rewrite (proj2 (Z.eqb_neq _ _) Hrc). reflexivity.
+  - open_rel Hp. destruct n as [|[|n]]; try lia.
+    rewrite loop_dec_S. match goal with E : p s = _ |- _ => rewrite E end. simpl.
+    rewrite (proj2 (Z.eqb_neq _ _) Hrc).
+    exact (IH (S n) ltac:(lia) ltac:(lia)).
+  - open_rel Hp1. open_rel Hp2. destruct n as [|n]; try lia.
+    rewrite loop_dec_S. match goal with E : p s = PEnded 0 _ _ _ |- _ => rewrite E end. simpl.
+    match goal with E : p s' = _ |- _ => rewrite E end. reflexivity.
 Qed.
 
-(* Every answer of retry is derivable, for a pass function that states every pass's triple
-   (version 12: rel_of relates a PEndedRc pass to no outcome). *)
+(* Every decision of the loop is derivable, for a pass function that states every pass's
+   triple (version 12: rel_of relates a PEndedRc pass to no outcome; version 13: nor a set of
+   alternatives, StatesTriple). *)
 Lemma loop_complete {Fx : Type} (p : Fx -> PassRes Fx) :
-  (forall f rc0 f', p f <> PEndedRc rc0 f') ->
-  forall n k f, (S k + n = S max_passes)%nat -> (1 <= n)%nat ->
-    (retry p n f = KReady -> exists e, LoopRel (rel_of p) k f VCompiles e) /\
-    (forall rc pdf err, retry p n f = KNotReady rc pdf err -> LoopRel (rel_of p) k f (VFails rc pdf) err).
+  (forall f, StatesTriple (p f)) ->
+  forall n k f v e, (S k + n = S max_passes)%nat -> (1 <= n)%nat ->
+    loop_dec p n f = DDecided v e -> LoopRel (rel_of p) k f v e.
 Proof.
-  intros Hx. induction n as [|n IH]; intros k f Hn H1; [lia|]. unfold max_passes in *.
-  simpl. destruct (p f) as [w|rc pdf err f'|rc0 f'] eqn:Ep; [| |exfalso; exact (Hx _ _ _ Ep)].
-  - split; intros; discriminate.
-  - destruct (rc =? 0) eqn:Ez.
-    + apply Z.eqb_eq in Ez; subst rc.
-      destruct (p f') as [w|rc2 pdf2 err2 f''|rc0 f''] eqn:Ep2;
-        [split; intros; discriminate| |exfalso; exact (Hx _ _ _ Ep2)].
-      unfold kverdict_of.
-      assert (Hc : forall v e, v = verdict_of rc2 pdf2 -> e = err2 -> LoopRel (rel_of p) k f v e).
-      { intros v e -> ->. eapply lr_confirm with (s' := f') (s'' := f'').
-        - unfold rel_of; rewrite Ep; repeat split.
-        - unfold rel_of; rewrite Ep2; repeat split. }
-      split.
-      * intros Hr. exists err2. apply Hc; [|reflexivity].
-        unfold verdict_of. destruct ((rc2 =? 0) && pdf2); [reflexivity|discriminate].
-      * intros rc' pdf' err' Hr. apply Hc; unfold verdict_of;
-          destruct ((rc2 =? 0) && pdf2); try discriminate; inversion Hr; reflexivity.
-    + apply Z.eqb_neq in Ez. destruct n as [|n].
-      * split; [intros; discriminate|]. intros rc' pdf' err' Hr. inversion Hr; subst.
-        eapply lr_fail_last with (s' := f'); [unfold rel_of; rewrite Ep; repeat split | assumption | unfold max_passes; lia].
-      * destruct (IH (S k) f' ltac:(unfold max_passes; lia) ltac:(lia)) as [IHa IHb].
-        split.
-        -- intros Hr. destruct (IHa Hr) as [e He]. exists e.
-           eapply lr_retry with (s' := f'); [unfold rel_of; rewrite Ep; repeat split | assumption | unfold max_passes; lia | exact He].
-        -- intros rc' pdf' err' Hr.
-           eapply lr_retry with (s' := f'); [unfold rel_of; rewrite Ep; repeat split | assumption | unfold max_passes; lia | apply IHb; exact Hr].
+  intros Hx. induction n as [|n IH]; intros k f v e Hn H1 Hd; [lia|]. unfold max_passes in *.
+  rewrite loop_dec_S in Hd. pose proof (Hx f) as Hs.
+  destruct (p f) as [w|rc pdf err f'|rc0 f'|alts] eqn:Ep; simpl in Hs; try contradiction;
+    simpl in Hd; [discriminate|].
+  revert Hd. destruct (rc =? 0) eqn:Ez; intros Hd; cbv beta iota in Hd.
+  - apply Z.eqb_eq in Ez; subst rc. pose proof (Hx f') as Hs'.
+    destruct (p f') as [w|rc2 pdf2 err2 f''|rc0 f''|alts] eqn:Ep2; simpl in Hs'; try contradiction;
+      simpl in Hd; [discriminate|].
+    injection Hd as <- <-.
+    eapply lr_confirm with (s' := f') (s'' := f'').
+    + unfold rel_of; rewrite Ep; repeat split.
+    + unfold rel_of; rewrite Ep2; repeat split.
+  - apply Z.eqb_neq in Ez. destruct n as [|n]; cbv beta iota in Hd.
+    + injection Hd as <- <-.
+      eapply lr_fail_last with (s' := f'); [unfold rel_of; rewrite Ep; repeat split | assumption | unfold max_passes; lia].
+    + eapply lr_retry with (s' := f');
+        [unfold rel_of; rewrite Ep; repeat split | assumption | unfold max_passes; lia|].
+      exact (IH (S k) f' v e ltac:(unfold max_passes; lia) ltac:(lia) Hd).
 Qed.
 
 Theorem loop_rel_agrees : loop_rel_agrees_stmt.
 Proof.
-  intros Fx p f0 Hx. unfold protocol_loop. split.
+  intros Fx p f0 Hx. unfold protocol_loop, retry. split.
   - split.
-    + intros H. apply (proj1 (loop_complete p Hx max_passes 0 f0 ltac:(reflexivity) ltac:(unfold max_passes; lia))); exact H.
-    + intros [e H]. pose proof (loop_sound p 0 f0 VCompiles e H max_passes ltac:(unfold max_passes; lia) ltac:(reflexivity)) as M.
-      destruct (retry p max_passes f0); simpl in M; try contradiction; try reflexivity.
-      destruct M as [M _]; discriminate.
+    + intros H. destruct (loop_dec p max_passes f0) as [v e|w] eqn:Hd; [|discriminate].
+      destruct v as [|rc pdf]; [|discriminate]. exists e.
+      exact (loop_complete p Hx max_passes 0 f0 _ _ ltac:(reflexivity) ltac:(unfold max_passes; lia) Hd).
+    + intros [e H].
+      rewrite (loop_sound p 0 f0 VCompiles e H max_passes ltac:(unfold max_passes; lia) ltac:(reflexivity)).
+      reflexivity.
   - intros rc pdf err. split.
-    + intros H. apply (proj2 (loop_complete p Hx max_passes 0 f0 ltac:(reflexivity) ltac:(unfold max_passes; lia))); exact H.
-    + intros H. pose proof (loop_sound p 0 f0 _ _ H max_passes ltac:(unfold max_passes; lia) ltac:(reflexivity)) as M.
-      destruct (retry p max_passes f0); simpl in M; try contradiction; try discriminate.
-      destruct M as [M1 M2]. inversion M1; subst; reflexivity.
+    + intros H. destruct (loop_dec p max_passes f0) as [v e|w] eqn:Hd; [|discriminate].
+      destruct v as [|rc' pdf']; [discriminate|]. injection H as -> -> ->.
+      exact (loop_complete p Hx max_passes 0 f0 _ _ ltac:(reflexivity) ltac:(unfold max_passes; lia) Hd).
+    + intros H.
+      rewrite (loop_sound p 0 f0 _ _ H max_passes ltac:(unfold max_passes; lia) ltac:(reflexivity)).
+      reflexivity.
 Qed.
+
+(* Version 13 (review 12, R12K-1): version 12's ends are the ONE-ALTERNATIVE cases of the new
+   class. Rewriting every PEnded and PEndedRc pass as its set of one end (one_alt) changes no
+   decision of the loop (loop_one_alt); a summary's Ends or EndsRc is sound exactly where its
+   one-alternative EndsAlt is (sound_one_alt); and the fold ends a pass with the one-alternative
+   form of version 12's result (res_one_alt). So every version 12 kernel, toy and mutant keeps
+   its meaning. *)
+Lemma over_alts_ext : forall (Fx : Type) (r : PassRes Fx) (k1 k2 : Alt Fx -> Decision),
+  (forall al, k1 al = k2 al) -> over_alts r k1 = over_alts r k2.
+Proof.
+  intros Fx r k1 k2 H. destruct r as [w|rc pdf err f|rc0 f|alts]; simpl; try apply H; [reflexivity|].
+  f_equal. apply map_ext. exact H.
+Qed.
+
+Lemma over_alts_one_alt : forall (Fx : Type) (r : PassRes Fx) (k : Alt Fx -> Decision),
+  over_alts (one_alt r) k = over_alts r k.
+Proof. intros Fx [w|rc pdf err f|rc0 f|alts] k; reflexivity. Qed.
+
+Theorem loop_one_alt : forall (Fx : Type) (p : Fx -> PassRes Fx) n f,
+  loop_dec (fun x => one_alt (p x)) n f = loop_dec p n f /\
+  retry (fun x => one_alt (p x)) n f = retry p n f.
+Proof.
+  intros Fx p n. induction n as [|n IH]; intros f; [split; reflexivity|].
+  assert (H : loop_dec (fun x => one_alt (p x)) (S n) f = loop_dec p (S n) f).
+  { rewrite !loop_dec_S, over_alts_one_alt. apply over_alts_ext.
+    intros [rc pdf err f'|rc0 f']; unfold cont.
+    - destruct (rc =? 0)%Z; [rewrite over_alts_one_alt; reflexivity|].
+      destruct n; [reflexivity|]. exact (proj1 (IH f')).
+    - destruct rc0; [rewrite over_alts_one_alt; reflexivity|].
+      destruct n; [reflexivity|]. exact (proj1 (IH f')). }
+  split; [exact H|]. unfold retry. rewrite H. reflexivity.
+Qed.
+
+Theorem sound_one_alt : forall O L R (K : Kernel L R) endP u a c rc pdf err w rc0 w',
+  (SoundRes O L R K endP u a c (Ends rc pdf err w) <->
+   SoundRes O L R K endP u a c (EndsAlt [AExact rc pdf err w])) /\
+  (SoundRes O L R K endP u a c (EndsRc rc0 w') <->
+   SoundRes O L R K endP u a c (EndsAlt [ARc rc0 w'])).
+Proof.
+  intros O L R K endP u a c rc pdf err w rc0 w'. simpl. split; split.
+  - intros (st & Hh & Hp & He & Hf). exists rc, st. split; [exact Hh|].
+    exists (AExact rc pdf err w). split; [left; reflexivity|]. simpl. auto.
+  - intros (rc' & st & Hh & al & [<-|[]] & Hal). simpl in Hal. destruct Hal as (-> & Hp & He & Hf).
+    exists st. auto.
+  - intros (rc' & st & Hh & Hz & Hf). exists rc', st. split; [exact Hh|].
+    exists (ARc rc0 w'). split; [left; reflexivity|]. simpl. auto.
+  - intros (rc' & st & Hh & al & [<-|[]] & Hal). simpl in Hal. destruct Hal as (Hz & Hf).
+    exists rc', st. auto.
+Qed.
+
+Theorem res_one_alt : forall L R (K : Kernel L R) n B fr a rc pdf err w rc0 w',
+  res L R K n B fr a (EndsAlt [AExact rc pdf err w]) = one_alt (res L R K n B fr a (Ends rc pdf err w)) /\
+  res L R K n B fr a (EndsAlt [ARc rc0 w']) = one_alt (res L R K n B fr a (EndsRc rc0 w')).
+Proof. intros L R K [|n] B fr a rc pdf err w rc0 w'; split; reflexivity. Qed.
 
 (* Each toy has exactly the verdict its functional test states, and toy_out has none. *)
 Lemma rel_of_functional {Fx : Type} (p : Fx -> PassRes Fx) :
   forall s r1 r2, rel_of p s r1 -> rel_of p s r2 -> r1 = r2.
 Proof.
   intros s [rc1 pdf1 e1 n1] [rc2 pdf2 e2 n2] H1 H2. unfold rel_of in *.
-  destruct (p s); [contradiction| |contradiction].
+  destruct (p s); [contradiction| |contradiction|contradiction].
   destruct H1 as [<- [<- [<- <-]]]. destruct H2 as [<- [<- [<- <-]]]. reflexivity.
 Qed.
 
@@ -1898,5 +2210,5 @@ Lemma outside_none : forall v e, ~ LoopRel (rel_of toy_out) 0 0%nat v e.
 Proof.
   intros v e H. pose proof (loop_sound toy_out 0 0%nat v e H max_passes
                               ltac:(unfold max_passes; lia) ltac:(reflexivity)) as M.
-  exact M.
+  vm_compute in M. discriminate M.
 Qed.

@@ -19,7 +19,10 @@
 #                through the second pass's files that version 11's first-pass split misses
 #                (version 12); review 11's CatConflict.v under version 11's bounds, and on
 #                cq0's shape no admissible pair under them and a KILL under version 12's,
-#                from the page builder entry before the kept item changes (version 12)
+#                from the page builder entry before the kept item changes (version 12); on
+#                review 12's Rc.v shape no split and no KILL, a treatment with two
+#                alternatives that decides it, where version 12's class and KILL give the
+#                KILL (version 13)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every

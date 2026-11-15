@@ -514,7 +514,7 @@ Qed.
    decides it. *)
 Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) d.
 Proof.
-  intros d [_ [[K0 [Hob [_ [Hpin Ho]]]] Hall]].
+  intros d [_ [[K0 [Hob [_ [Hpin Ho]]]] [_ Hall]]].
   destruct (body_pos (d_main d)) as [p|] eqn:E.
   - pose proof (Hall Ktoy toy_treatment) as H.
     rewrite toy_ready in H; [discriminate|congruence].

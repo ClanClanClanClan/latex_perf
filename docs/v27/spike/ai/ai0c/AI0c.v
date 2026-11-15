@@ -17,6 +17,15 @@
    twins that keep what same_obs must keep (twinK = twin /\ Keeps, §10b), so no twin pair
    can refute admissibility through adm_keeps (Proofs.v, keeps_chain, keeps_admissible;
    Sentinels.v §I ports review 11's CatConflict.v and builds cq0's shape).
+   VERSION 13 (part 1; review 12, R12K-1, R12K-2, NOTE.md §1.7): the kernel class is the
+   ALTERNATIVE-OUTCOME class: a summary may end a pass with a finite set of alternatives
+   (EndsAlt over Alt, §7), each stating only what LoopRel consumes of that pass in its role,
+   and the fold ends the pass with PEndedAlt; the loop decides (verdict, cause) (Decision,
+   loop_dec) only where EVERY alternative's continuation decides the same, else Outside
+   (agree, over_alts, WAlternatives; retry is loop_dec's KVerdict, §8). Ends and EndsRc are
+   its one-alternative cases. The KILL holds its split as a conjunct (ai0c_kill_stmt, §10b),
+   its "every treatment is Outside" a theorem of the others (Proofs.v, kill_iff_split), and
+   the verdict-only strength is stated beside it (BodySplitV, PageSplitV, ai0c_kill_v_stmt).
    BEFORE VERSION 12. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
@@ -780,17 +789,47 @@ Definition Delta : Type := list (Z * (Z * Z)).   (* capacity global, (peak, end)
      had to state every pass's exact (rc, pdf, err): on review 11's lo0, whose first pass's
      error moves with the line breaks while its verdict and cause do not, no treatment
      could decide it;
+   - [EndsAlt alts] (version 13; review 12, R12K-1): the job halts inside the segment, and
+     its outcome is ONE OF a finite set of alternatives, each an exact end (AExact rc pdf
+     err w, what Ends states) or an rc-bit end (ARc rc0 w, what EndsRc states), each with
+     its own abstract files. Version 12's class made a kernel fix, of every pass of the
+     loop, whether its rc is 0; on review 12's Rc.v (Sentinels.v §H (c)) and its
+     constructed rg0/rg1 that bit moves with layout while both continuations reach the same
+     (verdict, cause), and every treatment was Outside. With alternatives the kernel states,
+     per alternative, only what LoopRel consumes from that pass in its role (§8's retry:
+     the rc bit and the files at a pass it may retry or confirm from; the exact triple where
+     it grades), and retry decides (v, e) only where EVERY alternative's continuation
+     decides the same (v, e) (Proofs.v, over_alts_iff, loop_dec_S). Ends and EndsRc are the
+     one-alternative cases (Proofs.v, sound_one_alt, res_one_alt, loop_one_alt), so every
+     version 12 kernel and toy keeps its meaning, and mutants/'s mutants of the exact end's
+     branch are refused by the same table rows. A set with no alternative is never sound where the
+     run halts (its SoundRes is an empty disjunction) and retry makes it Outside;
    - [Hole i j w_h k]: the j-th time from here that the engine pushes a parameter level
      holding argument i's tokens, in the state the use-site state becomes under w_h; k
      gives the rest of the segment from the state where that level is popped. *)
+Inductive Alt (X : Type) : Type :=
+| AExact (rc : Z) (pdf : bool) (err : option ErrInfo) (x : X)
+| ARc (rc0 : bool) (x : X).
+Arguments AExact {X} rc pdf err x.
+Arguments ARc {X} rc0 x.
+
+(* An alternative with its write set (or files) mapped. *)
+Definition alt_map {X Y : Type} (g : X -> Y) (al : Alt X) : Alt Y :=
+  match al with
+  | AExact rc pdf err x => AExact rc pdf err (g x)
+  | ARc rc0 x => ARc rc0 (g x)
+  end.
+
 Inductive Res (Wr A : Type) : Type :=
 | Post (w : Wr) (d : A -> Delta)
 | Ends (rc : Z) (pdf : bool) (err : option ErrInfo) (w : Wr)
 | EndsRc (rc0 : bool) (w : Wr)
+| EndsAlt (alts : list (Alt Wr))
 | Hole (i j : nat) (w_h : Wr) (k : A -> Res Wr A).
 Arguments Post {Wr A} w d.
 Arguments Ends {Wr A} rc pdf err w.
 Arguments EndsRc {Wr A} rc0 w.
+Arguments EndsAlt {Wr A} alts.
 Arguments Hole {Wr A} i j w_h k.
 
 Record Seg (SK : Type) : Type := mkSeg { sg_kind : SK; sg_args : list Arg }.
@@ -857,64 +896,178 @@ Arguments k_occurs {L R} k _ _ _.      Arguments k_segend {L R} k _ _ _ _.
 Arguments k_body_start {L R} k _ _ _.  Arguments k_inst {L R} k _.
 Arguments k_copy_ptr {L R} k _ _.
 
-(* WUngraded (version 12): the loop would grade a pass the kernel ended with EndsRc. *)
+(* WUngraded (version 12): the loop would grade a pass the kernel ended with EndsRc (since
+   version 13 also an rc-bit alternative, ARc). WAlternatives (version 13): the alternatives a
+   pass ended with do not all decide one (verdict, cause), or there is none. *)
 Inductive Why : Type :=
 | WFuel | WCut | WNoEnd | WHole | WNoSummary | WTooManyCases | WNoCase | WUndecided
-| WCapacity | WPreamble | WParse | WUngraded.
+| WCapacity | WPreamble | WParse | WUngraded | WAlternatives.
 
 (* One abstract pass: Outside; ended with exactly (rc, pdf, err) and abstract files (from
    an Ends); or ended with rc 0 iff rc0 and abstract files, nothing else stated (from an
-   EndsRc; version 12, review 11, R11F-1). *)
+   EndsRc; version 12, review 11, R11F-1); or ended in ONE OF a finite set of such ends, each
+   with its own abstract files (from an EndsAlt; version 13, review 12, R12K-1). *)
 Inductive PassRes (F : Type) : Type :=
 | POutside (w : Why)
 | PEnded (rc : Z) (pdf : bool) (err : option ErrInfo) (files : F)
-| PEndedRc (rc0 : bool) (files : F).
+| PEndedRc (rc0 : bool) (files : F)
+| PEndedAlt (alts : list (Alt F)).
 Arguments POutside {F} w.
 Arguments PEnded {F} rc pdf err files.
 Arguments PEndedRc {F} rc0 files.
+Arguments PEndedAlt {F} alts.
 
 Inductive KVerdict : Type :=
 | KReady | KNotReady (rc : Z) (pdf : bool) (err : option ErrInfo) | KOutside (w : Why).
 
-Definition kverdict_of (rc : Z) (pdf : bool) (err : option ErrInfo) : KVerdict :=
-  if (rc =? 0) && pdf then KReady else KNotReady rc pdf err.
+(* Version 13 (review 12, R12K-1): what the kernel's loop decides: the graded (verdict, cause)
+   of §1, or Outside with a reason. KReady drops the cause, so the alternatives of a pass are
+   compared here, on the verdict AND the cause (agree): a kernel that decides gives one cause
+   for every alternative too (Proofs.v, cont_uniform). *)
+Inductive Decision : Type := DDecided (v : Verdict) (e : option ErrInfo) | DOutside (w : Why).
+
+Definition dec_kverdict (dc : Decision) : KVerdict :=
+  match dc with
+  | DDecided v e => match v with VCompiles => KReady | VFails rc pdf => KNotReady rc pdf e end
+  | DOutside w => KOutside w
+  end.
+
+(* Equality of graded outcomes, as booleans. *)
+Fixpoint zs_eqb (x y : list Z) : bool :=
+  match x, y with
+  | [], [] => true
+  | a :: x', b :: y' => (a =? b) && zs_eqb x' y'
+  | _, _ => false
+  end.
+
+Fixpoint zss_eqb (x y : list (list Z)) : bool :=
+  match x, y with
+  | [], [] => true
+  | a :: x', b :: y' => zs_eqb a b && zss_eqb x' y'
+  | _, _ => false
+  end.
+
+Definition err_eqb (x y : option ErrInfo) : bool :=
+  match x, y with
+  | None, None => true
+  | Some e1, Some e2 =>
+      zs_eqb (er_msg e1) (er_msg e2) && zss_eqb (er_context e1) (er_context e2) &&
+      match er_line e1, er_line e2 with
+      | None, None => true
+      | Some l1, Some l2 => l1 =? l2
+      | _, _ => false
+      end
+  | _, _ => false
+  end.
+
+Definition verdict_eqb (v1 v2 : Verdict) : bool :=
+  match v1, v2 with
+  | VCompiles, VCompiles => true
+  | VFails rc1 pdf1, VFails rc2 pdf2 => (rc1 =? rc2) && Bool.eqb pdf1 pdf2
+  | _, _ => false
+  end.
+
+(* Two decisions agree: both decided, on one verdict and one cause. *)
+Definition dec_eqb (d1 d2 : Decision) : bool :=
+  match d1, d2 with
+  | DDecided v1 e1, DDecided v2 e2 => verdict_eqb v1 v2 && err_eqb e1 e2
+  | _, _ => false
+  end.
+
+(* The one decision of the alternatives' decisions: their common (verdict, cause) where every
+   one is decided and all are equal; else Outside, with the first Outside alternative's
+   reason, or WAlternatives where two decided ones differ or there is none. One
+   alternative's is its own (agree [d] = d, by computation). *)
+Fixpoint agree (ds : list Decision) : Decision :=
+  match ds with
+  | [] => DOutside WAlternatives
+  | [d] => d
+  | d :: ds' =>
+      match d with
+      | DOutside w => DOutside w
+      | DDecided _ _ =>
+          match agree ds' with
+          | DOutside w => DOutside w
+          | DDecided v e => if dec_eqb d (DDecided v e) then d else DOutside WAlternatives
+          end
+      end
+  end.
+
+(* A pass result's ends: none if Outside, one for PEnded and PEndedRc, the set for
+   PEndedAlt. *)
+Definition alts_of {Fx : Type} (r : PassRes Fx) : list (Alt Fx) :=
+  match r with
+  | POutside _ => []
+  | PEnded rc pdf err f => [AExact rc pdf err f]
+  | PEndedRc rc0 f => [ARc rc0 f]
+  | PEndedAlt alts => alts
+  end.
+
+(* A pass result's decision from k, the decision after each end: k's on PEnded's and
+   PEndedRc's one end, agree over k's on PEndedAlt's set. *)
+Definition over_alts {Fx : Type} (r : PassRes Fx) (k : Alt Fx -> Decision) : Decision :=
+  match r with
+  | POutside w => DOutside w
+  | PEnded rc pdf err f => k (AExact rc pdf err f)
+  | PEndedRc rc0 f => k (ARc rc0 f)
+  | PEndedAlt alts => agree (map k alts)
+  end.
+
+(* The one-alternative form of a pass result: PEnded and PEndedRc as sets of one end
+   (Proofs.v, loop_one_alt: the loop decides the same). *)
+Definition one_alt {Fx : Type} (r : PassRes Fx) : PassRes Fx :=
+  match r with
+  | POutside w => POutside w
+  | PEnded rc pdf err f => PEndedAlt [AExact rc pdf err f]
+  | PEndedRc rc0 f => PEndedAlt [ARc rc0 f]
+  | PEndedAlt alts => PEndedAlt alts
+  end.
 
 (* The protocol's loop over an abstract pass, case for case as run_to_fixpoint. Version 12
    (review 11, R11F-1): a PEndedRc pass is read as LoopRel reads a pass it may retry, for
    whether its rc is 0 and for its files; where the loop would GRADE it (as the confirming
-   pass, or as the last pass when it fails) the job is Outside, WUngraded. *)
-Fixpoint retry {Fx : Type} (pass : Fx -> PassRes Fx) (left : nat) (f : Fx) : KVerdict :=
+   pass, or as the last pass when it fails) the job is Outside, WUngraded. Version 13 (review
+   12, R12K-1): every END of a pass is read so, an exact one (AExact) as version 11's PEnded,
+   an rc-bit one (ARc) as version 12's PEndedRc, and a pass that ended in a set of
+   alternatives decides (v, e) only where EVERY alternative's continuation decides the same
+   (v, e) (over_alts, agree); otherwise it is Outside. The confirming pass is read the same
+   way: each of its ends is graded, and they must agree. On PEnded and PEndedRc passes it is
+   version 12's loop, term for term (over_alts applies the continuation to their one end). *)
+Fixpoint loop_dec {Fx : Type} (pass : Fx -> PassRes Fx) (left : nat) (f : Fx) : Decision :=
   match left with
-  | O => KOutside WFuel
+  | O => DOutside WFuel
   | S left' =>
-    match pass f with
-    | POutside w => KOutside w
-    | PEnded rc pdf err f' =>
-      if rc =? 0 then
-        match pass f' with
-        | POutside w => KOutside w
-        | PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2
-        | PEndedRc _ _ => KOutside WUngraded
-        end
-      else
-        match left' with
-        | O => KNotReady rc pdf err
-        | S _ => retry pass left' f'
-        end
-    | PEndedRc rc0 f' =>
-      if rc0 then
-        match pass f' with
-        | POutside w => KOutside w
-        | PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2
-        | PEndedRc _ _ => KOutside WUngraded
-        end
-      else
-        match left' with
-        | O => KOutside WUngraded
-        | S _ => retry pass left' f'
-        end
-    end
+    over_alts (pass f) (fun al =>
+      match al with
+      | AExact rc pdf err f' =>
+        if rc =? 0 then
+          over_alts (pass f') (fun al2 =>
+            match al2 with
+            | AExact rc2 pdf2 err2 _ => DDecided (verdict_of rc2 pdf2) err2
+            | ARc _ _ => DOutside WUngraded
+            end)
+        else
+          match left' with
+          | O => DDecided (VFails rc pdf) err
+          | S _ => loop_dec pass left' f'
+          end
+      | ARc rc0 f' =>
+        if rc0 then
+          over_alts (pass f') (fun al2 =>
+            match al2 with
+            | AExact rc2 pdf2 err2 _ => DDecided (verdict_of rc2 pdf2) err2
+            | ARc _ _ => DOutside WUngraded
+            end)
+        else
+          match left' with
+          | O => DOutside WUngraded
+          | S _ => loop_dec pass left' f'
+          end
+      end)
   end.
+
+Definition retry {Fx : Type} (pass : Fx -> PassRes Fx) (left : nat) (f : Fx) : KVerdict :=
+  dec_kverdict (loop_dec pass left f).
 
 Definition protocol_loop {Fx : Type} (pass : Fx -> PassRes Fx) (f0 : Fx) : KVerdict :=
   retry pass max_passes f0.
@@ -1000,6 +1153,7 @@ with res (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) (r : Res (kWr K) (
         if k_cap_ok K a (d a) then fold n' B fr (k_apply K a w) else POutside WCapacity
     | Ends rc pdf err w => PEnded rc pdf err (k_files K (k_apply K a w))
     | EndsRc rc0 w => PEndedRc rc0 (k_files K (k_apply K a w))
+    | EndsAlt alts => PEndedAlt (map (alt_map (fun w => k_files K (k_apply K a w))) alts)
     | Hole _ _ w_h k =>
       let a_h := k_apply K a w_h in fold n' B ((k_depth K a_h, k) :: fr) a_h
     end
@@ -1102,6 +1256,16 @@ Definition PushOf (toks : list ktok) (x : conf R) : Prop :=
   exists p r d ts, lev R x = Some (EvPush (LvToks tt_parameter p r) d) /\
     l_toklist L (store R x) p = Some ts /\ decode L (store R x) ts = Some toks.
 
+(* Version 13 (review 12, R12K-1): what one end says of a halt with (rc, pdf, err) that leaves
+   the files fs: the exact triple (AExact), or only whether rc is 0 (ARc), and the files in
+   γ_files either way. *)
+Definition AltHolds (al : Alt (kF K)) (rc : Z) (pdf : bool) (err : option ErrInfo) (fs : fsnap)
+    : Prop :=
+  match al with
+  | AExact rc' pdf' err' f => rc = rc' /\ pdf = pdf' /\ err = err' /\ k_gamma_files K f fs
+  | ARc rc0 f => (rc =? 0) = rc0 /\ k_gamma_files K f fs
+  end.
+
 (* What one case of a summary promises from c, which the use-site state a describes.
    Conjuncts marked [admission] decide which summaries are admissible; no theorem of §10
    uses them (Proofs.v), since exactness comes from the run semantics alone. *)
@@ -1123,6 +1287,14 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
          stated (version 12; review 11, R11F-1) *)
       exists rc st, HaltsBefore R endP (fun _ => True) c rc st /\ (rc =? 0) = rc0 /\
                     k_gamma_files K (k_files K (k_apply K a w)) (ob_files O st)
+  | EndsAlt alts =>
+      (* the same, the outcome ONE OF the alternatives, each as Ends or EndsRc says with its
+         own files (version 13; review 12, R12K-1): the real outcome lies in one
+         alternative's γ *)
+      exists rc st, HaltsBefore R endP (fun _ => True) c rc st /\
+        exists al, In al alts /\
+          AltHolds (alt_map (fun w => k_files K (k_apply K a w)) al) rc (ob_pdf O st)
+                   (ob_err O st) (ob_files O st)
   | Hole i j w_h k =>
       (* the j-th push from c, before the segment's end, of a parameter level holding
          argument i's tokens [admission: which push, and its tokens]; it is pushed in
@@ -1357,8 +1529,9 @@ Record DesignRequirements : Prop := mkDesign {
 
 (* One pass is exact where the kernel ends it, from every file system its abstract files
    allow: the triple exactly where the kernel states it (PEnded), whether rc is 0 where it
-   states only that (PEndedRc; version 12, review 11, R11F-1), and the files in γ either
-   way. The first conjunct is version 11's statement. *)
+   states only that (PEndedRc; version 12, review 11, R11F-1), one of the alternatives where
+   it states a set (PEndedAlt; version 13, review 12, R12K-1), and the files in γ every way.
+   The first conjunct is version 11's statement. *)
 Definition kpass_exact_stmt : Prop :=
   Obligations ->
   (forall d cfg B f rc pdf err f',
@@ -1369,7 +1542,12 @@ Definition kpass_exact_stmt : Prop :=
     k_parse K d = Some (cfg, B) -> kpass L R K cfg B f = PEndedRc rc0 f' ->
     forall fs, k_gamma_files K f fs ->
       exists rc pdf err fs', Pass E O W d fs (PO rc pdf err fs') /\ (rc =? 0) = rc0 /\
-                             k_gamma_files K f' fs').
+                             k_gamma_files K f' fs') /\
+  (forall d cfg B f alts,
+    k_parse K d = Some (cfg, B) -> kpass L R K cfg B f = PEndedAlt alts ->
+    forall fs, k_gamma_files K f fs ->
+      exists rc pdf err fs', Pass E O W d fs (PO rc pdf err fs') /\
+        exists al, In al alts /\ AltHolds al rc pdf err fs').
 
 Definition is_outside (v : KVerdict) : bool :=
   match v with KOutside _ => true | _ => false end.
@@ -1735,8 +1913,11 @@ End Judgement.
      sealed witnesses were drawn is protocol, not Coq: a kernel keyed on one document's
      text is otherwise admitted.
    - THE KILL: some kernel that meets the Obligations and the DesignRequirements and is
-     Pinned, with no observer restriction, decides d, and EVERY treatment is Outside on
-     d. So the KILL fires neither because the model has no verdict on d (a Stuck site,
+     Pinned, with no observer restriction, decides d, d is SPLIT (BodySplit or PageSplit;
+     version 13, review 12, R12K-1: a conjunct, so no KILL holds without a layout split,
+     whatever the kernel class misses), and EVERY treatment is Outside on d, which follows
+     from the others (Proofs.v, kill_iff_split). Its verdict-only strength (ai0c_kill_v_stmt,
+     R12K-2) asks the split's VERDICTS to differ. So the KILL fires neither because the model has no verdict on d (a Stuck site,
      F21; kill_has_verdict, which covers d only: a Stuck TWIN is excluded by ObsClosed,
      BodySplit and PageSplit instead) nor because of where the body starts.
    - A document the model is Stuck on is neither a PASS member nor a KILL witness
@@ -2015,14 +2196,6 @@ Definition ai0c_pass_stmt (battery : list Witness) (members : list Doc) : Prop :
     Forall (fun d => ReachesBody K d /\ TwinsHalt K d /\
                      is_outside (decide_doc L R K d) = false) members.
 
-(* KILL: a pinned kernel that may see everything decides d, and every treatment is
-   Outside. *)
-Definition ai0c_kill_stmt (d : Doc) : Prop :=
-  ObsAdmissible /\
-  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
-                           Pinned K0 /\ is_outside (decide_doc L R K0 d) = false) /\
-  (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
-
 (* How the run from c ends. Since version 12 no split reads it (the graded outcome below
    replaced it); Proofs.v's runends_functional and Sentinels.v §H's version-11 split
    (PageSplit11) do. *)
@@ -2092,6 +2265,55 @@ Definition PageSplit (d : Doc) : Prop :=
     exists c', Inv c' /\ same_obs c_s c' /\
       exists v e v' e',
         GradedIn d ro c_s v e /\ GradedIn d ro c' v' e' /\ ~ (v = v' /\ e = e').
+
+(* Version 13 (review 12, R12K-2): the VERDICT-ONLY strengths of the two splits, whose graded
+   VERDICTS differ, whatever the causes. The oracle grades (rc, PDF written) and reports the
+   cause beside it (15c59737:scripts/tools/_oracle.py l.2290-2311, first_error_block: "A
+   DIAGNOSTIC, NOT EVIDENCE"); the splits above count a difference in the cause alone, as the
+   product's promise of the exact cause asks. Each verdict-only split is a split
+   (Proofs.v, body_split_of_v, page_split_of_v). *)
+Definition BodySplitV (d : Doc) : Prop :=
+  exists ro fs, RunsAs d ro fs /\
+  forall c, NotLate d (pass_io W d fs) c -> AtBoundary L R c ->
+    exists c', Inv c' /\ same_obs c c' /\
+      exists v e v' e',
+        GradedIn d ro c v e /\ GradedIn d ro c' v' e' /\ v <> v'.
+
+Definition PageSplitV (d : Doc) : Prop :=
+  exists ro fs c_b c_s, RunsAs d ro fs /\
+    Reach R (start R (pass_io W d fs)) c_b /\ BodyStart d c_b /\
+    Reach R c_b c_s /\ PageStart R c_s /\
+    exists c', Inv c' /\ same_obs c_s c' /\
+      exists v e v' e',
+        GradedIn d ro c_s v e /\ GradedIn d ro c' v' e' /\ v <> v'.
+
+(* KILL: a pinned kernel that may see everything decides d, d's graded outcome is SPLIT by
+   layout, and every treatment is Outside. Version 13 (review 12, R12K-1): the split is a
+   conjunct, here version 12's BodySplit or PageSplit (two configurations of a pass the
+   protocol runs, in Inv and related by same_obs, whose GRADED (verdict, cause) differ; the
+   next part replaces them by DecisionSplit). The last conjunct is a THEOREM of the others
+   (Proofs.v, kill_of_splits, kill_iff_split), kept so that version 12's reading is implied
+   (kill_outside). So a KILL never holds without a layout split, whatever the kernel class
+   misses: review 12's Rc.v proved version 12's KILL on a document with neither split,
+   because version 12's class made every pass of the loop fix its rc bit (Sentinels.v §H
+   (c)). *)
+Definition ai0c_kill_stmt (d : Doc) : Prop :=
+  ObsAdmissible /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned K0 /\ is_outside (decide_doc L R K0 d) = false) /\
+  (BodySplit d \/ PageSplit d) /\
+  (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
+
+(* Version 13 (review 12, R12K-2): the KILL at the VERDICT-ONLY strength, over the
+   verdict-only splits. It implies the KILL (Proofs.v, kill_v_kill); whether a KILL may rest
+   on the cause alone is the owner's decision (NOTE.md §6), and every KILL is reported with
+   its strength. *)
+Definition ai0c_kill_v_stmt (d : Doc) : Prop :=
+  ObsAdmissible /\
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned K0 /\ is_outside (decide_doc L R K0 d) = false) /\
+  (BodySplitV d \/ PageSplitV d) /\
+  (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
 
 End Treatment.
 
@@ -2195,6 +2417,61 @@ Definition toy_rc_four (f : nat) : PassRes nat :=
   | _ => PEnded 1 true None (S f) end.
 Example ungraded_four : protocol_loop toy_rc_four O = KNotReady 1 true None := eq_refl.
 
+(* Version 13 (review 12, R12K-1): passes the kernel ends with a SET of alternatives
+   (PEndedAlt). Review 12's Rc.v shape: pass 1 ends with rc 0 or with rc 1 (two rc-bit
+   alternatives, the same files), and from those files every pass compiles; the confirming
+   pass after the first and the retry after the second both reach VCompiles with no cause:
+   Compiles. *)
+Definition toy_alt (f : nat) : PassRes nat :=
+  match f with O => PEndedAlt [ARc true 1%nat; ARc false 1%nat] | _ => PEnded 0 true None (S f) end.
+Example alt_agree : protocol_loop toy_alt O = KReady := eq_refl.
+
+(* - The same with two exact alternatives. *)
+Definition toy_alt_exact (f : nat) : PassRes nat :=
+  match f with
+  | O => PEndedAlt [AExact 0 true None 1%nat; AExact 1 false (Some (mkErr [1] [] None)) 1%nat]
+  | _ => PEnded 0 true None (S f) end.
+Example alt_exact_agree : protocol_loop toy_alt_exact O = KReady := eq_refl.
+
+(* - Review 12's rg0/rg1 shape: the first pass's rc AND its files differ between the two
+     alternatives (rg1's aborted pass writes no \@abspage@last; review 12's killmeaning/tex/
+     proto.out), and both continuations compile: the confirming pass from the first's files,
+     the retry and its confirming pass from the second's. Compiles. *)
+Definition toy_alt_files (f : nat) : PassRes nat :=
+  match f with O => PEndedAlt [ARc true 1%nat; ARc false 2%nat] | _ => PEnded 0 true None (S f) end.
+Example alt_files_agree : protocol_loop toy_alt_files O = KReady := eq_refl.
+
+(* - Alternatives whose continuations decide different verdicts: Outside, WAlternatives (the
+     confirming pass from the first fails, the retry from the second compiles). *)
+Definition toy_alt_split (f : nat) : PassRes nat :=
+  match f with
+  | O => PEndedAlt [ARc true 1%nat; ARc false 1%nat] | 1%nat => PEnded 1 false None 2%nat
+  | _ => PEnded 0 true None (S f) end.
+Example alt_split : protocol_loop toy_alt_split O = KOutside WAlternatives := eq_refl.
+
+(* - Alternatives of the confirming pass are graded and must agree, on the cause too: both
+     compile, one with no error and one with an error, so the cause is not one: Outside. *)
+Definition toy_alt_cause (f : nat) : PassRes nat :=
+  match f with
+  | O => PEnded 0 true None 1%nat
+  | _ => PEndedAlt [AExact 0 true None (S f); AExact 0 true (Some (mkErr [5] [] None)) (S f)] end.
+Example alt_cause : protocol_loop toy_alt_cause O = KOutside WAlternatives := eq_refl.
+
+(* - A set with no alternative is Outside. *)
+Definition toy_alt_empty (f : nat) : PassRes nat := PEndedAlt [].
+Example alt_empty : protocol_loop toy_alt_empty O = KOutside WAlternatives := eq_refl.
+
+(* - An rc-bit alternative the loop would grade (the last pass's, failing) is Outside with its
+     own reason, whatever the others decide. *)
+Definition toy_alt_last (f : nat) : PassRes nat := PEndedAlt [ARc false (S f); AExact 1 false None (S f)].
+Example alt_ungraded_last : protocol_loop toy_alt_last O = KOutside WUngraded := eq_refl.
+
+(* - A set of one exact end decides what the PEnded pass does (toy_fail's third_pass). *)
+Definition toy_alt_one (f : nat) : PassRes nat :=
+  PEndedAlt [AExact (Z.of_nat f + 1) false (Some (mkErr [Z.of_nat f] [] None)) (S f)].
+Example alt_one :
+  protocol_loop toy_alt_one O = KNotReady 3 false (Some (mkErr [2] [] None)) := eq_refl.
+
 (* The relational loop over a deterministic pass function. *)
 Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) : Prop :=
   match p s, o with
@@ -2211,15 +2488,28 @@ Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) :
    Outside after the last), whose expected verdicts were generated by running
    _oracle.py's own run_to_fixpoint on mocked passes (gen_loop_table.py). The named tests
    alone let two natural wrong loops through (review 5, R5C-4, A5-2); mutants/mutants.sh
-   changes retry eight ways and checks that the table refuses each. Proofs.v also shows,
+   changes retry eight ways (since version 13, loop_dec's exact-end branch) and checks that
+   the table refuses each. Proofs.v also shows,
    from LoopRel's functionality, that no toy has a second verdict. Version 12 (review 11,
    R11F-1): the agreement is for every pass function that states every pass's triple (no
    PEndedRc, which rel_of relates to no outcome: the oracle has no such pass); retry's
    PEndedRc branches are tested by the named tests above, and their soundness against
-   LoopRel over the engine's passes is Proofs.v's retry_sound and decider_exact. *)
+   LoopRel over the engine's passes is Proofs.v's retry_sound and decider_exact. Version 13
+   (review 12, R12K-1): nor a set of alternatives (PEndedAlt), which rel_of relates to no
+   outcome either: the premise is StatesTriple; the alternatives' branches are tested above
+   (alt_agree to alt_one), loop_one_alt proves that a set of one end decides what version
+   12's pass does, and their soundness is again retry_sound and decider_exact. *)
+Definition StatesTriple {Fx : Type} (r : PassRes Fx) : Prop :=
+  match r with
+  | POutside _ => True
+  | PEnded _ _ _ _ => True
+  | PEndedRc _ _ => False
+  | PEndedAlt _ => False
+  end.
+
 Definition loop_rel_agrees_stmt : Prop :=
   forall (Fx : Type) (p : Fx -> PassRes Fx) (f0 : Fx),
-    (forall f rc0 f', p f <> PEndedRc rc0 f') ->
+    (forall f, StatesTriple (p f)) ->
     (protocol_loop p f0 = KReady <-> exists e, LoopRel (rel_of p) 0 f0 VCompiles e) /\
     (forall rc pdf err,
        protocol_loop p f0 = KNotReady rc pdf err <-> LoopRel (rel_of p) 0 f0 (VFails rc pdf) err).

@@ -18,7 +18,7 @@
 # input side: back_input begin_token_list do_assignments end_token_list expand get_next get_token get_x_token macro_call main_control prefixed_command scan_toks x_token
 # 568 globals declared; 223 assigned here: 208 [L], 15 [I]; 15 of them input state <A>, so 208
 # outside it; 4 eqtb assignment sites. Writes to mem (284 sites, through the field macros link,
-# width, ...) are node-list and token-list contents, clause (i), not listed; nor are the
+# width, ...) are node-list and token-list contents, not listed; nor are the
 # globals that only the bodies of STOP's macros assign (avail by fast_get_avail, free_avail; dyn_used by fast_get_avail, free_avail).
 # recall: 1333 body lines with ":=" checked (floor 1000), 1742 ":=" in them: 1729 kept and parsed, 13 blanked
 # (comment 3, meta 2, modname 8); 697 assignments made inside macro bodies; lexers A and B agree on all 8012 ":=" of the file.

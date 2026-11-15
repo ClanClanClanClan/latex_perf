@@ -1903,8 +1903,8 @@ Qed.
 (* ======================================================================= G. a page split *)
 
 (* Version 11 (review 10, R10F-3): a KILL that BodySplit cannot give and PageSplit does. Under
-   pdfTeX's twin, ALIGNED on the input since version 12 (AI0c.v §3, (A1)-(A3)), the twins of a
-   pass's first boundary have consumed the same input and differ only in what layout has done
+   version 12's twin, aligned on the input ((A1)-(A3), gone in version 13), the twins of a
+   pass's first boundary had consumed the same input and differed only in what layout had done
    before it, which for real LaTeX is \@arstrutbox and allocation (NOTE.md §6), so BodySplit,
    which needs a split at EVERY boundary from the first, fails there. This toy has that
    shape. Its configurations are Split.v's SC; its run is: the start (pc 0), the body start
@@ -1933,7 +1933,7 @@ Definition pstep (c : SC) : StepRes SC :=
   | _ => SHalted (code_of (sc_bit c)) (halt_st (sc_io c))
   end.
 
-(* Twins: the same program point, position and io; the bit may differ once layout set it. *)
+(* The toy's own twin (not pdfTeX's): pc, position and io equal, the bit free once layout set it. *)
 Definition pg_twin (c c' : SC) : Prop :=
   sc_pc c = sc_pc c' /\ sc_line c = sc_line c' /\ sc_col c = sc_col c' /\ sc_io c = sc_io c' /\
   ((sc_pc c < 3)%nat -> sc_bit c = sc_bit c').
@@ -2531,7 +2531,7 @@ Definition hstep (out : bool -> io -> Z * state) (c : SC) : StepRes SC :=
   | _ => SHalted (fst (out (sc_bit c) (sc_io c))) (snd (out (sc_bit c) (sc_io c)))
   end.
 
-(* Twins: the same program point, position and io; the bit may differ once layout set it. *)
+(* The toy's own twin (not pdfTeX's): pc, position and io equal, the bit free once layout set it. *)
 Definition hg_twin (c c' : SC) : Prop :=
   sc_pc c = sc_pc c' /\ sc_line c = sc_line c' /\ sc_col c = sc_col c' /\ sc_io c = sc_io c' /\
   ((sc_pc c < 2)%nat -> sc_bit c = sc_bit c').
@@ -3624,10 +3624,10 @@ Qed.
    - Under version 12's, configurations after the change have no twin the bounds use that
      differs in it (cq_no_twin_after), and the build_page entry before it still has one
      (cq_twin_before): ObsAdmissible holds (cq_admissible), PageSplit holds at that entry
-     (cq_page_split) and the KILL follows (cq_kill), with K0q, §G's K0p over this toy. So
-     abstraction is forced at the last aligned point before the change, through ObsClosed and
-     the kernel's soundness from there, and no kernel passes by reading the layout through
-     the \catcode. *)
+     (cq_page_split) and the KILL follows (cq_kill), with K0q, §G's K0p over this toy. Version
+     12 said abstraction was forced at the last aligned point before the change; review 12
+     refuted that where no page builder entry comes first (R12C-1 = R12W-1, §J). Since version
+     13 the decision return is a forced fold, and the change is downstream of it. *)
 
 (* Version 11's bounds, over every twin, written out: the weakening. *)
 Definition ObsAdmissible11 (W : World) (L : Layout) (R : Resumable) (Inv : conf R -> Prop)

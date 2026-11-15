@@ -1,40 +1,40 @@
-(* AI-0c part 1, version 12 (part 1; review 11, R11F-1): main and main_trace hold for every
-   pass the fold ends, PEnded or PEndedRc (EndsAs); kpass_exact_gen gives one pass's
-   exactness in that form; the kernel's loop is sound UNIFORMLY, one (verdict, cause) for
-   every outcome its pass result allows (cont_uniform, retry_uniform), and follows the
-   protocol to every pass it runs (kernel_loop, kernel_role); LoopAfter is LoopRel after a
-   pass (looprel_after); the graded outcome is unique (graded_functional) and, from a
-   pass's start, the protocol's (graded_from_start, graded_protocol); and
-   treatment_outside_if_split, kill_of_split, treatment_outside_if_page_split and
-   kill_of_page_split are re-proved for splits in the GRADED outcome, on any pass the
-   protocol runs, with no Obligation added and nothing admitted.
-   Version 12 (part 2; review 11, R11F-2, R11X-1): ObsAdmissible's bounds are over twinK, the
-   twins that keep what same_obs must keep (AI0c.v §10b). inv_determined, eq_not_admissible,
-   reached_not_admissible and kill_needs_twin are restated on it (kill_needs_twin's premise is
-   weaker, so the theorem is stronger); Keeps is an equivalence and holds along every chain
-   of twinK (keeps_chain), so wherever Inv meets its own bounds the closure of twinK is an
-   admissible same_obs (keeps_admissible): the lower bounds cannot conflict with adm_keeps;
-   review 11's premise is unsatisfiable on twinK (cat_conflict_unsat, endline_conflict_unsat);
-   and where every twin keeps (every toy), version 11's eleven fields give ObsAdmissible
-   (admissible_of_keeps, admissible_of_so).
-   Version 13 (part 1; review 12, R12K-1, R12K-2): the ALTERNATIVE-OUTCOME class. main and
-   main_trace for every pass the fold ends, a set of alternatives included (EndsAs: one of
-   its ends holds); kpass_exact's third conjunct; the loop's decision is agree over every
-   end's continuation (loop_dec_S, over_alts_iff: decided iff every alternative decides the
-   same (verdict, cause)); cont_uniform, retry_uniform, retry_sound, decider_exact, kernel_loop,
-   kernel_role and decided_kpass_next re-proved on the decision (Decision), with no Obligation
+(* AI-0c part 1, version 13 (review 12; NOTE.md §1.7, §2). Part 2a (R12C-1 = R12W-1, R12W-2..6):
+   THE PASS MEANING THEOREM pass_meaning (every treatment, every admissible (Inv, same_obs),
+   every legality: every pdfTeX_L run of a decided document's protocol has the treatment's
+   graded outcome, and all have one; ai0c_pass_meaning, pass_meaning_all, _chosen), proved by
+   induction on the jumps (LPath, lpath_reroot, lmain, lpass_exact, lloop_sound) from the forced
+   folds at decision returns (main_trace_at, dec_trace, dec_no_frames, dec_fold_state); the KILL
+   route kill_of_decision_split with no Obligation added (split_runs, kill_iff_decision_split,
+   kill_v_iff_decision_split, kill_v_killL, both legalities' instances); ObsAdmissible under
+   pdfTeX_L satisfiable (lreached_admissible, keepsD_admissible), Inv determined
+   (inv_determinedL), review 11's premise unsatisfiable (catD_conflict_unsat,
+   endlineD_conflict_unsat), and BodySplit and PageSplit retired (same_obs_off_dec,
+   page_split_needs_dec, body_split_needs_dec). Part 1 (R12K-1, R12K-2): the ALTERNATIVE-OUTCOME
+   class. main and main_trace for every pass the fold ends, a set of alternatives included
+   (EndsAs: one of its ends holds); kpass_exact's third conjunct; the loop's decision is agree
+   over every end's continuation (loop_dec_S, over_alts_iff: decided iff every alternative
+   decides the same (verdict, cause)); cont_uniform, retry_uniform, retry_sound, decider_exact,
+   kernel_loop, kernel_role and decided_kpass_next re-proved on the decision, with no Obligation
    added; version 12's ends are the one-alternative cases (loop_one_alt, sound_one_alt,
-   res_one_alt); the KILL's last conjunct is a theorem of the others (kill_of_splits,
-   kill_iff_split; kill_v12, version 12's reading), and the verdict-only strength
+   res_one_alt); part 1's KILL (now ai0c_kill12_stmt) has its last conjunct as a theorem of
+   the others (kill_of_splits, kill_iff_split; kill_v12), with its verdict-only strength
    (body_split_of_v, page_split_of_v, kill_v_of_splits, kill_v_iff_split, kill_v_kill).
-   Version 13 (part 2b; brief §2, the sentinels): obs_closed_of_twinD (under the bounds ObsClosed
-   asks only closure along twinD), no_split_of_decided and no_pass_of_split, pass_excludes_kill (a
-   PASS member under one pair is a KILL under NO pair: the KILL's split names no observer
-   equivalence, and pass_meaning uses no upper bound), outside_if_first_rc_differs and
-   outside_if_first_triple_differs (version 12's and version 11's kernel classes as premises: a
+   Part 2b (the sentinels): obs_closed_of_twinD (under the bounds ObsClosed asks only closure
+   along twinD), no_split_of_decided and no_pass_of_split, pass_excludes_kill (a PASS member
+   under one pair is a KILL under NO pair: the KILL's split names no observer equivalence, and
+   pass_meaning uses no upper bound), outside_if_first_rc_differs and
+   outside_if_first_triple_differs (version 12's and 11's kernel classes as premises: a
    treatment whose first pass ends with one end is Outside where two pdfTeX_L runs of it end
-   differently), and the helpers looppass_l, runsas_l, first_lpass_exact, dec_segments_of_closed,
-   lreach_invariant, lreached_step, lreached_jump.
+   differently), and the helpers looppass_l, runsas_l, first_lpass_exact,
+   dec_segments_of_closed, lreach_invariant, lreached_step, lreached_jump. Nothing admitted.
+   Version 12 (review 11, R11F-1, R11F-2, R11X-1): main and main_trace for PEnded and PEndedRc
+   passes; cont_uniform, retry_uniform, kernel_loop and kernel_role; looprel_after; the graded
+   outcome unique and the protocol's (graded_functional, graded_from_start, graded_protocol);
+   the splits graded (treatment_outside_if_split, kill_of_split,
+   treatment_outside_if_page_split, kill_of_page_split, now about the *12 statements); the
+   bounds over twinK (inv_determined, eq_not_admissible, reached_not_admissible,
+   kill_needs_twin), keeps_chain, keeps_admissible, cat_conflict_unsat and
+   endline_conflict_unsat, and admissible_of_keeps and admissible_of_so for the toys.
    The whole file (version 11's list, its splits GRADED since version 12): the PROOF that
    §10's theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure

@@ -5,40 +5,40 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 12 (part 1; review 11, R11F-1, NOTE.md §2): the kernel class states only what
-   the protocol consumes: a pass the loop may retry is read for whether its rc is 0 and for
-   the files it leaves, so a summary may end it with EndsRc (§7) and the fold with PEndedRc,
-   and retry makes the job Outside (WUngraded) only where it would grade such a pass (§8);
-   kpass_exact_stmt asks the triple exact only where it is stated (§10); and BodySplit and
-   PageSplit compare the GRADED outcome (GradedIn, §10b), on any pass the protocol runs in
-   its role (RunsAs), not the first pass's (rc, pdf, err).
-   VERSION 12 (part 2; review 11, R11F-2, R11X-1): [twin] is ALIGNED on the input (§3: a
-   twin has consumed the same input, (A1)-(A3)), and the bounds of ObsAdmissible use only
-   twins that keep what same_obs must keep (twinK = twin /\ Keeps, §10b), so no twin pair
-   can refute admissibility through adm_keeps (Proofs.v, keeps_chain, keeps_admissible;
-   Sentinels.v §I ports review 11's CatConflict.v and builds cq0's shape).
-   VERSION 13 (part 1; review 12, R12K-1, R12K-2, NOTE.md §1.7): the kernel class is the
-   ALTERNATIVE-OUTCOME class: a summary may end a pass with a finite set of alternatives
-   (EndsAlt over Alt, §7), each stating only what LoopRel consumes of that pass in its role,
-   and the fold ends the pass with PEndedAlt; the loop decides (verdict, cause) (Decision,
-   loop_dec) only where EVERY alternative's continuation decides the same, else Outside
-   (agree, over_alts, WAlternatives; retry is loop_dec's KVerdict, §8). Ends and EndsRc are
-   its one-alternative cases. The KILL holds its split as a conjunct (ai0c_kill_stmt, §10b),
-   its "every treatment is Outside" a theorem of the others (Proofs.v, kill_iff_split), and
-   the verdict-only strength is stated beside it (BodySplitV, PageSplitV, ai0c_kill_v_stmt).
-   VERSION 13 (part 2a; review 12, R12C-1 = R12W-1, R12W-2..6, R12C-3, R12T-2, NOTE.md §1.7,
-   §5): [twin] is two RETURNS OF ONE DECISION CALL (of D1 line_break, D2 the page builder's
-   choice, D3 vsplit's vert_break) under two LEGAL decisions, nothing else (§3), legality a
-   parameter with two instances (Legality: LegalAll, LegalChosen); a new trusted field [dret]
-   marks the returns. Abstraction is forced at EVERY decision: SegEnd lists decision returns
-   (§9), dec_segments_stmt empties the frames there, a treatment's body start precedes every
+   VERSION 13 (review 12; NOTE.md §1.7, §2; brief §0): PASS and KILL are stated as MEANINGS
+   (§10c). PASS: every pdfTeX_L run of a member's protocol (any legal decision at every
+   decision call, on every pass) grades as the treatment says (pass_meaning_stmt, proved in
+   Proofs.v for every treatment and every legality). KILL: a DecisionSplit, two legal
+   decisions at one decision return graded differently, every treatment Outside as a theorem
+   (kill_of_decision_split), the verdict-only strength beside it (DecisionSplitV,
+   ai0c_kill_v_stmt). Part 2a (R12C-1 = R12W-1, R12W-2..6, R12C-3, R12T-2): [twin] is two
+   RETURNS OF ONE DECISION CALL (of D1 line_break, D2 the page builder's choice, D3 vsplit's
+   vert_break) under two LEGAL decisions, nothing else (§3), legality a parameter with two
+   instances (Legality: LegalAll, LegalChosen); a new trusted field [dret] marks the
+   returns. Abstraction is forced at EVERY decision: SegEnd lists decision returns (§9),
+   dec_segments_stmt empties the frames there, a treatment's body start precedes every
    decision return (DecAfterBody), and Reached, Inv and the bounds are taken under pdfTeX_L
-   (LReach: pdfTeX's step and the jump to a twinD, §10b). The two meanings are stated
-   directly (§10c): PASS means every pdfTeX_L run of a member's protocol grades as the
-   treatment says (pass_meaning_stmt, proved in Proofs.v for every treatment, every legality),
-   and the KILL is a DecisionSplit (two legal decisions at one decision return grade
-   differently), every treatment Outside as a theorem (kill_of_decision_split). Version 12's
-   statements are kept as *12 for the sentinels until they are ported.
+   (LReach: pdfTeX's step and the jump to a twinD, §10b, §10c). Part 1 (R12K-1, R12K-2): the
+   kernel class is the ALTERNATIVE-OUTCOME class: a summary may end a pass with a finite set
+   of alternatives (EndsAlt over Alt, §7), each stating only what LoopRel consumes of that
+   pass in its role, and the fold ends the pass with PEndedAlt; the loop decides (verdict,
+   cause) (Decision, loop_dec) only where EVERY alternative's continuation decides the same,
+   else Outside (agree, over_alts, WAlternatives; retry is loop_dec's KVerdict, §8). Ends and
+   EndsRc are its one-alternative cases. Version 12's statements are kept under *12 names
+   (ObsAdmissible12, Treatment12, ai0c_pass12_stmt, ai0c_kill12_stmt, §10b) for Sentinels.v's
+   §A, §B and §E, not yet ported, and for the records of a weakening; part 1's KILL, with
+   BodySplit \/ PageSplit as a conjunct, is ai0c_kill12_stmt. Part 2b (R12K-3): the sentinels
+   under pdfTeX_L (Split.v, Sentinels.v §C, §D, §F-§K), and twinD's comment checked against what
+   the decision spans write, G being evidence (§10b). Part 3 (R12T-1, R12T-2, R12C-2): here only
+   twinD's comment, citing twin/G.txt; build.sh pins every eliminator and G's roots.
+   VERSION 12 (review 11, R11F-1, R11F-2, R11X-1): the kernel class stated only what the
+   protocol consumes of a pass the loop may retry, its rc bit and files (EndsRc, PEndedRc,
+   WUngraded), and BodySplit and PageSplit compared the GRADED outcome (GradedIn) on any
+   pass the protocol runs in its role (RunsAs); [twin] was ALIGNED on the input ((A1)-(A3),
+   gone in version 13), and the bounds used only twins that keep what same_obs must keep
+   (twinK = twin /\ Keeps; keeps_chain, keeps_admissible; Sentinels.v §I ports review 11's
+   CatConflict.v and builds cq0's shape). Its statements are §10b's with a 12 in their names,
+   and its kernel class's ends (EndsRc, PEndedRc) are version 13's one-alternative cases.
    BEFORE VERSION 12. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
@@ -78,10 +78,10 @@
    every definition the statements reach, computational and toy ones included (R9F-1,
    R9F-3, R9C-F1); and Sentinels.v adds a PASS with a non-trivial halting twin, a Stuck twin
    on the second pass only, and a KILL that only adm_obs_upper refutes where [twin] is not
-   equality (R9F-1, R9F-4). Version 11 answered review 10 (NOTE.md §2): [twin] is GENERATED
+   equality (R9F-1, R9F-4). Version 11 answered review 10 (NOTE.md §2): [twin] was GENERATED
    by layout's decisions in pdfTeX_L (line_break's breakpoints, build_page's page break
    and insertion splits, vsplit's split point), every value downstream computed by
-   pdfTeX's own code, and a twin differs from c only in node lists and allocation, in G
+   pdfTeX's own code, and a twin differed from c only in node lists and allocation, in G
    (the globals and eqtb entries those routines assign) and in O_L (what ship_out and the
    output routine write) (§3; R10F-1, R10F-2, R10F-5, R10F-6); no segment passes a page
    builder entry strictly inside it, holes included (page_segments_stmt), so a split at
@@ -474,16 +474,16 @@ Record Resumable : Type := mkRes {
      [R: pdftex.web]:
      - DLine: line_break (l.24195), whose span is "Find optimal breakpoints" (l.24200,
        l.25445-25490) and post_line_break (called at l.25767, declared at l.25781), returns
-       to its caller after its last statement (pack_begin_line:=0, l.24203): to end_graf
+       to its caller after its last statement (pack_begin_line:=0, l.24204): to end_graf
        (l.29990) or to init_math (l.30616);
      - DPage: inside build_page (l.28104), between its entry (PageStart) and its return
        (PageEnd): at each legal page breakpoint p that the page builder tests ("Check if node
-       p is a new champion breakpoint", l.28253-28277, entered only where pi < inf_penalty,
+       p is a new champion breakpoint", l.28253-28278, entered only where pi < inf_penalty,
        l.28254), the test returns at fire_up(p)'s call (l.28274) where it fires and at the
        statement after it (l.28155) where it does not; and where an insertion is appended to
-       the current page ("Append an insertion", l.28302-28325), the choice between the whole
+       the current page ("Append an insertion", l.28302-28324), the choice between the whole
        insertion (l.28317-28319) and a split ("Find the best way to split the insertion",
-       l.28361-28380, vert_break at l.28371) returns at that choice's end (l.28322). fire_up's
+       l.28365-28380, vert_break at l.28371) returns at that choice's end (l.28322). fire_up's
        packaging (l.28410) and the output routine's run are downstream of the decision, so
        the page builder segment rule holds as before (page_segments_stmt, §9);
      - DSplit: vsplit's vert_break (declared at l.27588) returns to vsplit at l.27742;
@@ -505,11 +505,11 @@ Record Resumable : Type := mkRes {
           word", l.25545);
      (D2) build_page's page break (l.28104): at which legal page breakpoint of the
           contributions fire_up runs (a glue after a non-discardable node, a kern followed by
-          glue, a penalty below inf_penalty: l.28196-28203; fire_up's call, l.28273) and at
+          glue, a penalty below inf_penalty: l.28196-28203; fire_up's call, l.28273-28274) and at
           which legal breakpoint of the current page it breaks (best_page_break, the
           champion, l.28264-28265), every forced break (l.28258, l.28273) firing; and for each
           insertion whether it is split and where ("Find the best way to split the
-          insertion", l.28365-28379), any split vert_break (l.27588; its legal breakpoints,
+          insertion", l.28365-28380), any split vert_break (l.27588; its legal breakpoints,
           l.27622-27652) can make there;
      (D3) vsplit's split point (l.27727, l.27742): any legal breakpoint of the box's list
           (vert_break's, l.27622-27652);
@@ -1874,14 +1874,14 @@ End Judgement.
      return are not related; review 6, R6M-7), the input stack's shape (level kinds,
      token types, height), whether history lets the run go on (hist_ok, which every Post
      needs where it starts), every \catcode and \endlinechar (eqtb entries, which node
-     lists do not change; review 6, R6C-5). Since version 11 a twin may differ in them
-     where an output routine's run assigns them differently on two layouts (review 11's
+     lists do not change; review 6, R6C-5). Under version 11's twin a twin could differ in
+     them where an output routine's run assigns them differently on two layouts (review 11's
      cq0/cq1, an \ifdim\pagetotal test around \catcode64=11), and version 11's bounds,
      over every twin, then left no pair admissible for any document (R11F-2, R11X-1: not
-     a question of measurement, since ObsAdmissible ranges over every document); since
-     version 12 the bounds use twinK, which leaves such a pair out, and the KILL or Outside
-     is found at the last page builder entry before the change, where the twins still keep
-     the item (Sentinels.v §I). It need NOT keep pointers, positions, unread
+     a question of measurement, since ObsAdmissible ranges over every document); version
+     12's bounds used twinK, which left such a pair out (since version 13 the assignment is
+     downstream of a decision return, the twin's own run's: §3, §10c; Sentinels.v §I's
+     cq_kill). It need NOT keep pointers, positions, unread
      tokens, level labels, scan's pointer or history's value (review 5, R5C-2): those
      differ between configurations whose node lists differ, since tokens and character
      nodes share one free list (pdftex.web l.3117-3157, l.9100, l.28850), and box
@@ -1940,8 +1940,8 @@ End Judgement.
      graded, and it has twins like every pass]. On real
      LaTeX BodySplit FAILS (review 10, R10F-3) [I from M: review 10's constructed
      startstate.tex and box27.log found only \@arstrutbox laid out before
-     \documentclass]: under §3's twin, ALIGNED on the input (A1)-(A3) since version 12,
-     the twins of a pass's first boundary have consumed the same input and differ only in
+     \documentclass]: under version 12's twin, aligned on the input (A1)-(A3), the twins
+     of a pass's first boundary had consumed the same input and differed only in
      what layout has done before it, so a document that does not read that box before a
      tabular has no split there, and kill_of_split cannot fire on it. Version 11's route is
      a split at ONE page builder entry after the body start (PageSplit; Proofs.v,
@@ -1973,8 +1973,8 @@ End Judgement.
      same_obs); too LARGE (relating configurations that differ in something no decision
      of D1-D3 changes, such as a deferred \openout's file name, a \write's stream or
      tokens, a mark's tokens or class, a `to` width, a run that exhausts memory, or
-     anything outside node lists, G and O_L; §3 and NOTE.md §5's lists D, G and O_L, version
-     11) lets a KILL fire for a reason other than layout. A node-list observer's value (a
+     anything outside node lists, G and O_L, version 11's and 12's lists, which version 13
+     drops: §3) lets a KILL fire for a reason other than layout. A node-list observer's value (a
      page or contribution total, a word count) is layout's, and twins may differ in it
      (review 10, R10F-1); version 10 kept it. How large [twin] should be, the free
      decisions or only those pdfTeX's code makes for some values of the layout parameters,
@@ -2171,7 +2171,7 @@ Definition twinK (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
    with its roots the D1 and D3 spans (line_break, whose span includes post_line_break, and
    vert_break; committed since part 3, twin/G.roots) reaches 143 routines and 223 globals [M:
    twin/G.txt, part 2b's ~/.cache/lp-ai0c/v13/p2b/gnarrow/]; D2's test and insertion choice are code inside build_page,
-   read by hand (pdftex.web l.28253-28277, l.28361-28380) [R]. Of the kept items:
+   read by hand (pdftex.web l.28253-28278, l.28365-28380) [R]. Of the kept items:
    - history (hist_ok): begin_diagnostic sets warning_issued from spotless (l.6214), from hpack's
      underfull, overfull, tight and loose reports inside post_line_break (l.21178-21211), from
      \tracingparagraphs and \tracingpages (l.28263); hist_ok compares history <= warning_issued
@@ -2403,8 +2403,8 @@ Definition BodySplit (d : Doc) : Prop :=
    c_s that a pass reaches after a statement body start c_b (so at or after every pinned
    kernel's body start, Pinned) is at build_page's entry, and has a twin in Inv, related by
    [same_obs], whose outcome differs. BodySplit asks for a split at EVERY boundary from the
-   pass's first, where the twins of a real LaTeX document, aligned on the input (§3), differ
-   only in what layout has done before \documentclass (NOTE.md §6); PageSplit asks for one entry. A treatment is
+   pass's first, where the twins of a real LaTeX document, under version 12's twin, differed
+   only in what layout had done before \documentclass (NOTE.md §6); PageSplit asks for one entry. A treatment is
    Outside on such a d (Proofs.v, treatment_outside_if_page_split), through
    page_segments_stmt's second conjunct. Version 12 (review 11, R11F-1): the outcomes
    compared are the GRADED ones (GradedIn), on any pass the protocol runs, in its role;

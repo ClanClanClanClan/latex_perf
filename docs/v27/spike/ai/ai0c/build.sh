@@ -10,19 +10,19 @@
 #   Sentinels.v  the member conditions and the upper bounds refute what they were added
 #                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
 #                the body start, Kill68's no-layout KILL (version 9); a PASS with a
-#                non-trivial halting twin, a Stuck twin on the second pass only, and a
-#                KILL that only adm_obs_upper refutes where twin is not equality (version 10);
-#                that KILL rebuilt on a document that is a PASS under the admissible
-#                equivalence, and a KILL through a page builder split that BodySplit cannot
-#                give and version 10's dr_page loses (version 11); on lo0's shape no KILL
-#                where version 11's class (every pass's triple exact) gives one, and a KILL
-#                through the second pass's files that version 11's first-pass split misses
-#                (version 12); review 11's CatConflict.v under version 11's bounds, and on
-#                cq0's shape no admissible pair under them and a KILL under version 12's,
-#                from the page builder entry before the kept item changes (version 12); on
-#                review 12's Rc.v shape no split and no KILL, a treatment with two
-#                alternatives that decides it, where version 12's class and KILL give the
-#                KILL (version 13)
+#                non-trivial halting twin, a Stuck twin on the second pass only (version 10);
+#                a KILL through a page builder split that BodySplit cannot give (version 11);
+#                on lo0's shape no KILL where version 11's class gives one, a KILL through
+#                the second pass's files, cq0's shape (version 12); on review 12's Rc.v
+#                shape a treatment with two alternatives deciding it (version 13, part 1);
+#                under pdfTeX_L (version 13, part 2b): C, D, F-I ported, D's pass meaning
+#                sentinel (reloc_meaning), no weakening of adm_obs_upper flipping a verdict
+#                (F), review 12's EscapeK.v and cp0/cp1 shape, a KILL under version 13 and
+#                a PASS that pass_meaning refutes under version 12's fold points (J), and a
+#                decision before the body start, a KILL that DecAfterBody keeps (K); A, B
+#                and E on version 12's statements (AI0c.v §10b's *12 names). Each weakening's
+#                catcher is measured (NOTE.md §7, from ~/.cache/lp-ai0c/v13/plants/summary.txt)
+#                (version 13)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every
@@ -31,12 +31,12 @@
 #   Check.defs   the sorted list of the names Check.v's equations and eliminator bindings pin
 #                (version 9; eliminators since version 10)
 #   h2.sha256    the sha256 of h2/coq's three files, pinned before they are compiled (stage 0)
-#   twin/        gscan.py, which generates G (AI0c.v §3's twin) from pdftex.web with a recall check,
-#                its output G.txt, precision_check.py, a second, independent check of every entry,
-#                and pdftex.web.sha256, which pins the input; stage 0 re-runs both where a
-#                pdftex.web with that sha256 is found (version 12); G.roots, the manifest of
-#                the scan's ROOTS, STOP and INPUT sets, compared with G.txt's header in every
-#                copy, from which precision_check.py checks the closure is complete (version 13)
+#   twin/        gscan.py, which generates G, the evidence of what the decision spans assign
+#                (AI0c.v §3, §10b), from pdftex.web with a recall check; its output G.txt;
+#                precision_check.py, a second, independent check of every entry; and
+#                pdftex.web.sha256, which pins the input; stage 0 re-runs both where a pdftex.web
+#                with that sha256 is found (version 12); G.roots, the manifest of the scan's ROOTS,
+#                STOP and INPUT, compared with G.txt's header in every copy (version 13)
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
 # statements reach (stage 4a). The log opens with the sha256 of every source file read here.

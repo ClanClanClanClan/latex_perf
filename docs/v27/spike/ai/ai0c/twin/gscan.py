@@ -1,6 +1,6 @@
-# Version 12 (review 11, R11F-3; installed by part 2, which takes param_stack and param_ptr out
-# of the input state): G, the globals and eqtb entries that pdfTeX's layout
-# decisions (D1-D3) and the routines downstream of them assign, read off pdftex.web, with a
+# Version 13 (review 12; G is EVIDENCE of what the decision spans assign, ROOTS below), on version
+# 12's scan (review 11, R11F-3; part 2 took param_stack and param_ptr out of the input state): G,
+# the globals and eqtb entries that pdfTeX's layout decisions (D1-D3) and their spans assign, with a
 # RECALL check: the scan fails (exit 1) when a ":=" inside a scanned body is blanked by the
 # cleaner without a reason a second, independent lexer confirms, or is left unparsed.
 #   python3 -I gscan.py <pdftex.web> <outdir>
@@ -48,8 +48,8 @@
 #     Also: an argument passed to a "var" parameter of a pdftex.web procedure (a_open_in,
 #     input_ln, reverse, ...), and the file argument of Pascal's I/O procedures (reported
 #     apart, as file state). A head that came from the body of an allocator macro in STOP
-#     (fast_get_avail, free_avail) is an allocation effect, clause (i), and is not in G.
-#     Writes to mem (node-list and token-list contents, clause (i)) are counted, not listed.
+#     (fast_get_avail, free_avail) is an allocation effect (version 12's twin clause (i)), not G.
+#     Writes to mem (node-list and token-list contents) are counted, not listed.
 #     eqtb sites: every eq_define, eq_word_define, geq_define, geq_word_define call (define
 #     and word_define are macros for them) with its location argument, every "eqtb[...]"
 #     left side, and e-TeX's sparse-array definers sa_def, sa_w_def, gsa_def, gsa_w_def
@@ -769,12 +769,12 @@ INPUT_STATE = {
   'read_file': 'the \\openin streams, with their read positions (decl; file state)',
   'read_open': 'the state of each \\openin stream (decl)',
 }
-# NOT input state (version 12's part 2): param_stack and param_ptr. The alignment fixed the FILE
-# side of the input (the files open, their lines and read positions, the \read streams and
-# e-TeX's pseudo files); the input stack's token-list levels are kept in SHAPE by AI0c.v's
-# Keeps (in Coq), and their contents (a macro's body, its parameters) may differ where they
-# come from G (an eqtb meaning the output routine's run assigns), so the parameters of the
-# macro calls on the stack stay in G.
+# NOT input state (version 12's part 2): param_stack and param_ptr. Version 12's alignment fixed
+# the FILE side of the input (the files open, their lines and read positions, the \read streams
+# and e-TeX's pseudo files); the input stack's token-list levels were kept in SHAPE by AI0c.v's
+# Keeps (in Coq), and their contents (a macro's body, its parameters) could differ where they
+# came from G (an eqtb meaning the output routine's run assigns), so the parameters of the
+# macro calls on the stack stayed in G. Version 13 has no alignment: the marks are evidence.
 for g in list(INPUT_STATE):
     if g not in glob: warn('input state %s is not a declared global' % g); INPUT_STATE.pop(g)
     else: INPUT_STATE[g] = INPUT_STATE[g].replace('(decl', '(decl l.%d' % glob[g])
@@ -824,7 +824,7 @@ with open(os.path.join(out, 'G.txt'), 'w') as f:
     f.write('# %d globals declared; %d assigned here: %d [L], %d [I]; %d of them input state <A>, so %d\n' % (
         len(glob), len(G), nL, nI, len(inS), len(G) - len(inS)))
     f.write('# outside it; %d eqtb assignment sites. Writes to mem (%d sites, through the field macros link,\n' % (len(EQ), sum(MEMW.values())))
-    f.write('# width, ...) are node-list and token-list contents, clause (i), not listed; nor are the\n')
+    f.write('# width, ...) are node-list and token-list contents, not listed; nor are the\n')
     f.write('# globals that only the bodies of STOP\'s macros assign (%s).\n' % '; '.join(
         '%s by %s' % (g, ', '.join(sorted(ALLOCBY[g]))) for g in sorted(ALLOCW) if g not in G))
     f.write('# recall: %d body lines with ":=" checked (floor %d), %d ":=" in them: %d kept and parsed, %d blanked\n' % (

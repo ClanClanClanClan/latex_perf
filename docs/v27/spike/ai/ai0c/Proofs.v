@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 10 (as version 9 but for this header): the PROOF that §10's
+(* AI-0c part 1, version 11: the PROOF that §10's
    theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure
    under the observer equivalence does to a treatment's verdict, and that the KILL fires
@@ -18,7 +18,12 @@
    writes, so the every-pass clauses of ReachesBody and TwinsHalt bind there
    (decided_kpass_next; review 8, R8F-4); that every PASS member reaches its body start
    on its first pass and on every pass KPass describes, written out
-   (pass_members_reach_body; review 8, R8C-2); that PASS and KILL speak only of documents
+   (pass_members_reach_body; review 8, R8C-2); that the fold passes every page builder entry
+   after its start at one of its own boundaries, with γ there and its own value from there
+   (main_trace, version 11), so that a treatment is Outside, and the KILL fires, wherever ONE
+   page builder entry after the body start is split (treatment_outside_if_page_split,
+   kill_of_page_split; review 10, R10F-3), which needs page_segments_stmt's second conjunct
+   (no hole open at an entry); that PASS and KILL speak only of documents
    the model decides; and that the relational protocol loop agrees with the functional
    one for every deterministic pass.
 
@@ -134,6 +139,41 @@ Lemma until_reach (P Q : conf R -> Prop) : forall a b, Until R P Q a b -> Reach 
 Proof.
   intros a b H. destruct (until_inv _ _ _ _ H) as [_ [x [Hx [Hs _]]]].
   eapply reach_snoc; [eapply clear_reach; exact Hx|exact Hs].
+Qed.
+
+(* Version 11 (review 10, R10F-3), for main_trace: step is a function, so a configuration
+   reached from a, one step past a's start, either lies on a known stretch from a to b (and
+   so meets that stretch's condition) or is reached from b. *)
+Lemma reach_last : forall a b, Reach R a b -> a = b \/ exists x, Reach R a x /\ step R x = SNext b.
+Proof.
+  intros a b H. induction H as [c|c c1 c' Hs Hr IH]; [left; reflexivity|right].
+  destruct IH as [<-|[x [Hx Hsx]]].
+  - exists c. split; [constructor|exact Hs].
+  - exists x. split; [econstructor; eassumption|exact Hsx].
+Qed.
+
+Lemma strict_split (P : conf R -> Prop) : forall a x b, Clear P a x -> step R x = SNext b ->
+  forall y z, Reach R a y -> step R y = SNext z -> P z \/ Reach R b z.
+Proof.
+  intros a x b H. induction H as [c|c c1 c' Hs Hp Hc IH]; intros Hsb y z Hy Hsz.
+  - right. destruct Hy as [c0|c0 c2 c3 Hs0 Hr].
+    + rewrite Hsb in Hsz. injection Hsz as <-. constructor.
+    + rewrite Hsb in Hs0. injection Hs0 as <-. eapply reach_snoc; eassumption.
+  - destruct Hy as [c0|c0 c2 c3 Hs0 Hr].
+    + left. rewrite Hs in Hsz. injection Hsz as <-. exact Hp.
+    + rewrite Hs in Hs0. injection Hs0 as <-. exact (IH Hsb _ _ Hr Hsz).
+Qed.
+
+(* A run that halts before P meets no P after its start. *)
+Lemma hb_strict (P Q : conf R -> Prop) : forall c code st, HaltsBefore R P Q c code st ->
+  forall x y, Reach R c x -> step R x = SNext y -> ~ P y.
+Proof.
+  intros c code st H. induction H as [c code st _ Hs | c c1 code st _ Hs Hnp _ IH];
+    intros x y Hx Hsy.
+  - destruct Hx as [c0|c0 c2 c3 Hs0 _]; congruence.
+  - destruct Hx as [c0|c0 c2 c3 Hs0 Hr].
+    + rewrite Hs in Hsy. injection Hsy as <-. exact Hnp.
+    + rewrite Hs in Hs0. injection Hs0 as <-. exact (IH _ _ Hr Hsy).
 Qed.
 
 (* ------------------------------------------------------- B. the stack's height *)
@@ -424,6 +464,117 @@ Proof.
         - eapply incl_snoc_excl; [exact Hfx2|exact Hs2]. }
       destruct (IHf _ _ c_h Hrh Hgh (lev_atb _ _ Hev) Hfrh Hres) as [st [Hh Hrest]].
       exists st. split; [|exact Hrest]. eapply step_halts; [exact Hcx2|exact Hs2|exact Hh].
+Qed.
+
+(* Version 11 (review 10, R10F-3): main's TRACE. Under main's own premises, the fold that
+   ends a pass with (rc, pdf, err, f') from c passes every page builder entry c_s the run
+   reaches from c at one of its own boundaries: at c_s it is in a state (n', fr', a') with
+   γ a' c_s, and its value from there is its value from c. It never passes an entry inside
+   a segment: SegEnd lists PageStart, so each Post's Until, each Hole's push and each Ends's
+   HaltsBefore stops at the first one (strict_split, hb_strict); the fold then resumes
+   there. The frames fr' may be open: page_segments_stmt's second conjunct is what empties
+   them (treatment_outside_if_page_split). *)
+Lemma main_trace : forall B rc pdf err f' n,
+  (forall fr a c, G c -> k_gamma K a c -> AtBoundary L R c -> FramesExcl fr c ->
+     fold L R K n B fr a = PEnded rc pdf err f' ->
+     forall c_s, Reach R c c_s -> PageStart R c_s ->
+       exists n' fr' a', k_gamma K a' c_s /\ fold L R K n' B fr' a' = PEnded rc pdf err f') /\
+  (forall fr a c r B0 u c0, G c -> k_gamma K a c -> FramesIncl fr c ->
+     SoundRes O L R K (SegEnd L R K (map fst fr) B0 u c0) u a c r ->
+     res L R K n B fr a r = PEnded rc pdf err f' ->
+     forall x c_s, Reach R c x -> step R x = SNext c_s -> PageStart R c_s ->
+       exists n' fr' a', k_gamma K a' c_s /\ fold L R K n' B fr' a' = PEnded rc pdf err f').
+Proof.
+  intros B rc pdf err f' n. induction n as [|n IH].
+  { split; intros; simpl in *; discriminate. }
+  destruct IH as [IHf IHr]. split.
+  - (* fold (S n) *)
+    intros fr a c Hr Hg Hb Hfr Hf c_s Hcs Hps.
+    destruct (reach_last _ _ Hcs) as [<-|[xs [Hxs Hsxs]]].
+    { exists (S n), fr, a. split; [exact Hg|exact Hf]. }
+    simpl in Hf.
+    destruct (k_popped K a) as [d|] eqn:Hp.
+    + destruct fr as [|[d' k] fr']; [discriminate|].
+      destruct (Nat.eqb d d') eqn:Hdd; [|discriminate].
+      apply Nat.eqb_eq in Hdd. subst d'.
+      assert (Hhe : HoleEnd R d c)
+        by (apply (proj1 (ob_popped _ _ _ _ _ _ Hob a c Hg) d); exact Hp).
+      simpl in Hfr. destruct Hfr as [[c_h [Hat Hcl]] Hfr'].
+      destruct Hat as [lv [B0 [u [c0 [Hev [Hh [Hrh [Hlt Hcont]]]]]]]].
+      destruct Hcl as [<-|[x [Hx Hsx]]].
+      * exfalso. eapply push_not_holeend; eauto.
+      * pose proof (clear_until _ _ _ _ Hx Hsx Hhe) as Hu.
+        specialize (Hcont c Hu a Hg).
+        eapply IHr; [exact Hr|exact Hg| |exact Hcont|exact Hf|exact Hxs|exact Hsxs|exact Hps].
+        apply excl_to_incl; [exact Hfr'|].
+        intros d0 Hin Hhe0. pose proof (holeend_uniq _ _ _ Hhe Hhe0) as Heq. subst d0.
+        rewrite Forall_forall in Hlt. specialize (Hlt d Hin). lia.
+    + destruct (negb (nat_list_eqb (k_open K a) (map fst fr))) eqn:Hopen; [discriminate|].
+      apply negb_false_iff, nat_list_eqb_eq in Hopen.
+      destruct (k_cut K B a) as [u| |] eqn:Hcut; try discriminate.
+      destruct (lookup L R K (sg_kind u) a) as [cs|] eqn:Hlk; [|discriminate].
+      destruct (Nat.ltb K_cases (length cs)); [discriminate|].
+      destruct (select L R K a u cs) as [r| |] eqn:Hsel; try discriminate.
+      destruct (lookup_some _ _ _ Hlk) as [key [Hin [Hsk Hka]]].
+      assert (Hocc : k_occurs K B u c).
+      { pose proof (ob_cut _ _ _ _ _ _ Hob B a c Hg Hb) as Hc. rewrite Hcut in Hc. exact Hc. }
+      assert (Hfc : FirstCase L R K c u cs r)
+        by (eapply select_firstcase; [exact (ob_guard _ _ _ _ _ _ Hob)|exact Hsel|exact Hg
+                                      |exact Hb|exact Hocc]).
+      pose proof (ob_cache _ _ _ _ _ _ Hob key cs Hin B u c a r Hsk
+                    (ob_keys _ _ _ _ _ _ Hob a key c Hka Hg) Hg Hb Hocc Hfc) as Hsr.
+      rewrite Hopen in Hsr.
+      eapply IHr; [exact Hr|exact Hg| |exact Hsr|exact Hf|exact Hxs|exact Hsxs|exact Hps].
+      apply excl_to_incl; [exact Hfr|]. intros d0 Hin0 Hhe0.
+      rewrite <- Hopen in Hin0.
+      pose proof (proj2 (ob_popped _ _ _ _ _ _ Hob a c Hg) d0 Hin0 Hhe0) as Hp'. congruence.
+  - (* res (S n) *)
+    intros fr a c r B0 u c0 Hr Hg Hfr Hsr Hres xs c_s Hxs Hsxs Hps.
+    destruct r as [w dd|rc' pdf' err' w|i j w_h k]; simpl in Hres.
+    + (* Post: c_s is not strictly inside the segment, which ends at the first entry *)
+      destruct (k_cap_ok K a (dd a)) eqn:Hcap; [|discriminate].
+      destruct (ob_caps _ _ _ _ _ _ Hob a (dd a) c Hcap Hg) as [Hcc Hcf].
+      simpl in Hsr. destruct (Hsr Hcc Hcf) as [c' [Hu [_ [_ Hg']]]].
+      destruct (until_inv _ _ _ _ Hu) as [_ [x [Hx [Hsx Hend]]]].
+      assert (Hfx : FramesIncl fr x).
+      { eapply incl_extend; [exact Hfr|]. eapply clear_mono; [|exact Hx].
+        intros z [Hz _] d0 Hin. eapply segend_open; eassumption. }
+      destruct (strict_split _ _ _ _ Hx Hsx _ _ Hxs Hsxs) as [[Hn _]|Hr'].
+      * exfalso. apply Hn. right; left. exact Hps.
+      * exact (IHf fr _ c' (g_until _ _ _ _ Hr Hu) Hg'
+                 (segend_atb (ob_segend _ _ _ _ _ _ Hob) _ _ _ _ _ Hend)
+                 (incl_snoc_excl _ _ _ Hfx Hsx) Hres c_s Hr' Hps).
+    + (* Ends: the run halts before any entry *)
+      simpl in Hsr. destruct Hsr as [st [Hh _]]. exfalso.
+      apply (hb_strict _ _ _ _ _ Hh _ _ Hxs Hsxs). right; left. exact Hps.
+    + (* Hole: c_s is at or after the push, where the fold resumes *)
+      simpl in Hsr.
+      destruct Hsr as [arg [c_h [lv [d [_ [Hnth [Hev [Hgh Hcont]]]]]]]].
+      destruct (nth_inv _ _ _ _ _ Hnth) as [x2 [Hx2 Hs2]].
+      assert (Hcx2 : Clear (fun z => ~ SegEnd L R K (map fst fr) B0 u c0 z) c x2).
+      { eapply clear_mono; [|exact Hx2]. intros z [_ Hz]; exact Hz. }
+      assert (Hfx2 : FramesIncl fr x2).
+      { eapply incl_extend; [exact Hfr|]. eapply clear_mono; [|exact Hcx2].
+        intros z Hz d0 Hin. exact (segend_open _ _ _ _ _ _ Hz Hin). }
+      assert (Hr2 : G x2) by exact (g_clear _ _ _ Hr Hcx2).
+      assert (Hrh : G c_h) by exact (G_step _ _ Hr2 Hs2).
+      destruct (hat_push _ _ _ _ Hr2 Hs2 Hev) as [Hhh [lvs [Hlx2 Hlen]]].
+      assert (Hdep : k_depth K (k_apply K a w_h) = d).
+      { destruct (ob_depth _ _ _ _ _ _ Hob _ _ Hgh) as [lvs1 [Hl1 Hlen1]].
+        destruct (G_height x2 c_h Hr2 Hs2) as [lvs' [lvs1' [Hl' [Hl1' Hm]]]].
+        rewrite Hev in Hm. destruct Hm as [_ Hlen'].
+        assert (Hsame : lvs1 = lvs1') by congruence. subst lvs1. lia. }
+      assert (Hfrh : FramesExcl ((k_depth K (k_apply K a w_h), k) :: fr) c_h).
+      { split.
+        - exists c_h. split; [|left; reflexivity]. rewrite Hdep.
+          exists lv, B0, u, c0. split; [exact Hev|]. split; [exact Hhh|]. split; [exact Hrh|].
+          split; [|exact Hcont].
+          pose proof (incl_depths _ _ _ Hfx2 Hlx2) as Hds.
+          rewrite Hlen in Hds. exact Hds.
+        - eapply incl_snoc_excl; [exact Hfx2|exact Hs2]. }
+      destruct (strict_split _ _ _ _ Hx2 Hs2 _ _ Hxs Hsxs) as [[_ Hn]|Hr'].
+      * exfalso. apply Hn. right; left. exact Hps.
+      * exact (IHf _ _ c_h Hrh Hgh (lev_atb _ _ Hev) Hfrh Hres c_s Hr' Hps).
 Qed.
 
 End Compose.
@@ -828,6 +979,81 @@ Theorem kill_of_split : forall d,
 Proof.
   intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|].
   intros K HK. exact (treatment_outside_if_split d Ha Hsplit K HK).
+Qed.
+
+(* Version 11 (review 10, R10F-3): a treatment is Outside on every document split at ONE page
+   builder entry of its first pass after a statement body start (PageSplit). Used: the
+   pinned body start (so the kernel's body start is at or before c_b), main_trace (the fold
+   resumes c_s in a state a' with γ a' c_s, with the pass's own value from there),
+   page_segments_stmt's second conjunct (no frame is open there, so the fold's value from
+   (a', no frame) is its value), the closure of γ toward the halting twin, the admissible
+   boundary, main at both configurations, and that a run ends in one way. *)
+Theorem treatment_outside_if_page_split : forall d,
+  ObsAdmissible W L R Inv same_obs -> PageSplit O W L R Inv same_obs d ->
+  forall K : Kernel L R, Treatment E O W L R Inv same_obs K ->
+    is_outside (decide_doc L R K d) = true.
+Proof.
+  intros d Ha Hsplit K [Hob [Hdr [Hpin [Hg _]]]].
+  unfold decide_doc. destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|reflexivity].
+  unfold decide, protocol_loop, max_passes.
+  destruct (kpass L R K cfg B (k_init_files K cfg)) as [w|rc pdf err f'] eqn:Hk.
+  { rewrite (retry_first_outside _ 2 _ _ Hk). reflexivity. }
+  exfalso.
+  unfold kpass in Hk. destruct (k_a0 K cfg (k_init_files K cfg)) as [a|] eqn:Ha0;
+    [|discriminate].
+  set (fs := io_fs (w_doc_io W d)) in *.
+  pose proof (ob_init _ _ _ _ _ _ Hob d cfg B Hp) as Hinit.
+  destruct (ob_a0 _ _ _ _ _ _ Hob d cfg B _ fs a Hp Hinit Ha0) as [c [Hu [Hb0 [_ Hg0]]]].
+  destruct (Hpin d cfg B _ fs a c Hp Hinit Ha0 Hu) as [_ Hu'].
+  destruct Hsplit as (c_b & c_s & Hrb & Hbs & Hbcs & Hps & c' & Hi' & Hs &
+                      rc1 & pdf1 & err1 & rc2 & pdf2 & err2 & He1 & He2 & Hne).
+  (* the kernel's body start c is at or before the statement body start c_b *)
+  assert (Hcb : Reach R c c_b).
+  { destruct (until_inv _ _ _ _ _ Hu') as [Hq0 [x [Hx [Hsx _]]]].
+    destruct (reach_last _ _ _ Hrb) as [Heq|[y [Hy Hsy]]].
+    - exfalso. rewrite <- Heq in Hbs. exact (Hq0 Hbs).
+    - destruct (strict_split _ _ _ _ _ Hx Hsx _ _ Hy Hsy) as [[_ Hn]|Hr];
+        [exfalso; exact (Hn Hbs)|exact Hr]. }
+  assert (Hcs : Reach R c c_s) by exact (reach_trans _ _ _ _ Hcb Hbcs).
+  assert (Hic : Inv c)
+    by exact (inv_reach Ha _ _ (adm_start _ _ _ _ _ Ha d fs) (until_reach _ _ _ _ _ Hu)).
+  destruct (main_trace E O W L R K Inv (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob
+              B rc pdf err f' (k_fuel K)) as [Ht _].
+  destruct (Ht [] a c Hic Hg0 Hb0 I Hk c_s Hcs Hps) as [n' [fr' [a' [Hga' Hf']]]].
+  destruct (proj2 (dr_page _ _ _ _ Hdr) a' c_s Hga' Hps) as [Hop Hpop].
+  assert (Hfr : fr' = []).
+  { destruct n' as [|n'']; [discriminate|]. simpl in Hf'. rewrite Hpop in Hf'.
+    destruct (negb (nat_list_eqb (k_open K a') (map fst fr'))) eqn:Hn; [discriminate|].
+    apply negb_false_iff, nat_list_eqb_eq in Hn. rewrite Hop in Hn.
+    destruct fr'; [reflexivity|discriminate]. }
+  subst fr'.
+  assert (Hics : Inv c_s) by exact (inv_reach Ha _ _ Hic Hcs).
+  assert (Hh' : Halts R c') by (destruct He2 as [st [Hh _]]; exists rc2, st; exact Hh).
+  assert (Hgc' : k_gamma K a' c') by exact (Hg a' c_s c' Hics Hi' Hs Hh' Hga').
+  assert (Hbs' : AtBoundary L R c_s) by (right; right; right; exists true; exact Hps).
+  assert (Hbc' : AtBoundary L R c') by exact (admissible_boundary Ha c_s c' Hs Hbs').
+  pose proof (main E O W L R K Inv (adm_step _ _ _ _ _ Ha) (adm_height _ _ _ _ _ Ha) Hob
+                   B rc pdf err f' n') as [Hm _].
+  destruct (Hm [] a' c_s Hics Hga' Hbs' I Hf') as [st [Hh [Hpdf [Herr _]]]].
+  destruct (Hm [] a' c' Hi' Hgc' Hbc' I Hf') as [st' [Hh2 [Hpdf' [Herr' _]]]].
+  assert (E1 : RunEnds O R c_s rc pdf err) by (exists st; auto).
+  assert (E2 : RunEnds O R c' rc pdf err) by (exists st'; auto).
+  destruct (runends_functional _ _ _ _ _ _ _ He1 E1) as [-> [-> ->]].
+  destruct (runends_functional _ _ _ _ _ _ _ He2 E2) as [-> [-> ->]].
+  apply Hne. auto.
+Qed.
+
+(* So the KILL fires on a document the model decides wherever one page builder entry after
+   its body start is split (Sentinels.v §G builds one where BodySplit fails at the first
+   boundary). *)
+Theorem kill_of_page_split : forall d,
+  ObsAdmissible W L R Inv same_obs -> PageSplit O W L R Inv same_obs d ->
+  (exists K0 : Kernel L R, Obligations E O W L R K0 /\ DesignRequirements W L R K0 /\
+                           Pinned W L R K0 /\ is_outside (decide_doc L R K0 d) = false) ->
+  ai0c_kill_stmt E O W L R Inv same_obs d.
+Proof.
+  intros d Ha Hsplit HK0. split; [exact Ha|]. split; [exact HK0|].
+  intros K HK. exact (treatment_outside_if_page_split d Ha Hsplit K HK).
 Qed.
 
 (* PASS and KILL are graded under ONE (Inv, same_obs): a member PASS lists is never a

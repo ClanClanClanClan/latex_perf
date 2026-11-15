@@ -1,4 +1,5 @@
-(* AI-0c part 1, version 10 (as 9): the Obligations, the DesignRequirements and the Treatment
+(* AI-0c part 1, version 11 (as 10 but for dr_page's second conjunct in toy_design and the
+   twin sentence below): the Obligations, the DesignRequirements and the Treatment
    of §10b hold TOGETHER for a toy, with a verdict that is not Outside. Two things follow.
 
    1. The statements are not contradictory: a kernel exists that meets every one of them,
@@ -9,7 +10,8 @@
       intermediate configurations: one step runs the whole job at the next fuel. Under it
       no hole, no page-builder entry and no scan can occur, and no node list can differ,
       so AI-7's twin relation (AI0c.v §3, review 7's R7F-2) is EQUALITY: a
-      configuration's only twin is itself. Since version 9 ObsAdmissible bounds the
+      configuration's only twin is itself (the toy's own instance of the abstract relation,
+      not pdfTeX_L's generated twin of AI0c.v §3, version 11). Since version 9 ObsAdmissible bounds the
       observer equivalence and the invariant from ABOVE by that relation too (review 8,
       R8F-2), so the only admissible Inv is [Inv := Reached] (inv_determined, for twin :=
       eq), on which the only admissible [same_obs] is equality (toy_admissible): version 8's
@@ -376,7 +378,7 @@ Proof.
   - intros av l s1 s2 _. split; intros _; exact I.
   - intros B u c a _ _ Hocc i arg Hn. cbn in Hocc. subst u. destruct i; discriminate.
   - intros a c _ cid cv [].
-  - intros B u c c' Hp. discriminate.
+  - split; [intros B u c c' Hp; discriminate|intros a c _ Hp; discriminate].
   - intros d fs. reflexivity.
 Qed.
 

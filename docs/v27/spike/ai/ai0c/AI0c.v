@@ -5,7 +5,7 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 10. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 11. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
@@ -44,7 +44,18 @@
    every definition the statements reach, computational and toy ones included (R9F-1,
    R9F-3, R9C-F1); and Sentinels.v adds a PASS with a non-trivial halting twin, a Stuck twin
    on the second pass only, and a KILL that only adm_obs_upper refutes where [twin] is not
-   equality (R9F-1, R9F-4). Here:
+   equality (R9F-1, R9F-4). Version 11 answers review 10 (NOTE.md §2): [twin] is GENERATED
+   by layout's decisions in pdfTeX_L (line_break's breakpoints, build_page's page break
+   and insertion splits, vsplit's split point), every value downstream computed by
+   pdfTeX's own code, and a twin differs from c only in node lists and allocation, in G
+   (the globals and eqtb entries those routines assign) and in O_L (what ship_out and the
+   output routine write) (§3; R10F-1, R10F-2, R10F-5, R10F-6); no segment passes a page
+   builder entry strictly inside it, holes included (page_segments_stmt), so a split at
+   ONE page builder entry after the body start (PageSplit) makes every treatment Outside
+   (Proofs.v, treatment_outside_if_page_split, kill_of_page_split), where BodySplit, which
+   fails at a real LaTeX pass's first boundary, does not reach (R10F-3; Sentinels.v §G);
+   and Sentinels.v §F is rebuilt on §D's relocation toy, where weakening adm_obs_upper
+   turns a PASS into a KILL (R10F-4). Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
@@ -74,7 +85,8 @@
    (the static kernel and the meaning it claims). [Obligations] are what the theorems rest
    on; some of their conjuncts only decide which summaries are ADMISSIBLE and are marked
    so (exactness comes from the run semantics alone). [DesignRequirements] are whole
-   properties the theorems do not need (each says why it is there). NOTE.md maps every
+   properties §10's theorems do not need (each says why it is there); since version 11 the
+   treatment theorem for a page-builder split uses page_segments_stmt (§9). NOTE.md maps every
    definition to AI-scoping.md, lists what is trusted (§5), and records the report's gaps. *)
 
 From Coq Require Import ZArith List Bool PArray Relation_Operators.
@@ -385,58 +397,116 @@ Record Resumable : Type := mkRes {
   scan : conf -> option (Z * list Z * bool);
   (* Some true: at build_page's entry; Some false: just returned from it *)
   pb : conf -> option bool;
-  (* TWINS (review 7, R7F-2; version 10: review 9, R9F-2): [twin c c'] holds iff c' differs
-     from c only in what pdfTeX's LAYOUT routines compute or rearrange, and in allocation
-     effects. The layout routines are [R: pdftex.web]: hpack (l.20909) and vpackage
-     (l.21274), which compute a box's width, height, depth and glue setting; append_to_vlist
-     (l.21428), which computes interline glue; line_break (l.24195), with its active,
-     passive and delta nodes, post_line_break (l.25781), hyphenate (l.26189) and
-     reconstitute (l.26422), which choose the breaks, build the lines, insert discretionaries,
-     penalties and margin kerns, and rebuild ligatures; pdfTeX's font expansion
-     (do_subst_font, l.20808) and protrusion (char_pw, l.20862; new_margin_kern, l.20894);
-     vsplit (l.27727) and prune_page_top (l.27521); build_page (l.28104) and fire_up
-     (l.28410), with their page_ins nodes and the marks they select; mlist_to_hlist (l.22398);
-     app_display (l.38380), which places a display; init_span, fin_col, fin_row and fin_align
-     (l.23676-23880); and, inside ship_out, TeX--XeT's reverse (l.38084) and the running
-     dimensions and positions it computes. Allocation effects are which mem cells hold the
-     nodes, pointers renamed accordingly, the allocator's free lists and memory statistics.
-     EVERY FIELD those routines copy but do not compute is c's, on the material both hold:
-     every field of a whatsit node but the positions, running dimensions and snap distances
-     ship_out writes into it (an \openout's stream, file name, area and extension; a \write's
-     or \closeout's stream; the tokens of a \write, \special or \pdfliteral; a language node's
-     numbers; every pdfTeX whatsit's data, object numbers, identifiers and attributes), a
-     mark's tokens and class, an insertion's class, floating penalty and \splittopskip, a
-     character's code and its font where no expansion substituted one, every glue, kern,
-     penalty and rule dimension the input gave, and the values of §3.1's node-list
-     observers. NOTE.md §5 lists every node type pdfTeX allocates, field by field, with the
-     routine that computes each field that may differ. c' is coherent and well-formed
-     (well-formed node lists; the program point, the input stack, eqtb up to renamed
-     pointers, every token list outside node lists and the io are c's); and NO RUN FROM c'
-     EXCEEDS AI-5's PROVED BOUND on main memory (version 9; review 8, R8F-5). AI-5 is the
-     capacities milestone of AI-scoping.md (b3828c3b, §3.5 item 4 and §8.3's row AI-5): its
-     fragmentation lemma bounds lo_mem_max by a function of var_used's peak and the finitely
-     many node sizes, and a document past the proved bound is outside the tier, never READY
-     [R]. Nothing there puts that bound BELOW main memory's size with a margin [I: a proved
-     bound is compared with the limit itself, §3.5 item 2's side condition v0 + peak <=
-     limit]: so a configuration from which some run exhausts main memory where c's run does
-     not is NOT a twin of c, and such memory-exhaustion splits are trusted OUT by this
-     definition, not excluded by any Coq check. Version 8 asked only that memory use be
-     within the bound at c' itself: a twin at the bound has a successor past it, which
-     adm_inv_lower and adm_step force into every admissible Inv. [twin] is what an
-     admissible [same_obs] may forget at most and must forget at least, and what Inv may add
-     to the reached configurations: ObsAdmissible (§10b) bounds part (3)'s invariant and
-     observer equivalence from below AND from above by it, in Coq. TRUSTED, like [scan]'s
-     flag: AI-7 defines it against the program text, nothing here checks it (NOTE.md §5).
-     Too small (equality where layout could differ) brings back a trivial PASS where layout
-     matters; too large (relating configurations that differ in a field no layout routine
-     computes, or outside node lists) lets a KILL fire for a reason other than layout: a
-     deferred \openout's file name is one such field, which decides rc at ship_out without
-     any layout [M: review 9's constructed w1.tex and w2.tex, which differ only in that
-     name, end rc 0 and rc 1, ~/.cache/lp-ai0c/review9/fresh/tex/; version 9's wording,
-     which kept only whatsits' and marks' token lists, related them]. It is on Resumable,
-     not on Layout, because it relates CONFIGURATIONS, which may hold control state outside
-     the PS store (AI-7's KILL (c)), and [conf] exists only here; the Layout reads PS
-     states. *)
+  (* TWINS (review 7, R7F-2; version 11: review 10, R10F-1, R10F-2, R10F-5, R10F-6). [twin] is
+     GENERATED by the DECISIONS layout makes, with every value downstream computed by
+     pdfTeX's own code; version 10 tabulated it field by field, and three reviews in a row
+     found a wrong row (whatsit fields, a `to` width, the observers, glue and marks), while a
+     field-wise "may differ" bounded no value (R10F-5). PDFTEX_L (trusted prose) is pdfTeX in
+     which these decisions are free and every other step is pdfTeX's own [R: pdftex.web]:
+     (D1) line_break's breakpoints (l.24195; "Find optimal breakpoints", l.25445-25490): any
+          sequence of the legal breakpoints of the list it is given (a glue after a
+          non-discardable node, a kern or a math node followed by glue, a penalty below
+          inf_penalty, a discretionary: l.25530-25568, l.25603-25608; try_break, l.24705),
+          every forced one (a penalty at or below eject_penalty, l.24753, l.25223) among them,
+          through to the paragraph's final break (l.25718-25719), with or without the
+          discretionaries hyphenate (l.26189) inserts, which line_break's second pass alone
+          tries ("Initialize for hyphenating", l.26142; "Try to hyphenate the following
+          word", l.25545);
+     (D2) build_page's page break (l.28104): at which legal page breakpoint of the
+          contributions fire_up runs (a glue after a non-discardable node, a kern followed by
+          glue, a penalty below inf_penalty: l.28196-28203; fire_up's call, l.28273) and at
+          which legal breakpoint of the current page it breaks (best_page_break, the
+          champion, l.28264-28265), every forced break (l.28258, l.28273) firing; and for each
+          insertion whether it is split and where ("Find the best way to split the
+          insertion", l.28365-28379), any split vert_break (l.27588; its legal breakpoints,
+          l.27622-27652) can make there;
+     (D3) vsplit's split point (l.27727, l.27742): any legal breakpoint of the box's list
+          (vert_break's, l.27622-27652);
+     (D4) none other [R, and [I] that the search is complete: every call of badness,
+          l.21175, l.21257, l.21364, l.21417, l.25257, l.25270, l.27678, l.27680, l.28298,
+          l.28300, l.40113, l.40123, and every "least" or "best" choice, l.24786,
+          l.25307-25309, l.25742, l.27667-27669, l.28264-28266]. hpack's and vpackage's
+          badness only reports (\badness, the box warnings); e-TeX's \lastlinefit
+          (l.40083-40167) is part of D1's cost. The other places a layout routine picks among
+          alternatives pick by rule from the material, and are computed: append_to_vlist's
+          \baselineskip or \lineskip by \lineskiplimit (l.21428), var_delimiter's first
+          variant that is large enough (l.22025), where after_math puts a display's
+          equation number (l.31396-31446), hyphenate's positions (its patterns').
+     EVERY VALUE DOWNSTREAM OF A DECISION IS COMPUTED BY PDFTEX'S CODE from what the decisions
+     produced: hpack (l.20909), vpackage (l.21274), append_to_vlist (l.21428),
+     post_line_break (l.25781), font expansion and protrusion (do_subst_font l.20808,
+     char_pw l.20862, new_margin_kern l.20894), mlist_to_hlist (l.22398), app_display
+     (l.38380), fin_align (l.23880), fire_up (l.28410), the output routine's run (from
+     output_active:=true, l.28633, to "Resume the page builder", l.28645-28650) and ship_out
+     (l.19817). So a box packed `to 10pt` is 10pt wide on the same material (R10F-2), and page
+     totals, marks, \prevgraf, \topskip glue and the display parameters are what pdfTeX
+     computes on that layout, never free values (R10F-1, R10F-5, R10F-6).
+     [twin c c'] holds iff c' is a configuration of a pdfTeX_L run from the same pass start
+     as c's (pdfTeX's own decisions are one choice, so twin is reflexive), at the same
+     program point, agreeing with c up to renamed pointers on everything except:
+     (i)   node-list contents and allocation effects (which mem cells hold the nodes, the
+           allocator's free lists, memory statistics);
+     (ii)  G, the globals and eqtb entries the routines of D1-D3 and of the downstream list
+           assign, and what they point to. NOTE.md §5 lists G in full, by the method of
+           twin/gscan.py: every assignment in those routines' bodies and in every routine
+           they call but the allocator's (twin/G.txt: 409 of the 564 globals pdftex.web
+           declares, each with its assignment lines). Among them: page_so_far (l.27918;
+           build_page l.28220-28237);
+           the page builder's state, page_contents, page_max_depth, best_page_break,
+           least_page_cost, best_size and the page insertion nodes (l.27836-27840,
+           l.28007-28010, l.28264-28266); last_glue, last_penalty, last_kern, last_node_type
+           (l.27919-27922; l.28130-28137, l.28062-28063); insert_penalties (l.27923;
+           l.28311, l.28378-28379, l.28457); cur_mark (l.9245; fire_up l.28424-28433,
+           l.28491-28495; vsplit l.27738-27780) and e-TeX's mark classes (sa_mark, under
+           sa_root l.39496, with the class nodes' sa_top_mark .. sa_split_bot_mark,
+           l.39747-39751, that do_marks, l.39754, sets from fire_up l.28421, l.28431 and
+           vsplit l.27736); the nest's prev_graf and prev_depth (cur_list, l.4991;
+           post_line_break l.25810, append_to_vlist l.21439); dead_cycles (l.14099; fire_up
+           l.28634, ship_out l.19147); \outputpenalty (fire_up l.28444, l.28447); \badness
+           (last_badness, l.20584; hpack l.21175-21257, vpackage l.21364-21417);
+           \predisplaysize, \predisplaydirection, \displaywidth and \displayindent (init_math
+           l.30626-30630, from line_break's last line, just_box l.24187, and prev_graf);
+           history (begin_diagnostic l.6214, which the box warnings call); pdfTeX's position
+           registers (pdf_last_x_pos, pdf_last_y_pos l.35180-35181; ship_out l.37059-37063)
+           and object numbering (obj_ptr l.16743; pdf_create_obj l.16822); the expanded
+           fonts hpack makes (auto_expand_font, l.17417-17450); and, as a class, every
+           global and eqtb entry the output routine's run assigns;
+     (iii) O_L, what ship_out writes: the PDF bytes, and the expansions of deferred \write,
+           \special and pdfTeX whatsits into their files (write_out l.36094, out_what
+           l.36149, which opens and closes them, l.36180-36195); and (version 11's addition
+           to the brief's list) the transcript those routines print (box warnings, tracing,
+           ship_out's page markers, l.19132-19146) and what the output routine's run writes
+           [I: the model's io_out and io_next_handle, Values.v l.160-165].
+     c' is coherent and well-formed; and NO RUN FROM c' EXCEEDS AI-5's PROVED BOUND on main
+     memory (version 9; review 8, R8F-5). AI-5 is the capacities milestone of
+     AI-scoping.md (b3828c3b, §3.5 item 4 and §8.3's row AI-5): its fragmentation lemma
+     bounds lo_mem_max by a function of var_used's peak and the finitely many node sizes,
+     and a document past the proved bound is outside the tier, never READY [R]. Nothing
+     there puts that bound BELOW main memory's size with a margin [I: a proved bound is
+     compared with the limit itself, §3.5 item 2's side condition v0 + peak <= limit]: so a
+     configuration from which some run exhausts main memory where c's run does not is NOT a
+     twin of c, and such memory-exhaustion splits are trusted OUT by this definition, not
+     excluded by any Coq check. A twin's values are values pdfTeX computes on real material,
+     so a twin overflows an int32 sum only where some pdfTeX_L layout of the same material
+     does (R10F-5; NOTE.md §6). [twin] is what an admissible [same_obs] may forget at most
+     and must forget at least, and what Inv may add to the reached configurations:
+     ObsAdmissible (§10b) bounds part (3)'s invariant and observer equivalence from below
+     AND from above by it, in Coq. TRUSTED, like [scan]'s flag: AI-7 defines it against the
+     program text, nothing here checks it (NOTE.md §5). How LARGE it is, is the owner's
+     decision (NOTE.md §6): D1-D3 include layouts pdfTeX would not choose under the
+     document's own \tolerance, \looseness or \vsize, and a smaller twin would limit them to
+     the choices pdfTeX's code makes for some values of the layout parameters. Too small
+     (equality where layout could differ) brings back a trivial PASS where layout matters;
+     too large (relating configurations that differ in something no decision changes, such
+     as a deferred \openout's file name, which decides rc at ship_out without any layout
+     [M: review 9's constructed w1.tex and w2.tex, which differ only in that name, end rc 0
+     and rc 1, ~/.cache/lp-ai0c/review9/fresh/tex/]) lets a KILL fire for a reason other
+     than layout. Under this definition such a name is input, which a twin shares; so is a
+     `to` width, which hpack copies from the input (l.21135-21136). The toys' twins (Split.v's
+     bit_twin, Sentinels.v's pg_twin, Toy.v's and Holes.v's equality) are instances of the
+     abstract relation for their own step*, not pdfTeX's. It is on Resumable, not on
+     Layout, because it relates CONFIGURATIONS, which may hold control state outside the PS
+     store (AI-7's KILL (c)), and [conf] exists only here; the Layout reads PS states. *)
   twin : conf -> conf -> Prop }.
 
 Section Runs.
@@ -1091,7 +1161,8 @@ Record Obligations : Prop := mkObligations {
   ob_init : init_files_sound_stmt;
   ob_inst : parse_installed_stmt }.
 
-(* ---- design requirements: stated, but not needed by the theorems ---- *)
+(* ---- design requirements: stated, not needed by §10's theorems (page_segments_stmt is
+   needed, since version 11, by Proofs.v's treatment_outside_if_page_split) ---- *)
 
 (* A read-set location's meaning: an abstract value constrains a state only through the
    location it was read at. This is what "keyed by read set" means; soundness does not
@@ -1147,9 +1218,26 @@ Definition gamma_copies_stmt : Prop :=
       exists p ts, k_copy_ptr K c cid = Some p /\ l_toklist L (store R c) p = Some ts /\
                    decode L (store R c) ts = Some (flatten cv).
 
-(* The page builder is a segment of its own: from build_page's entry to its return. *)
+(* The page builder is a segment of its own: from build_page's entry to its return. And
+   (version 11; review 10, R10F-3) NO SEGMENT PASSES A PAGE BUILDER ENTRY STRICTLY INSIDE
+   IT, its holes included: where γ describes a configuration at build_page's entry, the
+   kernel has no hole open there and resumes none (k_open is empty, k_popped is None).
+   Without its holes a segment already stops there: SegEnd (§9) lists PageStart, so every
+   Post's Until, every Hole's push and every Ends's HaltsBefore ends at the first entry
+   after the segment's start [R: SegEnd's second disjunct]. Only a hole can span one: an
+   argument's level pushed before the entry and popped after it, whose continuation is
+   sound only on configurations its own push reaches. With this conjunct the fold resumes
+   every page builder entry after its start at a top-level boundary, with no frame
+   (Proofs.v, main_trace), so a twin of that entry is decided by the same fold from there
+   (treatment_outside_if_page_split). Version 10 stated the first conjunct only; under it a
+   kernel that holds a hole open across a split entry is a treatment that decides the
+   document (Sentinels.v §G, page_weak_rest). What a kernel gives up [I]: it may still run
+   such an argument inline and cut at its push and at its pop (popped_exact_stmt asks it
+   to report pops at its OPEN holes' depths only), the continuation becoming the summary of
+   the segment that starts at the pop. *)
 Definition page_segments_stmt : Prop :=
-  forall B u c c', PageStart R c -> (k_segend K B u c c' <-> PageEnd R c').
+  (forall B u c c', PageStart R c -> (k_segend K B u c c' <-> PageEnd R c')) /\
+  (forall a c, k_gamma K a c -> PageStart R c -> k_open K a = [] /\ k_popped K a = None).
 
 Definition world_clears_stmt : Prop :=
   forall d fs, io_fs (pass_io W d fs) = w_clear W d fs.
@@ -1300,7 +1388,16 @@ End Judgement.
      and l.640, where \onecolumn's \clearpage fires \output], so that clause forced every
      pinned kernel to start inside \documentclass (R6C-1, R6M-1, F6-1). The literal alone
      stops R5M-1's late start. Every page builder entry after the body start is a
-     segment end (SegEnd), so it passes through a γ closed under [same_obs].
+     segment end (SegEnd), so it passes through a γ closed under [same_obs]. Version 11
+     (review 10, R10F-3) checked this sentence against Coq: it rests on SegEnd's second
+     disjunct (§9), not on page_segments_stmt, whose version 10 form said only that a
+     segment STARTING at a PageStart ends at a PageEnd; so no Post, Hole push or Ends runs
+     past an entry [R], and the fold resumes there in a state whose γ holds the entry
+     (Proofs.v, main_trace, proved). What version 10 did not have is that the entry is a
+     TOP-LEVEL boundary: a hole open across it keeps a frame whose continuation is sound
+     only on its own push's run, so a split there did not make a treatment Outside
+     (Sentinels.v §G, page_weak_rest). page_segments_stmt's second conjunct closes that, and
+     treatment_outside_if_page_split uses it.
    - THE LITERAL'S COLUMN (review 7, R7F-1). BodyStart compares the main file's column,
      loc - start in TeX's BUFFER, with body_pos's column, which counts FILE BYTES. They
      differ when the buffer is changed before the literal on its line, and pdfTeX changes
@@ -1403,7 +1500,9 @@ End Judgement.
      return are not related; review 6, R6M-7), the input stack's shape (level kinds,
      token types, height), whether history lets the run go on (hist_ok, which every Post
      needs where it starts), every \catcode and \endlinechar (eqtb entries, which node
-     lists do not change; review 6, R6C-5). It need NOT keep pointers, positions, unread
+     lists do not change; review 6, R6C-5; since version 11 a twin may differ in them only
+     where an output routine's run assigns them differently on two layouts, which leaves no
+     pair admissible, NOTE.md §6). It need NOT keep pointers, positions, unread
      tokens, level labels, scan's pointer or history's value (review 5, R5C-2): those
      differ between configurations whose node lists differ, since tokens and character
      nodes share one free list (pdftex.web l.3117-3157, l.9100, l.28850), and box
@@ -1447,7 +1546,17 @@ End Judgement.
      has a twin in Inv, related by [same_obs], with both runs halting and with different
      (rc, pdf, err) (BodySplit). So the KILL fires there (kill_of_split; Split.v builds
      one over a twin that no run reaches). BodySplit is about the FIRST pass's outcome
-     only: a split that shows only through a later pass's files is outside it. The
+     only: a split that shows only through a later pass's files is outside it. On real
+     LaTeX BodySplit FAILS (review 10, R10F-3) [I from M: review 10's constructed
+     startstate.tex and box27.log found only \@arstrutbox laid out before
+     \documentclass]: under §3's twin the twins of a pass's first boundary differ only in
+     what layout has done before it, so a document that does not read that box before a
+     tabular has no split there, and kill_of_split cannot fire on it. Version 11's route is
+     a split at ONE page builder entry after the body start (PageSplit; Proofs.v,
+     treatment_outside_if_page_split and kill_of_page_split, proved with nothing admitted):
+     the fold resumes every such entry at a top-level boundary (page_segments_stmt), a
+     treatment's γ there holds the twin too, and the same fold decides both runs.
+     Sentinels.v §G builds one where BodySplit fails at the first boundary. The
      per-case fact treatment_case_blind is cache_sound moved along the closure (review
      5, R5M-5).
    - THE ONE GRADING (review 6, R6C-3, R6M-4). PASS and KILL are claims about ONE (Inv,
@@ -1469,11 +1578,15 @@ End Judgement.
      could differ) brings back a trivial PASS where layout matters, since [same_obs :=
      eq] is then admissible and makes the KILL impossible (kill_never_under_eq;
      kill_needs_twin: wherever [twin] is contained in equality no KILL holds, whatever
-     same_obs); too LARGE (relating configurations that differ in a field no layout
-     routine computes, such as a deferred \openout's file name, a \write's stream or
-     tokens, a mark's tokens or class, or in an observer's value, a run that exhausts
-     memory, or anything outside node lists; §3 and NOTE.md §5's node-field table, version
-     10) lets a KILL fire for a reason other than layout. Plainly: [same_obs := eq] is not
+     same_obs); too LARGE (relating configurations that differ in something no decision
+     of D1-D3 changes, such as a deferred \openout's file name, a \write's stream or
+     tokens, a mark's tokens or class, a `to` width, a run that exhausts memory, or
+     anything outside node lists, G and O_L; §3 and NOTE.md §5's lists D, G and O_L, version
+     11) lets a KILL fire for a reason other than layout. A node-list observer's value (a
+     page or contribution total, a word count) is layout's, and twins may differ in it
+     (review 10, R10F-1); version 10 kept it. How large [twin] should be, the free
+     decisions or only those pdfTeX's code makes for some values of the layout parameters,
+     is the owner's decision (NOTE.md §6). Plainly: [same_obs := eq] is not
      admissible wherever some reached configuration has a twin other than itself,
      whatever Inv (eq_not_admissible, proved; Split.v has one). [Inv := Reached] is not
      admissible wherever some reached configuration has a twin no run reaches, whatever
@@ -1492,8 +1605,8 @@ End Judgement.
    - THE KILL: some kernel that meets the Obligations and the DesignRequirements and is
      Pinned, with no observer restriction, decides d, and EVERY treatment is Outside on
      d. So the KILL fires neither because the model has no verdict on d (a Stuck site,
-     F21; kill_has_verdict, which covers d only: a Stuck TWIN is excluded by ObsClosed and
-     BodySplit instead) nor because of where the body starts.
+     F21; kill_has_verdict, which covers d only: a Stuck TWIN is excluded by ObsClosed,
+     BodySplit and PageSplit instead) nor because of where the body starts.
    - A document the model is Stuck on is neither a PASS member nor a KILL witness
      (pass_member_has_verdict, kill_has_verdict): AI-0c is GRAY on it by construction
      (review 5, R5C-6).
@@ -1766,6 +1879,23 @@ Definition BodySplit (d : Doc) : Prop :=
     exists c', Inv c' /\ same_obs c c' /\
       exists rc pdf err rc' pdf' err',
         RunEnds c rc pdf err /\ RunEnds c' rc' pdf' err' /\
+        ~ (rc = rc' /\ pdf = pdf' /\ err = err').
+
+(* Version 11 (review 10, R10F-3): d is split at a PAGE BUILDER ENTRY on its first pass: some
+   configuration c_s that the first pass reaches after a statement body start c_b (so at
+   or after every pinned kernel's body start, Pinned) is at build_page's entry, and has a
+   twin in Inv, related by [same_obs], with both runs halting with different outcomes.
+   BodySplit asks for a split at EVERY boundary from the pass's first, where the twins of a
+   real LaTeX document differ only in what layout has done before \documentclass (NOTE.md
+   §6); PageSplit asks for one entry. A treatment is Outside on such a d (Proofs.v,
+   treatment_outside_if_page_split), through page_segments_stmt's second conjunct. *)
+Definition PageSplit (d : Doc) : Prop :=
+  exists c_b c_s,
+    Reach R (start R (pass_io W d (io_fs (w_doc_io W d)))) c_b /\ BodyStart d c_b /\
+    Reach R c_b c_s /\ PageStart R c_s /\
+    exists c', Inv c' /\ same_obs c_s c' /\
+      exists rc pdf err rc' pdf' err',
+        RunEnds c_s rc pdf err /\ RunEnds c' rc' pdf' err' /\
         ~ (rc = rc' /\ pdf = pdf' /\ err = err').
 
 End Treatment.

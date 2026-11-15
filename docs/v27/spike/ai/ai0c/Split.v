@@ -1,4 +1,5 @@
-(* AI-0c part 1, version 10 (as version 9 but for its records' eliminators, l.48-50): the
+(* AI-0c part 1, version 11 (as version 10 but for this header's twin sentence and dr_page's
+   second conjunct in k0_design; version 10 added its records' eliminators, l.48-50): the
    KILL FIRES where, and only because, what the observer equivalence forgets decides the
    outcome, over a twin in part (3)'s invariant that NO RUN REACHES (review 5, R5M-1,
    R5M-2, R5C-3; review 6, R6C-2, R6M-2, F6-3, A6-1); the two lower bounds of ObsAdmissible
@@ -16,7 +17,9 @@
    reached a twin of d0's body start; for pdfTeX, whose io_fs is constant, no reached
    twin of a configuration shares its io unless it is on the same run (review 6's
    no_reached_split). Here AI-7's twin relation (AI0c.v §3) is [bit_twin]: two
-   configurations are twins iff they differ at most in the bit. The twin of d0's body
+   configurations are twins iff they differ at most in the bit. This is the toy's own
+   instance of the abstract relation, for its own step*, not pdfTeX_L's generated twin of
+   AI0c.v §3 (version 11). The twin of d0's body
    start, [twin0], has the same program point, position and io and the other bit: no run
    reaches it (twin_unreached). Inv is the one admissible invariant for this [twin]
    (Proofs.v, inv_determined): the configurations a run reaches from a reached
@@ -260,7 +263,7 @@ Proof.
   - intros av l s1 s2 _. split; intros _; exact I.
   - intros B u c a _ _ Hocc i arg Hn. cbn in Hocc. subst u. destruct i; discriminate.
   - intros a c _ cid cv [].
-  - intros B u c c' Hp. discriminate.
+  - split; [intros B u c c' Hp; discriminate|intros a c _ Hp; discriminate].
   - intros d fs. reflexivity.
 Qed.
 

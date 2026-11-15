@@ -5,9 +5,15 @@
 #  (b) an assignment of that global on that line (or the 3 lines after it, for a left side
 #      split over lines), after this script's own textual expansion of the @d macros: "g...:=",
 #      a call passing g to a var parameter, or g as the file of a Pascal I/O call.
-#   python3 -I precision_check.py <pdftex.web> <G.json>
+# and (version 13, part 3; review 12, R12T-2) the COMPLETENESS of its closure:
+#  (c) with ROOTS, STOP and INPUT read from the committed manifest twin/G.roots (not from
+#      gscan.py), this script's own call graph (procedure headers, bodies and module splicing
+#      found here by regex, macros expanded by its own textual expansion) reaches exactly the
+#      routines G.json's closure lists, layout closure and input side alike, each with the
+#      line range gscan.py gives it.
+#   python3 -I precision_check.py <pdftex.web> <G.json> <G.roots>
 import re, sys, json
-W, GJ = sys.argv[1], sys.argv[2]
+W, GJ, GR = sys.argv[1], sys.argv[2], sys.argv[3]
 L = open(W, encoding='latin-1').read().split('\n')
 R = json.load(open(GJ))
 def strip(s):
@@ -218,4 +224,91 @@ print('precision: %d (global, routine, line) entries on %d lines: %d confirmed, 
 for x in bad: print('  UNCONFIRMED', x)
 print('precision: %d eqtb site entries: %d confirmed, %d not' % (neq, neq - len(badeq), len(badeq)))
 for x in badeq: print('  UNCONFIRMED', x)
-sys.exit(0 if not bad and not badeq and n > 0 else 1)
+# ---------------------------------------------------------------- (c) completeness
+man = {}
+for l in open(GR).read().split('\n'):
+    if not l: continue
+    m = re.match(r'(roots|stop|input side): ([A-Za-z_][\w ]*)$', l)
+    if not m or m.group(1) in man: sys.exit('G.roots: not three lines "roots: ...", "stop: ...", "input side: ...": %r' % l)
+    man[m.group(1)] = m.group(2).split()
+if sorted(man) != ['input side', 'roots', 'stop']: sys.exit('G.roots: lines missing')
+ROOTS, STOP, INPUT = man['roots'], set(man['stop']), set(man['input side'])
+# code pieces: each section's text from its "@p" or first "@<name@>=" to the section's end
+pieces = []
+for a, b in zip(secstart, secstart[1:]):
+    for k in range(a, b):
+        if re.search(r'(^|[^@])@p|@<(?:(?!@>).)*@>=', L[k]): pieces.append((k, b)); break
+def code(k): return re.sub(r'(?<![\w.])debug(?![\w]).*?(?<![\w.])gubed(?![\w])', ' ', strip(L[k]))
+hdr = {}      # routine -> (header line, end of its body), 0-based, [start, end)
+for a, b in pieces:
+    hs = []
+    for k in range(a, b):
+        t = code(k)
+        for m in re.finditer(r'(?<![\w.])(?:procedure|function)\s+([A-Za-z_]\w*)', t):
+            rest = ' '.join(code(j) for j in range(k, min(b, k + 4)))
+            rest = rest[rest.find(m.group(1)) + len(m.group(1)):]
+            d = 0; j = 0
+            while j < len(rest):
+                if rest[j] == '(': d += 1
+                elif rest[j] == ')': d -= 1
+                elif rest[j] == ';' and d == 0: break
+                j += 1
+            if re.match(r'\s*forward\b', rest[j + 1:]): continue
+            hs.append((k, m.group(1)))
+    for i, (k, nm) in enumerate(hs):
+        e = hs[i + 1][0] if i + 1 < len(hs) else b
+        if nm not in hdr or hdr[nm][1] - hdr[nm][0] < e - k: hdr[nm] = (k, e)
+declmod = {r for r, rs in mods.items() if any(re.search(r'(?<![\w.])(?:procedure|function)\s+[A-Za-z_]', code(k)) for (x, y) in rs for k in range(x, y))}
+def cbody(a, b, seen):
+    # a body's code, every module it names spliced in IN PLACE, recursively (but declaration
+    # modules and the global variables); "@{...@}" (a Pascal comment in TANGLE's output) and
+    # "debug...gubed" (whose macros make one, pdftex.web l.436-437) are dead code, and may span
+    # lines, as may a module's name
+    raw = re.sub(r'@\{.*?@\}', ' ', '\n'.join(L[a:b]), flags=re.S)
+    subs = []
+    def ref(m):
+        r = res(m.group(1)); subs.append('')
+        if not (r in seen or r not in mods or r in declmod or r.startswith('Global variables')):
+            subs[-1] = ' '.join(cbody(x + 1, y, seen | {r}) for (x, y) in mods[r])
+        return ' \x01%d\x01 ' % (len(subs) - 1)
+    raw = re.sub(r'@<((?:(?!@>).)*)@>(?!=)', ref, raw, flags=re.S)
+    t = ' '.join(strip(l) for l in raw.split('\n'))
+    return re.sub(r'\x01(\d+)\x01', lambda m: subs[int(m.group(1))], t)
+CALLS = {}
+MAC['debug'] = (False, ' \x03 '); MAC['gubed'] = (False, ' \x04 ')   # so a macro's debug..gubed (succumb's) is dead too
+def callees(p):
+    if p not in CALLS:
+        a, b = hdr[p]
+        t = re.sub(r'\x03.*?\x04', ' ', expand(cbody(a, b, frozenset())), flags=re.S)
+        CALLS[p] = {t2 for t2 in re.findall(r'(?<![\w.])[A-Za-z_]\w*', t) if t2 in hdr}
+    return CALLS[p]
+def reach(roots, stop):
+    seen = []; todo = [r for r in roots if r in hdr]
+    while todo:
+        p = todo.pop(0)
+        if p in seen: continue
+        seen.append(p)
+        todo += sorted(c for c in callees(p) if c not in stop and c not in seen)
+    return seen
+lay = reach(ROOTS, STOP | INPUT)
+rin = sorted({c for p in lay for c in callees(p) if c in INPUT})
+inp = [p for p in reach(rin, STOP) if p not in lay]
+gl = {p for p, g in R['group'].items() if g == 'layout'}; gi = {p for p, g in R['group'].items() if g == 'input'}
+cbad = []
+for r in ROOTS:
+    if r not in hdr: cbad.append(('a root with no procedure header here', r))
+if sorted(R['roots']) != sorted(ROOTS) or sorted(R['stop']) != sorted(STOP) or sorted(R['input_stop']) != sorted(INPUT):
+    cbad.append(('G.json\'s roots, stop or input set is not G.roots\'', ''))
+for p in sorted(set(lay) - gl): cbad.append(('reached here, not in G.json\'s layout closure', p))
+for p in sorted(gl - set(lay)): cbad.append(('in G.json\'s layout closure, not reached here', p))
+for p in sorted(set(inp) - gi): cbad.append(('reached here, not in G.json\'s input side', p))
+for p in sorted(gi - set(inp)): cbad.append(('in G.json\'s input side, not reached here', p))
+if sorted(rin) != sorted(R['reached_input']): cbad.append(('the INPUT routines reached differ', ' '.join(rin)))
+for p in sorted(set(lay) | set(inp)):
+    if p in R['procs'] and [hdr[p][0] + 1, hdr[p][1]] != R['procs'][p]:
+        cbad.append(('line range', '%s here l.%d-%d, G.json l.%d-%d' % (p, hdr[p][0] + 1, hdr[p][1], R['procs'][p][0], R['procs'][p][1])))
+print('completeness: from G.roots (%d roots, %d stop, %d input), %d procedure headers found here: %d layout routines '
+      'and %d input-side routines reached, %d differences from G.json\'s closure' % (
+      len(ROOTS), len(STOP), len(INPUT), len(hdr), len(lay), len(inp), len(cbad)))
+for x in cbad[:40]: print('  INCOMPLETE', x)
+sys.exit(0 if not bad and not badeq and n > 0 and not cbad and len(lay) > 0 else 1)

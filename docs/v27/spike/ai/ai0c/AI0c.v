@@ -2168,9 +2168,9 @@ Definition twinK (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
    observer equivalence the bounds allow relates a configuration that is no decision return to
    itself alone (Proofs.v, same_obs_off_dec).
    WHAT A DECISION SPAN WRITES OF A KEPT ITEM (version 13, part 2b; NOTE.md §5). Evidence: gscan.py
-   re-run with its roots narrowed to the D1 and D3 spans (line_break, whose span includes
-   post_line_break, and vert_break) reaches 143 routines and 223 globals [M:
-   ~/.cache/lp-ai0c/v13/p2b/gnarrow/]; D2's test and insertion choice are code inside build_page,
+   with its roots the D1 and D3 spans (line_break, whose span includes post_line_break, and
+   vert_break; committed since part 3, twin/G.roots) reaches 143 routines and 223 globals [M:
+   twin/G.txt, part 2b's ~/.cache/lp-ai0c/v13/p2b/gnarrow/]; D2's test and insertion choice are code inside build_page,
    read by hand (pdftex.web l.28253-28277, l.28361-28380) [R]. Of the kept items:
    - history (hist_ok): begin_diagnostic sets warning_issued from spotless (l.6214), from hpack's
      underfull, overfull, tight and loose reports inside post_line_break (l.21178-21211), from

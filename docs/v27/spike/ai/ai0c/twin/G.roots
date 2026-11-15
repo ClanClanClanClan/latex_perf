@@ -1,0 +1,3 @@
+roots: line_break vert_break
+stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal_error flush_list flush_node_list free_avail free_node get_avail get_node new_spec overflow search_mem sort_avail succumb
+input side: back_input begin_token_list do_assignments end_token_list expand get_next get_token get_x_token macro_call main_control prefixed_command scan_toks x_token

@@ -1726,15 +1726,19 @@ audit finds [M: §7]).
   - **What AI-0c does.** It makes such documents GRAY (rule (d)). Whether the oracle should
     refuse them, or the World model the line, is for those owners. Nothing outside AI-0c
     changes here.
-- **The statements reached only through records** (§7's LIMIT rows; an owner decision). The
-  reach search finds 41 Prop-valued constants only through records and inductive
-  predicates: the Obligations' and DesignRequirements' components, `SoundRes`, `k_gmean`
-  and others [M: the build log's `reach: LIMIT` line].
-  - None has an equation. So a change to one's body that keeps every proof shows only in
-    AI0c.v's sha256, and in that LIMIT line where it changes what the search reaches
-    (L_record_component, §7).
-  - Pinning them needs an equation form for fixpoints such as `SoundRes`, whose body
-    checkv.pl's form cannot hold.
+- **What Check.v pins, and what still slips** (version 10; review 9, R9F-1, R9F-3,
+  R9C-F1). Version 9's open item here, the 41 Prop-valued constants reached only through
+  records and inductive predicates, is closed. Stage 4a now searches from every Check.v
+  statement but the pins, through every body, type, constructor and field, and every
+  object it reaches is pinned: an equation for each definition, computational ones and the
+  toys' included, and an eliminator binding for each inductive and record [M: the build
+  log's `reach:` line, §7].
+  - What still slips is an object changed TOGETHER with its pin, which Check.v's diff and
+    sha256 show (rows L_body_with_eq and V10_L_ind_with_elim, §7).
+  - Two fields of ONE type in a record in Prop could swap without failing, since its
+    eliminator lists the fields' types, not their names; that changes no meaning, its
+    fields being a conjunction (Check.v's header) [I]. In a record in Type the eliminator
+    names each field at its position, and a swap fails (V10_field_reorder, §7).
 - **No Δ before a hole** (F10).
 - **The table's exceptions** (F6, §1.3 items 1-5), and scan's flag, which is trusted until
   AI-7 defines it (§5).
@@ -1908,19 +1912,39 @@ Check.v names, 1148 blocks and 511 closed [R: version 8's NOTE §7].
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.360-490; review 8, R8C-2, R8F-4).
-  This stage is computed by Coq.
-  - **The search.** An Ltac2 search over the elaborated terms (Reach.v) starts from
-    `ai0c_pass_stmt`, `ai0c_kill_stmt`, `static_ready_iff_pdflatex_stmt` and every name in
-    Check.defs. It follows each constant of an AI0c library whose type ends in Prop into its
-    body, never through a computational definition, a record or an inductive predicate.
-  - **What must hold.** Every Prop-valued AI0c constant it reaches must be in Check.defs, or
-    be a record field (Coq's `Search is:Field`) that Check.v binds with its type. An opaque
-    one fails.
-  - **The computational names.** Check.defs's names that are not Prop-valued are printed.
-    Their equations pin them all the same.
-  - **The LIMIT line.** The same search, also followed through the constructors' types of
-    the inductives reached, prints what nothing pins.
+- **Stage 4a: what the statements reach** (build.sh's stage 4a; version 10, review 9, R9F-1,
+  R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
+  only, is replaced). This stage is computed by Coq.
+  - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
+    binding that is not a pin: the theorems', the sentinels' and the field bindings'
+    (checkv.pl's `T` lines). It follows every AI0c object it meets: a constant's type and
+    its body, an inductive's or record's arity and constructors, and a constructor's type,
+    so a record's fields. It stops at h2/coq (PS, pinned by h2.sha256) and Coq's library;
+    any other name fails.
+  - **The body it reads** is one delta step on that constant alone: the body as Coq holds
+    it, nothing reduced away. Coq's `unfold`, which version 9's search used, returns the
+    body beta-iota-zeta-normal, so it drops a name in a subterm that reduction erases, and
+    it fails, in a way Ltac2's `Control.plus` cannot catch, on an opaque constant [M:
+    `~/.cache/lp-ai0c/v10/scratch/zeta/Z.v`, `O.v`, `O3.v`]. Row V10_opaque_reached
+    measures it: against the first version 10 search it ended ALL OK, and it is now refused.
+  - **What must hold.**
+    - Every reached AI0c definition or fixpoint, computational or Prop-valued, the toys'
+      included, has its equation in Check.v. A record's field is pinned by its record's
+      eliminator binding instead.
+    - Every reached inductive or record has its eliminator binding.
+    - So a reached object without a pin fails. A pin of an object the search does not
+      reach fails too. Stage 3 has already failed on a Check.defs line without its pin, and
+      on a pin Check.defs lacks.
+    - A second search, from the pins' own statements (the bodies and eliminator types
+      Check.v writes), continues from what the first one saw. Every AI0c object it adds
+      would need a pin, which would then be unreached: so the written text brings in no
+      object the theorems do not reach.
+    - A reached opaque constant fails, since no equation can pin it.
+  - **The log** prints the counts: the statements searched from, the definitions,
+    inductives, constructors and fields reached, the names of h2/coq and Coq's library where
+    it stops, and that the pins are exactly Check.defs's.
+  - **The LIMIT line.** What this stage cannot see is an object changed TOGETHER with its
+    pin (rows L_body_with_eq and V10_L_ind_with_elim): Check.v's sha256 line shows it.
 - **Stage 4: the audit** (build.sh l.492-555). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
@@ -1938,7 +1962,147 @@ Check.v names, 1148 blocks and 511 closed [R: version 8's NOTE §7].
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
 
-**Planted violations** [M: `~/.cache/lp-ai0c/v9/plants/summary.txt`, made by
+**Version 10's planted violations** [M: `~/.cache/lp-ai0c/v10/plants/summary.txt`, made by
+`plants/plant.sh` with `plants/rows10.zsh`, one `.diff` and one `.out` per row beside it].
+They were planted in fresh copies of `49c0eeba`, a commit object made for the run (not on any
+branch) whose tree is this NOTE's commit's but for NOTE.md, which the build does not read
+[M: `git diff --stat`]. There are 166 rows:
+- **Version 9's 98**, adapted to version 10's text, each change said where `plant.sh` or
+  its script makes it:
+  - texts: `D1_admitted_comment` (Holes.v's version 10 header); `R9_defs_listed_no_eq`
+    adds `tt_output_text`, since version 9's `HoleEnd` is pinned now;
+    `R8_reach_every_pass_L3` also gives sections D's and E's proofs of the weakened clause
+    `intros fs _. exact I.`, and `R8F4_plantK_L3` also removes section E's three theorems
+    that use the removed `decided_kpass_next`;
+  - outcomes: `R9_defs_both_dropped` and `R9_unlisted_chain_def` fail at stage 4a's new
+    message; `R9_field_unbound`, the field `k_gamma_files`'s binding deleted, ends ALL OK
+    as a SHA row, the field's type being in `AI0c_Kernel_ind`'s binding; `L_record_component`
+    and `L_computational`, LIMIT rows in version 9, are refused at Check.v's
+    `page_segments_stmt_eq` and `pct_amp_line_eq`; `R7_excl_sechyp` (a False section
+    variable in `pass_kill_exclusive`) is refused at Sentinels.v's `reloc_no_kill`, section
+    D's use of that theorem, before Check.v's binding.
+- **Review 9's 31**: the closure lens's 24 (`R9C_`, its scripts copied to
+  `plants/scripts/r9c/`, `R8C2_L3b_eq_only` and `R8F4_K_L3_eq_only` given the two
+  adaptations above), and the fresh lens's six (`R9F_`: obfield, obsfield, fs_exact, warn,
+  ttb, job), with obfield's second layer `R9F_obfield_L2`.
+- **Section 1's nine** (`V10_ctor_added` to `V10_L_ind_with_elim`; `V10_load_unsafe_fix`
+  and its nogrep variant are version 8's rows, named after review 6's V10): an added
+  constructor, two reordered record fields (one record in Type, one in a toy whose proofs
+  read the fields by position), a new reached definition with no pin, an opaque constant
+  reached in dead code and one reached live, a pin of an unreached name, a dropped
+  eliminator binding, and a LIMIT row.
+- **Section 3's 28 discrimination rows** (`D_`, below).
+
+The last line of the summary is:
+
+```
+REV=49c0eebaa277596a08c3f472f6d4bdb686626a74 tree=fe0890fe6f2d749c9fa38f666026c5ea2dd640de rows=166 as-wanted=166 WRONG=0: refused=158, controls ALL OK=2, SHA rows ALL OK=2, LIMIT rows ALL OK EXCEPT provenance=4
+```
+
+**How a layer is made.** A chain's first row plants the weakening alone. Each later row
+plants it again and takes the catcher found before it out of the way: its proof is
+replaced by one from an axiom `plant_cheat_<File>`, its statement and its Check.v binding
+kept (`scripts/rm_thm.sh`, `adm`). Stage 1's belt would refuse the axiom, but stage 0
+compiles every file and Check.v first, so a row that names a later catcher fails before
+the belt. A first run used `Admitted` instead; an `Admitted` theorem in a Section is
+generalised over every section variable, and four rows then failed at that theorem's
+Check.v binding for that reason alone [M: `~/.cache/lp-ai0c/v10/plants-try1/summary.txt`,
+D_TH1_L3, D_TH0_L4, D_IU_L3, D_IL_L4]. Where a weakening changes a statement's shape, the plant
+adapts only the proofs whose statements still hold: the six ObsAdmissible constructions'
+bullet for the field (`exact I.`), Split.v's `split_kill_with_upper` (the bound's own
+proof), and, for TwinsHalt narrowed to the first pass, section A's one use of it.
+
+**What the first runs found** [M: `plants-try1/`, `plants-try2/`, `plants-try3/`
+summaries]:
+- `V10_opaque_reached` (an opaque `OpqI` in `tt_parameter := let _ := OpqI in 0`) ended
+  ALL OK against stage 4a's first version 10 form, which read Coq's `unfold`: that returns
+  the body beta-iota-zeta-normal and drops `OpqI`. A live opaque constant made the search
+  itself stop with Coq's uncatchable `is opaque` error. The search now reads the body by
+  one delta step on that constant alone; it reaches the same 265 definitions, 44
+  inductives and 88 fields on the real files, and both rows are refused.
+- `V10_L_ind_with_elim` with `AI0c_Why_ind` alone changed was refused at Check.v's
+  `LoopTable_agrees_eq`, whose printed match lists every `Why` constructor: a second pin
+  of the same change. The LIMIT row now changes both.
+- The first full run [M: `~/.cache/lp-ai0c/v10/plants-first/summary-first.txt`] had five
+  rows WRONG, each refused by a version 10 section of Sentinels.v before its version 9
+  stage: `R7_excl_sechyp` at `reloc_no_kill` (a catch, now its expected stage); the four
+  `_L3` rows of the two version 9 chains at section D's `reloc_pass` (a proof shape) or
+  section E's `late_fails_twins_halt` (a removed lemma), which their adaptations above
+  answer. Re-run, all five ended as wanted.
+- The first predictions of which Check.v binding refuses a chain's last layer named an
+  equation or a field binding; a binding of a sentinel, written with its refuted
+  statement, comes first in Check.v for ReachesBody and TwinsHalt. Those layers' rows now
+  ask for Check.v only, and the binding is the one the summary prints.
+
+**What changed against version 9's run.** Seven rows that passed version 9 are refused:
+review 9's X_kcases, fs_exact, warn, ttb and job at their Check.v equations; obsfield at
+`AI0c_ObsAdmissible_ind`; obfield at Sentinels.v's `kr_obligations` (section D), and with
+section D's and E's obligations out of the way at `AI0c_Obligations_ind`. Version 9's
+`L_record_component` and `L_computational` are refused (above).
+
+**The LIMIT rows** [M: each row's D lines, the summary]:
+- **H2_both**: N1's helper in Interp.v AND `h2.sha256` re-hashed to match, in a copy without
+  git. Two lines differ: h2.sha256's sha256 and `pin Interp.v`. Where git sees `f4f50725`
+  it is refused (G1_h2_both_git).
+- **C3_both_dropped**: `toy_no_kill` restated as True, its binding AND its Check.heads line
+  deleted. Eight lines differ: the sha256 of Toy.v, Check.v and Check.heads; 463
+  statements; 198 heads; 198 bindings; the search from 154 statements; 1545 constants in
+  the audit. Otherwise only the committed diff shows it.
+- **L_body_with_eq**: `agrees_with`'s KNotReady case forgets the pdf flag, in AI0c.v AND in
+  `agrees_with_eq`. Four lines differ: AI0c.v's and Check.v's sha256, and Stand.v's and
+  Check.v's sha256 in the two `Check.v:` lines.
+- **V10_L_ind_with_elim**: `Why` gets a constructor `WExtra`, written into `AI0c_Why_ind` and
+  into `LoopTable_agrees_eq`'s printed match too. Seven lines differ: AI0c.v's and Check.v's
+  sha256, the two `Check.v:` lines with them, 456 names in the statements, 104
+  constructors reached, 1547 constants in the audit.
+
+The SHA rows: **C_sha_comment** (a comment appended to AI0c.v; one line differs, its
+sha256) and **R9_field_unbound** (seven lines: Check.v's and Check.heads' sha256, 198 heads
+and bindings, 16 Types, the search from 154 statements, the audit's counts).
+
+**The discrimination table** (brief §3) [M: made from the summary by
+`~/.cache/lp-ai0c/v10/tools/disctable.py`, which fails on a missing row or one that did not
+end as wanted; "l." is the planted copy's line]. For every conjunct and bound added since
+version 7, the plant that weakens it and where it is refused, layer by layer:
+
+| condition | the plant weakens it: | refused, layer by layer (each layer with the catchers before it taken out of the way) |
+|---|---|---|
+| ReachesBody's every-pass clause (version 8; review 7, R7C-2, R7F-7) | narrowed to the document's own first pass (`KPass K d fs /\ fs = <its files>`) | D_RB1: Proofs.v `pass_members_reach_body` (l.1028); D_RB1_L2: Sentinels.v `two_pass_refuted` (l.550); D_RB1_L3: Check.v `Sentinels_two_pass_refuted` (l.829) |
+| KPass, the passes both every-pass clauses range over (version 8; review 8, R8F-4, found a one-token narrowing of it undetected) | narrowed to the kernel's initial abstract files (review 8's plantK) | R8F4_plantK: Proofs.v `decided_kpass_next` (l.961); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.535); R8F4_plantK_L3: Check.v `KPass_eq` (l.1028) |
+| TwinsHalt (version 8; review 7, R7C-1) | made vacuous (`KPass K d fs /\ False`) | D_TH0: Proofs.v `closed_on_member` (l.978); D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.330); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1379); D_TH0_L4: Check.v `Sentinels_d0_fails_twins_halt` (l.753) |
+| TwinsHalt's every-pass clause (version 8; review 9, R9F-4, found no sentinel for it) | narrowed to the document's own first pass; section A's proof given the conjunction its unchanged statement now needs | D_TH1: Proofs.v `closed_on_member` (l.978); D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1383); D_TH1_L3: Check.v `Sentinels_d0_fails_twins_halt` (l.753) |
+| adm_inv_lower (version 8; review 7, R7F-2) | made True | D_IL: Proofs.v `inv_determined` (l.666); D_IL_L2: Proofs.v `eq_not_admissible` (l.1041); D_IL_L3: Proofs.v `reached_not_admissible` (l.1043); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.404) |
+| adm_obs_lower (version 8; review 7, R7F-2) | made True | D_OL: Proofs.v `eq_not_admissible` (l.1045); D_OL_L2: Check.v `AI0c_adm_obs_lower` (l.436) |
+| adm_inv_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof | D_IU: Proofs.v `inv_determined` (l.664); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.725); D_IU_L3: Check.v `AI0c_adm_inv_upper` (l.413) |
+| adm_obs_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof | D_OU: Proofs.v `kill_needs_twin` (l.871); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.436); D_OU_L3: Sentinels.v `kill68_refuted` (l.721); D_OU_L4: Sentinels.v `wide_refuted` (l.1471); D_OU_L5: Check.v `AI0c_adm_obs_upper` (l.445) |
+| body_pos rule (a), a doubled byte on the literal's line (version 8; review 7, R7F-1) | dropped | D_RA: AI0c.v `bp_hat0` (l.2014) |
+| body_pos rule (b), a `%` before the literal on its line (version 8; review 7, R7C-2) | dropped | D_RB: AI0c.v `bp_after_percent` (l.2036) |
+| body_pos rule (c), another spelling `\begin <seps> {document}` (version 8; review 7, R7C-2) | dropped | D_RC: AI0c.v `bp_comment_split` (l.2029) |
+| body_pos rule (d), a `%&` first line (version 9; review 8, R8F-3) | dropped | D_RD: AI0c.v `bp_pct_amp` (l.2072) |
+| Obligations' field set (version 10; review 9, R9F-1) | an added field `ob_twinfree` (review 9's obfield), one bullet in each Obligations proof | R9F_obfield: Sentinels.v `kr_obligations` (l.1004); R9F_obfield_L2: Check.v `AI0c_Obligations_ind` (l.1698) |
+
+For every sentinel, the weakenings it refuses:
+
+| sentinel | the weakenings it refuses (row: where) | note |
+|---|---|---|
+| A (`d0_fails_twins_halt`) | D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.330) | not D_TH1_L2: TwinsHalt narrowed to the first pass compiles section A and fails at E |
+| B (`two_pass_refuted`, `k2_second_pass_files`) | D_RB1_L2: Sentinels.v `two_pass_refuted` (l.550); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.535); R9C_R8C2_L2b_sentinel_only: Sentinels.v `two_pass_refuted` (l.548) |  |
+| C (`kill68_refuted`, `kill68_not_admissible`) | D_OU_L3: Sentinels.v `kill68_refuted` (l.721); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.725) | kill68_not_admissible's proof rests on adm_inv_upper; its statement may still hold through adm_obs_upper [I] |
+| D (`kr_obligations`, so `reloc_pass`) | R9F_obfield: Sentinels.v `kr_obligations` (l.1004) | a strengthening: an added Obligations field that a kernel blind to the bit, over a non-trivial twin, cannot meet |
+| E (`late_fails_twins_halt`) | D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1383); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1379) |  |
+| F (`wide_refuted`) | D_OU_L4: Sentinels.v `wide_refuted` (l.1471) |  |
+| Toy.v's `toy_obs_not_admissible` | D_OU_L2: Toy.v `toy_obs_not_admissible` (l.436) |  |
+| Proofs.v's `inv_determined`, `eq_not_admissible`, `reached_not_admissible` | D_IU: Proofs.v `inv_determined` (l.664); D_IL: Proofs.v `inv_determined` (l.666); D_IL_L2: Proofs.v `eq_not_admissible` (l.1041); D_IL_L3: Proofs.v `reached_not_admissible` (l.1043); D_OL: Proofs.v `eq_not_admissible` (l.1045) | Split.v instantiates the last two at its toy |
+
+So every condition above is discriminated in the build by at least one theorem that fails
+under its weakening alone, and by Check.v once every such theorem is out of the way. TwinsHalt's
+every-pass clause is discriminated by section E alone among the sentinels (section A
+compiles under its narrowing), ReachesBody's by section B, adm_obs_upper where twin is not
+equality by section F, and the Obligations' field set by section D. The lower bounds and
+rules (a)-(d) are discriminated by Proofs.v's theorems and AI0c.v's Examples, not by a
+section of Sentinels.v.
+
+**Version 9's planted violations** (the record of version 9's run, kept as it was) [M: `~/.cache/lp-ai0c/v9/plants/summary.txt`, made by
 `plants/plant.sh`, with one `.diff` and one `.out` per row beside it]. There are 98 rows:
 - **75 are version 8's rows** (`~/.cache/lp-ai0c/v8/plants/plant.sh`), adapted to version
   9's text:
@@ -2011,8 +2175,8 @@ D, the number of the log's lines that differ from P00control's, with their first
   limit is gone. Every definition the Check.v statements reach, these included, has its
   body written out in a Check.v equation, so such a change fails at Check.v unless that
   equation changes with it; what still slips is a body changed TOGETHER with its equation,
-  which Check.v's diff and sha256 show (the LIMIT row part 2 of version 10 measures) [I:
-  not yet re-planted].
+  which Check.v's diff and sha256 show [M: version 10's run, above: L_computational is
+  refused at `pct_amp_line_eq`, and L_body_with_eq and V10_L_ind_with_elim pass].
 
 **How to read the table.**
 - A row marked "nogrep" also removes the grep line that would catch it first, so the later
@@ -2132,6 +2296,19 @@ version 8's descriptions for version 8's rows.
   compiles before the grep runs (stage 0).
 - With the libraries Required and not Imported, a library's `Add Search Blacklist` does
   not reach the audit, which refuses the funext itself (P2 nogrep).
+
+**The reproducers under version 10** [M: `~/.cache/lp-ai0c/v10/repro/results.txt`, made by
+`repro/rerun.sh`]. Version 9's `repro/` files, unchanged, were compiled against the built
+archive of the plant run's control (`49c0eeba`):
+- `v8asis.txt` and `asis.txt` are byte for byte version 9's;
+- every `v9/` port compiles, and review 8's probes end as under version 9 (`ported.txt`,
+  which lacks version 9's two `closure_probe_at_7cd9f262` lines, not re-run);
+  BodyPosProbe's 12 values and J9t7's (14, 0) are version 8's;
+- review 9 fresh's `Reloc.v` and `TwinsHalt1.v` compile against version 10. Against the
+  obfield plant's tree, `Reloc.v` fails at l.145 (`kr_obligations`) and `RelocKill.v`
+  proves `reloc_kill_under_plant`, the KILL of R9F-1, as review 9 reported (`r9.txt`);
+- every compiled file uses only Coq's Primitive declarations (`chk.txt`; `selftest/Neg.v`
+  is refused).
 
 **The reproducers under version 9** [M: `~/.cache/lp-ai0c/v9/repro/results.txt`]. The
 files are laid out as follows:

@@ -1,4 +1,5 @@
-(* AI-0c part 1, version 9 (as version 8 but for this header): what a hole can STATE.
+(* AI-0c part 1, version 10 (as version 8 but for this header and, since version 10, l.80-82):
+   what a hole can STATE.
    Review 3 proved, against version 3, that the scoping's own holes could not be stated
    for any kernel (review3/faith/probe/Hole2.v, vacuity3/HoleSplit.v, port2/new/
    ScanAnchor.v, port2/new/Coherence.v). Each

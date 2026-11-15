@@ -71,9 +71,15 @@
    eliminator bindings), and stage 3 fails on a Check.defs line without its pin and on a pin
    Check.defs does not list. What still slips is a body changed TOGETHER with its equation,
    which this file's diff and sha256 show (NOTE §7, LIMIT). Which objects the statements
-   reach was computed by a Coq search for this version (~/.cache/lp-ai0c/v10/reach/); that
-   the build computes it and fails on an unpinned one, or on a pin of an unreached name, is
-   stage 4a's (part 2 of version 10). Sentinels.v's theorems are bound with the statements
+   reach is computed by Coq in every build (build.sh's stage 4a: a search from every
+   statement here that is not a pin, through Coq's own bodies, types, constructors and
+   fields, to h2/coq and Coq's library), and the build fails on a reached object without its
+   pin and on a pin of an object the search does not reach. A record in Type has a
+   dependent eliminator, whose type writes the constructor with each field named at its
+   position ({| f := f; ... |}), so even two fields of one type cannot swap unseen; a
+   record in Prop has a non-dependent one, which lists its fields' types in order, so two
+   of its fields of ONE type could swap without failing here, which changes no meaning: its
+   fields are a conjunction [I]. Sentinels.v's theorems are bound with the statements
    they prove or refute written out, so that no name hides what is refuted. The preamble
    imports Uint63 since version 10, so that the toys' primitive integers print and parse. *)
 From Coq Require Import ZArith List Uint63.

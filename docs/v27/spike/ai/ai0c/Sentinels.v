@@ -9,12 +9,21 @@
    field of ObsAdmissible and every other conjunct of the KILL holding. Each refutation has
    a companion (only_twins_halt_fails, only_every_pass_fails, kill68_rest,
    only_late_twins_fail, wide_rest) that proves the toy's other conditions, so that it rests
-   on the one condition named. Which plant, weakening which condition, makes which section
-   fail is MEASURED, not claimed here: NOTE.md §7's discrimination table. A change to a
-   definition's body that keeps every proof (review 8's plants R8_reach_every_pass and
-   plantK) is caught by Check.v's definitional equation for that definition whether or not
-   a section here catches it. Check.v binds each theorem below with the statement it
-   proves or refutes written out.
+   on the one condition named. Which weakening makes which section fail is MEASURED
+   (NOTE.md §7's discrimination table, from the D_, R8F4_plantK_L2 and R9F_obfield rows of
+   ~/.cache/lp-ai0c/v10/plants/summary.txt: each weakening planted alone, then again with
+   each catcher found before it taken out of the way): A fails when TwinsHalt is made
+   vacuous, and not when it is narrowed to the document's first pass (E then fails); B
+   when ReachesBody's every-pass clause is narrowed to the first pass, and when KPass is
+   narrowed to the kernel's initial abstract files; C when adm_obs_upper, or adm_inv_upper,
+   is made True; D when an added Obligations field forbids two distinct twins in a gamma
+   (review 9's obfield); E when TwinsHalt is narrowed to the first pass or made vacuous; F
+   when adm_obs_upper is made True. No section here catches a weakening of the lower
+   bounds adm_inv_lower and adm_obs_lower (Proofs.v's inv_determined, eq_not_admissible
+   and reached_not_admissible do), nor of body_pos's rules (a)-(d) (AI0c.v's Examples do).
+   Once every catcher before it is out of the way, Check.v refuses each of these
+   weakenings: at a definitional equation, an eliminator or field binding, or a binding of
+   a theorem below, which Check.v writes with the statement it proves or refutes.
 
    A. TwinsHalt refutes review 7's Stuck-twin PASS (R7C-1). Review 7 proved PASS on d0 with
       the bit-reading kernel K0s, under the (Inv, obs_split) under which Split.v's KILL

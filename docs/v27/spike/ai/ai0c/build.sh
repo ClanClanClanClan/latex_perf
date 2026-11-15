@@ -252,7 +252,7 @@ $t =~ /ltac/ and die "a tactic in a statement\n";
 my $pre = "From Coq Require Import ZArith List Uint63.\nFrom AI0c Require " . join(' ', @files)
           . ".\nImport ListNotations.";
 $t =~ s/\A\s*\Q$pre\E(?=\s)//s or die "the preamble is not the three expected lines\n";
-my (%seen, @heads, @body, @eqs, %eqn, @bind, @inds);
+my (%seen, @heads, @body, @eqs, %eqn, @bind, @inds, @pinb, @thmb);
 my $id = qr/(?:[A-Za-z]|_[A-Za-z0-9'])[A-Za-z0-9_']*/;   # an identifier; a lone _ is not one
 # what may follow a statement's := (version 10: a statement may hold := itself, in a record
 # {| f := v |}, a let or a fix, so the statement ends at the := that one of these follows)
@@ -277,7 +277,7 @@ while ($t =~ /\G\s*Definition\s+(\S+)\s+:/gc) {
     $b eq "${hf}_$hn" or die "binding $b is not named after its head $h\n";
     push @heads, $h; push @body, $ty; push @bind, [$b, $ty, "\@$h"];
     # version 10: a binding of the eliminator <I>_ind pins the inductive or record <I>
-    push @inds, "AI0c.$hf.$1" if $hn =~ /\A($id)_ind\z/;
+    if ($hn =~ /\A($id)_ind\z/) { push @inds, "AI0c.$hf.$1"; push @pinb, $b } else { push @thmb, $b }
   } elsif ($t =~ /\G\s*(?:fun((?:\s+$id)+)\s*=>\s*)?eq_refl\.(?=\s|\z)/gc) {
     my @args = defined $1 ? split(' ', $1) : ();
     my ($lf, $ln, $la);
@@ -298,6 +298,7 @@ while ($t =~ /\G\s*Definition\s+(\S+)\s+:/gc) {
     $eqn{"AI0c.$lf.$ln"}++ and die "two equations for AI0c.$lf.$ln\n";
     push @eqs, "AI0c.$lf.$ln"; push @body, $ty;
     push @bind, [$b, $ty, @args ? "fun @args => eq_refl" : "eq_refl"];
+    push @pinb, $b;
   } else {
     die "binding $b: neither := \@<head>. nor := fun <args> => eq_refl. nor := eq_refl.\n";
   }
@@ -356,6 +357,8 @@ print "S ", Digest::SHA::sha256_hex($s), " ", Digest::SHA::sha256_hex($m), "\n";
 print "E ", scalar(@eqs), "\n";
 print "I ", scalar(@inds), "\n";
 print "H $_\n" for @heads;
+print "T $_\n" for @thmb;
+print "P $_\n" for @pinb;
 print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
 PERL
 cv=$(perl $tmpd/checkv.pl Check.v Check.heads Check.defs $tmpd/Stand.v $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
@@ -411,19 +414,30 @@ echo "Check.v: each of the $nbind statements elaborates alone (Stand.v sha256 $(
 echo "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
 echo "Check.v: ${#cheads} bindings, each head a Constant, $nind of them eliminators; $neq definitional equations; the $(( neq + nind )) names they pin are exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
 
-# 4a. Check.defs is closed under what the statements reach (version 9; review 8, R8C-2,
-#    R8F-4), COMPUTED BY COQ: an Ltac2 search starts from the PASS, KILL and ready_iff
-#    statements (ai0c_pass_stmt, ai0c_kill_stmt, static_ready_iff_pdflatex_stmt) and from
-#    every name in Check.defs, and follows each constant of an AI0c library whose type ends
-#    in Prop (after full reduction) into its body (Coq's own unfolding), never through a
-#    computational definition, a record or an inductive predicate. Every Prop-valued AI0c
-#    constant it reaches must be in Check.defs, or be a record field (Coq's Search
-#    is:Field) that Check.v binds with its type written out; an opaque one fails. Check.defs's
-#    names that are not Prop-valued (computational ones, pinned by their equation all the
-#    same) are named. The same search, also followed through the constructors' types of the
-#    AI0c inductives reached (the Obligations, DesignRequirements, ObsAdmissible records and
-#    the like), names what a record field's statement reaches that nothing here pins: a LIMIT
-#    (NOTE §7), printed so that a change to it shows in the log.
+# 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
+#    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of
+#    every Check.v binding that is not a pin (the theorems', the sentinels' and the field
+#    bindings', checkv.pl's T lines) and follows every AI0c object it meets: a constant's
+#    type and its body (one delta step on that constant alone, so a definition's or
+#    fixpoint's real body as Coq holds it, not the text Check.v writes, and with nothing
+#    reduced away: Coq's unfold, which version 9's search used, returns the body
+#    beta-iota-zeta-normal, which drops a name in a subterm reduction erases, and fails,
+#    uncatchably, on an opaque constant [M: ~/.cache/lp-ai0c/v10/scratch/zeta/Z.v, O.v,
+#    O3.v]), an inductive's or record's arity and its constructors, and a constructor's
+#    type (so a record's fields). It stops at h2/coq (PS, which
+#    h2.sha256 pins) and Coq's library, and any other name fails. Every AI0c definition or
+#    fixpoint it reaches, computational or Prop-valued, the toys' included, but a record's
+#    field (a projection, pinned by its record's eliminator), must have its equation in
+#    Check.v, and every inductive or record its eliminator binding: so a reached object
+#    WITHOUT A PIN fails. Every pin must name an object this search reaches: so a PIN OF AN
+#    UNREACHED NAME fails (stage 3 has already failed on a Check.defs line without its pin,
+#    and on a pin Check.defs lacks). A second search, from the pins' own statements (the
+#    text Check.v writes for each body and eliminator), continues from what the first one
+#    saw, and every AI0c object it adds must have a pin too, which then fails as unreached:
+#    so the written bodies bring in no object the theorems do not reach. A reached
+#    constant without a body (opaque) fails: no equation can pin it. Search is:Field names
+#    the fields, for the counts. What this stage cannot see is an object changed TOGETHER
+#    with its pin: a LIMIT (NOTE §7), which Check.v's sha256 line above shows.
 rv=$tmpd/Reach.v
 cat > $rv <<'LTAC'
 From Ltac2 Require Import Ltac2.
@@ -459,46 +473,41 @@ Ltac2 rec mem (r : Std.reference) (l : Std.reference list) : bool :=
 Ltac2 name (r : Std.reference) : string := String.concat "." (List.map Ident.to_string (Env.path r)).
 Ltac2 is_ai0c (r : Std.reference) : bool :=
   match Env.path r with x :: _ => Ident.equal x @AI0c | [] => false end.
-Ltac2 rec ends_in_prop (t : constr) : bool :=
-  match Constr.Unsafe.kind t with
-  | Constr.Unsafe.Prod _ b => ends_in_prop b
-  | Constr.Unsafe.Sort _ => Constr.equal t 'Prop
-  | _ => false
-  end.
-Ltac2 full := {Std.rBeta := true; Std.rMatch := true; Std.rFix := true; Std.rCofix := true;
-               Std.rZeta := true; Std.rDelta := true; Std.rConst := []}.
-Ltac2 prop_valued (r : Std.reference) : bool :=
-  ends_in_prop (Std.eval_cbv full (Constr.type (Env.instantiate r))).
+(* a constant's body as written, by a delta step on it alone (no beta, iota or zeta, so no
+   name in its body is reduced away); an opaque constant is left as it is (None) *)
 Ltac2 body (r : Std.reference) : constr option :=
   let t := Env.instantiate r in
-  Control.plus (fun () => let b := Std.eval_unfold [(r, Std.AllOccurrences)] t in
-                          if Constr.equal b t then None else Some b)
-               (fun _ => None).
-Ltac2 say (tag : string) (r : Std.reference) : unit :=
-  Message.print (Message.of_string (String.concat "" [tag; name r])).
-Ltac2 rec bfs (tag : string) (ind : bool) (todo : Std.reference list) (seen : Std.reference list) : unit :=
+  let b := Std.eval_cbv {Std.rBeta := false; Std.rMatch := false; Std.rFix := false;
+                         Std.rCofix := false; Std.rZeta := false; Std.rDelta := false;
+                         Std.rConst := [r]} t in
+  if Constr.equal b t then None else Some b.
+Ltac2 say (s : string) : unit := Message.print (Message.of_string s).
+Ltac2 rec bfs (tag : string) (todo : Std.reference list) (seen : Std.reference list) : Std.reference list :=
   match todo with
-  | [] => Message.print (Message.of_string (String.concat "" [tag; "END"]))
+  | [] => seen
   | r :: rest =>
-    if mem r seen then bfs tag ind rest seen else
-    if Bool.neg (is_ai0c r) then bfs tag ind rest (r :: seen) else
+    if mem r seen then bfs tag rest seen else
     match r with
-    | Std.ConstRef _ =>
-        if prop_valued r then
+    | Std.VarRef _ => say (String.concat "" [tag; "var"]); bfs tag rest (r :: seen)
+    | _ =>
+      if Bool.neg (is_ai0c r) then (say (String.concat "" [tag; "out "; name r]); bfs tag rest (r :: seen)) else
+      let ty := Constr.type (Env.instantiate r) in
+      match r with
+      | Std.ConstRef _ =>
           match body r with
-          | Some b => say (String.concat "" [tag; "def "]) r; bfs tag ind (refs b rest) (r :: seen)
-          | None => say (String.concat "" [tag; "opaque "]) r; bfs tag ind rest (r :: seen)
+          | Some b => say (String.concat "" [tag; "def "; name r]); bfs tag (refs b (refs ty rest)) (r :: seen)
+          | None => say (String.concat "" [tag; "opaque "; name r]); bfs tag (refs ty rest) (r :: seen)
           end
-        else bfs tag ind rest (r :: seen)
-    | Std.IndRef i =>
-        if ind then
+      | Std.IndRef i =>
           let d := Ind.data i in
           let n := Ind.nconstructors d in
           let rec cs k acc := if Int.equal k n then acc else
-            cs (Int.add k 1) (refs (Constr.type (Env.instantiate (Std.ConstructRef (Ind.get_constructor d k)))) acc) in
-          bfs tag ind (cs 0 (refs (Constr.type (Env.instantiate r)) rest)) (r :: seen)
-        else bfs tag ind rest (r :: seen)
-    | _ => bfs tag ind rest (r :: seen)
+            cs (Int.add k 1) (Std.ConstructRef (Ind.get_constructor d k) :: acc) in
+          say (String.concat "" [tag; "ind "; name r]);
+          bfs tag (cs 0 (refs ty rest)) (r :: seen)
+      | Std.ConstructRef _ => say (String.concat "" [tag; "ctor "; name r]); bfs tag (refs ty rest) (r :: seen)
+      | Std.VarRef _ => bfs tag rest (r :: seen)
+      end
     end
   end.
 Ltac2 root (p : ident list) : Std.reference :=
@@ -506,47 +515,53 @@ Ltac2 root (p : ident list) : Std.reference :=
   | Some r => r
   | None => Control.throw (Invalid_argument (Some (Message.of_string "a root does not resolve")))
   end.
+Ltac2 rec stmts (l : Std.reference list) (acc : Std.reference list) : Std.reference list :=
+  match l with [] => acc | r :: t => stmts t (refs (Constr.type (Env.instantiate r)) acc) end.
 LTAC
-{ print "From AI0c Require ${FILES[*]}."
-  print -n "Ltac2 roots () := [root [@AI0c; @AI0c; @ai0c_pass_stmt]; root [@AI0c; @AI0c; @ai0c_kill_stmt];\n  root [@AI0c; @AI0c; @static_ready_iff_pdflatex_stmt]"
-  # version 10: Check.defs's AI0c.v names only, as in version 9 (whose Check.defs held no
-  # other): prop_valued's full cbv of a toy kernel's type (Sentinels.K2's, over Toy.Rdeep's
-  # interpreter) did not end in 240 s [M: ~/.cache/lp-ai0c/v10/reachdbg/pv.out], and this
-  # stage's coqc grew past 2 GB resident before it was stopped [M]. Part 2 of version 10
-  # replaces this stage by a search from every Check.v statement.
-  for q in ${(M)${(f)"$(<Check.defs)"}:#AI0c.AI0c.*}; do print -n "; root [@${q//./; @}]"; done
-  print "]."
-  print 'Ltac2 Eval Message.print (Message.of_string (String.concat "" ["ROOTS "; Message.to_string (Message.of_int (List.length (roots ())))])).'
-  print 'Ltac2 Eval bfs "A " false (roots ()) [].'
-  print 'Ltac2 Eval bfs "B " true (roots ()) [].'
+tb=(${(f)"$(print -r -- "$cv" | sed -n 's/^T //p')"})
+pb=(${(f)"$(print -r -- "$cv" | sed -n 's/^P //p')"})
+(( ${#tb} + ${#pb} == nbind && ${#tb} >= 100 && ${#pb} == neq + nind )) \
+  || { echo "FAIL: the search's roots: ${#tb} statements and ${#pb} pins for $nbind bindings ($neq equations, $nind eliminators)"; exit 1; }
+{ print "From AI0c Require ${FILES[*]} Check."
+  print -n "Ltac2 rootsT () := ["; sep=""
+  for b in $tb; do print -n "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print "]."
+  print -n "Ltac2 rootsP () := ["; sep=""
+  for b in $pb; do print -n "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print "]."
+  print 'Ltac2 Eval say (String.concat " " ["ROOTS"; Message.to_string (Message.of_int (List.length (rootsT ()))); Message.to_string (Message.of_int (List.length (rootsP ())))]).'
+  print 'Ltac2 Eval let s := bfs "A " (stmts (rootsT ()) []) [] in (say "A END"; let _ := bfs "B " (stmts (rootsP ()) []) s in say "B END").'
   for f in $FILES; do print "Search is:Field inside AI0c.$f."; done } >> $rv
 ro=$(cd $tmpd && coqc -Q $here/$H2 PS -Q $here AI0c Reach.v 2>&1) \
   || { print -r -- "$ro" | grep -v '^Warning' | tail -5; echo "FAIL: the reachability search did not compile"; exit 1; }
-nroot=$(print -r -- "$ro" | sed -n 's/^ROOTS //p')
-ndefs=$(grep -c '^AI0c\.AI0c\.' Check.defs)
-[[ $nroot == $(( ndefs + 3 )) ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
-  || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over $(( ndefs + 3 )) roots"; exit 1; }
-opq=$(print -r -- "$ro" | sed -n 's/^[AB] opaque //p')
-[[ -z $opq ]] || { print -r -- "$opq"; echo "FAIL: an opaque Prop-valued constant is reached (no equation can pin it)"; exit 1; }
-ra=(${(f)"$(print -r -- "$ro" | sed -n 's/^A def //p' | sort -u)"})
-rb=(${(f)"$(print -r -- "$ro" | sed -n 's/^B def //p' | sort -u)"})
+[[ $(print -r -- "$ro" | grep '^ROOTS ') == "ROOTS ${#tb} ${#pb}" ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
+  || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over ${#tb} + ${#pb} roots"; exit 1; }
+rsel() { print -r -- "$ro" | sed -n "s/^$1 //p" | sort -u; }   # $1 = "A def", "B ind", ...
+opq=$(rsel '[AB] opaque')
+[[ -z $opq ]] || { print -r -- "$opq"; echo "FAIL: the statements reach an opaque AI0c constant (no equation can pin it)"; exit 1; }
+[[ -z $(rsel '[AB] var') ]] || { echo "FAIL: the search met a section variable"; exit 1; }
+outs=(${(f)"$(rsel '[AB] out')"})
+bad=(${outs:#(PS|Coq).*})
+(( ${#bad} == 0 )) || { print -l -- $bad; echo "FAIL: the statements reach a name outside AI0c, h2/coq (PS) and Coq's library"; exit 1; }
 fld=(${(f)"$(print -r -- "$ro" | grep -E '^[A-Za-z0-9_]+\.[^ :]+:( |$)' | sed 's/:.*//' | sed 's/^/AI0c./' | sort -u)"})
-(( ${#ra} >= 20 && ${#fld} >= 20 )) || { echo "FAIL: the search reached ${#ra} definitions and found ${#fld} fields"; exit 1; }
+adef=(${(f)"$(rsel 'A def')"}); aind=(${(f)"$(rsel 'A ind')"}); actor=(${(f)"$(rsel 'A ctor')"})
+bdef=(${(f)"$(rsel 'B def')"}); bind=(${(f)"$(rsel 'B ind')"})
+afld=(${adef:*fld}); adef=(${adef:|fld}); bfld=(${bdef:*fld}); bdef=(${bdef:|fld})
+(( ${#adef} >= 100 && ${#aind} >= 20 && ${#afld} >= 20 && ${#fld} >= 50 && ${#outs} >= 20 )) \
+  || { echo "FAIL: the search reached ${#adef} definitions, ${#aind} inductives, ${#afld} fields (of ${#fld}) and ${#outs} outside names"; exit 1; }
 cdefs=(${(f)"$(<Check.defs)"})
-miss=() byfld=() resid=()
-for q in $ra; do
-  if (( ${cdefs[(Ie)$q]} )); then continue
-  elif (( ${fld[(Ie)$q]} && ${cheads[(Ie)$q]} )); then byfld+=($q)
-  else miss+=($q); fi
-done
-if (( ${#miss} )); then
-  for q in $miss; do echo "not in Check.defs: $q"; done
-  echo "FAIL: a Prop-valued definition the statements reach is neither in Check.defs nor a field Check.v binds"; exit 1
+reached=($adef $aind)
+allr=($reached $bdef $bind)
+unpinned=(${allr:|cdefs})
+if (( ${#unpinned} )); then
+  for q in $unpinned; do echo "reached, no pin in Check.v: $q"; done
+  echo "FAIL: an AI0c definition, inductive or record the statements reach has no equation or eliminator binding in Check.v"; exit 1
 fi
-comp=(${cdefs:|ra})
-for q in $rb; do (( ${ra[(Ie)$q]} || ${cdefs[(Ie)$q]} || ( ${fld[(Ie)$q]} && ${cheads[(Ie)$q]} ) )) || resid+=($q); done
-echo "reach: from the PASS, KILL and ready_iff statements and Check.defs's $ndefs AI0c.v names, through Prop-valued definitions, Coq reaches ${#ra} Prop-valued AI0c constants: $(( ${#ra} - ${#byfld} )) in Check.defs, ${#byfld} record fields Check.v binds with their types (${byfld[*]}); Check.defs's ${#comp} other names (computational definitions, and inductives and records) are pinned by their equations or eliminator bindings alone (version 10: part 2 replaces this stage by a search from every Check.v statement)"
-echo "reach: LIMIT, through the records and inductive predicates these name, ${#resid} more Prop-valued AI0c constants that no equation or field binding pins: ${resid[*]}"
+unreached=(${cdefs:|reached})
+if (( ${#unreached} )); then
+  for q in $unreached; do echo "pinned, not reached: $q"; done
+  echo "FAIL: Check.v pins a name the statements do not reach"; exit 1
+fi
+echo "reach: from Check.v's ${#tb} statements but its pins, Coq's search reaches ${#adef} AI0c definitions and fixpoints, ${#aind} inductives and records (${#actor} constructors, ${#afld} of the ${#fld} record fields), none opaque, and stops at ${#outs} names of h2/coq and Coq's library; the ${#reached} definitions, inductives and records are exactly Check.defs's ${#cdefs} pins (each definition its equation, each inductive and record its eliminator binding, which pins its fields); from the ${#pb} pins' own statements it reaches $(( ${#bdef} + ${#bind} + ${#bfld} )) AI0c objects more"
+echo "reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
 #    included, and of every name Check.v mentions, by its FULLY QUALIFIED name, with Coq's

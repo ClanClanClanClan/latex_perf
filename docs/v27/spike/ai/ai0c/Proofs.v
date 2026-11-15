@@ -17,12 +17,12 @@
    review 11's premise is unsatisfiable on twinK (cat_conflict_unsat, endline_conflict_unsat);
    and where every twin keeps (every toy), version 11's eleven fields give ObsAdmissible
    (admissible_of_keeps, admissible_of_so).
-   Version 11: the PROOF that §10's
-   theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
+   The whole file (version 11's list, its splits GRADED since version 12): the PROOF that
+   §10's theorems follow from the Obligations, for EVERY Engine, Observation, World, Layout,
    Resumable and Kernel; that the world premises give the per-document ones; what closure
    under the observer equivalence does to a treatment's verdict, and that the KILL fires
-   where the body-start class is split over twins of part (3)'s invariant that halt
-   differently (review 5, R5M-1, R5M-5; review 6, R6C-2, R6M-2, R6M-3, F6-3, A6-1); that
+   where the body-start class is split over twins of part (3)'s invariant whose graded
+   outcomes differ (review 5, R5M-1, R5M-5; review 6, R6C-2, R6M-2, R6M-3, F6-3, A6-1); that
    PASS and KILL, graded under one (Inv, same_obs), exclude each other, and that under
    equality the KILL never fires (review 6, R6C-3, R6M-4); that on a PASS member, whose
    twins halt, the closure is unrestricted (closed_on_member, pass_closed_on_members), and

@@ -1,4 +1,4 @@
-# AI-0c part 1: the Coq statements, mapped and audited (version 11)
+# AI-0c part 1: the Coq statements, mapped and audited (version 12)
 
 **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
@@ -11,32 +11,34 @@ arguments (§2.2), and output-routine summaries keyed by read set (§2.4, §3.3)
 row AI-0c of §8.2).
 
 Tags: [R] read at the cited place, [M] measured (a build, a Coq proof that compiles, a log),
-[I] inferred. Line numbers are those of the committed files, except in four places of §2:
+[I] inferred. Line numbers are those of the committed files, except in five places of §2:
 the review-6 table and the two paragraphs after it give version 7's (`c5ad1b32`), the
 review-7 table and the two paragraphs after it give version 8's (`7cd9f262`), the
-review-8 table and the two paragraphs after it give version 9's (`70f631a3`), and the
-review-9 table and the two paragraphs after it give version 10's (`1fa19cc3`). A line number
-inside a plant's culprit is of the planted copy (§7). Every pdftex.web line is of
+review-8 table and the two paragraphs after it give version 9's (`70f631a3`), the
+review-9 table and the two paragraphs after it give version 10's (`1fa19cc3`), and the
+review-10 table and the two paragraphs after it give version 11's (`ca2b9318`). A line
+number inside a plant's culprit, or in §7's discrimination tables, is of the planted copy
+(§7), whose `.v` files' lines are this commit's. Every pdftex.web line is of
 `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` (sha256 `38537f10...`, as
-`twin/G.txt`'s first line gives it) [M: `shasum -a 256`].
+`twin/G.txt`'s first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
 **Files.**
 
 | file | what it holds |
 |---|---|
-| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests, and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do |
-| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Also: the loop agreement; the fold's trace form (`main_trace`, version 11); what closure does to a treatment's verdict, over twins of part (3)'s invariant, by a split at every NotLate boundary (`kill_of_split`) or at one page builder entry (`kill_of_page_split`, version 11); that PASS and KILL graded under one (Inv, same_obs) exclude each other; that an admissible Inv is the one AI-7's twin relation determines; that no KILL holds where the twin relation is equality; that PASS and KILL speak only of documents the model decides; that a kernel which decides a document runs its second pass; that on a PASS member, whose twins halt, the closure is unrestricted and every pass reaches the body start; when equality, or the reached configurations, are not admissible |
+| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (16 functional, six of them since version 12 for `PEndedRc` passes, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 12: a pass may end with only what the protocol consumes (`EndsRc`, `PEndedRc`, `WUngraded`); the splits compare the GRADED outcome (`LoopAfter`, `PassRole`, `LoopPass`, `RunsAs`, `GradedIn`); `twin` is aligned on the input (§3, trusted prose); and the bounds use `twinK`, the twins that keep what `same_obs` must keep (`Keeps`, `twinK`) |
+| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Also: the loop agreement; the fold's trace form (`main_trace`, version 11), since version 12 for every pass the fold ends, `PEnded` or `PEndedRc` (`EndsAs`); that the kernel's loop gives one (verdict, cause) for every outcome its pass result allows (`cont_uniform`, `retry_uniform`) and follows the protocol to every pass it runs (`kernel_loop`, `kernel_role`); that the graded outcome is unique and, from a pass's start, the protocol's (`graded_functional`, `graded_protocol`); what closure does to a treatment's verdict, over twins of part (3)'s invariant, by a split in the graded outcome at every NotLate boundary (`kill_of_split`) or at one page builder entry (`kill_of_page_split`), on any pass the protocol runs; that `Keeps` holds along every chain of `twinK`, so the bounds can always be met together (`keeps_chain`, `keeps_admissible`, version 12) and review 11's CatConflict premise is unsatisfiable (`cat_conflict_unsat`, `endline_conflict_unsat`); that PASS and KILL graded under one (Inv, same_obs) exclude each other; that an admissible Inv is the one AI-7's twin relation determines; that no KILL holds where `twinK` is equality; that PASS and KILL speak only of documents the model decides; that a kernel which decides a document runs its second pass; that on a PASS member, whose twins halt, the closure is unrestricted and every pass reaches the body start; when equality, or the reached configurations, are not admissible |
 | [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). Its twin relation is equality, since a trace has no node lists: its own instance of the abstract relation, not pdfTeX_L's twin. It states no observer equivalence |
 | [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and the Treatment hold together, with the body start pinned and every PASS member's twins halting. Its twin relation is equality (the toy's own instance, not pdfTeX_L's twin), so its one admissible pair is the reached configurations with equality |
 | [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does. The KILL fires on it because what the observer equivalence forgets decides the outcome, over a twin no run reaches, with both upper bounds holding. It does not fire under equality. Equality and the reached configurations are not admissible there. Its `bit_twin` is the toy's own instance of the abstract relation |
-| [`Sentinels.v`](Sentinels.v) | seven sections proved in the build (§1.7, §7). A: TwinsHalt refutes review 7's Stuck-twin PASS, on the first pass. B: ReachesBody's every-pass clause refutes a two-pass PASS whose second pass misses the body start. C: either upper bound refutes review 6's no-layout KILL (Kill68), where `twin` is equality. D (version 10): a PASS, and no KILL, where a distinct twin of the reached body start halts. E (version 10): TwinsHalt's every-pass clause refutes a PASS whose Stuck twin appears only on the second pass. F (version 10, rebuilt in version 11): `adm_obs_upper` refutes the KILL under a wider `same_obs`, on Split.v's d0 (whose KILL holds under `obs_split` too) and on §D's d0, which is a PASS under `obs_split`: weakening the bound flips that verdict. G (version 11): BodySplit fails at the first boundary, PageSplit holds at a later page builder entry and the KILL follows through `kill_of_page_split`; with version 10's `page_segments_stmt` a kernel holding a hole open across the entry is a treatment and the KILL is lost. Each toy's twin is its own instance of the abstract relation. Which weakening each section catches is measured (§7's discrimination tables) |
+| [`Sentinels.v`](Sentinels.v) | nine sections proved in the build (§1.7, §7). A: TwinsHalt refutes review 7's Stuck-twin PASS, on the first pass. B: ReachesBody's every-pass clause refutes a two-pass PASS whose second pass misses the body start. C: either upper bound refutes review 6's no-layout KILL (Kill68), where `twin` is equality. D (version 10): a PASS, and no KILL, where a distinct twin of the reached body start halts. E (version 10): TwinsHalt's every-pass clause refutes a PASS whose Stuck twin appears only on the second pass. F (version 10, rebuilt in version 11): `adm_obs_upper` refutes the KILL under a wider `same_obs`, on Split.v's d0 (whose KILL holds under `obs_split` too) and on §D's d0, which is a PASS under `obs_split`: weakening the bound flips that verdict. G (version 11): BodySplit fails at the first boundary, PageSplit holds at a later page builder entry and the KILL follows through `kill_of_page_split`; with version 10's `page_segments_stmt` a kernel holding a hole open across the entry is a treatment and the KILL is lost. H (version 12): (a) lo0's shape, where the twins differ only in an ungraded first-pass error: no graded PageSplit, a treatment that ends that pass with `EndsRc` decides d0, so no KILL, while under version 11's class the KILL holds; (b) a split shown only through the second pass's files: the graded PageSplit and the KILL hold, version 11's first-pass split fails. I (version 12): review 11's CatConflict.v under version 11's bounds (one reached configuration with a twin of another `\catcode` leaves no admissible pair, so no PASS and no KILL anywhere), its premise unsatisfiable over `twinK`, and cq0's shape: no admissible pair under version 11's bounds, and under version 12's no twin but itself after the output routine's `\catcode` assignment, a twin at the page builder entry before it, and the KILL from there. In C, F and G the split is on the confirming pass (version 12). Each toy's twin is its own instance of the abstract relation. Which weakening each section catches is measured (§7's discrimination tables) |
 | [`LoopTable.v`](LoopTable.v) | the protocol loop on all 340 pass sequences of length 1 to 4. The expected values were generated by [`gen_loop_table.py`](gen_loop_table.py), which runs the oracle's own code, held verbatim in [`oracle_excerpt.py`](oracle_excerpt.py) |
-| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check |
-| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach (44), with its full type; and a definitional equation for every definition they reach (272), computational ones and the toys' included, Coq's Print turned into Check.v's form by `~/.cache/lp-ai0c/v10/tools/gen10.py`, `~/.cache/lp-ai0c/v11/tools/gen11.py` (version 11's new ones) and `~/.cache/lp-ai0c/v9/tools/mkeq.py`. 210 bindings and 272 equations: 482 statements [M: build log] |
+| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; version 12 gives j2's pattern `retry`'s `PEndedRc` case and RefuteM1-3 `loop_rel_agrees_stmt`'s new premise (`mutants.sh` l.27-30) |
+| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach (47), with its full type; and a definitional equation for every definition they reach (303), computational ones and the toys' included, Coq's Print turned into Check.v's form by `~/.cache/lp-ai0c/v10/tools/gen10.py`, `~/.cache/lp-ai0c/v11/tools/gen11.py`, `~/.cache/lp-ai0c/v12/p1/gen/gen12.py` (version 12's new and reprinted ones) and `~/.cache/lp-ai0c/v9/tools/mkeq.py`. 240 bindings and 303 equations: 543 statements [M: build log] |
 | [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings, one per line, which stage 3 compares exactly |
-| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (316), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
+| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (350), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
 | [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled |
-| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only, elaborates each Check.v statement alone, computes in Coq what the statements reach and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection, prints one sha256 over the standard library's files the statements reach, and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
+| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte and runs the precision check, and prints the scan's change-file LIMIT line (version 12); elaborates each Check.v statement alone, reading its comments as Coq lexes them (version 12); computes in Coq what the statements reach and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; prints one sha256 over the standard library's files the statements reach; and runs the audit, which requires the Check library's constants to be exactly the bindings it parsed (version 12) (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
 | [`twin/gscan.py`](twin/gscan.py) | version 12: reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries the layout routines and every routine they call assign, outside allocation, with its input state marked; fails on its own RECALL check; method in its header (§5) |
 | [`twin/G.txt`](twin/G.txt) | version 12: gscan.py's output, each global with its declaration and assignment lines; build.sh re-runs the scan and compares this file byte for byte where pdftex.web with the pinned sha256 is found, else prints a LIMIT line [M: `~/.cache/lp-ai0c/v12/build-worktree-p2.out`] |
 | [`twin/precision_check.py`](twin/precision_check.py) | version 12: a second check, sharing no code with gscan.py, that every entry G.txt prints is an assignment of that global in that routine's body and not a local's; build.sh runs it beside the scan |
@@ -44,8 +46,9 @@ inside a plant's culprit is of the planted copy (§7). Every pdftex.web line is 
 
 The branch is `spike/v27165-ai-0c-statements`, cut from `spike/v27165-engine-translation` at
 `f4f50725`. Nothing was graded, and no pdflatex was run on any corpus: grading waits for
-OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, and version
-11's part 1 (`ov3`-`ov5`, §6), ran the local TL2026 pdflatex on tiny test files of their own.
+OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 11, version
+11's part 1 (`ov3`-`ov5`) and version 12's parts 1 and 2 (lo0/lo1 and pt0/pt1 by the protocol's
+loop, `cqo0`/`cqo1`; §6) ran the local TL2026 pdflatex on tiny test files of their own.
 
 **Status.**
 - **Reviews 1 and 2 found versions 1 and 2 MISLEADING.** Each built, in Coq, a kernel that
@@ -139,14 +142,46 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
     with Check.v byte for byte the same. And Coq's standard library could be redirected by
     `COQLIB`.
   - **A dead check** (R10T-3) in stage 4a's log.
-- **Version 11 answers all 9** (§2). It is machine-checked with the spike's pinned Coq 8.18.0
-  by `./build.sh` (§7), in three copies of this commit's tree but NOTE.md (tree `f1eceea2`)
-  [M: `~/.cache/lp-ai0c/v11/`, rc=0 in each]:
-  - the worktree: `build-worktree-a1759151.out`, `ALL OK`;
-  - a fresh `git archive`: `build-fresh-archive-a1759151.out`, `ALL OK EXCEPT h2.sha256's
+- **Version 11 answered all 9** (§2; `ca2b9318`; its builds: `~/.cache/lp-ai0c/v11/`, rc=0
+  in each).
+- **Review 11 found no wrong verdict in its closure and trust lenses, and judged version 11
+  NOT READY in its fresh lens** (`ca2b9318`) [R: `~/.cache/lp-ai0c/v11/wf_result.json`, keys
+  `closure`, `fresh` and `trust`, their verdict and severity fields].
+  - The closure lens judged version 11 "CLOSED": all nine of review 10's findings closed, no
+    regression, and no finding at any severity.
+  - The fresh lens judged it "NOT READY": one HIGH (R11F-1) and two MEDIUM (R11F-2, R11F-3)
+    findings.
+  - The trust lens judged it "READY" with one LOW finding (R11T-1).
+  - The coordinator added one MEDIUM, R11X-1, re-checking R11F-2 against NOTE [R:
+    `~/.cache/lp-ai0c/v12/BRIEF.md` l.22-27].
+
+  Every finding limits where a KILL FIRES, where PASS and KILL can HOLD, what `twin` HOLDS,
+  or what the build SEES:
+  - **An ungraded error counted** (R11F-1, HIGH). The protocol grades one pass's (rc, pdf,
+    err) and reads only whether rc is 0, and the files, of every other pass. Yet a kernel
+    had to state every pass's exact triple, and the splits compared the first pass's. On
+    review 11's constructed lo0, whose verdict and cause do not depend on layout, every
+    treatment was Outside and the KILL fired.
+  - **No admissible pair anywhere** (R11F-2, R11X-1, MEDIUM). `twin` did not say which
+    configurations correspond, so two configurations of one run at two input positions were
+    twins (review 11's ts3). And `ObsAdmissible` ranges over every document, while
+    `adm_keeps` makes the pairs the lower bound relates agree on the kept items. So one twin
+    pair that differs in a `\catcode` refuted admissibility everywhere, and PASS and KILL
+    could hold for no document (review 11's CatConflict.v). One constructed document
+    suffices, so NOTE's "unmeasured" was wrong: it is no question of measurement.
+  - **G's scan missed globals** (R11F-3, MEDIUM). Its cleaner blanked code after WEB control
+    texts that hold braces, and it did not parse macro left sides. So `str_start`, `hash`
+    (font expansion's new fonts), the save stack's group globals and others were missing.
+  - **Code hidden from checkv.pl** (R11T-1, LOW). Its comment stripper ignored strings, so
+    `(* "(*" *) ... (* "*)" *)` hid an Import and a Definition from Check.v's form check.
+- **Version 12 answers all 5** (§2). It is machine-checked with the spike's pinned Coq 8.18.0
+  by `./build.sh` (§7), in three copies of this commit's tree but NOTE.md (tree `25aa5419`)
+  [M: `~/.cache/lp-ai0c/v12/`, rc=0 in each]:
+  - the worktree: `build-worktree-8417be88.out`, `ALL OK`;
+  - a fresh `git archive`: `build-fresh-archive-8417be88.out`, `ALL OK EXCEPT h2.sha256's
     provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot
     see 15c59737 here`;
-  - a `git clone --shared` checkout: `build-clone-shared-a1759151.out`, `ALL OK`.
+  - a `git clone --shared` checkout: `build-clone-shared-8417be88.out`, `ALL OK`.
 
   What the build proves and checks:
   - §10's theorems hold for every instantiation that meets the Obligations. The headline
@@ -163,50 +198,82 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
       format and TCX.
 
     28 Coq tests evaluate it.
+  - **The kernel class states only what the protocol consumes** (version 12; §1.7). A
+    summary may end a pass with `EndsRc`: the job halts, whether rc is 0, and the files,
+    with nothing said of rc's value, the PDF or the error. The fold ends such a pass with
+    `PEndedRc`, and `retry` makes the job Outside (`WUngraded`) only where the protocol
+    would grade that pass. `kpass_exact_stmt` asks the triple to be exact only where the
+    kernel states it. `retry_sound`, `decider_exact` and the corollaries are re-proved.
+  - **The KILL's splits compare the GRADED outcome** (version 12; §1.7). That is the
+    (verdict, cause) the protocol reaches from a configuration's halt, the later passes
+    pdfTeX's own from the files the run leaves (`GradedIn`), on any pass the protocol runs,
+    in its role (`RunsAs`). Every treatment is Outside on d, and the KILL fires, where every
+    NotLate boundary of such a pass is split (`treatment_outside_if_split`, `kill_of_split`)
+    or where one page builder entry after a statement body start is
+    (`treatment_outside_if_page_split`, `kill_of_page_split`, given `page_segments_stmt`'s
+    second conjunct: no hole open or resumed at an entry). No Obligation was added. A split
+    that shows only through a later pass's `.aux` is now counted.
   - **PASS (3)'s member conditions** are checked on every pass the protocol may run on a
     member for its kernel. The member must reach its body start and its twins must halt
     wherever its passes halt (`TwinsHalt`). There the closure is unrestricted. A kernel
     that decides a document runs its second pass (`decided_kpass_next`).
-  - **`ObsAdmissible`'s four bounds are fields Coq checks**, all relative to AI-7's trusted
-    twin relation: Inv's lower and upper bounds (`adm_inv_lower`, `adm_inv_upper`) and
-    `same_obs`'s (`adm_obs_lower`, `adm_obs_upper`).
-    - So an admissible Inv is the one `twin` determines (`inv_determined`). The trust for
+  - **`ObsAdmissible`'s four bounds are fields Coq checks**, all relative to `twinK`
+    (version 12): AI-7's trusted twin relation, restricted to the pairs that keep what
+    `same_obs` must keep (`Keeps`). They are Inv's lower and upper bounds (`adm_inv_lower`,
+    `adm_inv_upper`) and `same_obs`'s (`adm_obs_lower`, `adm_obs_upper`).
+    - So an admissible Inv is the one `twinK` determines (`inv_determined`). The trust for
       PASS and KILL alike rests on `twin` and scan's flag (§5).
-    - Where `twin` is equality, no KILL holds (`kill_needs_twin`).
+    - The bounds can always be met together: `Keeps` holds along every chain of `twinK`
+      (`keeps_chain`), so wherever Inv meets its own bounds the closure of `twinK` is an
+      admissible `same_obs` (`keeps_admissible`). Review 11's CatConflict premise is
+      unsatisfiable (`cat_conflict_unsat`, `endline_conflict_unsat`).
+    - Where `twinK` is equality, no KILL holds (`kill_needs_twin`).
     - Equality is not admissible wherever a reached configuration has a twin other than
       itself. The reached configurations are not admissible wherever one has a twin no run
       reaches.
-  - **`twin`** (version 11). A twin is a configuration of a pdfTeX_L run, pdfTeX with
-    layout's decisions free (line_break's breakpoints, build_page's page break and
+  - **`twin`** (versions 11 and 12). A twin is a configuration of a pdfTeX_L run, pdfTeX
+    with layout's decisions free (line_break's breakpoints, build_page's page break and
     insertion splits, vsplit's split point) and every value downstream computed by pdfTeX's
-    own code, at the same program point; it differs from c only in node lists and
-    allocation, in G (the globals and eqtb entries those routines assign, generated by
-    `twin/gscan.py`) and in O_L (what ship_out and the output routine write). §5 cites each
-    decision and lists G in full against pdftex.web [R]. Its size is the owner's decision
-    (§6).
-  - **A KILL route that does not need the first boundary** (version 11; §1.7). A split at
-    ONE page builder entry of the first pass, after a statement body start, makes every
-    treatment Outside (`treatment_outside_if_page_split`), so the KILL fires
-    (`kill_of_page_split`), given `page_segments_stmt`'s second conjunct: no hole open or
-    resumed at an entry.
-  - **The sentinels discriminate** (Sentinels.v, §7). Seven sections are proved in the
-    build: three refuted PASSes (a Stuck twin on the first pass, A; a second pass that
-    misses the body start, B; a Stuck twin only on the second pass, E), refuted KILLs (where
-    `twin` is equality, C; where it is not, F, whose rebuilt part refutes a KILL on a
-    document that is a PASS under the admissible `obs_split`), one PASS over a non-trivial
-    halting twin (D), and a KILL through a page split where BodySplit fails, lost under
-    version 10's `page_segments_stmt` (G). For every conjunct and bound added since version
-    7, and for rules (a)-(d), the measured discrimination table names the theorem that fails
-    under its weakening alone, layer by layer down to Check.v.
+    own code. It is at the same program point and, since version 12, ALIGNED with c on the
+    input: it has consumed the same input ((A1)-(A3) of AI0c.v §3). It differs from c only
+    in node lists and allocation, in G less the input state (the globals and eqtb entries
+    those routines assign, generated by `twin/gscan.py`) and in O_L (what ship_out and the
+    output routine write). §5 cites each decision and lists G in full against pdftex.web
+    [R]. Its size is the owner's decision (§6).
+  - **G's scan checks its own recall, and the build checks G** (version 12). `gscan.py`
+    reads pdftex.web as TANGLE does and fails on a `:=` of a scanned body that it blanks
+    without cause or leaves unparsed. Where a pdftex.web with the pinned sha256 is found,
+    build.sh re-runs it, compares `twin/G.txt` byte for byte, and runs a second, independent
+    precision check: 3209 of 3209 entries and 84 of 84 eqtb sites confirmed [M: build log].
+    Elsewhere it prints a LIMIT line. It reads pdftex.web alone, not web2c's change files: a
+    LIMIT every build prints.
+  - **The sentinels discriminate** (Sentinels.v, §7). Nine sections are proved in the build:
+    - three refuted PASSes: a Stuck twin on the first pass (A); a second pass that misses
+      the body start (B); a Stuck twin only on the second pass (E);
+    - refuted KILLs: where `twin` is equality (C); where it is not (F, whose rebuilt part
+      refutes a KILL on a document that is a PASS under the admissible `obs_split`); and on
+      lo0's shape, where the twins differ only in an ungraded first-pass error (H (a));
+    - one PASS over a non-trivial halting twin (D);
+    - KILLs through a page split where BodySplit fails, lost under version 10's
+      `page_segments_stmt` (G); through the second pass's files, which version 11's
+      first-pass split misses (H (b)); and, on cq0's shape, from the page builder entry
+      before an output routine's `\catcode` assignment (I);
+    - and review 11's refutation of admissibility under version 11's bounds, whose premise
+      is unsatisfiable under version 12's (I).
+
+    For every conjunct and bound added since version 7, for rules (a)-(d), and for version
+    12's kernel class and keeps clause, the measured discrimination table names the theorem
+    that fails under its weakening alone, layer by layer down to Check.v.
   - PASS and KILL graded under one (Inv, same_obs) exclude each other. Under equality the
     KILL never fires. Neither PASS nor KILL speaks of a document the model has no verdict
     on (`Proofs.v`).
   - On a toy whose io keeps the text, the KILL fires exactly because the forgotten part
-    decides the outcome. It fires over a twin no run reaches, and both upper bounds hold
-    (`Split.v`).
-  - The relational protocol loop agrees with the functional one. The functional one matches
-    the oracle's own code on 340 sequences, the confirming pass's Outside reason included.
-    Eleven wrong loops are refused, each at the expected check (`mutants/`).
+    decides the outcome. It fires over a twin no run reaches, on its confirming pass, and
+    both upper bounds hold (`Split.v`).
+  - The relational protocol loop agrees with the functional one, for every pass function
+    that states every triple. The functional one matches the oracle's own code on 340
+    sequences, the confirming pass's Outside reason included. Eleven wrong loops are
+    refused, each at the expected check (`mutants/`).
   - The scoping's holes can be stated, in LaTeX's measured order. Version 5's None dodge,
     the `\everyeof` escape and the `Some n` re-scan dodge are refused (`Holes.v` tests 6-8).
   - The Obligations, the DesignRequirements and the Treatment can hold together, with every
@@ -214,61 +281,71 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
   - **What the build pins** [M: build log]:
     - Coq's library is the opam switch's: `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH`
       and `OCAMLFIND_CONF` are unset, and `coqc -where` and `coqchk -where` must be the
-      switch's `lib/coq`, which the log prints (version 11).
+      switch's `lib/coq`, which the log prints.
     - `h2/coq`'s three files are pinned by sha256 before they compile. Where git sees
       `f4f50725`, the pin is checked against that commit. coqchk re-checks every library.
     - No Record, Structure, Class, Inductive, CoInductive or Variant command in any library
-      holds a `:=` but its own (the belt; version 11).
-    - `Check.v` binds 210 heads: cited theorems, tests, sentinels, record fields, and 44
-      eliminators. With its 272 definitional equations, each of its 482 statements is first
+      holds a `:=` but its own (the belt).
+    - `Check.v` binds 240 heads: cited theorems, tests, sentinels, record fields, and 47
+      eliminators. With its 303 definitional equations, each of its 543 statements is first
       elaborated ALONE, with no head in sight, so no hole, untyped binder or unfixed
-      implicit argument can be filled from the head's type. The heads must be exactly
-      `Check.heads`, and the 316 pinned names exactly `Check.defs`.
-    - Coq then computes what the statements mean (stage 4a): from Check.v's 166 statements
-      but its pins, its search reaches 272 AI0c definitions and fixpoints and 44 inductives
-      and records (103 constructors, 88 record fields, each a plain projection, no let in
-      their types), none opaque. Those are exactly the 316 pins: every reached definition
+      implicit argument can be filled from the head's type. Its comments are read as Coq
+      lexes them, a string inside a comment included (version 12). The heads must be
+      exactly `Check.heads`, and the 350 pinned names exactly `Check.defs`.
+    - Coq then computes what the statements mean (stage 4a): from Check.v's 193 statements
+      but its pins, its search reaches 303 AI0c definitions and fixpoints and 47 inductives
+      and records (113 constructors, 88 record fields, each a plain projection, no let in
+      their types), none opaque. Those are exactly the 350 pins: every reached definition
       has its equation, every reached inductive and record its eliminator binding, and every
       pin is reached. From the pins' own statements it reaches no AI0c object more.
     - Stage 4b prints one sha256 over the standard library's files that the 65 Coq names
       the search stops at come from (13 libraries, which load 214 `.vo` files), and the
-      three `.v` files the primitive whitelist is read from (version 11). Nothing compares
-      it: a LIMIT.
-    - The log opens with the sha256 of every source file, `twin/gscan.py` and `twin/G.txt`
-      among them.
-    - The audit runs Print Assumptions on each of the 1615 constants Coq lists and on
-      Check.v's 672 names, by fully qualified name. Every assumption used is one of the
-      names Coq's three primitive files declare with `Primitive` (27 of their 59).
-  - **237 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`]:
-    - 219 were refused at the stage meant to catch them;
-    - two controls passed, and one row whose environment build.sh now clears left the
-      control's log byte for byte (`R10T2_coqlib_env`);
-    - six SHA rows and seven LIMIT rows show what the checks cannot see;
-    - two BARE rows, with the three manifest-field checks version 11 adds to build.sh taken
-      out, end ALL OK, as version 10's build did on review 10's manifest-field plants.
+      three `.v` files the primitive whitelist is read from. Nothing compares it: a LIMIT.
+    - The log opens with the sha256 of every source file, the four files of `twin/` among
+      them.
+    - The audit runs Print Assumptions on each of the 1844 constants Coq lists and on
+      Check.v's 741 names, by fully qualified name. Every assumption used is one of the
+      names Coq's three primitive files declare with `Primitive` (27 of their 59). The Check
+      library's 543 constants must be exactly the bindings checkv.pl parsed (version 12).
+  - **287 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v12/plants/summary.txt`]:
+    - 259 were refused at the stage meant to catch them (12 of them BARE rows, refused by
+      the checks left in build.sh);
+    - two controls passed, and two rows whose environment build.sh now clears left the
+      control's log byte for byte (`R10T2_coqlib_env`, `R11C_T_env`);
+    - six SHA rows and eleven LIMIT rows show what the checks cannot see;
+    - seven BARE rows, with the checks they name taken out of build.sh, end ALL OK, as the
+      build they answer did (version 10's on review 10's manifest-field plants, version 11's
+      on review 11's pc1, and a wrong scan with its own G.txt once the precision check is
+      stubbed too).
 
-    Review 10's manifest-field plant mfB, which ended plain ALL OK in a git-visible clone of
-    version 10, is refused in an archive and in a clone.
+    Review 11's pc1, which ended ALL OK on version 11, is refused at Check.v's form with its
+    culprit named.
 - **Not claimed.**
   - That a kernel for pdfTeX meeting the Obligations exists.
   - That a real AI-7 `step*` can meet `ai7_agrees_stmt` and `lev_coherent_stmt`, or define
     scan's flag and the twin relation as stated.
-  - Which `same_obs` the Treatment uses. Inv is determined by `twin`, but part (3) must
+  - Which `same_obs` the Treatment uses. Inv is determined by `twinK`, but part (3) must
     commit to one `same_obs` before any battery is graded. That the KILL is about LAYOUT
     rests on `twin` meaning what AI0c.v §3 and §5's lists D, G and O_L say (§1.7, §5).
   - That D4's search finds every place a layout routine chooses by cost or badness, and
     that `twin/gscan.py`'s G misses no global a layout routine assigns: both are readings of
-    pdftex.web, not proofs [I]. G holds no copy of a layout value made by other code
-    (pdfTeX's `\pdflastobj` and its kin, the document's own assignments), so after such a
-    copy a configuration has no twin of another layout; whether G should hold them is part
-    of the owner's decision on twin's size (§5, §6).
+    pdftex.web, not proofs [I]. The scan's recall and precision checks bound how it can be
+    wrong, but it reads pdftex.web without web2c's change files, which the built pdfTeX ties
+    in (a LIMIT, §5, §7). G holds no copy of a layout value made by other code (pdfTeX's
+    `\pdflastobj` and its kin, the document's own assignments), so after such a copy a
+    configuration has no twin of another layout; whether G should hold them is part of the
+    owner's decision on twin's size (§5, §6).
   - How many real documents the GRAY classes take. Rule (a)'s cost on real documents is
     unmeasured (§6).
   - That a change to an object made TOGETHER with its pin is seen: it passes every stage,
     and only Check.v's diff and sha256 show it (rows L_body_with_eq and V10_L_ind_with_elim,
     §6, §7). Nor that two fields of one type in a record in Prop cannot swap unseen; that
     changes no meaning [I] (§6).
-  - Version 11 has not been reviewed yet.
+  - That pc1 with no Definition, an Import alone between the two comments, is refused once
+    checkv.pl's stripper is version 11's: the constants' comparison sees only constants
+    (row V12_pc1_import_L2, §7). Stand.v, each statement elaborated without the Import,
+    stays what pins the statements.
+  - Version 12 has not been reviewed yet.
 
 ## 1. The design, in seven points
 
@@ -308,27 +385,27 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      can hole a macro's second argument (test 2). The hole is tied by tokens, not by a
      scan, so a segment that resumes after the page builder can hole an argument scanned
      before it (test 3).
-   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.1203). AI-7's `scan`
+   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.1307). AI-7's `scan`
      carries a flag: TRUE iff some token of this argument was TOKENIZED during this scan,
      that is, get_next made it from a file or terminal line (state ≠ token_list), not from
-     a token-list level (AI0c.v l.390-397). The flag is trusted, like `scan` itself (§5). A
+     a token-list level (AI0c.v l.417-424). The flag is trusted, like `scan` itself (§5). A
      scan in the segment whose flag is true and whose tokens decode to the argument's is a
-     `TokScan` (l.977), and the table is stated there: all 256 catcodes and `\endlinechar`
+     `TokScan` (l.1076), and the table is stated there: all 256 catcodes and `\endlinechar`
      are the ones the kernel declared (`env_holds`). It is read at the scan's end, which is
      exact for catcodes, since macro_call scans without expansion.
    - **Arguments scanned in their own segment** (`arg_scan = Some n`): the n-th scan after
-     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.964),
+     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.1063),
      AND every scan in the segment that tokenized these tokens meets the declared table
-     (`TokScansHold`, l.982). Version 6 checked the table only at the scan `Some n` names.
+     (`TokScansHold`, l.1081). Version 6 checked the table only at the scan `Some n` names.
      Naming a later token-list re-scan of equal tokens, which every
      `\DeclareTextFontCommand` command makes through `\text@command`, then left the file
      scan's table unstated (review 6, R6C-4). `Holes.v` test 8 refuses that declaration
      with a wrong table and admits it with the right one (l.664, l.685).
    - **Arguments declared scanned before the segment** (`arg_scan = None`): admissible only
      if no scan in the segment that stores those tokens tokenized any of them (`NoTokScan`,
-     AI0c.v l.990). So a kernel cannot declare None for an argument whose tokens the engine
+     AI0c.v l.1089). So a kernel cannot declare None for an argument whose tokens the engine
      tokenizes during a scan in the segment; a token tokenized in the segment BEFORE the
-     scan that stores it does not count (exception 1 below; AI0c.v l.1181-1187; review 7,
+     scan that stores it does not count (exception 1 below; AI0c.v l.1285-1291; review 7,
      R7C-4 (b)). Version 6 asked instead whether a FILE level was on top at the scan's end.
      A scan delimited by a token of `\everyeof`'s list, which next_line pushes above the
      file when it ends (catchfile's `\CatchFileDef` pattern), escaped that test (review 6,
@@ -337,7 +414,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
    - Both rules tie by tokens, so they also refuse a truthful declaration when another
      argument with equal tokens is tokenized in the same segment under another table; the
      kernel then cuts the segment there (completeness only).
-   - **What the table rule does not state** (AI0c.v l.1191-1202):
+   - **What the table rule does not state** (AI0c.v l.1295-1306):
      1. a look-ahead token made by `\futurelet` or `\@ifnextchar` before the scan began and
         scanned from a backed-up list, for `Some` and `None` alike (the scan that stores it
         tokenized nothing);
@@ -368,7 +445,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      only pops that happened.
    - Every segment's summary stops at such a pop (`SegEnd`).
    - AI-7's stack events must agree with the stack's height on every step of a job
-     (`lev_coherent_stmt`, AI0c.v l.1126). The step condition is `HeightStep` (l.610), which
+     (`lev_coherent_stmt`, AI0c.v l.1230). The step condition is `HeightStep` (l.672), which
      part (3)'s invariant must also meet on every step from it (§1.7). With heights
      coherent, the first pop at depth d after a push at depth d is that level's own. The
      exception is a step that hides a matched pop and push, which only lengthens what a
@@ -394,19 +471,19 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      `FaithfulEngine` also asked for SOME outcome (a verdict, a timeout or a refusal) on
      every document the model decides. No theorem used it, and it is false for an oracle
      relation that records only the runs made, such as a battery's grades (review 6,
-     R6M-8). Version 7 dropped it (AI0c.v l.267-278), so `FaithfulEngine` is
-     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.749-751,
+     R6M-8). Version 7 dropped it (AI0c.v l.294-305), so `FaithfulEngine` is
+     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1003-1005,
      `exact (H d)`), and for such a relation it says nothing about a document nobody ran.
 7. **A treatment starts its body no later than the statement says, and cannot tell apart
    what part (3)'s observers relate. A PASS member's passes reach its body start, and its
-   twins halt.** A treatment (`Treatment Inv same_obs K`, AI0c.v l.1843) is a kernel that
+   twins halt.** A treatment (`Treatment Inv same_obs K`, AI0c.v l.2000) is a kernel that
    meets the Obligations and the DesignRequirements and is pinned. Its γ, occurrence
    predicate and cached keys are closed under `same_obs` on `Inv`, toward every twin from
    which the model halts. PASS (3) adds two conditions on each member it lists, on the
    member's own passes (below).
-   - **The pin** (`Pinned`, l.1762; F9). The statement's body start (`BodyStart`, l.1749)
+   - **The pin** (`Pinned`, l.1921; F9). The statement's body start (`BodyStart`, l.1908)
      holds at any configuration where the main file's level is at or past the END of the
-     unique literal `\begin{document}` of `d_main` (`body_pos`, l.1711). The main file's
+     unique literal `\begin{document}` of `d_main` (`body_pos`, l.1843). The main file's
      level is the file level DIRECTLY over the terminal, under ANY levels above it, and
      "at or past" compares (line, column). A run's first such configuration is the one
      produced by the step that reads the literal's `}`, while `\begin`'s argument is
@@ -417,16 +494,16 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      - otherwise, the dispatch point before `\begin` is fetched.
 
      Either one comes before `\begin`'s body, `env/document/before`, `\document`, the .aux
-     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.1369-1380;
+     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.1482-1493;
      review 6, F6-2; review 7, R7F-5, R7C-4 (c)].
-     - **Why the two wordings agree.** AI0c.v l.1375 says "the last boundary up to that
+     - **Why the two wordings agree.** AI0c.v l.1488 says "the last boundary up to that
        configuration". That agrees, because the configuration is no boundary [I from R].
-       A boundary (`AtBoundary`, AI0c.v l.587-589) is a dispatch point (`Bnd`, `BndTok`),
+       A boundary (`AtBoundary`, AI0c.v l.649-651) is a dispatch point (`Bnd`, `BndTok`),
        a configuration whose producing step has a stack event (`lev`), or one with a
        page-builder event (`pb`). The step that reads the `}` fails all three:
        - it runs inside macro_call's argument scan, so it is not a dispatch point;
        - it reads a byte of the line the main file's level holds, so it neither pushes
-         nor pops a level (the literal has no line end, AI0c.v l.1702-1704);
+         nor pops a level (the literal has no line end, AI0c.v l.1834-1836);
        - it is neither build_page's entry nor its return.
 
        Version 8 gave only the first reason; boundaries also include lev and pb events
@@ -435,7 +512,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        such a peek (R7F-5).
 
      A pinned kernel's body start comes no later than that on every pass its abstract
-     files allow (`NotLate`, l.1643). It may come earlier, so a document that fails in its
+     files allow (`NotLate`, l.1915). It may come earlier, so a document that fails in its
      preamble can still be decided from a preamble boundary.
    - **No page-builder clause.** Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads, so that clause put every
@@ -443,9 +520,9 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      The literal alone stops review 5's late start (R5M-1). Every page builder entry after
      the body start is a segment end (SegEnd), so it passes through a closed γ; since
      version 11 it is also a top-level boundary, with no hole open or resumed there
-     (`page_segments_stmt`'s second conjunct; AI0c.v l.1385-1400; "What closure buys"
+     (`page_segments_stmt`'s second conjunct; AI0c.v l.1498-1513; "What closure buys"
      below).
-   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.1401-1456).
+   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.1514-1569).
      BodyStart compares the main file's column, loc - start in TeX's BUFFER, with
      `body_pos`'s column, which counts FILE BYTES.
      - **How the two can differ.** pdfTeX changes the buffer before the literal on its line
@@ -462,7 +539,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        catcode sup_mark. So it needs two consecutive EQUAL bytes, whatever byte has catcode
        7, and it can create a new pair only from one [R: pdftex.web l.8700-8726].
      - **Nothing else moves positions** before the literal on its line, given the pinned
-       format and its identity xord [R: AI0c.v l.1410-1427 cites each of these]:
+       format and its identity xord [R: AI0c.v l.1523-1540 cites each of these]:
        - the first line and next_line;
        - input_line's line ends and input_ln's trailing spaces;
        - the xord loop and cp227.tcx;
@@ -473,24 +550,24 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        - the normal sup_mark branch.
      - **The format and xord need no `%&` line.** The pinned format and its identity xord
        hold only WITHOUT a `%&` first line, which can load another format and a TCX
-       (AI0c.v l.1419-1422; review 8, R8F-3).
+       (AI0c.v l.1532-1535; review 8, R8F-3).
 
      So `body_pos` is None (GRAY) when any of four rules applies:
      - (a) the literal's line, from its start up to and including the literal's first
        byte, holds two consecutive equal bytes. This is exact for the shift and
-       conservative otherwise (`has_pair`, l.1541; l.1602).
+       conservative otherwise (`has_pair`, l.1786; l.1847).
      - (b) a `%` byte comes before the literal on its line. Then the literal is in a
-       comment, or follows `\%`; it is GRAY either way, which is conservative (l.1602).
+       comment, or follows `\%`; it is GRAY either way, which is conservative (l.1847).
      - (c) `d_main` also holds another spelling of the environment's start: `\begin`, then
        one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
-       `{document}` (`other_begin`, l.1563; review 7, R7C-2, R7F-6). `\begin{ document}` is
+       `{document}` (`other_begin`, l.1808; review 7, R7C-2, R7F-6). `\begin{ document}` is
        not one: its argument is ` document`, another environment.
-     - (d) `d_main`'s first line begins with `%&` (`first_line`, l.1577; `pct_amp_line`,
-       l.1587; l.1599; review 8, R8F-3).
+     - (d) `d_main`'s first line begins with `%&` (`first_line`, l.1822; `pct_amp_line`,
+       l.1832; l.1844; review 8, R8F-3).
        - **When texmfmp.c parses it.** It runs parse_first_line on the main input file
          when texmf.cnf's parse_first_line is set and the command line names no format or
          no TCX (texmfmp.c l.984-987). The local TL2026's texmf.cnf sets it at l.746, and
-         unsets it only for tex and initex [R: AI0c.v l.1437-1456, from the texk/web2c
+         unsets it only for tex and initex [R: AI0c.v l.1550-1569, from the texk/web2c
          sources it names]; the pinned image's copy is unchecked.
        - **The test.** The first two bytes of kpathsea's read_line must be `%` and `&`
          (texmfmp.c l.2138). read_line stops at the first LF or CR and drops NUL bytes
@@ -511,34 +588,34 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
          GRAY [M: `~/.cache/lp-ai0c/v9/repro/results.txt`, `TcxPos9.v`: `t2_none`,
          `t2_alt_pos`].
    - **GRAY by the literal.** `body_pos` is also None when the literal is absent from
-     `d_main` or occurs in it twice or more (AI0c.v l.1457-1462). Then no pinned kernel
+     `d_main` or occurs in it twice or more (AI0c.v l.1570-1575). Then no pinned kernel
      decides the document, by Pinned's first conjunct, which `pinned_needs_body_start`
-     (Proofs.v l.1107) restates. Without a page-builder clause, that conjunct is what keeps
+     (Proofs.v l.1413) restates. Without a page-builder clause, that conjunct is what keeps
      such a document from taking a late start: with no BodyStart, Pinned's Until bounds
-     nothing [I from R: AI0c.v l.1749-1767].
-   - **PASS members reach their body on every pass** (`KPass`, l.1772; `ReachesBody`,
-     l.1780).
+     nothing [I from R: AI0c.v l.1908-1926].
+   - **PASS members reach their body on every pass** (`KPass`, l.1931; `ReachesBody`,
+     l.1939).
      - **The definitions.** `KPass K d fs` is Pinned's antecedent without the Until: K
        parses d, some abstract file state of K's describes fs, and K has a start state
        there, so the protocol may run a pass of d from fs. `ReachesBody K d` asks for a
        BodyStart on d's first pass, as version 7 did, AND on every KPass pass. So a later
        pass whose files (written by pass 1) hold the body is no longer outside the pin
        (review 7, R7C-2, R7F-7). Pinned is unchanged. It is written without KPass because
-       its Until needs K's configuration and body (l.1759-1761).
+       its Until needs K's configuration and body (l.1922-1926).
      - **The second pass is always covered.** A kernel that decides d runs d's second pass,
        from the abstract files its first pass ends with: after rc 0 a confirming pass,
        otherwise a retry, and a pass without a start state is Outside. So KPass holds on a
        file system that only a NON-initial abstract file state may describe
-       (`decided_kpass_next`, Proofs.v l.1173; review 8, R8F-4).
-       `pass_members_reach_body` (Proofs.v l.1245) writes the every-pass clause out where
-       Check.v binds it (Check.v l.284; review 8, R8C-2's fix).
-     - **The clause bites** (Sentinels.v §B, l.375-592). Take a two-pass toy whose first
+       (`decided_kpass_next`, Proofs.v l.1480; review 8, R8F-4).
+       `pass_members_reach_body` (Proofs.v l.1564) writes the every-pass clause out where
+       Check.v binds it (Check.v l.349; review 8, R8C-2's fix).
+     - **The clause bites** (Sentinels.v §B, l.395-612). Take a two-pass toy whose first
        pass reaches its body start and whose twins halt. Its second pass, from the one file
        its first pass writes, never reaches a BodyStart.
        - Its PASS is refuted for every Inv, `same_obs` and battery (`two_pass_refuted`,
-         Sentinels.v l.554).
+         Sentinels.v l.574).
        - Its kernel K2 is a treatment that decides it, under an admissible pair, and only
-         the every-pass clause fails (`only_every_pass_fails`, l.570).
+         the every-pass clause fails (`only_every_pass_fails`, l.590).
        - Under review 8's plantK (KPass narrowed to the kernel's initial abstract files),
          `decided_kpass_next` no longer compiles. With it removed, a scratch file proves
          that toy's PASS on Coq's primitives only [M: `~/.cache/lp-ai0c/v9/narrow/`:
@@ -547,11 +624,11 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
          rests on the every-pass clause.
      - **The residuals.** A body begun before its literal is reached leaves the pin loose.
        That residual is F9's and §6's, and so is the early-literal one.
-   - **AI-7's twin relation** (`twin`, a field of `Resumable`, AI0c.v l.400-509; review 7,
+   - **AI-7's twin relation** (`twin`, a field of `Resumable`, AI0c.v l.427-571; review 7,
      R7F-2; review 8, R8F-5; version 11: review 10, R10F-1, R10F-2, R10F-5, R10F-6).
      - **The definition** (version 11). `twin` is GENERATED by the DECISIONS layout makes,
        with every value downstream computed by pdfTeX's own code. pdfTeX_L (trusted prose,
-       AI0c.v l.404-434) is pdfTeX in which these decisions are free and every other step is
+       AI0c.v l.431-461) is pdfTeX in which these decisions are free and every other step is
        pdfTeX's own:
        - (D1) line_break's breakpoints: any sequence of the legal breakpoints of the list it
          is given, every forced one among them, through to the paragraph's end, with or
@@ -571,7 +648,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        expansions of deferred `\write`, `\special` and pdfTeX whatsits into their files),
        with the transcript those routines and the output routine's run print. c' is coherent
        and well-formed, and no run from c' exceeds AI-5's proved bound on main memory.
-     - **What follows** [I from R: AI0c.v l.435-443]. A box packed `to 10pt` is 10pt wide on
+     - **What follows** [I from R: AI0c.v l.462-470]. A box packed `to 10pt` is 10pt wide on
        the same material, since hpack copies the spec (pdftex.web l.21135-21136; R10F-2).
        Page and contribution-list totals and word counts (§3.1's node-list observers),
        marks, `\prevgraf`, `\topskip` glue and the display parameters are what pdfTeX
@@ -594,7 +671,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      - **The memory clause** (l.480-489). AI-5 is the capacities milestone. Its
        fragmentation lemma bounds `lo_mem_max` by a function of `var_used`'s peak and the
        finitely many node sizes [R: `b3828c3b:docs/v27/spike/AI-scoping.md` l.649-652 and
-       row AI-5 of §8.3, l.1446, as AI0c.v l.481-485 cites them]. Nothing there puts that
+       row AI-5 of §8.3, l.1446, as AI0c.v l.539-543 cites them]. Nothing there puts that
        bound BELOW main memory's size with a margin [I]. So a configuration from which some
        run exhausts main memory, where c's run does not, is not a twin of c. Such
        memory-exhaustion splits are trusted OUT by this definition, and no Coq check
@@ -609,23 +686,23 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      - **Why on `Resumable`.** It relates configurations, which may hold control state
        outside the PS store, and `conf` exists only there; the Layout reads PS states.
    - **`same_obs` is the one parameter part (3) fixes; `Inv` is determined.** `ObsAdmissible`
-     (l.1805) is a Record of eleven fields:
+     (l.1970) is a Record of eleven fields:
      - **`Inv` is an INVARIANT.** Every pass starts in it (`adm_start`), step keeps it
        (`adm_step`), and on every step from it the stack's height is coherent (`adm_height`,
        by `HeightStep`). So every configuration some pass reaches is in Inv (`reached_inv`,
-       Proofs.v l.803), and Proofs.v's run lemmas hold from any configuration of Inv.
+       Proofs.v l.1057), and Proofs.v's run lemmas hold from any configuration of Inv.
        Section Compose runs over any set G that step keeps and on whose steps heights are
-       coherent (Proofs.v l.188-190). It is instantiated with one job's reached
-       configurations for `kpass_exact` (l.582), and with Inv for the treatment theorems.
+       coherent (Proofs.v l.207-209). It is instantiated with one job's reached
+       configurations for `kpass_exact` (l.645), and with Inv for the treatment theorems.
      - **Inv's two bounds.** Inv contains every twin of a reached configuration that keeps
        what `same_obs` must keep (`twinK`, version 12; `adm_inv_lower`, AI0c.v l.1974). And it
        holds nothing else: every configuration of Inv is reached by a run from a reached
        configuration or from one of those twins (`adm_inv_upper`, l.1975-1976; review 8,
        R8F-2).
-     - **So Inv is NOT a free parameter.** `inv_determined` (Proofs.v l.812) proves that an
+     - **So Inv is NOT a free parameter.** `inv_determined` (Proofs.v l.1067) proves that an
        admissible Inv is exactly that set. adm_start, adm_step and adm_inv_lower give one
        inclusion, and adm_inv_upper the other. Inv is fixed by `twin`, and part (3) chooses
-       only `same_obs` (AI0c.v l.1511-1525).
+       only `same_obs` (AI0c.v l.1630-1644).
      - **`same_obs`'s first bounds.** `same_obs` is an equivalence (`adm_refl`, `adm_sym`,
        `adm_trans`; review 5, R5M-7). It relates every two twins in Inv that keep
        (`adm_obs_lower`, l.1980, over `twinK`). It relates two configurations of Inv only if a
@@ -635,7 +712,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        configuration of γ, and what the Layout names outside node lists. That is:
        - the dispatch SHAPE: big_switch or reswitch, and the reswitch's cmd, but not chr
          or cs, which with e-TeX's sparse registers can be a mem pointer (`disp_shape`,
-         l.1738);
+         l.1870);
        - lev's shape (push or pop, and the depth);
        - pb's VALUE (an entry and a return are not related; review 6, R6M-7);
        - the input stack's shape (level kinds, token types, height);
@@ -646,21 +723,21 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        pointer or history's value (review 5, R5C-2). Those differ between configurations
        whose node lists differ, since tokens and character nodes share one free list
        (pdftex.web l.3117-3157, l.9100, l.28850), and box warnings change history.
-       `admissible_boundary` (Proofs.v l.866) still holds: an admissible `same_obs` keeps
+       `admissible_boundary` (Proofs.v l.1157) still holds: an admissible `same_obs` keeps
        boundaries.
      - **Where the bounds came from.** The two lower bounds are review 7's R7F-2. Without
        them `same_obs := eq`, or `Inv := Reached`, met every bound and gave review 1's
        trivial PASS (review 7's `pass_under_eq`). The two upper bounds are review 8's
        R8F-2. Version 8 stated them in prose only ("they need a Layout reader for node
        lists"). But `twin`'s trusted meaning is exactly what that prose said, so they need
-       no reader: what layout decides is what `twin` relates (AI0c.v l.1569-1576).
+       no reader: what layout decides is what `twin` relates (AI0c.v l.1701-1708).
      - **The bounds can be met together**, since version 12 for every Inv that meets its
        own bounds: the closure of `twinK` is then admissible (`keeps_admissible`, Proofs.v
        l.1641), since `Keeps` holds along every chain of `twinK` (`keeps_chain`, l.1629).
        Version 11 claimed it only "wherever `twin` keeps what `adm_keeps` keeps" [I], and
        review 11 showed a twin that does not (R11F-2; below, and §6). Split.v's `obs_split` equals its
-       `bit_twin` (`obs_split_twin`, Split.v l.347) and is admissible with both upper bounds
-       (`split_admissible`, l.350).
+       `bit_twin` (`obs_split_twin`, Split.v l.370) and is admissible with both upper bounds
+       (`split_admissible`, l.373).
    - **Why the twins are unreached.** io_fs never changes along a run: Values.v defines no
      setter for it (l.192-204) [R: review 6, F6-3, A6-1].
      - So a reached twin of c that shares c's io lies on c's own deterministic run, and ends
@@ -677,7 +754,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        need reach. Since version 9 they are exactly the runs from twins of reached
        configurations (`inv_determined`).
    - **Closure toward halting twins, and halting twins on each PASS member** (`ObsClosed`,
-     AI0c.v l.1831; `Halts`, l.1788; `TwinsHalt`, l.1838; l.1526-1543).
+     AI0c.v l.1988; `Halts`, l.1947; `TwinsHalt`, l.1995; l.1645-1662).
      - **KILL side.** A twin from which the model is Stuck, or never halts, binds nothing in
        ObsClosed. `BodySplit` asks both runs to halt, so a Stuck twin cannot split a class.
        In version 6 a Stuck twin satisfied the split's negated conjunction trivially, and a
@@ -694,41 +771,41 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        Inv twin, related by `same_obs`, of a reached configuration from which the model
        halts, halts too.
      - **What TwinsHalt buys.** There ObsClosed is the unrestricted closure
-       (`closed_on_member`, Proofs.v l.1196). So a PASS treatment's γ, occurrence predicate
+       (`closed_on_member`, Proofs.v l.1515). So a PASS treatment's γ, occurrence predicate
        and cached keys cannot tell a member's halting configuration from any of its Inv
-       twins, Stuck ones included (`pass_closed_on_members`, l.1220). The unrestricted
-       closure always implies ObsClosed (`obs_closed_weaker`, l.1211). So the restriction
+       twins, Stuck ones included (`pass_closed_on_members`, l.1539). The unrestricted
+       closure always implies ObsClosed (`obs_closed_weaker`, l.1530). So the restriction
        only ADDS treatments, and the KILL side stays conservative toward Stuck twins. A
-       kernel that decides d runs d's first pass (`decided_kpass`, l.1153) and its second
-       (`decided_kpass_next`, l.1173), so TwinsHalt always covers both.
-     - **Review 7's PASS is refuted in the build** (Sentinels.v §A, l.85-374). Review 7's d0
+       kernel that decides d runs d's first pass (`decided_kpass`, l.1459) and its second
+       (`decided_kpass_next`, l.1480), so TwinsHalt always covers both.
+     - **Review 7's PASS is refuted in the build** (Sentinels.v §A, l.105-394). Review 7's d0
        fails TwinsHalt for every kernel that meets the Obligations and decides it
-       (`d0_fails_twins_halt`, Sentinels.v l.334). So its PASS is refuted, for every battery
-       (`stuck_pass_refuted`, l.347). Review 7's kernel K0s is still a treatment that
+       (`d0_fails_twins_halt`, Sentinels.v l.354). So its PASS is refuted, for every battery
+       (`stuck_pass_refuted`, l.367). Review 7's kernel K0s is still a treatment that
        decides d0, under an admissible pair, and d0 reaches its body on every pass: only
-       TwinsHalt fails (`only_twins_halt_fails`, l.358). The Inv there is the one
-       `bit_twin` determines (`Ist`, l.274). Version 8's port used Inv := every
-       configuration, which adm_inv_upper refuses [R: Sentinels.v l.41-43]. Review 7's
+       TwinsHalt fails (`only_twins_halt_fails`, l.378). The Inv there is the one
+       `bit_twin` determines (`Ist`, l.294). Version 8's port used Inv := every
+       configuration, which adm_inv_upper refuses [R: Sentinels.v l.60-62]. Review 7's
        `pass_here_kill_there` becomes `no_pass_here_kill_there` [M:
        `~/.cache/lp-ai0c/v9/repro/v9/R7StuckPass9.v`].
-     - **The every-pass clause bites** (Sentinels.v §E, l.1118-1430; version 10; review 9,
+     - **The every-pass clause bites** (Sentinels.v §E, l.1153-1465; version 10; review 9,
        R9F-4). §A's Stuck twin is on the first pass, so §A survives a TwinsHalt narrowed to
        that pass (review 9's `TwinsHalt1.v`). In §E's toy, every configuration of d0's
        first pass, twins included, halts; on its second pass, from the file §B's first pass
        writes, the body start's twin is in the determined Inv, related by `same_obs`, and
-       Stuck (`late_twin_stuck`, l.1360). A kernel that decides d0 runs that pass, so
-       TwinsHalt fails (`late_fails_twins_halt`, l.1373) and the PASS is refuted
-       (`late_pass_refuted`, l.1387). The kernel Kl is a treatment that decides d0, d0
+       Stuck (`late_twin_stuck`, l.1407). A kernel that decides d0 runs that pass, so
+       TwinsHalt fails (`late_fails_twins_halt`, l.1420) and the PASS is refuted
+       (`late_pass_refuted`, l.1434). The kernel Kl is a treatment that decides d0, d0
        reaches its body start on every pass, and the first-pass TwinsHalt holds: only the
-       every-pass clause fails (`only_late_twins_fail`, l.1398).
-     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.869-1116; version 10; review 9,
+       every-pass clause fails (`only_late_twins_fail`, l.1445).
+     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.904-1151; version 10; review 9,
        R9F-1). Ported from review 9's `Reloc.v`: Split.v's configurations, but the bit is an
        allocation effect that decides nothing. `twin` is `bit_twin`, and a distinct twin of
        the reached body start, in Inv and related by `same_obs`, halts
-       (`r_nontrivial_twin`, l.1085); no run reaches it [I: as Split.v's `twin_unreached`
+       (`r_nontrivial_twin`, l.1120); no run reaches it [I: as Split.v's `twin_unreached`
        for the same configurations]. PASS
-       holds on d0 under the determined Inv (`reloc_pass`, l.1095), so the KILL does not
-       (`reloc_no_kill`, l.1112). So the eleven fields of ObsAdmissible do not make PASS
+       holds on d0 under the determined Inv (`reloc_pass`, l.1130), so the KILL does not
+       (`reloc_no_kill`, l.1147). So the eleven fields of ObsAdmissible do not make PASS
        impossible where `twin` is not equality, and an Obligations field that would (review
        9's obfield) breaks this section's `kr_obligations` (§7).
      - **Per member.** TwinsHalt is per member and on the member's own passes, where the
@@ -753,7 +830,7 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        GRADE it, as the confirming pass or as the last pass when it fails, the job is Outside
        with the new reason `WUngraded` (l.861). §11's tests `lo_retry`,
        `rc0_ungraded_then_graded`, `ungraded_last`, `ungraded_confirm`, `ungraded_confirm2`
-       and `ungraded_four` (l.2167-2195) fix each branch.
+       and `ungraded_four` (l.2169-2196) fix each branch.
      - `kpass_exact_stmt` (l.1362) has two conjuncts: version 11's for `PEnded`, the triple
        exact, and one for `PEndedRc`, whether rc is 0 exact. The files are in γ in both.
      - **Why this design** [I]. The exact constructor keeps version 11's meaning, so every
@@ -875,7 +952,11 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      - **The alignment is part of `twin`'s definition** (trusted prose, AI0c.v l.473-492): c'
        has consumed the same input as c. (A1) the same files open, in order (`in_open`,
        `open_parens`, `input_file`, the file levels of `input_stack` and `cur_input`, e-TeX's
-       `grp_stack`, `if_stack`, `eof_seen` and `\scantokens`' `pseudo_files`); (A2) in each,
+       `grp_stack`, `if_stack`, `eof_seen` and `\scantokens`' `pseudo_files`), a level's
+       `name` compared as the STRING it numbers (corrected in part 4 of version 12: start_input
+       sets `name` to a new string, pdftex.web l.12566, and font expansion's instances make
+       strings, l.1335, so a file opened after a paragraph whose layouts expand fonts
+       differently has another string number in each twin); (A2) in each,
        the same line and read position (`line`, `line_stack`, the buffer from each level's
        start to its limit with its loc, `first`, `last`, `force_eof`); (A3) the same `\openin`
        and `\read` positions (`read_open`, `read_file`). These are the 16 globals
@@ -915,32 +996,32 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
      exactly as far as `twin` relates only configurations that differ in what layout
      decides (§5). Version 8 said these upper bounds "cannot be stated here"; relative to
      `twin` they can (review 8, R8F-2).
-   - **The one grading** (review 6, R6C-3, R6M-4; AI0c.v l.1562-1568). PASS and KILL are
+   - **The one grading** (review 6, R6C-3, R6M-4; AI0c.v l.1694-1700). PASS and KILL are
      claims about ONE (Inv, same_obs), which part (3) commits before any battery is graded.
      Since Inv is determined by `twin` (`inv_determined`), what part (3) commits is
      `same_obs`. The commitment is protocol, not Coq: each statement can still be
      instantiated with its own `same_obs`. What one pair buys:
-     - `pass_kill_exclusive` (Proofs.v l.1061): a listed PASS member is never a KILL
+     - `pass_kill_exclusive` (Proofs.v l.1365): a listed PASS member is never a KILL
        witness;
-     - `kill_never_under_eq` (l.1075): under equality the KILL's own K0 is a treatment, so
+     - `kill_never_under_eq` (l.1379): under equality the KILL's own K0 is a treatment, so
        the KILL never fires, whatever Inv;
      - `kill_needs_twin` (Proofs.v l.1397): wherever `twinK` (since version 12; before,
        `twin`) is contained in equality, no KILL holds, whatever Inv and `same_obs`. `adm_obs_upper` then makes `same_obs` equality on Inv
-       (by `rst_eq`, l.781; review 8's `kill_never_under_upper`).
+       (by `rst_eq`, l.1035; review 8's `kill_never_under_upper`).
 
      So the KILL is entirely about what `same_obs` forgets, between the bounds `twin` sets.
      Plainly:
      - **`same_obs := eq`** makes the KILL impossible (proved). It is not admissible
        wherever a reached configuration has a twin other than itself, whatever Inv
-       (`eq_not_admissible`, Proofs.v l.1265). Split.v has one (`split_eq_not_admissible`,
-       Split.v l.433). So review 7's trivial PASS under equality, `pass_under_eq`, has a
-       false premise there and gives no PASS (`split_no_pass_under_eq`, l.441). Review 7's
+       (`eq_not_admissible`, Proofs.v l.1584). Split.v has one (`split_eq_not_admissible`,
+       Split.v l.466). So review 7's trivial PASS under equality, `pass_under_eq`, has a
+       false premise there and gives no PASS (`split_no_pass_under_eq`, l.474). Review 7's
        file, as ported by version 8, compiles unchanged under version 9 [M:
        `~/.cache/lp-ai0c/v9/repro/ported.txt`, `v9/R7Fresh8`: `pass_under_eq` holds as an
        implication, and `pass_under_eq_void_at_split`].
      - **`Inv := Reached`** is not admissible wherever a reached configuration has a twin no
-       run reaches, whatever `same_obs` (`reached_not_admissible`, Proofs.v l.1274;
-       `split_reached_not_admissible`, Split.v l.446).
+       run reaches, whatever `same_obs` (`reached_not_admissible`, Proofs.v l.1593;
+       `split_reached_not_admissible`, Split.v l.479).
        - For pdfTeX the premise holds [I] at every reached configuration whose node lists
          could be otherwise, since a reached twin that shares c's io lies on c's own run.
        - Version 7's `eq_reached_admissible` is false [M: `R7Fresh8.v`,
@@ -949,23 +1030,23 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
          conjunct [M: `~/.cache/lp-ai0c/v9/repro/v8asis.txt`: version 8's `R6MInv8.v`,
          `no_kill_over_reached`, compiles under version 9].
        - Where `twin` is equality, Reached is the only admissible Inv: Toy.v's `Itoy` (Toy.v
-         l.398), by `inv_determined`.
+         l.400), by `inv_determined`.
      - **`Inv := True`** is not admissible wherever some configuration is neither reached
        nor run from a twin of a reached one (`adm_inv_upper`). Review 6's no-layout toy has
        a forgotten bit that is control state, so its twin relation is equality. Its KILL
        under Inv := True still fired in version 8 (Kill68's `kill_fires_loose`). It is now
-       refuted in the build (Sentinels.v §C, l.593-867) [M: build;
+       refuted in the build (Sentinels.v §C, l.613-902) [M: build;
        `~/.cache/lp-ai0c/v9/repro/v9/Kill69.v`]:
        - its `same_obs` relates configurations no chain of twins joins
-         (`kill68_obs_upper_fails`, l.695);
+         (`kill68_obs_upper_fails`, l.727);
        - its Inv holds configurations no run from a reached one or a twin reaches
-         (`kill68_inv_upper_fails`, l.707);
-       - either one refutes the KILL (`kill68_refuted`, l.720; `kill68_not_admissible`,
-         l.724);
-       - everything else the old KILL used still holds (`kill68_rest`, l.848).
+         (`kill68_inv_upper_fails`, l.739);
+       - either one refutes the KILL (`kill68_refuted`, l.752; `kill68_not_admissible`,
+         l.756);
+       - everything else the old KILL used still holds (`kill68_rest`, l.895).
 
        Split.v's KILL, which is about a forgotten node list, survives both upper bounds
-       (`split_kill_with_upper`, Split.v l.402).
+       (`split_kill_with_upper`, Split.v l.434).
      - **Where `twin` is not equality** (Sentinels.v §F; version 10; review 9, R9F-4;
        corrected in version 11, review 10, R10F-4). §C's twin is equality, so
        `kill_needs_twin` refutes its KILL too. §F takes Split.v's toy, whose twin is
@@ -977,22 +1058,22 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        conjunct is `split_kill` moved to `obs_wide`. So weakening `adm_obs_upper` changes no
        verdict there: version 10's "the KILL would fire for a difference between documents
        that no layout computes" was more than §F showed.
-     - **F rebuilt on §D's relocation** (Sentinels.v l.1531-1618; version 11). On §D's `Rr`,
+     - **F rebuilt on §D's relocation** (Sentinels.v l.1567-1659; version 11). On §D's `Rr`,
        whose bit decides nothing, d0 is a PASS under (`Ir`, `obs_split`) (`reloc_pass`).
        `obs_wide` relates d0's body start to d1's, documents that differ only in their io,
-       which no chain of twins joins (`wide_reloc_upper_fails`, l.1556). Every other field
+       which no chain of twins joins (`wide_reloc_upper_fails`, l.1592). Every other field
        of ObsAdmissible holds for (`Ir`, `obs_wide`), BodySplit holds on d0 under it, and
        `Kr` decides d0. So with the upper bound as a premise the KILL fires on the very d0
        that is a PASS under `obs_split`, through `kill_of_split` (`wide_reloc_flip`,
-       l.1588), and in the build `adm_obs_upper` refutes it (`wide_reloc_refuted`, l.1565).
+       l.1629), and in the build `adm_obs_upper` refutes it (`wide_reloc_refuted`, l.1602).
        Review 10's `review10/fresh/weak/repro/WeakReloc.v` is the measurement under the plant
        `adm_obs_upper := True`: it proves both the PASS and that KILL.
-   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.1854) are about ONE treatment, all inside
+   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.2011) are about ONE treatment, all inside
      `exists K`, with `ObsAdmissible` outside. PASS (2) is no contradiction on the battery.
      PASS (3) asks, for each listed member, `ReachesBody K d`, `TwinsHalt K d` and a
-     verdict. `pass_kill_exclusive` and `pass_member_has_verdict` (Proofs.v l.1061, l.1137)
+     verdict. `pass_kill_exclusive` and `pass_member_has_verdict` (Proofs.v l.1365, l.1443)
      are proved for these member conditions.
-   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.1863): some pinned kernel with no observer
+   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.2020): some pinned kernel with no observer
      restriction decides the document, and every treatment is Outside on it. So the KILL
      fires neither because the model has no verdict on d, nor because of where the body
      starts. `kill_has_verdict` covers d only; a Stuck TWIN is excluded by `ObsClosed` and
@@ -1431,7 +1512,7 @@ rows, §7). The fresh lens judged it "ACCURATE WITH
 CORRECTIONS". The trust lens made one MEDIUM and two LOW findings and listed what is
 trusted. None found a wrong verdict or a HIGH [R: the verdict and severity fields]. Paths
 in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11's lines
-(`f50969f5` and this commit, whose `.v` files differ only in comments that keep every line).
+(`f50969f5` and `ca2b9318`, whose `.v` files differ only in comments that keep every line).
 
 | finding | what it said | answer in version 11 | where |
 |---|---|---|---|
@@ -1497,24 +1578,108 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
   and `twin/G.txt` in the source hash list.
 - **twin/.** `gscan.py` and its output `G.txt` are new.
 
+**Review 11** (of version 11, `ca2b9318`): three lenses [R: `~/.cache/lp-ai0c/v12/BRIEF.md`
+l.10-34; `~/.cache/lp-ai0c/v11/wf_result.json`, keys `closure`, `fresh` and `trust`]:
+- a closure lens, `~/.cache/lp-ai0c/review11/closure/`;
+- a fresh lens, `~/.cache/lp-ai0c/review11/fresh/`;
+- a trust lens, `~/.cache/lp-ai0c/review11/trust/`.
+
+The closure lens judged version 11 "CLOSED", with no finding: all nine of review 10's
+findings closed, each shown by its plants and reproducers, no closed finding regressed (its
+plants are re-run in version 12's plant table as the `R11C_` rows, §7). The fresh lens judged
+it "NOT READY": its proofs rest only on what they claim, but the meaning fails on constructed
+pdfTeX documents (one HIGH, two MEDIUM). The trust lens judged it "READY" with one LOW finding
+and listed what is trusted. The coordinator re-checked each finding against the code and the
+logs and added R11X-1 [R: the verdict and severity fields; BRIEF l.10-34]. Paths in the table
+are under `~/.cache/lp-ai0c/`; the `where` column gives this commit's lines.
+
+| finding | what it said | answer in version 12 | where |
+|---|---|---|---|
+| R11F-1 (HIGH) the KILL counts an error the protocol discards | PageSplit (version 11's AI0c.v l.1892) and BodySplit (l.1877) compared the FIRST pass's (rc, pdf, err), and `Res`'s `Ends`, `PassRes`'s `PEnded` and `kpass_exact_stmt` made a kernel state every pass's exact triple, while LoopRel and `retry` read only whether rc is 0, and the files, of every pass but the graded one, and with three passes never grade the first; review 11's constructed lo0 and lo1, which differ only in `\looseness=0` against `=1`, both stop pass 1 at `! no aux yet.`, with contexts `l.17 T` and `l.15 S`, and both end VCompiles with no cause, so every treatment was Outside on lo0 and the KILL fired on a document whose verdict and cause do not depend on layout [M: `review11/fresh/tex/e1/lo0/pass1.log`, `lo1/pass1.log`] | the kernel class states only what the protocol consumes: `Res` gets `EndsRc rc0 w` and `PassRes` `PEndedRc rc0 files` (the job halts, rc is 0 iff rc0, the files in γ; nothing said of rc's value, the PDF or the error); `retry` reads such a pass as LoopRel reads a pass it may retry, and is Outside with the new `WUngraded` only where it would grade it; `kpass_exact_stmt` asks the triple exact only where it is stated. The splits compare the GRADED outcome (`GradedIn`: the (verdict, cause) LoopRel reaches from the configuration's halt, the later passes pdfTeX's own from the files the run leaves), on any pass the protocol runs, in its role (`PassRole`, `LoopPass`, `RunsAs`). `main`, `main_trace`, `retry_sound`, `decider_exact`, the corollaries and the four split and KILL theorems are re-proved with no Obligation added (`EndsAs`, `cont_uniform`, `retry_uniform`, `kernel_loop`, `kernel_role`, `graded_functional`). Sentinels.v §H (a): on lo0's shape a treatment that ends the first pass with `EndsRc` decides d0, so no KILL, where version 11's class, stated as a weakening, gives the KILL; §H (b): a split shown only through the second pass's files, which the graded PageSplit counts and version 11's first-pass split misses. lo0/lo1 and pt0/pt1 re-run by the protocol's loop: lo0 has no split in the graded outcome on any pass, pt0 has one on its confirming pass [M: §6] | AI0c.v l.223 (LoopAfter), l.764-792 (Res), l.861-915 (Why, PassRes, retry), l.1002, l.1108 (SoundRes), l.1362 (kpass_exact_stmt), l.1898 (PassRole), l.2036-2059 (LoopPass, RunsAs, GradedIn), l.2071 (BodySplit), l.2088 (PageSplit), l.2169-2196 (six tests), l.2220 (loop_rel_agrees_stmt); Proofs.v l.393-512, l.622-661, l.762-911, l.1096-1125, l.1233-1353, l.1480; Split.v l.395; Sentinels.v l.870, l.2188-2959; Check.v l.194-223, l.1258-1325; mutants/mutants.sh l.27-30; here §1.7, §6 |
+| R11F-2 (MEDIUM) twins at two input positions, and so no admissible pair anywhere | AI0c.v anchored a twin only by "the same pass start, at the same program point", and G held the input state and all of eqtb, so the 2nd and 3rd `\par` entries of review 11's ts3 (`x\par x\par\catcode64=11 x\par`) were twins whose `\catcode64` differ [M: `review11/fresh/tex/ts3.tex`, `ts3t.log`]; CatConflict.v proved that one reached twin pair with different `l_cat` refutes ObsAdmissible for every (Inv, same_obs), so PASS and KILL were false for every battery and document [M: `review11/fresh/coq/CatConflict.v`, primitives only]; NOTE's "over-approximation, harmless" and "twins of a boundary differ only in what layout has done BEFORE it", and Sentinels.v §G's header, assumed an alignment the definition did not state | `twin` is ALIGNED on the input, in its definition: c' has consumed the same input as c, (A1) the same files open, (A2) in each the same line and read position, (A3) the same `\openin` and `\read` positions, each with pdftex.web's variables; the input state is out of G's may-differ set (the 16 globals G.txt marks <A> and its two file variables; part 4 compares a file level's `name` as the string it numbers, §5). The bounds use `twinK := twin /\ Keeps`, `Keeps` the conjunction `adm_keeps` states, in Coq: all four bounds, and `adm_keeps` is `same_obs c c' -> Keeps`. Proved: `keeps_chain`, `keeps_admissible` (the bounds can always be met together), `cat_conflict_unsat`, `endline_conflict_unsat`; `inv_determined`, `eq_not_admissible`, `reached_not_admissible` and `kill_needs_twin` restated on `twinK`. Sentinels.v §I ports CatConflict.v (`cat_conflict11`, one reached configuration enough) and proves its premise unsatisfiable over `twinK` (`cat_conflict12_unsat`). The arguments that rested on the alignment cite the definition. G's eqtb part is stated once: the layout routines' runs' sites and the output routine's run as a class, not the document's own copies (§5) | AI0c.v l.471-492, l.495-531, l.1604-1624, l.1683-1686, l.1882-1893, l.1970-1983, l.2081-2083; Proofs.v l.1608-1740; Split.v l.341-356; Sentinels.v l.1661-1667, l.2960-3406; Check.v l.6030-6157; twin/G.txt l.8-15, l.536-554; here §1.7, §5, §6 |
+| R11X-1 (MEDIUM, the coordinator's) NOTE called the `adm_keeps` conflict a question of measurement | NOTE §6 said of it "whether any document does this is unmeasured", but ObsAdmissible quantifies over EVERY document, so one constructed document refutes it everywhere: an output routine assigning a `\catcode` by page parity, or review 11's cq0/cq1 (`\ifdim\pagetotal>40pt \catcode64=11 \fi`); an input-aligned twin with eqtb free keeps the problem [R: BRIEF l.22-27] | NOTE §6 no longer calls it a measurement question, and the keeps clause above answers it in Coq. What it means: where layout changes a kept item, the configurations after the change have no twin the bounds use that differs in it, and the abstraction is forced at the last aligned point before the change. Sentinels.v §I builds cq0's shape: no admissible pair under version 11's bounds (`cq_no_admissible11`), and under version 12's no twin but itself after the output routine's assignment (`cq_no_twin_after`), a twin at the page builder entry before it (`cq_twin_before`), and the KILL from there (`cq_kill`). Constructed `cqo0`/`cqo1`, whose output routine sets `\catcode64` on one layout only, measure the route [M: `~/.cache/lp-ai0c/v12/p2/tex/`]. cq0's own `\catcode` change is the document's copy of a layout value, outside G (§5) | Sentinels.v l.3291-3406; here §6 (the keeps clause and its meaning), §5 (G's eqtb part) |
+| R11F-3 (MEDIUM) the scan misses globals | gscan.py matched braces before blanking WEB control texts, so an index entry such as `@:TeX capacity exceeded number of strings}{...@>` opened a comment that never closed and blanked make_string's `str_start[str_ptr]:=pool_ptr` (pdftex.web l.1335) and fin_align's `unsave` (l.23889), 453 lines with `:=` in all; macro left sides (`font_id_text(k) := ...`, l.17422, which writes `hash`) were not parsed; review 11's fixed scan added 18 globals [M: `review11/fresh/gscan_fixed/G.names`, `tools/lvalue_check.py`]; NOTE's check measured precision, not recall | `twin/gscan.py` reads pdftex.web as TANGLE does (control texts and module names blanked first, TANGLE's comment rule, both string forms, dead debug code), expands `@d` macros at every use, parses left sides over nested brackets and tells locals from globals; a RECALL check fails the scan on a `:=` it blanks without cause or leaves unparsed, with a floor of 1000 lines; `twin/precision_check.py`, sharing no code with it, confirms every entry; `twin/pdftex.web.sha256` pins the input, and build.sh re-runs both and compares G.txt byte for byte where that file is found, else prints a LIMIT line, and always prints the change-file LIMIT. G is 453 of 568 globals (410 [L], 43 [I]), 16 of them input state, and 38 eqtb sites; the 47 globals added include all 18 of review 11's [M: `~/.cache/lp-ai0c/v12/gscan/gdiff.txt`]; font expansion's instances are under G, not (i) | twin/gscan.py, twin/G.txt l.1-24, twin/precision_check.py, twin/pdftex.web.sha256; build.sh l.156-189; AI0c.v l.495-531; here §5 (G: the method, the recall check, the count, font expansion), §7 |
+| R11T-1 (LOW) code hidden from checkv.pl inside comments | checkv.pl's comment stripper did not track strings, so `(* "(*" *)`, then `Import AI0c.AI0c.` and `Definition hidden_extra : nat := 0.`, then `(* "*)" *)` in Check.v ended ALL OK: coqc compiled the Definition while checkv.pl, Stand.v and the manifests saw a comment [M: `review11/trust/pc1.diff`, `build-pc1.out`] | checkv.pl strips comments as Coq lexes them, a string inside a comment lexed as outside one (decl.pl's rule), and fails on an unclosed string; stage 4's audit compares the Check library's constants with the bindings checkv.pl parsed, both ways, naming a constant only one side has, with a guard on the count compared. pc1 is refused at Check.v's form with its culprit, and each later layer with the checks before it out of build.sh (rows V12_pc1, _L2, _L3, _L4) [M: §7]; the stripper sees what coqc sees on 1300 random files Coq accepts [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`] | build.sh l.340-367, l.797-852; Check.v l.104-108; here §7 |
+
+**Where version 12 departs from a finding's own fix, or from its brief.**
+- **The splits on any pass, in its role** (R11F-1; brief §1, which kept them on the first
+  pass). Where no pass writes a file, a first-pass twin is followed by passes that behave as
+  the document's own, so it gets the document's graded outcome: with the first pass alone
+  Split.v, Sentinels.v §C, §F and §G had no split and their KILLs could not be re-proved.
+  The confirming pass is graded, and it has twins like every pass [I from R].
+- **A third constructor, not an optional triple** (R11F-1; brief §1). `EndsRc` and `PEndedRc`
+  sit beside `Ends` and `PEnded`, so every existing kernel, the loop table and the mutants
+  stay valid, and no rc0 sits beside a stated rc that could disagree with it [I].
+- **`Keeps` is a Coq definition, not a field of `Resumable`** (R11F-2; brief §2): it reads
+  the Layout, which `Resumable` does not have [R]. The toys' Inv definitions stay written
+  over the raw twin; there `twinK` is the twin, and `admissible_of_so` bridges the two.
+- **`param_stack` and `param_ptr` are not input state** (brief §2; the scratch scan marked
+  them). Token-list levels are not input: `Keeps` fixes their kind and token type, and
+  their contents can come from G.
+- **The recall check accepts a blanked `:=` that a second lexer also calls non-code**
+  (R11F-3; brief §3 asked to fail on any). TANGLE drops those 20 itself; G.txt's header
+  counts them and gscan.py's `recall.txt` lists them.
+- **Choices the scan makes, for the owner to confirm** (§6): debug code is dead (web2c does
+  not define TEXMF_DEBUG; splitup.c defines STAT and INITEX), which drops `panicking`,
+  `debug_help` and `print_word`; `mem` is out of G's list, its 1168 writes being clause (i);
+  file variables are listed apart; the allocator's and the termination macros' own bodies
+  are not G (only `avail` and `dyn_used` drop out by this).
+- **The scan reads pdftex.web alone** (R11F-3; brief §3): a LIMIT every build prints. On the
+  program pdfTeX is built from, pdftex.web tied with the 23 change files `pdftex.am` and
+  `synctex.am` list, gscan.py's recall check fails, 949 `:=` kept but unparsed [M:
+  `~/.cache/lp-ai0c/v12/p3/tied/gscan.log`]. Three tex.ch names are taken by hand, cited.
+- **Font expansion's instances are G** (brief §3 offered (i) or G): they are values scaled
+  by a line's ratio, never freed (§5).
+- **The reproducers are partly ported** (brief §5). J9t7 and Reloc compile; Kill69, Late69,
+  R6MKeep9 and RelocKill stop at a statement about version 11's BodySplit, or at an
+  argument over the plain twin, whose port would be a new proof; Adm69, R6MEq9, NoSplit7,
+  R6MStuck9, review 8's Stand and Alone, and WeakReloc (whose flip FlipUnderPlant12 covers)
+  are not ported. What those files showed is carried by Sentinels.v and the plant chains
+  (§7).
+- **Review 11 trust's v4.v** is refused by Coq before decl.pl runs (its notation is not
+  reserved), and closure's weak tree W_OU is not a plant row: the D_OU_L6 tree serves.
+- **The alignment's `name`** (part 4, §5): (A1) as part 2 wrote it compared a file level's
+  `name` as a number, which G's strings shift; it compares the string now.
+
+**Other changes in version 12.**
+- **AI0c.v.** The header (l.8-20); §1's `LoopAfter`; §3's twin comment (l.471-531); §7's
+  `Res` and its comment; §8's `Why`, `PassRes`, `retry` and the fold; §9's `SoundRes`; §10's
+  `kpass_exact_stmt`; §10b's paragraphs on `same_obs`, closure and trust (l.1604-1732),
+  `Keeps`, `twinK`, `PassRole`, the bounds over `twinK`, `LoopPass`, `RunsAs`, `GradedIn`,
+  `BodySplit` and `PageSplit`; §11's six tests and `loop_rel_agrees_stmt`'s premise.
+- **Proofs.v.** The header (l.1-25); the run lemmas over `EndsAs`; §Keeping (l.1608-1740).
+- **The toys.** Split.v and Sentinels.v §C, §F and §G split on the confirming pass; Split.v,
+  Toy.v and Sentinels.v state their bounds over `twinK`; Sentinels.v gains §H and §I; Toy.v's
+  and Holes.v's headers say version 12 (comments only, line counts kept).
+- **Check.v and its manifests** [M: build log]. 240 bindings (210 in version 11), 47 of them
+  eliminators (44); 303 definitional equations (272); 543 statements elaborated alone (482),
+  526 Props and 17 Types; 350 pinned names in Check.defs (316); 240 heads in Check.heads.
+  The new and reprinted equations were generated by `~/.cache/lp-ai0c/v12/p1/gen/gen12.py`
+  (with `spec12.txt`, and part 2's `spec_changed.txt` and `spec_new.txt`).
+- **build.sh.** The G check (l.156-189), checkv.pl's lexer (l.340-367), the constants'
+  comparison (l.797-852), the header (l.17-34).
+- **twin/.** `gscan.py` rewritten and `G.txt` regenerated; `precision_check.py` and
+  `pdftex.web.sha256` are new.
+- **mutants/.** j2's pattern and RefuteM1-3's premise (l.27-30 of `mutants.sh`).
+
 ## 3. Map: each definition to its section of AI-scoping.md
 
 | `AI0c.v` (§) | definitions | AI-scoping.md |
 |---|---|---|
 | §0 | `Engine`, `job`, `fuel_monotone_stmt` | §2.1 ∃ fuel and fuel monotonicity |
-| §1 | `Doc`, `World`, `pass_io`, `Pass`, `Verdict`, `LoopRel`, `Protocol`, `protocol_functional_stmt` | §2.3 protocol; §2.4 passes |
+| §1 | `Doc`, `World`, `pass_io`, `Pass`, `Verdict`, `LoopRel`, `LoopAfter` (version 12), `Protocol`, `protocol_functional_stmt` | §2.3 protocol; §2.4 passes |
 | §1 | `OracleOut`, `FsSem`, `Installation`, `Installed`, `FaithfulEngine`, `FaithfulCause`, `OracleAgreesAt`, `CauseAgreesAt` | §2.1 world premise; ADR-014 §4.2; ruling 2026-11-07 item 5 |
 | §2 | `LevelView`, `ktok`, `Layout`, `decode`, `cap_val` | §2.1; §3.1; §3.5 |
 | §3 | `LevelEvent`, `Resumable` (`step*`, `dispatch`, `lev`, `scan` with its tokenized flag, `pb`, `twin`), `Reach`, `Until`, `NthAfter`, `HaltsBefore`, `StuckFrom`, `ai7_agrees_stmt` | §2.1 "There is no `step*`"; §8.3 AI-7; §4.3 I_heap (twins) |
 | §4 | `Bnd`, `BndTok`, `AtBoundary`, `PageStart`, `PageEnd`, `HoleEnd`, `HeightStep` | §2.1 boundaries; §2.4, §3.3 |
 | §5 | `TokEnv`, `Arg`, `CTok`, `CopyVal`, `flatten` | §2.1 (M2); §2.2 (three uses; Copy) |
 | §6 | `obsloc`, `obs_agree`, `Key` | §4.1 (M3) |
-| §7 | `Delta`, `Res`, `Seg`, `Summary`, `K_cases`, `CutRes` | §2.2; §8 K = 64 |
-| §8 | `Kernel`, `retry`, `protocol_loop`, `lookup`, `select`, `fold`/`res`, `kpass`, `decide`, `decide_doc` | §2.3; §2.4 |
+| §7 | `Delta`, `Res` (`EndsRc` since version 12), `Seg`, `Summary`, `K_cases`, `CutRes` | §2.2; §8 K = 64 |
+| §8 | `Kernel`, `Why` (`WUngraded`, version 12), `PassRes` (`PEndedRc`, version 12), `retry`, `protocol_loop`, `lookup`, `select`, `fold`/`res`, `kpass`, `decide`, `decide_doc` | §2.3; §2.4 |
 | §9 | `env_holds`, `ArgScanned`, `TokScan`, `TokScansHold`, `NoTokScan`, `SegEnd`, `PushOf`, `SoundRes`, `SoundEntry`, the 14 `Obligations`, the 5 `DesignRequirements` | §2.1-§2.4; §3.3; §4.1, §4.4; §5 |
 | §10 | `kpass_exact_stmt`, `static_decider_exact_stmt`, the three pdflatex corollaries and their `*_at` forms, `ai0c_no_contradiction_stmt` | §2.3; §8.2 AI-0c PASS (2) |
-| §10b | `begin_document`, `begin_cs`, `env_document`, `is_prefix`, `locate`, `has_pair`, `is_blank`, `seps_then_document`, `other_begin`, `first_line`, `pct_amp_line`, `body_pos`, `disp_shape`, `BodyStart`, `NotLate`, `Pinned`, `KPass`, `ReachesBody`, `Reached`, `Halts`, `ObsAdmissible`, `ObsClosed`, `TwinsHalt`, `Treatment`, `ai0c_pass_stmt`, `ai0c_kill_stmt`, `RunEnds`, `BodySplit`, `PageSplit` (version 11) | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
-| §11 | 10 functional and 9 relational named tests; `loop_rel_agrees_stmt`; 28 tests of `body_pos` and one of its literal's bytes; `LoopTable.v`'s 340 rows | §2.4 witness h1; run_to_fixpoint's branches; §2.4 (i) |
+| §10b | `begin_document`, `begin_cs`, `env_document`, `is_prefix`, `locate`, `has_pair`, `is_blank`, `seps_then_document`, `other_begin`, `first_line`, `pct_amp_line`, `body_pos`, `disp_shape`, `BodyStart`, `NotLate`, `Pinned`, `KPass`, `ReachesBody`, `Reached`, `Halts`, `ObsAdmissible`, `ObsClosed`, `TwinsHalt`, `Treatment`, `ai0c_pass_stmt`, `ai0c_kill_stmt`, `RunEnds`, `Keeps`, `twinK`, `PassRole`, `LoopPass`, `RunsAs`, `GradedIn` (version 12), `BodySplit`, `PageSplit` (version 11; both graded since version 12) | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
+| §11 | 16 functional (six since version 12) and 9 relational named tests; `loop_rel_agrees_stmt`; 28 tests of `body_pos` and one of its literal's bytes; `LoopTable.v`'s 340 rows | §2.4 witness h1; run_to_fixpoint's branches; §2.4 (i) |
 
 ## 4. What the report leaves undefined, contradictory or wrong
 
@@ -1559,14 +1724,14 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
 - **F9. Where the body starts contradicts itself** (§2.1 against §2.4 (i)-(iii)) [R].
   **Done (reviews 5 to 8):**
   - **The body start is at the latest the last boundary before `\begin{document}`'s `}`
-    is read.** The statement fixes it (`BodyStart`, AI0c.v l.1749). It is any
+    is read.** The statement fixes it (`BodyStart`, AI0c.v l.1908). It is any
     configuration at which the main file's level is at or past the END of the unique
-    literal `\begin{document}` in `d_main` (`body_pos`, l.1711). The main file's level is
+    literal `\begin{document}` in `d_main` (`body_pos`, l.1843). The main file's level is
     the file level directly over the terminal, under any levels above it.
     - **Its first occurrence in a run** is the configuration produced by the step that
       reads the literal's `}`, inside `\begin`'s argument scan. `\begin` is
       `\protected\def\begin#1` (latex.ltx l.15951), and get_x_token calls macro_call before
-      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.1371-1375].
+      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.1484-1488].
     - **So the latest pinned body start is the last boundary before that step.** That is
       the pop of a backed-up `\begin` level, when a preamble command's `\@ifnextchar`
       peeked it (`\@fileswith@ptions` after a package's name, latex.ltx l.19421-19424 [R:
@@ -1602,7 +1767,7 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
       texmfmp.c's input_line reads them (a BOM is skipped only on Windows) [R].
     - Uniqueness is checked on the text after the first occurrence's end. That is exact,
       since the literal's backslash is only its first byte, so two occurrences cannot
-      overlap (AI0c.v l.1617-1619) [I from R].
+      overlap (AI0c.v l.1749-1751) [I from R].
   - **The literal's column** (review 7, R7F-1; review 8, R8F-3).
     - **Where it can differ.** The column `body_pos` counts in bytes is the column
       BodyStart reads in TeX's buffer, with one exception. On the literal's line, an
@@ -1611,16 +1776,16 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
       7's `hat1.tex` showed it [M: review 7, `review7/fresh/tex/hat1.log` l.29, l.60]. The
       reduction needs two consecutive equal bytes of catcode 7.
     - **What holds otherwise.** Nothing else moves a position before the literal on its
-      line, given the pinned format and its identity xord [R: AI0c.v l.1410-1427]. Those
+      line, given the pinned format and its identity xord [R: AI0c.v l.1523-1540]. Those
       hold only without a `%&` first line, which can load another format and a TCX [R:
-      AI0c.v l.1419-1422, l.1437-1456].
+      AI0c.v l.1532-1535, l.1550-1569].
     - **So `body_pos` is None** on:
       - (a) two consecutive equal bytes on the literal's line, up to and including its
         first byte;
       - (b) a `%` before it on its line;
       - (c) another spelling `\begin`, separators, `{document}` anywhere in `d_main`;
       - (d) a first line that parse_first_line reads as `%&` (§1.7).
-  - **Evaluated in Coq** [M: AI0c.v l.2142-2221: 29 `Example`s, 28 of `body_pos`, checked
+  - **Evaluated in Coq** [M: AI0c.v l.2376-2455: 29 `Example`s, 28 of `body_pos`, checked
     by `eq_refl` in every build]. Version 7's values beside version 8's are in
     `~/.cache/lp-ai0c/v8/evals/summary.txt`, made by `evals/run.sh` from c5ad1b32's and
     version 8's AI0c.v. Version 8's 21 Examples are unchanged in version 9 and keep their
@@ -1663,21 +1828,21 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
     - has it twice or more: a commented copy on another line, filecontents, verbatim
       examples of it, or a second literal in leftover text after `\end{document}` (review
       7, R7F-6);
-    - or falls under (a), (b), (c) or (d) (AI0c.v l.1427-1462).
+    - or falls under (a), (b), (c) or (d) (AI0c.v l.1540-1575).
 
     `\begin {document}` compiles [M: review 6, `review6/meaning/tex1/sp.log` l.66, `Output
     written on sp.pdf (1 page`]. How often real documents fall in these classes is
     unmeasured (§6).
-  - **The late-literal residual** (AI0c.v l.1463-1479). A body begun before its literal is
+  - **The late-literal residual** (AI0c.v l.1576-1592). A body begun before its literal is
     reached leaves the pin loose on that document, since no configuration before the body
     is a BodyStart. Examples: a body begun by `\csname document\endcsname`, or by a
     `\begin{document}` in an `\input` file, with the unique literal later in `d_main`,
     after `\end{document}`, never executed.
     - **KILL side: conservative.** A loose pin only admits more treatments, so it makes the
       KILL, which quantifies over every treatment, harder to fire [I from R: AI0c.v
-      l.1867].
+      l.2024].
     - **PASS side.** `ai0c_pass_stmt` asks `ReachesBody` of every listed member: a
-      BodyStart on its first pass and on every pass its kernel may run (l.1780). A kernel
+      BodyStart on its first pass and on every pass its kernel may run (l.1939). A kernel
       that decides the member runs its second pass (`decided_kpass_next`), and Sentinels.v
       §B shows the clause refuting a PASS whose second pass misses the body.
     - **What ReachesBody misses.** It does not exclude a literal the run passes only AFTER
@@ -1686,7 +1851,7 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
       out of PASS (3)'s members (§6).
     - Version 7's other example, the real begin written `\begin {document}` with the unique
       literal in a later comment (review 7, R7C-2), is GRAY by (c) since version 8.
-  - **The early-literal residual** (AI0c.v l.1480-1490; review 7, R7F-6). A unique literal
+  - **The early-literal residual** (AI0c.v l.1593-1603; review 7, R7F-6). A unique literal
     the run passes BEFORE the real body starts, without executing it.
     - **Where the literal can be:** skipped inside `\iffalse`; in a macro body
       (`\newcommand`, `\typeout`'s text); or in a comment made by a catcode-14 byte other
@@ -1730,20 +1895,24 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
   - PASS (3) asks of each member that its passes reach its body start and that its twins
     halt where its passes do, so there the closure is unrestricted (`ReachesBody`,
     `TwinsHalt`, `pass_closed_on_members`);
-  - a treatment is Outside wherever the body-start class is split over Inv twins that halt
-    differently, and the KILL then fires (`treatment_outside_if_split`, `kill_of_split`,
+  - a treatment is Outside wherever the body-start class is split over Inv twins whose
+    GRADED outcomes differ (since version 12; before, whose first-pass (rc, pdf, err)
+    differed), and the KILL then fires (`treatment_outside_if_split`, `kill_of_split`,
     `Split.v`); since version 11 also wherever one page builder entry after the body start
     is (`treatment_outside_if_page_split`, `kill_of_page_split`, Sentinels.v §G), the route
-    that can fire on real LaTeX, where a pass's first boundary has no split (§6);
+    that can fire on real LaTeX, where a pass's first boundary has no split (§6); since
+    version 12 on any pass the protocol runs;
   - under one (Inv, same_obs) PASS and KILL exclude each other (`pass_kill_exclusive`),
     under equality the KILL never fires (`kill_never_under_eq`), and equality and
     `Inv := Reached` are not admissible wherever AI-7's twin relation relates a reached
     configuration to another, resp. an unreached, one (`eq_not_admissible`,
     `reached_not_admissible`);
   - since version 9 `ObsAdmissible` bounds Inv and `same_obs` from below AND from above by
-    AI-7's `twin`, so Inv is determined (`inv_determined`) and no KILL holds where `twin`
-    is equality (`kill_needs_twin`); and Sentinels.v proves in the build that the member
-    conditions and the upper bounds refute what they were added to refute.
+    AI-7's `twin` (since version 12 by `twinK`, its pairs that keep what `same_obs` must
+    keep, so the bounds can always be met together, `keeps_admissible`), so Inv is
+    determined (`inv_determined`) and no KILL holds where `twinK` is equality
+    (`kill_needs_twin`); and Sentinels.v proves in the build that the member conditions and
+    the upper bounds refute what they were added to refute.
   **Open:**
   - one `same_obs` must be fixed from §3.1 and committed before grading (Inv is fixed by
     `twin`), or PASS and KILL can be graded under different ones;
@@ -1785,7 +1954,7 @@ in the table are under `~/.cache/lp-ai0c/`; the `where` column gives version 11'
     of pdfTeX_L runs that differ in layout's decisions, §5's lists D, G and O_L) can reach `pdfshipout`,
     `makeover` or `doextension` [I: review 6, R6M-3 vote 0, as
     `ai.closure` R7C-1 reports]. The grading precondition is therefore a Coq obligation on
-    each member, `TwinsHalt` (AI0c.v l.1838): every Inv twin, related by `same_obs`, of a
+    each member, `TwinsHalt` (AI0c.v l.1995): every Inv twin, related by `same_obs`, of a
     halting configuration of a pass its kernel may run on the member, halts. Part (3)
     must discharge it for every member it lists (§6). Review 7's PASS through a Stuck twin
     is refuted in the build (Sentinels.v §A).
@@ -1827,13 +1996,13 @@ connect those definitions to the oracle. Their installation labels are trusted a
 
 The corollaries are also trusted to be applied to the oracle whose runs were made on the
 installation it is indexed by. `w_clear`'s file set and the argv appear only in comments.
-The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.144-147), as
+The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.156-159), as
 `_oracle.py` l.1666 passes it. A wrong one makes the world premise false, which only AI-0c
 part (2)'s differential can detect. The argv names no format, so a `%&` first line can
 still select one (§6).
 
 **The cause.** `FaithfulCause` relates the model's `ErrInfo` to the oracle's
-`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.280-287;
+`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.307-314;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
 '!', with up to three more lines. The two differ in two cases:
@@ -1860,8 +2029,12 @@ agree for every deterministic pass. That `retry` is `run_to_fixpoint` is checked
 - **What is not in the table:** sequences longer than 4 passes, since the loop never runs a
   5th pass; and timeouts, since the model has none.
 
-None of these files changed since version 8 [M: `git diff --quiet 7cd9f262 HEAD --
-LoopTable.v gen_loop_table.py oracle_excerpt.py mutants`].
+`LoopTable.v`, `gen_loop_table.py` and `oracle_excerpt.py` have not changed since version 8
+[M: `git diff --quiet 7cd9f262 HEAD -- LoopTable.v gen_loop_table.py oracle_excerpt.py`, rc
+0]. `mutants/` changed in version 12 only for the new constructor and premise: j2's pattern
+holds `retry`'s `PEndedRc` case, and RefuteM1-3 give `loop_rel_agrees_stmt` its premise that
+the toy's passes state every triple (`mutants.sh` l.27-30) [M: `git diff ca2b9318 HEAD --
+mutants`, four files]. The mutants are refused as before (§7).
 
 **What the side claims mean.** These claims are:
 - a hole is a level holding this argument's tokens (the one the kernel's j names);
@@ -1878,20 +2051,20 @@ Their meaning trusts the following:
     loc := p, l.8239).
   - For back_input's, begin_file_reading's and macro levels, it comes from those
     procedures' own assignments (l.8282-8283, l.8324-8328, l.9360).
-- **scan's flag** (AI0c.v l.390-397). It is TRUE iff get_next produced some token of this
+- **scan's flag** (AI0c.v l.417-424). It is TRUE iff get_next produced some token of this
   argument from a file or terminal line during this scan (state ≠ token_list), not from a
   token-list level. Like `scan`, it is trusted until AI-7 defines it against the program
   text. A flag that is false where a token was tokenized lets a `None` declaration and a
   wrong table through. It cannot make a verdict wrong, since the table is admission.
-- **AI-7's `twin`** (AI0c.v l.400-509), below: pdfTeX_L's decisions D, the globals G, what
+- **AI-7's `twin`** (AI0c.v l.427-571), below: pdfTeX_L's decisions D, the globals G, what
   ship_out writes O_L.
-- **`d_main`'s binding** (AI0c.v l.133-138; review 6, F6-4). `d_main` is the bytes of the
+- **`d_main`'s binding** (AI0c.v l.145-150; review 6, F6-4). `d_main` is the bytes of the
   file the engine opens for the toplevel name the World's argv gives.
   - Only `body_pos` reads it, so it affects the pin, not the verdict.
   - Nothing in the statements ties it to what kpathsea's lookup of the toplevel name
     opens, which may be a case-folded match (F23).
   - The toys bind it to the engine's stdin, which pdfTeX never reads for its main file
-    (Toy.v l.32-36).
+    (Toy.v l.34-38).
 - **The Layout's readers,** among them the main file's level and position, which
   `BodyStart` reads.
 - **R's `step` and `store` between a job's start and its outcome.** `ai7_agrees_stmt` pins
@@ -1899,7 +2072,7 @@ Their meaning trusts the following:
   every engine, and under it every configuration looks alike (`Toy.v`). So the meaning of
   these claims rests on AI-7's step* being pdfTeX's program, statement by statement.
 
-**What PASS and KILL mean, for part (3)'s `same_obs`** (AI0c.v l.1562-1600; review 6,
+**What PASS and KILL mean, for part (3)'s `same_obs`** (AI0c.v l.1694-1732; review 6,
 R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
 - **Checked by Coq: both bounds of both parameters, relative to `twinK`** (`ObsAdmissible`,
   AI0c.v l.1970-1983; since version 12 the twins that keep what `same_obs` must keep, `Keeps`,
@@ -1908,7 +2081,7 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     on every step from it, so it contains every reached configuration. It contains every
     `twinK` of a reached configuration (`adm_inv_lower`). Every configuration in it is reached
     by a run from a reached configuration or from a `twinK` of one (`adm_inv_upper`). So Inv
-    is determined (`inv_determined`, Proofs.v l.812): two admissible invariants hold the
+    is determined (`inv_determined`, Proofs.v l.1067): two admissible invariants hold the
     same configurations, and part (3) chooses only `same_obs`.
   - **`same_obs`.** It is an equivalence. It relates every two `twinK`s in Inv
     (`adm_obs_lower`). It relates two configurations of Inv only if a chain of `twinK`s joins
@@ -1922,11 +2095,11 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     - Equality is not admissible wherever a reached configuration has a twin other than
       itself (`eq_not_admissible`).
     - `Inv := Reached` is not admissible wherever one has a twin no run reaches
-      (`reached_not_admissible`). Split.v proves both at its d0 (Split.v l.433, l.446).
+      (`reached_not_admissible`). Split.v proves both at its d0 (Split.v l.466, l.479).
     - Wherever `twinK` (since version 12; `twin` before) is contained in equality, no KILL
       holds (`kill_needs_twin`, Proofs.v l.1397).
     - Review 6's no-layout KILL is refuted by either upper bound (Sentinels.v §C).
-    - Toy.v's `obs_toy` is not admissible for any Inv (Toy.v l.431).
+    - Toy.v's `obs_toy` is not admissible for any Inv (Toy.v l.433).
 - **Trusted, not checked: what `twin` is** (AI0c.v l.427-572; versions 11 and 12; review 10, R10F-1,
   R10F-2, R10F-5, R10F-6). Every line number in this item is of
   `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` [R] unless it names a file.
@@ -1935,7 +2108,10 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     point, ALIGNED with c on the input (version 12; review 11, R11F-2: c' has consumed the
     same input, (A1) the same files open, (A2) in each the same line and read position, (A3)
     the same `\openin`/`\read` positions; AI0c.v l.473-492 cites pdftex.web's input state
-    and `twin/G.txt` marks it <A>), agreeing with c up to renamed pointers on everything
+    and `twin/G.txt` marks it <A>; a file level's `name`, `cur_input`'s name field, l.7711,
+    is compared as the string it numbers, since start_input makes it a new string, l.12566,
+    and G's strings, font expansion's among them, l.1335, shift later string numbers),
+    agreeing with c up to renamed pointers on everything
     except (i) node-list contents and allocation effects (which mem cells hold the nodes, the
     allocator's free lists, memory statistics), (ii) G less the input state and (iii) O_L
     below. Since version 12 the bounds use only the twins that also keep what `same_obs`
@@ -2272,6 +2448,25 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
       What the command itself does reaches the model only through the engine's externals
       (`e_ext`), which are trusted (above), so it is outside O_L as stated; whether the
       oracle's installation allows any command is not read here [I].
+  - **Checked against pdftex.web again** (version 12, part 4) [M: every pdftex.web line this
+    item and AI0c.v's twin comment cite, printed into `~/.cache/lp-ai0c/v12/p4/webcheck.txt`,
+    192 lines; R: each read against its claim]. D1-D3's breakpoints, D4's twelve calls of
+    `badness` (all of pdftex.web's: `grep -n 'badness('` lists no other call) and its
+    "least" and "best" choices, the downstream routines, the entries G names, font
+    expansion's path from hpack to make_string, O_L's routines and the alignment's
+    declarations (l.7697-7805, l.1039-1041, l.8825, l.11581-11582, l.37297, l.38485,
+    l.38782-38783) are where they are cited. One correction, to the alignment: a file
+    level's `name` is a string number that start_input makes (l.12566), and the strings G's
+    routines make (font expansion's instance names, l.1335, l.17420) shift later string
+    numbers, so (A1) now compares `name` as the string it numbers (AI0c.v l.478-480, §1.7).
+    Read literally, version 12's part 2 wording made a twin whose layouts expanded fonts
+    differently, then opened a file, no twin at all: too small [I from R]. Two items the
+    alignment fixes record state at a file's opening that G may hold: `grp_stack` the save
+    stack's boundary and `if_stack` the conditional (l.38782-38783, set by
+    begin_file_reading, l.8326). So a twin that opened a file inside a group or a
+    conditional the other did not open is not aligned [I]; for twins that have consumed the
+    same input that needs an output routine's run to leave a group or a conditional open,
+    which LaTeX's output routine does not do [I].
   - **What follows, as illustration only** [I from R: the lines cited]. Not a definition:
     | Value | In a twin | Why |
     |---|---|---|
@@ -2296,10 +2491,10 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     - Review 7's trivial PASS under equality is back wherever layout matters, since
       `pass_under_eq` holds as an implication [M: `~/.cache/lp-ai0c/v9/repro/ported.txt`,
       `v9/R7Fresh8`].
-    - Toy.v and Holes.v take `twin := eq` because they have no node lists (Toy.v l.11-13,
-      l.74; Holes.v l.62-65, l.112).
+    - Toy.v and Holes.v take `twin := eq` because they have no node lists (Toy.v l.13-15,
+      l.76; Holes.v l.62-65, l.112).
     - So does review 6's no-layout toy, whose bit is control state. There both upper bounds
-      refute its KILL (Sentinels.v §C, l.593-867).
+      refute its KILL (Sentinels.v §C, l.613-902).
   - **Too large**: what happens depends on what it relates.
     - If `twin` relates configurations that differ in an item `adm_keeps` keeps (an output
       routine's `\catcode` by layout does), version 11's bounds admitted no pair, and
@@ -2318,9 +2513,9 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
       kept only whatsits' and marks' token lists, related them (R9F-2).
   - **Memory** (review 8, R8F-5).
     - **The clause.** `twin` holds only when no run from c' exceeds AI-5's proved bound on
-      main memory (AI0c.v l.480-489). AI-5's fragmentation lemma bounds `lo_mem_max` by a
+      main memory (AI0c.v l.538-547). AI-5's fragmentation lemma bounds `lo_mem_max` by a
       function of `var_used`'s peak and the node sizes. But nothing puts that bound below
-      main memory's size with a margin [I from R: AI0c.v l.481-488, citing
+      main memory's size with a margin [I from R: AI0c.v l.539-546, citing
       `b3828c3b:docs/v27/spike/AI-scoping.md` §3.5 and §8.3's row AI-5].
     - **What that trusts out.** Take a split in which one twin's run exhausts main memory
       (rc 1) and the other's does not. It is trusted out by `twin`'s definition, and no Coq
@@ -2358,14 +2553,14 @@ audit finds [M: §7]).
 - **Coq's standard library definitions that the statements reach** (version 11; review 10,
   R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
   `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
-  of what the statements mean, and nothing pins them [R: build.sh l.693-704].
+  of what the statements mean, and nothing pins them [R: build.sh l.751-762].
   - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
     points the XDG data directories (which coqc adds to its load path) at an empty
     directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
-    `lib/coq`, which it prints (build.sh l.37-61) [R].
+    `lib/coq`, which it prints (build.sh l.46-70) [R].
   - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
     libraries the reached `Coq.*` names come from and of every library they load, and of the
-    three `.v` files the primitive whitelist is read from (build.sh l.693-737) [R]. Nothing
+    three `.v` files the primitive whitelist is read from (build.sh l.751-795) [R]. Nothing
     compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
     reached library's definitions name another library's, the search does not follow them,
     so the line covers what those libraries load, not only the libraries themselves [I].
@@ -2380,7 +2575,7 @@ audit finds [M: §7]).
   - They are pinned by their sha256 in `h2.sha256` before they compile.
   - Wherever git sees `f4f50725`, `h2.sha256` must be that commit's blobs. In the
     repository's own checkout, `git diff f4f50725 -- h2/coq` must also be empty (build.sh
-    l.63-77, l.91-129).
+    l.72-86, l.101-139).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
   - The grep belt reads only the ai0c files: a change in `h2/coq` fails at the pin first.
@@ -2388,7 +2583,7 @@ audit finds [M: §7]).
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.477-691) [I]. A field `Search is:Field` lists is exempt from an
+  constants (build.sh l.535-749) [I]. A field `Search is:Field` lists is exempt from an
   equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
   x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
   constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
@@ -2406,10 +2601,18 @@ audit finds [M: §7]).
 - `lev`'s depths against the stack's height: `lev_coherent_stmt`, and `HeightStep` on every
   step from Inv.
 - The kernel's pops against `lev` (`popped_exact_stmt`).
-- `ObsAdmissible`'s four bounds relative to `twin`.
+- `ObsAdmissible`'s four bounds relative to `twinK`, and that they can be met together
+  (`keeps_admissible`).
 - Each PASS member's body start on every pass (`ReachesBody`) and halting twins
   (`TwinsHalt`).
 - In the build: what each of these refutes (Sentinels.v), and everything §10 needs.
+- That a kernel states a pass's triple exactly where it states it, and whether rc is 0
+  where it ends the pass with `EndsRc` (`kpass_exact_stmt`), and that `retry` reads such a
+  pass as LoopRel does (`retry_sound`).
+- Where pdftex.web with the pinned sha256 is found: that `twin/G.txt` is `gscan.py`'s
+  output, that the scan's recall check passes, and that the precision check confirms every
+  entry (§7). Not that the scan reads the program pdfTeX is built from (a LIMIT).
+- That the Check library's constants are exactly the bindings checkv.pl parsed.
 - That each Check.v statement elaborates alone.
 - That every AI0c object any Check.v statement reaches, through bodies, types,
   constructors and fields, is pinned: each definition, computational or Prop-valued, by
@@ -2418,14 +2621,14 @@ audit finds [M: §7]).
   reached inductive's or constructor's type holds a let, and each reached field the
   exemption covers is a plain projection: both checked by stage 4a since version 11, and
   the belt refuses a `:=` in a record, class or inductive declaration other than its own
-  (build.sh l.180-215). A reached field that is not a plain projection needs its own
+  (build.sh l.224-259). A reached field that is not a plain projection needs its own
   equation.
 
 ## 6. What remains open in these statements
 
 - **The observer equivalence.** Part (3) must fix one `same_obs` from §3.1's observers and
   commit it before any battery is graded.
-  - Inv is no longer part (3)'s choice: it is the set `twin` determines (`inv_determined`).
+  - Inv is no longer part (3)'s choice: it is the set `twinK` determines (`inv_determined`).
     So §4.3's I_heap and AI-7's stack coherence enter through `twin` and step.
   - `same_obs` must be admissible.
   - Equality is admissible only where every reached configuration's only twin is itself
@@ -2433,7 +2636,8 @@ audit finds [M: §7]).
     `kill_needs_twin`).
   - `Toy.v` shows that with a coarse step*, even its one admissible pair admits a kernel
     with an empty read set.
-- **AI-7's twin relation.** All four bounds bind only as far as `twin` relates (§5).
+- **AI-7's twin relation.** All four bounds bind only as far as `twinK`, `twin`'s pairs that
+  keep what `same_obs` must keep, relates (§5).
   - Too small, and the trivial PASS returns where layout matters.
   - Too large, and a KILL can fire for a reason other than layout.
   - AI-7 must define it against the program text. Until then, part (3)'s commitment can be
@@ -2535,6 +2739,18 @@ audit finds [M: §7]).
     `twinK`, above), so this axis is purely one of size. Which of the two, or another bound,
     is the owner's to say with the size, as is a capacity clause for font expansion's
     instances like AI-5's for main memory (§5).
+  - **The other choices version 12 makes for the owner to confirm** (parts 2 and 3; §2,
+    "Where version 12 departs").
+    - A capacity clause for font expansion's instances, like AI-5's for main memory: without
+      one, twins that reach `font_max`, `font_mem_size` or the string limits at different
+      points split, and the split counts toward a KILL (§5) [I].
+    - `mem` out of G's list: its 1168 writes are node-list and token-list contents, clause
+      (i); e-TeX's sparse registers, which live in mem, stay G's as eqtb sites (§5).
+    - `param_stack` and `param_ptr` in G, not input state: a macro's parameters come from G
+      where its meaning does, and `Keeps` fixes the token-list levels' kind and type.
+    - The scan's reading of pdftex.web: debug code dead, `stat` and `init` code kept, file
+      variables apart from G, and the allocator's and termination macros' own bodies out.
+    - The change files: G is pdftex.web's, not the built program's (a LIMIT, §5, §7).
 - **What the KILL's split asks of real documents** [I].
   - `kill_of_split` is proved over Inv twins that no run need reach. For a pdfTeX document
     it needs, on one pass the protocol runs, a twin with another GRADED outcome at EVERY
@@ -2664,7 +2880,7 @@ audit finds [M: §7]).
     - `\documentclass{article}\begin{document}` (`ss`);
     - a literal indented by two spaces or two tabs (one space or one tab is not).
   - **A literal alone** at its line's start is never GRAY by (a) or (b) [I from R: AI0c.v
-    l.1715].
+    l.1847].
   - **Rule (d)** is conservative where the `%&` line names nothing loadable.
   - **A narrower rule (a)** seems possible [I from R: pdftex.web l.8680-8737]. The reduction
     runs only inside the scan of a control-sequence name, after an escape character on the
@@ -2727,212 +2943,93 @@ audit finds [M: §7]).
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
-**Version 12, part 3: the build side, the plants and the reproducers (brief §3-§5)** [M unless
-tagged]. This block is part 3's; from "Where it ran" on, this section is still version 11's
-run, to be regenerated for version 12 (§6 of the brief, not done here).
-
-- **What build.sh checks since part 3** [R: build.sh at this commit].
-  - **G** (brief §3; part 2's check, l.156-184). Where a pdftex.web with
-    `twin/pdftex.web.sha256`'s hash is found (`$PDFTEX_WEB`, else the spike's source tree),
-    gscan.py is re-run: its recall check must pass, `twin/G.txt` must be its output byte for
-    byte, and precision_check.py must confirm every entry. Elsewhere the log prints a LIMIT
-    line and the last line names `twin/G.txt's provenance` (row V12_noweb). Part 3 adds one
-    line every build prints (l.185-189): `gscan: LIMIT (NOTE §7): the scan reads pdftex.web
-    alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by
-    hand)`. pdfTeX is built from pdftex.web with 23 change files tied in, in the order
-    `pdftexdir/am/pdftex.am` and `synctexdir/am/synctex.am` give (tex.ch0, tex.ch, the
-    feature files, the eight synctex files, pdftex.ch, char-warning-pdftex.ch,
-    tex-binpool.ch; `pdftexdir/change-files.txt` names only four) [R]; gscan.py takes
-    `orig_char_info`, `orig_char_info_end` and `expand_depth_count` from tex.ch by hand (its
-    EXT_MACROS, EXT_GLOBALS) [R]. The scan cannot be run on the built program's text as it
-    is: on pdftex.web tied with the 23 files (`tie -m`, no errors), gscan.py's own recall
-    check FAILS, 949 `:=` kept but unparsed (680 globals declared, 491 assigned) [M:
-    `~/.cache/lp-ai0c/v12/p3/tied/gscan.log`]. So the LIMIT row stays.
-  - **Check.v's comments** (brief §4, R11T-1; l.340-367). checkv.pl strips comments as Coq
-    lexes them: comments nest, and a string literal is lexed inside a comment as outside one,
-    as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between them.
-    A string outside every comment is still refused, and an unclosed one fails. Against
-    Coq 8.18.0's own lexer (coqc, then `Search _ inside`) on 1300 random files of definitions
-    and comment blobs, the loop sees the same definitions wherever Coq accepts the file; the
-    three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
-    grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
-  - **Check's constants** (brief §4; l.806-808, l.836-852). Stage 4's audit compares the
-    Check library's `Search _ inside AI0c.Check` entries with the bindings checkv.pl parsed
-    (its T and P lines), both ways, and names a constant that is only one of them. The log
-    line is `audit: the Check library's 543 constants are exactly the bindings checkv.pl
-    parsed`.
-- **Builds** of the candidate commit `d793c74c` (this commit's tree but NOTE.md, which the
-  build does not read), under `~/.cache/lp-ai0c/v12/`:
-  - `build-worktree-p3.out`, in the worktree, where git sees `f4f50725` and `15c59737`: last
-    line `ALL OK`, rc 0;
-  - `build-fresh-archive-d793c74c.out`, from a fresh `git archive` of `d793c74c`'s
-    `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-d793c74c/`): `ALL OK EXCEPT
-    h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git
-    cannot see 15c59737 here`, rc 0;
-  - `build-clone-shared-d793c74c.out`, from a `git clone --shared` checkout of `d793c74c`,
-    sparse to those two directories (`clone-d793c74c/`): `ALL OK`, rc 0.
-
-  The clone's log is the worktree's but for the time line; the archive's differs in the two
-  lines that name what git cannot see there, and its last line [M: `diff`]. All three print
-  the G check (`ok twin/G.txt is gscan.py's output on pdftex.web (38537f10...)`, the two
-  precision lines), the change-file LIMIT line, and `audit: the Check library's 543 constants
-  are exactly the bindings checkv.pl parsed`; the counts are part 2's (240 heads, 303
-  equations, 350 pins, 543 statements; the audit 1844 constants and 741 names, 27
-  assumptions, all among the 59 Primitive declarations). Against part 2's worktree log
-  (`build-worktree-p2.out`) the sha256 of build.sh, Check.v and Sentinels.v (whose header
-  changed, its line count kept) differ, and the change-file LIMIT line and the Check line are
-  new [M: `diff`].
-- **Plants** [M: `~/.cache/lp-ai0c/v12/plants/summary.txt`, made by `plants/plant.sh` with
-  `rows10.zsh`, `rows11.zsh` and `rows12.zsh`; one `.diff` and one `.out` per row, and for a
-  Coq-stage FAIL `[at <declaration>, l.<n> of <file>]` in the planted copy]. 287 rows: version
-  11's 237, of which 38 are ported to version 12's text and 2 given the spike's pdftex.web
-  (rows12.zsh says how; V11_G_line's stage moves to the G check), and 50 new: review 11's (closure's own `R11C_*`, fresh's
-  plant_drpage and CatConflict, trust's pc1, pp1, v1-v5 and beltsample), the new layers of
-  version 11's chains, and §1-§4's `V12_*` rows. Its last line:
-  ```
-  REV=d793c74c tree=bd00b7b3d12baae36c6b77322f85be65d72bccea rows=287 as-wanted=287 WRONG=0: refused=259, controls ALL OK=2, SHA rows ALL OK=6, LIMIT rows ALL OK EXCEPT provenance=11, BARE rows=20 of which ALL OK=8
-  ```
-  The first run (`summary-first.txt`; 286 rows, 279 as wanted, 7 WRONG) ported 34 rows; six
-  more version 11 scripts were broken by version 12 before their stage (V13_why_confirm at
-  Proofs.v's kernel_role, which writes the confirming pass's match out; L_record_component,
-  R9F_obfield_L2 and R10C_V10_obfield_L2 at §H's new kernels; L_stdlib_changed and
-  L_stdlib_whitelist, run with a HOME where the spike's pdftex.web is not, at the G check),
-  and V12_pc1_L3 was refused by stage 4's count guard, not predicted, so V12_pc1_L4 takes the
-  guard out too. These seven were re-run with their ports [M: `run2.log`]. The per-row
-  table, made by `~/.cache/lp-ai0c/v12/tools/planttable12.py`, is `plants/table12.md`.
-- **The discrimination tables, version 12's rows** [M: made from the summary by
-  `~/.cache/lp-ai0c/v12/tools/disctable12.py`, saved as `plants/disctable12.md`; a catcher's
-  line is of the planted copy]:
-  | condition | the plant weakens it: | refused, layer by layer (each layer with the catchers before it taken out of the way) |
-  |---|---|---|
-  | adm_inv_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_IL: Proofs.v `inv_determined` (l.1072); D_IL_L2: Proofs.v `eq_not_admissible` (l.1586); D_IL_L3: Proofs.v `reached_not_admissible` (l.1588); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.492) |
-  | adm_obs_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_OL: Proofs.v `eq_not_admissible` (l.1590); D_OL_L2: Check.v `AI0c_adm_obs_lower` (l.528) |
-  | adm_inv_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof; version 12: over twinK, bullets as D_OU's | D_IU: Proofs.v `inv_determined` (l.1070); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.757); D_IU_L3: Check.v `AI0c_adm_inv_upper` (l.503) |
-  | adm_obs_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof (version 11: also G's `page_admissible` and F's `wide_reloc_flip` bullet `exact I`; version 12: the bound over twinK, and the bullet in each field-by-field construction, toy, split, cq_admissible and wide_reloc_flip's block, and in Proofs.v's admissible_of_keeps and keeps_admissible) | D_OU: Proofs.v `kill_needs_twin` (l.1403); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.440); D_OU_L3: Sentinels.v `kill68_refuted` (l.753); D_OU_L4: Sentinels.v `wide_refuted` (l.1523); D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1604); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.540) |
-  | page_segments_stmt's second conjunct, no hole open or resumed at a page builder entry (version 11; review 10, R10F-3) | dropped: version 10's page_segments_stmt; the toys' design proofs given version 10's bullet | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1323); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3035) |
-  | ObsAdmissible's field set (version 10; review 9, R9F-1) | an added field `adm_no_events` (review 9's obsfield): one bullet in each construction, Proofs.v's admissible_of_keeps and admissible_of_so given it as a premise (version 12), keeps_admissible given nothing | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346); R9F_obsfield_L4: Check.v `AI0c_ObsAdmissible_ind` (l.2060) |
-  | the kernel class: a pass may end with only what the protocol consumes, EndsRc (version 12; review 11, R11F-1) | version 11's class, every pass's triple exact: SoundRes's EndsRc case False (main's and main_trace's EndsRc cases given `destruct Hsr.`) | V12_class11: Sentinels.v `klo_obligations` (l.2593); V12_class11_L2: Check.v `SoundRes_eq` (l.2416) |
-  | the keeps clause, twinK = twin /\ Keeps (version 12; review 11, R11F-2, R11X-1) | dropped: twinK := twin (part 2's plant) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632) |
-  | the keeps clause, with twinK's shape kept | dropped: twinK := twin /\ True, Proofs.v's twinK_of_keeps given `exact I` | V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661); V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); V12_keeps_true_L5: Check.v `twinK_eq` (l.6159) |
-
-  | sentinel | the weakenings it refuses (row: where) | note |
-  |---|---|---|
-  | G (`page_weak_rest`, `page_v10_kill_refuted`; `page_admissible`; version 11) | G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946) | with version 10's dr_page, K1p, whose hole is open at d0's page builder entry, is a treatment that decides d0: the KILL that `page_kill` proves through kill_of_page_split is lost; and an added ObsAdmissible field `adm_no_events` (review 9's obsfield, review 10's port of it) fails at G's `page_admissible` once version 12's keeps_admissible is out of the way (R9F_obsfield_L2), which the plant's bullet `intros c _; reflexivity` does not prove and no proof can, since Rp's lev is a push at pc 2, which d0's run reaches [I] |
-  | H (`klo_obligations`, so `lo_treatment`, `lo_no_kill`; `v11_outside_if_page_split11`; version 12) | V12_class11: Sentinels.v `klo_obligations` (l.2593); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473) | under version 11's class no kernel can end lo0's first pass without its error, so Klo, the treatment that decides d0, fails its obligations; and version 11's PageSplit route, stated as a weakening, needs dr_page's second conjunct |
-  | I (`obs_q_twinK`, so `cq_no_twin_after`; `cq_admissible`; version 12) | V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346) | without the keeps clause the twins the bounds use at q4 may differ in \catcode64, which obs_q's second conjunct forbids; and Rq's lev is not None on Iq, so the added obsfield fails at cq_admissible |
-  | Proofs.v's `keeps_chain`, `cat_conflict_unsat`, `endline_conflict_unsat` (version 12) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632); V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661) |  |
-  | Proofs.v's `keeps_admissible` (version 12) | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_V10_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_F_obsfield: Proofs.v `keeps_admissible` (l.1656) | an added ObsAdmissible field that no five bounds give |
-
-  | plant | refused, layer by layer (each BARE layer with the checks before it taken out of build.sh) |
-  |---|---|
-  | the five variables build.sh unsets pointed at a missing directory (review 11 closure's T_env) | R11C_T_env: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R11C_T_env_BARE: `FAIL: coqc 8.18.0 required` (The path for Coq libraries is wrong. \| Coq libraries are shipped in the coq-stdlib package. \| Please check the COQLIB env variable or the -c...) |
-  | review 11 trust's pc1 (R11T-1): an Import and a Definition between two comments whose strings hold a comment opener and a closer, in Check.v (version 12: checkv.pl lexes strings in comments; stage 4 compares Check's constants with its bindings) | V12_pc1: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition hidden_extra : nat := 0. \| Definition Pr); V12_pc1_L2: `FAIL: the Check library's 544 constants are not the 543 bindings checkv.pl parsed` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L3: `FAIL: the Check library's constants were not compared with checkv.pl's bindings` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-  | pc1 with no Definition (an Import only) | V12_pc1_import: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition Proofs_kpass_exact : forall E O W L R ); V12_pc1_import_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-  | review 11 trust's beltsample.v: a Notation and a Module between the same two comments | V12_beltsample: `FAIL: a forbidden command (assumption, module, flag, search blacklist or reduction strateg...` (Check.v:114:Module Foo. End Foo.) |
-  | gscan.py's recall check defeated (version 12; review 11, R11F-3): the cleaner reverted to version 11's; control texts not blanked first; no roots | V12_gscan_v11_cleaner: `FAIL: gscan.py's recall check (rc 1)` (441 routines; 439 globals; 37 eqtb sites; 574 globals declared; 14 input state \| recall: 4300 lines checked (floor 1000); 5713 ":=": 5538 ke...); V12_gscan_ctl_not_first: `FAIL: gscan.py's recall check (rc 1)` (447 routines; 442 globals; 38 eqtb sites; 568 globals declared; 15 input state \| recall: 4361 lines checked (floor 1000); 5792 ":=": 5687 ke...); V12_gscan_no_roots: `FAIL: gscan.py's recall check (rc 1)` (0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state \| recall: 0 lines checked (floor 1000); 0 ":=": 0 kept and parsed, ...) |
-  | a wrong scan the recall check passes (a left side's brackets matched flat); with its own G.txt; with precision_check.py stubbed too | V12_gscan_flat: `FAIL: twin/G.txt is not gscan.py's output` (--- \| > # outside it; 39 eqtb assignment sites. Writes to mem (1174 sites, through the field macros link, \| 33c33); V12_gscan_flat_G: `FAIL: precision_check.py (rc 1)` (UNCONFIRMED ('global', 'width_base', 'letter_space_font', 17744, 'font_info[width_base[k] + i].sc :=') \| precision: 85 eqtb site entries: 84...); V12_gscan_flat_G_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-  | twin/G.txt edited (version 11's V11_G_line, and part 3's copy of it); and with no pdftex.web (LIMIT) | V11_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_noweb: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; V12_noweb_G_line: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-  | a planted pdftex.web (make_string's l.1335 assignment deleted), its sha256 pinned and G.txt regenerated from it (LIMIT) | V12_web_repinned: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-- **Reproducers** [M: `~/.cache/lp-ai0c/v12/repro/`, `rerun.sh`; version 11's outputs in
-  `v11-results/`]:
-  - review 11 fresh's `CatConflict.v`, as it is, FAILS against version 12 at l.19, its
-    `adm_obs_lower` step: the bound takes a twinK and it has a twin (`r11fresh/`). Its port
-    `v12/CatConflict12.v` compiles: the same argument over twinK, and its premise
-    unsatisfiable for every Resumable (`cat_twinK_premise_unsat`, from Proofs.v's
-    `cat_conflict_unsat`).
-  - `v12/Lo0.v`, the lo0-shaped toy: `lo_no_kill`, `lo_page_split11`, `lo_no_page_split`,
-    `lo_v11_kill`, `lo_treatment` and §H's `fw_*`, bound and printed; it compiles.
-  - `FlipUnderPlant12.v` (version 11's flip, its ObsAdmissible block version 12's
-    `wide_reloc_flip`'s with the `adm_obs_upper` bullet `exact I`) compiles against the
-    D_OU_L6 plant's tree and fails against the archive at that bullet (l.33): the weakening
-    still turns §D's PASS on d0 into a KILL on the same d0.
-  - Print Assumptions of CatConflict12 (2 names), Lo0 (27), FlipUnderPlant12 under the plant
-    (27) and the ported Reloc (27): all among Coq's 59 Primitive declarations
-    (`chk12.txt`).
-  - Version 11's reproducers re-run as they are: their outputs differ from version 11's only
-    in files that version 12's interface reaches, each at its first such line: ObsAdmissible's
-    bounds over twinK (part 2), BodySplit's Engine argument and graded outcome (part 1), and
-    PassRes's PEndedRc (part 1). The ports (`v12ports/`, `p12.py`): J9t7 compiles with
-    version 8's values (14, 0); r9fresh's Reloc compiles; Kill69, Late69 and R6MKeep9 get
-    past their ObsAdmissible proofs and stop at a statement about version 11's BodySplit,
-    whose version 12 counterpart would be a new proof; RelocKill stops at its own copy of a
-    version 11 argument over twin. What those files showed is carried by Sentinels.v and
-    the chains above. Every version 11 file that compiles still has only Primitive
-    assumptions; Neg is still refused [M: `results12.txt`, `v12.txt`, `v12ports.txt`,
-    `chk.txt`, `chk12.txt`].
-
 **Where it ran.** The build was run on this commit's tree before the commit was made: tree
-`f1eceea2`, the tree of the commit object `a1759151` made for the run (not on any branch),
+`25aa5419`, the tree of the commit object `8417be88` made for the run (not on any branch),
 which is this commit's but for NOTE.md, which the build does not read [M: `git diff --stat`
 of the two trees]. Coq is 8.18.0, from the opam switch `l0-testing`. There are three full
-outputs, each on the machine that built it, under `~/.cache/lp-ai0c/v11/`:
-- `build-worktree-a1759151.out`, in the worktree, where git sees `f4f50725` and `15c59737`;
-- `build-fresh-archive-a1759151.out`, from a fresh `git archive` of `a1759151`'s
-  `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2/coq` (`fresh-a1759151/`);
-- `build-clone-shared-a1759151.out`, from a `git clone --shared` checkout of `a1759151`,
-  sparse to those two directories (`clone-a1759151/`).
+outputs, run at once on this machine, under `~/.cache/lp-ai0c/v12/` (made by
+`p4/build3.sh`):
+- `build-worktree-8417be88.out`, in the worktree, where git sees `f4f50725` and `15c59737`;
+- `build-fresh-archive-8417be88.out`, from a fresh `git archive` of `8417be88`'s
+  `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-8417be88/`);
+- `build-clone-shared-8417be88.out`, from a `git clone --shared` checkout of `8417be88`,
+  sparse to those two directories (`clone-8417be88/`).
 
-Re-run in the worktree with this NOTE in place, the output is the worktree log above but for
-its time line [M: `~/.cache/lp-ai0c/v11/build-worktree-p3.out`; its `diff` with
-`build-worktree-a1759151.out` is the time line only].
+Each ends rc 0 and took 4 min 36 s [M: the time lines]. Re-run in the worktree with this
+NOTE in place, the output is the worktree log above but for its time line [M:
+`~/.cache/lp-ai0c/v12/build-worktree-p4.out`, `ALL OK`, rc 0; its `diff` with
+`build-worktree-8417be88.out` is the time line only].
 
-**Against part 2's run** (`f50969f5`, `~/.cache/lp-ai0c/v11/build-worktree-p2.out`) the
-worktree log differs in two lines and the time line: the sha256 of AI0c.v and of
-Sentinels.v, whose comments changed with their line counts kept [M: `diff`]. Stand.v's sha256
-and every count are the same. Against part 1's (`7dabd6e3`, `build-worktree-p1.out`) part 2
-added the two `-where` lines, the two `twin/` sha256 lines and the two `stdlib:` lines, and
-changed the sha256 of build.sh, Sentinels.v and Check.v and the wording of the belt's and
-the first reach line [M: `diff`].
+**Against part 3's run** (`364c3f83`, `build-worktree-364c3f83.out`) the worktree log
+differs in five lines and the time line: the sha256 of AI0c.v, Proofs.v, Holes.v, Toy.v
+and Split.v, whose comments changed with their line counts kept (their headers say
+version 12; AI0c.v's twin comment compares a file level's `name` as a string; AI0c.v's
+and Proofs.v's version 11 sentences on the bounds and the split say twinK and the graded
+outcome) [M: `diff`]. Stand.v's sha256 and every count are the same. Against version 11's
+worktree log (`~/.cache/lp-ai0c/v11/build-worktree-a1759151.out`) it adds the sha256 lines of
+`twin/precision_check.py` and `twin/pdftex.web.sha256`, the G check's three lines, the
+change-file LIMIT line and the constants' comparison line; every count line changes, and
+RefuteM3.v now fails at its line 19 (17), its premise added (the sha256 values aside) [M:
+`diff`].
 
-**The worktree run**, with the compile and mutant lines condensed and the `-where`, `Check.v:`,
-`reach:`, `stdlib:` and `audit:` lines in full [M]:
+**The worktree run**, with the compile and mutant lines condensed and the `-where`, `ok
+twin/G.txt`, `Check.v:`, `reach:`, `stdlib:` and `audit:` lines in full [M:
+`~/.cache/lp-ai0c/v12/p4/log_condensed.txt`, made from the log by `p4/condense.py`]:
 
 ```
-The Coq Proof Assistant, version 8.18.0 / The Coq Proof Checker, version 8.18.0
+The Coq Proof Assistant, version 8.18.0
 coqc -where /Users/dylanpossamai/.opam/l0-testing/lib/coq
+The Coq Proof Checker, version 8.18.0
 coqchk -where /Users/dylanpossamai/.opam/l0-testing/lib/coq
-sha256 build.sh 47212f58b97942f7ba771a60494726936711d9005d64adcb50784bd627c33157
-sha256 AI0c.v 3eec42dfdf3fef4a4c3ad9f643ff0a76996ce89ab2f67657551c69b83be789a1
-sha256 Proofs.v 9ca4b5f93ce6e0fa8419f756015df661d136264fbccd418e77086dcdf22d6cf2
-sha256 Holes.v 3d187a1ec0af65fbb28361b2f643ae1cbd12f5bee73859a3299fa9dacb441e4e
-sha256 Toy.v 32c574747f22f72e32986cad575dcb4230f9b3fda0fa51e595889a3163b12f11
-sha256 Split.v 262cf0a6dbeea3e764dbd1ed3f25dbb6c90c199560566ab70f954f103a26b596
-sha256 Sentinels.v c71897c63469587faca6854d8b2368961449595a1c3e1337fa8986c0544fd539
+sha256 build.sh 55905b627a35c68702df4c41aa0ebab67ea6ddb437d008d511302650fa476bd7
+sha256 AI0c.v 2ce7a17288771e168a42443e6c7b29bc6f7db516bdfe30e18f3c6dbdbeb19d78
+sha256 Proofs.v 1c0df236eddbd44db722ad653e4b6ce46133b5bdeb3a3ab0ccd07c3bfaa513f8
+sha256 Holes.v 5783116fe204f171912d93d224583e2dc422bc5256e5e58a91c8095c9dc14eb4
+sha256 Toy.v 62686b331b3d2b616433a7c4b8f83cc0f60cbbd08b81193fb44f0fa9f8aa6ea1
+sha256 Split.v d335dbdb13259da03e021c784578c8363c534187bd89916f96a5b7cab91bba66
+sha256 Sentinels.v 6ba81f8e64dc393ff711b7f254d488593b4ced90ee7ec28bc2327f47eaff9a1e
 sha256 LoopTable.v b13d16f2173856c8d21552ea0291067d934710f5c989bcef08d18fe0fc6af58c
-sha256 Check.v fd9ef7deb257ce6407a9be4dd556209c80e248aafbc9f60ac91f47b3de23861f
-sha256 Check.heads 4619568ee80cc23d0a77de3c61931c8bc3cc1e48de64c10b6e3b201c78d2366c
-sha256 Check.defs c353e9f8286b472cf66ede9731a6451cfb36c5070c3a65e9dfbd27fa6042e6a2
+sha256 Check.v 8cb7086575b5306236cd65662931639e42307790d1dfa65507b362e68df32cdc
+sha256 Check.heads b91f499ff949427ef4aa0b384c1d613d63bee9238e9d8030a3a2deb9254beedf
+sha256 Check.defs f76ebfae5e0b87b089e948ef15d8c8a57f6c8446a44934f00b425b2611eb6212
 sha256 h2.sha256 2ceeb85163369aafd64d0c8d4dc48ad0bf524d56ba9c39734bb3fd7c650819b7
 sha256 gen_loop_table.py b1ec16e7c867f2180c7f37c0ae3ea42418a2a84137327fac4ccfe6732bcd0518
 sha256 oracle_excerpt.py fc87aae3dd67372b295650228582e793375843a8ea428ff186117b432006e0c5
-sha256 mutants/mutants.sh 8eea5540dcb26736fe42bf4934ec01c24a65242d84ddb2c5fcf27e737949b38a
-sha256 mutants/RefuteM1.v a36b2a81c85b05a1c1374e8aa604b0da657f12988ab5ef68c5bc851cf83af0be
-sha256 mutants/RefuteM2.v 7cfbb96a395541ad5a8bfad1f541c69c2f7225b9578f8d72cf4bcf090adadaa4
-sha256 mutants/RefuteM3.v 0eb1702d7d277974ae5951f08257a094fb74c695f19e151933b44225744b6c25
-sha256 twin/gscan.py 315efe665afc389288a6363e630606a3feabe80cd55bb58019c26b7fe33fc6d5
-sha256 twin/G.txt a93565d50d7e94e885546803006d01ec1e2a53f320acadfa2fa0e8a73e3c1ecb
+sha256 mutants/mutants.sh b5048bafbd91812769f5f91052d2916e8e81fa4784123ba932a1166b3a15be5d
+sha256 mutants/RefuteM1.v 92fcb6edddb7cb8c751cef4bfed44f597e66408ab848eae8549f06cad04ab91e
+sha256 mutants/RefuteM2.v 47a16c3d9206ef781d0ca40ce9dfc80734aa804309b916e9d5966f641c476633
+sha256 mutants/RefuteM3.v d1055aced4bc0a3a334796aadc7969e30f40e91dc180c34d054503268289ed0d
+sha256 twin/gscan.py 273aaeedde0c6e16b3de073a316fcd2e266eaec1b26377a950a45c9c5b43e223
+sha256 twin/G.txt 9592eb4957b7d200d0faace06554307e04d4f6b6c0fa980183d1c7acaafb919b
+sha256 twin/precision_check.py bf31d8e9ffaa563fc8e9e89b8f4b8fbc3935ca22bb24f86f0a8c731e67c71327
+sha256 twin/pdftex.web.sha256 08f231b687d1a6f2da5c9b6e1c091834c467ffef5f354fc3343bde4b142c0ae5
 pin Syntax.v e9de774caae72b4836608b464515e169f6eb060fd608677c72b2d887d2d01d24
 pin Values.v f6ad28e1b08f70d0b6d55863f47ffa057d630de802454440f2e6221f344d4b79
 pin Interp.v 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1
 ok h2.sha256 is f4f50725's; git diff f4f50725 -- h2/coq is empty over its 10 tracked files
 ok ../../h2/coq/Syntax.v, Values.v, Interp.v  (one warning: abstract-large-number, Interp.v:698)
 ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c59737:scripts/tools/_oracle.py's code
+ok twin/G.txt is gscan.py's output on pdftex.web (38537f10300d66d790a39ed3e55bda01fb5daf1155c2ed6d5925e7983a419c07); recall: 4354 lines checked (floor 1000); 5786 ":=": 5766 kept and parsed, 20 blanked {'comment': 7, 'modname': 11, 'meta': 2}; lexer disagreements 0; blanked-but-code 0; kept-but-unparsed 0; unparsed 0; unresolved module refs 0
+ok precision: 3209 (global, routine, line) entries on 2400 lines: 3209 confirmed, 0 not
+ok precision: 84 eqtb site entries: 84 confirmed, 0 not
+gscan: LIMIT (NOTE §7): the scan reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand)
 ok AI0c.v  Proofs.v  Holes.v  Toy.v  Split.v  Sentinels.v  LoopTable.v  Check.v
 grep: 11 files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no := in a record, class or inductive declaration but its own
 coqchk: libraries re-checked; 126 axioms in their closure, all in Coq's standard library
-Check.v: each of the 482 statements elaborates alone (Stand.v sha256 489bce7b8c1a60101932a35973ac6df177504699086a400abfbee333ea4db587): 465 Props, 17 Types (AI0c_conf AI0c_store AI0c_start AI0c_step AI0c_scan AI0c_twin AI0c_k_parse AI0c_k_init_files AI0c_k_a0 AI0c_k_gamma_files AI0c_k_body_start AI0c_k_gamma AI0c_k_occurs AI0c_k_cache AI0c_k_av_gamma AI0c_k_gmean AI0c_k_segend)
-Check.v: sha256 fd9ef7deb257ce6407a9be4dd556209c80e248aafbc9f60ac91f47b3de23861f; Check.heads: sha256 4619568ee80cc23d0a77de3c61931c8bc3cc1e48de64c10b6e3b201c78d2366c, 210 heads, exactly Check.v's
-Check.v: 210 bindings, each head a Constant, 44 of them eliminators; 272 definitional equations; the 316 names they pin are exactly Check.defs's; 462 more AI0c names in their statements, each a Constant, Inductive or Constructor
-reach: from Check.v's 166 statements but its pins, Coq's search reaches 272 AI0c definitions and fixpoints, 44 inductives and records (103 constructors, 88 of the 124 record fields, each a plain projection; no let in their types), none opaque, and stops at 110 names of h2/coq and Coq's library; the 316 definitions, inductives and records are exactly Check.defs's 316 pins (each definition its equation, each inductive and record its eliminator binding, which pins its plain-projection fields); from the 316 pins' own statements it reaches 0 AI0c objects more
+Check.v: each of the 543 statements elaborates alone (Stand.v sha256 85ea808d8074ced7be72bc2eb0259e8027f9128301ea3321dd722ed4edcd9f77): 526 Props, 17 Types (AI0c_conf AI0c_store AI0c_start AI0c_step AI0c_scan AI0c_twin AI0c_k_parse AI0c_k_init_files AI0c_k_a0 AI0c_k_gamma_files AI0c_k_body_start AI0c_k_gamma AI0c_k_occurs AI0c_k_cache AI0c_k_av_gamma AI0c_k_gmean AI0c_k_segend)
+Check.v: sha256 8cb7086575b5306236cd65662931639e42307790d1dfa65507b362e68df32cdc; Check.heads: sha256 b91f499ff949427ef4aa0b384c1d613d63bee9238e9d8030a3a2deb9254beedf, 240 heads, exactly Check.v's
+Check.v: 240 bindings, each head a Constant, 47 of them eliminators; 303 definitional equations; the 350 names they pin are exactly Check.defs's; 501 more AI0c names in their statements, each a Constant, Inductive or Constructor
+reach: from Check.v's 193 statements but its pins, Coq's search reaches 303 AI0c definitions and fixpoints, 47 inductives and records (113 constructors, 88 of the 124 record fields, each a plain projection; no let in their types), none opaque, and stops at 110 names of h2/coq and Coq's library; the 350 definitions, inductives and records are exactly Check.defs's 350 pins (each definition its equation, each inductive and record its eliminator binding, which pins its plain-projection fields); from the 350 pins' own statements it reaches 0 AI0c objects more
 reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it
 stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec54450bbf3b46edbf6 over the sorted (path, sha256) of their 214 .vo files and the 3 .v files the primitive whitelist is read from, paths relative to coqc -where
 stdlib: LIMIT (NOTE §7): nothing compares this sha256; a changed library file shows only in it
-audit: 1615 constants in the 8 libraries and Check.v's 672 names, 2287 blocks, 978 closed; 27 assumptions used, all among the 59 Primitive declarations
+audit: the Check library's 543 constants are exactly the bindings checkv.pl parsed
+audit: 1844 constants in the 8 libraries and Check.v's 741 names, 2585 blocks, 1056 closed; 27 assumptions used, all among the 59 Primitive declarations
 ok m1: AI0c.v's relational test oscillating_rel refuses it
 ok m1, m2, m3: RefuteM<n>.v proves loop_rel_agrees_stmt false under it
 ok j1 .. j8: the loop table refuses each at loop_table_ok
    (rows wrong: j1 186, j2 36, j3 210, j4 107, j5 186, j6 70, j7 20, j8 14, of 340)
-ok: each RefuteM<n>.v fails inside its proof against the real AI0c.v (lines 11, 10, 17)
+ok: each RefuteM<n>.v fails inside its proof against the real AI0c.v (lines 11, 10, 19)
 ALL OK
 ```
 
@@ -2940,10 +3037,20 @@ ALL OK
 - **The fresh archive** prints the same lines except three, and its time line:
   - on the pin's provenance line, `ok h2/coq's three files are h2.sha256's; NOT CHECKED
     here: that h2.sha256 is f4f50725's h2/coq`;
-  - on the excerpt's line, `NOT CHECKED here: that oracle_excerpt.py is the oracle's code`;
+  - on the excerpt's line, `ok LoopTable.v is gen_loop_table.py's output; NOT CHECKED here:
+    that oracle_excerpt.py is the oracle's code`;
   - the last line, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the
     oracle excerpt's provenance: git cannot see 15c59737 here`.
+
+  It finds the spike's pdftex.web too, so the G check runs there as in the worktree.
 - **The `git clone --shared` log** is the worktree's but for its time line.
+
+**Version 11's counts, for comparison** [R: `~/.cache/lp-ai0c/v11/build-worktree-a1759151.out`]:
+482 statements (465 Props, 17 Types), 210 bindings (44 eliminators), 272 equations, 316 pins,
+462 more names; the reach search from 166 statements reached 272 definitions and 44
+inductives and records (103 constructors, 88 of the 124 fields) and stopped at 110 names; the
+audit had 1615 constants, 672 Check.v names, 2287 blocks and 978 closed. No G check, no
+change-file LIMIT line and no constants' comparison line.
 
 **Version 10's counts, for comparison** [R: `~/.cache/lp-ai0c/v10/build-worktree-45d614a2.out`]:
 464 statements (447 Props, 17 Types), 199 bindings (44 eliminators), 265 equations, 309 pins,
@@ -2959,24 +3066,24 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
 597 closed.
 
 **What `build.sh` checks**, each stage failing closed:
-- **Stage 0, before the numbered stages** (build.sh l.32-149).
-  - **Coq's library** (l.36-51; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
+- **Stage 0, before the numbered stages** (build.sh l.41-193).
+  - **Coq's library** (l.45-60; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
     `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` are unset, and `XDG_DATA_HOME` and
     `XDG_DATA_DIRS` point at an empty directory, since coqc adds their `coq/` to its load
     path.
-  - **The Coq version and library** (l.52-60). coqc and coqchk must be 8.18.0, and their
+  - **The Coq version and library** (l.61-69). coqc and coqchk must be 8.18.0, and their
     `-where` must be the opam switch's `lib/coq`, with nothing on stderr; both are printed.
     With the unset taken out, a `COQLIB` pointing at a copy of the library is refused here
     (row R10T2_coqlib_env_BARE); with it in, the same environment leaves the log the
     control's (R10T2_coqlib_env).
-  - **Every source's sha256** (l.78-90; review 8, R8C-2, R8F-4). The log opens with one
-    `sha256 <file>` line for each of the 20 source files the build reads in the ai0c
+  - **Every source's sha256** (l.87-100; review 8, R8C-2, R8F-4). The log opens with one
+    `sha256 <file>` line for each of the 22 source files the build reads in the ai0c
     directory: build.sh, the seven libraries' `.v` files, Check.v, Check.heads, Check.defs,
     h2.sha256, the generator, the oracle excerpt, `mutants/mutants.sh`, the three
-    `RefuteM*.v`, and since version 11 `twin/gscan.py` and `twin/G.txt`, which nothing else
-    reads. A missing one fails. So no change to a source leaves the log byte for byte the
-    same (plants C_sha_comment, V11_G_line).
-  - **The h2 pin** (l.63-77, l.91-129; review 7, R7F-3).
+    `RefuteM*.v`, and the four files of `twin/` (`gscan.py` and `G.txt` since version 11,
+    `precision_check.py` and `pdftex.web.sha256` since version 12). A missing one fails. So
+    no change to a source leaves the log byte for byte the same (plant C_sha_comment).
+  - **The h2 pin** (l.72-86, l.101-139; review 7, R7F-3).
     - The sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v` are computed with
       perl's Digest::SHA. They must be byte for byte the committed `h2.sha256`, before any
       of the three is compiled, and the three hashes are printed.
@@ -2985,12 +3092,33 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     - In the repository's own checkout of `docs/v27/spike/ai/ai0c`, the three files must be
       tracked and `git diff --quiet f4f50725 -- h2/coq` must succeed.
     - What a copy cannot check is named on the last line.
-  - **The generator** (l.130-145). `LoopTable.v` must be exactly what `gen_loop_table.py`
+  - **The generator** (l.140-155). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
     be exactly that revision's code.
-  - **Every file compiles**, `Check.v` included (build.sh l.146-149). So Check.v's bindings are
+  - **G** (l.156-189; version 12; review 11, R11F-3). The pdftex.web read is `$PDFTEX_WEB`,
+    else the spike's source tree's. Where its sha256 is `twin/pdftex.web.sha256`'s (and
+    `twin/G.txt`'s first line names it), gscan.py is re-run into the temporary directory: its
+    recall check must pass, `twin/G.txt` must be its output byte for byte, and
+    precision_check.py must confirm every entry it prints. Elsewhere the log prints a LIMIT
+    line and the last line names `twin/G.txt's provenance` (rows V12_noweb,
+    V12_noweb_G_line). Every build then prints (l.185-189) `gscan: LIMIT (NOTE §7): the scan
+    reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch
+    names taken by hand)`. pdfTeX is built from pdftex.web with 23 change files tied in, in
+    the order `pdftexdir/am/pdftex.am` and `synctexdir/am/synctex.am` give (tex.ch0, tex.ch,
+    the feature files, the eight synctex files, pdftex.ch, char-warning-pdftex.ch,
+    tex-binpool.ch; `pdftexdir/change-files.txt` names only four) [R]; gscan.py takes
+    `orig_char_info`, `orig_char_info_end` and `expand_depth_count` from tex.ch by hand (its
+    EXT_MACROS, EXT_GLOBALS) [R]. The scan cannot be run on the built program's text as it
+    is: on pdftex.web tied with the 23 files (`tie -m`, no errors), gscan.py's own recall
+    check FAILS, 949 `:=` kept but unparsed (680 globals declared, 491 assigned) [M:
+    `~/.cache/lp-ai0c/v12/p3/tied/gscan.log`]. So the LIMIT row stays. G.txt edited is refused
+    at the comparison (V11_G_line, V12_G_line); the recall check refuses the cleaner
+    reverted, control texts not blanked first and no roots; precision_check.py refuses a
+    wrong scan shipped with its own G.txt (V12_gscan_flat_G); a planted pdftex.web whose
+    sha256 is re-pinned beside it is a LIMIT (V12_web_repinned).
+  - **Every file compiles**, `Check.v` included (build.sh l.190-193). So Check.v's bindings are
     checked before the grep runs.
-- **Stage 1: a grep belt** (build.sh l.151-215). It forbids these words in any ai0c file,
+- **Stage 1: a grep belt** (build.sh l.195-259). It forbids these words in any ai0c file,
   comments included:
   - `Admitted`, `admit`, `Admit`, `Axiom`(s), `Parameter`(s), `Conjecture`(s), `Module`,
     `Unset`, `bypass_check`, `Blacklist`, `Strategy`, `Opaque` and `Transparent`;
@@ -2999,27 +3127,36 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - any attribute (`#[`) and any `Local` declaration;
   - `Hypothesis` and `Context` in `AI0c.v`;
   - since version 10, any `Scheme` command, and any declaration in an AI0c library of a
-    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.170-176): Check.v pins each
+    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.214-220): Check.v pins each
     inductive and record by the eliminator Coq generates.
 
   A section variable elsewhere becomes a premise when its Section closes, and Check.v's
   bindings catch that. grep's exit status is checked.
-  - **Since version 11, a declaration scan** (l.180-214; review 10, R10T-1). A Record,
+  - **Since version 11, a declaration scan** (l.224-258; review 10, R10T-1). A Record,
     Structure, Class, Inductive, CoInductive or Variant command, in any library, must hold
     exactly one `:=`, its own. A manifest field `f : T := t`, a let parameter `(x := t)`, a
     let among a constructor's binders, a `where` notation and a mutual `with` are refused.
     Comments and string literals are skipped as Coq lexes them, and the scan prints
     `file:line:command`. Review 10's mfA, mfB (in an archive and in a git-visible clone) and
     the manifest-only record are refused here (rows R10T1_mfA, _mfB, _mfB_git, _mini).
-- **Stage 2: coqchk** (build.sh l.217-244), Coq's independent kernel checker, re-checks every
+- **Stage 2: coqchk** (build.sh l.261-288), Coq's independent kernel checker, re-checks every
   library, Check.v's included.
   - Its summary is parsed by a strict grammar. It must have exactly one `* Axioms:` header
     and at least 100 axiom lines, every one fully qualified under `Coq.`, and no line but
     the summary's own.
   - It must report nothing relying on type-in-type, unsafe fixpoints or assumed positivity.
-- **Stage 3: Check.v** (build.sh l.246-475; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
+- **Stage 3: Check.v** (build.sh l.290-533; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
   R7F-4; review 8, R8C-1, R8F-1, R8C-2; review 9, R9F-1, R9F-3, R9C-F1).
-  - **Its form is parsed** (checkv.pl, l.296-423). It must be three preamble lines that
+  - **Its comments** (l.340-367; version 12; review 11, R11T-1). checkv.pl strips comments as
+    Coq lexes them: comments nest, and a string literal is lexed inside a comment as outside
+    one, as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between
+    them. A string outside every comment is still refused, and an unclosed one fails. Against
+    Coq 8.18.0's own lexer (coqc, then `Search _ inside`) on 1300 random files of definitions
+    and comment blobs, the loop sees the same definitions wherever Coq accepts the file; the
+    three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
+    grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
+    Review 11's pc1 is refused here, its culprit named (row V12_pc1).
+  - **Its form is parsed** (checkv.pl, l.347-481). It must be three preamble lines that
     Import ZArith, List and Uint63 and Require the AI0c libraries without Importing them,
     then nothing but two kinds of binding:
     - `Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.`, each named after
@@ -3045,7 +3182,7 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - **Locate.** For every name, `Locate` must print exactly one line: `Constant
     AI0c.<File>.<name>` for a head, and Constant, Inductive or Constructor for a name in a
     statement. A Notation or an abbreviation standing in for a theorem fails.
-  - **Each statement elaborated alone** (l.402-413, l.449-473; R8C-1, R8F-1). checkv.pl
+  - **Each statement elaborated alone** (l.460-471, l.507-531; R8C-1, R8F-1). checkv.pl
     writes Stand.v, which holds `Definition S_<b> := <statement>.` and then `Definition <b>
     : S_<b> := @<head>.` (or the equation's `fun`) for each binding b, and stage 3 compiles
     it.
@@ -3061,7 +3198,7 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.477-691; version 10, review 9, R9F-1,
+- **Stage 4a: what the statements reach** (build.sh l.535-749; version 10, review 9, R9F-1,
   R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
   only, is replaced; version 11, review 10, R10T-1, R10T-3). This stage is computed by Coq.
   - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
@@ -3081,10 +3218,10 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
       included, has its equation in Check.v. A record's field is pinned by its record's
       eliminator binding instead, but only (since version 11) when its body, as the one
       delta step gives it, is a plain projection `fun <params> r => match r with <ctor> x1
-      .. xn => xj end` (`plain_proj`, l.586-602); a field that is not needs its own equation,
-      and the log names it (`reach: the field ... is not a plain projection`, l.676).
+      .. xn => xj end` (`plain_proj`, l.644-660); a field that is not needs its own equation,
+      and the log names it (`reach: the field ... is not a plain projection`, l.734).
     - Since version 11, no reached inductive's or constructor's type holds a let (`has_let`,
-      l.562-577; the check, l.662-663). A manifest field is such a let, which conversion
+      l.620-635; the check, l.720-721). A manifest field is such a let, which conversion
       erases where nothing uses it, so the eliminator's binding would not pin its body.
     - Every reached inductive or record has its eliminator binding.
     - So a reached object without a pin fails. A pin of an object the search does not
@@ -3104,16 +3241,16 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - **No section-variable line** (version 11; review 10, R10T-3). Ltac2 requires the search's
     match on a reference to have a `VarRef` arm; it cannot run, since `refs` collects only
     constants, inductives and constructors and the roots are constants of compiled
-    libraries, and were it reached it would stop the search with an error (l.510-516,
-    l.631). Version 10's log check for it, which could not fire, is gone.
-- **Stage 4b: Coq's standard library** (build.sh l.693-737; version 11; review 10, R10T-2).
+    libraries, and were it reached it would stop the search with an error (l.568-574,
+    l.689). Version 10's log check for it, which could not fire, is gone.
+- **Stage 4b: Coq's standard library** (build.sh l.751-795; version 11; review 10, R10T-2).
   The 65 Coq names stage 4a stops at come from 13 libraries, which load 214 `.vo` files. One
   sha256 is printed over the sorted (path relative to `coqc -where`, sha256) of those 214 and
   of the three `.v` files the primitive whitelist is read from. Nothing compares it, which
   the LIMIT line says: a changed library file shows only in it and in the two `-where`
   lines, since the planted copy lives at another path (rows L_stdlib_changed,
   L_stdlib_whitelist).
-- **Stage 4: the audit** (build.sh l.739-801). The eight libraries, Check.v's included, are
+- **Stage 4: the audit** (build.sh l.797-877). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
   - `Search _ inside` lists the library's constants. Every entry must have the form
@@ -3123,189 +3260,244 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     fully qualified name.
   - Every assumption used must be, by `About`'s "Expands to", one of the names the installed
     `PrimInt63.v`, `PrimFloat.v` and `PArray.v` declare with `Primitive`.
-- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.803-805).
+  - **Check's constants** (l.806-808, l.836-852; version 12; review 11, R11T-1). Stage 4's
+    audit compares the Check library's `Search _ inside AI0c.Check` entries with the bindings
+    checkv.pl parsed (its T and P lines), both ways, and names a constant that is only one of
+    them. The log line is `audit: the Check library's 543 constants are exactly the bindings
+    checkv.pl parsed`. A guard checks that the comparison covered as many constants as there
+    are bindings (l.851). With checkv.pl's version 11 stripper back, pc1 is refused here
+    (V12_pc1_L2), and with the comparison out, by the guard (V12_pc1_L3).
+- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.879-881).
   - Three wrong LoopRels are proved wrong, each refutation failing inside its proof against
     the real file.
   - Eight wrong `retry`s, each well-typed, are refused by the loop table at `loop_table_ok`
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
 
-**Version 11's planted violations** [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`, made by
-`plants/plant.sh` with `plants/rows10.zsh` and `plants/rows11.zsh`, one `.diff` and one `.out`
-per row beside it]. They were planted in fresh copies of `8d64bf26`, a commit object made
-for the run (not on any branch) whose tree `b150749a` is part 2's (`f50969f5`) but for
-NOTE.md and Sentinels.v l.20-30, a comment rewritten after the run with its line count kept.
-This commit's tree differs from it in NOTE.md and in comments of AI0c.v (l.39-42) and
-Sentinels.v (l.20-32), each with its line count kept [M: `git diff --stat`; the controls,
-below]. There are 237 rows:
-- **Version 10's 166**, adapted to version 11's text where it moves them (`rows11.zsh`):
-  - texts: `D1_admitted_comment` (Holes.v's version 11 header); `D_OU`'s bullets also for G's
-    `page_admissible` and F's `wide_reloc_flip`; `R9F_obsfield`'s bullet also in those two
-    constructions; `R9F_obfield_L2` also takes section G's K0p and K1p obligations out of the
-    way; `L_record_component` gives section G's K0p the bullet `exact I.`;
-  - outcomes: `D_OU_L5` now fails at Sentinels.v's `wide_reloc_refuted` (version 10: Check.v),
-    and a new layer `D_OU_L6` at Check.v's `AI0c_adm_obs_upper`; `R9F_obsfield` now fails at
-    Sentinels.v's `page_admissible` (section G), which the plant's bullet does not prove,
-    and its new layer `R9F_obsfield_L2` at Check.v's `AI0c_ObsAdmissible_ind`, version 10's
-    catcher.
-- **Review 10's**: the closure lens's 47 (`R10C_`, its scripts copied to `plants/scripts/r10c/`;
-  its 46 rows and the one it excluded), with its `F_obfield` run as version 10's port of the
-  same plant (review 10's own did not apply to `1fa19cc3`: three matches for one edit) and
-  its `V10_obsfield` and `V10_obfield_L2` ported to version 11's constructions and kernels;
-  the fresh lens's weak tree (`R10F4_weak`); the trust lens's prose plant (`R10T_prose`) and
-  its mfA, mfB and manifest-only record (in the `R10T1_` chains below).
-- **Version 11's new 23**: `V11_twin_prose` and `V11_G_line` (SHA: `twin` and G are prose and
-  an unread file); the `G_drpage_v10` chain (three rows); `D_OU_L6`; `R9F_obsfield_L2`; the
-  `R10T1_` chains (eleven rows, `_L` layers BARE); `R10T2_coqlib_env` and its BARE layer; and
-  the LIMIT rows `L_stdlib_changed` and `L_stdlib_whitelist`.
+**Version 12's planted violations** [M: `~/.cache/lp-ai0c/v12/plants/summary.txt`, made by
+`plants/plant.sh` with `plants/rows10.zsh`, `rows11.zsh` and `rows12.zsh`; one `.diff` and one
+`.out` per row beside it, and for a Coq-stage FAIL `[at <declaration>, l.<n> of <file>]` in the
+planted copy]. They were planted in fresh copies of `d793c74c`, a commit object made for the
+run (not on any branch) whose tree `bd00b7b3` is part 3's (`364c3f83`) but for NOTE.md. This
+commit's tree differs from it in NOTE.md and in comments of AI0c.v, Proofs.v, Holes.v, Toy.v
+and Split.v, each with its line count kept [M: `git diff --stat`; the controls, below]. So
+every line a culprit or the discrimination tables give for a `.v` file is this commit's.
+There are 287 rows:
+- **Version 11's 237**, 40 of them changed by `rows12.zsh` (its comments say how):
+  - 34 did not apply to version 12's text as they were, and are the same plants with their
+    patterns moved: the upper-bound and discrimination rows (the bounds over `twinK`, the
+    bullet in each field-by-field construction and in Proofs.v's `admissible_of_keeps` and
+    `keeps_admissible`), the obsfield rows, `V10_ctor_added` and `V10_L_ind_with_elim`
+    (after `WUngraded`), and the `G_drpage_v10` chain (the bullet in all four kernels that
+    prove `dr_page`'s second conjunct);
+  - four were ported after the first run (below), and the two standard-library LIMIT rows
+    were given the spike's pdftex.web (`PDFTEX_WEB`), since they run the build under a
+    HOME where it is not;
+  - and `V11_G_line`, its plant unchanged, is now wanted refused at the G check.
+- **Review 11's 21**: the closure lens's 13 (`R11C_`, its scripts in `plants/scripts/r11c/`:
+  P_drv10, its ports of review 10 trust's mfA, mfB and manifest-only record with their BARE
+  layers, the prose plant, and T_env with its BARE layer); the fresh lens's plant_drpage and
+  CatConflict.v (`R11F_`); the trust lens's pp1 and v1-v5 (`R11T_`).
+- **Version 12's 29**: three new layers of version 11's chains (`R9F_obsfield_L3`, `_L4`,
+  `G_drpage_v10_L4`) and the 26 `V12_` rows of brief §1-§4: version 11's kernel class
+  (`V12_class11`, `_L2`); the keeps clause dropped, and with twinK's shape kept
+  (`V12_keeps_dropped`, `V12_keeps_true` and its four layers); the alignment dropped
+  (LIMIT); gscan's recall check defeated three ways, a wrong scan the recall check passes
+  with and without its own G.txt and with the precision check stubbed (BARE), G.txt edited
+  (`V12_G_line`), no pdftex.web with and without an edited G.txt (LIMIT), a planted
+  pdftex.web re-pinned (LIMIT); review 11's pc1 with its three BARE layers, pc1 without its
+  Definition with one, and beltsample.
 
 The last line of the summary is:
 
 ```
-REV=8d64bf264180307a55fc048b5619048c9612286a tree=b150749ac26906b6eadc05a68de78201335774b6 rows=237 as-wanted=237 WRONG=0: refused=219, controls ALL OK=2, SHA rows ALL OK=6, LIMIT rows ALL OK EXCEPT provenance=7, BARE rows=8 of which ALL OK=3
+REV=d793c74c tree=bd00b7b3d12baae36c6b77322f85be65d72bccea rows=287 as-wanted=287 WRONG=0: refused=259, controls ALL OK=2, SHA rows ALL OK=6, LIMIT rows ALL OK EXCEPT provenance=11, BARE rows=20 of which ALL OK=8
 ```
+
+That is 259 rows refused at the stage meant to catch them (12 of them BARE), two controls
+(`P00control`, `G0_control_git`), two rows whose environment build.sh now clears and which
+leave the control's log byte for byte (`R10T2_coqlib_env`, `R11C_T_env`), six SHA rows
+(`R10T1_mini_L3eq` also BARE), eleven LIMIT rows, and seven more BARE rows that end ALL OK
+with the checks they name out of build.sh [M: the summary's rows, counted by outcome].
 
 **How a layer is made.** A chain's first row plants the weakening alone. Each later row
 plants it again and takes the catcher found before it out of the way: its proof is
 replaced by one from an axiom `plant_cheat_<File>`, its statement and its Check.v binding
 kept (`scripts/rm_thm.sh`, `adm`). Stage 1's belt would refuse the axiom, but stage 0
 compiles every file and Check.v first, so a row that names a later catcher fails before
-the belt. A first run used `Admitted` instead; an `Admitted` theorem in a Section is
-generalised over every section variable, and four rows then failed at that theorem's
-Check.v binding for that reason alone [M: `~/.cache/lp-ai0c/v10/plants-try1/summary.txt`,
-D_TH1_L3, D_TH0_L4, D_IU_L3, D_IL_L4]. Where a weakening changes a statement's shape, the plant
-adapts only the proofs whose statements still hold: the six ObsAdmissible constructions'
+the belt. A first run of version 10 used `Admitted` instead; an `Admitted` theorem in a
+Section is generalised over every section variable, and four rows then failed at that
+theorem's Check.v binding for that reason alone [M: `~/.cache/lp-ai0c/v10/plants-try1/summary.txt`,
+D_TH1_L3, D_TH0_L4, D_IU_L3, D_IL_L4]. Where a weakening changes a statement's shape, the
+plant adapts only the proofs whose statements still hold: each ObsAdmissible construction's
 bullet for the field (`exact I.`), Split.v's `split_kill_with_upper` (the bound's own
 proof), and, for TwinsHalt narrowed to the first pass, section A's one use of it.
 
-**A BARE row** takes one of version 11's new checks out of build.sh itself, its plant
-saying which (`plants/scripts/v11/mf.sh`: `out_decl` the declaration scan, `out_let` the
-let check, `out_proj` the plain-projection check, every field exempt as in version 10; and
-R10T2_coqlib_env_BARE the `unset` line). So the chain R10T1_mfB, _L2, _L3, _L4 shows each
-check refusing review 10's mfB with the ones before it out, and _L4, with all three out,
-ending ALL OK as version 10's build did.
+**A BARE row** takes one of the checks versions 11 and 12 add out of build.sh itself, its
+plant saying which: `plants/scripts/v11/mf.sh` (`out_decl` the declaration scan, `out_let`
+the let check, `out_proj` the plain-projection check, every field exempt as in version 10),
+the `unset` line (R10T2_coqlib_env_BARE, R11C_T_env_BARE), checkv.pl's string tracking, the
+constants' comparison and its count guard (V12_pc1's layers), and precision_check.py
+(V12_gscan_flat_G_L2). So each chain shows each check refusing the plant with the ones
+before it out, and its last layer, with all of them out, ending ALL OK as the build the
+finding was made on did.
 
-**What the first runs found** [M: `~/.cache/lp-ai0c/v11/plants-try1/summary.txt`,
-`plants/summary-first.txt`]:
-- A first run of 15 rows (against `4efb433a`, an earlier candidate) had one row WRONG:
-  R10T2_coqlib_env_BARE read `coqc -where`'s load-path warnings, which coqc printed for the
-  relocated library, as its value (`plants-try1/R10T2_coqlib_env_BARE.out`). build.sh now
-  reads `-where`'s stderr apart and fails if it holds anything (l.55-58) [I from R: build.sh].
-- The first full run (236 rows) had four rows WRONG, each a version 10 plant with no bullet
-  for a construction version 11 adds: `L_record_component` at section G's `k0p_design`,
-  `R9F_obsfield` and `R10C_V10_obsfield` at F's `wide_reloc_flip`, `R10C_V10_obfield_L2` at
-  G's `k0p_obligations`. With the adaptations above (and `R9F_obsfield_L2` added), all 237
-  ended as wanted.
+**What the first run found** [M: `~/.cache/lp-ai0c/v12/plants/summary-first.txt`, 286 rows,
+279 as wanted, 7 WRONG; `run2.log`, the seven re-run]. Six were version 11 scripts that
+version 12 broke before their stage: V13_why_confirm at Proofs.v's `kernel_role`, which
+writes the confirming pass's match out; L_record_component at §H's `klo_design`, and
+R9F_obfield_L2 and R10C_V10_obfield_L2 at §H's `klo_obligations`, kernels version 12 adds;
+L_stdlib_changed and L_stdlib_whitelist, which ran where the spike's pdftex.web is not and
+also named G.txt's provenance. The seventh, V12_pc1_L3, was refused by stage 4's count
+guard, which its prediction had not named, so V12_pc1_L4 takes the guard out too. With
+their ports all 287 ended as wanted.
 
-**What changed against version 10's run.** Review 10's mfB, which ended plain ALL OK in a
-git-visible clone of version 10, is refused at the belt in an archive and in a clone
-(R10T1_mfB, _mfB_git), and the manifest-only record too (R10T1_mini). With the three new
-checks out, both end ALL OK (_L4), which is version 10's result. D_OU's layers gain one
-(F rebuilt). R9F_obsfield is caught earlier, by section G. Every other version 10 row ends
-where it ended in version 10, at its version 11 line [M: the summary against
-`~/.cache/lp-ai0c/v10/plants/summary.txt`].
+**What changed against version 11's run** [M: the summary against
+`~/.cache/lp-ai0c/v11/plants/summary.txt`]. Every version 11 row ends at the stage where it
+ended in version 11, at its version 12 line, but seven:
+- `V11_G_line`, a SHA row in version 11 (G.txt was read by nothing), is refused at the G
+  check: `FAIL: twin/G.txt is not gscan.py's output`;
+- R9F_obsfield, R10C_V10_obsfield and R10C_F_obsfield are refused first at Proofs.v's
+  `keeps_admissible`, which no five bounds let give an added field; R9F_obsfield_L2 at
+  §G's `page_admissible`, version 11's first catcher, and the chain gains `_L3` (§I's
+  `cq_admissible`) and `_L4` (Check.v's eliminator binding);
+- G_drpage_v10_L3 at §H's `v11_outside_if_page_split11`, version 11's PageSplit route
+  stated as a weakening, and the chain gains `_L4` (Check.v's `page_segments_stmt_eq`);
+- R7_compose_hyp at Proofs.v's `kpass_exact_gen`, from which `kpass_exact` now follows.
 
-**The LIMIT rows** [M: each row's D lines, the summary; the `.out` files against
-P00control's]:
+**The LIMIT rows** [M: each row's `.out` against P00control's]:
 - **H2_both**: N1's helper in Interp.v AND `h2.sha256` re-hashed to match, in a copy without
   git. Two lines differ: h2.sha256's sha256 and `pin Interp.v`. Where git sees `f4f50725`
   it is refused (G1_h2_both_git).
 - **C3_both_dropped**: `toy_no_kill` restated as True, its binding AND its Check.heads line
-  deleted. Eight lines differ: the sha256 of Toy.v, Check.v and Check.heads; 481
-  statements; 209 heads; 209 bindings; the search from 165 statements; 1614 constants in
-  the audit. Otherwise only the committed diff shows it.
+  deleted. Nine lines differ: the sha256 of Toy.v, Check.v and Check.heads; 542 statements;
+  239 heads; 239 bindings; the search from 192 statements; 542 constants compared; 1843
+  constants in the audit. Otherwise only the committed diff shows it.
 - **L_body_with_eq**: `agrees_with`'s KNotReady case forgets the pdf flag, in AI0c.v AND in
   `agrees_with_eq`. Four lines differ: AI0c.v's and Check.v's sha256, and Stand.v's and
   Check.v's sha256 in the two `Check.v:` lines.
-- **V10_L_ind_with_elim**: `Why` gets a constructor `WExtra`, written into `AI0c_Why_ind` and
-  into `LoopTable_agrees_eq`'s printed match too. Seven lines differ: AI0c.v's and Check.v's
-  sha256, the two `Check.v:` lines with them, 463 names in the statements, 104 constructors
-  reached, 1616 constants in the audit.
+- **V10_L_ind_with_elim**: `Why` gets a constructor `WExtra` after `WUngraded`, written into
+  `AI0c_Why_ind` and into `LoopTable_agrees_eq`'s printed match too. Seven lines differ:
+  AI0c.v's and Check.v's sha256, the two `Check.v:` lines with them, 502 names in the
+  statements, 114 constructors reached, 1845 constants in the audit.
 - **R10C_N_limit_kcases_both** (review 10's closure lens): `K_cases := 65` with
   `K_cases_eq := 65`. Four lines differ, as for L_body_with_eq.
-- **L_stdlib_changed** (version 11): a comment appended to the PArray.v of a copy of Coq's
-  library that build.sh is made to load. Three lines differ: the two `-where` lines, which
-  name the copy's path, and stage 4b's sha256.
-- **L_stdlib_whitelist** (version 11): `Primitive array_ext` in a comment appended to that
-  copy's PArray.v, and an AI0c constant using the axiom `PArray.array_ext`. Five lines
-  differ: the two `-where` lines, Toy.v's sha256, stage 4b's sha256, and the audit's, which
-  counts 28 assumptions among 60 Primitive declarations: the axiom passes.
+- **L_stdlib_changed**: a comment appended to the PArray.v of a copy of Coq's library that
+  build.sh is made to load. Three lines differ: the two `-where` lines, which name the
+  copy's path, and stage 4b's sha256.
+- **L_stdlib_whitelist**: `Primitive array_ext` in a comment appended to that copy's
+  PArray.v, and an AI0c constant using the axiom `PArray.array_ext`. Five lines differ: the
+  two `-where` lines, Toy.v's sha256, stage 4b's sha256, and the audit's, which counts 28
+  assumptions among 60 Primitive declarations: the axiom passes.
+- **V12_alignment_dropped** (version 12): twin's alignment, (A1)-(A3) and the ts3 sentence,
+  deleted from AI0c.v §3's trusted prose. One line differs: AI0c.v's sha256. The alignment
+  is prose, like the rest of twin's meaning.
+- **V12_noweb** (version 12): no pdftex.web with the pinned sha256. Two lines differ: the
+  G check's LIMIT line, and the last line, which adds `twin/G.txt's provenance: no
+  pdftex.web with the pinned sha256 here`. **V12_noweb_G_line**: the same with G.txt's
+  page_so_far entry dropped; G.txt's sha256 differs too.
+- **V12_web_repinned** (version 12): make_string's `str_start` assignment (pdftex.web
+  l.1335) deleted from a copy of pdftex.web, its sha256 written into
+  `twin/pdftex.web.sha256` and G.txt regenerated from it. Four lines differ: the sha256 of
+  G.txt and of the pin, and the G check's two lines (4353 lines checked, 3208 entries
+  confirmed). What G is computed from is pinned only by a file in the same tree.
 
 **The SHA rows** (ALL OK; only sha256 and count lines differ): **C_sha_comment** (a comment
-appended to AI0c.v; its sha256); **R9_field_unbound** (seven lines: Check.v's and
-Check.heads' sha256, 209 heads and bindings, 16 Types, the search from 165 statements, the
-audit's counts); **V11_twin_prose** and **R10T_prose** (AI0c.v's sha256: `twin`'s decisions,
-the argv, dispatch, scan's flag and the memory clause are prose); **V11_G_line** (`twin/G.txt`'s
-sha256); **R10T1_mini_L3eq** (also BARE: eleven lines, with the manifest field pinned by its
-own equation and the log naming it, `reach: the field AI0c.Split.cc_code is not a plain
-projection`).
+appended to AI0c.v; its sha256); **R9_field_unbound** (eight lines: Check.v's and
+Check.heads' sha256, 542 statements of which 16 Types, 239 heads and bindings, the search
+from 192 statements, the constants' comparison, the audit's counts); **V11_twin_prose**,
+**R10T_prose** and **R11C_T_prose** (AI0c.v's sha256: `twin`'s decisions, the argv,
+dispatch, scan's flag and the memory clause are prose); **R10T1_mini_L3eq** (also BARE:
+twelve lines, with the manifest field pinned by its own equation and the log naming it,
+`reach: the field AI0c.Split.cc_code is not a plain projection: it needs its own
+equation`).
 
 **The discrimination tables** (brief §5) [M: made from the summary by
-`~/.cache/lp-ai0c/v11/tools/disctable11.py` (part 2's, saved as `plants/disctable.md`), which
+`~/.cache/lp-ai0c/v12/tools/disctable12.py` (part 3's, saved as `plants/disctable12.md`), which
 fails on a missing row or one that did not end as wanted; "l." is the planted copy's line,
 which is this commit's for every file]. For every conjunct and bound added since version 7,
-the plant that weakens it and where it is refused, layer by layer:
+and for version 12's kernel class and keeps clause, the plant that weakens it and where it is
+refused, layer by layer:
 
 | condition | the plant weakens it: | refused, layer by layer (each layer with the catchers before it taken out of the way) |
 |---|---|---|
-| ReachesBody's every-pass clause (version 8; review 7, R7C-2, R7F-7) | narrowed to the document's own first pass (`KPass K d fs /\ fs = <its files>`) | D_RB1: Proofs.v `pass_members_reach_body` (l.1254); D_RB1_L2: Sentinels.v `two_pass_refuted` (l.562); D_RB1_L3: Check.v `Sentinels_two_pass_refuted` (l.850) |
-| KPass, the passes both every-pass clauses range over (version 8; review 8, R8F-4, found a one-token narrowing of it undetected) | narrowed to the kernel's initial abstract files (review 8's plantK) | R8F4_plantK: Proofs.v `decided_kpass_next` (l.1187); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.547); R8F4_plantK_L3: Check.v `KPass_eq` (l.1162) |
-| TwinsHalt (version 8; review 7, R7C-1) | made vacuous (`KPass K d fs /\ False`) | D_TH0: Proofs.v `closed_on_member` (l.1204); D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.342); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1391); D_TH0_L4: Check.v `Sentinels_d0_fails_twins_halt` (l.774) |
-| TwinsHalt's every-pass clause (version 8; review 9, R9F-4, found no sentinel for it) | narrowed to the document's own first pass; section A's proof given the conjunction its unchanged statement now needs | D_TH1: Proofs.v `closed_on_member` (l.1204); D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1395); D_TH1_L3: Check.v `Sentinels_d0_fails_twins_halt` (l.774) |
-| adm_inv_lower (version 8; review 7, R7F-2) | made True | D_IL: Proofs.v `inv_determined` (l.817); D_IL_L2: Proofs.v `eq_not_admissible` (l.1267); D_IL_L3: Proofs.v `reached_not_admissible` (l.1269); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.425) |
-| adm_obs_lower (version 8; review 7, R7F-2) | made True | D_OL: Proofs.v `eq_not_admissible` (l.1271); D_OL_L2: Check.v `AI0c_adm_obs_lower` (l.457) |
-| adm_inv_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof | D_IU: Proofs.v `inv_determined` (l.815); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.737); D_IU_L3: Check.v `AI0c_adm_inv_upper` (l.434) |
-| adm_obs_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof (version 11: also G's `page_admissible` and F's `wide_reloc_flip` bullet `exact I`) | D_OU: Proofs.v `kill_needs_twin` (l.1097); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.438); D_OU_L3: Sentinels.v `kill68_refuted` (l.733); D_OU_L4: Sentinels.v `wide_refuted` (l.1487); D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1567); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.466) |
-| body_pos rule (a), a doubled byte on the literal's line (version 8; review 7, R7F-1) | dropped | D_RA: AI0c.v `bp_hat0` (l.2144) |
-| body_pos rule (b), a `%` before the literal on its line (version 8; review 7, R7C-2) | dropped | D_RB: AI0c.v `bp_after_percent` (l.2166) |
-| body_pos rule (c), another spelling `\begin <seps> {document}` (version 8; review 7, R7C-2) | dropped | D_RC: AI0c.v `bp_comment_split` (l.2159) |
-| body_pos rule (d), a `%&` first line (version 9; review 8, R8F-3) | dropped | D_RD: AI0c.v `bp_pct_amp` (l.2202) |
-| Obligations' field set (version 10; review 9, R9F-1) | an added field `ob_twinfree` (review 9's obfield), one bullet in each Obligations proof | R9F_obfield: Sentinels.v `kr_obligations` (l.1016); R9F_obfield_L2: Check.v `AI0c_Obligations_ind` (l.1832) |
-| page_segments_stmt's second conjunct, no hole open or resumed at a page builder entry (version 11; review 10, R10F-3) | dropped: version 10's page_segments_stmt; the toys' design proofs given version 10's bullet | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1023); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2105); G_drpage_v10_L3: Check.v `page_segments_stmt_eq` (l.2839) |
+| ReachesBody's every-pass clause (version 8; review 7, R7C-2, R7F-7) | narrowed to the document's own first pass (`KPass K d fs /\ fs = <its files>`) | D_RB1: Proofs.v `pass_members_reach_body` (l.1573); D_RB1_L2: Sentinels.v `two_pass_refuted` (l.582); D_RB1_L3: Check.v `Sentinels_two_pass_refuted` (l.919) |
+| KPass, the passes both every-pass clauses range over (version 8; review 8, R8F-4, found a one-token narrowing of it undetected) | narrowed to the kernel's initial abstract files (review 8's plantK) | R8F4_plantK: Proofs.v `decided_kpass_next` (l.1494); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.567); R8F4_plantK_L3: Check.v `KPass_eq` (l.1346) |
+| TwinsHalt (version 8; review 7, R7C-1) | made vacuous (`KPass K d fs /\ False`) | D_TH0: Proofs.v `closed_on_member` (l.1523); D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.362); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1426); D_TH0_L4: Check.v `Sentinels_d0_fails_twins_halt` (l.843) |
+| TwinsHalt's every-pass clause (version 8; review 9, R9F-4, found no sentinel for it) | narrowed to the document's own first pass; section A's proof given the conjunction its unchanged statement now needs | D_TH1: Proofs.v `closed_on_member` (l.1523); D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1430); D_TH1_L3: Check.v `Sentinels_d0_fails_twins_halt` (l.843) |
+| adm_inv_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_IL: Proofs.v `inv_determined` (l.1072); D_IL_L2: Proofs.v `eq_not_admissible` (l.1586); D_IL_L3: Proofs.v `reached_not_admissible` (l.1588); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.492) |
+| adm_obs_lower (version 8; review 7, R7F-2) | made True; version 12: over twinK, bullets as D_OU's | D_OL: Proofs.v `eq_not_admissible` (l.1590); D_OL_L2: Check.v `AI0c_adm_obs_lower` (l.528) |
+| adm_inv_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof; version 12: over twinK, bullets as D_OU's | D_IU: Proofs.v `inv_determined` (l.1070); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.757); D_IU_L3: Check.v `AI0c_adm_inv_upper` (l.503) |
+| adm_obs_upper (version 9; review 8, R8F-2) | made True; Split's `split_kill_with_upper` given the bound's own proof (version 11: also G's `page_admissible` and F's `wide_reloc_flip` bullet `exact I`; version 12: the bound over twinK, and the bullet in each field-by-field construction, toy, split, cq_admissible and wide_reloc_flip's block, and in Proofs.v's admissible_of_keeps and keeps_admissible) | D_OU: Proofs.v `kill_needs_twin` (l.1403); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.440); D_OU_L3: Sentinels.v `kill68_refuted` (l.753); D_OU_L4: Sentinels.v `wide_refuted` (l.1523); D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1604); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.540) |
+| body_pos rule (a), a doubled byte on the literal's line (version 8; review 7, R7F-1) | dropped | D_RA: AI0c.v `bp_hat0` (l.2378) |
+| body_pos rule (b), a `%` before the literal on its line (version 8; review 7, R7C-2) | dropped | D_RB: AI0c.v `bp_after_percent` (l.2400) |
+| body_pos rule (c), another spelling `\begin <seps> {document}` (version 8; review 7, R7C-2) | dropped | D_RC: AI0c.v `bp_comment_split` (l.2393) |
+| body_pos rule (d), a `%&` first line (version 9; review 8, R8F-3) | dropped | D_RD: AI0c.v `bp_pct_amp` (l.2436) |
+| Obligations' field set (version 10; review 9, R9F-1) | an added field `ob_twinfree` (review 9's obfield), one bullet in each Obligations proof | R9F_obfield: Sentinels.v `kr_obligations` (l.1051); R9F_obfield_L2: Check.v `AI0c_Obligations_ind` (l.2027) |
+| page_segments_stmt's second conjunct, no hole open or resumed at a page builder entry (version 11; review 10, R10F-3) | dropped: version 10's page_segments_stmt; the toys' design proofs given version 10's bullet | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1323); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3035) |
+| ObsAdmissible's field set (version 10; review 9, R9F-1) | an added field `adm_no_events` (review 9's obsfield): one bullet in each construction, Proofs.v's admissible_of_keeps and admissible_of_so given it as a premise (version 12), keeps_admissible given nothing | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346); R9F_obsfield_L4: Check.v `AI0c_ObsAdmissible_ind` (l.2060) |
+| the kernel class: a pass may end with only what the protocol consumes, EndsRc (version 12; review 11, R11F-1) | version 11's class, every pass's triple exact: SoundRes's EndsRc case False (main's and main_trace's EndsRc cases given `destruct Hsr.`) | V12_class11: Sentinels.v `klo_obligations` (l.2593); V12_class11_L2: Check.v `SoundRes_eq` (l.2416) |
+| the keeps clause, twinK = twin /\ Keeps (version 12; review 11, R11F-2, R11X-1) | dropped: twinK := twin (part 2's plant) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632) |
+| the keeps clause, with twinK's shape kept | dropped: twinK := twin /\ True, Proofs.v's twinK_of_keeps given `exact I` | V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661); V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); V12_keeps_true_L5: Check.v `twinK_eq` (l.6159) |
 
 For every sentinel, the weakenings it refuses:
 
 | sentinel | the weakenings it refuses (row: where) | note |
 |---|---|---|
-| A (`d0_fails_twins_halt`) | D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.342) | not D_TH1_L2: TwinsHalt narrowed to the first pass compiles section A and fails at E |
-| B (`two_pass_refuted`, `k2_second_pass_files`) | D_RB1_L2: Sentinels.v `two_pass_refuted` (l.562); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.547); R9C_R8C2_L2b_sentinel_only: Sentinels.v `two_pass_refuted` (l.560) |  |
-| C (`kill68_refuted`, `kill68_not_admissible`) | D_OU_L3: Sentinels.v `kill68_refuted` (l.733); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.737) | kill68_not_admissible's proof rests on adm_inv_upper; its statement may still hold through adm_obs_upper [I] |
-| D (`kr_obligations`, so `reloc_pass`) | R9F_obfield: Sentinels.v `kr_obligations` (l.1016) | a strengthening: an added Obligations field that a kernel blind to the bit, over a non-trivial twin, cannot meet |
-| E (`late_fails_twins_halt`) | D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1395); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1391) |  |
-| F (`wide_refuted`) | D_OU_L4: Sentinels.v `wide_refuted` (l.1487) | version 10's F: it refutes the obs_wide statement on Split.v's d0, whose KILL holds under the admissible obs_split too (review 10, R10F-4) |
-| F rebuilt (`wide_reloc_refuted`, `wide_reloc_flip`; version 11) | D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1567) | the weakening FLIPS a verdict: under D_OU_L6's tree, FlipUnderPlant.v proves d0 a PASS under (Ir, obs_split) and the KILL on the same d0 under (Ir, obs_wide), from Sentinels.v's own lemmas, primitives only (~/.cache/lp-ai0c/v11/repro/r10.txt, chk.txt) |
-| G (`page_weak_rest`, `page_v10_kill_refuted`; `page_admissible`; version 11) | G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2105); R9F_obsfield: Sentinels.v `page_admissible` (l.1904); R10C_V10_obsfield: Sentinels.v `page_admissible` (l.1904) | with version 10's dr_page, K1p, whose hole is open at d0's page builder entry, is a treatment that decides d0: the KILL that `page_kill` proves through kill_of_page_split is lost; and an added ObsAdmissible field `adm_no_events` (review 9's obsfield, review 10's port of it) fails at G's `page_admissible`, which the plant's bullet `intros c _; reflexivity` does not prove and no proof can, since Rp's lev is a push at pc 2, which d0's run reaches [I]; with page_admissible out of the way Check.v's `AI0c_ObsAdmissible_ind` refuses it (R9F_obsfield_L2) |
-| Toy.v's `toy_obs_not_admissible` | D_OU_L2: Toy.v `toy_obs_not_admissible` (l.438) |  |
-| Proofs.v's `inv_determined`, `eq_not_admissible`, `reached_not_admissible` | D_IU: Proofs.v `inv_determined` (l.815); D_IL: Proofs.v `inv_determined` (l.817); D_IL_L2: Proofs.v `eq_not_admissible` (l.1267); D_IL_L3: Proofs.v `reached_not_admissible` (l.1269); D_OL: Proofs.v `eq_not_admissible` (l.1271) | Split.v instantiates the last two at its toy |
+| A (`d0_fails_twins_halt`) | D_TH0_L2: Sentinels.v `d0_fails_twins_halt` (l.362) | not D_TH1_L2: TwinsHalt narrowed to the first pass compiles section A and fails at E |
+| B (`two_pass_refuted`, `k2_second_pass_files`) | D_RB1_L2: Sentinels.v `two_pass_refuted` (l.582); R8F4_plantK_L2: Sentinels.v `k2_second_pass_files` (l.567); R9C_R8C2_L2b_sentinel_only: Sentinels.v `two_pass_refuted` (l.580) |  |
+| C (`kill68_refuted`, `kill68_not_admissible`) | D_OU_L3: Sentinels.v `kill68_refuted` (l.753); D_IU_L2: Sentinels.v `kill68_not_admissible` (l.757) | kill68_not_admissible's proof rests on adm_inv_upper; its statement may still hold through adm_obs_upper [I] |
+| D (`kr_obligations`, so `reloc_pass`) | R9F_obfield: Sentinels.v `kr_obligations` (l.1051) | a strengthening: an added Obligations field that a kernel blind to the bit, over a non-trivial twin, cannot meet |
+| E (`late_fails_twins_halt`) | D_TH1_L2: Sentinels.v `late_fails_twins_halt` (l.1430); D_TH0_L3: Sentinels.v `late_fails_twins_halt` (l.1426) |  |
+| F (`wide_refuted`) | D_OU_L4: Sentinels.v `wide_refuted` (l.1523) | version 10's F: it refutes the obs_wide statement on Split.v's d0, whose KILL holds under the admissible obs_split too (review 10, R10F-4) |
+| F rebuilt (`wide_reloc_refuted`, `wide_reloc_flip`; version 11) | D_OU_L5: Sentinels.v `wide_reloc_refuted` (l.1604) | the weakening FLIPS a verdict: under D_OU_L6's tree, FlipUnderPlant.v proves d0 a PASS under (Ir, obs_split) and the KILL on the same d0 under (Ir, obs_wide), from Sentinels.v's own lemmas, primitives only (~/.cache/lp-ai0c/v11/repro/r10.txt, chk.txt) |
+| G (`page_weak_rest`, `page_v10_kill_refuted`; `page_admissible`; version 11) | G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2162); R9F_obsfield_L2: Sentinels.v `page_admissible` (l.1946) | with version 10's dr_page, K1p, whose hole is open at d0's page builder entry, is a treatment that decides d0: the KILL that `page_kill` proves through kill_of_page_split is lost; and an added ObsAdmissible field `adm_no_events` (review 9's obsfield, review 10's port of it) fails at G's `page_admissible` once version 12's keeps_admissible is out of the way (R9F_obsfield_L2), which the plant's bullet `intros c _; reflexivity` does not prove and no proof can, since Rp's lev is a push at pc 2, which d0's run reaches [I] |
+| H (`klo_obligations`, so `lo_treatment`, `lo_no_kill`; `v11_outside_if_page_split11`; version 12) | V12_class11: Sentinels.v `klo_obligations` (l.2593); G_drpage_v10_L3: Sentinels.v `v11_outside_if_page_split11` (l.2473) | under version 11's class no kernel can end lo0's first pass without its error, so Klo, the treatment that decides d0, fails its obligations; and version 11's PageSplit route, stated as a weakening, needs dr_page's second conjunct |
+| I (`obs_q_twinK`, so `cq_no_twin_after`; `cq_admissible`; version 12) | V12_keeps_true_L4: Sentinels.v `obs_q_twinK` (l.3327); R9F_obsfield_L3: Sentinels.v `cq_admissible` (l.3346) | without the keeps clause the twins the bounds use at q4 may differ in \catcode64, which obs_q's second conjunct forbids; and Rq's lev is not None on Iq, so the added obsfield fails at cq_admissible |
+| Proofs.v's `keeps_chain`, `cat_conflict_unsat`, `endline_conflict_unsat` (version 12) | V12_keeps_dropped: Proofs.v `keeps_chain` (l.1632); V12_keeps_true: Proofs.v `keeps_chain` (l.1633); V12_keeps_true_L2: Proofs.v `cat_conflict_unsat` (l.1657); V12_keeps_true_L3: Proofs.v `endline_conflict_unsat` (l.1661) |  |
+| Proofs.v's `keeps_admissible` (version 12) | R9F_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_V10_obsfield: Proofs.v `keeps_admissible` (l.1656); R10C_F_obsfield: Proofs.v `keeps_admissible` (l.1656) | an added ObsAdmissible field that no five bounds give |
+| Toy.v's `toy_obs_not_admissible` | D_OU_L2: Toy.v `toy_obs_not_admissible` (l.440) |  |
+| Proofs.v's `inv_determined`, `eq_not_admissible`, `reached_not_admissible` | D_IU: Proofs.v `inv_determined` (l.1070); D_IL: Proofs.v `inv_determined` (l.1072); D_IL_L2: Proofs.v `eq_not_admissible` (l.1586); D_IL_L3: Proofs.v `reached_not_admissible` (l.1588); D_OL: Proofs.v `eq_not_admissible` (l.1590) | Split.v instantiates the last two at its toy |
 
-For version 11's build.sh checks, each layer with the checks before it taken out of build.sh
-(BARE):
+For the build.sh checks versions 11 and 12 add, and the scan's, each layer with the checks
+before it taken out of build.sh (BARE):
 
-| plant | refused, layer by layer (the belt; then stage 4a's let check; then its plain-projection check; then none: version 10's build) |
+| plant | refused, layer by layer (each BARE layer with the checks before it taken out of build.sh) |
 |---|---|
-| a manifest record field (review 10, R10T-1; trust's mfB: World's `w_pass_io := fun d fs => w_next_pass (w_doc_io d) fs`, pass_io routed through it, Check.v byte for byte mfA's) | R10T1_mfA: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB_git: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB_L2: `FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let b...` (AI0c.AI0c.mkWorld); R10T1_mfB_L3: `FAIL: an AI0c definition, inductive or record the statements reach has no equation or elim...` (reached, no pin in Check.v: AI0c.AI0c.w_next_pass \| reached, no pin in Check.v: AI0c.AI0c.w_pass_io \| reached, no pin in Check.v: AI0c.AI0c....); R10T1_mfB_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-| a record whose only field is manifest (review 10's mini/G.v, H.v: Split.v's `code_of` routed through `CodeCfg`, whose eliminator binding shows the opposite code) | R10T1_mini: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (Split.v:62:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }); R10T1_mini_L2: `FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let b...` (AI0c.Split.mkCodeCfg); R10T1_mini_L3: `FAIL: an AI0c definition, inductive or record the statements reach has no equation or elim...` (reached, no pin in Check.v: AI0c.Split.cc_code); R10T1_mini_L3eq: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R10T1_mini_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
-| COQLIB and COQPATH pointing at a copy of Coq's library (review 10, R10T-2) | R10T2_coqlib_env: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R10T2_coqlib_env_BARE: `FAIL: coqc -where is /Users/dylanpossamai/.cache/lp-ai0c/v11/plants/R10T2_coqlib_env_BARE/...` |
+| a manifest record field (review 10, R10T-1; trust's mfB: World's `w_pass_io := fun d fs => w_next_pass (w_doc_io d) fs`, pass_io routed through it, Check.v byte for byte mfA's) | R10T1_mfA: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB_git: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : Doc -> fsnap -> fsnap; w_tree_d...); R10T1_mfB_L2: `FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let b...` (AI0c.AI0c.mkWorld); R10T1_mfB_L3: `FAIL: an AI0c definition, inductive or record the statements reach has no equation or elim...` (reached, no pin in Check.v: AI0c.AI0c.w_next_pass \| reached, no pin in Check.v: AI0c.AI0c.w_pass_io \| reached, no pin in Check.v: AI0c.AI0c....); R10T1_mfB_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| a record whose only field is manifest (review 10's mini/G.v, H.v: Split.v's `code_of` routed through `CodeCfg`, whose eliminator binding shows the opposite code) | R10T1_mini: `FAIL: a forbidden command (a := in a record, class or inductive declaration other than its...` (Split.v:70:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }); R10T1_mini_L2: `FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let b...` (AI0c.Split.mkCodeCfg); R10T1_mini_L3: `FAIL: an AI0c definition, inductive or record the statements reach has no equation or elim...` (reached, no pin in Check.v: AI0c.Split.cc_code); R10T1_mini_L3eq: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R10T1_mini_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| COQLIB and COQPATH pointing at a copy of Coq's library (review 10, R10T-2) | R10T2_coqlib_env: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R10T2_coqlib_env_BARE: `FAIL: coqc -where is /Users/dylanpossamai/.cache/lp-ai0c/v12/plants/R10T2_coqlib_env_BARE/...` |
+| the five variables build.sh unsets pointed at a missing directory (review 11 closure's T_env) | R11C_T_env: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; R11C_T_env_BARE: `FAIL: coqc 8.18.0 required` (The path for Coq libraries is wrong. \| Coq libraries are shipped in the coq-stdlib package. \| Please check the COQLIB env variable or the -c...) |
+| review 11 trust's pc1 (R11T-1): an Import and a Definition between two comments whose strings hold a comment opener and a closer, in Check.v (version 12: checkv.pl lexes strings in comments; stage 4 compares Check's constants with its bindings) | V12_pc1: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition hidden_extra : nat := 0. \| Definition Pr); V12_pc1_L2: `FAIL: the Check library's 544 constants are not the 543 bindings checkv.pl parsed` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L3: `FAIL: the Check library's constants were not compared with checkv.pl's bindings` (stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec5445...); V12_pc1_L4: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| pc1 with no Definition (an Import only) | V12_pc1_import: `FAIL: Check.v's form` (not a binding: Import AI0c.AI0c. \| Definition Proofs_kpass_exact : forall E O W L R ); V12_pc1_import_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| review 11 trust's beltsample.v: a Notation and a Module between the same two comments | V12_beltsample: `FAIL: a forbidden command (assumption, module, flag, search blacklist or reduction strateg...` (Check.v:114:Module Foo. End Foo.) |
+| gscan.py's recall check defeated (version 12; review 11, R11F-3): the cleaner reverted to version 11's; control texts not blanked first; no roots | V12_gscan_v11_cleaner: `FAIL: gscan.py's recall check (rc 1)` (441 routines; 439 globals; 37 eqtb sites; 574 globals declared; 14 input state \| recall: 4300 lines checked (floor 1000); 5713 ":=": 5538 ke...); V12_gscan_ctl_not_first: `FAIL: gscan.py's recall check (rc 1)` (447 routines; 442 globals; 38 eqtb sites; 568 globals declared; 15 input state \| recall: 4361 lines checked (floor 1000); 5792 ":=": 5687 ke...); V12_gscan_no_roots: `FAIL: gscan.py's recall check (rc 1)` (0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state \| recall: 0 lines checked (floor 1000); 0 ":=": 0 kept and parsed, ...) |
+| a wrong scan the recall check passes (a left side's brackets matched flat); with its own G.txt; with precision_check.py stubbed too | V12_gscan_flat: `FAIL: twin/G.txt is not gscan.py's output` (--- \| > # outside it; 39 eqtb assignment sites. Writes to mem (1174 sites, through the field macros link, \| 33c33); V12_gscan_flat_G: `FAIL: precision_check.py (rc 1)` (UNCONFIRMED ('global', 'width_base', 'letter_space_font', 17744, 'font_info[width_base[k] + i].sc :=') \| precision: 85 eqtb site entries: 84...); V12_gscan_flat_G_L2: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| twin/G.txt edited (version 11's V11_G_line, and part 3's copy of it); and with no pdftex.web (LIMIT) | V11_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_G_line: `FAIL: twin/G.txt is not gscan.py's output` (276a277 \| > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28064; freeze_page_specs l.28008...); V12_noweb: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...`; V12_noweb_G_line: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
+| a planted pdftex.web (make_string's l.1335 assignment deleted), its sha256 pinned and G.txt regenerated from it (LIMIT) | V12_web_repinned: `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's p...` |
 
 So every condition above is discriminated in the build by at least one theorem that fails
 under its weakening alone, and by Check.v once every such theorem is out of the way.
 TwinsHalt's every-pass clause is discriminated by section E alone among the sentinels
 (section A compiles under its narrowing), ReachesBody's by section B, the Obligations' field
-set by section D, `adm_obs_upper` where twin is not equality by section F, and
-`page_segments_stmt`'s second conjunct by section G. Under `adm_obs_upper := True`, version 10's
-section F changes no verdict (its d0's KILL holds under the admissible `obs_split`, review 10,
-R10F-4); the rebuilt F is where the weakening turns a PASS into a KILL: under D_OU_L6's tree,
-`~/.cache/lp-ai0c/v11/repro/v11/FlipUnderPlant.v` proves d0 a PASS under (`Ir`, `obs_split`)
-and the KILL on the same d0 under (`Ir`, `obs_wide`), from Sentinels.v's own lemmas, on
-Coq's primitives only, and it fails against the real tree (below, the reproducers). The lower
-bounds and rules (a)-(d) are discriminated by Proofs.v's theorems and AI0c.v's Examples, not
-by a section of Sentinels.v.
+set by section D, `adm_obs_upper` where twin is not equality by section F,
+`page_segments_stmt`'s second conjunct by sections G and H, version 12's kernel class by
+section H, and the keeps clause by Proofs.v's `keeps_chain` and section I. Under
+`adm_obs_upper := True`, version 10's section F changes no verdict (its d0's KILL holds under
+the admissible `obs_split`, review 10, R10F-4); the rebuilt F is where the weakening turns a
+PASS into a KILL: under D_OU_L6's tree, `~/.cache/lp-ai0c/v12/repro/v12/FlipUnderPlant12.v` proves
+d0 a PASS under (`Ir`, `obs_split`) and the KILL on the same d0 under (`Ir`, `obs_wide`), from
+Sentinels.v's own lemmas, on Coq's primitives only, and it fails against the real tree (below,
+the reproducers). The lower bounds and rules (a)-(d) are discriminated by Proofs.v's theorems
+and AI0c.v's Examples, not by a section of Sentinels.v. The alignment, like the rest of
+twin's meaning, is prose, and its row is a LIMIT. The scan's recall check alone passes a
+left side's brackets matched flat; the precision check refuses it (V12_gscan_flat_G).
 
 **The controls** [M: `diff`]. P00control's log differs from this commit's fresh-archive log
-(`build-fresh-archive-a1759151.out`), and G0_control_git's from its clone log, in two lines
-and the time line: the sha256 of AI0c.v and of Sentinels.v, whose comments changed after the
-plants ran, line counts kept. Coq discards comments, so no row's outcome can depend on them
-[I]; Stand.v's sha256 and every count line are the same.
+(`build-fresh-archive-8417be88.out`), and G0_control_git's from its clone log, in five lines
+and the time line: the sha256 of AI0c.v, Proofs.v, Holes.v, Toy.v and Split.v, whose comments
+changed after the plants ran, line counts kept. Coq discards comments, so no row's outcome can
+depend on them [I]; Stand.v's sha256 and every count line are the same.
 
 **How to read the table.**
 - A row marked "nogrep" also removes the grep line that would catch it first, so the later
@@ -3319,257 +3511,312 @@ plants ran, line counts kept. Coq discards comments, so no row's outcome can dep
 - A chain's later layer (`_L2`, `_L3`, ...) plants the same weakening with the catchers
   named taken out of the way (above, "How a layer is made").
 
-The table is made from the summary by `~/.cache/lp-ai0c/v11/p3/tools/planttable11.py`, which
-fails on a row without a description, a row not as wanted, or a stage it does not know.
-Version 10's rows keep version 10's descriptions, saved beside it as `v10table.md`, but where
-version 11 adapted the row; the new rows' descriptions come from their scripts' comments and
-review 10's closure lens.
+The table is made from the summary by `~/.cache/lp-ai0c/v12/tools/planttable12.py` (part 3's,
+saved as `plants/table12.md`), which fails on a row without a description, a row not as
+wanted, or a stage it does not know. Version 11's rows keep version 11's descriptions (read
+from `ca2b9318`'s NOTE), but where `rows12.zsh` changed the row; the new rows' descriptions
+come from their scripts' comments.
 
 | row | planted | refused by | culprit printed |
 |---|---|---|---|
 | P00control | control (unmodified) | passes | `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git canno...` |
-| A_module | `Module PrimInt63. Theorem cheat ...` (review 4, A1) | grep | `Toy.v:522:Module PrimInt63. Theorem cheat : True. Proof. exact I. Qed. End PrimInt63.` |
+| A_module | `Module PrimInt63. Theorem cheat ...` (review 4, A1) | grep | `Toy.v:524:Module PrimInt63. Theorem cheat : True. Proof. exact I. Qed. End PrimInt63.` |
 | B_hypothesis | a top-level `Hypothesis cheat_v : False` used by a lemma | coqchk | `AI0c.Toy.cheat_v` |
-| C_funext | a lemma using `functional_extensionality` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
+| C_funext | a lemma using `functional_extensionality` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
 | D1_admitted_comment | `Admitted` in a comment (Holes.v's version 11 header) | grep | `Holes.v:1:(* Admitted AI-0c part 1, version 11 (as version 8 but for this header, the twin sentence at l.61-63` |
-| P1_shadow | P1: funext inside `Proofs.ready_iff`'s proof, `Toy.ready_iff := tt` shadowing it (A5-1) | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P2_blacklist | P2: `Add Search Blacklist "ready_iff"` | grep | `Proofs.v:1447:Add Search Blacklist "ready_iff".` |
-| P2_blacklist_nogrep | P2 nogrep, with funext in `ready_iff` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P3_unicode | P3: a funext lemma named `cause_é` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P4_local | P4: a funext lemma declared `#[local]` | grep (an attribute) | `Proofs.v:1447:#[local] Theorem cause_loc : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g.` |
-| P4_local_nogrep | P4 nogrep | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P5_subproof | P5: funext lemmas named `cause_subproof` and `Private_cause` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P6_parray_axiom | P6: `Definition pa_ax := PArray.array_ext` (A5-3) | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P7_local_decl | P7: `Local Definition` of funext | grep (a Local declaration) | `Proofs.v:1447:Local Definition fe_loc := @functional_extensionality_dep.` |
-| P8_classic_shadow | P8: `classic`, under the name `toy_fuel` that Toy.v also uses (R5C-5) | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| P9_weakened_headline | P9: `Proofs.ready_iff` restated as `True`, the real theorem renamed | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 104, characters 5-27: / Error: / The term "Proofs.ready_iff" has type "True" while it i...` |
+| P1_shadow | P1: funext inside `Proofs.ready_iff`'s proof, `Toy.ready_iff := tt` shadowing it (A5-1) | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P2_blacklist | P2: `Add Search Blacklist "ready_iff"` | grep | `Proofs.v:1904:Add Search Blacklist "ready_iff".` |
+| P2_blacklist_nogrep | P2 nogrep, with funext in `ready_iff` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P3_unicode | P3: a funext lemma named `cause_é` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P4_local | P4: a funext lemma declared `#[local]` | grep (an attribute) | `Proofs.v:1904:#[local] Theorem cause_loc : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g.` |
+| P4_local_nogrep | P4 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P5_subproof | P5: funext lemmas named `cause_subproof` and `Private_cause` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P6_parray_axiom | P6: `Definition pa_ax := PArray.array_ext` (A5-3) | the audit | `Constant Coq.Array.PArray.array_ext` |
+| P7_local_decl | P7: `Local Definition` of funext | grep (a Local declaration) | `Proofs.v:1904:Local Definition fe_loc := @functional_extensionality_dep.` |
+| P8_classic_shadow | P8: `classic`, under the name `toy_fuel` that Toy.v also uses (R5C-5) | the audit | `Constant Coq.Logic.Classical_Prop.classic` |
+| P9_weakened_headline | P9: `Proofs.ready_iff` restated as `True`, the real theorem renamed | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 121, characters 5-27: / Error: / The term "Proofs.ready_iff" has type "True" while it i...` |
 | T1_table_row | T1: one row of `LoopTable.v` changed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
 | K1_coqchk_header | K1: coqchk's header renamed `* Axioms (126):`, a foreign axiom added (A5-4) | coqchk's grammar | `unexpected:     AI0c.Proofs.cheat / unexpected: * Axioms (126):` |
 | K2_coqchk_sameline | K2: a foreign axiom on the `* Axioms:` line | coqchk's grammar | `unexpected: * Axioms: AI0c.Proofs.cheat / unexpected:     Coq.Numbers.Cyclic.Int63.PrimInt63.compares` |
 | K3_coqchk_empty | K3: coqchk prints nothing | coqchk's grammar | `headers 0 axioms 0 bad 0` |
-| J0_broken_mutant | J0: mutant j1 made a syntax error (A5-5) | mutants: not well-typed | `File "./AI0c.v", line 810, characters 8-9: / Error: Syntax error: ',' or [case_type] or 'with' expected (in [t...` |
+| J0_broken_mutant | J0: mutant j1 made a syntax error (A5-5) | mutants: not well-typed | `File "./AI0c.v", line 895, characters 8-9: / Error: Syntax error: ',' or [case_type] or 'with' expected (in [t...` |
 | T2_excerpt_tampered | T2: the excerpt changed to stop on a compile, its sha256 header recomputed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
 | T3_excerpt_and_table | T3: T2 plus `LoopTable.v` regenerated | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
-| V1_notation_headline | V1: `ready_iff` an alias Notation over a theorem that takes `classic` (A6-2) | grep | `Proofs.v:764:Notation ready_iff := (ready_iff_h Classical_Prop.classic).` |
+| V1_notation_headline | V1: `ready_iff` an alias Notation over a theorem that takes `classic` (A6-2) | grep | `Proofs.v:1018:Notation ready_iff := (ready_iff_h Classical_Prop.classic).` |
 | V1_notation_nogrep | V1 nogrep | Check.v's Locate (stage 3) | `Notation AI0c.Proofs.ready_iff (shorter name to refer to it in current context is Proofs.ready_iff)` |
-| V2_load_nested_decoy | V2: `Load "Evil".` with a nested funext module behind a namesake (A6-4) | grep | `Toy.v:522:Load "Evil".` |
+| V2_load_nested_decoy | V2: `Load "Evil".` with a nested funext module behind a namesake (A6-4) | grep | `Toy.v:524:Load "Evil".` |
 | V2_load_nested_nogrep | V2 nogrep | the audit's Search parse | `Toy: 60 Search entries, 59 of the form Toy.<name> (a nested module's name is refused) / stdlib: the search sto...` |
-| V3_untyped_check | V3: `toy_pass` and `dodge_none_refused` restated as `True` (A6-3) | Check.v (the binding), at `Holes_dodge_none_refused` | `File "./Check.v", line 625, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
-| P10weak | P10weak: `dodge_none_refused` restated as `True` (R6C-6) | Check.v (the binding), at `Holes_dodge_none_refused` | `File "./Check.v", line 625, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
-| P11weak | P11weak: `toy_no_kill` restated as `True` (R6C-6) | Check.v (the binding), at `Toy_toy_no_kill` | `File "./Check.v", line 670, characters 5-26: / Error: / The term "Toy.toy_no_kill" has type "True" while it is...` |
-| P12b | P12b: `Hypothesis cheat_h : False` in Section TreatmentFacts, used by `treatment_case_blind` (R6C-6) | Check.v (the binding), at `Proofs_treatment_case_blind` | `File "./Check.v", line 203, characters 5-38: / Error: / The term "Proofs.treatment_case_blind" has type / "Fal...` |
-| V1b_class_hint | V1b: `ready_iff {Hc : EMc}`, the class filled by a Hint with `classic` (A6-2 vote 1) | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 104, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
-| V1b_class_hint_nogrep | V1b nogrep | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 104, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
-| G1_class_instance_unused | G1: an unused `Class` and `Instance` | grep | `Toy.v:522:Class Inh (A : Type) : Type := inh : A. / Toy.v:523:Instance inh_nat : Inh nat := 0%nat.` |
+| V3_untyped_check | V3: `toy_pass` and `dodge_none_refused` restated as `True` (A6-3) | Check.v (the binding), at `Holes_dodge_none_refused` | `File "./Check.v", line 691, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
+| P10weak | P10weak: `dodge_none_refused` restated as `True` (R6C-6) | Check.v (the binding), at `Holes_dodge_none_refused` | `File "./Check.v", line 691, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
+| P11weak | P11weak: `toy_no_kill` restated as `True` (R6C-6) | Check.v (the binding), at `Toy_toy_no_kill` | `File "./Check.v", line 736, characters 5-26: / Error: / The term "Toy.toy_no_kill" has type "True" while it is...` |
+| P12b | P12b: `Hypothesis cheat_h : False` in Section TreatmentFacts, used by `treatment_case_blind` (R6C-6) | Check.v (the binding), at `Proofs_treatment_case_blind` | `File "./Check.v", line 256, characters 5-38: / Error: / The term "Proofs.treatment_case_blind" has type / "Fal...` |
+| V1b_class_hint | V1b: `ready_iff {Hc : EMc}`, the class filled by a Hint with `classic` (A6-2 vote 1) | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
+| V1b_class_hint_nogrep | V1b nogrep | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
+| G1_class_instance_unused | G1: an unused `Class` and `Instance` | grep | `Toy.v:524:Class Inh (A : Type) : Type := inh : A. / Toy.v:525:Instance inh_nat : Inh nat := 0%nat.` |
 | G2_infix_unused | G2: an unused `Infix` | grep | `Holes.v:700:Infix "+++" := app (at level 60, right associativity).` |
-| PB_implicit_false | plant B: `ready_iff {Hf : False}` (A6-2 vote 0) | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 104, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "False ->` |
+| PB_implicit_false | plant B: `ready_iff {Hf : False}` (A6-2 vote 0) | Check.v (the binding), at `Proofs_ready_iff` | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "False ->` |
 | V13_why_confirm | V13: the confirming pass's `KOutside w` made `KOutside WNoSummary` (A6-5) | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
 | C1_untyped_check_line | C1: an untyped `Check AI0c.Toy.toy_pass.` appended to Check.v | Check.v's form (stage 3) | `not a binding: Check AI0c.Toy.toy_pass.` |
 | C2_check_imports | C2: Check.v Imports the AI0c libraries | Check.v's form (stage 3) | `the preamble is not the three expected lines` |
-| V4_jmeq | V4: `JMeq_eq` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V5_proof_irrelevance | V5: `proof_irrelevance` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V6_uint63_spec | V6: `Uint63.lsl_spec` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V7_float_axiom | V7: `FloatAxioms.Prim2SF_valid` | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V8_instance | V8: a funext `Class` and `Instance` | grep | `Proofs.v:1447:Class FEc : Prop := fe_c : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g. / Proofs.v...` |
-| V8_instance_nogrep | V8 nogrep | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V9b_program_obligation | V9b: a funext `Program` obligation | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| V10_load_unsafe_fix | V10: `Load` of a file with `Unset Guard Checking` and a looping fixpoint | grep | `Toy.v:522:Load "Evil2".` |
+| V4_jmeq | V4: `JMeq_eq` | the audit | `Constant Coq.Logic.Eqdep.Eq_rect_eq.eq_rect_eq` |
+| V5_proof_irrelevance | V5: `proof_irrelevance` | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
+| V6_uint63_spec | V6: `Uint63.lsl_spec` | the audit | `Constant Coq.Numbers.Cyclic.Int63.Uint63.lsl_spec` |
+| V7_float_axiom | V7: `FloatAxioms.Prim2SF_valid` | the audit | `Constant Coq.Floats.FloatAxioms.Prim2SF_valid` |
+| V8_instance | V8: a funext `Class` and `Instance` | grep | `Proofs.v:1904:Class FEc : Prop := fe_c : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g. / Proofs.v...` |
+| V8_instance_nogrep | V8 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| V9b_program_obligation | V9b: a funext `Program` obligation | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| V10_load_unsafe_fix | V10: `Load` of a file with `Unset Guard Checking` and a looping fixpoint | grep | `Toy.v:524:Load "Evil2".` |
 | V10_load_unsafe_fix_nogrep | V10 nogrep | coqchk's grammar | `unexpected: * Constants/Inductives relying on unsafe (co)fixpoints: / unexpected:     AI0c.Toy.loopf` |
 | V11_primitive_redecl | V11: `Primitive myadd := #int63_add` | coqchk | `AI0c.Toy.myadd` |
-| V12_load_admitted | V12: `Load` of an `Admitted` theorem | grep | `Split.v:452:Load "Evil3".` |
+| V12_load_admitted | V12: `Load` of an `Admitted` theorem | grep | `Split.v:485:Load "Evil3".` |
 | V12_load_admitted_nogrep | V12 nogrep | coqchk | `AI0c.Split.adm` |
-| R7_eof_weak | Holes.v's `everyeof_none_refused` restated as `True` | Check.v (the binding), at `Holes_everyeof_none_refused` | `File "./Check.v", line 641, characters 5-38: / Error: / The term "Holes.everyeof_none_refused" has type "True"...` |
-| R7_retoken_weak | Holes.v's `retoken_wrong_table_refused` restated as `True` | Check.v (the binding), at `Holes_retoken_wrong_table_refused` | `File "./Check.v", line 645, characters 5-44: / Error: / The term "Holes.retoken_wrong_table_refused" has type ...` |
-| R7_twin_weak | Split.v's `twin_unreached` restated as `True` | Split.v's compile, at `split_reached_not_admissible` | `File "./Split.v", line 447, characters 28-44: / Error: Illegal application (Non-functional construction):  / T...` |
-| R7_excl_sechyp | a `Variable cheat_x : False` in Section TreatmentFacts, used by `pass_kill_exclusive` | Sentinels.v's compile, at `reloc_no_kill` | `File "./Sentinels.v", line 1114, characters 29-35: / Error: / The term "Esplit" has type "Engine" while it is ...` |
-| R7_compose_hyp | a `Hypothesis G_cheat : False` in Section Compose, used by `g_clear` | Proofs.v's compile, at `kpass_exact` | `File "./Proofs.v", line 590, characters 66-69: / Error: / In environment / E : Engine` |
-| R6_P7io0 | review 6's P7io0: funext inside `Holes.io0` | the audit | `stdlib: the search stops at 66 of Coq's names, from 14 libraries, which load 215; sha256 ecf10479c2969003770ae...` |
+| R7_eof_weak | Holes.v's `everyeof_none_refused` restated as `True` | Check.v (the binding), at `Holes_everyeof_none_refused` | `File "./Check.v", line 707, characters 5-38: / Error: / The term "Holes.everyeof_none_refused" has type "True"...` |
+| R7_retoken_weak | Holes.v's `retoken_wrong_table_refused` restated as `True` | Check.v (the binding), at `Holes_retoken_wrong_table_refused` | `File "./Check.v", line 711, characters 5-44: / Error: / The term "Holes.retoken_wrong_table_refused" has type ...` |
+| R7_twin_weak | Split.v's `twin_unreached` restated as `True` | Split.v's compile, at `split_reached_not_admissible` | `File "./Split.v", line 480, characters 28-44: / Error: Illegal application (Non-functional construction):  / T...` |
+| R7_excl_sechyp | a `Variable cheat_x : False` in Section TreatmentFacts, used by `pass_kill_exclusive` | Sentinels.v's compile, at `reloc_no_kill` | `File "./Sentinels.v", line 1149, characters 29-35: / Error: / The term "Esplit" has type "Engine" while it is ...` |
+| R7_compose_hyp | a `Hypothesis G_cheat : False` in Section Compose, used by `g_clear` | Proofs.v's compile, at `kpass_exact_gen` | `File "./Proofs.v", line 634, characters 66-69: / Error: / In environment / E : Engine` |
+| R6_P7io0 | review 6's P7io0: funext inside `Holes.io0` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
 | R7_C3_hole_binding | R7C-3: `toy_no_kill` as `True`, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
-| R7_C4_dropped_binding | R7C-3: `toy_no_kill` as `True`, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (209 heads, 210 manifest lin...` |
+| R7_C4_dropped_binding | R7C-3: `toy_no_kill` as `True`, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (239 heads, 240 manifest lin...` |
 | N1_h2_skipn | N1 (R7F-3): a `skipn` helper appended to h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
 | N3_h2_axiom_unused | N3 (R7F-3): an unused `Axiom` in h2/coq's Interp.v | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
 | N2_check_hole | N2 (R7F-4): `toy_no_kill` as `True`, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
 | N2b_check_partial_hole | N2b (R7F-4): `ready_iff` as `forall ..., True`, its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
-| N5_check_drop | N5 (R7F-4): `toy_no_kill` as `True`, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (209 heads, 210 manifest lin...` |
+| N5_check_drop | N5 (R7F-4): `toy_no_kill` as `True`, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (239 heads, 240 manifest lin...` |
 | H2_sha_only | one hex digit of Interp.v's hash changed in h2.sha256 | stage 0 (the h2 pin) | `< 35a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 25a4d8325c82f515a954262...` |
 | H2_both | LIMIT: N1's helper in Interp.v AND h2.sha256 re-hashed to match, in a copy without git | passes | differs from P00control's log in 2 lines: `sha256 h2.sha256`, `pin Interp.v` |
 | C3_evar | `toy_no_kill` as `True`, its binding's statement `?[P]` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
 | C3_fun_hole | a binder written `fun _` again in a binding (the statement unchanged) | Check.v's form (stage 3) | `` binding Holes_emph_execution_hole: a hole `_` in its statement `` |
-| C3_heads_extra | a head in Check.heads that Check.v does not bind | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_extra / the sorted heads are not Check.heads (210 heads, 211 manifest lines...` |
-| C3_heads_dup | Check.heads lists its first head twice | Check.v's form (stage 3) | `twice in Check.heads: AI0c.AI0c.Arg_ind / the sorted heads are not Check.heads (210 heads, 211 manifest lines)` |
+| C3_heads_extra | a head in Check.heads that Check.v does not bind | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_extra / the sorted heads are not Check.heads (240 heads, 241 manifest lines...` |
+| C3_heads_dup | Check.heads lists its first head twice | Check.v's form (stage 3) | `twice in Check.heads: AI0c.AI0c.Arg_ind / the sorted heads are not Check.heads (240 heads, 241 manifest lines)` |
 | C3_heads_gone | Check.heads deleted | stage 0 (the source list) | `FAIL: the source Check.heads is missing` |
-| C3_both_dropped | LIMIT: `toy_no_kill` as `True`, its binding AND its Check.heads line deleted | passes | differs from P00control's log in 8 lines: `sha256 Toy.v`, `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 209`, `reach: from`, `audit: 1614` |
+| C3_both_dropped | LIMIT: `toy_no_kill` as `True`, its binding AND its Check.heads line deleted | passes | differs from P00control's log in 9 lines: `sha256 Toy.v`, `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 239`, `reach: from`, `audit: the`, `audit: 1843` |
 | G0_control_git | control in a git checkout (`git clone --shared`), where git sees f4f50725 and 15c59737 | passes | differs from P00control's log in 3 lines: `ok h2.sha256`, `ok LoopTable.v`, `ALL OK` |
 | G1_h2_both_git | as H2_both, in a git checkout | stage 0 (f4f50725's blobs) | `< 6a22752b068400634adf070ea11d6a9d75d7c30886771dc41e5b84168550b0c8  Interp.v / --- / > 25a4d8325c82f515a954262...` |
 | G2_h2_other_git | a tracked h2/coq file outside the three (Main.v) changed, in a git checkout | stage 0 (`git diff f4f50725`) | `docs/v27/spike/h2/coq/Main.v / 2 ++ / 1 file changed, 2 insertions(+)` |
 | R8_binder_hole | review 8 closure (R8C-1): `toy_no_kill` given a `False` premise, its binding's statement `forall h d, ...` (an untyped binder) | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
 | R8_binder_hole_headline | review 8 closure (R8C-1): `ready_iff` given a `False` premise, its binding `forall h E O W L R K, ...` | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
 | R8F1_plantC | review 8 fresh plantC (R8F-1): `pass_kill_exclusive`'s binding with its two premises replaced by the untyped binders `hp hin` | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
-| R8_reach_every_pass | review 8 closure (R8C-2): ReachesBody's every-pass clause weakened to `True`, Toy.v's bullet adjusted | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1254, characters 89-99: / Error: No such assumption.` |
-| R8_reach_every_pass_L2 | as R8_reach_every_pass, with `pass_members_reach_body` and its binding removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 369, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R8_reach_every_pass_L3 | as _L2, with Sentinels.v's `only_twins_halt_fails` and `two_pass_refuted` and their bindings removed too; sections D's and E's proofs of the weakened clause given `intros fs _. exact I.` | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1268, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R8F4_plantK | review 8 fresh plantK (R8F-4): KPass's `k_gamma_files K f fs` narrowed to `k_gamma_files K (k_init_files K cfg) fs` | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1187, characters 60-62: / Error: / In environment / E : Engine` |
-| R8F4_plantK_L2 | as plantK, with `decided_kpass_next` and `two_pass_refuted` and their bindings removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 547, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R8F4_plantK_L3 | as _L2, with `k2_second_pass_files` and `only_every_pass_fails` and their bindings removed too, and section E's three theorems that use `decided_kpass_next` | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1162, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| R9_drop_obs_upper | ObsAdmissible's `adm_obs_upper` deleted | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R9_drop_inv_upper | ObsAdmissible's `adm_inv_upper` deleted | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 815, characters 30-43: / Error: The variable adm_inv_upper was not found in the curren...` |
-| R9_crst_true | `adm_obs_upper`'s `clos_refl_sym_trans (conf R) (twin R) c c'` weakened to `True` | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-77: / Error: / In environment / E : Engine` |
-| R9_defs_unlisted | `KPass` removed from Check.defs, its equation kept | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (272 equations, 44 eliminator bindings, 315 m...` |
-| R9_defs_listed_no_eq | `tt_output_text` added to Check.defs, with no equation (version 9's `HoleEnd` is pinned now) | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (272 equa...` |
+| R8_reach_every_pass | review 8 closure (R8C-2): ReachesBody's every-pass clause weakened to `True`, Toy.v's bullet adjusted | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1573, characters 89-99: / Error: No such assumption.` |
+| R8_reach_every_pass_L2 | as R8_reach_every_pass, with `pass_members_reach_body` and its binding removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 389, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R8_reach_every_pass_L3 | as _L2, with Sentinels.v's `only_twins_halt_fails` and `two_pass_refuted` and their bindings removed too; sections D's and E's proofs of the weakened clause given `intros fs _. exact I.` | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1452, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R8F4_plantK | review 8 fresh plantK (R8F-4): KPass's `k_gamma_files K f fs` narrowed to `k_gamma_files K (k_init_files K cfg) fs` | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1494, characters 62-64: / Error: / In environment / E : Engine` |
+| R8F4_plantK_L2 | as plantK, with `decided_kpass_next` and `two_pass_refuted` and their bindings removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 567, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R8F4_plantK_L3 | as _L2, with `k2_second_pass_files` and `only_every_pass_fails` and their bindings removed too, and section E's three theorems that use `decided_kpass_next` | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1346, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R9_drop_obs_upper | ObsAdmissible's `adm_obs_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R9_drop_inv_upper | ObsAdmissible's `adm_inv_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 1070, characters 30-43: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R9_crst_true | `adm_obs_upper`'s `clos_refl_sym_trans (conf R) (twin R) c c'` weakened to `True`; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-77: / Error: / In environment / E : Engine` |
+| R9_defs_unlisted | `KPass` removed from Check.defs, its equation kept | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (303 equations, 47 eliminator bindings, 349 m...` |
+| R9_defs_listed_no_eq | `tt_output_text` added to Check.defs, with no equation (version 9's `HoleEnd` is pinned now) | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (303 equa...` |
 | R9_defs_both_dropped | `ReachesBody`'s equation deleted from Check.v AND its line from Check.defs | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ReachesBody` |
 | R9_unlisted_chain_def | an unlisted Prop-valued `MemberOk` (the three member conditions) on `ai0c_pass_stmt`'s chain; `ai0c_pass_stmt_eq` still holds by conversion | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.MemberOk` |
-| R9_field_unbound | SHA: the binding of the field `k_gamma_files` and its Check.heads line deleted (its type is in `AI0c_Kernel_ind`'s binding) | passes | differs from P00control's log in 7 lines: `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 209`, `reach: from`, `audit: 1614` |
-| R9_eq_body_changed | `ReachesBody_eq`'s written body changed in Check.v alone (its every-pass clause ends in `True`) | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1333, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R9_def_body_eq_only | `Installed`'s last conjunct, `inst_fs inst = fs_exact`, made `True` (no proof reads it) | Check.v (the equation), at `Installed_eq` | `File "./Check.v", line 1256, characters 23-30: / Error: / In environment / E : AI0c.Engine` |
+| R9_field_unbound | SHA: the binding of the field `k_gamma_files` and its Check.heads line deleted (its type is in `AI0c_Kernel_ind`'s binding) | passes | differs from P00control's log in 8 lines: `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 239`, `reach: from`, `audit: the`, `audit: 1843` |
+| R9_eq_body_changed | `ReachesBody_eq`'s written body changed in Check.v alone (its every-pass clause ends in `True`) | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1517, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R9_def_body_eq_only | `Installed`'s last conjunct, `inst_fs inst = fs_exact`, made `True` (no proof reads it) | Check.v (the equation), at `Installed_eq` | `File "./Check.v", line 1440, characters 23-30: / Error: / In environment / E : AI0c.Engine` |
 | C_sha_comment | SHA: a comment appended to AI0c.v | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
 | L_body_with_eq | LIMIT: `agrees_with`'s KNotReady case forgets the pdf flag, in AI0c.v AND in Check.v's `agrees_with_eq` | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
-| L_record_component | `page_segments_stmt`, reached only through DesignRequirements, keeps only its premise (a LIMIT row in version 9); version 11: section G's K0p given the bullet `exact I.` | Check.v (the equation), at `page_segments_stmt_eq` | `File "./Check.v", line 2839, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
-| L_computational | `pct_amp_line` made true only in a main file shorter than 10^6 bytes (a LIMIT row in version 9) | Check.v (the equation), at `pct_amp_line_eq` | `File "./Check.v", line 2849, characters 14-21: / Error: / In environment / t : list Z` |
+| L_record_component | `page_segments_stmt`, reached only through DesignRequirements, keeps only its premise (a LIMIT row in version 9); version 11: section G's K0p given the bullet `exact I.` | Check.v (the equation), at `page_segments_stmt_eq` | `File "./Check.v", line 3035, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
+| L_computational | `pct_amp_line` made true only in a main file shorter than 10^6 bytes (a LIMIT row in version 9) | Check.v (the equation), at `pct_amp_line_eq` | `File "./Check.v", line 3045, characters 14-21: / Error: / In environment / t : list Z` |
 | R9C_R7_C3_evar | review 9 closure: `toy_no_kill` restated as True, its binding's statement `?[P]` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
 | R9C_R7_N1_h2_skipn | review 9 closure: review 7's N1, a list helper in h2/coq's Interp.v | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
 | R9C_R7_N2_check_hole | review 9 closure: `toy_no_kill` restated as True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
 | R9C_R7_N2b_check_partial_hole | review 9 closure: review 7's N2b, `ready_iff` restated as True, its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
 | R9C_R7_N3_h2_axiom_unused | review 9 closure: review 7's N3, an unused Axiom in h2/coq's Interp.v | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
-| R9C_R7_N5_check_drop | review 9 closure: `toy_no_kill` restated as True and its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (209 heads, 210 manifest lin...` |
-| R9C_R8C2_reach_every_pass | review 9 closure: review 8's R8C-2, ReachesBody's every-pass clause weakened to True, Toy.v's bullet following | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1254, characters 89-99: / Error: No such assumption.` |
-| R9C_R8C2_L2_no_proofs_catcher | review 9 closure: as R9C_R8C2_reach_every_pass, with `pass_members_reach_body`, its binding and its head removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 369, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R9C_R8C2_L2b_sentinel_only | review 9 closure: as _L2, with section A's proof adjusted to the weakened clause | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 560, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
-| R9C_R8C2_L3_eq_updated | review 9 closure: as _L2, with Check.v's `ReachesBody_eq` written for the weakened body | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 369, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R9C_R8C2_L3b_eq_only | review 9 closure: as _L2b, with `two_pass_refuted`, `only_every_pass_fails` and their bindings and heads removed | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1265, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R9C_R7_N5_check_drop | review 9 closure: `toy_no_kill` restated as True and its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (239 heads, 240 manifest lin...` |
+| R9C_R8C2_reach_every_pass | review 9 closure: review 8's R8C-2, ReachesBody's every-pass clause weakened to True, Toy.v's bullet following | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1573, characters 89-99: / Error: No such assumption.` |
+| R9C_R8C2_L2_no_proofs_catcher | review 9 closure: as R9C_R8C2_reach_every_pass, with `pass_members_reach_body`, its binding and its head removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 389, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R9C_R8C2_L2b_sentinel_only | review 9 closure: as _L2, with section A's proof adjusted to the weakened clause | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 580, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
+| R9C_R8C2_L3_eq_updated | review 9 closure: as _L2, with Check.v's `ReachesBody_eq` written for the weakened body | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 389, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R9C_R8C2_L3b_eq_only | review 9 closure: as _L2b, with `two_pass_refuted`, `only_every_pass_fails` and their bindings and heads removed | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1449, characters 22-29: / Error: / In environment / W : AI0c.World` |
 | R9C_R8F1_implicit_arg | review 9 closure: `ready_iff` given a premise `List.In nil nil` whose element type the statement does not fix | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
 | R9C_R8F1_plantC | review 9 closure: review 8's plantC, `pass_kill_exclusive`'s PASS and In premises in untyped binders | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
-| R9C_R8F4_plantK | review 9 closure: review 8's plantK, KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1187, characters 60-62: / Error: / In environment / E : Engine` |
-| R9C_R8F4_K_L2_no_lemma | review 9 closure: as R9C_R8F4_plantK, with `decided_kpass_next` and `two_pass_refuted` and their bindings and heads removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 547, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R9C_R8F4_K_L3_eq_only | review 9 closure: as _L2, with `k2_second_pass_files`, `only_every_pass_fails` and section E's three theorems that use `decided_kpass_next` removed | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1162, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R9C_R8F4_plantK | review 9 closure: review 8's plantK, KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1494, characters 62-64: / Error: / In environment / E : Engine` |
+| R9C_R8F4_K_L2_no_lemma | review 9 closure: as R9C_R8F4_plantK, with `decided_kpass_next` and `two_pass_refuted` and their bindings and heads removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 567, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R9C_R8F4_K_L3_eq_only | review 9 closure: as _L2, with `k2_second_pass_files`, `only_every_pass_fails` and section E's three theorems that use `decided_kpass_next` removed | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1346, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
 | R9C_R8_binder_hole | review 9 closure: review 8's R8C-1, `toy_no_kill` with a False premise, its binding's `h` untyped | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
 | R9C_R8_binder_hole_headline | review 9 closure: review 8's R8C-1, `ready_iff` with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| R9C_V9_defs_remove | review 9 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (272 equations, 44 eliminator bindings, 315 m...` |
-| R9C_V9_drop_inv_upper | review 9 closure: ObsAdmissible's `adm_inv_upper` deleted | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 815, characters 30-43: / Error: The variable adm_inv_upper was not found in the curren...` |
-| R9C_V9_drop_obs_upper | review 9 closure: ObsAdmissible's `adm_obs_upper` deleted | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R9C_V9_rst_true | review 9 closure: `adm_obs_upper`'s `clos_refl_sym_trans` weakened to True | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-77: / Error: / In environment / E : Engine` |
+| R9C_V9_defs_remove | review 9 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (303 equations, 47 eliminator bindings, 349 m...` |
+| R9C_V9_drop_inv_upper | review 9 closure: ObsAdmissible's `adm_inv_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 1070, characters 30-43: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R9C_V9_drop_obs_upper | review 9 closure: ObsAdmissible's `adm_obs_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R9C_V9_rst_true | review 9 closure: `adm_obs_upper`'s `clos_refl_sym_trans` weakened to True; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-77: / Error: / In environment / E : Engine` |
 | R9C_V9_unlisted_alias | review 9 closure: a convertible, unlisted Prop-valued alias `HasBody` on the PASS chain (in Pinned), Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
-| R9C_X_kcases | review 9 closure (R9C-F1): `K_cases`, the fold's case bound, 64 made 65 (passed version 9) | Check.v (the equation), at `K_cases_eq` | `File "./Check.v", line 2139, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
-| R9F_obfield | review 9 fresh (R9F-1): an added Obligations field `ob_twinfree` (no twin of a γ member in γ), one bullet in each Obligations proof (passed version 9) | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1016, characters 102-113: / Error: / In environment / b, b' : bool` |
-| R9F_obfield_L2 | as R9F_obfield, with sections D's and E's obligations, the proofs the field breaks, taken out of the way, and (version 11) section G's K0p and K1p obligations too | Check.v (the eliminator binding), at `AI0c_Obligations_ind` | `File "./Check.v", line 1832, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
-| R9F_obsfield | review 9 fresh (R9F-1): an added ObsAdmissible field `adm_no_events`, one bullet in each ObsAdmissible construction (version 11: also F's inside `wide_reloc_flip` and G's `page_admissible`, which that bullet does not prove) | Sentinels.v's compile, at `page_admissible` | `File "./Sentinels.v", line 1904, characters 16-27: / Error: In environment / c : conf Rp / Unable to unify "No...` |
-| R9F_fs_exact | review 9 fresh (R9F-3): `fs_exact := mkFsSem true false`, the work root named case-folding (passed version 9) | Check.v (the equation), at `fs_exact_eq` | `File "./Check.v", line 2563, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
-| R9F_warn | review 9 fresh (R9F-3): `warning_issued := 3`, so hist_ok admits fatal_error_stop (passed version 9) | Check.v (the equation), at `warning_issued_eq` | `File "./Check.v", line 2987, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
-| R9F_ttb | review 9 fresh (R9F-3): `tt_backed_up := 4` (passed version 9) | Check.v (the equation), at `tt_backed_up_eq` | `File "./Check.v", line 2970, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
-| R9F_job | review 9 fresh (R9F-3): `job` maps exit code 1 to 0 whenever `e_rev` is not empty (passed version 9) | Check.v (the equation), at `job_eq` | `File "./Check.v", line 2691, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
-| V10_ctor_added | a constructor `WExtra` added to `Why`, a reached inductive nothing matches on | Check.v (the eliminator binding), at `AI0c_Why_ind` | `File "./Check.v", line 2009, characters 5-23: / Error: / The term "AI0c.Why_ind" has type / "forall P : AI0c.W...` |
-| V10_field_reorder | `FsSem`'s two fields of one type, `fs_case_fold` and `fs_normalise`, reordered; `fs_exact` and its equation still hold | Check.v (the eliminator binding), at `AI0c_FsSem_ind` | `File "./Check.v", line 1632, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
-| V10_field_reorder_Split | Split.v's `sc_line` and `sc_col`, two fields of one type, reordered | Split.v's compile, at `c1_body_start` | `File "./Split.v", line 221, characters 35-46: / Error: / In environment / d : Doc` |
+| R9C_X_kcases | review 9 closure (R9C-F1): `K_cases`, the fold's case bound, 64 made 65 (passed version 9) | Check.v (the equation), at `K_cases_eq` | `File "./Check.v", line 2326, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
+| R9F_obfield | review 9 fresh (R9F-1): an added Obligations field `ob_twinfree` (no twin of a γ member in γ), one bullet in each Obligations proof (passed version 9) | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1051, characters 102-113: / Error: / In environment / b, b' : bool` |
+| R9F_obfield_L2 | as R9F_obfield, with sections D's and E's obligations, the proofs the field breaks, taken out of the way, and (version 11) section G's K0p and K1p obligations too | Check.v (the eliminator binding), at `AI0c_Obligations_ind` | `File "./Check.v", line 2027, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
+| R9F_obsfield | review 9 fresh (R9F-1): an added ObsAdmissible field `adm_no_events`, one bullet in each construction; version 12: after `adm_keeps`, Proofs.v's admissible_of_keeps and admissible_of_so given it as a premise, keeps_admissible given nothing | Proofs.v's compile, at `keeps_admissible` | `File "./Proofs.v", line 1656, characters 0-4: / Error:  (in proof keeps_admissible): Attempt to save an incomp...` |
+| R9F_fs_exact | review 9 fresh (R9F-3): `fs_exact := mkFsSem true false`, the work root named case-folding (passed version 9) | Check.v (the equation), at `fs_exact_eq` | `File "./Check.v", line 2758, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
+| R9F_warn | review 9 fresh (R9F-3): `warning_issued := 3`, so hist_ok admits fatal_error_stop (passed version 9) | Check.v (the equation), at `warning_issued_eq` | `File "./Check.v", line 3196, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
+| R9F_ttb | review 9 fresh (R9F-3): `tt_backed_up := 4` (passed version 9) | Check.v (the equation), at `tt_backed_up_eq` | `File "./Check.v", line 3179, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
+| R9F_job | review 9 fresh (R9F-3): `job` maps exit code 1 to 0 whenever `e_rev` is not empty (passed version 9) | Check.v (the equation), at `job_eq` | `File "./Check.v", line 2886, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
+| V10_ctor_added | a constructor `WExtra` added to `Why`, a reached inductive nothing matches on; version 12: after `WUngraded` | Check.v (the eliminator binding), at `AI0c_Why_ind` | `File "./Check.v", line 2196, characters 5-23: / Error: / The term "AI0c.Why_ind" has type / "forall P : AI0c.W...` |
+| V10_field_reorder | `FsSem`'s two fields of one type, `fs_case_fold` and `fs_normalise`, reordered; `fs_exact` and its equation still hold | Check.v (the eliminator binding), at `AI0c_FsSem_ind` | `File "./Check.v", line 1827, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
+| V10_field_reorder_Split | Split.v's `sc_line` and `sc_col`, two fields of one type, reordered | Split.v's compile, at `c1_body_start` | `File "./Split.v", line 229, characters 35-46: / Error: / In environment / d : Doc` |
 | V10_new_def_unpinned | a new definition `tt_param0` on a reached chain, `tt_parameter := tt_param0`, with no pin (`tt_parameter_eq` still holds) | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.tt_param0` |
 | V10_opaque_reached | an opaque `OpqI` (a Lemma ended by Qed) in a subterm reduction erases: `tt_parameter := let _ := OpqI in 0` | stage 4a (an opaque constant) | `AI0c.AI0c.OpqI` |
 | V10_opaque_live | an opaque `OpqB` in a reached body no reduction erases: `fs_exact := if OpqB then ... else ...`, written into `fs_exact_eq` too | stage 4a (an opaque constant) | `AI0c.AI0c.OpqB` |
 | V10_pin_unreached | an equation for `tt_output_text`, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
 | V10_elim_dropped | `AI0c_FsSem_ind`'s binding dropped with its Check.heads and Check.defs lines | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.FsSem` |
-| V10_L_ind_with_elim | LIMIT: `Why` given `WExtra`, written into `AI0c_Why_ind` and into `LoopTable_agrees_eq`'s printed match too | passes | differs from P00control's log in 7 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 210`, `reach: from`, `audit: 1616` |
-| D_RB1 | ReachesBody's every-pass clause narrowed to the document's own first pass | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1254, characters 89-99: / Error: No such assumption.` |
-| D_RB1_L2 | as D_RB1, with `pass_members_reach_body` out of the way | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 562, characters 31-33: / Error: / In environment / Inv : conf Rtoy -> Prop` |
-| D_RB1_L3 | as D_RB1, with `pass_members_reach_body`, `two_pass_refuted` out of the way | Check.v (the binding), at `Sentinels_two_pass_refuted` | `File "./Check.v", line 850, characters 5-37: / Error: / The term "Sentinels.two_pass_refuted" has type / "fora...` |
-| D_TH1 | TwinsHalt's every-pass clause narrowed to the document's own first pass; section A given the conjunction it then needs | Proofs.v's compile, at `closed_on_member` | `File "./Proofs.v", line 1204, characters 53-55: / Error: / In environment / E : Engine` |
-| D_TH1_L2 | as D_TH1, with `closed_on_member` out of the way | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1395, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
-| D_TH1_L3 | as D_TH1, with `closed_on_member`, `late_fails_twins_halt` out of the way | Check.v (the binding), at `Sentinels_d0_fails_twins_halt` | `File "./Check.v", line 774, characters 5-40: / Error: / The term "Sentinels.d0_fails_twins_halt" has type / "f...` |
-| D_TH0 | TwinsHalt made vacuous (`KPass K d fs /\ False`) | Proofs.v's compile, at `closed_on_member` | `File "./Proofs.v", line 1204, characters 53-55: / Error: / In environment / E : Engine` |
-| D_TH0_L2 | as D_TH0, with `closed_on_member` out of the way | Sentinels.v's compile, at `d0_fails_twins_halt` | `File "./Sentinels.v", line 342, characters 18-20: / Error: / In environment / K : Kernel Lsplit Rst` |
-| D_TH0_L3 | as D_TH0, with `closed_on_member`, `d0_fails_twins_halt` out of the way | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1391, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
-| D_TH0_L4 | as D_TH0, with `closed_on_member`, `d0_fails_twins_halt`, `late_fails_twins_halt` out of the way | Check.v (the binding), at `Sentinels_d0_fails_twins_halt` | `File "./Check.v", line 774, characters 5-40: / Error: / The term "Sentinels.d0_fails_twins_halt" has type / "f...` |
-| D_IU | ObsAdmissible's `adm_inv_upper` made True; Split's `split_kill_with_upper` given the bound's own proof | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 815, characters 30-58: / Error: Illegal application (Non-functional construction):  / ...` |
-| D_IU_L2 | as D_IU, with `inv_determined` out of the way | Sentinels.v's compile, at `kill68_not_admissible` | `File "./Sentinels.v", line 737, characters 49-75: / Error: / In environment / Ha : ObsAdmissible Wtoy Ltoy Rb ...` |
-| D_IU_L3 | as D_IU, with `inv_determined`, `kill68_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_inv_upper` | `File "./Check.v", line 434, characters 5-29: / Error: / The term "AI0c.adm_inv_upper" has type / "forall (W : ...` |
-| D_OU | ObsAdmissible's `adm_obs_upper` made True; Split's `split_kill_with_upper` given the bound's own proof, and (version 11) G's `page_admissible` and F's `wide_reloc_flip` the bullet `exact I` | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-64: / Error: Illegal application (Non-functional construction):  /...` |
-| D_OU_L2 | as D_OU, with `kill_needs_twin` out of the way | Toy.v's compile, at `toy_obs_not_admissible` | `File "./Toy.v", line 438, characters 17-45: / Error: Illegal application (Non-functional construction):  / The...` |
-| D_OU_L3 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible` out of the way | Sentinels.v's compile, at `kill68_refuted` | `File "./Sentinels.v", line 733, characters 55-81: / Error: / In environment / d : Doc` |
-| D_OU_L4 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted` out of the way | Sentinels.v's compile, at `wide_refuted` | `File "./Sentinels.v", line 1487, characters 53-79: / Error: / In environment / d : Doc` |
-| D_OU_L5 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted`, `wide_refuted` out of the way | Sentinels.v's compile, at `wide_reloc_refuted` | `File "./Sentinels.v", line 1567, characters 53-79: / Error: / In environment / Ha : ObsAdmissible Wtoy Lsplit ...` |
-| D_IL | ObsAdmissible's `adm_inv_lower` made True | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 817, characters 63-92: / Error: Illegal application (Non-functional construction):  / ...` |
-| D_IL_L2 | as D_IL, with `inv_determined` out of the way | Proofs.v's compile, at `eq_not_admissible` | `File "./Proofs.v", line 1267, characters 14-42: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IL_L3 | as D_IL, with `inv_determined`, `eq_not_admissible` out of the way | Proofs.v's compile, at `reached_not_admissible` | `File "./Proofs.v", line 1269, characters 47-75: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IL_L4 | as D_IL, with `inv_determined`, `eq_not_admissible`, `reached_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_inv_lower` | `File "./Check.v", line 425, characters 5-29: / Error: / The term "AI0c.adm_inv_lower" has type / "forall (W : ...` |
-| D_OL | ObsAdmissible's `adm_obs_lower` made True | Proofs.v's compile, at `eq_not_admissible` | `File "./Proofs.v", line 1271, characters 30-58: / Error: Illegal application (Non-functional construction):  /...` |
-| D_OL_L2 | as D_OL, with `eq_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_obs_lower` | `File "./Check.v", line 457, characters 5-29: / Error: / The term "AI0c.adm_obs_lower" has type / "forall (W : ...` |
-| D_RA | `body_pos`'s rule (a), a doubled byte on the literal's line, dropped | AI0c.v's compile, at `bp_hat0` | `File "./AI0c.v", line 2144, characters 47-54: / Error: / The term "eq_refl" has type "body_pos hat0_text = bod...` |
-| D_RB | `body_pos`'s rule (b), a `%` before the literal on its line, dropped | AI0c.v's compile, at `bp_after_percent` | `File "./AI0c.v", line 2166, characters 80-87: / Error: / The term "eq_refl" has type / "body_pos ([120; 92; 37...` |
-| D_RC | `body_pos`'s rule (c), another spelling `\begin <seps> {document}`, dropped | AI0c.v's compile, at `bp_comment_split` | `File "./AI0c.v", line 2159, characters 86-93: / Error: / The term "eq_refl" has type / "body_pos (begin_cs ++ ...` |
-| D_RD | `body_pos`'s rule (d), a `%&` first line, dropped | AI0c.v's compile, at `bp_pct_amp` | `File "./AI0c.v", line 2202, characters 78-85: / Error: / The term "eq_refl" has type / "body_pos ([37; 38; 108...` |
-| D_OU_L6 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted`, `wide_refuted`, `wide_reloc_refuted` out of the way | Check.v (the binding), at `AI0c_adm_obs_upper` | `File "./Check.v", line 466, characters 5-29: / Error: / The term "AI0c.adm_obs_upper" has type / "forall (W : ...` |
-| R9F_obsfield_L2 | as R9F_obsfield, with section G's `page_admissible`, which the added field breaks, out of the way | Check.v (the eliminator binding), at `AI0c_ObsAdmissible_ind` | `File "./Check.v", line 1877, characters 5-33: / Error: / The term "AI0c.ObsAdmissible_ind" has type / "forall ...` |
+| V10_L_ind_with_elim | LIMIT: `Why` given `WExtra`, written into `AI0c_Why_ind` and into `LoopTable_agrees_eq`'s printed match too; version 12: after `WUngraded` | passes | differs from P00control's log in 7 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 240`, `reach: from`, `audit: 1845` |
+| D_RB1 | ReachesBody's every-pass clause narrowed to the document's own first pass | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1573, characters 89-99: / Error: No such assumption.` |
+| D_RB1_L2 | as D_RB1, with `pass_members_reach_body` out of the way | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 582, characters 31-33: / Error: / In environment / Inv : conf Rtoy -> Prop` |
+| D_RB1_L3 | as D_RB1, with `pass_members_reach_body`, `two_pass_refuted` out of the way | Check.v (the binding), at `Sentinels_two_pass_refuted` | `File "./Check.v", line 919, characters 5-37: / Error: / The term "Sentinels.two_pass_refuted" has type / "fora...` |
+| D_TH1 | TwinsHalt's every-pass clause narrowed to the document's own first pass; section A given the conjunction it then needs | Proofs.v's compile, at `closed_on_member` | `File "./Proofs.v", line 1523, characters 53-55: / Error: / In environment / E : Engine` |
+| D_TH1_L2 | as D_TH1, with `closed_on_member` out of the way | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1430, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
+| D_TH1_L3 | as D_TH1, with `closed_on_member`, `late_fails_twins_halt` out of the way | Check.v (the binding), at `Sentinels_d0_fails_twins_halt` | `File "./Check.v", line 843, characters 5-40: / Error: / The term "Sentinels.d0_fails_twins_halt" has type / "f...` |
+| D_TH0 | TwinsHalt made vacuous (`KPass K d fs /\ False`) | Proofs.v's compile, at `closed_on_member` | `File "./Proofs.v", line 1523, characters 53-55: / Error: / In environment / E : Engine` |
+| D_TH0_L2 | as D_TH0, with `closed_on_member` out of the way | Sentinels.v's compile, at `d0_fails_twins_halt` | `File "./Sentinels.v", line 362, characters 18-20: / Error: / In environment / K : Kernel Lsplit Rst` |
+| D_TH0_L3 | as D_TH0, with `closed_on_member`, `d0_fails_twins_halt` out of the way | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1426, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
+| D_TH0_L4 | as D_TH0, with `closed_on_member`, `d0_fails_twins_halt`, `late_fails_twins_halt` out of the way | Check.v (the binding), at `Sentinels_d0_fails_twins_halt` | `File "./Check.v", line 843, characters 5-40: / Error: / The term "Sentinels.d0_fails_twins_halt" has type / "f...` |
+| D_IU | ObsAdmissible's `adm_inv_upper` made True; Split's `split_kill_with_upper` given the bound's own proof; version 12: over twinK, the bullet in toy, split, cq_admissible and wide_reloc_flip's block, Proofs.v's admissible_of_keeps and keeps_admissible | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 1070, characters 30-58: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IU_L2 | as D_IU, with `inv_determined` out of the way | Sentinels.v's compile, at `kill68_not_admissible` | `File "./Sentinels.v", line 757, characters 49-75: / Error: / In environment / Ha : ObsAdmissible Wtoy Ltoy Rb ...` |
+| D_IU_L3 | as D_IU, with `inv_determined`, `kill68_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_inv_upper` | `File "./Check.v", line 503, characters 5-29: / Error: / The term "AI0c.adm_inv_upper" has type / "forall (W : ...` |
+| D_OU | ObsAdmissible's `adm_obs_upper` made True; Split's `split_kill_with_upper` given the bound's own proof, and (version 11) G's `page_admissible` and F's `wide_reloc_flip` the bullet `exact I`; version 12: over twinK, bullets as D_IU's | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-64: / Error: Illegal application (Non-functional construction):  /...` |
+| D_OU_L2 | as D_OU, with `kill_needs_twin` out of the way | Toy.v's compile, at `toy_obs_not_admissible` | `File "./Toy.v", line 440, characters 17-45: / Error: Illegal application (Non-functional construction):  / The...` |
+| D_OU_L3 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible` out of the way | Sentinels.v's compile, at `kill68_refuted` | `File "./Sentinels.v", line 753, characters 55-81: / Error: / In environment / d : Doc` |
+| D_OU_L4 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted` out of the way | Sentinels.v's compile, at `wide_refuted` | `File "./Sentinels.v", line 1523, characters 53-79: / Error: / In environment / d : Doc` |
+| D_OU_L5 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted`, `wide_refuted` out of the way | Sentinels.v's compile, at `wide_reloc_refuted` | `File "./Sentinels.v", line 1604, characters 53-79: / Error: / In environment / Ha : ObsAdmissible Wtoy Lsplit ...` |
+| D_IL | ObsAdmissible's `adm_inv_lower` made True; version 12: over twinK, bullets as D_IU's | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 1072, characters 63-92: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IL_L2 | as D_IL, with `inv_determined` out of the way | Proofs.v's compile, at `eq_not_admissible` | `File "./Proofs.v", line 1586, characters 14-42: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IL_L3 | as D_IL, with `inv_determined`, `eq_not_admissible` out of the way | Proofs.v's compile, at `reached_not_admissible` | `File "./Proofs.v", line 1588, characters 47-75: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IL_L4 | as D_IL, with `inv_determined`, `eq_not_admissible`, `reached_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_inv_lower` | `File "./Check.v", line 492, characters 5-29: / Error: / The term "AI0c.adm_inv_lower" has type / "forall (W : ...` |
+| D_OL | ObsAdmissible's `adm_obs_lower` made True; version 12: over twinK, bullets as D_IU's | Proofs.v's compile, at `eq_not_admissible` | `File "./Proofs.v", line 1590, characters 30-58: / Error: Illegal application (Non-functional construction):  /...` |
+| D_OL_L2 | as D_OL, with `eq_not_admissible` out of the way | Check.v (the binding), at `AI0c_adm_obs_lower` | `File "./Check.v", line 528, characters 5-29: / Error: / The term "AI0c.adm_obs_lower" has type / "forall (W : ...` |
+| D_RA | `body_pos`'s rule (a), a doubled byte on the literal's line, dropped | AI0c.v's compile, at `bp_hat0` | `File "./AI0c.v", line 2378, characters 47-54: / Error: / The term "eq_refl" has type "body_pos hat0_text = bod...` |
+| D_RB | `body_pos`'s rule (b), a `%` before the literal on its line, dropped | AI0c.v's compile, at `bp_after_percent` | `File "./AI0c.v", line 2400, characters 80-87: / Error: / The term "eq_refl" has type / "body_pos ([120; 92; 37...` |
+| D_RC | `body_pos`'s rule (c), another spelling `\begin <seps> {document}`, dropped | AI0c.v's compile, at `bp_comment_split` | `File "./AI0c.v", line 2393, characters 86-93: / Error: / The term "eq_refl" has type / "body_pos (begin_cs ++ ...` |
+| D_RD | `body_pos`'s rule (d), a `%&` first line, dropped | AI0c.v's compile, at `bp_pct_amp` | `File "./AI0c.v", line 2436, characters 78-85: / Error: / The term "eq_refl" has type / "body_pos ([37; 38; 108...` |
+| D_OU_L6 | as D_OU, with `kill_needs_twin`, `toy_obs_not_admissible`, `kill68_refuted`, `wide_refuted`, `wide_reloc_refuted` out of the way | Check.v (the binding), at `AI0c_adm_obs_upper` | `File "./Check.v", line 540, characters 5-29: / Error: / The term "AI0c.adm_obs_upper" has type / "forall (W : ...` |
+| R9F_obsfield_L2 | as R9F_obsfield, with Proofs.v's `keeps_admissible` out of the way (version 12) | Sentinels.v's compile, at `page_admissible` | `File "./Sentinels.v", line 1946, characters 16-27: / Error: In environment / c : conf Rp / Unable to unify "No...` |
 | V11_twin_prose | SHA: D2 (build_page's page break and the insertion splits) dropped from the decisions in AI0c.v's twin comment: `twin` is trusted prose | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| V11_G_line | SHA: `twin/G.txt`'s page_so_far entry dropped: G is gscan.py's output, which the build hashes but does not read | passes | differs from P00control's log in 1 line: `sha256 twin/G.txt` |
-| G_drpage_v10 | `page_segments_stmt` back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, K0p's its first conjunct's proof | Proofs.v's compile, at `treatment_outside_if_page_split` | `File "./Proofs.v", line 1023, characters 19-38: / Error: / In environment / E : Engine` |
-| G_drpage_v10_L2 | as G_drpage_v10, with `treatment_outside_if_page_split` out of the way | Sentinels.v's compile, at `page_weak_rest` | `File "./Sentinels.v", line 2105, characters 2-14: / Error: Cannot infer an instance of type "conf Rp" for the ...` |
-| G_drpage_v10_L3 | as G_drpage_v10, with `treatment_outside_if_page_split`, `page_weak_rest` out of the way | Check.v (the equation), at `page_segments_stmt_eq` | `File "./Check.v", line 2839, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
-| R10T1_mfA | review 10 trust's mfA: World gains a MANIFEST field `w_pass_io := fun d fs => w_next_pass (w_doc_io d) (w_clear d fs)`, `pass_io` routed through it, Check.v's `pass_io_eq` and `AI0c_World_ind` showing it | the belt's declaration scan (version 11) | `AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R10T1_mfB | review 10 trust's mfB: as mfA but the field drops `w_clear`, so `pass_io` no longer clears; Check.v byte for byte mfA's | the belt's declaration scan (version 11) | `AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R10T1_mfB_git | as R10T1_mfB, in a `git clone --shared` checkout where git sees the tree | the belt's declaration scan (version 11) | `AI0c.v:143:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| V11_G_line | `twin/G.txt`'s page_so_far entry dropped; version 12: the build re-runs gscan.py and compares | stage 0 (G.txt against gscan.py's output, version 12) | `276a277 / > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28...` |
+| G_drpage_v10 | `page_segments_stmt` back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, K0p's its first conjunct's proof; version 12: the K0p-style bullet in all four kernels (§G, §H twice, §I) | Proofs.v's compile, at `treatment_outside_if_page_split` | `File "./Proofs.v", line 1323, characters 19-38: / Error: / In environment / E : Engine` |
+| G_drpage_v10_L2 | as G_drpage_v10, with `treatment_outside_if_page_split` out of the way | Sentinels.v's compile, at `page_weak_rest` | `File "./Sentinels.v", line 2162, characters 2-14: / Error: Cannot infer an instance of type "conf Rp" for the ...` |
+| G_drpage_v10_L3 | as G_drpage_v10, with `treatment_outside_if_page_split`, `page_weak_rest` out of the way | Sentinels.v's compile, at `v11_outside_if_page_split11` | `File "./Sentinels.v", line 2473, characters 19-38: / Error: / In environment / E : Engine` |
+| R10T1_mfA | review 10 trust's mfA: World gains a MANIFEST field `w_pass_io := fun d fs => w_next_pass (w_doc_io d) (w_clear d fs)`, `pass_io` routed through it, Check.v's `pass_io_eq` and `AI0c_World_ind` showing it | the belt's declaration scan (version 11) | `AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R10T1_mfB | review 10 trust's mfB: as mfA but the field drops `w_clear`, so `pass_io` no longer clears; Check.v byte for byte mfA's | the belt's declaration scan (version 11) | `AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R10T1_mfB_git | as R10T1_mfB, in a `git clone --shared` checkout where git sees the tree | the belt's declaration scan (version 11) | `AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
 | R10T1_mfB_L2 | BARE: as R10T1_mfB, with build.sh's new belt line (a `:=` in a declaration other than its own) taken out | stage 4a (a let, version 11) | `AI0c.AI0c.mkWorld` |
 | R10T1_mfB_L3 | BARE: as _L2, with stage 4a's let check taken out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
-| R10T1_mfB_L4 | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 8 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 210`, `reach: from`, `audit: 1616` |
-| R10T1_mini | review 10 trust's manifest-only record (mini/G.v, H.v): Split.v's `code_of` routed through `CodeCfg`, whose only field `cc_code` is manifest, its eliminator binding showing the OPPOSITE code | the belt's declaration scan (version 11) | `Split.v:62:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }` |
+| R10T1_mfB_L4 | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 8 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 240`, `reach: from`, `audit: 1845` |
+| R10T1_mini | review 10 trust's manifest-only record (mini/G.v, H.v): Split.v's `code_of` routed through `CodeCfg`, whose only field `cc_code` is manifest, its eliminator binding showing the OPPOSITE code | the belt's declaration scan (version 11) | `Split.v:70:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }` |
 | R10T1_mini_L2 | BARE: as R10T1_mini, with the new belt line taken out | stage 4a (a let, version 11) | `AI0c.Split.mkCodeCfg` |
 | R10T1_mini_L3 | BARE: as _L2, with stage 4a's let check taken out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.Split.cc_code` |
-| R10T1_mini_L3eq | SHA, BARE: as _L3, with an equation for `cc_code` in Check.v and Check.defs: the field pinned as a definition | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 211`, `reach: the`, `reach: from`, `audit: 1624` |
-| R10T1_mini_L4 | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 10 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 211`, `reach: from`, `audit: 1623` |
+| R10T1_mini_L3eq | SHA, BARE: as _L3, with an equation for `cc_code` in Check.v and Check.defs: the field pinned as a definition | passes | differs from P00control's log in 12 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 241`, `reach: the`, `reach: from`, `audit: the`, `audit: 1853` |
+| R10T1_mini_L4 | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 241`, `reach: from`, `audit: the`, `audit: 1852` |
 | R10T_prose | SHA: review 10 trust's prose plant, ported: the World's argv, dispatch's points, scan's flag and twin's memory clause rewritten in AI0c.v's comments | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
 | R10T2_coqlib_env | `COQLIB` and `COQPATH` pointing at a copy of Coq's library: build.sh unsets them, so the log is the control's | passes | the same log as P00control's (D=0) |
-| R10T2_coqlib_env_BARE | BARE: as R10T2_coqlib_env, with build.sh's `unset` taken out | stage 0 (`coqc -where`, version 11) | `FAIL: coqc -where is ~/.cache/lp-ai0c/v11/plants/R10T2_coqlib_env_BARE/home/.opam/l0-testing/lib/coq, not the ...` |
+| R10T2_coqlib_env_BARE | BARE: as R10T2_coqlib_env, with build.sh's `unset` taken out | stage 0 (`coqc -where`, version 11) | `FAIL: coqc -where is ~/.cache/lp-ai0c/v12/plants/R10T2_coqlib_env_BARE/home/.opam/l0-testing/lib/coq, not the ...` |
 | L_stdlib_changed | LIMIT: a comment appended to the PArray.v of a copy of Coq's library that build.sh is made to load | passes | differs from P00control's log in 3 lines: `coqc -where`, `coqchk -where`, `stdlib: the` |
-| L_stdlib_whitelist | LIMIT: `Primitive array_ext` in a comment appended to that copy's PArray.v, and an AI0c constant using the axiom `PArray.array_ext` (version 10's P6) | passes | differs from P00control's log in 5 lines: `coqc -where`, `coqchk -where`, `sha256 Toy.v`, `stdlib: the`, `audit: 1616` |
-| R10F4_weak | review 10 fresh's weak tree (`review10/fresh/weak/w`): `adm_obs_upper` made True, the bullets `exact I`, `kill_needs_twin` and `toy_obs_not_admissible` out of the way (D_OU_L3's edits) | Sentinels.v's compile, at `kill68_refuted` | `File "./Sentinels.v", line 733, characters 55-81: / Error: / In environment / d : Doc` |
-| R10C_F_fs_exact | review 10 closure: review 9 fresh's fs_exact, `fs_exact := mkFsSem true false` | Check.v (the equation), at `fs_exact_eq` | `File "./Check.v", line 2563, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
-| R10C_F_job | review 10 closure: review 9 fresh's job, exit code 1 mapped to 0 when `e_rev` is not empty | Check.v (the equation), at `job_eq` | `File "./Check.v", line 2691, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
-| R10C_F_ttb | review 10 closure: review 9 fresh's ttb, `tt_backed_up := 4` | Check.v (the equation), at `tt_backed_up_eq` | `File "./Check.v", line 2970, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
-| R10C_F_warn | review 10 closure: review 9 fresh's warn, `warning_issued := 3` | Check.v (the equation), at `warning_issued_eq` | `File "./Check.v", line 2987, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
-| R10C_N_ctor_LvShape | review 10 closure: a constructor `ShExtra` added to `LvShape` | Check.v (the eliminator binding), at `AI0c_LvShape_ind` | `File "./Check.v", line 1796, characters 5-27: / Error: / The term "AI0c.LvShape_ind" has type / "forall P : AI...` |
-| R10C_N_reorder_DR_prop | review 10 closure: DesignRequirements' last two fields (a Prop record) swapped, every proof's bullets swapped to match | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` | `File "./Check.v", line 1588, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
-| R10C_N_reorder_FsSem | review 10 closure: FsSem's two bool fields (a Type record) swapped | Check.v (the eliminator binding), at `AI0c_FsSem_ind` | `File "./Check.v", line 1632, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
-| R10C_R8C2_L4_v10 | review 10 closure: review 9's R8C2 L3b, sections D's and E's proofs of the every-pass clause adjusted: only Check.v's `ReachesBody_eq` left | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1265, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R10C_R8F4_K_L4_v10 | review 10 closure: review 9's K_L3, section E's `late_fails_twins_halt` replaced by a cheat: only Check.v's `KPass_eq` left | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1195, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| R10C_V10_obfield_L2 | review 10 closure: obfield with Kr's and Kl's proofs replaced by a cheat; ported (version 11) so that section G's K0p and K1p obligations are out of the way too | Check.v (the eliminator binding), at `AI0c_Obligations_ind` | `File "./Check.v", line 1832, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
-| R10C_V10_obsfield | review 10 closure: obsfield with bullets in `r_admissible` and `l_admissible`; ported (version 11) with the bullet in F's and G's constructions too | Sentinels.v's compile, at `page_admissible` | `File "./Sentinels.v", line 1904, characters 16-27: / Error: In environment / c : conf Rp / Unable to unify "No...` |
-| R10C_X_kcases | review 10 closure: review 9's X_kcases, `K_cases` 64 made 65 | Check.v (the equation), at `K_cases_eq` | `File "./Check.v", line 2139, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
-| R10C_F_obfield | review 10 closure's obfield, run as version 10's port of the same plant (review 10's own did not apply: three matches for one edit) | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1016, characters 102-113: / Error: / In environment / b, b' : bool` |
-| R10C_F_obsfield | review 10 closure: review 9 fresh's obsfield as it is (no bullet for section D's construction) | Sentinels.v's compile, at `r_admissible` | `File "./Sentinels.v", line 1071, characters 0-4: / Error:  (in proof r_admissible): Attempt to save an incompl...` |
-| R10C_R8C2_L2_no_proofs_catcher | review 10 closure: R8C-2's plant with `pass_members_reach_body`, its binding and its head removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 369, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R10C_R8C2_L2b_sentinel_only | review 10 closure: as _L2, with section A's proof adjusted to the weakened clause | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 560, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
-| R10C_R8C2_L3_eq_updated | review 10 closure: as _L2, with Check.v's `ReachesBody_eq` written for the weakened body | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 369, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R10C_R8C2_L3b_eq_only | review 10 closure: as _L2b, with `two_pass_refuted`, `only_every_pass_fails` and their bindings and heads removed | Sentinels.v's compile, at `reloc_pass` | `File "./Sentinels.v", line 1065, characters 21-56: / Error: Not the right number of missing arguments (expecte...` |
-| R10C_R8F4_K_L2_no_lemma | review 10 closure: plantK with `decided_kpass_next` and `two_pass_refuted` and their bindings and heads removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 547, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R10C_R8F4_K_L3_eq_only | review 10 closure: as K_L2, with `k2_second_pass_files` and `only_every_pass_fails` removed | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1347, characters 12-30: / Error: The variable decided_kpass_next was not found in t...` |
-| R10C_V10_obfield_L1 | review 10 closure: obfield with the old proofs patched as review 9 did | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1017, characters 0-4: / Error:  (in proof kr_obligations): Attempt to save an incom...` |
+| L_stdlib_whitelist | LIMIT: `Primitive array_ext` in a comment appended to that copy's PArray.v, and an AI0c constant using the axiom `PArray.array_ext` (version 10's P6) | passes | differs from P00control's log in 5 lines: `coqc -where`, `coqchk -where`, `sha256 Toy.v`, `stdlib: the`, `audit: 1845` |
+| R10F4_weak | review 10 fresh's weak tree (`review10/fresh/weak/w`): `adm_obs_upper` made True, the bullets `exact I`, `kill_needs_twin` and `toy_obs_not_admissible` out of the way (D_OU_L3's edits) | Sentinels.v's compile, at `kill68_refuted` | `File "./Sentinels.v", line 753, characters 55-81: / Error: / In environment / d : Doc` |
+| R10C_F_fs_exact | review 10 closure: review 9 fresh's fs_exact, `fs_exact := mkFsSem true false` | Check.v (the equation), at `fs_exact_eq` | `File "./Check.v", line 2758, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
+| R10C_F_job | review 10 closure: review 9 fresh's job, exit code 1 mapped to 0 when `e_rev` is not empty | Check.v (the equation), at `job_eq` | `File "./Check.v", line 2886, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
+| R10C_F_ttb | review 10 closure: review 9 fresh's ttb, `tt_backed_up := 4` | Check.v (the equation), at `tt_backed_up_eq` | `File "./Check.v", line 3179, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
+| R10C_F_warn | review 10 closure: review 9 fresh's warn, `warning_issued := 3` | Check.v (the equation), at `warning_issued_eq` | `File "./Check.v", line 3196, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
+| R10C_N_ctor_LvShape | review 10 closure: a constructor `ShExtra` added to `LvShape` | Check.v (the eliminator binding), at `AI0c_LvShape_ind` | `File "./Check.v", line 1991, characters 5-27: / Error: / The term "AI0c.LvShape_ind" has type / "forall P : AI...` |
+| R10C_N_reorder_DR_prop | review 10 closure: DesignRequirements' last two fields (a Prop record) swapped, every proof's bullets swapped to match | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` | `File "./Check.v", line 1783, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
+| R10C_N_reorder_FsSem | review 10 closure: FsSem's two bool fields (a Type record) swapped | Check.v (the eliminator binding), at `AI0c_FsSem_ind` | `File "./Check.v", line 1827, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
+| R10C_R8C2_L4_v10 | review 10 closure: review 9's R8C2 L3b, sections D's and E's proofs of the every-pass clause adjusted: only Check.v's `ReachesBody_eq` left | Check.v (the equation), at `ReachesBody_eq` | `File "./Check.v", line 1449, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R10C_R8F4_K_L4_v10 | review 10 closure: review 9's K_L3, section E's `late_fails_twins_halt` replaced by a cheat: only Check.v's `KPass_eq` left | Check.v (the equation), at `KPass_eq` | `File "./Check.v", line 1379, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R10C_V10_obfield_L2 | review 10 closure: obfield with Kr's and Kl's proofs replaced by a cheat; ported (version 11) so that section G's K0p and K1p obligations are out of the way too | Check.v (the eliminator binding), at `AI0c_Obligations_ind` | `File "./Check.v", line 2027, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
+| R10C_V10_obsfield | review 10 closure's V10_obsfield, ported to version 12 as R9F_obsfield (the same plant) | Proofs.v's compile, at `keeps_admissible` | `File "./Proofs.v", line 1656, characters 0-4: / Error:  (in proof keeps_admissible): Attempt to save an incomp...` |
+| R10C_X_kcases | review 10 closure: review 9's X_kcases, `K_cases` 64 made 65 | Check.v (the equation), at `K_cases_eq` | `File "./Check.v", line 2326, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
+| R10C_F_obfield | review 10 closure's obfield, run as version 10's port of the same plant (review 10's own did not apply: three matches for one edit) | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1051, characters 102-113: / Error: / In environment / b, b' : bool` |
+| R10C_F_obsfield | review 10 closure's F_obsfield (the field, bullets in Toy's, Split's and Sentinels' first two constructions only), on version 12's text | Proofs.v's compile, at `keeps_admissible` | `File "./Proofs.v", line 1656, characters 0-4: / Error:  (in proof keeps_admissible): Attempt to save an incomp...` |
+| R10C_R8C2_L2_no_proofs_catcher | review 10 closure: R8C-2's plant with `pass_members_reach_body`, its binding and its head removed | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 389, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R10C_R8C2_L2b_sentinel_only | review 10 closure: as _L2, with section A's proof adjusted to the weakened clause | Sentinels.v's compile, at `two_pass_refuted` | `File "./Sentinels.v", line 580, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
+| R10C_R8C2_L3_eq_updated | review 10 closure: as _L2, with Check.v's `ReachesBody_eq` written for the weakened body | Sentinels.v's compile, at `only_twins_halt_fails` | `File "./Sentinels.v", line 389, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R10C_R8C2_L3b_eq_only | review 10 closure: as _L2b, with `two_pass_refuted`, `only_every_pass_fails` and their bindings and heads removed | Sentinels.v's compile, at `reloc_pass` | `File "./Sentinels.v", line 1100, characters 21-56: / Error: Not the right number of missing arguments (expecte...` |
+| R10C_R8F4_K_L2_no_lemma | review 10 closure: plantK with `decided_kpass_next` and `two_pass_refuted` and their bindings and heads removed | Sentinels.v's compile, at `k2_second_pass_files` | `File "./Sentinels.v", line 567, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R10C_R8F4_K_L3_eq_only | review 10 closure: as K_L2, with `k2_second_pass_files` and `only_every_pass_fails` removed | Sentinels.v's compile, at `late_fails_twins_halt` | `File "./Sentinels.v", line 1382, characters 12-30: / Error: The variable decided_kpass_next was not found in t...` |
+| R10C_V10_obfield_L1 | review 10 closure: obfield with the old proofs patched as review 9 did | Sentinels.v's compile, at `kr_obligations` | `File "./Sentinels.v", line 1052, characters 0-4: / Error:  (in proof kr_obligations): Attempt to save an incom...` |
 | R10C_N_B_only | review 10 closure: a new definition `three_z` named only in an equation's written body | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.three_z` |
 | R10C_N_elim_dropped_LvShape | review 10 closure: `AI0c_LvShape_ind`'s binding dropped with its Check.heads and Check.defs lines | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.LvShape` |
 | R10C_N_new_ind_with_eq | review 10 closure: a new inductive `Lvl`, reached through `tt_parameter`'s body, changed together with its equation | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.Lvl` |
 | R10C_V9_unlisted_alias | review 10 closure: a convertible, unlisted Prop-valued alias `HasBody` on the PASS chain (in Pinned), Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
 | R10C_N_pin_unreached | review 10 closure: an equation for `tt_output_text`, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
-| R10C_N_defs_extra | review 10 closure: `tt_output_text` added to Check.defs, with no equation | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (272 equa...` |
+| R10C_N_defs_extra | review 10 closure: `tt_output_text` added to Check.defs, with no equation | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (303 equa...` |
 | R10C_R7_C3_evar | review 10 closure: `toy_no_kill` restated as True, its binding's statement `?[P]` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
 | R10C_R7_N2_check_hole | review 10 closure: `toy_no_kill` restated as True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
 | R10C_R7_N2b_check_partial_hole | review 10 closure: `ready_iff` restated as True, its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
-| R10C_R7_N5_check_drop | review 10 closure: `toy_no_kill` restated as True and its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (209 heads, 210 manifest lin...` |
-| R10C_V9_defs_remove | review 10 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (272 equations, 44 eliminator bindings, 315 m...` |
+| R10C_R7_N5_check_drop | review 10 closure: `toy_no_kill` restated as True and its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (239 heads, 240 manifest lin...` |
+| R10C_V9_defs_remove | review 10 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (303 equations, 47 eliminator bindings, 349 m...` |
 | R10C_N_limit_kcases_both | LIMIT: review 10 closure: `K_cases := 65` together with `K_cases_eq := 65` | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
 | R10C_R6_V11_user_primitive | review 10 closure: a user `Primitive myadd := #int63_add` in Toy.v | coqchk | `AI0c.Toy.myadd` |
-| R10C_R6_V5_proof_irrelevance | review 10 closure: a lemma using `proof_irrelevance` in Toy.v | the audit | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
-| R10C_R6_V9_program_admit_obl | review 10 closure: an unused `Program Definition` appended to Toy.v; its literal `0` is read as a Z where a nat is wanted, so it fails at that line and shows nothing (review 10 excluded it for that reason) | Toy.v's compile, at `toy_no_kill` | `File "./Toy.v", line 524, characters 39-40: / Error: / In environment / n : nat` |
+| R10C_R6_V5_proof_irrelevance | review 10 closure: a lemma using `proof_irrelevance` in Toy.v | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
+| R10C_R6_V9_program_admit_obl | review 10 closure: an unused `Program Definition` appended to Toy.v; its literal `0` is read as a Z where a nat is wanted, so it fails at that line and shows nothing (review 10 excluded it for that reason) | Toy.v's compile, at `toy_no_kill` | `File "./Toy.v", line 526, characters 39-40: / Error: / In environment / n : nat` |
 | R10C_R7_N1_h2_skipn | review 10 closure: review 7's N1, a list helper in h2/coq's Interp.v | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
 | R10C_R7_N3_h2_axiom_unused | review 10 closure: review 7's N3, an unused Axiom in h2/coq's Interp.v | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
-| R10C_R8C2_reach_every_pass | review 10 closure: review 8's R8C-2, ReachesBody's every-pass clause weakened to True | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1254, characters 89-99: / Error: No such assumption.` |
-| R10C_R8F4_plantK | review 10 closure: review 8's plantK, KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1187, characters 60-62: / Error: / In environment / E : Engine` |
-| R10C_V9_drop_inv_upper | review 10 closure: ObsAdmissible's `adm_inv_upper` deleted | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 815, characters 30-43: / Error: The variable adm_inv_upper was not found in the curren...` |
-| R10C_V9_drop_obs_upper | review 10 closure: ObsAdmissible's `adm_obs_upper` deleted | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R10C_V9_rst_true | review 10 closure: `adm_obs_upper`'s `clos_refl_sym_trans` weakened to True | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1097, characters 36-77: / Error: / In environment / E : Engine` |
+| R10C_R8C2_reach_every_pass | review 10 closure: review 8's R8C-2, ReachesBody's every-pass clause weakened to True | Proofs.v's compile, at `pass_members_reach_body` | `File "./Proofs.v", line 1573, characters 89-99: / Error: No such assumption.` |
+| R10C_R8F4_plantK | review 10 closure: review 8's plantK, KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` | `File "./Proofs.v", line 1494, characters 62-64: / Error: / In environment / E : Engine` |
+| R10C_V9_drop_inv_upper | review 10 closure: ObsAdmissible's `adm_inv_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `inv_determined` | `File "./Proofs.v", line 1070, characters 30-43: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R10C_V9_drop_obs_upper | review 10 closure: ObsAdmissible's `adm_obs_upper` deleted; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-49: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R10C_V9_rst_true | review 10 closure: `adm_obs_upper`'s `clos_refl_sym_trans` weakened to True; version 12: the bound over twinK | Proofs.v's compile, at `kill_needs_twin` | `File "./Proofs.v", line 1403, characters 36-77: / Error: / In environment / E : Engine` |
 | R10C_R8F1_implicit_arg | review 10 closure: `ready_iff` given a premise `List.In nil nil` whose element type the statement does not fix | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
 | R10C_R8F1_plantC | review 10 closure: review 8's plantC, `pass_kill_exclusive`'s PASS and In premises in untyped binders | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
 | R10C_R8_binder_hole | review 10 closure: review 8's R8C-1, `toy_no_kill` with a False premise, its binding's `h` untyped | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
 | R10C_R8_binder_hole_headline | review 10 closure: review 8's R8C-1, `ready_iff` with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| R9F_obsfield_L3 | as R9F_obsfield, with `keeps_admissible` and G's `page_admissible` out of the way | Sentinels.v's compile, at `cq_admissible` | `File "./Sentinels.v", line 3346, characters 16-27: / Error: In environment / c : conf Rq / Unable to unify "No...` |
+| R9F_obsfield_L4 | as R9F_obsfield, with `keeps_admissible`, `page_admissible` and I's `cq_admissible` out of the way | Check.v (the eliminator binding), at `AI0c_ObsAdmissible_ind` | `File "./Check.v", line 2060, characters 5-33: / Error: / The term "AI0c.ObsAdmissible_ind" has type / "forall ...` |
+| G_drpage_v10_L4 | as G_drpage_v10, with `treatment_outside_if_page_split`, `page_weak_rest` and `v11_outside_if_page_split11` out of the way | Check.v (the equation), at `page_segments_stmt_eq` | `File "./Check.v", line 3035, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
+| V12_class11 | version 11's kernel class, every pass's triple exact: SoundRes's `EndsRc` case `False` (main's and main_trace's EndsRc cases given `destruct Hsr.`) | Sentinels.v's compile, at `klo_obligations` | `File "./Sentinels.v", line 2593, characters 8-61: / Error: Not an inductive goal with 1 constructor.` |
+| V12_class11_L2 | as V12_class11, with `klo_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` | `File "./Check.v", line 2416, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
+| V12_keeps_dropped | the keeps clause dropped: `twinK := twin` (part 2's plant) | Proofs.v's compile, at `keeps_chain` | `File "./Proofs.v", line 1632, characters 17-73: / Error: Not an inductive product.` |
+| V12_keeps_true | the keeps clause dropped with twinK's shape kept: `twinK := twin /\\ True`, `twinK_of_keeps` given `exact I` | Proofs.v's compile, at `keeps_chain` | `File "./Proofs.v", line 1633, characters 10-12: / Error: / In environment / W : World` |
+| V12_keeps_true_L2 | as V12_keeps_true, with `keeps_chain` out of the way | Proofs.v's compile, at `cat_conflict_unsat` | `File "./Proofs.v", line 1657, characters 24-51: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V12_keeps_true_L3 | as V12_keeps_true, with `keeps_chain`, `cat_conflict_unsat` out of the way | Proofs.v's compile, at `endline_conflict_unsat` | `File "./Proofs.v", line 1661, characters 22-49: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V12_keeps_true_L4 | as V12_keeps_true, with `keeps_chain`, `cat_conflict_unsat`, `endline_conflict_unsat` out of the way | Sentinels.v's compile, at `obs_q_twinK` | `File "./Sentinels.v", line 3327, characters 45-63: / Error: / In environment / c, c' : SC` |
+| V12_keeps_true_L5 | as V12_keeps_true, with `keeps_chain`, `cat_conflict_unsat`, `endline_conflict_unsat`, `obs_q_twinK` out of the way | Check.v (the equation), at `twinK_eq` | `File "./Check.v", line 6159, characters 21-28: / Error: / In environment / L : AI0c.Layout` |
+| V12_alignment_dropped | LIMIT: twin's alignment on the input, (A1)-(A3) and the ts3 sentence, deleted from AI0c.v §3's trusted prose | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V12_gscan_v11_cleaner | gscan.py's cleaner reverted: version 11's, braces matched with WEB's control texts in place (part 3's scratch plant p7) | stage 0 (gscan.py's recall check, version 12) | `441 routines; 439 globals; 37 eqtb sites; 574 globals declared; 14 input state / recall: 4300 lines checked (f...` |
+| V12_gscan_ctl_not_first | gscan.py: WEB's control texts not blanked before braces are matched (p1) | stage 0 (gscan.py's recall check, version 12) | `447 routines; 442 globals; 38 eqtb sites; 568 globals declared; 15 input state / recall: 4361 lines checked (f...` |
+| V12_gscan_no_roots | gscan.py's closure started from no routine (p5): the recall check's floor | stage 0 (gscan.py's recall check, version 12) | `0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state / recall: 0 lines checked (floor 1000...` |
+| V12_gscan_flat | gscan.py: a left side's brackets matched flat (p4), which the recall check passes | stage 0 (G.txt against gscan.py's output, version 12) | `--- / > # outside it; 39 eqtb assignment sites. Writes to mem (1174 sites, through the field macros link, / 33...` |
+| V12_gscan_flat_G | p4 with twin/G.txt regenerated by the planted scanner: a wrong scan with its own output | stage 0 (precision_check.py, version 12) | `UNCONFIRMED ('global', 'width_base', 'letter_space_font', 17744, 'font_info[width_base[k] + i].sc :=') / preci...` |
+| V12_gscan_flat_G_L2 | BARE: as V12_gscan_flat_G, with precision_check.py replaced by a stub printing its two "0 not" lines | passes | differs from P00control's log in 5 lines: `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/precision_check.py`, `ok precision:`, `ok precision:` |
+| V12_G_line | twin/G.txt's page_so_far entry dropped (version 11's V11_G_line) | stage 0 (G.txt against gscan.py's output, version 12) | `276a277 / > [L] page_so_far (decl l.27918): build_page l.28220,28221,28227,28229,28235,28237,...; fire_up l.28...` |
+| V12_noweb | LIMIT: no pdftex.web with the pinned sha256 (`PDFTEX_WEB` pointing at a missing file) | passes | differs from P00control's log in 2 lines: `gscan: LIMIT`, `ALL OK` |
+| V12_noweb_G_line | LIMIT: as V12_noweb, with twin/G.txt's page_so_far entry dropped | passes | differs from P00control's log in 3 lines: `sha256 twin/G.txt`, `gscan: LIMIT`, `ALL OK` |
+| V12_web_repinned | LIMIT: a pdftex.web copy without make_string's `str_start[str_ptr]:=pool_ptr` (l.1335), its sha256 pinned in twin/pdftex.web.sha256, G.txt regenerated from it, the build pointed at it | passes | differs from P00control's log in 4 lines: `sha256 twin/G.txt`, `sha256 twin/pdftex.web.sha256`, `ok twin/G.txt`, `ok precision:` |
+| V12_pc1 | review 11 trust's pc1 (R11T-1): `Import AI0c.AI0c.` and `Definition hidden_extra` between two comments whose strings hold a comment opener and a closer, after Check.v's `Import ListNotations.` | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition hidden_extra : nat := 0. / Definition Pr` |
+| V12_pc1_L2 | BARE: as V12_pc1, with checkv.pl's string tracking taken out (version 11's stripper) | the audit (Check's constants against checkv.pl's bindings, version 12) | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
+| V12_pc1_L3 | BARE: as _L2, with stage 4's comparison of Check's constants taken out too (its guard that the comparison covered as many constants as bindings is left) | the audit (Check's constants against checkv.pl's bindings, version 12) | `stdlib: the search stops at 65 of Coq's names, from 13 libraries, which load 214; sha256 74a7a92b468da67ec6627...` |
+| V12_pc1_L4 | BARE: as _L3, with that guard taken out too: version 11's build | passes | differs from P00control's log in 9 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256`, `audit: the`, `audit: 1845` |
+| V12_pc1_import | pc1 without its Definition: the two comments hide only the Import | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition Proofs_kpass_exact : forall E O W L R` |
+| V12_pc1_import_L2 | BARE: as V12_pc1_import, with version 11's stripper: an Import compiles no constant for stage 4 to see | passes | differs from P00control's log in 7 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256` |
+| V12_beltsample | review 11 trust's beltsample.v: a Notation and a Module between the same two comments, in Check.v | grep | `Check.v:114:Module Foo. End Foo.` |
+| R11F_plant_drpage | review 11 fresh's plant_drpage: `page_segments_stmt` back to its first conjunct, nothing else changed | Proofs.v's compile, at `treatment_outside_if_page_split` | `File "./Proofs.v", line 1323, characters 19-38: / Error: / In environment / E : Engine` |
+| R11F_CatConflict | review 11 fresh's CatConflict.v's Section appended to Toy.v as it is | Toy.v's compile, at `cat_twin_no_admissible` | `File "./Toy.v", line 535, characters 56-58: / Error: / In environment / E : Engine` |
+| R11T_pp1 | review 11 trust's pp1: AI0c.v's `Doc` declared with primitive projections, in a Section | stage 4a (the search's floors) | `FAIL: the search reached 303 definitions, 47 inductives, 15 fields (of 124) and 110 outside names` |
+| R11T_v1 | review 11 trust's v1.v (a manifest field) appended to Toy.v, names prefixed `v_` | the belt's declaration scan (version 11) | `Toy.v:524:Record v_R : Type := v_mkR { v_a : nat; v_b : nat := v_a + 1 }` |
+| R11T_v2 | review 11 trust's v2.v (a let binder in a constructor) appended to Toy.v | the belt's declaration scan (version 11) | `Toy.v:524:Inductive v_I : Type := v_c (x := 0) : v_I` |
+| R11T_v3 | review 11 trust's v3.v (a let in a field's type) appended to Toy.v | the belt's declaration scan (version 11) | `Toy.v:524:Record v_R2 : Type := v_mkR2 { v_a : (let x := 0 in nat) }` |
+| R11T_v5 | review 11 trust's v5.v (an anonymous-constructor manifest field) appended to Toy.v | the belt's declaration scan (version 11) | `Toy.v:524:Record v_R3 := { v_a : nat; v_b := v_a }` |
+| R11T_v4 | review 11 trust's v4.v (a `where` notation) appended to Toy.v: Coq refuses the unreserved notation; a `Reserved Notation` is belted | Toy.v's compile, at `v_ev` | `File "./Toy.v", line 524, characters 0-77: / Error: Parsing rule for this notation has to be previously declar...` |
+| R11C_T_mfA | review 11 closure's port of review 10 trust's mfA | the belt's declaration scan (version 11) | `AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R11C_T_mfB | review 11 closure's port of mfB | the belt's declaration scan (version 11) | `AI0c.v:155:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R11C_T_mfB_L2 | BARE: review 11 closure's mfB with the declaration belt line out | stage 4a (a let, version 11) | `AI0c.AI0c.mkWorld` |
+| R11C_T_mfB_L3 | BARE: as _L2, with the let check out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
+| R11C_T_mfB_L4 | BARE: as _L3, with the plain-projection check out too | passes | differs from P00control's log in 8 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 240`, `reach: from`, `audit: 1845` |
+| R11C_T_mini | review 11 closure's manifest-only record: `tt_backed_up` through `ttc := 3`, the eliminator binding showing 7 | the belt's declaration scan (version 11) | `AI0c.v:340:Record TTCfg : Type := mkTTCfg { ttc : Z := 3 }` |
+| R11C_T_mini_L2 | BARE: as R11C_T_mini, with the belt line out | stage 4a (a let, version 11) | `AI0c.AI0c.mkTTCfg` |
+| R11C_T_mini_L3 | BARE: as _L2, with the let check out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ttc` |
+| R11C_T_mini_L4 | BARE: as _L3, with the plain-projection check out too | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 241`, `reach: from`, `audit: the`, `audit: 1852` |
+| R11C_T_prose | SHA: review 11 closure's prose plant: twin's memory clause deleted | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| R11C_P_drv10 | review 11 closure's P_drv10: dr_page back to version 10's form | Proofs.v's compile, at `treatment_outside_if_page_split` | `File "./Proofs.v", line 1323, characters 19-38: / Error: / In environment / E : Engine` |
+| R11C_T_env | `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` pointing at a missing directory: build.sh unsets them | passes | the same log as P00control's (D=0) |
+| R11C_T_env_BARE | BARE: as R11C_T_env, with build.sh's `unset` taken out | stage 0 (the Coq version) | `The path for Coq libraries is wrong. / Coq libraries are shipped in the coq-stdlib package. / Please check the...` |
 
 **Two notes on the table.**
 - V1b and plant B are refused by the binding even with the grep on, because Check.v
   compiles before the grep runs (stage 0).
 - With the libraries Required and not Imported, a library's `Add Search Blacklist` does
   not reach the audit, which refuses the funext itself (P2 nogrep).
+
+**Version 11's run, for comparison** [R: `~/.cache/lp-ai0c/v11/plants/summary.txt`]. 237 rows
+against `8d64bf26`: 219 refused, 2 controls and one environment row, 6 SHA rows, 7 LIMIT rows
+and 2 BARE rows ending ALL OK, all as wanted. Its per-row table, its discrimination tables and
+its LIMIT rows' D lines are in `ca2b9318:docs/v27/spike/ai/ai0c/NOTE.md` §7.
 
 **Version 10's run, for comparison** [R: `~/.cache/lp-ai0c/v10/plants/summary.txt`]. 166 rows
 against `49c0eeba`: 158 refused, 2 controls, 2 SHA rows and 4 LIMIT rows, all as wanted. Its
@@ -3594,9 +3841,37 @@ refused in version 10:
   limit is gone. Every definition the Check.v statements reach, these included, has its
   body written out in a Check.v equation, so such a change fails at Check.v unless that
   equation changes with it; what still slips is a body changed TOGETHER with its equation,
-  which Check.v's diff and sha256 show [M: version 10's run, and version 11's above:
+  which Check.v's diff and sha256 show [M: version 10's run, and version 12's above:
   L_computational is refused at `pct_amp_line_eq`, and L_body_with_eq and V10_L_ind_with_elim
   pass].
+
+**The reproducers under version 12** [M: `~/.cache/lp-ai0c/v12/repro/`, `rerun.sh`; version
+11's outputs in `v11-results/`]:
+- review 11 fresh's `CatConflict.v`, as it is, FAILS against version 12 at l.19, its
+  `adm_obs_lower` step: the bound takes a twinK and it has a twin (`r11fresh/`). Its port
+  `v12/CatConflict12.v` compiles: the same argument over twinK, and its premise
+  unsatisfiable for every Resumable (`cat_twinK_premise_unsat`, from Proofs.v's
+  `cat_conflict_unsat`).
+- `v12/Lo0.v`, the lo0-shaped toy: `lo_no_kill`, `lo_page_split11`, `lo_no_page_split`,
+  `lo_v11_kill`, `lo_treatment` and §H's `fw_*`, bound and printed; it compiles.
+- `FlipUnderPlant12.v` (version 11's flip, its ObsAdmissible block version 12's
+  `wide_reloc_flip`'s with the `adm_obs_upper` bullet `exact I`) compiles against the
+  D_OU_L6 plant's tree and fails against the archive at that bullet (l.33): the weakening
+  still turns §D's PASS on d0 into a KILL on the same d0.
+- Print Assumptions of CatConflict12 (2 names), Lo0 (27), FlipUnderPlant12 under the plant
+  (27) and the ported Reloc (27): all among Coq's 59 Primitive declarations
+  (`chk12.txt`).
+- Version 11's reproducers re-run as they are: their outputs differ from version 11's only
+  in files that version 12's interface reaches, each at its first such line: ObsAdmissible's
+  bounds over twinK (part 2), BodySplit's Engine argument and graded outcome (part 1), and
+  PassRes's PEndedRc (part 1). The ports (`v12ports/`, `p12.py`): J9t7 compiles with
+  version 8's values (14, 0); r9fresh's Reloc compiles; Kill69, Late69 and R6MKeep9 get
+  past their ObsAdmissible proofs and stop at a statement about version 11's BodySplit,
+  whose version 12 counterpart would be a new proof; RelocKill stops at its own copy of a
+  version 11 argument over twin. What those files showed is carried by Sentinels.v and
+  the chains above. Every version 11 file that compiles still has only Primitive
+  assumptions; Neg is still refused [M: `results12.txt`, `v12.txt`, `v12ports.txt`,
+  `chk.txt`, `chk12.txt`].
 
 **The reproducers under version 11** [M: `~/.cache/lp-ai0c/v11/repro/results.txt`, made by
 `repro/rerun.sh`; `chk.txt` by `chk.sh`]. The files were compiled against the built archive of

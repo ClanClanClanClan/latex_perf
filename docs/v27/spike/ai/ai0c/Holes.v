@@ -1,5 +1,5 @@
-(* AI-0c part 1, version 11 (as version 8 but for this header, the twin sentence at l.61-63
-   since version 11, and, since version 10, the eliminators' flag after the imports):
+(* AI-0c part 1, version 12 (version 11's but for this header; as version 8 but for the twin
+   sentence at l.62-64 since version 11 and, since version 10, the eliminators' flag):
    what a hole can STATE.
    Review 3 proved, against version 3, that the scoping's own holes could not be stated
    for any kernel (review3/faith/probe/Hole2.v, vacuity3/HoleSplit.v, port2/new/
@@ -61,7 +61,7 @@
    Simplifications, which the statements do not depend on: the plainest kernel
    (γ a c := a = c); AI-7's twin relation (AI0c.v §3, version 8) is equality, since a
    trace has no node lists (the trace's own instance of the abstract relation, not
-   pdfTeX_L's generated twin of AI0c.v §3, version 11) (no test here states an observer equivalence or an invariant,
+   pdfTeX_L's generated twin of AI0c.v §3, since version 11) (no test here states an observer equivalence or an invariant,
    so version 9's upper bounds on them, review 8's R8F-2, change nothing here); the history is spotless and there are no capacity globals, so hist_ok
    and the capacity conditions hold throughout; a trace shows the new level on top at its
    push step, where a statement-level step* would show it a few statements later

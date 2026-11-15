@@ -17,7 +17,7 @@
    twins that keep what same_obs must keep (twinK = twin /\ Keeps, §10b), so no twin pair
    can refute admissibility through adm_keeps (Proofs.v, keeps_chain, keeps_admissible;
    Sentinels.v §I ports review 11's CatConflict.v and builds cq0's shape).
-   VERSION 11. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   BEFORE VERSION 12. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
@@ -31,13 +31,13 @@
    \documentclass, its body start came after the .aux read, its split needed a REACHED
    twin that no io-keeping observer equivalence can give for pdfTeX, a Stuck twin could
    split a class, and the tokenization-time table was tested on the stack's top at the
-   scan's end. Version 8 answers review 7 (NOTE.md §2): the literal's column is TeX's
+   scan's end. Version 8 answered review 7 (NOTE.md §2): the literal's column is TeX's
    buffer column only where no ^^ reduction can shift the line (R7F-1), so body_pos is
    GRAY on three lexical classes; a closure restricted to halting twins let PASS (3) rest
    on the model being Stuck on a twin (R7C-1), so each PASS member must have halting
    twins; the pin is asked on every pass (R7C-2, R7F-7); and nothing bounded the observer
    equivalence or the invariant from below in Coq (R7F-2), so both lower bounds are now
-   fields of ObsAdmissible over AI-7's trusted twin relation. Version 9 answers review 8
+   fields of ObsAdmissible over AI-7's trusted twin relation. Version 9 answered review 8
    (NOTE.md §2): the UPPER bounds are Coq fields too, relative to the same [twin]
    (R8F-2): the observer equivalence relates, on Inv, only configurations a chain of twins
    joins (adm_obs_upper), and Inv holds nothing beyond the runs from reached
@@ -56,7 +56,7 @@
    every definition the statements reach, computational and toy ones included (R9F-1,
    R9F-3, R9C-F1); and Sentinels.v adds a PASS with a non-trivial halting twin, a Stuck twin
    on the second pass only, and a KILL that only adm_obs_upper refutes where [twin] is not
-   equality (R9F-1, R9F-4). Version 11 answers review 10 (NOTE.md §2): [twin] is GENERATED
+   equality (R9F-1, R9F-4). Version 11 answered review 10 (NOTE.md §2): [twin] is GENERATED
    by layout's decisions in pdfTeX_L (line_break's breakpoints, build_page's page break
    and insertion splits, vsplit's split point), every value downstream computed by
    pdfTeX's own code, and a twin differs from c only in node lists and allocation, in G
@@ -476,9 +476,9 @@ Record Resumable : Type := mkRes {
      marks <A> [R]:
      (A1) the same files open, in the same order: in_open (l.7801), open_parens (l.7802),
           input_file[1..in_open] (l.7803), the FILE levels of input_stack and cur_input
-          (l.7697, l.7700: state, index, start, loc, limit, name), e-TeX's grp_stack and
-          if_stack (l.38782-38783), eof_seen (l.37297) and the \scantokens pseudo files
-          (pseudo_files, l.38485);
+          (l.7697, l.7700: state, index, start, loc, limit, and name as the STRING it numbers,
+          l.12566, not the number, which G's new strings shift), e-TeX's grp_stack and
+          if_stack (l.38782-38783), eof_seen (l.37297), \scantokens' pseudo_files (l.38485);
      (A2) in each, the same line and read position: line and line_stack (l.7804-7805), the
           buffer's bytes from each file level's start to its limit with its loc, first and
           last (l.1039-1041), and force_eof (l.8825), so the same bytes remain to be read;
@@ -1700,16 +1700,16 @@ End Judgement.
      (kill_never_under_eq).
    - WHAT IS TRUSTED, AND WHAT COQ CHECKS (NOTE.md §5; review 8, R8F-2). Since version 9
      both bounds of both parameters are Coq fields of ObsAdmissible, each relative to
-     [twin]: Inv's lower bound (adm_inv_lower) and upper bound (adm_inv_upper), and
-     [same_obs]'s lower bound (adm_obs_lower) and upper bound (adm_obs_upper). Version 8
-     stated the upper bounds in prose only ("they need a Layout reader for node lists"),
-     but [twin]'s trusted meaning (§3) is exactly what that prose said, so they need no
-     reader: what layout decides is what [twin] relates. So the trust for PASS and KILL
-     alike is the one definition [twin] (with [scan]'s flag and §5's other bindings), not
-     a per-grading choice. What a wrong [twin] does: too SMALL (equality where layout
-     could differ) brings back a trivial PASS where layout matters, since [same_obs :=
-     eq] is then admissible and makes the KILL impossible (kill_never_under_eq;
-     kill_needs_twin: wherever [twin] is contained in equality no KILL holds, whatever
+     [twin] (since version 12 to twinK, its pairs that keep): Inv's lower bound
+     (adm_inv_lower) and upper bound (adm_inv_upper), and [same_obs]'s (adm_obs_lower,
+     adm_obs_upper). Version 8 stated the upper bounds in prose only ("they need a Layout
+     reader for node lists"), but [twin]'s trusted meaning (§3) is exactly what that prose
+     said, so they need no reader: what layout decides is what [twin] relates. So the trust
+     for PASS and KILL alike is the one definition [twin] (with [scan]'s flag and §5's other
+     bindings), not a per-grading choice. What a wrong [twin] does: too SMALL (equality
+     where layout could differ) brings back a trivial PASS where layout matters, since
+     [same_obs := eq] is then admissible and makes the KILL impossible (kill_never_under_eq;
+     kill_needs_twin: wherever twinK is contained in equality no KILL holds, whatever
      same_obs); too LARGE (relating configurations that differ in something no decision
      of D1-D3 changes, such as a deferred \openout's file name, a \write's stream or
      tokens, a mark's tokens or class, a `to` width, a run that exhausts memory, or
@@ -2079,8 +2079,8 @@ Definition BodySplit (d : Doc) : Prop :=
    c_s that a pass reaches after a statement body start c_b (so at or after every pinned
    kernel's body start, Pinned) is at build_page's entry, and has a twin in Inv, related by
    [same_obs], whose outcome differs. BodySplit asks for a split at EVERY boundary from the
-   pass's first, where the twins of a real LaTeX document differ only in what layout has
-   done before \documentclass (NOTE.md §6); PageSplit asks for one entry. A treatment is
+   pass's first, where the twins of a real LaTeX document, aligned on the input (§3), differ
+   only in what layout has done before \documentclass (NOTE.md §6); PageSplit asks for one entry. A treatment is
    Outside on such a d (Proofs.v, treatment_outside_if_page_split), through
    page_segments_stmt's second conjunct. Version 12 (review 11, R11F-1): the outcomes
    compared are the GRADED ones (GradedIn), on any pass the protocol runs, in its role;

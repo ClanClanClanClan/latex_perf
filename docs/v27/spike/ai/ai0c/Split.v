@@ -27,7 +27,7 @@
    no_reached_split). Here AI-7's twin relation (AI0c.v §3) is [bit_twin]: two
    configurations are twins iff they differ at most in the bit. This is the toy's own
    instance of the abstract relation, for its own step*, not pdfTeX_L's generated twin of
-   AI0c.v §3 (version 11). The twin of d0's body
+   AI0c.v §3 (since version 11). The twin of d0's body
    start, [twin0], has the same program point, position and io and the other bit: no run
    reaches it (twin_unreached). Inv is the one admissible invariant for this [twin]
    (Proofs.v, inv_determined): the configurations a run reaches from a reached

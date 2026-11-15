@@ -5,6 +5,13 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 12 (part 1; review 11, R11F-1, NOTE.md §2): the kernel class states only what
+   the protocol consumes: a pass the loop may retry is read for whether its rc is 0 and for
+   the files it leaves, so a summary may end it with EndsRc (§7) and the fold with PEndedRc,
+   and retry makes the job Outside (WUngraded) only where it would grade such a pass (§8);
+   kpass_exact_stmt asks the triple exact only where it is stated (§10); and BodySplit and
+   PageSplit compare the GRADED outcome (GradedIn, §10b), on any pass the protocol runs in
+   its role (RunsAs), not the first pass's (rc, pdf, err).
    VERSION 11. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
@@ -202,6 +209,21 @@ Inductive LoopRel {St : Type} (P : St -> PassOut St -> Prop)
 | lr_confirm : forall k s pdf err s' rc2 pdf2 err2 s'',
     P s (PO 0 pdf err s') -> P s' (PO rc2 pdf2 err2 s'') ->
     LoopRel P k s (verdict_of rc2 pdf2) err2.
+
+(* Version 12 (review 11, R11F-1): the protocol's CONTINUATION once the loop's pass k has
+   ended with [po], rule for rule LoopRel's from that pass's outcome on: the verdict and
+   cause if it failed on the last pass, another pass of the loop if it failed earlier, the
+   confirming pass if its rc is 0. So LoopRel P k s v e holds iff P s po for some po with
+   LoopAfter P k po v e (Proofs.v, looprel_after). §10b grades a configuration by it. *)
+Inductive LoopAfter {St : Type} (P : St -> PassOut St -> Prop) (k : nat)
+  : PassOut St -> Verdict -> option ErrInfo -> Prop :=
+| la_fail_last : forall rc pdf err s',
+    rc <> 0 -> S k = max_passes -> LoopAfter P k (PO rc pdf err s') (VFails rc pdf) err
+| la_retry : forall rc pdf err s' v e,
+    rc <> 0 -> (S k < max_passes)%nat -> LoopRel P (S k) s' v e ->
+    LoopAfter P k (PO rc pdf err s') v e
+| la_confirm : forall pdf err s' rc2 pdf2 err2 s'',
+    P s' (PO rc2 pdf2 err2 s'') -> LoopAfter P k (PO 0 pdf err s') (verdict_of rc2 pdf2) err2.
 
 (* One pass of document d from files fs: the job HALTS. The model has ONE modelled exit,
    uexit from web2c's do_final_end, which exits 1 if history is error_message_issued or
@@ -704,17 +726,31 @@ Definition Delta : Type := list (Z * (Z * Z)).   (* capacity global, (peak, end)
      the abstract write set w applied; d gives the capacity increments FROM the use-site
      state, so they may grow with the arguments' sizes (§2.2: "affine in the argument's
      size"; review 3, F10);
-   - [Ends rc pdf err w]: the job halts inside the segment, and the pass's abstract files
-     are the use-site state's with w applied (earlier \immediate\writes kept, F8);
+   - [Ends rc pdf err w]: the job halts inside the segment with exactly (rc, pdf, err), and
+     the pass's abstract files are the use-site state's with w applied (earlier
+     \immediate\writes kept, F8);
+   - [EndsRc rc0 w] (version 12; review 11, R11F-1): the job halts inside the segment, its
+     rc is 0 iff rc0, and the files are as for Ends; NOTHING is said of rc's value, the PDF
+     or the first error. That is all the protocol reads of a pass it does not grade: the
+     oracle's loop reads such a pass's rc only as 0 or not, to confirm or to retry, and
+     hands on the files it leaves (LoopRel's lr_retry and lr_confirm, §1); it grades only the
+     confirming pass, and the last pass when it fails, and with max_passes = 3 never the
+     first. A pass the loop grades must end in Ends: retry (§8) makes the job Outside
+     (WUngraded) where it would grade an EndsRc pass. Version 11 had Ends only, so a kernel
+     had to state every pass's exact (rc, pdf, err): on review 11's lo0, whose first pass's
+     error moves with the line breaks while its verdict and cause do not, no treatment
+     could decide it;
    - [Hole i j w_h k]: the j-th time from here that the engine pushes a parameter level
      holding argument i's tokens, in the state the use-site state becomes under w_h; k
      gives the rest of the segment from the state where that level is popped. *)
 Inductive Res (Wr A : Type) : Type :=
 | Post (w : Wr) (d : A -> Delta)
 | Ends (rc : Z) (pdf : bool) (err : option ErrInfo) (w : Wr)
+| EndsRc (rc0 : bool) (w : Wr)
 | Hole (i j : nat) (w_h : Wr) (k : A -> Res Wr A).
 Arguments Post {Wr A} w d.
 Arguments Ends {Wr A} rc pdf err w.
+Arguments EndsRc {Wr A} rc0 w.
 Arguments Hole {Wr A} i j w_h k.
 
 Record Seg (SK : Type) : Type := mkSeg { sg_kind : SK; sg_args : list Arg }.
@@ -781,15 +817,21 @@ Arguments k_occurs {L R} k _ _ _.      Arguments k_segend {L R} k _ _ _ _.
 Arguments k_body_start {L R} k _ _ _.  Arguments k_inst {L R} k _.
 Arguments k_copy_ptr {L R} k _ _.
 
+(* WUngraded (version 12): the loop would grade a pass the kernel ended with EndsRc. *)
 Inductive Why : Type :=
 | WFuel | WCut | WNoEnd | WHole | WNoSummary | WTooManyCases | WNoCase | WUndecided
-| WCapacity | WPreamble | WParse.
+| WCapacity | WPreamble | WParse | WUngraded.
 
+(* One abstract pass: Outside; ended with exactly (rc, pdf, err) and abstract files (from
+   an Ends); or ended with rc 0 iff rc0 and abstract files, nothing else stated (from an
+   EndsRc; version 12, review 11, R11F-1). *)
 Inductive PassRes (F : Type) : Type :=
 | POutside (w : Why)
-| PEnded (rc : Z) (pdf : bool) (err : option ErrInfo) (files : F).
+| PEnded (rc : Z) (pdf : bool) (err : option ErrInfo) (files : F)
+| PEndedRc (rc0 : bool) (files : F).
 Arguments POutside {F} w.
 Arguments PEnded {F} rc pdf err files.
+Arguments PEndedRc {F} rc0 files.
 
 Inductive KVerdict : Type :=
 | KReady | KNotReady (rc : Z) (pdf : bool) (err : option ErrInfo) | KOutside (w : Why).
@@ -797,7 +839,10 @@ Inductive KVerdict : Type :=
 Definition kverdict_of (rc : Z) (pdf : bool) (err : option ErrInfo) : KVerdict :=
   if (rc =? 0) && pdf then KReady else KNotReady rc pdf err.
 
-(* The protocol's loop over an abstract pass, case for case as run_to_fixpoint. *)
+(* The protocol's loop over an abstract pass, case for case as run_to_fixpoint. Version 12
+   (review 11, R11F-1): a PEndedRc pass is read as LoopRel reads a pass it may retry, for
+   whether its rc is 0 and for its files; where the loop would GRADE it (as the confirming
+   pass, or as the last pass when it fails) the job is Outside, WUngraded. *)
 Fixpoint retry {Fx : Type} (pass : Fx -> PassRes Fx) (left : nat) (f : Fx) : KVerdict :=
   match left with
   | O => KOutside WFuel
@@ -809,10 +854,23 @@ Fixpoint retry {Fx : Type} (pass : Fx -> PassRes Fx) (left : nat) (f : Fx) : KVe
         match pass f' with
         | POutside w => KOutside w
         | PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2
+        | PEndedRc _ _ => KOutside WUngraded
         end
       else
         match left' with
         | O => KNotReady rc pdf err
+        | S _ => retry pass left' f'
+        end
+    | PEndedRc rc0 f' =>
+      if rc0 then
+        match pass f' with
+        | POutside w => KOutside w
+        | PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2
+        | PEndedRc _ _ => KOutside WUngraded
+        end
+      else
+        match left' with
+        | O => KOutside WUngraded
         | S _ => retry pass left' f'
         end
     end
@@ -901,6 +959,7 @@ with res (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) (r : Res (kWr K) (
     | Post w d =>
         if k_cap_ok K a (d a) then fold n' B fr (k_apply K a w) else POutside WCapacity
     | Ends rc pdf err w => PEnded rc pdf err (k_files K (k_apply K a w))
+    | EndsRc rc0 w => PEndedRc rc0 (k_files K (k_apply K a w))
     | Hole _ _ w_h k =>
       let a_h := k_apply K a w_h in fold n' B ((k_depth K a_h, k) :: fr) a_h
     end
@@ -1019,6 +1078,11 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
       exists st, HaltsBefore R endP (fun _ => True) c rc st /\
                  ob_pdf O st = pdf /\ ob_err O st = err /\
                  k_gamma_files K (k_files K (k_apply K a w)) (ob_files O st)
+  | EndsRc rc0 w =>
+      (* the same, with rc 0 iff rc0: rc's value, the PDF and the first error are not
+         stated (version 12; review 11, R11F-1) *)
+      exists rc st, HaltsBefore R endP (fun _ => True) c rc st /\ (rc =? 0) = rc0 /\
+                    k_gamma_files K (k_files K (k_apply K a w)) (ob_files O st)
   | Hole i j w_h k =>
       (* the j-th push from c, before the segment's end, of a parameter level holding
          argument i's tokens [admission: which push, and its tokens]; it is pushed in
@@ -1251,12 +1315,21 @@ Record DesignRequirements : Prop := mkDesign {
 
 (* ======================================================================== §10 theorems *)
 
+(* One pass is exact where the kernel ends it, from every file system its abstract files
+   allow: the triple exactly where the kernel states it (PEnded), whether rc is 0 where it
+   states only that (PEndedRc; version 12, review 11, R11F-1), and the files in γ either
+   way. The first conjunct is version 11's statement. *)
 Definition kpass_exact_stmt : Prop :=
   Obligations ->
-  forall d cfg B f rc pdf err f',
+  (forall d cfg B f rc pdf err f',
     k_parse K d = Some (cfg, B) -> kpass L R K cfg B f = PEnded rc pdf err f' ->
     forall fs, k_gamma_files K f fs ->
-      exists fs', Pass E O W d fs (PO rc pdf err fs') /\ k_gamma_files K f' fs'.
+      exists fs', Pass E O W d fs (PO rc pdf err fs') /\ k_gamma_files K f' fs') /\
+  (forall d cfg B f rc0 f',
+    k_parse K d = Some (cfg, B) -> kpass L R K cfg B f = PEndedRc rc0 f' ->
+    forall fs, k_gamma_files K f fs ->
+      exists rc pdf err fs', Pass E O W d fs (PO rc pdf err fs') /\ (rc =? 0) = rc0 /\
+                             k_gamma_files K f' fs').
 
 Definition is_outside (v : KVerdict) : bool :=
   match v with KOutside _ => true | _ => false end.
@@ -1542,11 +1615,23 @@ End Judgement.
      on each member, TwinsHalt, and not a statement about the battery's reach. It is not
      global: a layout-dependent loop in one document forbids no other document's PASS.
    - WHAT CLOSURE BUYS (Proofs.v, treatment_outside_if_split): a treatment is Outside on
-     d whenever every boundary where its body could start on d's first pass (NotLate)
-     has a twin in Inv, related by [same_obs], with both runs halting and with different
-     (rc, pdf, err) (BodySplit). So the KILL fires there (kill_of_split; Split.v builds
-     one over a twin that no run reaches). BodySplit is about the FIRST pass's outcome
-     only: a split that shows only through a later pass's files is outside it. On real
+     d whenever, on some pass the protocol runs on d, every boundary where its body could
+     start (NotLate) has a twin in Inv, related by [same_obs], whose GRADED outcome differs
+     (BodySplit). So the KILL fires there (kill_of_split; Split.v builds one over a twin
+     that no run reaches). THE GRADED OUTCOME (version 12; review 11, R11F-1): the run from
+     each configuration halts, and the protocol goes on as LoopRel does, from the files
+     that run leaves, to the (verdict, cause) the oracle grades (GradedIn, below): after a
+     pass of the loop (PassRole RLoop k) it confirms or retries, and on the confirming pass
+     (RConfirm) the run's own (rc, pdf) is the verdict. Version 11 compared the FIRST
+     pass's (rc, pdf, err), which the protocol never grades: so it counted a split in an
+     error the protocol throws away (review 11's lo0/lo1, NOTE.md §6; Sentinels.v §H (a)),
+     and it missed a split that shows only through a later pass's files, which the graded
+     outcome counts (Sentinels.v §H (b)). The split may be on ANY pass the protocol runs
+     (RunsAs), not only the first [I from R: where no pass writes a file every pass of d is
+     the same run, so a first-pass twin is followed by passes that behave as d's own and,
+     whatever its rc, gets d's graded outcome: with the first pass alone, none of the toys
+     (Split.v, Sentinels.v §C, §F, §G) had a split; the confirming pass's own outcome is
+     graded, and it has twins like every pass]. On real
      LaTeX BodySplit FAILS (review 10, R10F-3) [I from M: review 10's constructed
      startstate.tex and box27.log found only \@arstrutbox laid out before
      \documentclass]: under §3's twin the twins of a pass's first boundary differ only in
@@ -1738,6 +1823,11 @@ Definition ev_shape (e : option LevelEvent) : option (bool * nat) :=
 Definition disp_shape (o : option (option (Z * Z * Z))) : option (option Z) :=
   option_map (option_map (fun p => fst (fst p))) o.
 
+(* Version 12 (review 11, R11F-1): the role of a pass in the protocol: the loop's pass k
+   (from 0), whose rc decides whether the loop confirms or retries, or the confirming pass,
+   whose (rc, pdf) is the verdict. *)
+Inductive PassRole : Type := RLoop (k : nat) | RConfirm.
+
 Section Treatment.
 Variables (E : Engine) (O : Observation) (W : World) (L : Layout) (R : Resumable)
           (Inv : conf R -> Prop) (same_obs : conf R -> conf R -> Prop).
@@ -1866,37 +1956,75 @@ Definition ai0c_kill_stmt (d : Doc) : Prop :=
                            Pinned K0 /\ is_outside (decide_doc L R K0 d) = false) /\
   (forall K : Kernel L R, Treatment K -> is_outside (decide_doc L R K d) = true).
 
-(* How the run from c ends. *)
+(* How the run from c ends. Since version 12 no split reads it (the graded outcome below
+   replaced it); Proofs.v's runends_functional and Sentinels.v §H's version-11 split
+   (PageSplit11) do. *)
 Definition RunEnds (c : conf R) (rc : Z) (pdf : bool) (err : option ErrInfo) : Prop :=
   exists st, HaltsBefore R (fun _ => False) (fun _ => True) c rc st /\
              ob_pdf O st = pdf /\ ob_err O st = err.
 
-(* d's body-start classes are SPLIT on its first pass: every boundary where a pinned
-   kernel's body could start has a twin in Inv, related by [same_obs], and the runs from
-   both halt with different outcomes. The twin need not be reached by any run. *)
-Definition BodySplit (d : Doc) : Prop :=
-  forall c, NotLate d (pass_io W d (io_fs (w_doc_io W d))) c -> AtBoundary L R c ->
-    exists c', Inv c' /\ same_obs c c' /\
-      exists rc pdf err rc' pdf' err',
-        RunEnds c rc pdf err /\ RunEnds c' rc' pdf' err' /\
-        ~ (rc = rc' /\ pdf = pdf' /\ err = err').
+(* Version 12 (review 11, R11F-1): the protocol on d runs the loop's pass k (from 0) from
+   files fs: the first from d's own files, and the next after a pass of the loop that fails
+   while passes remain (LoopRel's lr_retry). *)
+Inductive LoopPass (d : Doc) : nat -> fsnap -> Prop :=
+| lp_first : LoopPass d 0 (io_fs (w_doc_io W d))
+| lp_next : forall k fs rc pdf err fs',
+    LoopPass d k fs -> Pass E O W d fs (PO rc pdf err fs') -> rc <> 0 ->
+    (S k < max_passes)%nat -> LoopPass d (S k) fs'.
 
-(* Version 11 (review 10, R10F-3): d is split at a PAGE BUILDER ENTRY on its first pass: some
-   configuration c_s that the first pass reaches after a statement body start c_b (so at
-   or after every pinned kernel's body start, Pinned) is at build_page's entry, and has a
-   twin in Inv, related by [same_obs], with both runs halting with different outcomes.
-   BodySplit asks for a split at EVERY boundary from the pass's first, where the twins of a
-   real LaTeX document differ only in what layout has done before \documentclass (NOTE.md
-   §6); PageSplit asks for one entry. A treatment is Outside on such a d (Proofs.v,
-   treatment_outside_if_page_split), through page_segments_stmt's second conjunct. *)
+(* The protocol on d runs a pass in role ro from files fs: the loop's pass k, or the
+   confirming pass after a pass of the loop with rc 0 (LoopRel's lr_confirm). *)
+Definition RunsAs (d : Doc) (ro : PassRole) (fs : fsnap) : Prop :=
+  match ro with
+  | RLoop k => LoopPass d k fs
+  | RConfirm => exists k fs0 pdf err, LoopPass d k fs0 /\ Pass E O W d fs0 (PO 0 pdf err fs)
+  end.
+
+(* THE GRADED OUTCOME of the run from c, as a pass in role ro of d (version 12; review 11,
+   R11F-1): the run from c halts with (rc, st), and the protocol goes on exactly as
+   LoopRel does from there: after the loop's pass k, by LoopAfter (§1) from the files st
+   leaves (ob_files): the confirming pass if rc = 0, another pass while passes remain, else
+   the verdict VFails rc pdf with this pass's error; as the confirming pass, the run's own
+   (rc, pdf) is the verdict and its error the cause. (v, e) is what the oracle grades and
+   the cause beside it. The passes after c's are pdfTeX's own (Pass): a twin's run differs
+   from c's only up to its halt, and it hands on the files it leaves. On the pass's real run
+   it is the protocol's outcome (Proofs.v, graded_from_start). *)
+Definition GradedIn (d : Doc) (ro : PassRole) (c : conf R) (v : Verdict) (e : option ErrInfo)
+    : Prop :=
+  exists rc st, HaltsBefore R (fun _ => False) (fun _ => True) c rc st /\
+    match ro with
+    | RLoop k => LoopAfter (Pass E O W d) k (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st)) v e
+    | RConfirm => v = verdict_of rc (ob_pdf O st) /\ e = ob_err O st
+    end.
+
+(* d's body-start classes are SPLIT on a pass the protocol runs (version 12: on any such
+   pass, in its role; version 11: on the first): every boundary of that pass where a pinned
+   kernel's body could start has a twin in Inv, related by [same_obs], and the GRADED
+   outcomes of the two differ. The twin need not be reached by any run. *)
+Definition BodySplit (d : Doc) : Prop :=
+  exists ro fs, RunsAs d ro fs /\
+  forall c, NotLate d (pass_io W d fs) c -> AtBoundary L R c ->
+    exists c', Inv c' /\ same_obs c c' /\
+      exists v e v' e',
+        GradedIn d ro c v e /\ GradedIn d ro c' v' e' /\ ~ (v = v' /\ e = e').
+
+(* Version 11 (review 10, R10F-3): d is split at a PAGE BUILDER ENTRY: some configuration
+   c_s that a pass reaches after a statement body start c_b (so at or after every pinned
+   kernel's body start, Pinned) is at build_page's entry, and has a twin in Inv, related by
+   [same_obs], whose outcome differs. BodySplit asks for a split at EVERY boundary from the
+   pass's first, where the twins of a real LaTeX document differ only in what layout has
+   done before \documentclass (NOTE.md §6); PageSplit asks for one entry. A treatment is
+   Outside on such a d (Proofs.v, treatment_outside_if_page_split), through
+   page_segments_stmt's second conjunct. Version 12 (review 11, R11F-1): the outcomes
+   compared are the GRADED ones (GradedIn), on any pass the protocol runs, in its role;
+   version 11 compared the first pass's (rc, pdf, err) (Sentinels.v's PageSplit11). *)
 Definition PageSplit (d : Doc) : Prop :=
-  exists c_b c_s,
-    Reach R (start R (pass_io W d (io_fs (w_doc_io W d)))) c_b /\ BodyStart d c_b /\
+  exists ro fs c_b c_s, RunsAs d ro fs /\
+    Reach R (start R (pass_io W d fs)) c_b /\ BodyStart d c_b /\
     Reach R c_b c_s /\ PageStart R c_s /\
     exists c', Inv c' /\ same_obs c_s c' /\
-      exists rc pdf err rc' pdf' err',
-        RunEnds c_s rc pdf err /\ RunEnds c' rc' pdf' err' /\
-        ~ (rc = rc' /\ pdf = pdf' /\ err = err').
+      exists v e v' e',
+        GradedIn d ro c_s v e /\ GradedIn d ro c' v' e' /\ ~ (v = v' /\ e = e').
 
 End Treatment.
 
@@ -1966,6 +2094,40 @@ Definition toy_confirm_cause (f : nat) : PassRes nat :=
 Example confirming_cause :
   protocol_loop toy_confirm_cause O = KNotReady 1 false (Some (mkErr [9] [] None)) := eq_refl.
 
+(* Version 12 (review 11, R11F-1): passes the kernel ends with PEndedRc, stating only whether
+   rc is 0 and the files. Review 11's lo0 shape: pass 1 fails with an error the kernel does
+   not state, pass 2 has rc 0, the confirming pass 3 compiles: Compiles. *)
+Definition toy_lo (f : nat) : PassRes nat :=
+  match f with O => PEndedRc false 1%nat | _ => PEnded 0 true None (S f) end.
+Example lo_retry : protocol_loop toy_lo O = KReady := eq_refl.
+
+(* - An ungraded pass with rc 0 is followed by the confirming pass, which is graded. *)
+Definition toy_rc0_first (f : nat) : PassRes nat :=
+  match f with
+  | O => PEndedRc true 1%nat | _ => PEnded 1 false (Some (mkErr [7] [] None)) (S f) end.
+Example rc0_ungraded_then_graded :
+  protocol_loop toy_rc0_first O = KNotReady 1 false (Some (mkErr [7] [] None)) := eq_refl.
+
+(* - The loop grades the last pass when it fails: an ungraded one there is Outside. *)
+Definition toy_rc_last (f : nat) : PassRes nat := PEndedRc false (S f).
+Example ungraded_last : protocol_loop toy_rc_last O = KOutside WUngraded := eq_refl.
+
+(* - The loop grades the confirming pass: an ungraded one there is Outside, after an exact
+     rc-0 pass and after an ungraded one alike. *)
+Definition toy_rc_confirm (f : nat) : PassRes nat :=
+  match f with O => PEnded 0 true None 1%nat | _ => PEndedRc true (S f) end.
+Example ungraded_confirm : protocol_loop toy_rc_confirm O = KOutside WUngraded := eq_refl.
+Definition toy_rc_confirm2 (f : nat) : PassRes nat := PEndedRc true (S f).
+Example ungraded_confirm2 : protocol_loop toy_rc_confirm2 O = KOutside WUngraded := eq_refl.
+
+(* - An ungraded failing pass does not end the loop early: fails, fails (both ungraded), rc 0
+     on pass 3, confirming pass 4 fails. *)
+Definition toy_rc_four (f : nat) : PassRes nat :=
+  match f with
+  | O | 1%nat => PEndedRc false (S f) | 2%nat => PEnded 0 true None 3%nat
+  | _ => PEnded 1 true None (S f) end.
+Example ungraded_four : protocol_loop toy_rc_four O = KNotReady 1 true None := eq_refl.
+
 (* The relational loop over a deterministic pass function. *)
 Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) : Prop :=
   match p s, o with
@@ -1982,10 +2144,15 @@ Definition rel_of {Fx : Type} (p : Fx -> PassRes Fx) (s : Fx) (o : PassOut Fx) :
    Outside after the last), whose expected verdicts were generated by running
    _oracle.py's own run_to_fixpoint on mocked passes (gen_loop_table.py). The named tests
    alone let two natural wrong loops through (review 5, R5C-4, A5-2); mutants/mutants.sh
-   changes retry seven ways and checks that the table refuses each. Proofs.v also shows,
-   from LoopRel's functionality, that no toy has a second verdict. *)
+   changes retry eight ways and checks that the table refuses each. Proofs.v also shows,
+   from LoopRel's functionality, that no toy has a second verdict. Version 12 (review 11,
+   R11F-1): the agreement is for every pass function that states every pass's triple (no
+   PEndedRc, which rel_of relates to no outcome: the oracle has no such pass); retry's
+   PEndedRc branches are tested by the named tests above, and their soundness against
+   LoopRel over the engine's passes is Proofs.v's retry_sound and decider_exact. *)
 Definition loop_rel_agrees_stmt : Prop :=
   forall (Fx : Type) (p : Fx -> PassRes Fx) (f0 : Fx),
+    (forall f rc0 f', p f <> PEndedRc rc0 f') ->
     (protocol_loop p f0 = KReady <-> exists e, LoopRel (rel_of p) 0 f0 VCompiles e) /\
     (forall rc pdf err,
        protocol_loop p f0 = KNotReady rc pdf err <-> LoopRel (rel_of p) 0 f0 (VFails rc pdf) err).

@@ -24,6 +24,10 @@
 #   j7: on the budget's last pass, an rc 0 without a PDF is final
 #   j8: an Outside confirming pass loses its reason (KOutside WNoSummary); LoopTable.v's
 #       toy says WUndecided past the sequence and its EOut rows expect it (review 6, A6-5)
+# Version 12 (review 11, R11F-1): retry has a second branch, for a PEndedRc pass, and every
+# confirming-pass match a PEndedRc case; each mutant changes the PEnded branch, which is the
+# one the oracle's table exercises (j2's pattern holds the new case), and RefuteM1-3 give
+# loop_rel_agrees_stmt's new premise (every pass's triple stated) for their toys.
 set -u
 here=${0:a:h}
 cd $here/..
@@ -70,7 +74,7 @@ done
 jmutate() {  # $1 = mutant, $2 = directory
   case $1 in
     j1) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
-    j2) perl -0pi -e 's/(      if rc =\? 0 then\n)(        match pass f\x27 with\n        \| POutside w => KOutside w\n        \| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2\n        end\n)/$1        match left\x27 with\n        | O => kverdict_of rc pdf err\n        | S _ =>\n$2        end\n/' $2/AI0c.v ;;
+    j2) perl -0pi -e 's/(      if rc =\? 0 then\n)(        match pass f\x27 with\n        \| POutside w => KOutside w\n        \| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2\n        \| PEndedRc _ _ => KOutside WUngraded\n        end\n)/$1        match left\x27 with\n        | O => kverdict_of rc pdf err\n        | S _ =>\n$2        end\n/' $2/AI0c.v ;;
     j3) perl -0pi -e 's/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err/' $2/AI0c.v ;;
     j4) perl -0pi -e 's/      if rc =\? 0 then\n        match pass f\x27 with/      if (rc =? 0) && pdf then\n        match pass f\x27 with/' $2/AI0c.v ;;
     j5) perl -0pi -e 's/\| PEnded rc2 pdf2 err2 _ => kverdict_of rc2 pdf2 err2/| PEnded rc2 pdf2 err2 f2 => if (rc2 =? 0) && pdf2 then kverdict_of rc2 pdf2 err2 else match left\x27 with O => kverdict_of rc2 pdf2 err2 | S _ => retry pass left\x27 f2 end/' $2/AI0c.v ;;

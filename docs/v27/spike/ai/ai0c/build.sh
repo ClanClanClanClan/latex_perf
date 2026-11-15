@@ -14,7 +14,10 @@
 #                KILL that only adm_obs_upper refutes where twin is not equality (version 10);
 #                that KILL rebuilt on a document that is a PASS under the admissible
 #                equivalence, and a KILL through a page builder split that BodySplit cannot
-#                give and version 10's dr_page loses (version 11)
+#                give and version 10's dr_page loses (version 11); on lo0's shape no KILL
+#                where version 11's class (every pass's triple exact) gives one, and a KILL
+#                through the second pass's files that version 11's first-pass split misses
+#                (version 12)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every

@@ -1,4 +1,9 @@
-(* AI-0c part 1, version 11 (as version 10 but for this header's twin sentence and dr_page's
+(* AI-0c part 1, version 12 (review 11, R11F-1): the split is in the GRADED outcome, on d0's
+   CONFIRMING pass (split_confirm, split_body): there the unreached twin's rc 1 is the verdict
+   VFails 1 true against VCompiles. On d0's first pass the same twin is no split: the loop
+   retries its rc 1 and the next passes are d0's own, which compile (no toy pass writes a
+   file). Everything else below is version 11's.
+   Version 11 (as version 10 but for this header's twin sentence and dr_page's
    second conjunct in k0_design; version 10 added its records' eliminators, l.48-50): the
    KILL FIRES where, and only because, what the observer equivalence forgets decides the
    outcome, over a twin in part (3)'s invariant that NO RUN REACHES (review 5, R5M-1,
@@ -370,11 +375,23 @@ Proof.
     split; reflexivity.
 Qed.
 
-(* The only boundary where a pinned kernel's body can start on d0's first pass is the
-   configuration after the first step, and its twin, which no run reaches, halts with
-   rc 1 where d0's run halts with rc 0. *)
-Lemma split_body : BodySplit Osplit Wtoy Lsplit Rsplit Isplit obs_split d0.
+(* d0's first pass has rc 0, so the protocol confirms it with a second pass from the files
+   the first leaves (none): that pass's role is RConfirm (version 12; review 11, R11F-1). *)
+Lemma split_confirm : RunsAs Esplit Osplit Wtoy d0 RConfirm [].
 Proof.
+  exists 0%nat, (io_fs (w_doc_io Wtoy d0)), true, None. split; [apply lp_first|].
+  exists 3%nat, 0, (halt_st x0). split; reflexivity.
+Qed.
+
+(* The only boundary where a pinned kernel's body can start on d0's confirming pass is the
+   configuration after the first step, and its twin, which no run reaches, halts with
+   rc 1 where d0's run halts with rc 0: the protocol grades VFails 1 true against
+   VCompiles. Version 12 (review 11, R11F-1): the split is in the GRADED outcome. On d0's
+   FIRST pass the same twin is no split: its rc 1 makes the loop retry, and the next
+   passes are d0's own, which compile (Proofs.v's GradedIn; AI0c.v §10b). *)
+Lemma split_body : BodySplit Esplit Osplit Wtoy Lsplit Rsplit Isplit obs_split d0.
+Proof.
+  exists RConfirm, []. split; [exact split_confirm|].
   intros c Hnl _.
   assert (Hc : c = body0).
   { inversion Hnl as [c0 c2 _ Hs Heq | c0 c2 c' _ Hs _ Hu]; subst; cbn in Hs; injection Hs as <-.
@@ -382,9 +399,9 @@ Proof.
     - exfalso. inversion Hu as [c3 c4 Hq _ _ | c3 c4 c5 Hq _ _ _]; subst;
         exact (Hq (proj2 (c1_body_start d0 _ 1 17 pos_d0))). }
   subst c. exists twin0. split; [exact twin0_inv|]. split; [repeat split|].
-  exists 0, true, None, 1, true, None. split; [|split].
-  - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
-  - exists (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|auto].
+  exists VCompiles, None, (VFails 1 true), None. split; [|split].
+  - exists 0, (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|]. split; reflexivity.
+  - exists 1, (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|]. split; reflexivity.
   - intros [H _]. discriminate.
 Qed.
 

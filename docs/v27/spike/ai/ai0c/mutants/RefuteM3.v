@@ -7,7 +7,9 @@ Definition toy_late (f : nat) : PassRes nat :=
   if Nat.ltb f 3 then PEnded 1%Z false None (S f) else PEnded 0%Z true None (S f).
 Theorem m3_wrong : ~ loop_rel_agrees_stmt.
 Proof.
-  intros H. destruct (H nat toy_late 0%nat) as [[_ Hr] _].
+  intros H. destruct (H nat toy_late 0%nat
+                   ltac:(intros f rc0 f' Hx; unfold toy_late in Hx; destruct (Nat.ltb f 3); discriminate Hx))
+    as [[_ Hr] _].
   assert (D : exists e, LoopRel (rel_of toy_late) 0 0%nat VCompiles e).
   { exists None.
     eapply lr_retry with (rc := 1%Z) (pdf := false) (err := None) (s' := 1%nat); [repeat split|discriminate|cbv; auto|].

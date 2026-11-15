@@ -728,50 +728,125 @@ OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 10, an
        kernel decides it; it is not global. A layout-dependent loop in one document forbids
        no other document's PASS. It is F21's grading precondition as a Coq obligation on
        each member (§4 F21, §6).
-   - **What closure buys** (`treatment_outside_if_split`, Proofs.v l.937). A treatment is
-     Outside on d whenever every NotLate boundary of d's first pass has a twin in Inv that
-     `same_obs` relates to it, with both runs halting with different (rc, pdf, first error)
-     (`BodySplit`, AI0c.v l.1877). Then the KILL fires (`kill_of_split`, Proofs.v l.974).
-     - The proof uses the closure of γ toward halting twins, the pin,
-       `admissible_boundary`, the run lemmas on Inv, and that a run ends in one way
-       (`runends_functional`, l.832).
-     - `BodySplit` is about the FIRST pass's outcome only: a split that shows only through
-       a later pass's files is outside it (review 6, R6M-2).
+   - **The kernel class states only what the protocol consumes** (version 12; review 11,
+     R11F-1). The protocol GRADES one pass's (rc, pdf, err): the confirming pass, after a
+     pass with rc 0, or the loop's last pass when it fails (LoopRel, AI0c.v l.190-205). From
+     every other pass it reads only whether rc is 0 and the files the pass leaves, and with
+     `max_passes` = 3 it never grades the first [R]. Version 11's class made a kernel state
+     every pass's exact triple (`Ends rc pdf err w`, `PEnded`, `kpass_exact_stmt`). So on a
+     document whose first-pass error moves with layout while its verdict and cause do not
+     (review 11's lo0, §6), no treatment could decide it, and "every treatment is Outside"
+     held for a reason the oracle never sees. Version 12:
+     - `Res` has `EndsRc rc0 w` (AI0c.v l.749): the job halts inside the segment, its rc is
+       0 iff rc0, the files are as for `Ends`, and nothing is said of rc's value, the PDF or
+       the error (its `SoundRes` case, l.1081). The fold ends such a pass with `PEndedRc rc0
+       files` (`PassRes`, l.828; `res`, l.962).
+     - `retry` (l.846) reads a `PEndedRc` pass as LoopRel reads a pass it may retry: rc0
+       chooses between the confirming pass and another pass of the loop. Where the loop would
+       GRADE it, as the confirming pass or as the last pass when it fails, the job is Outside
+       with the new reason `WUngraded` (l.821). §11's tests `lo_retry`,
+       `rc0_ungraded_then_graded`, `ungraded_last`, `ungraded_confirm`, `ungraded_confirm2`
+       and `ungraded_four` (l.2100-2128) fix each branch.
+     - `kpass_exact_stmt` (l.1322) has two conjuncts: version 11's for `PEnded`, the triple
+       exact, and one for `PEndedRc`, whether rc is 0 exact. The files are in γ in both.
+     - **Why this design** [I]. The exact constructor keeps version 11's meaning, so every
+       existing kernel, the loop table and the mutants stand unchanged; the new one states
+       exactly what lr_retry and lr_confirm consume. The brief's alternative, one ended
+       constructor with an optional triple, would carry an rc0 beside a stated rc, which
+       could disagree. `loop_rel_agrees_stmt` (l.2153) now quantifies over pass functions
+       that state every triple, since `rel_of` relates a `PEndedRc` pass to no outcome (the
+       oracle has none). The `PEndedRc` branches are checked by the named tests, and their
+       soundness against LoopRel over the engine's passes is `retry_sound` (Proofs.v l.824)
+       and `decider_exact`.
+     - **Re-proved with nothing admitted.** `main` and `main_trace` for every pass the fold
+       ends (Proofs.v l.398, l.503, stated through `EndsAs`, l.384); `kpass_exact_gen` and
+       `kpass_exact` (l.613, l.636); `retry_sound` (l.824), now from `cont_uniform` and
+       `retry_uniform` (l.753, l.810), which give ONE (verdict, cause) for every outcome a
+       pass result allows; `decider_exact`, the pdflatex corollaries and `decided_kpass_next`
+       (l.1468). The toys' and sentinels' kernels end their passes with `Ends` and compile
+       unchanged.
+     - **Sentinels.v §H (a)** (l.2175) is lo0's shape. `Klo` (l.2520) ends the first pass
+       with `EndsRc false` and never reads the bit. It is a treatment that decides d0
+       (`lo_treatment`, l.2623), so no KILL holds (`lo_no_kill`, l.2638). Under version 11's
+       class, stated as the weakening "a treatment with no PEndedRc pass", the KILL holds on
+       the same d0 (`lo_v11_kill`, l.2688, through version 11's split `PageSplit11`,
+       l.2432, and its proof `v11_outside_if_page_split11`, l.2446).
+   - **What closure buys** (`treatment_outside_if_split`, Proofs.v l.1223). A treatment is
+     Outside on d whenever, on some pass the protocol runs on d (`RunsAs`, AI0c.v l.1977),
+     every NotLate boundary of that pass has a twin in Inv that `same_obs` relates to it,
+     and the two have different GRADED outcomes (`BodySplit`, l.2004). Then the KILL fires
+     (`kill_of_split`, Proofs.v l.1262).
+     - **The graded outcome** (`GradedIn`, AI0c.v l.1992; version 12, review 11, R11F-1).
+       The run from the configuration halts with (rc, st), and the protocol goes on exactly
+       as LoopRel does. After the loop's pass k (role `RLoop k`, `PassRole` l.1829) it goes
+       on by `LoopAfter` (l.218) from the files st leaves: the confirming pass if rc = 0,
+       another pass while passes remain, else the verdict with this pass's error. As the
+       confirming pass (role `RConfirm`), its own (rc, pdf) is the verdict and its error the
+       cause. The passes after it are pdfTeX's own (`Pass`). `LoopPass` (l.1969) is the
+       loop's pass k from its files; `RunsAs` adds the confirming pass. On a pass's real run,
+       from its start, the graded outcome is the protocol's (`graded_from_start`,
+       `graded_protocol`, Proofs.v l.1099, l.1115); it is unique (`graded_functional`,
+       l.1086); and `looprel_after` (l.652) proves LoopAfter is LoopRel after a pass.
+     - **Why any pass, in its role** [I from R; a deviation from the brief, which defined the
+       outcome after a pass of the loop and kept the splits on the first pass]. Where no
+       pass writes a file, every pass of d is the same run. A first-pass twin, whatever its
+       rc, is then followed by passes that behave as d's own, and gets d's graded outcome.
+       So with the first pass alone, the splits of Split.v and of Sentinels.v §C, §F and §G
+       (none writes a file) were no splits, and their KILLs could not be re-proved. The
+       confirming pass is graded, and it has twins like every pass, so a treatment must be
+       closed there too. Each of those toys is now split on its CONFIRMING pass
+       (`split_confirm`, Split.v l.380; `b_confirm`, Sentinels.v l.860), where the twin's
+       rc 1 is the verdict.
+     - **The proof** uses `kernel_role` (Proofs.v l.902). A kernel that decides d follows the
+       protocol to that pass (`kernel_loop`, l.866), in an abstract file state that describes
+       the pass's files; its pass there is not Outside; and ONE (verdict, cause) is the graded
+       outcome after every outcome its pass result allows (`cont_uniform`). The proof also
+       uses the closure of γ toward the halting twin, the pin, `admissible_boundary`, `main`
+       on Inv at both configurations, and `graded_functional`. No Obligation was added: a
+       twin's later passes start from the files its run leaves, which γ_files of the kernel's
+       abstract files then holds (`EndsAs`), and `kpass_exact_stmt` quantifies over every file
+       system those allow [R: Proofs.v l.753-808].
+     - **The conservative direction** (review 6, R6M-2). Version 11 said that a split that
+       shows only through a later pass's .aux is outside BodySplit and PageSplit. Under the
+       graded outcome it is COUNTED, since a twin hands on the files it leaves. Sentinels.v
+       §H (b) proves such a KILL (`fw_page_split`, `fw_kill`, l.2903, l.2926) where version
+       11's first-pass split fails (`fw_no_split11`, l.2935).
      - `Split.v` builds a split over a twin that no run reaches (`twin_unreached`, Split.v
-       l.316).
+       l.321).
      - **On real LaTeX `BodySplit` fails** (review 10, R10F-3) [I from M: review 10's
        constructed `review10/fresh/tex/startstate.tex` and `box27.log` found one non-void box
        before `\documentclass`, box 27, LaTeX's `\@arstrutbox`]. Under version 11's twin, as
        under version 10's, the twins of a pass's first boundary differ only in what layout
        has done before it. So on a document that does not read that box before a tabular,
        the first boundary has no split, and `kill_of_split` cannot fire.
-     - **A split at one page builder entry** (version 11). `PageSplit` (AI0c.v l.1892) asks
-       for one configuration c_s on d's first pass, reached after a statement body start, at
-       build_page's entry, with a twin in Inv that `same_obs` relates to it and both runs
-       halting differently. A treatment is then Outside on d
-       (`treatment_outside_if_page_split`, Proofs.v l.991), and the KILL fires
-       (`kill_of_page_split`, l.1049), both proved with no Admitted. The proof uses the
-       pinned body start (the kernel's is at or before c_b), `main_trace` (Proofs.v l.477:
-       the fold resumes c_s in a state a' with γ a' c_s and the pass's own value from there),
-       page_segments_stmt's second conjunct (no hole is open there, so no frame), the closure
-       of γ toward the halting twin, `admissible_boundary`, `main` at both configurations,
-       and `runends_functional`. Sentinels.v §G builds one where `BodySplit` fails at the
-       first boundary (`page_no_body_split`, `page_split`, `page_kill`).
+     - **A split at one page builder entry** (version 11; graded since version 12).
+       `PageSplit` (AI0c.v l.2021) asks for one configuration c_s on a pass the protocol
+       runs, reached after a statement body start, at build_page's entry, with a twin in Inv
+       that `same_obs` relates to it and a different graded outcome. A treatment is then
+       Outside on d (`treatment_outside_if_page_split`, Proofs.v l.1281), and the KILL fires
+       (`kill_of_page_split`, l.1343), both proved with no Admitted. The proof uses
+       `kernel_role`, the pinned body start (the kernel's is at or before c_b), `main_trace`
+       (Proofs.v l.503: the fold resumes c_s in a state a' with γ a' c_s and the pass's own
+       value from there), page_segments_stmt's second conjunct (no hole is open there, so no
+       frame), the closure of γ toward the halting twin, `admissible_boundary`, `main` at
+       both configurations, and `graded_functional`. Sentinels.v §G builds one, on d0's
+       confirming pass, where `BodySplit` fails at the first boundary of every pass
+       (`page_no_body_split`, `page_split`, `page_kill`, Sentinels.v l.1946, l.1975).
      - **Why `dr_page` was strengthened, and how** [R]. AI0c.v's claim that every page
-       builder entry after the body start is a segment end (AI0c.v l.1390-1391) holds by SegEnd's
+       builder entry after the body start is a segment end (AI0c.v l.1463-1464) holds by SegEnd's
        second disjunct, not by page_segments_stmt, whose version 10 form only said that a
        segment STARTING at a PageStart ends at a PageEnd: every Post's Until, every Hole's
-       push and every Ends's HaltsBefore stops at the first entry (`strict_split`,
-       `hb_strict`, Proofs.v l.155, l.168). What it lacked was that the entry is a TOP-LEVEL
+       push and every Ends's or EndsRc's HaltsBefore stops at the first entry (`strict_split`,
+       `hb_strict`, Proofs.v l.165, l.178). What it lacked was that the entry is a TOP-LEVEL
        boundary: a hole open across it leaves a frame whose continuation is sound only on its
        own push's run, so the twin's run is decided by nothing. Version 11 strengthens
        page_segments_stmt (it did not add a DesignRequirements field) with a second conjunct:
        where γ describes an entry, `k_open` is empty and `k_popped` is None (AI0c.v
-       l.1238-1240). Under version 10's form, Sentinels.v §G's K1p, which holds a hole open
+       l.1302-1304). Under version 10's form, Sentinels.v §G's K1p, which holds a hole open
        across its split entry, is a treatment that decides the document
        (`page_weak_rest`, `page_v10_kill_refuted`). What a kernel gives up is [I]: it can
        run such an argument inline and cut at its push and its pop.
-     - `treatment_case_blind` (Proofs.v l.897) is the per-case fact behind it (R5M-5).
+     - `treatment_case_blind` (Proofs.v l.1178) is the per-case fact behind it (R5M-5).
    - **What the KILL measures is what `same_obs` forgets, on `Inv`** (R5M-2). Since version 9
      both are bounded in Coq, above and below, by `twin`. So the KILL is about LAYOUT
      exactly as far as `twin` relates only configurations that differ in what layout
@@ -2267,9 +2342,9 @@ audit finds [M: §7]).
     is the owner's to say with the size.
 - **What the KILL's split asks of real documents** [I].
   - `kill_of_split` is proved over Inv twins that no run need reach. For a pdfTeX document
-    it needs a twin that halts with another outcome at EVERY NotLate boundary of the first
-    pass. That runs from the job's start to the last boundary before the literal's `}` is
-    read.
+    it needs, on one pass the protocol runs, a twin with another GRADED outcome at EVERY
+    NotLate boundary of that pass (version 12; version 11: of the first pass). That runs
+    from the pass's start to the last boundary before the literal's `}` is read.
   - **Corrected in version 11** (review 10, R10F-3). Version 10 said here that before the
     body such twins "differ from reached configurations in node lists the document has not
     built yet". Its own twin did not allow that, and version 11's does not either: a twin
@@ -2281,12 +2356,13 @@ audit finds [M: §7]).
   - **So `BodySplit` fails on real LaTeX** [I]. For a document that does not read box 27
     before a tabular, the twins of its first boundary end alike, `BodySplit` fails there,
     and `kill_of_split`, version 10's only proved route to a KILL, cannot fire on it.
-  - **Version 11's route: `PageSplit`** (AI0c.v l.1892; Proofs.v
-    `treatment_outside_if_page_split` l.991, `kill_of_page_split` l.1049; §1.7). A split at
-    ONE page builder entry on the first pass, after a statement body start, makes every
-    treatment Outside, given page_segments_stmt's second conjunct (no hole open there).
-    Sentinels.v §G proves such a KILL where `BodySplit` fails at the first boundary, and
-    that it is lost with version 10's page_segments_stmt.
+  - **Version 11's route: `PageSplit`** (AI0c.v l.2021; Proofs.v
+    `treatment_outside_if_page_split` l.1281, `kill_of_page_split` l.1343; §1.7). A split at
+    ONE page builder entry after a statement body start makes every treatment Outside,
+    given page_segments_stmt's second conjunct (no hole open there). Since version 12 the
+    entry may be on any pass the protocol runs, and the split is in the GRADED outcome
+    (§1.7). Sentinels.v §G proves such a KILL where `BodySplit` fails at the first
+    boundary, and that it is lost with version 10's page_segments_stmt.
   - **The first real-LaTeX `PageSplit` candidate** [I from M: review 10's constructed
     `~/.cache/lp-ai0c/review10/fresh/tex/pt0.tex` and `pt1.tex`, which differ only in
     `\tolerance=9999 \looseness=0` against `\looseness=1`]. pt0's paragraph breaks into 3
@@ -2303,8 +2379,46 @@ audit finds [M: §7]).
     kernel decides pt0, and whether `same_obs` relates the two, is part (3)'s. Under the
     smaller twin of the owner decision above, the 4-line layout is pdfTeX's own choice under
     `\looseness=1` (pt1), so the candidate survives it.
-  - `BodySplit` and `PageSplit` cover the first pass's outcome only. So a split that shows
-    only through a later pass's `.aux` is outside both (review 6, R6M-2).
+  - **pt0 re-checked under the graded outcome** (version 12; review 11, R11F-1) [M: the
+    oracle's loop by hand on review 10's `pt0.tex` and `pt1.tex`, a twin's pass
+    approximated by pt1's file on that pass as review 10 argued, main.pdf, .log, .fls and
+    .fmt removed before every pass, local TL2026 pdflatex;
+    `~/.cache/lp-ai0c/v12/p1/tex/run.sh`, directories `own`, `t1`, `t2`].
+    - pt0's own protocol: pass 1 rc 0 with a PDF, so the confirming pass 2 runs: rc 0 with
+      a PDF. VCompiles, no cause.
+    - The twin on the FIRST pass (role `RLoop 0`, directory `t1`): pass 1 rc 1, no PDF,
+      `! page total over 40pt.`, and its .aux holds `\relax` only where pt0's also holds
+      `\gdef \@abspage@last{1}`. The loop retries: pass 2 rc 0 with a PDF, the confirming
+      pass 3 rc 0 with a PDF. VCompiles, no cause: the same graded outcome as pt0's, though
+      the first pass's (rc, pdf, err) and files differ. So version 11's first-pass split was
+      one the protocol throws away, of lo0's kind.
+    - The twin on the CONFIRMING pass (role `RConfirm`, directory `t2`): pass 1 (pt0's) rc 0
+      with a PDF; pass 2 rc 1, no PDF, `! page total over 40pt.`. The graded outcome is
+      VFails 1 false against pt0's VCompiles. So pt0 stays a PageSplit candidate under
+      version 12, on its confirming pass [I: that pt1's pass 2, from pt0's pass-1 files, is
+      the twin's run there; review 10 argued it for the first pass, and pass 2 differs from
+      pass 1 only in the .aux it reads].
+  - **lo0 and lo1** (review 11, R11F-1) [M: review 11's constructed
+    `~/.cache/lp-ai0c/review11/fresh/tex/e1/lo0/main.tex` and `lo1/main.tex`, which differ
+    only in `\looseness=0` against `\looseness=1`, and their `pass1.log`..`pass3.log`; re-run
+    here, `~/.cache/lp-ai0c/v12/p1/tex/`, directories `lo_own`, `lo_t1`, `lo_t2`, `lo_t3`].
+    Each sets `\textheight=40pt`, a footer that raises `! no aux yet.` while `\seen` is
+    undefined, and an `\immediate\write` of `\gdef\seen{}` to the .aux.
+    - Pass 1 of each: rc 1, no PDF, `! no aux yet.`, with context `l.17 T` (lo0) and
+      `l.15 S` (lo1); both leave the .aux `\relax`, `\gdef \seen{}`. Passes 2 and 3 of each:
+      rc 0, `main.pdf (2 pages)`. Both are VCompiles with no cause.
+    - With lo1's pass in place of lo0's on pass 1 (`lo_t1`), on pass 2 (`lo_t2`) or on the
+      confirming pass 3 (`lo_t3`), the protocol still ends VCompiles with no cause [M]. So
+      from these twins lo0 has no split in the graded outcome, on any pass, and is not a KILL
+      witness by `PageSplit` [I: the twin's run approximated by lo1's pass].
+    - Version 11 counted it: its PageSplit compared the first pass's (rc, pdf, err), which
+      differ in the error alone, and its class let no treatment state less than that error,
+      so every treatment was Outside on lo0 (review 11's R11F-1). Sentinels.v §H (a) is the
+      toy of this shape (§1.7).
+  - **A split that shows only through a later pass's `.aux`** was outside both `BodySplit`
+    and `PageSplit` through version 11 (review 6, R6M-2). Since version 12 it is counted:
+    the graded outcome goes on from the files the twin's run leaves (§1.7; Sentinels.v
+    §H (b)).
 - **No-layout KILLs.** Version 8 admitted them by design: under `Inv := True` a KILL fired
   on a toy with no layout at all. Since version 9 that KILL is refuted by either upper bound
   (Sentinels.v §C; `~/.cache/lp-ai0c/v9/repro/v9/Kill69.v`). A KILL for a reason other than

@@ -1,4 +1,8 @@
-(* AI-0c part 1, version 12 (version 11's but for two bullets of toy_admissible and of
+(* AI-0c part 1, version 13 (version 12's but for the Resumable's dret (None: the toy has no
+   decision return) and twin's legality argument, the DesignRequirements' dr_dec, and the
+   statements under pdfTeX_L: ObsAdmissible, Treatment (with DecAfterBody), LTwinsHalt, PASS and
+   KILL of §10c at every legality, and toy_pass_meaning; version 12 was version 11's but for two
+   bullets of toy_admissible and of
    toy_obs_not_admissible's chain, for ObsAdmissible's bounds over twinK, which is equality
    here; version 11's was 10's but for dr_page's second conjunct in toy_design and the twin
    sentence below): the Obligations, the DesignRequirements and the Treatment
@@ -73,7 +77,8 @@ Definition Rdeep : Resumable :=
   mkRes dconf dstore (fun x => (x, O)) dstep
         (fun c => if Nat.eqb (snd c) 0 then None else Some None)
         (fun _ => None) (fun _ => None) (fun _ => None)
-        (fun c c' => c = c').                  (* twin: no node lists, so equality *)
+        (fun _ => None)
+        (fun _ => (fun c c' => c = c')).                  (* twin: no node lists, so equality *)
 
 Lemma dstep_eq : forall c, step Rdeep c = dstep c.
 Proof. reflexivity. Qed.
@@ -353,7 +358,7 @@ Proof.
     destruct pre as [|e pre].
     + injection Hcs as _ <- _. cbn. destruct c as [x n].
       exists (toy_halt_state x). split; [|split; [reflexivity|split; [reflexivity|exact I]]].
-      apply toy_halts_from. intros c' [Hs|[Hp|[d [Hd _]]]]; [exact Hs|discriminate|exact Hd].
+      apply toy_halts_from. intros c' [Hs|[Hp|[[d [Hd _]]|[k Hk]]]]; [exact Hs|discriminate|exact Hd|discriminate].
     + exfalso. inversion Hpre as [|e' l' He _]; subst. apply He. exact I.
   - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
   - intros g a u b B Hg c _ _ _. injection Hg as <-. split; intros _; [reflexivity|exact I].
@@ -382,6 +387,7 @@ Proof.
   - intros a c _ cid cv [].
   - split; [intros B u c c' Hp; discriminate|intros a c _ Hp; discriminate].
   - intros d fs. reflexivity.
+  - exact (nodec_dec_segments Ltoy Rtoy Ktoy (fun _ => eq_refl)).
 Qed.
 
 (* The toy's body starts at the first configuration after the job's start, which is the
@@ -406,23 +412,25 @@ Definition Itoy : conf Rtoy -> Prop := Reached Wtoy Rtoy.
 Definition obs_toy (c c' : conf Rtoy) : Prop := snd c = O <-> snd c' = O.
 
 (* Equality on the reached configurations is admissible here, and admits this kernel: the
-   step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). *)
-Lemma toy_admissible : ObsAdmissible Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)).
+   step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). Version 13:
+   the toy has no decision return (dret is None), so twinD is empty and pdfTeX_L is the toy's
+   own step (Proofs.v, nodec_twinD, nodec_lreach): the bounds under pdfTeX_L hold for equality
+   on the reached configurations, at either legality. *)
+Lemma toy_admissible : forall lg, ObsAdmissible Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)).
 Proof.
-  constructor.
+  intros lg. constructor.
   - intros d fs. exists d, fs. constructor.
   - intros c c1 [d [fs Hr]] Hs. exists d, fs. exact (reach_snoc _ _ _ _ Hr Hs).
   - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
     intros st. eexists. split; reflexivity.
-  - intros c c' Hr [Ht _]. cbn in Ht. subst c'. exact Hr.
-  - intros c Hr. exists c, c. split; [exact Hr|]. split; [left; reflexivity|constructor].
+  - intros c c' _ Ht. exfalso. exact (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
+  - intros c [d [fs Hr]]. exists d, fs. exact (reach_lreach Ltoy Rtoy lg _ _ Hr).
   - intros c; reflexivity.
   - intros c c' H; symmetry; exact H.
   - intros c1 c2 c3 H1 H2; congruence.
-  - intros c c' _ _ [Ht _]. exact Ht.
+  - intros c c' _ _ Ht. exfalso. exact (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
   - intros c c' _ _ <-. apply rst_refl.
-  - intros c c' <-. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
-    split; [reflexivity|]. split; [tauto|]. split; [intros b; reflexivity|reflexivity].
+  - intros c c' <-. apply keeps_refl.
 Qed.
 
 (* Two documents with different text: their passes start in different configurations,
@@ -430,21 +438,26 @@ Qed.
 Definition dA : Doc := mkDoc [] [].
 Definition dB : Doc := mkDoc [] [65].
 
-Theorem toy_obs_not_admissible : forall Inv, ~ ObsAdmissible Wtoy Ltoy Rtoy Inv obs_toy.
+Theorem toy_obs_not_admissible : forall lg Inv, ~ ObsAdmissible Wtoy Ltoy Rtoy lg Inv obs_toy.
 Proof.
-  intros Inv Ha.
-  pose proof (adm_start _ _ _ _ _ Ha dA []) as HA. pose proof (adm_start _ _ _ _ _ Ha dB []) as HB.
+  intros lg Inv Ha.
+  pose proof (adm_start _ _ _ _ _ _ Ha dA []) as HA. pose proof (adm_start _ _ _ _ _ _ Ha dB []) as HB.
   assert (Hs : obs_toy (start Rtoy (pass_io Wtoy dA [])) (start Rtoy (pass_io Wtoy dB []))).
   { unfold obs_toy. cbn. tauto. }
-  pose proof (rst_eq _ _ (fun c c' (h : twinK Ltoy Rtoy c c') => proj1 h) _ _
-                (adm_obs_upper _ _ _ _ _ Ha _ _ HA HB Hs)) as E.
+  pose proof (rst_eq _ _ (fun c c' (h : twinD Ltoy Rtoy lg c c') =>
+                            False_ind _ (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ h)) _ _
+                (adm_obs_upper _ _ _ _ _ _ Ha _ _ HA HB Hs)) as E.
   cbn in E. injection E as E. discriminate E.
 Qed.
 
-Theorem toy_treatment : Treatment Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) Ktoy.
+(* Version 13: DecAfterBody holds, the toy having no decision return (Proofs.v,
+   nodec_after_body). *)
+Theorem toy_treatment : forall lg, Treatment Etoy Otoy Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)) Ktoy.
 Proof.
+  intros lg.
   split; [exact toy_obligations|]. split; [exact toy_design|]. split; [exact toy_pinned|].
   split; [intros a c c' _ _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ _ H; exact H|].
+  split; [|exact (nodec_after_body Wtoy Ltoy Rtoy Ktoy (fun _ => eq_refl))].
   intros key cs Hin c c' _ _ _ _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
   unfold KeyHolds. constructor.
 Qed.
@@ -483,21 +496,22 @@ Proof.
     + exact (toy_body_start d fs 0 bl bc E).
 Qed.
 
-(* Every configuration of the toy halts, so every document's twins halt. *)
-Theorem toy_twins_halt : forall d, TwinsHalt Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) Ktoy d.
+(* Every configuration of the toy halts, so every document's pdfTeX_L configurations halt
+   (version 13's LTwinsHalt). *)
+Theorem toy_twins_halt : forall lg d, LTwinsHalt Wtoy Ltoy Rtoy lg Ktoy d.
 Proof.
-  intros d fs _ c _ _ [x n] _ _. exists 0, (toy_halt_state x).
+  intros lg d fs _ [x n] _. exists 0, (toy_halt_state x).
   apply toy_halts_from. intros _ [].
 Qed.
 
 (* PASS (2) and (3) hold for the toy under its one admissible pair, on every battery its
    protocol grades, for any members whose main file has a body start (review 5, A5-7)... *)
-Theorem toy_pass : forall battery members, graded battery ->
+Theorem toy_pass : forall lg battery members, graded battery ->
   Forall (fun d => body_pos (d_main d) <> None) members ->
-  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) battery members.
+  ai0c_pass_stmt Etoy Otoy Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)) battery members.
 Proof.
-  intros battery members Hg Hm. split; [exact toy_admissible|]. exists Ktoy.
-  split; [exact toy_treatment|]. split.
+  intros lg battery members Hg Hm. split; [exact (toy_admissible lg)|]. exists Ktoy.
+  split; [exact (toy_treatment lg)|]. split.
   - intros w Hin. unfold decide_doc. cbn [k_parse Ktoy]. unfold toy_parse.
     destruct (body_pos (d_main (w_doc w))); [|exact I]. cbn.
     destruct (w_grade w) as [v| |] eqn:Ew; try exact I.
@@ -505,19 +519,31 @@ Proof.
     destruct (protocol_functional Etoy Otoy Wtoy toy_fuel _ _ _ _ _ He (toy_protocol (w_doc w)))
       as [-> _]. exact I.
   - eapply Forall_impl; [|exact Hm]. intros d Hd.
-    split; [exact (toy_reaches_body d Hd)|]. split; [exact (toy_twins_halt d)|].
+    split; [exact (toy_reaches_body d Hd)|]. split; [exact (toy_twins_halt lg d)|].
     rewrite (toy_ready d Hd). reflexivity.
 Qed.
 
 (* ...and the KILL cannot fire on any document: where the main file has a body start the
    toy kernel is a treatment that decides it, and where it has none no pinned kernel
    decides it. *)
-Theorem toy_no_kill : forall d, ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy Itoy (@eq (conf Rtoy)) d.
+Theorem toy_no_kill : forall lg d,
+  ~ ai0c_kill_stmt Etoy Otoy Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)) d.
 Proof.
-  intros d [_ [[K0 [Hob [_ [Hpin Ho]]]] [_ Hall]]].
+  intros lg d [_ [[K0 [Hob [_ [Hpin Ho]]]] [_ Hall]]].
   destruct (body_pos (d_main d)) as [p|] eqn:E.
-  - pose proof (Hall Ktoy toy_treatment) as H.
+  - pose proof (Hall Ktoy (toy_treatment lg)) as H.
     rewrite toy_ready in H; [discriminate|congruence].
   - rewrite (pinned_needs_body_start Etoy Otoy Wtoy Ltoy Rtoy K0 d Hpin Hob E) in Ho.
     discriminate.
+Qed.
+
+(* Version 13: the PASS MEANING holds on the toy (Proofs.v, pass_meaning): where the toy kernel
+   decides d, every pdfTeX_L run of d's protocol has its outcome, at either legality. Here
+   pdfTeX_L is the toy's own step, so this shows pass_meaning_stmt satisfiable, not that it
+   discriminates (Sentinels.v's version-13 sections, which the next part ports, do that). *)
+Theorem toy_pass_meaning : forall lg d, pass_meaning_stmt Otoy Wtoy Ltoy Rtoy lg Ktoy d.
+Proof.
+  intros lg d.
+  exact (pass_meaning Etoy Otoy Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)) Ktoy d
+           (toy_admissible lg) (toy_treatment lg)).
 Qed.

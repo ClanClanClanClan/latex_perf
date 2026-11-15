@@ -61,8 +61,15 @@
    - every reached Inductive and Record by the binding of its ELIMINATOR <I>_ind with its
      full type, which Coq computes from the declaration (AI0c.v, Holes.v and Split.v set
      Nonrecursive Elimination Schemes, so that records have one too): an added, dropped or
-     reordered field or constructor changes that type. A record's fields are pinned by it;
-     the fields the statements use are also bound below with their types.
+     reordered field or constructor changes that type. A record's fields are pinned by it
+     only because each reached field is a plain projection (`fun <params> r => match r with
+     <ctor> x1 .. xn => xj end`) and no reached constructor's type holds a let, which build.sh
+     checks since version 11 (review 10, R10T-1): a manifest field `f : T := t` is a let in
+     the constructor's type, which conversion erases where unused, so this binding would not
+     pin t (review10/trust/mfB changed pass_io with this file byte for byte the same). The
+     belt refuses such a field, stage 4a fails on the let, and a field that is not a plain
+     projection needs its own equation. The fields the statements use are also bound below
+     with their types.
    The 224 new equations and the 44 eliminator bindings were printed by Coq and turned
    into this form by ~/.cache/lp-ai0c/v10/tools/gen10.py (names qualified, wildcards named
    _wc<n>, a printed `_` kept only where Coq requires it, for the parameter of Sel's

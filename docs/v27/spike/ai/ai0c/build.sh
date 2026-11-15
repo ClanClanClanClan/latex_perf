@@ -11,7 +11,10 @@
 #                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
 #                the body start, Kill68's no-layout KILL (version 9); a PASS with a
 #                non-trivial halting twin, a Stuck twin on the second pass only, and a
-#                KILL that only adm_obs_upper refutes where twin is not equality (version 10)
+#                KILL that only adm_obs_upper refutes where twin is not equality (version 10);
+#                that KILL rebuilt on a document that is a PASS under the admissible
+#                equivalence, and a KILL through a page builder split that BodySplit cannot
+#                give and version 10's dr_page loses (version 11)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every
@@ -23,20 +26,39 @@
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
 # statements reach (stage 4a). The log opens with the sha256 of every source file read here.
+# Since version 11 the log also prints coqc's and coqchk's -where (the opam switch's, with the
+# environment that redirects Coq's library unset) and, at stage 4b, one sha256 over the
+# standard library's files that the statements' Coq names come from.
 # Every stage fails closed: a parser that sees output it does not expect fails.
 set -u
 cd ${0:a:h}
 here=$PWD
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
+# Since version 11 (review 10, R10T-2): the definitions of Coq's standard library that the
+# statements reach are part of what they mean (stage 4a stops at them), so coqc and coqchk
+# must load the opam switch's library and no other. COQLIB, COQCORELIB and COQPATH (which
+# redirect it or add to its load path) and OCAMLPATH and OCAMLFIND_CONF (which steer where
+# the plugins come from) are unset; the XDG data directories, which coqc also adds to its
+# load path, are an empty directory; `coqc -where` and `coqchk -where` must be the switch's
+# lib/coq and are printed; stage 4b prints one sha256 over the library's files.
+unset COQLIB COQCORELIB COQPATH OCAMLPATH OCAMLFIND_CONF
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
+tmpd=$(mktemp -d) || exit 1
+trap 'rm -rf $tmpd' EXIT
+mkdir $tmpd/xdg || exit 1
+export XDG_DATA_HOME=$tmpd/xdg XDG_DATA_DIRS=$tmpd/xdg
 for tool in coqc coqchk; do
   ver=$($tool --version | head -1); echo $ver
   [[ $ver == *"version 8.18.0"* ]] || { echo "FAIL: $tool 8.18.0 required"; exit 1; }
+  cw=$($tool -where 2>$tmpd/where.err) || { cat $tmpd/where.err; echo "FAIL: $tool -where"; exit 1; }
+  [[ $cw == $HOME/.opam/l0-testing/lib/coq ]] \
+    || { echo "FAIL: $tool -where is $cw, not the opam switch's $HOME/.opam/l0-testing/lib/coq"; exit 1; }
+  [[ -s $tmpd/where.err ]] && { head -5 $tmpd/where.err; echo "FAIL: $tool -where printed to stderr"; exit 1; }
+  echo "$tool -where $cw"
 done
-tmpd=$(mktemp -d) || exit 1
-trap 'rm -rf $tmpd' EXIT
+cw=$HOME/.opam/l0-testing/lib/coq   # what both printed
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -56,9 +78,12 @@ sha256() {  # $1 = a file, or - for stdin
 # Since version 9 (review 8, R8C-2, R8F-4): the sha256 of every source file the build reads
 # in this directory, the generator and the vendored oracle excerpt included, so that no
 # change to a source leaves the log byte for byte the same (h2/coq's three files are the
-# `pin` lines below). A listed file that is missing fails.
+# `pin` lines below). A listed file that is missing fails. Since version 11 also twin/'s
+# scan and its output G.txt, which the build does not read but AI0c.v's twin cites (§3), so
+# that a change to G shows in the log too.
 SRCLIST=(build.sh ${^FILES}.v Check.v Check.heads Check.defs h2.sha256 gen_loop_table.py
-         oracle_excerpt.py mutants/mutants.sh mutants/RefuteM1.v mutants/RefuteM2.v mutants/RefuteM3.v)
+         oracle_excerpt.py mutants/mutants.sh mutants/RefuteM1.v mutants/RefuteM2.v mutants/RefuteM3.v
+         twin/gscan.py twin/G.txt)
 for f in $SRCLIST; do
   [[ -f $f ]] || { echo "FAIL: the source $f is missing"; exit 1; }
   echo "sha256 $f $(sha256 $f)"
@@ -152,7 +177,42 @@ belt "(^|[^A-Za-z_])Scheme$W" "a Scheme command" $SRCS
 belt "(^|[^A-Za-z_])Local[[:space:]]+(Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)$W" \
      "a Local declaration" $SRCS
 belt "(^|[^A-Za-z_])(Hypothesis|Hypotheses|Context)$W" "a hypothesis in AI0c.v" AI0c.v
-echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command"
+# Since version 11 (review 10, R10T-1): a Record, Structure, Class, Inductive, CoInductive or
+# Variant command holds no `:=` but its own, in every library. A manifest field `f : T := t`,
+# a let parameter `(x := t)` or a let among a constructor's binders becomes a let in the
+# constructor's type, which conversion erases where nothing uses it: so the eliminator's
+# binding does not pin t, and a definition routed through such a field changed meaning with
+# Check.v byte for byte the same (review10/trust/mfB). Stage 4a refuses the let too. A
+# mutual block (`with`) or a `where` notation also holds a second `:=` and is refused, so
+# such a declaration needs this line changed first. Comments and string literals are
+# skipped, as Coq lexes them; the scan prints file:line:command and fails like a grep.
+cat > $tmpd/decl.pl <<'PERL'
+use strict; use warnings;
+my $hit = 0;
+for my $f (@ARGV) {
+  open my $h, '<', $f or exit 2; local $/; my $s = <$h>; close $h;
+  my ($t, $d, $q) = ('', 0, 0);   # comment depth, inside a string; blanked, newlines kept
+  for (my $i = 0; $i < length $s; $i++) {
+    my $c = substr($s, $i, 1); my $two = substr($s, $i, 2);
+    if ($q) { if ($two eq '""') { $t .= '  '; $i++; next } $q = 0 if $c eq '"'; $t .= $c eq "\n" ? "\n" : ' '; next }
+    if ($c eq '"') { $q = 1; $t .= ' '; next }
+    if ($two eq '(*') { $d++; $t .= '  '; $i++; next }
+    if ($d && $two eq '*)') { $d--; $t .= '  '; $i++; next }
+    $t .= $d ? ($c eq "\n" ? "\n" : ' ') : $c;
+  }
+  ($d == 0 && !$q) or exit 2;
+  while ($t =~ /(?<![A-Za-z0-9_'.])(Record|Structure|Class|Inductive|CoInductive|Variant)\s(.*?)\.(?=\s|\z)/gs) {
+    my ($k, $b) = ($1, $2); my $ln = 1 + (() = substr($t, 0, $-[0]) =~ /\n/g);
+    my $n = () = $b =~ /:=/g;
+    if ($n != 1) { (my $one = "$k $b") =~ s/\s+/ /g; print "$f:$ln:", substr($one, 0, 160), "\n"; $hit++ }
+  }
+}
+exit($hit ? 1 : 0);
+PERL
+perl $tmpd/decl.pl $SRCS; rc=$?
+if (( rc == 1 )); then echo "FAIL: a forbidden command (a := in a record, class or inductive declaration other than its own: a manifest field or a let binder)"; exit 1; fi
+if (( rc != 0 )); then echo "FAIL: the declaration scan could not run (rc $rc)"; exit 1; fi
+echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no := in a record, class or inductive declaration but its own"
 
 # 2. coqchk, Coq's independent kernel checker, re-checks every library and lists every
 #    axiom they rest on, FULLY QUALIFIED: none may be declared outside Coq's own standard
@@ -427,17 +487,33 @@ echo "Check.v: ${#cheads} bindings, each head a Constant, $nind of them eliminat
 #    type (so a record's fields). It stops at h2/coq (PS, which
 #    h2.sha256 pins) and Coq's library, and any other name fails. Every AI0c definition or
 #    fixpoint it reaches, computational or Prop-valued, the toys' included, but a record's
-#    field (a projection, pinned by its record's eliminator), must have its equation in
-#    Check.v, and every inductive or record its eliminator binding: so a reached object
-#    WITHOUT A PIN fails. Every pin must name an object this search reaches: so a PIN OF AN
-#    UNREACHED NAME fails (stage 3 has already failed on a Check.defs line without its pin,
-#    and on a pin Check.defs lacks). A second search, from the pins' own statements (the
-#    text Check.v writes for each body and eliminator), continues from what the first one
-#    saw, and every AI0c object it adds must have a pin too, which then fails as unreached:
-#    so the written bodies bring in no object the theorems do not reach. A reached
-#    constant without a body (opaque) fails: no equation can pin it. Search is:Field names
-#    the fields, for the counts. What this stage cannot see is an object changed TOGETHER
-#    with its pin: a LIMIT (NOTE §7), which Check.v's sha256 line above shows.
+#    field that is a PLAIN PROJECTION (below), must have its equation in Check.v, and every
+#    inductive or record its eliminator binding: so a reached object WITHOUT A PIN fails.
+#    Every pin must name an object this search reaches: so a PIN OF AN UNREACHED NAME fails
+#    (stage 3 has already failed on a Check.defs line without its pin, and on a pin
+#    Check.defs lacks). A second search, from the pins' own statements (the text Check.v
+#    writes for each body and eliminator), continues from what the first one saw, and every
+#    AI0c object it adds must have a pin too, which then fails as unreached: so the written
+#    bodies bring in no object the theorems do not reach. A reached constant without a body
+#    (opaque) fails: no equation can pin it.
+#    Since version 11 (review 10, R10T-1), what makes a field's pin its record's eliminator:
+#    a reached inductive's or constructor's type that holds a let (LetIn) FAILS, since a
+#    manifest field or a let binder is a let in the constructor's type, which the
+#    eliminator's binding does not pin where it is unused (review10/trust/mfB); and a field
+#    (Search is:Field names them) is exempt from needing an equation only when its body, as
+#    the one delta step gives it, is a plain projection, `fun <params> r => match r with
+#    <ctor> x1 .. xn => xj end` (an xj the branch binds). Then the field's type is the
+#    constructor's j-th argument's, which the eliminator's type fixes, and its body is
+#    determined by the declaration. A field that is not a plain projection is a definition
+#    like any other: it needs its own equation. What this stage cannot see is an object
+#    changed TOGETHER with its pin: a LIMIT (NOTE §7), which Check.v's sha256 line above shows.
+#    Ltac2 requires bfs's match on a reference to have a VarRef arm. It cannot run: refs
+#    collects only Constant, Ind and Constructor nodes (a Var node falls into its last arm),
+#    and the roots are constants of compiled libraries, whose terms hold no section variable
+#    (a Section's variables are discharged when it closes); were it reached, the search
+#    would stop with an error and stage 4a fail at Reach.v's compile. No line of the log
+#    reports on section variables (version 10's "the search met a section variable" check
+#    could not fire: review 10, R10T-3).
 rv=$tmpd/Reach.v
 cat > $rv <<'LTAC'
 From Ltac2 Require Import Ltac2.
@@ -482,32 +558,77 @@ Ltac2 body (r : Std.reference) : constr option :=
                          Std.rConst := [r]} t in
   if Constr.equal b t then None else Some b.
 Ltac2 say (s : string) : unit := Message.print (Message.of_string s).
+(* version 11: does a term hold a let anywhere (LetIn)? *)
+Ltac2 rec has_let (c : constr) : bool :=
+  let any := Array.fold_left (fun acc x => if acc then true else has_let x) false in
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.LetIn _ _ _ => true
+  | Constr.Unsafe.App f a => if has_let f then true else any a
+  | Constr.Unsafe.Prod b t => if has_let (Constr.Binder.type b) then true else has_let t
+  | Constr.Unsafe.Lambda b t => if has_let (Constr.Binder.type b) then true else has_let t
+  | Constr.Unsafe.Cast x _ t => if has_let x then true else has_let t
+  | Constr.Unsafe.Case _ ret _ scr brs => if has_let ret then true else if has_let scr then true else any brs
+  | Constr.Unsafe.Fix _ _ bs ds => if any (Array.map Constr.Binder.type bs) then true else any ds
+  | Constr.Unsafe.CoFix _ bs ds => if any (Array.map Constr.Binder.type bs) then true else any ds
+  | Constr.Unsafe.Proj _ x => has_let x
+  | Constr.Unsafe.Evar _ a => any a
+  | Constr.Unsafe.Array _ a d t => if any a then true else if has_let d then true else has_let t
+  | _ => false
+  end.
+(* version 11: a plain projection, fun <params> r => match r with C x1 .. xn => xj end: the
+   scrutinee the last lambda's variable, one branch, and the branch, under its own n
+   binders, one of them *)
+Ltac2 rec lams (c : constr) (n : int) : constr * int :=
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.Lambda _ t => lams t (Int.add n 1)
+  | _ => (c, n)
+  end.
+Ltac2 plain_proj (b : constr) : bool :=
+  let (c, _) := lams b 0 in
+  match Constr.Unsafe.kind c with
+  | Constr.Unsafe.Case _ _ _ scr brs =>
+      if Bool.neg (Int.equal (Array.length brs) 1) then false else
+      match Constr.Unsafe.kind scr with
+      | Constr.Unsafe.Rel k =>
+          if Bool.neg (Int.equal k 1) then false else
+          let (bb, m) := lams (Array.get brs 0) 0 in
+          match Constr.Unsafe.kind bb with
+          | Constr.Unsafe.Rel j => Bool.and (Int.le 1 j) (Int.le j m)
+          | _ => false
+          end
+      | _ => false
+      end
+  | _ => false
+  end.
 Ltac2 rec bfs (tag : string) (todo : Std.reference list) (seen : Std.reference list) : Std.reference list :=
   match todo with
   | [] => seen
   | r :: rest =>
     if mem r seen then bfs tag rest seen else
+    if Bool.neg (is_ai0c r) then (say (String.concat "" [tag; "out "; name r]); bfs tag rest (r :: seen)) else
+    let ty := Constr.type (Env.instantiate r) in
     match r with
-    | Std.VarRef _ => say (String.concat "" [tag; "var"]); bfs tag rest (r :: seen)
-    | _ =>
-      if Bool.neg (is_ai0c r) then (say (String.concat "" [tag; "out "; name r]); bfs tag rest (r :: seen)) else
-      let ty := Constr.type (Env.instantiate r) in
-      match r with
-      | Std.ConstRef _ =>
-          match body r with
-          | Some b => say (String.concat "" [tag; "def "; name r]); bfs tag (refs b (refs ty rest)) (r :: seen)
-          | None => say (String.concat "" [tag; "opaque "; name r]); bfs tag (refs ty rest) (r :: seen)
-          end
-      | Std.IndRef i =>
-          let d := Ind.data i in
-          let n := Ind.nconstructors d in
-          let rec cs k acc := if Int.equal k n then acc else
-            cs (Int.add k 1) (Std.ConstructRef (Ind.get_constructor d k) :: acc) in
-          say (String.concat "" [tag; "ind "; name r]);
-          bfs tag (cs 0 (refs ty rest)) (r :: seen)
-      | Std.ConstructRef _ => say (String.concat "" [tag; "ctor "; name r]); bfs tag (refs ty rest) (r :: seen)
-      | Std.VarRef _ => bfs tag rest (r :: seen)
-      end
+    | Std.ConstRef _ =>
+        match body r with
+        | Some b =>
+            say (String.concat "" [tag; "def "; name r]);
+            (if plain_proj b then say (String.concat "" [tag; "proj "; name r]) else ());
+            bfs tag (refs b (refs ty rest)) (r :: seen)
+        | None => say (String.concat "" [tag; "opaque "; name r]); bfs tag (refs ty rest) (r :: seen)
+        end
+    | Std.IndRef i =>
+        let d := Ind.data i in
+        let n := Ind.nconstructors d in
+        let rec cs k acc := if Int.equal k n then acc else
+          cs (Int.add k 1) (Std.ConstructRef (Ind.get_constructor d k) :: acc) in
+        say (String.concat "" [tag; "ind "; name r]);
+        (if has_let ty then say (String.concat "" [tag; "let "; name r]) else ());
+        bfs tag (cs 0 (refs ty rest)) (r :: seen)
+    | Std.ConstructRef _ =>
+        say (String.concat "" [tag; "ctor "; name r]);
+        (if has_let ty then say (String.concat "" [tag; "let "; name r]) else ());
+        bfs tag (refs ty rest) (r :: seen)
+    | Std.VarRef _ => Control.throw (Invalid_argument (Some (Message.of_string "the search met a section variable, which refs never collects")))
     end
   end.
 Ltac2 root (p : ident list) : Std.reference :=
@@ -537,16 +658,22 @@ ro=$(cd $tmpd && coqc -Q $here/$H2 PS -Q $here AI0c Reach.v 2>&1) \
 rsel() { print -r -- "$ro" | sed -n "s/^$1 //p" | sort -u; }   # $1 = "A def", "B ind", ...
 opq=$(rsel '[AB] opaque')
 [[ -z $opq ]] || { print -r -- "$opq"; echo "FAIL: the statements reach an opaque AI0c constant (no equation can pin it)"; exit 1; }
-[[ -z $(rsel '[AB] var') ]] || { echo "FAIL: the search met a section variable"; exit 1; }
+# version 11 (review 10, R10T-1): a let in a reached inductive's or constructor's type
+lets=$(rsel '[AB] let')
+[[ -z $lets ]] || { print -r -- "$lets"; echo "FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let binder), which its eliminator's binding does not pin"; exit 1; }
 outs=(${(f)"$(rsel '[AB] out')"})
 bad=(${outs:#(PS|Coq).*})
 (( ${#bad} == 0 )) || { print -l -- $bad; echo "FAIL: the statements reach a name outside AI0c, h2/coq (PS) and Coq's library"; exit 1; }
 fld=(${(f)"$(print -r -- "$ro" | grep -E '^[A-Za-z0-9_]+\.[^ :]+:( |$)' | sed 's/:.*//' | sed 's/^/AI0c./' | sort -u)"})
+# a field is exempt from an equation only if Search lists it AND its body is a plain projection
+prj=(${(f)"$(rsel '[AB] proj')"}); pfld=(${fld:*prj})
 adef=(${(f)"$(rsel 'A def')"}); aind=(${(f)"$(rsel 'A ind')"}); actor=(${(f)"$(rsel 'A ctor')"})
 bdef=(${(f)"$(rsel 'B def')"}); bind=(${(f)"$(rsel 'B ind')"})
-afld=(${adef:*fld}); adef=(${adef:|fld}); bfld=(${bdef:*fld}); bdef=(${bdef:|fld})
+anp=(${${adef:*fld}:|pfld}); bnp=(${${bdef:*fld}:|pfld})   # reached fields that are not plain projections
+afld=(${adef:*pfld}); adef=(${adef:|pfld}); bfld=(${bdef:*pfld}); bdef=(${bdef:|pfld})
 (( ${#adef} >= 100 && ${#aind} >= 20 && ${#afld} >= 20 && ${#fld} >= 50 && ${#outs} >= 20 )) \
   || { echo "FAIL: the search reached ${#adef} definitions, ${#aind} inductives, ${#afld} fields (of ${#fld}) and ${#outs} outside names"; exit 1; }
+for q in $anp $bnp; do echo "reach: the field $q is not a plain projection: it needs its own equation"; done
 cdefs=(${(f)"$(<Check.defs)"})
 reached=($adef $aind)
 allr=($reached $bdef $bind)
@@ -560,8 +687,54 @@ if (( ${#unreached} )); then
   for q in $unreached; do echo "pinned, not reached: $q"; done
   echo "FAIL: Check.v pins a name the statements do not reach"; exit 1
 fi
-echo "reach: from Check.v's ${#tb} statements but its pins, Coq's search reaches ${#adef} AI0c definitions and fixpoints, ${#aind} inductives and records (${#actor} constructors, ${#afld} of the ${#fld} record fields), none opaque, and stops at ${#outs} names of h2/coq and Coq's library; the ${#reached} definitions, inductives and records are exactly Check.defs's ${#cdefs} pins (each definition its equation, each inductive and record its eliminator binding, which pins its fields); from the ${#pb} pins' own statements it reaches $(( ${#bdef} + ${#bind} + ${#bfld} )) AI0c objects more"
+echo "reach: from Check.v's ${#tb} statements but its pins, Coq's search reaches ${#adef} AI0c definitions and fixpoints, ${#aind} inductives and records (${#actor} constructors, ${#afld} of the ${#fld} record fields, each a plain projection; no let in their types), none opaque, and stops at ${#outs} names of h2/coq and Coq's library; the ${#reached} definitions, inductives and records are exactly Check.defs's ${#cdefs} pins (each definition its equation, each inductive and record its eliminator binding, which pins its plain-projection fields); from the ${#pb} pins' own statements it reaches $(( ${#bdef} + ${#bind} + ${#bfld} )) AI0c objects more"
 echo "reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it"
+
+# 4b. Coq's standard library (version 11; review 10, R10T-2). The search above stops at the
+#    Coq.* names the statements reach, whose definitions are therefore TRUSTED (NOTE §5),
+#    and coqc loads them from `coqc -where`, which the header pins to the opam switch with
+#    COQLIB, COQCORELIB and COQPATH unset. Each reached Coq.* name's library is the longest
+#    prefix of it that is a .vo file under <coqc -where>/theories (a name with none fails);
+#    a file that Requires those libraries and nothing else lists, by Coq's Print Libraries,
+#    every library they load, Coq's prelude included, and Coq's Locate Library names the file
+#    each is loaded from, which must be under <coqc -where>/theories. One sha256 is printed
+#    over the sorted lines `<path> <sha256>` (paths relative to coqc -where) of those .vo
+#    files and of the three .v files stage 4's whitelist of primitives is read from. It is
+#    compared with nothing (the .vo bytes are an installation's): a changed library file
+#    shows only in that line, a LIMIT (NOTE §7).
+TH=$cw/theories
+cq=(${(M)outs:#Coq.*})
+(( ${#cq} >= 20 )) || { echo "FAIL: the search stops at only ${#cq} of Coq's names"; exit 1; }
+libs=()
+for q in $cq; do
+  p=${${q#Coq.}//.//}; lib=
+  while [[ $p == */* ]]; do p=${p%/*}; [[ -f $TH/$p.vo ]] && { lib=$p; break; }; done
+  [[ -n $lib ]] || { echo "FAIL: the reached $q is in no library under $TH"; exit 1; }
+  libs+=(Coq.${lib//\//.})
+done
+libs=(${(ou)libs})
+{ print -r -- "Require ${libs[*]}."; print -r -- "Print Libraries." } > $tmpd/Lib.v
+lb=$(cd $tmpd && coqc Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: the reached libraries do not load"; exit 1; }
+[[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
+loaded=(${(f)"$(print -r -- "$lb" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
+(( ${#loaded} == ${#${(f)lb}} - 1 && ${#loaded} >= ${#libs} )) || { echo "FAIL: Print Libraries listed ${#loaded} libraries in $(( ${#${(f)lb}} - 1 )) lines"; exit 1; }
+for l in $libs; do (( ${loaded[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loaded"; exit 1; }; done
+{ print -r -- "Require ${loaded[*]}."; for l in $loaded; do print -r -- "Locate Library $l."; done } > $tmpd/Lib.v
+lb=$(cd $tmpd && coqc Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: Locate Library"; exit 1; }
+export LOADED=${(F)loaded}
+# each answer is `<lib> has been loaded from file <path>`, however Coq breaks its lines; the
+# libraries in the order asked, and nothing else in the output
+vos=(${(f)"$(print -r -- "$lb" | perl -0ne 'my @l = split /\n/, $ENV{LOADED};
+  my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
+    $1 eq $l[$i] or do { print "unexpected: $1 for $l[$i]\n"; exit }; print "$2\n"; $i++ }
+  /\G\s*\z/gc or print "unexpected: ", substr($_, pos($_) // 0, 70), "\n"; print "n $i\n"')"})
+[[ ${vos[-1]} == "n ${#loaded}" && -z ${(M)vos:#unexpected: *} ]] || { print -l -- ${(M)vos:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${vos[-1]#n } files for ${#loaded} libraries"; exit 1; }
+vos=(${vos[1,-2]})
+for v in $vos; do [[ $v == $TH/*.vo && -f $v ]] || { echo "FAIL: a library is loaded from $v, not a .vo under $TH"; exit 1; }; done
+pv=($TH/Numbers/Cyclic/Int63/PrimInt63.v $TH/Floats/PrimFloat.v $TH/Array/PArray.v)
+stdl=$(for v in $vos $pv; do print -r -- "${v#$cw/} $(sha256 $v)"; done | LC_ALL=C sort)
+echo "stdlib: the search stops at ${#cq} of Coq's names, from ${#libs} libraries, which load ${#loaded}; sha256 $(print -r -- "$stdl" | sha256 -) over the sorted (path, sha256) of their ${#vos} .vo files and the ${#pv} .v files the primitive whitelist is read from, paths relative to coqc -where"
+echo "stdlib: LIMIT (NOTE §7): nothing compares this sha256; a changed library file shows only in it"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
 #    included, and of every name Check.v mentions, by its FULLY QUALIFIED name, with Coq's
@@ -572,7 +745,6 @@ echo "reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes th
 #    assumption used must be, by About's "Expands to", one of the names Coq's three
 #    primitive files declare with `Primitive`: the whitelist is read from the installed
 #    files, so an Axiom of PArray (array_ext, ...) fails (A5-3).
-TH=$(coqc -where)/theories
 wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt63 \
                  Floats/PrimFloat:Coq.Floats.PrimFloat Array/PArray:Coq.Array.PArray; do
   awk -v base=${spec#*:} '

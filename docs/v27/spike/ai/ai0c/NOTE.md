@@ -1184,7 +1184,9 @@ lines.
   fields being a conjunction [I]. In a record in Type the eliminator names each field at
   its position, and a swap fails [M: V10_field_reorder, §7].
 - **No equations for record projections.** A reached projection is pinned by its record's
-  eliminator, whose type fixes it [I from R: build.sh l.417-440].
+  eliminator, whose type fixes it [I from R: build.sh l.417-440]. Corrected in version 11
+  (review 10, R10T-1): only for a plain projection, with no let in its record's constructor;
+  a manifest field's body is pinned by nothing, and stage 4a now checks both (§5).
 - **How stage 4a reads a body** (part 2). One delta step on that constant alone, not Coq's
   `unfold`, which reduces the body first and dropped a name in dead code [M: §7,
   V10_opaque_reached].
@@ -1947,6 +1949,26 @@ checked that a statement-level step* can meet `lev_coherent_stmt`:
 **The checker.** These are trusted: Coq's kernel and coqchk, at 8.18.0, and the
 implementations of the `Primitive` integers, floats and arrays (the 27 assumptions the
 audit finds [M: §7]).
+- **Coq's standard library definitions that the statements reach** (version 11; review 10,
+  R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
+  `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
+  of what the statements mean, and nothing pins them [R: build.sh l.693-704].
+  - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
+    points the XDG data directories (which coqc adds to its load path) at an empty
+    directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
+    `lib/coq`, which it prints (build.sh l.37-61) [R].
+  - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
+    libraries the reached `Coq.*` names come from and of every library they load, and of the
+    three `.v` files the primitive whitelist is read from (build.sh l.693-737) [R]. Nothing
+    compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
+    reached library's definitions name another library's, the search does not follow them,
+    so the line covers what those libraries load, not only the libraries themselves [I].
+  - The primitive whitelist (stage 4) is read from the library's `.v` sources, which
+    nothing ties to the `.vo` files Coq loads: a line `Primitive array_ext` added to a copy
+    of `PArray.v`, even inside a comment, lets an AI0c constant that uses the axiom
+    `PArray.array_ext` end ALL OK, the audit counting 28 assumptions among 60 Primitive
+    declarations, and only stage 4b's sha256 line (with the two `-where` lines, which name the
+    copy) shows it [M: plant L_stdlib_whitelist, `~/.cache/lp-ai0c/v11/plants/summary.txt`].
 - **h2/coq.** Its `Syntax.v`, `Values.v` and `Interp.v` are part of what AI0c.v's statements
   mean, since AI0c.v Imports them after Coq's List (review 7, R7F-3).
   - They are pinned by their sha256 in `h2.sha256` before they compile.
@@ -1960,7 +1982,18 @@ audit finds [M: §7]).
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.417-564) [I].
+  constants (build.sh l.477-691) [I]. A field `Search is:Field` lists is exempt from an
+  equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
+  x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
+  constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
+  manifest field `w_pass_io : ... := fun d fs => w_next_pass (w_doc_io d) fs`, through which
+  pass_io no longer cleared the job's outputs, ended ALL OK with Check.v byte for byte the
+  same, in a git-visible clone too (review10/trust/mfB) [M: review 10]: its body is a let
+  in the constructor's type, which conversion erases where unused, so World's eliminator
+  binding did not pin it. Version 11's plants refuse mfB at the belt (in an archive and in a
+  clone), with the belt out at the let check, with that out too at the plain-projection
+  check (every World field then needs an equation), and end ALL OK only with all three out
+  (rows R10T1_mfB, _git, _L2, _L3, _L4) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`].
 - **The sha256 lines** use perl's Digest::SHA.
 
 **Checked.**
@@ -1975,7 +2008,12 @@ audit finds [M: §7]).
 - That every AI0c object any Check.v statement reaches, through bodies, types,
   constructors and fields, is pinned: each definition, computational or Prop-valued, by
   its equation, and each inductive and record by its eliminator binding; and that every
-  pin is reached (stage 4a, §7).
+  pin is reached (stage 4a, §7). The eliminator binding pins a record's fields because no
+  reached inductive's or constructor's type holds a let, and each reached field the
+  exemption covers is a plain projection: both checked by stage 4a since version 11, and
+  the belt refuses a `:=` in a record, class or inductive declaration other than its own
+  (build.sh l.180-215). A reached field that is not a plain projection needs its own
+  equation.
 
 ## 6. What remains open in these statements
 

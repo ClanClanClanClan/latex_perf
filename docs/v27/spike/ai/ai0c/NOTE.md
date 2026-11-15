@@ -447,16 +447,36 @@ TL2026 pdflatex on tiny test files of their own.
        That residual is F9's and §6's, and so is the early-literal one.
    - **AI-7's twin relation** (`twin`, a field of `Resumable`, AI0c.v l.373-400; review 7,
      R7F-2; review 8, R8F-5).
-     - **The definition.** `twin c c'` holds iff c' differs from c only in what layout
-       decides: the contents of node lists and their allocation effects (which mem cells
-       hold them, pointers renamed accordingly, the allocator's free lists, memory
-       statistics). The token lists of whatsit and mark nodes, and the values of §3.1's
-       node-list observers, are c's. c' is coherent and well-formed. And no run from c'
-       exceeds AI-5's proved bound on main memory.
+     - **The definition** (version 10; review 9, R9F-2). `twin c c'` holds iff c' differs
+       from c only in what pdfTeX's LAYOUT routines compute or rearrange, and in
+       allocation effects (which mem cells hold the nodes, pointers renamed accordingly,
+       the allocator's free lists, memory statistics). The routines are hpack, vpackage,
+       append_to_vlist, line_break, post_line_break, hyphenate, reconstitute, pdfTeX's
+       font expansion and protrusion, vsplit, prune_page_top, build_page, fire_up,
+       mlist_to_hlist, the alignment routines (init_span, fin_col, fin_row, fin_align)
+       and, inside ship_out, reverse and the running dimensions and positions it computes
+       [R: pdftex.web, cited in AI0c.v §3]. Every field those routines copy but do not
+       compute is c's on the material both hold: every whatsit field but a running
+       dimension or a snap distance (an `\openout`'s stream, file name, area and
+       extension; a `\write`'s or `\closeout`'s stream; a `\write`'s, `\special`'s or
+       `\pdfliteral`'s tokens; a language node's numbers; every pdfTeX whatsit's data,
+       object numbers, identifiers and attributes), a mark's tokens and class, an
+       insertion's class, floating penalty and `\splittopskip`, a character's code and
+       its font where no expansion substituted one, every glue, kern, penalty and rule
+       value the input gave, and the values of §3.1's node-list observers. §5's
+       node-field table classifies every field of every node type pdfTeX allocates. c'
+       is coherent and well-formed. And no run from c' exceeds AI-5's proved bound on
+       main memory.
+     - **Version 9's wording** kept only the TOKEN LISTS of whatsit and mark nodes, so a
+       twin could differ in a deferred `\openout`'s file name, a `\write`'s stream or a
+       mark's class, none of which layout computes, and the name decides rc at ship_out
+       [M: review 9's constructed `w1.tex` and `w2.tex`, which differ only in
+       `\openout5=okname.txt` and `=/okname.txt`, end rc 0 and rc 1,
+       `~/.cache/lp-ai0c/review9/fresh/tex/`] (R9F-2).
      - **The memory clause** (l.379-390). AI-5 is the capacities milestone. Its
        fragmentation lemma bounds `lo_mem_max` by a function of `var_used`'s peak and the
        finitely many node sizes [R: `b3828c3b:docs/v27/spike/AI-scoping.md` l.649-652 and
-       row AI-5 of §8.2, l.1446, as AI0c.v l.380-385 cites them]. Nothing there puts that
+       row AI-5 of §8.3, l.1446, as AI0c.v l.380-385 cites them]. Nothing there puts that
        bound BELOW main memory's size with a margin [I]. So a configuration from which some
        run exhausts main memory, where c's run does not, is not a twin of c. Such
        memory-exhaustion splits are trusted OUT by this definition, and no Coq check
@@ -893,7 +913,9 @@ lines.
   lists and their allocation effects, and also keeps whatsit and mark token lists, §3.1's
   node-list observers and whether memory use is within AI-5's bound: otherwise
   `adm_obs_lower` would contradict `same_obs`'s upper bound, and no admissible pair could
-  exist [I].
+  exist [I]. Version 10 (review 9, R9F-2) widens what a twin keeps from those token lists
+  to every field the layout routines copy but do not compute (§1.7, §5's node-field
+  table).
 - R7F-3 also proposed running the grep belt over `h2/coq`, or Locating every unqualified
   name. Version 8 pins the three files by hash instead; the belt still reads only the ai0c
   files, since any change in `h2/coq` fails at the pin first. The `git diff` runs only in
@@ -1267,8 +1289,9 @@ version 9's lines.
   - **KILL side** (since version 7): a Stuck TWIN binds no treatment and cannot split a
     class (`ObsClosed`, `BodySplit`; review 6, R6M-3).
   - **PASS side** (since version 8; review 7, R7C-1): Inv twins are unreached, so running
-    the battery cannot measure whether they reach these sites, and node-list twins can
-    reach `pdfshipout`, `makeover` or `doextension` [I: review 6, R6M-3 vote 0, as
+    the battery cannot measure whether they reach these sites, and twins (configurations
+    that differ in what layout computes, §5's node-field table) can reach `pdfshipout`,
+    `makeover` or `doextension` [I: review 6, R6M-3 vote 0, as
     `ai.closure` R7C-1 reports]. The grading precondition is therefore a Coq obligation on
     each member, `TwinsHalt` (AI0c.v l.1683): every Inv twin, related by `same_obs`, of a
     halting configuration of a pass its kernel may run on the member, halts. Part (3)
@@ -1410,13 +1433,117 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     - Review 6's no-layout KILL is refuted by either upper bound (Sentinels.v §C).
     - Toy.v's `obs_toy` is not admissible for any Inv (Toy.v l.429).
 - **Trusted, not checked: what `twin` is** (AI0c.v l.373-400).
-  - **The definition.** `twin c c'` holds iff c' differs from c only in the contents of
-    node lists and their allocation effects: which mem cells hold them, pointers renamed
-    accordingly, the allocator's free lists, memory statistics. The token lists of whatsit
-    and mark nodes, and §3.1's node-list observers, are c's. c' is coherent and
-    well-formed: well-formed node lists, and c's program point, input stack, eqtb up to
-    renamed pointers, every token list outside node lists, and io. And no run from c'
-    exceeds AI-5's proved bound on main memory.
+  - **The definition** (version 10; review 9, R9F-2). `twin c c'` holds iff c' differs
+    from c only in what pdfTeX's layout routines compute or rearrange (hpack, vpackage,
+    append_to_vlist, line_break, post_line_break, hyphenate, reconstitute, pdfTeX's font
+    expansion and protrusion, vsplit, prune_page_top, build_page, fire_up, mlist_to_hlist,
+    init_span, fin_col, fin_row, fin_align, and ship_out's reverse, running dimensions and
+    positions; the table below cites each), and in allocation effects: which mem cells hold
+    the nodes, pointers renamed accordingly, the allocator's free lists, memory statistics.
+    Every field those routines copy but do not compute is c's on the material both hold
+    (the table), §3.1's node-list observers included. c' is coherent and well-formed:
+    well-formed node lists, and c's program point, input stack, eqtb up to renamed
+    pointers, every token list outside node lists, and io. And no run from c' exceeds
+    AI-5's proved bound on main memory.
+  - **The node-field table (version 10; review 9, R9F-2).** Every node type pdfTeX
+    allocates in `mem`, with each field: **may differ** in a twin (the layout routine that
+    computes it named), or **kept** (copied from the input or from eqtb, and where it
+    reaches rc, the log or an output file). A field marked "kept / may differ" is kept on a
+    node the input gave and may differ on one a layout routine made: the clause is per node,
+    "on the material both hold". Every line number is of
+    `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` [R]; a classification marked
+    [I] is a judgment. Pointers (`link`, `info` fields that point into `mem`), reference
+    counts (`glue_ref_count` l.3692, `token_ref_count` l.4509, `sa_ref` l.39588,
+    `pdf_action_refcount` l.16656) and node sizes are allocation effects everywhere, and
+    are not repeated below. A list pointer's CONTENTS are the nodes it points to, each
+    classified by its own row.
+
+    | Node (code; line) | Field (line) | In a twin | Computed by, or reaches through |
+    |---|---|---|---|
+    | char node (one word, `is_char_node` l.3385) | `font` (l.3387) | kept / may differ [I] | kept as main_control's `new_character` (l.13558) made it; may differ where pdfTeX's font expansion (`do_subst_font` l.20808, in hpack and line_break) substituted an expanded font. Reaches the PDF (pdf_hlist_out l.18756) and the log (`char_warning` l.13539 runs when the node is made, from the input) |
+    | char node | `character` (l.3388) | kept | the PDF text; the log through `char_warning` |
+    | `hlist_node` 0 (l.3409), `vlist_node` 1 (l.3446) | `width`, `depth`, `height` (l.3414-3416) | may differ / kept [I] | computed by hpack (l.20909), vpackage (l.21274) and fin_align (l.23880); kept where `\wd`, `\ht`, `\dp` set them (`alter_box_dimen` l.32210) |
+    | same | `shift_amount` (l.3417) | kept / may differ [I] | kept where `\raise`, `\lower`, `\moveleft`, `\moveright` set it (`box_end` l.29649); may differ where post_line_break (hanging indentation, `\parshape`), fin_align or mlist_to_hlist computed it |
+    | same | `glue_order`, `glue_sign`, `glue_set` (l.3420, l.3421, l.3426) | may differ | hpack, vpackage (the glue setting; underfull and overfull boxes reach the log there: layout's) |
+    | same | `subtype`: `box_lr` with `dlist` and `reversed` (l.14539-14542) | kept / may differ [I] | `dlist` is set by display math (`app_display` l.38380), kept; `reversed` by TeX--XeT's reverse (l.38084) at ship_out, which may differ |
+    | `rule_node` 2 (l.3455) | `width`, `depth`, `height` | kept / may differ | kept as `scan_rule_spec` (l.10693) read them; a running dimension (`null_flag` l.3457) is resolved at ship_out from the enclosing box: may differ. The PDF |
+    | `ins_node` 3 (l.3484) | `subtype` (the box number) | kept | build_page's and fire_up's classes (l.28104, l.28410) |
+    | same | `float_cost` (l.3486), `split_top_ptr` (l.3488) | kept | `\floatingpenalty` and `\splittopskip` copied by `begin_insert_or_adjust` (l.30010) and its end; read by build_page and vsplit |
+    | same | `height`, `depth` | may differ / kept [I] | the height is the vpackaged material's (vpackage); the depth is `\splitmaxdepth`, copied |
+    | `mark_node` 4 (l.3494) | `mark_ptr` (l.3496) | kept | its tokens; `make_mark` (l.30052). Reach rc through `\topmark`, `\firstmark`, `\botmark` and `\splitfirstmark` in the output routine, which fire_up (l.28421-28433, l.28491) and vsplit (l.27736-27774) select: WHICH mark is selected may differ (layout's), the tokens are kept |
+    | same | `mark_class` (l.3497) | kept | e-TeX's `\marks` class; selects the class `do_marks` (l.39754) updates |
+    | `adjust_node` 5 (l.3505) | `adjust_pre` (subtype, l.3506) | kept | pdfTeX's `\vadjust pre` |
+    | same | `adjust_ptr` (l.3511) | (contents) | moved out of the line by hpack (layout) |
+    | `ligature_node` 6 (l.3528) | `lig_char` (l.3529), `lig_ptr` (l.3530), subtype | kept / may differ | kept as main_control's ligature program made it from the font; may differ where reconstitute (l.26422) rebuilt it after hyphenation. The PDF |
+    | `disc_node` 7 (l.3568) | `replace_count` (l.3569), `pre_break` (l.3570), `post_break` (l.3571) | kept / may differ | kept where `\discretionary` or `\-` gave them; may differ where hyphenate (l.26189) inserted them, and post_line_break (l.25863 on) splits them at a break |
+    | `whatsit_node` 8 (l.3596) | subtype and fields: see the whatsit rows | kept | |
+    | `math_node` 9 (l.3608) | `width` | kept / may differ | `\mathsurround`, copied; post_line_break discards or zeroes it at a break [I] |
+    | same | `subtype` (`before`, `after` l.3609-3610; TeX--XeT's M, L, R codes l.3612-3620) | kept / may differ | kept where the input gave `$` or `\beginL`...; may differ where post_line_break (l.25865, "Insert LR nodes at the end of the current line") or reverse (l.38084) made it |
+    | `glue_node` 10 (l.3668) | `subtype` (l.3669-3673: the parameter number, `cond_math_glue`, `mu_glue`, leaders) | kept | |
+    | same | `glue_ptr` (l.3674) to a glue spec (`glue_spec_size` l.3691: `width`, `stretch` l.3693, `shrink` l.3694, `stretch_order` l.3695, `shrink_order` l.3696) | kept / may differ | kept where the input or eqtb gave it (`append_glue` l.29365); may differ where append_to_vlist (l.21428) computed interline glue or mlist_to_hlist (l.22398) math glue |
+    | same | `leader_ptr` (l.3675) | (contents) | the leader box or rule, by its own row |
+    | `kern_node` 11 (l.3766) | `width`, `subtype` (`explicit`, `acc_kern`, `auto_kern` l.3767-3769) | kept / may differ | kept where `\kern`, `\/`, an accent (`make_accent` l.30345) or the font's kern program in main_control gave it (`append_kern` l.29384); may differ where mlist_to_hlist (math spacing), post_line_break (a kern at a break) or pdfTeX's automatic kerning and expansion (`get_auto_kern` l.17370, `do_subst_font`) computed it |
+    | `margin_kern_node` 40 (l.3772) | `width`, `margin_char` (l.3774), subtype (l.3777-3778) | may differ | pdfTeX's protrusion in post_line_break (`char_pw` l.20862, `new_margin_kern` l.20894) |
+    | `penalty_node` 12 (l.3816) | `penalty` (l.3819) | kept / may differ | kept where `\penalty` gave it (`append_penalty` l.30071); may differ where post_line_break (l.26047-26061: `\interlinepenalty`, club, widow and broken penalties) or mlist_to_hlist (binary and relation penalties) inserted it |
+    | `unset_node` 13 (l.3845) | `width`, `height`, `depth`, `glue_stretch` (l.3846), `glue_shrink` (l.3847), `glue_order`, `glue_sign`, `span_count` (l.3848) | may differ | init_span, fin_col, fin_row (l.23676-23854); fin_align (l.23880) turns it into a box |
+    | `style_node` (l.21681), `choice_node` (l.21700) | subtype; the four lists of a choice | kept | the input's `\displaystyle`... and `\mathchoice`; consumed by mlist_to_hlist |
+    | noads: `ord_noad` .. `inner_noad` (l.21559-21566), `radical_noad` (l.21598), `fraction_noad` (l.21600), `under_noad`, `over_noad`, `accent_noad` (l.21654-21656), `vcenter_noad` (l.21659), `left_noad`, `right_noad` (l.21660-21661); `noad_size` l.21529 | `nucleus`, `supscr`, `subscr` (l.21530-21532) with `math_type` (l.21533), `fam` (l.21534) and character; a fraction's thickness and delimiters; a limits subtype | kept | the input's math; mlist_to_hlist (l.22398) converts them: its result may differ |
+    | same | the new hlist mlist_to_hlist hangs on a noad (`new_hlist`) | may differ | mlist_to_hlist |
+    | active, passive and delta nodes (l.24293-24299, l.24327-24330, l.24352-24353) | every field (`fitness`, `break_node`, `line_number`, `total_demerits`, `cur_break`, `prev_break`, `serial`, the deltas) | may differ | line_break (l.24195), which frees them before it returns (l.25384) |
+    | page insertion nodes (`page_ins_node_size` l.27878) | `subtype` (`inserting`, `split_up` l.27879-27880), `broken_ptr`, `broken_ins`, `last_ins_ptr`, `best_ins_ptr` (l.27881-27885), height | may differ | build_page (l.28104) and fire_up (l.28410) |
+    | alignment stack node (`align_stack_node_size` l.23388) | every field | kept [I] | the alignment state `push_alignment` (l.23408) saves, control state |
+    | span nodes (`span_node_size` l.23829) | `width` | may differ | fin_col |
+    | preamble entries | `u_part`, `v_part` (l.23366-23367), `extra_info` (l.23368) | kept | the template token lists, from the input |
+    | conditional stack (`if_node_size` l.11770) | `if_line_field` (l.11771) and the saved condition | kept | control state; the log's "incomplete \if" messages |
+    | `\scantokens` pseudo files (l.38478-38496) | every line | kept | the input |
+    | e-TeX expression stack (`expr_node_size` l.39058) | every field | kept | control state of `\numexpr`... |
+    | e-TeX sparse arrays: index (l.39476-39478), pointer and word nodes (l.39586-39594) | `sa_index`, `sa_used`, `sa_lev`, `sa_type`, `sa_num`, `sa_int`, `sa_dim`, a register's value | kept | registers above 255: eqtb's extension, kept up to renamed pointers; a box register's list by its own rows |
+    | e-TeX mark classes (`mark_class_node_size` l.39596) | `sa_top_mark` .. `sa_split_bot_mark` (l.39747-39751) | may differ | which mark each holds is fire_up's and vsplit's choice (`do_marks` l.39754); the marks' tokens are kept |
+    | DVI movement nodes (`movement_node_size` l.14303) | `location` (l.14304), width | may differ | ship_out's movement, DVI mode only (the oracle runs pdfTeX in PDF mode [I]) |
+    | TeX--XeT edge nodes (`edge_node_size` l.38033) | `edge_dist` (l.38034) | may differ | reverse (l.38084), inside ship_out |
+    | token lists (one-word nodes, `get_avail` l.3117) | `info` (the token) | kept | everywhere: outside node lists by `twin`'s clause, inside marks and whatsits by this table |
+
+    The whatsit subtypes (`whatsit_node` 8; codes l.33731-33736 and l.33766-33808):
+
+    | Whatsit (code; line) | Field (line) | In a twin | Reaches |
+    |---|---|---|---|
+    | `open_node` 0 (l.33731; `open_node_size` l.33730) | `write_stream` (l.33741), `open_name` (l.33742), `open_area` (l.33743), `open_ext` (l.33744) | kept | rc, at ship_out: `out_what` (l.36149) opens the file (l.36180-36195); a name `a_open_out` refuses calls `prompt_file_name`, a fatal error in nonstop mode [R; M: review 9's constructed w1.tex and w2.tex, differing only in `\openout5=okname.txt` and `=/okname.txt`, end rc 0 with the PDF and rc 1 with "I can't write on file" (`~/.cache/lp-ai0c/review9/fresh/tex/w1.log`, `w2.log`)]; the log; the file written |
+    | `write_node` 1 (l.33732; `write_node_size` l.33729) | `write_tokens` (l.33740), `write_stream` (l.33741) | kept | rc: `write_out` (l.36094) expands the tokens at ship_out (l.36124-36131), so any error in them halts there; the stream picks the file, the terminal and log, or the log only (l.36101-36106); the file written |
+    | `close_node` 2 (l.33733) | `write_stream` | kept | the file's end, and so what a later `\openin` reads |
+    | `special_node` 3 (l.33734) | `write_tokens` | kept | the PDF, through `pdf_special` (l.18704); DVI's `special_out` (l.36050) |
+    | `latespecial_node` 4 (l.33735) | `write_tokens` | kept | expanded at ship_out (rc), then the PDF |
+    | `language_node` 5 (l.33736) | `what_lang`, `what_lhm`, `what_rhm` (l.33737-33739) | kept | `fix_language` (l.36239) copies them from eqtb; they reach the output only through hyphenation (layout) [I]; the log through `\showlists` |
+    | `pdf_literal_node`, `pdf_lateliteral_node` (l.33766-33767) | `pdf_literal_data` (l.16555), `pdf_literal_mode` (l.16556) | kept | the PDF content stream, `pdf_out_literal` (l.18575); a late literal is expanded at ship_out (rc) |
+    | `pdf_refobj_node` (l.33769; size l.16590) | `pdf_obj_objnum` (l.16591) | kept | the PDF: the object is written (l.37013) |
+    | `pdf_refxform_node` (l.33771; size l.16604) | `pdf_width`, `pdf_height`, `pdf_depth` (l.16550-16552), `pdf_xform_objnum` (l.16606) | kept | the PDF; the dimensions are copied from the form object when the node is made |
+    | `pdf_refximage_node` (l.33773; size l.16620) | the dimensions, `pdf_ximage_objnum` (l.16622) | kept | the PDF; copied from the image |
+    | `pdf_annot_node` (l.33774; size l.16634) | the dimensions | kept / may differ | kept as given; a running dimension is resolved at ship_out from the enclosing box (`do_annot` l.36459): may differ |
+    | same | `pdf_annot_data` (l.16635), `pdf_annot_objnum` (l.16638) | kept | the PDF |
+    | `pdf_start_link_node` (l.33775) | the dimensions | kept / may differ | as an annotation's (`do_link` l.36518) |
+    | same | `pdf_link_attr` (l.16636), `pdf_link_action` (l.16637) to an action (`pdf_action_size` l.16648: type, named id, id, `pdf_action_file`, new window, page or user tokens, struct id, l.16649-16657), `pdf_link_objnum` (l.16639) | kept | the PDF; a link that ends up in a vlist is a pdf_error at ship_out (l.37021-37023): rc, where layout put it |
+    | `pdf_end_link_node` (l.33776) | none | | `end_link` (l.36535): its nesting errors are layout's |
+    | `pdf_dest_node` (l.33778; size l.16690) | the dimensions | kept / may differ | as an annotation's (`do_dest` l.36700) |
+    | same | `pdf_dest_type` (l.16693), `pdf_dest_named_id` (l.16694), `pdf_dest_id` (l.16695), `pdf_dest_xyz_zoom` (l.16696), `pdf_dest_objnum` (l.16697) | kept | the PDF; a duplicate identifier is a warning in the log at ship_out (`do_dest`) |
+    | `pdf_thread_node`, `pdf_start_thread_node` (l.33779-33780; size l.16702) | the dimensions; `pdf_thread_named_id`, `pdf_thread_id`, `pdf_thread_attr` (l.16703-16705) | kept (the dimensions as an annotation's) | the PDF, `do_thread` (l.36618) |
+    | `pdf_end_thread_node` (l.33781) | none | | |
+    | `pdf_save_pos_node` (l.33782), `pdf_snap_ref_point_node` (l.33795) | none | | ship_out records the position (l.37057 on), which `\pdflastxpos` and `\pdflastypos` read back: computed by layout |
+    | `pdf_snapy_node` (l.33796; `snap_node_size` l.16723) | `snap_glue_ptr` (l.16724) | kept | `do_snapy` (l.36963) |
+    | same | `final_skip` (l.16725) | may differ [I] | computed at ship_out by `do_snapy` |
+    | `pdf_snapy_comp_node` (l.33797) | `snapy_comp_ratio` (l.16727) | kept | `do_snapy_comp` (l.36927) |
+    | `pdf_colorstack_node` (l.33799; sizes l.16565-16567) | `pdf_colorstack_stack`, `pdf_colorstack_cmd`, `pdf_colorstack_data` (l.16568-16570) | kept | the PDF, `pdf_out_colorstack` (l.18599); its warnings in the log |
+    | `pdf_setmatrix_node` (l.33800; size l.16580) | `pdf_setmatrix_data` (l.16581) | kept | the PDF, `pdf_out_setmatrix` (l.18665) |
+    | `pdf_save_node`, `pdf_restore_node` (l.33801-33802; sizes l.16584, l.16587) | none | | the PDF, `pdf_out_save` and `pdf_out_restore` (l.18692, l.18698) |
+    | `pdf_interword_space_on_node`, `_off_node`, `pdf_fake_space_node`, `pdf_running_link_off_node`, `_on_node` (l.33804-33808) | none | | ship_out's flags (l.37042-37051) |
+
+    So every field that can reach rc, the log's classification or an output file other than
+    through layout is kept, the whatsits' and marks' in particular; what may differ is what
+    hpack, vpackage, append_to_vlist, line_break, post_line_break, hyphenate, reconstitute,
+    pdfTeX's expansion and protrusion, vsplit, prune_page_top, build_page, fire_up,
+    mlist_to_hlist, the alignment routines and ship_out's reverse and running dimensions
+    compute or rearrange. The table names node types and fields; it does not prove that
+    pdfTeX allocates no other kind of node [I: from a reading of the `get_node` and
+    `get_avail` sites by node size, not an exhaustive one]. AI-7's definition must meet it
+    field by field.
   - **It is AI-7's to define.** It must be defined against the program text, like scan's
     flag.
   - **Where the trust now lies.** The four bounds bind exactly as far as `twin` relates. So
@@ -1437,15 +1564,20 @@ R6C-3, R6M-4; review 7, R7F-2; review 8, R8F-2, R8F-5).
     - If `twin` related configurations that differ in an item `adm_keeps` keeps, no pair
       would be admissible, and neither PASS nor KILL could hold.
     - It might relate configurations that differ in something else that is not layout: a
-      `\write`'s or a mark's tokens, an observer's value, or whether a run exhausts main
-      memory. Then `adm_obs_lower` would force `same_obs` to relate them, and the KILL
-      could fire for that [I from R: AI0c.v l.1428-1434, l.1650-1671].
+      field the table marks kept (a deferred `\openout`'s file name, a `\write`'s stream
+      or tokens, a mark's tokens or class), an observer's value, or whether a run exhausts
+      main memory. Then `adm_obs_lower` would force `same_obs` to relate them, and the
+      KILL could fire for that [I from R: AI0c.v §3's twin comment and §10b's "WHAT IS
+      TRUSTED"]. The `\openout` name is such a field: review 9's constructed `w1.tex` and
+      `w2.tex`, which differ only in it, end rc 0 and rc 1 [M: review 9,
+      `~/.cache/lp-ai0c/review9/fresh/tex/w1.log`, `w2.log`]; version 9's wording, which
+      kept only whatsits' and marks' token lists, related them (R9F-2).
   - **Memory** (review 8, R8F-5).
     - **The clause.** `twin` holds only when no run from c' exceeds AI-5's proved bound on
       main memory (AI0c.v l.379-390). AI-5's fragmentation lemma bounds `lo_mem_max` by a
       function of `var_used`'s peak and the node sizes. But nothing puts that bound below
       main memory's size with a margin [I from R: AI0c.v l.380-388, citing
-      `b3828c3b:docs/v27/spike/AI-scoping.md` §3.5 and §8.2's row AI-5].
+      `b3828c3b:docs/v27/spike/AI-scoping.md` §3.5 and §8.3's row AI-5].
     - **What that trusts out.** Take a split in which one twin's run exhausts main memory
       (rc 1) and the other's does not. It is trusted out by `twin`'s definition, and no Coq
       check excludes it. Main-memory overflow depends on the allocator's state (pdftex.web
@@ -1871,9 +2003,16 @@ D, the number of the log's lines that differ from P00control's, with their first
 - **L_record_component** (LIMIT): `page_segments_stmt`, reached only through
   DesignRequirements, keeps only its premise. Two lines differ: AI0c.v's sha256, and the
   reach LIMIT line, which now names 40 constants, `PageEnd` no longer among them.
-- **L_computational** (LIMIT): `pct_amp_line` made true only in a main file shorter than
-  10^6 bytes. Only AI0c.v's sha256 line differs. Computational definitions are pinned only
-  by the Examples, LoopTable.v and the mutants, and none tests a text that long.
+- **L_computational** (LIMIT in version 9): `pct_amp_line` made true only in a main file
+  shorter than 10^6 bytes. Only AI0c.v's sha256 line differs. In version 9 computational
+  definitions were pinned only by the Examples, LoopTable.v and the mutants, and none tests
+  a text that long; and the fold, kpass and select were pinned by none of those (review 9,
+  R9C-F1), nor job, fs_exact, warning_issued and tt_backed_up (R9F-3). **Version 10:** this
+  limit is gone. Every definition the Check.v statements reach, these included, has its
+  body written out in a Check.v equation, so such a change fails at Check.v unless that
+  equation changes with it; what still slips is a body changed TOGETHER with its equation,
+  which Check.v's diff and sha256 show (the LIMIT row part 2 of version 10 measures) [I:
+  not yet re-planted].
 
 **How to read the table.**
 - A row marked "nogrep" also removes the grep line that would catch it first, so the later

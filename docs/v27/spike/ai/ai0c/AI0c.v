@@ -5,7 +5,7 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 9. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
+   VERSION 10. Reviews 1 and 2 found versions 1 and 2 MISLEADING: each built, in Coq, a
    kernel that met every obligation and answered READY on a job that fails. Version 3
    closed both routes, and review 3 PROVED its composition (Proofs.v, ported here). Review
    3 also found that version 3 could not state the scoping's own holes (\emph's #1, a
@@ -36,7 +36,15 @@
    a twin exceeds AI-5's proved bound (R8F-5); and Check.v pins the body of every
    Prop-valued definition the PASS, KILL and ready_iff statements reach by a definitional
    equation, while Sentinels.v proves in the build that the member conditions and the
-   upper bounds refute what they were added to refute (R8C-2, R8F-4). Here:
+   upper bounds refute what they were added to refute (R8C-2, R8F-4). Version 10 answers
+   review 9 (NOTE.md §2): [twin] keeps every field pdfTeX's layout routines copy but do not
+   compute, every such field of whatsit and mark nodes included, not only their token
+   lists (R9F-2; §3, and NOTE.md §5's node-field table); records get eliminators (the flag after
+   the imports), so that Check.v pins every inductive's and record's shape and the body of
+   every definition the statements reach, computational and toy ones included (R9F-1,
+   R9F-3, R9C-F1); and Sentinels.v adds a PASS with a non-trivial halting twin, a Stuck twin
+   on the second pass only, and a KILL that only adm_obs_upper refutes where [twin] is not
+   equality (R9F-1, R9F-4). Here:
    (i) the world owns the job; (ii) a hole is the j-th push, after the current
    configuration, of a parameter level holding argument i's tokens, and it lasts until
    the first pop at its depth; (iii) the fold resumes a hole exactly there, by an observer
@@ -73,6 +81,13 @@ From Coq Require Import ZArith List Bool PArray Relation_Operators.
 From PS Require Import Syntax Values Interp.
 Import ListNotations.
 Local Open Scope Z_scope.
+(* Version 10 (review 9, R9F-1): Coq generates the eliminators (_rect, _ind, _rec, _sind) of
+   every Record here too, as it does for every Inductive, so that Check.v pins each record's
+   field set, order and types, and each inductive's constructors, by its _ind's type, which
+   Coq computes from the declaration (build.sh refuses any hand-written declaration of a name
+   ending in _ind, _rect, _rec or _sind, and every command that names schemes). An added,
+   dropped or reordered field or constructor changes that type. *)
+Set Nonrecursive Elimination Schemes.
 
 (* ======================================================================== §0 engine *)
 
@@ -370,15 +385,35 @@ Record Resumable : Type := mkRes {
   scan : conf -> option (Z * list Z * bool);
   (* Some true: at build_page's entry; Some false: just returned from it *)
   pb : conf -> option bool;
-  (* TWINS (review 7, R7F-2): [twin c c'] holds iff c' differs from c only in what layout
-     decides: the contents of node lists and their allocation effects (which mem cells
-     hold them, pointers renamed accordingly, the allocator's free lists, memory
-     statistics), while the token lists of whatsit and mark nodes and the values of
-     §3.1's node-list observers are c's; c' is coherent and well-formed (well-formed node
-     lists; the program point, the input stack, eqtb up to renamed pointers, every token
-     list outside node lists and the io are c's); and NO RUN FROM c' EXCEEDS AI-5's
-     PROVED BOUND on main memory (version 9; review 8, R8F-5). AI-5 is the capacities
-     milestone of AI-scoping.md (b3828c3b, §3.5 item 4 and §8.2's row AI-5): its
+  (* TWINS (review 7, R7F-2; version 10: review 9, R9F-2): [twin c c'] holds iff c' differs
+     from c only in what pdfTeX's LAYOUT routines compute or rearrange, and in allocation
+     effects. The layout routines are [R: pdftex.web]: hpack (l.20909) and vpackage
+     (l.21274), which compute a box's width, height, depth and glue setting; append_to_vlist
+     (l.21428), which computes interline glue; line_break (l.24195), with its active,
+     passive and delta nodes, post_line_break (l.25781), hyphenate (l.26189) and
+     reconstitute (l.26422), which choose the breaks, build the lines, insert discretionaries,
+     penalties and margin kerns, and rebuild ligatures; pdfTeX's font expansion
+     (do_subst_font, l.20808) and protrusion (char_pw, l.20862; new_margin_kern, l.20894);
+     vsplit (l.27727) and prune_page_top (l.27521); build_page (l.28104) and fire_up
+     (l.28410), with their page_ins nodes and the marks they select; mlist_to_hlist
+     (l.22398); init_span, fin_col, fin_row and fin_align (l.23676-23880); and, inside
+     ship_out, TeX--XeT's reverse (l.38084) and the running dimensions and positions it
+     computes. Allocation effects are which mem cells hold the nodes, pointers renamed
+     accordingly, the allocator's free lists and memory statistics. EVERY FIELD those
+     routines copy but do not compute is c's, on the material both hold: every field of a
+     whatsit node but a running dimension or a snap distance ship_out computes (an
+     \openout's stream, file name, area and extension; a \write's or \closeout's stream;
+     the tokens of a \write, \special or \pdfliteral; a language node's numbers; every
+     pdfTeX whatsit's data, object numbers, identifiers and attributes), a
+     mark's tokens and class, an insertion's class, floating penalty and \splittopskip, a
+     character's code and its font where no expansion substituted one, every glue, kern,
+     penalty and rule dimension the input gave, and the values of §3.1's node-list
+     observers. NOTE.md §5 lists every node type pdfTeX allocates, field by field, with the
+     routine that computes each field that may differ. c' is coherent and well-formed
+     (well-formed node lists; the program point, the input stack, eqtb up to renamed
+     pointers, every token list outside node lists and the io are c's); and NO RUN FROM c'
+     EXCEEDS AI-5's PROVED BOUND on main memory (version 9; review 8, R8F-5). AI-5 is the
+     capacities milestone of AI-scoping.md (b3828c3b, §3.5 item 4 and §8.3's row AI-5): its
      fragmentation lemma bounds lo_mem_max by a function of var_used's peak and the finitely
      many node sizes, and a document past the proved bound is outside the tier, never READY
      [R]. Nothing there puts that bound BELOW main memory's size with a margin [I: a proved
@@ -392,11 +427,16 @@ Record Resumable : Type := mkRes {
      to the reached configurations: ObsAdmissible (§10b) bounds part (3)'s invariant and
      observer equivalence from below AND from above by it, in Coq. TRUSTED, like [scan]'s
      flag: AI-7 defines it against the program text, nothing here checks it (NOTE.md §5).
-     Too small (equality where node lists could differ) brings back a trivial PASS where
-     layout matters; too large (relating configurations that differ outside node lists) lets
-     a KILL fire for a reason other than layout. It is on Resumable, not on Layout, because
-     it relates CONFIGURATIONS, which may hold control state outside the PS store (AI-7's
-     KILL (c)), and [conf] exists only here; the Layout reads PS states. *)
+     Too small (equality where layout could differ) brings back a trivial PASS where layout
+     matters; too large (relating configurations that differ in a field no layout routine
+     computes, or outside node lists) lets a KILL fire for a reason other than layout: a
+     deferred \openout's file name is one such field, which decides rc at ship_out without
+     any layout [M: review 9's constructed w1.tex and w2.tex, which differ only in that
+     name, end rc 0 and rc 1, ~/.cache/lp-ai0c/review9/fresh/tex/; version 9's wording,
+     which kept only whatsits' and marks' token lists, related them]. It is on Resumable,
+     not on Layout, because it relates CONFIGURATIONS, which may hold control state outside
+     the PS store (AI-7's KILL (c)), and [conf] exists only here; the Layout reads PS
+     states. *)
   twin : conf -> conf -> Prop }.
 
 Section Runs.
@@ -1425,13 +1465,15 @@ End Judgement.
      but [twin]'s trusted meaning (§3) is exactly what that prose said, so they need no
      reader: what layout decides is what [twin] relates. So the trust for PASS and KILL
      alike is the one definition [twin] (with [scan]'s flag and §5's other bindings), not
-     a per-grading choice. What a wrong [twin] does: too SMALL (equality where node lists
+     a per-grading choice. What a wrong [twin] does: too SMALL (equality where layout
      could differ) brings back a trivial PASS where layout matters, since [same_obs :=
      eq] is then admissible and makes the KILL impossible (kill_never_under_eq;
      kill_needs_twin: wherever [twin] is contained in equality no KILL holds, whatever
-     same_obs); too LARGE (relating configurations that differ outside node lists, in a
-     \write's or a mark's tokens, an observer's value, or a run that exhausts memory) lets
-     a KILL fire for a reason other than layout. Plainly: [same_obs := eq] is not
+     same_obs); too LARGE (relating configurations that differ in a field no layout
+     routine computes, such as a deferred \openout's file name, a \write's stream or
+     tokens, a mark's tokens or class, or in an observer's value, a run that exhausts
+     memory, or anything outside node lists; §3 and NOTE.md §5's node-field table, version
+     10) lets a KILL fire for a reason other than layout. Plainly: [same_obs := eq] is not
      admissible wherever some reached configuration has a twin other than itself,
      whatever Inv (eq_not_admissible, proved; Split.v has one). [Inv := Reached] is not
      admissible wherever some reached configuration has a twin no run reaches, whatever
@@ -1547,12 +1589,12 @@ Definition pct_amp_line (t : list Z) : bool := is_prefix [37; 38] (first_line t)
 (* The END of the unique literal \begin{document} in the main file's text: its line, and
    the column after its closing brace (the literal has no line end, so its 16 bytes are
    16 columns). None (GRAY) if the literal is absent or occurs twice or more (review 6,
-   R6M-6), on §10b's three lexical classes (review 7, R7F-1, R7C-2): (a) two consecutive
-   equal bytes on the literal's line up to and including its first byte, where a ^^
-   reduction could shift TeX's buffer; (b) a `%` before it on its line; (c) another
-   spelling `\begin <separators> {document}` anywhere in the text; and (d) a first line
-   that parse_first_line reads as `%&`, which can pick another format and TCX (review 8,
-   R8F-3). *)
+   R6M-6), on §10b's four classes, three lexical (review 7, R7F-1, R7C-2) and one since
+   version 9: (a) two consecutive equal bytes on the literal's line up to and including its
+   first byte, where a ^^ reduction could shift TeX's buffer; (b) a `%` before it on its
+   line; (c) another spelling `\begin <separators> {document}` anywhere in the text; and
+   (d) a first line that parse_first_line reads as `%&`, which can pick another format and
+   TCX (review 8, R8F-3). *)
 Definition body_pos (main : list Z) : option (Z * Z) :=
   if pct_amp_line main || other_begin main then None else
   match locate begin_document main 1 0 [] with

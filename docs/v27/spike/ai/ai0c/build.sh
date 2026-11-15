@@ -9,12 +9,16 @@
 #   Split.v      the KILL fires where what the observer equivalence forgets decides
 #   Sentinels.v  the member conditions and the upper bounds refute what they were added
 #                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
-#                the body start, Kill68's no-layout KILL (version 9)
+#                the body start, Kill68's no-layout KILL (version 9); a PASS with a
+#                non-trivial halting twin, a Stuck twin on the second pass only, and a
+#                KILL that only adm_obs_upper refutes where twin is not equality (version 10)
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
-#   Check.v      every cited theorem bound to its full statement, by its fully qualified name,
-#                and every statement-layer definition's body by a definitional equation
+#   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
+#                every definition the statements reach by a definitional equation, and every
+#                inductive and record they reach by its eliminator's binding (version 10)
 #   Check.heads  the sorted list of Check.v's heads, which stage 3 compares exactly
-#   Check.defs   the sorted list of the definitions Check.v's equations pin (version 9)
+#   Check.defs   the sorted list of the names Check.v's equations and eliminator bindings pin
+#                (version 9; eliminators since version 10)
 #   h2.sha256    the sha256 of h2/coq's three files, pinned before they are compiled (stage 0)
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
@@ -138,6 +142,13 @@ belt "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conj
 belt "(^|[^A-Za-z_])(Load|Include|Declare|Notation|Infix|Hint|Class|Instance|Existing|Canonical|Coercion)$W" \
      "a loaded file, an included or declared module, a notation, a hint, a class, an instance or a coercion" $SRCS
 belt '#\[' "an attribute" $SRCS
+# version 10: Check.v pins every inductive and record by its eliminator <I>_ind, whose type
+# Coq computes from the declaration; so no declaration in an AI0c library of a name ending
+# in _ind, _rect, _rec or _sind may be written by hand, and no Scheme command may name one
+# (Check.v's own bindings <File>_<I>_ind live in Check, which no head may name)
+belt "(^|[^A-Za-z_])(Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|Example|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance|Record|Structure|Inductive|CoInductive|Variant|Class)[[:space:]]+[A-Za-z0-9_']*_(ind|rect|rec|sind)([^A-Za-z0-9_']|$)" \
+     "a hand-written declaration of an eliminator's name" ${^FILES}.v mutants/*.v
+belt "(^|[^A-Za-z_])Scheme$W" "a Scheme command" $SRCS
 belt "(^|[^A-Za-z_])Local[[:space:]]+(Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)$W" \
      "a Local declaration" $SRCS
 belt "(^|[^A-Za-z_])(Hypothesis|Hypotheses|Context)$W" "a hypothesis in AI0c.v" AI0c.v
@@ -208,6 +219,20 @@ echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's s
 #    untyped binder nothing in the statement determines, an implicit argument it does not
 #    fix; the message names the binding. Coq's sort of each S_<b> is printed: every one is a
 #    Prop but the field bindings whose statement is a Type, which are named.
+#    Since version 10 (review 9, R9F-1, R9F-3, R9C-F1): Check.v pins every definition its
+#    statements reach, computational ones and the toys' included, and every inductive and
+#    record. So (a) an equation's left side is @AI0c.<File>.<Name> or AI0c.<File>.<Name>,
+#    the equation named <Name>_eq for AI0c.v and <File>_<Name>_eq otherwise, and a body Coq
+#    prints as no fun (a fixpoint, a constant) is pinned by `Definition <..>_eq :
+#    @AI0c.<File>.<Name> = (<body>) := eq_refl.`; (b) a binding whose head is an eliminator
+#    AI0c.<File>.<I>_ind pins <I>, and Check.defs lists every name pinned either way (a pin
+#    Check.defs lacks, or a Check.defs line without its pin, fails); (c) a statement may
+#    hold `:=` (records, let, fix), so it ends at the `:=` an `@<head>.` or an equation's
+#    `eq_refl.` follows; (d) a `_` in a match branch's flat pattern `| C x _ =>` is a
+#    pattern wildcard, or a parameter Coq requires as `_`, and is not refused (no
+#    Definition fills it from the head); every other `_` still is; (e) a `?` is refused
+#    where it begins an existential (`?x`, `?[x]`), not in `=?`, `<?` or `?=`; (f) the
+#    preamble imports Uint63, so that the toys' primitive integers print and parse.
 cat > $tmpd/checkv.pl <<'PERL'
 use strict; use warnings; use Digest::SHA;
 my ($file, $man, $dman, $stand, @files) = @ARGV; my %F = map { $_ => 1 } @files;
@@ -224,36 +249,57 @@ for (my $i = 0; $i < length $s; $i++) {
 $d == 0 or die "an unclosed comment\n";
 $t =~ /"/ and die "a string literal\n";
 $t =~ /ltac/ and die "a tactic in a statement\n";
-my $pre = "From Coq Require Import ZArith List.\nFrom AI0c Require " . join(' ', @files)
+my $pre = "From Coq Require Import ZArith List Uint63.\nFrom AI0c Require " . join(' ', @files)
           . ".\nImport ListNotations.";
 $t =~ s/\A\s*\Q$pre\E(?=\s)//s or die "the preamble is not the three expected lines\n";
-my (%seen, @heads, @body, @eqs, %eqn, @bind);
-my $id = qr/[A-Za-z][A-Za-z0-9_']*/;
+my (%seen, @heads, @body, @eqs, %eqn, @bind, @inds);
+my $id = qr/(?:[A-Za-z]|_[A-Za-z0-9'])[A-Za-z0-9_']*/;   # an identifier; a lone _ is not one
+# what may follow a statement's := (version 10: a statement may hold := itself, in a record
+# {| f := v |}, a let or a fix, so the statement ends at the := that one of these follows)
+my $rhs = qr/(?:\@\S+?|fun(?:\s+$id)+\s*=>\s*eq_refl|eq_refl)\.(?=\s|\z)/;
+# a match branch's flat pattern `| C x _ y =>`: its `_` are pattern wildcards or, for a
+# constructor whose inductive's parameters are explicit (Sel), the parameters Coq requires
+# as `_`; never a hole a Definition fills (version 10)
+my $branch = qr/(?<![|{])\|(\s+\@?$id(?:\.$id)*(?:\s+(?:_|$id))*\s*)(?==>)/;
 while ($t =~ /\G\s*Definition\s+(\S+)\s+:/gc) {
   my $b = $1;
-  $t =~ /\G(.*?):=/gcs or die "binding $b: no :=\n";
+  $t =~ /\G(.*?):=(?=\s*$rhs)/gcs or die "binding $b: no := followed by \@<head>. or an equation's eq_refl\n";
   my $ty = $1;
   $ty =~ /\.(\s|\z)/ and die "binding $b: its statement ends a command\n";
-  $ty =~ /(?<![A-Za-z0-9_'])_(?![A-Za-z0-9_'])/ and die "binding $b: a hole `_` in its statement\n";
-  $ty =~ /\?/ and die "binding $b: a `?` (an existential) in its statement\n";
+  (my $nop = $ty) =~ s/$branch/my $p = $1; $p =~ s{(?<![A-Za-z0-9_'])_(?![A-Za-z0-9_'])}{ }g; "|$p"/ge;
+  $nop =~ /(?<![A-Za-z0-9_'])_(?![A-Za-z0-9_'])/ and die "binding $b: a hole `_` in its statement\n";
+  $ty =~ /\?(?=[A-Za-z_\[])/ and die "binding $b: a `?` (an existential) in its statement\n";
   $seen{$b}++ and die "binding $b twice\n";
   if ($t =~ /\G\s*\@(\S+?)\.(?=\s|\z)/gc) {
     my $h = $1;
     $h =~ /\AAI0c\.([^.\s]+)\.([^.\s]+)\z/ && $F{$1} or die "binding $b: its head $h is not AI0c.<File>.<name>\n";
-    $b eq "$1_$2" or die "binding $b is not named after its head $h\n";
+    my ($hf, $hn) = ($1, $2);
+    $b eq "${hf}_$hn" or die "binding $b is not named after its head $h\n";
     push @heads, $h; push @body, $ty; push @bind, [$b, $ty, "\@$h"];
-  } elsif ($t =~ /\G\s*fun((?:\s+$id)+)\s*=>\s*eq_refl\.(?=\s|\z)/gc) {
-    my @args = split ' ', $1;
-    $b =~ /\A($id)_eq\z/ or die "equation $b is not named <Name>_eq\n";
-    my $n = $1;
-    $ty =~ /\A\s*forall\s.*?,\s*AI0c\.AI0c\.\Q$n\E((?:\s+$id)*)\s*=\s*\(.*\)\s*\z/s
-      or die "equation $b: not forall <binders>, AI0c.AI0c.$n <args> = (<body>)\n";
-    my @lhs = split ' ', $1;
-    "@lhs" eq "@args" or die "equation $b: AI0c.AI0c.$n is applied to (@lhs), its fun binds (@args)\n";
-    $eqn{"AI0c.AI0c.$n"}++ and die "two equations for AI0c.AI0c.$n\n";
-    push @eqs, "AI0c.AI0c.$n"; push @body, $ty; push @bind, [$b, $ty, "fun @args => eq_refl"];
+    # version 10: a binding of the eliminator <I>_ind pins the inductive or record <I>
+    push @inds, "AI0c.$hf.$1" if $hn =~ /\A($id)_ind\z/;
+  } elsif ($t =~ /\G\s*(?:fun((?:\s+$id)+)\s*=>\s*)?eq_refl\.(?=\s|\z)/gc) {
+    my @args = defined $1 ? split(' ', $1) : ();
+    my ($lf, $ln, $la);
+    if (@args) {
+      $ty =~ /\A\s*forall\s.*?,\s*\@?AI0c\.([A-Za-z0-9]+)\.($id)((?:\s+$id)*)\s*=\s*\(.*\)\s*\z/s
+        or die "equation $b: not forall <binders>, AI0c.<File>.<name> <args> = (<body>)\n";
+      ($lf, $ln, $la) = ($1, $2, $3);
+    } else {
+      $ty =~ /\A\s*\@?AI0c\.([A-Za-z0-9]+)\.($id)\s*=\s*\(.*\)\s*\z/s
+        or die "equation $b: not AI0c.<File>.<name> = (<body>)\n";
+      ($lf, $ln, $la) = ($1, $2, '');
+    }
+    $F{$lf} or die "equation $b: AI0c.$lf is not one of the libraries\n";
+    my $want = $lf eq 'AI0c' ? "${ln}_eq" : "${lf}_${ln}_eq";
+    $b eq $want or die "equation $b is not named $want\n";
+    my @lhs = split ' ', $la;
+    "@lhs" eq "@args" or die "equation $b: AI0c.$lf.$ln is applied to (@lhs), its fun binds (@args)\n";
+    $eqn{"AI0c.$lf.$ln"}++ and die "two equations for AI0c.$lf.$ln\n";
+    push @eqs, "AI0c.$lf.$ln"; push @body, $ty;
+    push @bind, [$b, $ty, @args ? "fun @args => eq_refl" : "eq_refl"];
   } else {
-    die "binding $b: neither := \@<head>. nor := fun <args> => eq_refl.\n";
+    die "binding $b: neither := \@<head>. nor := fun <args> => eq_refl. nor := eq_refl.\n";
   }
 }
 my $rest = substr($t, pos($t) // 0); $rest =~ s/\A\s+//;
@@ -278,14 +324,19 @@ if ($m ne $want) {
   print STDERR "twice in Check.v: $_\n" for grep { $inc{$_} > 1 } sort keys %inc;
   die "the sorted heads are not Check.heads (" . scalar(@heads) . " heads, " . scalar(@ml) . " manifest lines)\n";
 }
-my $wantd = join('', map { "$_\n" } sort @eqs);
+# version 10: Check.defs lists every PINNED name: each definition an equation pins and
+# each inductive or record its eliminator's binding pins
+my @pins = (@eqs, @inds);
+my $wantd = join('', map { "$_\n" } sort @pins);
 if ($dm ne $wantd) {
   my (%ind, %ine); my @dl = split /\n/, $dm, -1; pop @dl if @dl && $dl[-1] eq '';
-  $ind{$_}++ for @dl; $ine{$_}++ for @eqs;
-  print STDERR "no equation in Check.v: $_\n" for grep { !$ine{$_} } sort keys %ind;
+  $ind{$_}++ for @dl; $ine{$_}++ for @pins;
+  print STDERR "no equation or eliminator binding in Check.v: $_\n" for grep { !$ine{$_} } sort keys %ind;
   print STDERR "not in Check.defs: $_\n" for grep { !$ind{$_} } sort keys %ine;
   print STDERR "twice in Check.defs: $_\n" for grep { $ind{$_} > 1 } sort keys %ind;
-  die "the equations are not Check.defs (" . scalar(@eqs) . " equations, " . scalar(@dl) . " manifest lines)\n";
+  print STDERR "pinned twice in Check.v: $_\n" for grep { $ine{$_} > 1 } sort keys %ine;
+  die "the pins are not Check.defs (" . scalar(@eqs) . " equations, " . scalar(@inds)
+      . " eliminator bindings, " . scalar(@dl) . " manifest lines)\n";
 }
 # Stand.v: each statement elaborated alone, then bound; M lines map Stand.v's lines to bindings
 open my $sh, '>', $stand or die "cannot write $stand\n";
@@ -303,6 +354,7 @@ print $sh $out; close $sh;
 print "$_\n" for @map;
 print "S ", Digest::SHA::sha256_hex($s), " ", Digest::SHA::sha256_hex($m), "\n";
 print "E ", scalar(@eqs), "\n";
+print "I ", scalar(@inds), "\n";
 print "H $_\n" for @heads;
 print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
 PERL
@@ -313,6 +365,8 @@ cheads=(${(f)"$(print -r -- "$cv" | sed -n 's/^H //p')"})
 cnames=(${(f)"$(print -r -- "$cv" | sed -n 's/^N //p')"})
 neq=$(print -r -- "$cv" | sed -n 's/^E //p')
 [[ $neq == <1-> ]] || { echo "FAIL: Check.v's form: no equation count"; exit 1; }
+nind=$(print -r -- "$cv" | sed -n 's/^I //p')
+[[ $nind == <1-> ]] || { echo "FAIL: Check.v's form: no eliminator count"; exit 1; }
 lv=$tmpd/Loc.v
 print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
 for q in $cheads $cnames; do print "Locate $q." >> $lv; done
@@ -355,7 +409,7 @@ for x in ${(f)"$(print -r -- "$sorts" | grep -v '^Prop ')"}; do
 done
 echo "Check.v: each of the $nbind statements elaborates alone (Stand.v sha256 $(sha256 $tmpd/Stand.v)): $nprop Props, ${#ntype} Types (${ntype[*]})"
 echo "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
-echo "Check.v: ${#cheads} bindings, each head a Constant; $neq definitional equations, exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
+echo "Check.v: ${#cheads} bindings, each head a Constant, $nind of them eliminators; $neq definitional equations; the $(( neq + nind )) names they pin are exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
 
 # 4a. Check.defs is closed under what the statements reach (version 9; review 8, R8C-2,
 #    R8F-4), COMPUTED BY COQ: an Ltac2 search starts from the PASS, KILL and ready_iff
@@ -455,7 +509,12 @@ Ltac2 root (p : ident list) : Std.reference :=
 LTAC
 { print "From AI0c Require ${FILES[*]}."
   print -n "Ltac2 roots () := [root [@AI0c; @AI0c; @ai0c_pass_stmt]; root [@AI0c; @AI0c; @ai0c_kill_stmt];\n  root [@AI0c; @AI0c; @static_ready_iff_pdflatex_stmt]"
-  for q in ${(f)"$(<Check.defs)"}; do print -n "; root [@${q//./; @}]"; done
+  # version 10: Check.defs's AI0c.v names only, as in version 9 (whose Check.defs held no
+  # other): prop_valued's full cbv of a toy kernel's type (Sentinels.K2's, over Toy.Rdeep's
+  # interpreter) did not end in 240 s [M: ~/.cache/lp-ai0c/v10/reachdbg/pv.out], and this
+  # stage's coqc grew past 2 GB resident before it was stopped [M]. Part 2 of version 10
+  # replaces this stage by a search from every Check.v statement.
+  for q in ${(M)${(f)"$(<Check.defs)"}:#AI0c.AI0c.*}; do print -n "; root [@${q//./; @}]"; done
   print "]."
   print 'Ltac2 Eval Message.print (Message.of_string (String.concat "" ["ROOTS "; Message.to_string (Message.of_int (List.length (roots ())))])).'
   print 'Ltac2 Eval bfs "A " false (roots ()) [].'
@@ -464,7 +523,7 @@ LTAC
 ro=$(cd $tmpd && coqc -Q $here/$H2 PS -Q $here AI0c Reach.v 2>&1) \
   || { print -r -- "$ro" | grep -v '^Warning' | tail -5; echo "FAIL: the reachability search did not compile"; exit 1; }
 nroot=$(print -r -- "$ro" | sed -n 's/^ROOTS //p')
-ndefs=$(grep -c . Check.defs)
+ndefs=$(grep -c '^AI0c\.AI0c\.' Check.defs)
 [[ $nroot == $(( ndefs + 3 )) ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
   || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over $(( ndefs + 3 )) roots"; exit 1; }
 opq=$(print -r -- "$ro" | sed -n 's/^[AB] opaque //p')
@@ -486,7 +545,7 @@ if (( ${#miss} )); then
 fi
 comp=(${cdefs:|ra})
 for q in $rb; do (( ${ra[(Ie)$q]} || ${cdefs[(Ie)$q]} || ( ${fld[(Ie)$q]} && ${cheads[(Ie)$q]} ) )) || resid+=($q); done
-echo "reach: from the PASS, KILL and ready_iff statements and Check.defs's $ndefs names, through Prop-valued definitions, Coq reaches ${#ra} Prop-valued AI0c constants: $(( ${#ra} - ${#byfld} )) in Check.defs, ${#byfld} record fields Check.v binds with their types (${byfld[*]}); Check.defs's ${#comp} computational names (${comp[*]}) are pinned by their equations alone"
+echo "reach: from the PASS, KILL and ready_iff statements and Check.defs's $ndefs AI0c.v names, through Prop-valued definitions, Coq reaches ${#ra} Prop-valued AI0c constants: $(( ${#ra} - ${#byfld} )) in Check.defs, ${#byfld} record fields Check.v binds with their types (${byfld[*]}); Check.defs's ${#comp} other names (computational definitions, and inductives and records) are pinned by their equations or eliminator bindings alone (version 10: part 2 replaces this stage by a search from every Check.v statement)"
 echo "reach: LIMIT, through the records and inductive predicates these name, ${#resid} more Prop-valued AI0c constants that no equation or field binding pins: ${resid[*]}"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings

@@ -36,27 +36,47 @@
    Since version 9 (review 8, R8C-2, R8F-4): a change to a definition's BODY that kept every
    proof left this file, and so the build's log, byte for byte the same (ReachesBody's
    every-pass clause weakened to True; KPass narrowed to the kernel's initial abstract
-   files). So this file also holds, at its end, a DEFINITIONAL EQUATION
+   files). So this file also holds DEFINITIONAL EQUATIONS
      Definition <Name>_eq : forall <typed binders>, AI0c.AI0c.<Name> <args> = (<body>)
        := fun <args> => eq_refl.
-   for every Prop-valued definition the PASS, KILL and ready_iff statements reach through
-   Prop-valued definitions, for §10's other statements, for BodySplit's chain and what
-   ObsAdmissible's fields name, and for four computational definitions (decide, decide_doc,
-   is_outside, pass_io); the body is the definition's own, written out (Coq printed it;
-   ~/.cache/lp-ai0c/v9/tools/mkeq.py turned the print into this form), and the committed
-   manifest Check.defs lists the names, one per line, which stage 3 compares with the
-   equations exactly. Stage 4 then COMPUTES, in Coq (an Ltac2 search over the elaborated
-   terms, not a text search), every Prop-valued AI0c constant reachable from the PASS,
-   KILL and ready_iff statements and from Check.defs's names through Prop-valued
-   definitions, and fails if one is neither in Check.defs nor a record field bound here
-   with its type. The search does not go through records or inductive predicates (the
-   Obligations' statements, for one, are not pinned here: a LIMIT, NOTE §7, whose names the
-   log prints). ObsAdmissible's fields, the Resumable fields and the Kernel fields
-   these definitions use are bound with their types written out. Sentinels.v's theorems
-   are bound with the statements they refute written out, so that no name hides what is
-   refuted. Computational definitions (body_pos and its helpers, decide's fold, the
-   protocol loop) stay pinned by AI0c.v's Examples, LoopTable.v and the mutants. *)
-From Coq Require Import ZArith List.
+   whose body is the definition's own, written out, and the committed manifest Check.defs
+   lists the names they pin, one per line, which stage 3 compares exactly. Version 9 wrote
+   41 of them (the Prop-valued definitions the PASS, KILL and ready_iff statements reach
+   through Prop-valued definitions, §10's other statements, BodySplit's chain, what
+   ObsAdmissible's fields name, and decide, decide_doc, is_outside, pass_io; Coq printed
+   them and ~/.cache/lp-ai0c/v9/tools/mkeq.py turned the print into this form).
+   VERSION 10 (review 9, R9F-1, R9F-3, R9C-F1): what the statements mean also lay in the
+   field sets of records, the constructors of inductives and the bodies of computational
+   definitions, which nothing here pinned (an added Obligations field turned review 9's
+   relocation toy's proved PASS into a proved KILL with this file unchanged; job, fs_exact,
+   warning_issued, tt_backed_up and K_cases changed with only AI0c.v's sha256 in the log).
+   So this file now pins EVERY AI0c object reached from any of its statements (through
+   definition and fixpoint bodies, the types of constants, inductives' constructors and
+   records' fields, stopping at h2/coq, which h2.sha256 pins, and Coq's library):
+   - every reached Definition or Fixpoint, Prop-valued or computational, of every AI0c
+     library (the toys' too), by a definitional equation: the forms above, the left side
+     written @AI0c.<File>.<Name> or AI0c.<File>.<Name>, named <Name>_eq for AI0c.v and
+     <File>_<Name>_eq otherwise, and, where Coq prints a body that is not a fun (a fixpoint,
+     a constant), Definition <..>_eq : @AI0c.<File>.<Name> = (<body>) := eq_refl.;
+   - every reached Inductive and Record by the binding of its ELIMINATOR <I>_ind with its
+     full type, which Coq computes from the declaration (AI0c.v, Holes.v and Split.v set
+     Nonrecursive Elimination Schemes, so that records have one too): an added, dropped or
+     reordered field or constructor changes that type. A record's fields are pinned by it;
+     the fields the statements use are also bound below with their types.
+   The 224 new equations and the 44 eliminator bindings were printed by Coq and turned
+   into this form by ~/.cache/lp-ai0c/v10/tools/gen10.py (names qualified, wildcards named
+   _wc<n>, a printed `_` kept only where Coq requires it, for the parameter of Sel's
+   constructors in a match branch); stage 3 elaborates each alone, so a transformation that
+   changed a meaning fails there. Check.defs lists every name these pin (equations and
+   eliminator bindings), and stage 3 fails on a Check.defs line without its pin and on a pin
+   Check.defs does not list. What still slips is a body changed TOGETHER with its equation,
+   which this file's diff and sha256 show (NOTE §7, LIMIT). Which objects the statements
+   reach was computed by a Coq search for this version (~/.cache/lp-ai0c/v10/reach/); that
+   the build computes it and fails on an unpinned one, or on a pin of an unreached name, is
+   stage 4a's (part 2 of version 10). Sentinels.v's theorems are bound with the statements
+   they prove or refute written out, so that no name hides what is refuted. The preamble
+   imports Uint63 since version 10, so that the toys' primitive integers print and parse. *)
+From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.
 
@@ -348,7 +368,9 @@ Definition AI0c_bp_pct_lf :
 
 (* The fields the statements use, with their types written out (version 9; review 8,
    R8C-2): ObsAdmissible's eleven, both upper bounds included (R8F-2); Resumable's; and the
-   Kernel's that KPass, Pinned, Treatment and KeyHolds read *)
+   Kernel's that KPass, Pinned, Treatment and KeyHolds read, with k_gmean and k_segend,
+   which the Obligations' statements read (version 10). Every record's whole field set is
+   pinned by its eliminator's binding below. *)
 Definition AI0c_adm_start :
          forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (Inv : AI0c.AI0c.conf R -> Prop)
          (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
@@ -485,6 +507,15 @@ Definition AI0c_k_av_gamma :
          forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
          AI0c.AI0c.kAV k -> AI0c.AI0c.obsloc -> PS.Values.state -> Prop
   := @AI0c.AI0c.k_av_gamma.
+Definition AI0c_k_gmean :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kG k -> AI0c.AI0c.conf R -> AI0c.AI0c.Seg (AI0c.AI0c.kSK k) -> Prop
+  := @AI0c.AI0c.k_gmean.
+Definition AI0c_k_segend :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (k : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.kBody k ->
+         AI0c.AI0c.Seg (AI0c.AI0c.kSK k) -> AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop
+  := @AI0c.AI0c.k_segend.
 
 (* Holes.v *)
 Definition Holes_emph_execution_hole : forall O,
@@ -859,6 +890,120 @@ Definition Sentinels_kill68_rest : forall d : AI0c.AI0c.Doc,
          AI0c.AI0c.is_outside
            (AI0c.AI0c.decide_doc AI0c.Toy.Ltoy AI0c.Sentinels.Rb AI0c.Sentinels.K0b d) = false
   := @AI0c.Sentinels.kill68_rest.
+
+(* D. A relocation: a PASS, and so no KILL, with a distinct, unreached, halting twin
+   (version 10; review 9, R9F-1, R9F-4) *)
+Definition Sentinels_r_nontrivial_twin :
+         AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rr AI0c.Split.body0 /\
+         AI0c.AI0c.twin AI0c.Sentinels.Rr AI0c.Split.body0 AI0c.Split.twin0 /\
+         AI0c.Split.twin0 <> AI0c.Split.body0 /\
+         AI0c.Sentinels.Ir AI0c.Split.twin0 /\
+         AI0c.Split.obs_split AI0c.Split.body0 AI0c.Split.twin0 /\ AI0c.AI0c.Halts AI0c.Sentinels.Rr AI0c.Split.twin0
+  := @AI0c.Sentinels.r_nontrivial_twin.
+Definition Sentinels_reloc_pass :
+         AI0c.AI0c.ai0c_pass_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rr
+         AI0c.Sentinels.Ir AI0c.Split.obs_split [] [AI0c.Split.d0]
+  := @AI0c.Sentinels.reloc_pass.
+Definition Sentinels_reloc_no_kill :
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rr
+         AI0c.Sentinels.Ir AI0c.Split.obs_split AI0c.Split.d0
+  := @AI0c.Sentinels.reloc_no_kill.
+
+(* E. TwinsHalt's every-pass clause refutes a PASS whose Stuck twin is on the second pass
+   only; TwinsHalt on the first pass alone holds (version 10; review 9, R9F-4) *)
+Definition Sentinels_late_twin_stuck :
+         AI0c.AI0c.Reach AI0c.Sentinels.Rl
+         (AI0c.AI0c.start AI0c.Sentinels.Rl (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 AI0c.Sentinels.fs1)) AI0c.Sentinels.b1 /\
+         AI0c.AI0c.Halts AI0c.Sentinels.Rl AI0c.Sentinels.b1 /\
+         AI0c.Sentinels.Il AI0c.Sentinels.t1 /\
+         AI0c.Split.obs_split AI0c.Sentinels.b1 AI0c.Sentinels.t1 /\ ~ AI0c.AI0c.Halts AI0c.Sentinels.Rl AI0c.Sentinels.t1
+  := @AI0c.Sentinels.late_twin_stuck.
+Definition Sentinels_late_fails_twins_halt :
+         forall K : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Sentinels.Rl,
+         AI0c.AI0c.Obligations AI0c.Split.Esplit AI0c.Sentinels.O2 AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl K ->
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rl K AI0c.Split.d0) = false ->
+         ~
+         AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Il AI0c.Split.obs_split K
+         AI0c.Split.d0
+  := @AI0c.Sentinels.late_fails_twins_halt.
+Definition Sentinels_late_pass_refuted :
+         forall battery : list AI0c.AI0c.Witness,
+         ~
+         AI0c.AI0c.ai0c_pass_stmt AI0c.Split.Esplit AI0c.Sentinels.O2 AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl
+         AI0c.Sentinels.Il AI0c.Split.obs_split battery [AI0c.Split.d0]
+  := @AI0c.Sentinels.late_pass_refuted.
+Definition Sentinels_only_late_twins_fail :
+         AI0c.AI0c.ObsAdmissible AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Il AI0c.Split.obs_split /\
+         AI0c.AI0c.Treatment AI0c.Split.Esplit AI0c.Sentinels.O2 AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Il
+         AI0c.Split.obs_split AI0c.Sentinels.Kl /\
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Kl AI0c.Split.d0) =
+         false /\
+         AI0c.AI0c.ReachesBody AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Kl AI0c.Split.d0 /\
+         (forall c : AI0c.AI0c.conf AI0c.Sentinels.Rl,
+         AI0c.AI0c.Reach AI0c.Sentinels.Rl
+         (AI0c.AI0c.start AI0c.Sentinels.Rl
+         (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 (PS.Values.io_fs (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy AI0c.Split.d0))))
+         c ->
+         AI0c.AI0c.Halts AI0c.Sentinels.Rl c ->
+         forall c' : AI0c.Split.SC,
+         AI0c.Sentinels.Il c' -> AI0c.Split.obs_split c c' -> AI0c.AI0c.Halts AI0c.Sentinels.Rl c') /\
+         ~
+         AI0c.AI0c.TwinsHalt AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rl AI0c.Sentinels.Il AI0c.Split.obs_split
+         AI0c.Sentinels.Kl AI0c.Split.d0
+  := @AI0c.Sentinels.only_late_twins_fail.
+
+(* F. adm_obs_upper refutes a KILL where twin is not equality, everything else holding
+   (version 10; review 9, R9F-4) *)
+Definition Sentinels_split_twin_nontrivial :
+         ~ (forall c c' : AI0c.AI0c.conf AI0c.Split.Rsplit, AI0c.AI0c.twin AI0c.Split.Rsplit c c' -> c = c')
+  := @AI0c.Sentinels.split_twin_nontrivial.
+Definition Sentinels_wide_obs_upper_fails :
+         ~
+         (forall c c' : AI0c.Split.SC,
+         AI0c.Split.Isplit c ->
+         AI0c.Split.Isplit c' ->
+         AI0c.Sentinels.obs_wide c c' ->
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans AI0c.Split.SC (AI0c.AI0c.twin AI0c.Split.Rsplit) c c')
+  := @AI0c.Sentinels.wide_obs_upper_fails.
+Definition Sentinels_wide_refuted :
+         forall d : AI0c.AI0c.Doc,
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit
+         AI0c.Split.Isplit AI0c.Sentinels.obs_wide d
+  := @AI0c.Sentinels.wide_refuted.
+Definition Sentinels_wide_rest :
+         (forall c : AI0c.Split.SC, AI0c.Sentinels.obs_wide c c) /\
+         (forall c c' : AI0c.Split.SC, AI0c.Sentinels.obs_wide c c' -> AI0c.Sentinels.obs_wide c' c) /\
+         (forall c1 c2 c3 : AI0c.Split.SC,
+         AI0c.Sentinels.obs_wide c1 c2 -> AI0c.Sentinels.obs_wide c2 c3 -> AI0c.Sentinels.obs_wide c1 c3) /\
+         (forall c c' : AI0c.Split.SC,
+         AI0c.Split.Isplit c ->
+         AI0c.Split.Isplit c' -> AI0c.AI0c.twin AI0c.Split.Rsplit c c' -> AI0c.Sentinels.obs_wide c c') /\
+         (forall c c' : AI0c.Split.SC,
+         AI0c.Sentinels.obs_wide c c' ->
+         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch AI0c.Split.Rsplit c) =
+         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch AI0c.Split.Rsplit c') /\
+         AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev AI0c.Split.Rsplit c') /\
+         AI0c.AI0c.pb AI0c.Split.Rsplit c = AI0c.AI0c.pb AI0c.Split.Rsplit c' /\
+         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c)) =
+         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c')) /\
+         (AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c <-> AI0c.AI0c.hist_ok AI0c.Split.Lsplit AI0c.Split.Rsplit c') /\
+         (forall b : Z,
+         AI0c.AI0c.l_cat AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c) b =
+         AI0c.AI0c.l_cat AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c') b) /\
+         AI0c.AI0c.l_endlinechar AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c) =
+         AI0c.AI0c.l_endlinechar AI0c.Split.Lsplit (AI0c.AI0c.store AI0c.Split.Rsplit c')) /\
+         (exists K0 : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Split.Rsplit,
+         AI0c.AI0c.Obligations AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
+         AI0c.AI0c.DesignRequirements AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
+         AI0c.AI0c.Pinned AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit K0 /\
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K0 AI0c.Split.d0) = false) /\
+         (forall K : AI0c.AI0c.Kernel AI0c.Split.Lsplit AI0c.Split.Rsplit,
+         AI0c.AI0c.Treatment AI0c.Split.Esplit AI0c.Split.Osplit AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Split.Rsplit
+         AI0c.Split.Isplit AI0c.Sentinels.obs_wide K ->
+         AI0c.AI0c.is_outside (AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Split.Rsplit K AI0c.Split.d0) = true)
+  := @AI0c.Sentinels.wide_rest.
 
 (* LoopTable.v *)
 Definition LoopTable_loop_table_ok : AI0c.LoopTable.table_failures = nil
@@ -1267,3 +1412,3736 @@ Definition static_ready_iff_pdflatex_stmt_eq : forall (E : AI0c.AI0c.Engine)
            (oracle (AI0c.AI0c.k_inst K cfg) d (AI0c.AI0c.OVerdict AI0c.AI0c.VCompiles) ->
             AI0c.AI0c.is_outside (AI0c.AI0c.decide L R K cfg B) = false -> AI0c.AI0c.decide L R K cfg B = AI0c.AI0c.KReady))
   := fun E O W L R K => eq_refl.
+
+(* The ELIMINATORS (version 10; review 9, R9F-1): every inductive and record the statements
+   reach, by its <I>_ind with the full type Coq computes from its declaration (gen10.py).
+   Check.defs lists <I>. *)
+Definition AI0c_Arg_ind :
+         forall P : AI0c.AI0c.Arg -> Prop,
+         (forall (arg_toks : list AI0c.AI0c.ktok) (arg_env : AI0c.AI0c.TokEnv)
+         (arg_scan : option nat),
+         P
+         {|
+         AI0c.AI0c.arg_toks := arg_toks;
+         AI0c.AI0c.arg_env := arg_env;
+         AI0c.AI0c.arg_scan := arg_scan
+         |}) -> forall a : AI0c.AI0c.Arg, P a
+  := @AI0c.AI0c.Arg_ind.
+Definition AI0c_CTok_ind :
+         forall P : AI0c.AI0c.CTok -> Prop,
+         (forall t : AI0c.AI0c.ktok, P (AI0c.AI0c.CLit t)) ->
+         (forall a : AI0c.AI0c.Arg, P (AI0c.AI0c.CArgCopy a)) -> forall c : AI0c.AI0c.CTok, P c
+  := @AI0c.AI0c.CTok_ind.
+Definition AI0c_CutRes_ind :
+         forall (SK : Type) (P : AI0c.AI0c.CutRes SK -> Prop),
+         (forall u : AI0c.AI0c.Seg SK, P (AI0c.AI0c.CutSeg u)) ->
+         P AI0c.AI0c.CutBodyEnd -> P AI0c.AI0c.CutStuck -> forall c : AI0c.AI0c.CutRes SK, P c
+  := @AI0c.AI0c.CutRes_ind.
+Definition AI0c_DesignRequirements_ind :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (P : Prop),
+         (AI0c.AI0c.av_local_stmt L R K ->
+         AI0c.AI0c.args_scanned_stmt L R K ->
+         AI0c.AI0c.gamma_copies_stmt L R K ->
+         AI0c.AI0c.page_segments_stmt L R K -> AI0c.AI0c.world_clears_stmt W -> P) ->
+         AI0c.AI0c.DesignRequirements W L R K -> P
+  := @AI0c.AI0c.DesignRequirements_ind.
+Definition AI0c_Doc_ind :
+         forall P : AI0c.AI0c.Doc -> Prop,
+         (forall (d_files : AI0c.AI0c.fsnap) (d_main : list Z),
+         P {| AI0c.AI0c.d_files := d_files; AI0c.AI0c.d_main := d_main |}) ->
+         forall d : AI0c.AI0c.Doc, P d
+  := @AI0c.AI0c.Doc_ind.
+Definition AI0c_Engine_ind :
+         forall P : AI0c.AI0c.Engine -> Prop,
+         (forall (e_procs : PArray.array PS.Syntax.proc)
+         (e_strings_base : Z)
+         (e_ext : (Z -> list PS.Values.cell -> PS.Values.state -> PS.Interp.eres) ->
+         Z -> list PS.Interp.xarg -> PS.Values.state -> PS.Interp.eres)
+         (e_main : Z) (e_init : PS.Values.io -> PS.Values.state)
+         (e_rev : list Z),
+         P
+         {|
+         AI0c.AI0c.e_procs := e_procs;
+         AI0c.AI0c.e_strings_base := e_strings_base;
+         AI0c.AI0c.e_ext := e_ext;
+         AI0c.AI0c.e_main := e_main;
+         AI0c.AI0c.e_init := e_init;
+         AI0c.AI0c.e_rev := e_rev
+         |}) -> forall e : AI0c.AI0c.Engine, P e
+  := @AI0c.AI0c.Engine_ind.
+Definition AI0c_ErrInfo_ind :
+         forall P : AI0c.AI0c.ErrInfo -> Prop,
+         (forall (er_msg : list Z) (er_context : list (list Z))
+         (er_line : option Z),
+         P
+         {|
+         AI0c.AI0c.er_msg := er_msg;
+         AI0c.AI0c.er_context := er_context;
+         AI0c.AI0c.er_line := er_line
+         |}) -> forall e : AI0c.AI0c.ErrInfo, P e
+  := @AI0c.AI0c.ErrInfo_ind.
+Definition AI0c_FsSem_ind :
+         forall P : AI0c.AI0c.FsSem -> Prop,
+         (forall fs_case_fold fs_normalise : bool,
+         P
+         {|
+         AI0c.AI0c.fs_case_fold := fs_case_fold;
+         AI0c.AI0c.fs_normalise := fs_normalise
+         |}) -> forall f0 : AI0c.AI0c.FsSem, P f0
+  := @AI0c.AI0c.FsSem_ind.
+Definition AI0c_HaltsBefore_ind :
+         forall (R : AI0c.AI0c.Resumable) (P Q : AI0c.AI0c.conf R -> Prop)
+         (P0 : AI0c.AI0c.conf R -> Z -> PS.Values.state -> Prop),
+         (forall (c : AI0c.AI0c.conf R) (code : Z) (st : PS.Values.state),
+         Q c -> AI0c.AI0c.step R c = AI0c.AI0c.SHalted code st -> P0 c code st) ->
+         (forall (c c1 : AI0c.AI0c.conf R) (code : Z) (st : PS.Values.state),
+         Q c ->
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         ~ P c1 ->
+         AI0c.AI0c.HaltsBefore R P Q c1 code st -> P0 c1 code st -> P0 c code st) ->
+         forall (c : AI0c.AI0c.conf R) (z : Z) (s : PS.Values.state),
+         AI0c.AI0c.HaltsBefore R P Q c z s -> P0 c z s
+  := @AI0c.AI0c.HaltsBefore_ind.
+Definition AI0c_Installation_ind :
+         forall P : AI0c.AI0c.Installation -> Prop,
+         (forall (inst_rev : list Z) (inst_char_signed : bool)
+         (inst_tree : list Z) (inst_fs : AI0c.AI0c.FsSem),
+         P
+         {|
+         AI0c.AI0c.inst_rev := inst_rev;
+         AI0c.AI0c.inst_char_signed := inst_char_signed;
+         AI0c.AI0c.inst_tree := inst_tree;
+         AI0c.AI0c.inst_fs := inst_fs
+         |}) -> forall i : AI0c.AI0c.Installation, P i
+  := @AI0c.AI0c.Installation_ind.
+Definition AI0c_KVerdict_ind :
+         forall P : AI0c.AI0c.KVerdict -> Prop,
+         P AI0c.AI0c.KReady ->
+         (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo),
+         P (AI0c.AI0c.KNotReady rc pdf err)) ->
+         (forall w : AI0c.AI0c.Why, P (AI0c.AI0c.KOutside w)) ->
+         forall k : AI0c.AI0c.KVerdict, P k
+  := @AI0c.AI0c.KVerdict_ind.
+Definition AI0c_Kernel_ind :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (P : AI0c.AI0c.Kernel L R -> Prop),
+         (forall (kA kF kWr kSK kG kAV kCfg kBody kCopyId : Type)
+         (k_parse : AI0c.AI0c.Doc -> option (kCfg * kBody))
+         (k_init_files : kCfg -> kF) (k_a0 : kCfg -> kF -> option kA)
+         (k_apply : kA -> kWr -> kA) (k_files : kA -> kF)
+         (k_cut : kBody -> kA -> AI0c.AI0c.CutRes kSK)
+         (k_cache : list (AI0c.AI0c.Key kSK kAV * AI0c.AI0c.Summary kG kWr kA))
+         (k_key_agrees : kA -> AI0c.AI0c.Key kSK kAV -> bool)
+         (k_sk_eqb : kSK -> kSK -> bool)
+         (k_geval : kG -> kA -> AI0c.AI0c.Seg kSK -> option bool)
+         (k_cap_ok : kA -> AI0c.AI0c.Delta -> bool) (k_depth : kA -> nat)
+         (k_open : kA -> list nat) (k_popped : kA -> option nat)
+         (k_copies : kA -> list (kCopyId * AI0c.AI0c.CopyVal))
+         (k_fuel : nat) (k_gamma : kA -> AI0c.AI0c.conf R -> Prop)
+         (k_gamma_files : kF -> AI0c.AI0c.fsnap -> Prop)
+         (k_av_gamma : kAV -> AI0c.AI0c.obsloc -> PS.Values.state -> Prop)
+         (k_gmean : kG -> AI0c.AI0c.conf R -> AI0c.AI0c.Seg kSK -> Prop)
+         (k_occurs : kBody -> AI0c.AI0c.Seg kSK -> AI0c.AI0c.conf R -> Prop)
+         (k_segend : kBody ->
+         AI0c.AI0c.Seg kSK -> AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (k_body_start : kCfg -> kBody -> AI0c.AI0c.conf R -> Prop)
+         (k_inst : kCfg -> AI0c.AI0c.Installation)
+         (k_copy_ptr : AI0c.AI0c.conf R -> kCopyId -> option Z),
+         P
+         {|
+         AI0c.AI0c.kA := kA;
+         AI0c.AI0c.kF := kF;
+         AI0c.AI0c.kWr := kWr;
+         AI0c.AI0c.kSK := kSK;
+         AI0c.AI0c.kG := kG;
+         AI0c.AI0c.kAV := kAV;
+         AI0c.AI0c.kCfg := kCfg;
+         AI0c.AI0c.kBody := kBody;
+         AI0c.AI0c.kCopyId := kCopyId;
+         AI0c.AI0c.k_parse := k_parse;
+         AI0c.AI0c.k_init_files := k_init_files;
+         AI0c.AI0c.k_a0 := k_a0;
+         AI0c.AI0c.k_apply := k_apply;
+         AI0c.AI0c.k_files := k_files;
+         AI0c.AI0c.k_cut := k_cut;
+         AI0c.AI0c.k_cache := k_cache;
+         AI0c.AI0c.k_key_agrees := k_key_agrees;
+         AI0c.AI0c.k_sk_eqb := k_sk_eqb;
+         AI0c.AI0c.k_geval := k_geval;
+         AI0c.AI0c.k_cap_ok := k_cap_ok;
+         AI0c.AI0c.k_depth := k_depth;
+         AI0c.AI0c.k_open := k_open;
+         AI0c.AI0c.k_popped := k_popped;
+         AI0c.AI0c.k_copies := k_copies;
+         AI0c.AI0c.k_fuel := k_fuel;
+         AI0c.AI0c.k_gamma := k_gamma;
+         AI0c.AI0c.k_gamma_files := k_gamma_files;
+         AI0c.AI0c.k_av_gamma := k_av_gamma;
+         AI0c.AI0c.k_gmean := k_gmean;
+         AI0c.AI0c.k_occurs := k_occurs;
+         AI0c.AI0c.k_segend := k_segend;
+         AI0c.AI0c.k_body_start := k_body_start;
+         AI0c.AI0c.k_inst := k_inst;
+         AI0c.AI0c.k_copy_ptr := k_copy_ptr
+         |}) -> forall k : AI0c.AI0c.Kernel L R, P k
+  := @AI0c.AI0c.Kernel_ind.
+Definition AI0c_Key_ind :
+         forall (SK AV : Type) (P : AI0c.AI0c.Key SK AV -> Prop),
+         (forall (key_kind : SK) (key_reads : list (AI0c.AI0c.obsloc * AV)),
+         P {| AI0c.AI0c.key_kind := key_kind; AI0c.AI0c.key_reads := key_reads |}) ->
+         forall k : AI0c.AI0c.Key SK AV, P k
+  := @AI0c.AI0c.Key_ind.
+Definition AI0c_Layout_ind :
+         forall P : AI0c.AI0c.Layout -> Prop,
+         (forall (l_stack : PS.Values.state -> option (list AI0c.AI0c.LevelView))
+         (l_tok : PS.Values.state -> Z -> option AI0c.AI0c.ktok)
+         (l_toklist : PS.Values.state -> Z -> option (list Z))
+         (l_cat : PS.Values.state -> Z -> option Z)
+         (l_endlinechar l_history : PS.Values.state -> option Z)
+         (l_caps : list (Z * Z)),
+         P
+         {|
+         AI0c.AI0c.l_stack := l_stack;
+         AI0c.AI0c.l_tok := l_tok;
+         AI0c.AI0c.l_toklist := l_toklist;
+         AI0c.AI0c.l_cat := l_cat;
+         AI0c.AI0c.l_endlinechar := l_endlinechar;
+         AI0c.AI0c.l_history := l_history;
+         AI0c.AI0c.l_caps := l_caps
+         |}) -> forall l : AI0c.AI0c.Layout, P l
+  := @AI0c.AI0c.Layout_ind.
+Definition AI0c_LevelEvent_ind :
+         forall P : AI0c.AI0c.LevelEvent -> Prop,
+         (forall (lv : AI0c.AI0c.LevelView) (depth : nat), P (AI0c.AI0c.EvPush lv depth)) ->
+         (forall (lv : AI0c.AI0c.LevelView) (depth : nat), P (AI0c.AI0c.EvPop lv depth)) ->
+         forall l : AI0c.AI0c.LevelEvent, P l
+  := @AI0c.AI0c.LevelEvent_ind.
+Definition AI0c_LevelView_ind :
+         forall P : AI0c.AI0c.LevelView -> Prop,
+         P AI0c.AI0c.LvTerminal ->
+         (forall name line col scan : Z, P (AI0c.AI0c.LvFile name line col scan)) ->
+         (forall (ttype startp : Z) (rest : list Z),
+         P (AI0c.AI0c.LvToks ttype startp rest)) -> forall l : AI0c.AI0c.LevelView, P l
+  := @AI0c.AI0c.LevelView_ind.
+Definition AI0c_LoopRel_ind :
+         forall (St : Type) (P : St -> AI0c.AI0c.PassOut St -> Prop)
+         (P0 : nat -> St -> AI0c.AI0c.Verdict -> option AI0c.AI0c.ErrInfo -> Prop),
+         (forall (k : nat) (s : St) (rc : Z) (pdf : bool)
+         (err : option AI0c.AI0c.ErrInfo) (s' : St),
+         P s (AI0c.AI0c.PO rc pdf err s') ->
+         rc <> 0%Z -> S k = AI0c.AI0c.max_passes -> P0 k s (AI0c.AI0c.VFails rc pdf) err) ->
+         (forall (k : nat) (s : St) (rc : Z) (pdf : bool)
+         (err : option AI0c.AI0c.ErrInfo) (s' : St) (v : AI0c.AI0c.Verdict)
+         (e : option AI0c.AI0c.ErrInfo),
+         P s (AI0c.AI0c.PO rc pdf err s') ->
+         rc <> 0%Z ->
+         S k < AI0c.AI0c.max_passes ->
+         AI0c.AI0c.LoopRel P (S k) s' v e -> P0 (S k) s' v e -> P0 k s v e) ->
+         (forall (k : nat) (s : St) (pdf : bool) (err : option AI0c.AI0c.ErrInfo)
+         (s' : St) (rc2 : Z) (pdf2 : bool) (err2 : option AI0c.AI0c.ErrInfo)
+         (s'' : St),
+         P s (AI0c.AI0c.PO 0 pdf err s') ->
+         P s' (AI0c.AI0c.PO rc2 pdf2 err2 s'') ->
+         P0 k s (AI0c.AI0c.verdict_of rc2 pdf2) err2) ->
+         forall (n : nat) (y : St) (v : AI0c.AI0c.Verdict) (o : option AI0c.AI0c.ErrInfo),
+         AI0c.AI0c.LoopRel P n y v o -> P0 n y v o
+  := @AI0c.AI0c.LoopRel_ind.
+Definition AI0c_LvShape_ind :
+         forall P : AI0c.AI0c.LvShape -> Prop,
+         P AI0c.AI0c.ShTerminal ->
+         P AI0c.AI0c.ShFile ->
+         (forall ttype : Z, P (AI0c.AI0c.ShToks ttype)) ->
+         forall l : AI0c.AI0c.LvShape, P l
+  := @AI0c.AI0c.LvShape_ind.
+Definition AI0c_NthAfter_ind :
+         forall (R : AI0c.AI0c.Resumable) (P Q : AI0c.AI0c.conf R -> Prop)
+         (P0 : nat -> AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         (forall c c1 : AI0c.AI0c.conf R,
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> P c1 -> P0 0 c c1) ->
+         (forall (n : nat) (c c1 c' : AI0c.AI0c.conf R),
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         ~ P c1 ->
+         Q c1 -> AI0c.AI0c.NthAfter R P Q n c1 c' -> P0 n c1 c' -> P0 n c c') ->
+         (forall (n : nat) (c c1 c' : AI0c.AI0c.conf R),
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         P c1 ->
+         Q c1 -> AI0c.AI0c.NthAfter R P Q n c1 c' -> P0 n c1 c' -> P0 (S n) c c') ->
+         forall (n : nat) (c c0 : AI0c.AI0c.conf R),
+         AI0c.AI0c.NthAfter R P Q n c c0 -> P0 n c c0
+  := @AI0c.AI0c.NthAfter_ind.
+Definition AI0c_Obligations_ind :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (P : Prop),
+         (AI0c.AI0c.fuel_monotone_stmt E ->
+         AI0c.AI0c.ai7_agrees_stmt E R ->
+         AI0c.AI0c.lev_coherent_stmt L R ->
+         AI0c.AI0c.cache_sound_stmt O L R K ->
+         AI0c.AI0c.key_agrees_sound_stmt L R K ->
+         AI0c.AI0c.guard_sound_stmt L R K ->
+         AI0c.AI0c.cut_sound_stmt L R K ->
+         AI0c.AI0c.popped_exact_stmt L R K ->
+         AI0c.AI0c.segend_boundary_stmt L R K ->
+         AI0c.AI0c.depth_sound_stmt L R K ->
+         AI0c.AI0c.cap_ok_sound_stmt L R K ->
+         AI0c.AI0c.a0_sound_stmt W L R K ->
+         AI0c.AI0c.init_files_sound_stmt W L R K ->
+         AI0c.AI0c.parse_installed_stmt E W L R K -> P) ->
+         AI0c.AI0c.Obligations E O W L R K -> P
+  := @AI0c.AI0c.Obligations_ind.
+Definition AI0c_ObsAdmissible_ind :
+         forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (Inv : AI0c.AI0c.conf R -> Prop)
+         (same_obs : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop)
+         (P : Prop),
+         ((forall (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+         Inv (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs))) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> Inv c1) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         Inv c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) ->
+         (forall c c' : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c -> AI0c.AI0c.twin R c c' -> Inv c') ->
+         (forall c : AI0c.AI0c.conf R,
+         Inv c ->
+         exists c0 c1 : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reached W R c0 /\
+         (c1 = c0 \/ AI0c.AI0c.twin R c0 c1) /\ AI0c.AI0c.Reach R c1 c) ->
+         (forall c : AI0c.AI0c.conf R, same_obs c c) ->
+         (forall c c' : AI0c.AI0c.conf R, same_obs c c' -> same_obs c' c) ->
+         (forall c1 c2 c3 : AI0c.AI0c.conf R,
+         same_obs c1 c2 -> same_obs c2 c3 -> same_obs c1 c3) ->
+         (forall c c' : AI0c.AI0c.conf R,
+         Inv c -> Inv c' -> AI0c.AI0c.twin R c c' -> same_obs c c') ->
+         (forall c c' : AI0c.AI0c.conf R,
+         Inv c ->
+         Inv c' ->
+         same_obs c c' ->
+         Coq.Relations.Relation_Operators.clos_refl_sym_trans (AI0c.AI0c.conf R)
+         (AI0c.AI0c.twin R) c c') ->
+         (forall c c' : AI0c.AI0c.conf R,
+         same_obs c c' ->
+         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c) =
+         AI0c.AI0c.disp_shape (AI0c.AI0c.dispatch R c') /\
+         AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c) = AI0c.AI0c.ev_shape (AI0c.AI0c.lev R c') /\
+         AI0c.AI0c.pb R c = AI0c.AI0c.pb R c' /\
+         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c)) =
+         option_map (map AI0c.AI0c.lv_shape) (AI0c.AI0c.l_stack L (AI0c.AI0c.store R c')) /\
+         (AI0c.AI0c.hist_ok L R c <-> AI0c.AI0c.hist_ok L R c') /\
+         (forall b : Z,
+         AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b = AI0c.AI0c.l_cat L (AI0c.AI0c.store R c') b) /\
+         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) =
+         AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c')) -> P) ->
+         AI0c.AI0c.ObsAdmissible W L R Inv same_obs -> P
+  := @AI0c.AI0c.ObsAdmissible_ind.
+Definition AI0c_Observation_ind :
+         forall P : AI0c.AI0c.Observation -> Prop,
+         (forall (ob_pdf : PS.Values.state -> bool)
+         (ob_err : PS.Values.state -> option AI0c.AI0c.ErrInfo)
+         (ob_files : PS.Values.state -> AI0c.AI0c.fsnap),
+         P
+         {|
+         AI0c.AI0c.ob_pdf := ob_pdf;
+         AI0c.AI0c.ob_err := ob_err;
+         AI0c.AI0c.ob_files := ob_files
+         |}) -> forall o : AI0c.AI0c.Observation, P o
+  := @AI0c.AI0c.Observation_ind.
+Definition AI0c_OracleOut_ind :
+         forall P : AI0c.AI0c.OracleOut -> Prop,
+         (forall v : AI0c.AI0c.Verdict, P (AI0c.AI0c.OVerdict v)) ->
+         P AI0c.AI0c.OTimeout -> P AI0c.AI0c.ORefused -> forall o : AI0c.AI0c.OracleOut, P o
+  := @AI0c.AI0c.OracleOut_ind.
+Definition AI0c_PassOut_ind :
+         forall (St : Type) (P : AI0c.AI0c.PassOut St -> Prop),
+         (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (next : St),
+         P (AI0c.AI0c.PO rc pdf err next)) -> forall p : AI0c.AI0c.PassOut St, P p
+  := @AI0c.AI0c.PassOut_ind.
+Definition AI0c_PassRes_ind :
+         forall (F : Type) (P : AI0c.AI0c.PassRes F -> Prop),
+         (forall w : AI0c.AI0c.Why, P (AI0c.AI0c.POutside w)) ->
+         (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (files : F),
+         P (AI0c.AI0c.PEnded rc pdf err files)) -> forall p : AI0c.AI0c.PassRes F, P p
+  := @AI0c.AI0c.PassRes_ind.
+Definition AI0c_Reach_ind :
+         forall (R : AI0c.AI0c.Resumable) (P : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         (forall c : AI0c.AI0c.conf R, P c c) ->
+         (forall c c1 c' : AI0c.AI0c.conf R,
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         AI0c.AI0c.Reach R c1 c' -> P c1 c' -> P c c') ->
+         forall c c0 : AI0c.AI0c.conf R, AI0c.AI0c.Reach R c c0 -> P c c0
+  := @AI0c.AI0c.Reach_ind.
+Definition AI0c_Res_ind :
+         forall (Wr A : Type) (P : AI0c.AI0c.Res Wr A -> Prop),
+         (forall (w : Wr) (d : A -> AI0c.AI0c.Delta), P (AI0c.AI0c.Post w d)) ->
+         (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo) (w : Wr),
+         P (AI0c.AI0c.Ends rc pdf err w)) ->
+         (forall (i j : nat) (w_h : Wr) (k : A -> AI0c.AI0c.Res Wr A),
+         (forall a : A, P (k a)) -> P (AI0c.AI0c.Hole i j w_h k)) ->
+         forall r : AI0c.AI0c.Res Wr A, P r
+  := @AI0c.AI0c.Res_ind.
+Definition AI0c_Resumable_ind :
+         forall P : AI0c.AI0c.Resumable -> Prop,
+         (forall (conf : Type) (store : conf -> PS.Values.state)
+         (start : PS.Values.io -> conf) (step : conf -> AI0c.AI0c.StepRes conf)
+         (dispatch : conf -> option (option (Z * Z * Z)))
+         (lev : conf -> option AI0c.AI0c.LevelEvent)
+         (scan : conf -> option (Z * list Z * bool))
+         (pb : conf -> option bool) (twin : conf -> conf -> Prop),
+         P
+         {|
+         AI0c.AI0c.conf := conf;
+         AI0c.AI0c.store := store;
+         AI0c.AI0c.start := start;
+         AI0c.AI0c.step := step;
+         AI0c.AI0c.dispatch := dispatch;
+         AI0c.AI0c.lev := lev;
+         AI0c.AI0c.scan := scan;
+         AI0c.AI0c.pb := pb;
+         AI0c.AI0c.twin := twin
+         |}) -> forall r : AI0c.AI0c.Resumable, P r
+  := @AI0c.AI0c.Resumable_ind.
+Definition AI0c_Seg_ind :
+         forall (SK : Type) (P : AI0c.AI0c.Seg SK -> Prop),
+         (forall (sg_kind : SK) (sg_args : list AI0c.AI0c.Arg),
+         P {| AI0c.AI0c.sg_kind := sg_kind; AI0c.AI0c.sg_args := sg_args |}) ->
+         forall s : AI0c.AI0c.Seg SK, P s
+  := @AI0c.AI0c.Seg_ind.
+Definition AI0c_Sel_ind :
+         forall (X : Type) (P : AI0c.AI0c.Sel X -> Prop),
+         (forall x : X, P (AI0c.AI0c.SelOk X x)) ->
+         P (AI0c.AI0c.SelNone X) ->
+         P (AI0c.AI0c.SelUndecided X) -> forall s : AI0c.AI0c.Sel X, P s
+  := @AI0c.AI0c.Sel_ind.
+Definition AI0c_StepRes_ind :
+         forall (C : Type) (P : AI0c.AI0c.StepRes C -> Prop),
+         (forall c : C, P (AI0c.AI0c.SNext c)) ->
+         (forall (code : Z) (st : PS.Values.state), P (AI0c.AI0c.SHalted code st)) ->
+         (forall (s : PS.Values.stuck) (st : PS.Values.state), P (AI0c.AI0c.SStuck s st)) ->
+         forall s : AI0c.AI0c.StepRes C, P s
+  := @AI0c.AI0c.StepRes_ind.
+Definition AI0c_StuckFrom_ind :
+         forall (R : AI0c.AI0c.Resumable)
+         (P : AI0c.AI0c.conf R -> PS.Values.stuck -> PS.Values.state -> Prop),
+         (forall (c : AI0c.AI0c.conf R) (s : PS.Values.stuck) (st : PS.Values.state),
+         AI0c.AI0c.step R c = AI0c.AI0c.SStuck s st -> P c s st) ->
+         (forall (c c1 : AI0c.AI0c.conf R) (s : PS.Values.stuck) (st : PS.Values.state),
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         AI0c.AI0c.StuckFrom R c1 s st -> P c1 s st -> P c s st) ->
+         forall (c : AI0c.AI0c.conf R) (s : PS.Values.stuck) (s0 : PS.Values.state),
+         AI0c.AI0c.StuckFrom R c s s0 -> P c s s0
+  := @AI0c.AI0c.StuckFrom_ind.
+Definition AI0c_TokEnv_ind :
+         forall P : AI0c.AI0c.TokEnv -> Prop,
+         (forall (te_cat : list Z) (te_endlinechar : Z),
+         P {| AI0c.AI0c.te_cat := te_cat; AI0c.AI0c.te_endlinechar := te_endlinechar |}) ->
+         forall t : AI0c.AI0c.TokEnv, P t
+  := @AI0c.AI0c.TokEnv_ind.
+Definition AI0c_Until_ind :
+         forall (R : AI0c.AI0c.Resumable) (P Q : AI0c.AI0c.conf R -> Prop)
+         (P0 : AI0c.AI0c.conf R -> AI0c.AI0c.conf R -> Prop),
+         (forall c c1 : AI0c.AI0c.conf R,
+         Q c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> P c1 -> P0 c c1) ->
+         (forall c c1 c' : AI0c.AI0c.conf R,
+         Q c ->
+         AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 ->
+         ~ P c1 -> AI0c.AI0c.Until R P Q c1 c' -> P0 c1 c' -> P0 c c') ->
+         forall c c0 : AI0c.AI0c.conf R, AI0c.AI0c.Until R P Q c c0 -> P0 c c0
+  := @AI0c.AI0c.Until_ind.
+Definition AI0c_Verdict_ind :
+         forall P : AI0c.AI0c.Verdict -> Prop,
+         P AI0c.AI0c.VCompiles ->
+         (forall (rc : Z) (pdf : bool), P (AI0c.AI0c.VFails rc pdf)) ->
+         forall v : AI0c.AI0c.Verdict, P v
+  := @AI0c.AI0c.Verdict_ind.
+Definition AI0c_Why_ind :
+         forall P : AI0c.AI0c.Why -> Prop,
+         P AI0c.AI0c.WFuel ->
+         P AI0c.AI0c.WCut ->
+         P AI0c.AI0c.WNoEnd ->
+         P AI0c.AI0c.WHole ->
+         P AI0c.AI0c.WNoSummary ->
+         P AI0c.AI0c.WTooManyCases ->
+         P AI0c.AI0c.WNoCase ->
+         P AI0c.AI0c.WUndecided ->
+         P AI0c.AI0c.WCapacity ->
+         P AI0c.AI0c.WPreamble -> P AI0c.AI0c.WParse -> forall w : AI0c.AI0c.Why, P w
+  := @AI0c.AI0c.Why_ind.
+Definition AI0c_Witness_ind :
+         forall P : AI0c.AI0c.Witness -> Prop,
+         (forall (w_doc : AI0c.AI0c.Doc) (w_grade : AI0c.AI0c.OracleOut),
+         P {| AI0c.AI0c.w_doc := w_doc; AI0c.AI0c.w_grade := w_grade |}) ->
+         forall w : AI0c.AI0c.Witness, P w
+  := @AI0c.AI0c.Witness_ind.
+Definition AI0c_World_ind :
+         forall P : AI0c.AI0c.World -> Prop,
+         (forall (w_doc_io : AI0c.AI0c.Doc -> PS.Values.io)
+         (w_next_pass : PS.Values.io -> AI0c.AI0c.fsnap -> PS.Values.io)
+         (w_clear : AI0c.AI0c.Doc -> AI0c.AI0c.fsnap -> AI0c.AI0c.fsnap)
+         (w_tree_digest : PS.Values.io -> list Z),
+         P
+         {|
+         AI0c.AI0c.w_doc_io := w_doc_io;
+         AI0c.AI0c.w_next_pass := w_next_pass;
+         AI0c.AI0c.w_clear := w_clear;
+         AI0c.AI0c.w_tree_digest := w_tree_digest
+         |}) -> forall w : AI0c.AI0c.World, P w
+  := @AI0c.AI0c.World_ind.
+Definition AI0c_iofield_ind :
+         forall P : AI0c.AI0c.iofield -> Prop,
+         P AI0c.AI0c.FOut ->
+         P AI0c.AI0c.FStdin ->
+         P AI0c.AI0c.FArgv ->
+         P AI0c.AI0c.FCharSigned ->
+         P AI0c.AI0c.FFiles ->
+         P AI0c.AI0c.FNextHandle ->
+         P AI0c.AI0c.FFs ->
+         P AI0c.AI0c.FEnv ->
+         P AI0c.AI0c.FKpse ->
+         P AI0c.AI0c.FKpsefind ->
+         P AI0c.AI0c.FIn ->
+         P AI0c.AI0c.FGz ->
+         P AI0c.AI0c.FClock -> P AI0c.AI0c.FCstate -> forall i : AI0c.AI0c.iofield, P i
+  := @AI0c.AI0c.iofield_ind.
+Definition AI0c_ktok_ind :
+         forall P : AI0c.AI0c.ktok -> Prop,
+         (forall cat chr : Z, P (AI0c.AI0c.KChar cat chr)) ->
+         (forall name : list Z, P (AI0c.AI0c.KCs name)) -> forall k : AI0c.AI0c.ktok, P k
+  := @AI0c.AI0c.ktok_ind.
+Definition AI0c_obsloc_ind :
+         forall P : AI0c.AI0c.obsloc -> Prop,
+         (forall b o : Z, P (AI0c.AI0c.OCell b o)) ->
+         P AI0c.AI0c.OHp ->
+         P AI0c.AI0c.OFp ->
+         P AI0c.AI0c.OFsp ->
+         (forall b : Z, P (AI0c.AI0c.OBsize b)) ->
+         (forall f : AI0c.AI0c.iofield, P (AI0c.AI0c.OIo f)) -> forall o : AI0c.AI0c.obsloc, P o
+  := @AI0c.AI0c.obsloc_ind.
+Definition Holes_TC_ind :
+         forall P : AI0c.Holes.TC -> Prop,
+         (forall (tc_stack : list AI0c.AI0c.LevelView)
+         (tc_lev : option AI0c.AI0c.LevelEvent)
+         (tc_scan : option (Z * list Z * bool)) (tc_pb : option bool),
+         P
+         {|
+         AI0c.Holes.tc_stack := tc_stack;
+         AI0c.Holes.tc_lev := tc_lev;
+         AI0c.Holes.tc_scan := tc_scan;
+         AI0c.Holes.tc_pb := tc_pb
+         |}) -> forall t : AI0c.Holes.TC, P t
+  := @AI0c.Holes.TC_ind.
+Definition LoopTable_Expect_ind :
+         forall P : AI0c.LoopTable.Expect -> Prop,
+         P AI0c.LoopTable.EReady ->
+         (forall (rc : Z) (pdf : bool) (tag : Z), P (AI0c.LoopTable.ENot rc pdf tag)) ->
+         P AI0c.LoopTable.EOut -> forall e : AI0c.LoopTable.Expect, P e
+  := @AI0c.LoopTable.Expect_ind.
+Definition Split_SC_ind :
+         forall P : AI0c.Split.SC -> Prop,
+         (forall (sc_pc : nat) (sc_bit : bool) (sc_line sc_col : Z)
+         (sc_io : PS.Values.io),
+         P
+         {|
+         AI0c.Split.sc_pc := sc_pc;
+         AI0c.Split.sc_bit := sc_bit;
+         AI0c.Split.sc_line := sc_line;
+         AI0c.Split.sc_col := sc_col;
+         AI0c.Split.sc_io := sc_io
+         |}) -> forall s : AI0c.Split.SC, P s
+  := @AI0c.Split.SC_ind.
+
+(* The DEFINITIONAL EQUATIONS of version 10 (review 9, R9F-1, R9F-3, R9C-F1): every other
+   definition the statements reach, computational ones and the toys' included, its body
+   as Coq prints it (gen10.py). Check.defs lists their names. *)
+Definition ArgScanned_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (endP : AI0c.AI0c.conf R -> Prop) (n : nat) (arg : AI0c.AI0c.Arg)
+         (c c_s : AI0c.AI0c.conf R),
+  @AI0c.AI0c.ArgScanned L R endP n arg c c_s =
+  (exists (p : Z) (ts : list Z) (b : bool),
+     AI0c.AI0c.NthAfter R (AI0c.AI0c.is_scan R) (fun x : AI0c.AI0c.conf R => ~ endP x) n c c_s /\
+     AI0c.AI0c.scan R c_s = Some (p, ts, b) /\
+     AI0c.AI0c.decode L (AI0c.AI0c.store R c_s) ts = Some (AI0c.AI0c.arg_toks arg))
+  := fun L R endP n arg c c_s => eq_refl.
+Definition CopyVal_eq :
+  @AI0c.AI0c.CopyVal =
+  (list AI0c.AI0c.CTok)
+  := eq_refl.
+Definition Delta_eq :
+  @AI0c.AI0c.Delta =
+  (list (Z * (Z * Z)))
+  := eq_refl.
+Definition FirstCase_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (c : AI0c.AI0c.conf R) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+         (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+  @AI0c.AI0c.FirstCase L R K c u cs r =
+  (exists
+     (pre : list (AI0c.AI0c.kG K * AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))) 
+   (g : AI0c.AI0c.kG K) (post : list (AI0c.AI0c.kG K * AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))),
+     cs = pre ++ (g, r) :: post /\
+     AI0c.AI0c.k_gmean K g c u /\
+     Forall
+       (fun e : AI0c.AI0c.kG K * AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K) =>
+        ~ AI0c.AI0c.k_gmean K (fst e) c u) pre)
+  := fun L R K c u cs r => eq_refl.
+Definition Frame_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.Frame L R K =
+  ((nat * (AI0c.AI0c.kA K -> AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)))%type)
+  := fun L R K => eq_refl.
+Definition HoleEnd_eq : forall (R : AI0c.AI0c.Resumable) (d : nat) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.HoleEnd R d c =
+  (exists lv : AI0c.AI0c.LevelView, AI0c.AI0c.lev R c = Some (AI0c.AI0c.EvPop lv d))
+  := fun R d c => eq_refl.
+Definition K_cases_eq :
+  @AI0c.AI0c.K_cases =
+  (64)
+  := eq_refl.
+Definition NoTokScan_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (endP : AI0c.AI0c.conf R -> Prop) (arg : AI0c.AI0c.Arg) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.NoTokScan L R endP arg c =
+  (forall c_s : AI0c.AI0c.conf R, ~ AI0c.AI0c.TokScan L R endP (AI0c.AI0c.arg_toks arg) c c_s)
+  := fun L R endP arg c => eq_refl.
+Definition PageEnd_eq : forall (R : AI0c.AI0c.Resumable) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.PageEnd R c =
+  (AI0c.AI0c.pb R c = Some false)
+  := fun R c => eq_refl.
+Definition PageStart_eq : forall (R : AI0c.AI0c.Resumable) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.PageStart R c =
+  (AI0c.AI0c.pb R c = Some true)
+  := fun R c => eq_refl.
+Definition PushOf_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (toks : list AI0c.AI0c.ktok) (x : AI0c.AI0c.conf R),
+  @AI0c.AI0c.PushOf L R toks x =
+  (exists (p : Z) (r : list Z) (d : nat) (ts : list Z),
+     AI0c.AI0c.lev R x = Some (AI0c.AI0c.EvPush (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter p r) d) /\
+     AI0c.AI0c.l_toklist L (AI0c.AI0c.store R x) p = Some ts /\
+     AI0c.AI0c.decode L (AI0c.AI0c.store R x) ts = Some toks)
+  := fun L R toks x => eq_refl.
+Definition SegEnd_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (opens : list nat) (B : AI0c.AI0c.kBody K)
+         (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) (c c' : AI0c.AI0c.conf R),
+  @AI0c.AI0c.SegEnd L R K opens B u c c' =
+  (AI0c.AI0c.k_segend K B u c c' \/
+   AI0c.AI0c.PageStart R c' \/ (exists d : nat, In d opens /\ AI0c.AI0c.HoleEnd R d c'))
+  := fun L R K opens B u c c' => eq_refl.
+Definition SoundEntry_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R)
+         (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+         (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+  @AI0c.AI0c.SoundEntry O L R K key cs =
+  (forall (B : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) 
+     (c : AI0c.AI0c.conf R) (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+   AI0c.AI0c.k_sk_eqb K (AI0c.AI0c.key_kind key) (AI0c.AI0c.sg_kind u) = true ->
+   AI0c.AI0c.KeyHolds L R K key c ->
+   AI0c.AI0c.k_gamma K a c ->
+   AI0c.AI0c.AtBoundary L R c ->
+   AI0c.AI0c.k_occurs K B u c ->
+   AI0c.AI0c.FirstCase L R K c u cs r ->
+   AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (AI0c.AI0c.k_open K a) B u c) u a c r)
+  := fun O L R K key cs => eq_refl.
+Definition SoundRes_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.SoundRes O L R K =
+  (fix SoundRes
+     (endP : AI0c.AI0c.conf R -> Prop) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) 
+     (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+     {struct r} : Prop :=
+     match r with
+     | AI0c.AI0c.Post w d =>
+         AI0c.AI0c.caps_complete L (d a) ->
+         AI0c.AI0c.caps_fit L R (d a) c ->
+         exists c' : AI0c.AI0c.conf R,
+           AI0c.AI0c.Until R endP
+             (fun x : AI0c.AI0c.conf R =>
+              AI0c.AI0c.hist_ok L R x /\ AI0c.AI0c.caps_within R (d a) c x) c c' /\
+           AI0c.AI0c.hist_ok L R c' /\
+           AI0c.AI0c.caps_end R (d a) c c' /\ AI0c.AI0c.k_gamma K (AI0c.AI0c.k_apply K a w) c'
+     | AI0c.AI0c.Ends rc pdf err w =>
+         exists st : PS.Values.state,
+           AI0c.AI0c.HaltsBefore R endP (fun _wc1 : AI0c.AI0c.conf R => True) c rc st /\
+           AI0c.AI0c.ob_pdf O st = pdf /\
+           AI0c.AI0c.ob_err O st = err /\
+           AI0c.AI0c.k_gamma_files K (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+             (AI0c.AI0c.ob_files O st)
+     | AI0c.AI0c.Hole i j w_h k =>
+         exists
+           (arg : AI0c.AI0c.Arg) (c_h : AI0c.AI0c.conf R) (lv : AI0c.AI0c.LevelView) 
+         (d : nat),
+           nth_error (AI0c.AI0c.sg_args u) i = Some arg /\
+           AI0c.AI0c.NthAfter R (AI0c.AI0c.PushOf L R (AI0c.AI0c.arg_toks arg))
+             (fun x : AI0c.AI0c.conf R => AI0c.AI0c.hist_ok L R x /\ ~ endP x) j c c_h /\
+           AI0c.AI0c.lev R c_h = Some (AI0c.AI0c.EvPush lv d) /\
+           AI0c.AI0c.k_gamma K (AI0c.AI0c.k_apply K a w_h) c_h /\
+           (forall c_after : AI0c.AI0c.conf R,
+            AI0c.AI0c.Until R (AI0c.AI0c.HoleEnd R d) (fun _wc2 : AI0c.AI0c.conf R => True) c_h
+              c_after ->
+            forall a_after : AI0c.AI0c.kA K,
+            AI0c.AI0c.k_gamma K a_after c_after ->
+            SoundRes endP u a_after c_after (k a_after))
+     end)
+  := fun O L R K => eq_refl.
+Definition Summary_eq : forall G Wr A : Type,
+  @AI0c.AI0c.Summary G Wr A =
+  (list (G * AI0c.AI0c.Res Wr A))
+  := fun G Wr A => eq_refl.
+Definition TokScan_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (endP : AI0c.AI0c.conf R -> Prop) (toks : list AI0c.AI0c.ktok)
+         (c c_s : AI0c.AI0c.conf R),
+  @AI0c.AI0c.TokScan L R endP toks c c_s =
+  (exists (n : nat) (p : Z) (ts : list Z),
+     AI0c.AI0c.NthAfter R (AI0c.AI0c.is_scan R) (fun x : AI0c.AI0c.conf R => ~ endP x) n c c_s /\
+     AI0c.AI0c.scan R c_s = Some (p, ts, true) /\
+     AI0c.AI0c.decode L (AI0c.AI0c.store R c_s) ts = Some toks)
+  := fun L R endP toks c c_s => eq_refl.
+Definition TokScansHold_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (endP : AI0c.AI0c.conf R -> Prop) (arg : AI0c.AI0c.Arg) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.TokScansHold L R endP arg c =
+  (forall c_s : AI0c.AI0c.conf R,
+   AI0c.AI0c.TokScan L R endP (AI0c.AI0c.arg_toks arg) c c_s ->
+   AI0c.AI0c.env_holds L R (AI0c.AI0c.arg_env arg) c_s)
+  := fun L R endP arg c => eq_refl.
+Definition a0_sound_stmt_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.a0_sound_stmt W L R K =
+  (forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) 
+     (f : AI0c.AI0c.kF K) (fs : AI0c.AI0c.fsnap) (a : AI0c.AI0c.kA K),
+   AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+   AI0c.AI0c.k_gamma_files K f fs ->
+   AI0c.AI0c.k_a0 K cfg f = Some a ->
+   exists c : AI0c.AI0c.conf R,
+     AI0c.AI0c.Until R (AI0c.AI0c.k_body_start K cfg B) (fun _wc1 : AI0c.AI0c.conf R => True)
+       (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c /\
+     AI0c.AI0c.AtBoundary L R c /\ AI0c.AI0c.hist_ok L R c /\ AI0c.AI0c.k_gamma K a c)
+  := fun W L R K => eq_refl.
+Definition ai7_agrees_stmt_eq : forall (E : AI0c.AI0c.Engine) (R : AI0c.AI0c.Resumable),
+  @AI0c.AI0c.ai7_agrees_stmt E R =
+  (forall x : PS.Values.io,
+   AI0c.AI0c.store R (AI0c.AI0c.start R x) = AI0c.AI0c.e_init E x /\
+   (forall (code : Z) (st : PS.Values.state),
+    (exists fuel : nat, AI0c.AI0c.job E fuel x = PS.Interp.EHalt code st) <->
+    AI0c.AI0c.HaltsBefore R (fun _wc1 : AI0c.AI0c.conf R => False)
+      (fun _wc2 : AI0c.AI0c.conf R => True) (AI0c.AI0c.start R x) code st) /\
+   (forall (s : PS.Values.stuck) (st : PS.Values.state),
+    (exists fuel : nat,
+       AI0c.AI0c.job E fuel x = PS.Interp.EStk s st /\ AI0c.AI0c.stuck_is_fuel s = false) <->
+    AI0c.AI0c.StuckFrom R (AI0c.AI0c.start R x) s st))
+  := fun E R => eq_refl.
+Definition args_scanned_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.args_scanned_stmt L R K =
+  (forall (B : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) 
+     (c : AI0c.AI0c.conf R) (a : AI0c.AI0c.kA K),
+   AI0c.AI0c.k_gamma K a c ->
+   AI0c.AI0c.AtBoundary L R c ->
+   AI0c.AI0c.k_occurs K B u c ->
+   forall (i : nat) (arg : AI0c.AI0c.Arg),
+   nth_error (AI0c.AI0c.sg_args u) i = Some arg ->
+   let endP := AI0c.AI0c.SegEnd L R K (AI0c.AI0c.k_open K a) B u c in
+   match AI0c.AI0c.arg_scan arg with
+   | Some n =>
+       (exists c_s : AI0c.AI0c.conf R, AI0c.AI0c.ArgScanned L R endP n arg c c_s) /\
+       AI0c.AI0c.TokScansHold L R endP arg c
+   | None => AI0c.AI0c.NoTokScan L R endP arg c
+   end)
+  := fun L R K => eq_refl.
+Definition av_local_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.av_local_stmt L R K =
+  (forall (av : AI0c.AI0c.kAV K) (l : AI0c.AI0c.obsloc) (s1 s2 : PS.Values.state),
+   AI0c.AI0c.obs_agree l s1 s2 ->
+   AI0c.AI0c.k_av_gamma K av l s1 <-> AI0c.AI0c.k_av_gamma K av l s2)
+  := fun L R K => eq_refl.
+Definition begin_cs_eq :
+  @AI0c.AI0c.begin_cs =
+  ([92%Z; 98%Z; 101%Z; 103%Z; 105%Z; 110%Z])
+  := eq_refl.
+Definition begin_document_eq :
+  @AI0c.AI0c.begin_document =
+  ([92%Z; 98%Z; 101%Z; 103%Z; 105%Z; 110%Z; 123%Z; 100%Z; 111%Z; 99%Z; 117%Z;
+    109%Z; 101%Z; 110%Z; 116%Z; 125%Z])
+  := eq_refl.
+Definition begin_sp_doc_eq :
+  @AI0c.AI0c.begin_sp_doc =
+  (AI0c.AI0c.begin_cs ++ [32%Z] ++ AI0c.AI0c.env_document)
+  := eq_refl.
+Definition begin_sp_env_eq :
+  @AI0c.AI0c.begin_sp_env =
+  ([92%Z; 98%Z; 101%Z; 103%Z; 105%Z; 110%Z; 123%Z; 32%Z; 100%Z; 111%Z; 99%Z;
+    117%Z; 109%Z; 101%Z; 110%Z; 116%Z; 125%Z])
+  := eq_refl.
+Definition body_pos_eq : forall main : list Z,
+  @AI0c.AI0c.body_pos main =
+  (if (AI0c.AI0c.pct_amp_line main || AI0c.AI0c.other_begin main)%bool
+   then None
+   else
+    match AI0c.AI0c.locate AI0c.AI0c.begin_document main 1 0 [] with
+    | Some (l, c, pre, rest) =>
+        if (AI0c.AI0c.has_pair (92%Z :: pre) || existsb (Z.eqb 37) pre)%bool
+        then None
+        else
+         match AI0c.AI0c.locate AI0c.AI0c.begin_document rest l (c + 16) [] with
+         | Some _wc1 => None
+         | None => Some (l, (c + 16)%Z)
+         end
+    | None => None
+    end)
+  := fun main => eq_refl.
+Definition cache_sound_stmt_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.cache_sound_stmt O L R K =
+  (forall (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+     (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+   In (key, cs) (AI0c.AI0c.k_cache K) -> AI0c.AI0c.SoundEntry O L R K key cs)
+  := fun O L R K => eq_refl.
+Definition cap_ok_sound_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.cap_ok_sound_stmt L R K =
+  (forall (a : AI0c.AI0c.kA K) (d : AI0c.AI0c.Delta) (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_cap_ok K a d = true ->
+   AI0c.AI0c.k_gamma K a c -> AI0c.AI0c.caps_complete L d /\ AI0c.AI0c.caps_fit L R d c)
+  := fun L R K => eq_refl.
+Definition cap_val_eq : forall (st : PS.Values.state) (g : Z),
+  @AI0c.AI0c.cap_val st g =
+  (match PS.Values.cell_at st g 0 with
+   | Some PS.Values.KUndef => None
+   | Some (PS.Values.KInt z) => Some z
+   | Some (PS.Values.KDbl _wc1) => None
+   | Some (PS.Values.KPtr _wc2 _wc3) => None
+   | Some PS.Values.KNull => None
+   | Some (PS.Values.KWord _wc4 _wc5) => None
+   | Some (PS.Values.KFile _wc6) => None
+   | Some (PS.Values.KLoc _wc7) => None
+   | None => None
+   end)
+  := fun st g => eq_refl.
+Definition caps_complete_eq : forall (L : AI0c.AI0c.Layout) (d : AI0c.AI0c.Delta),
+  @AI0c.AI0c.caps_complete L d =
+  (forall g lim : Z,
+   In (g, lim) (AI0c.AI0c.l_caps L) -> exists pk en : Z, In (g, (pk, en)) d)
+  := fun L d => eq_refl.
+Definition caps_end_eq : forall (R : AI0c.AI0c.Resumable) (d : AI0c.AI0c.Delta)
+         (c0 c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.caps_end R d c0 c =
+  (forall g pk en : Z,
+   In (g, (pk, en)) d ->
+   exists v0 v : Z,
+     AI0c.AI0c.cap_val (AI0c.AI0c.store R c0) g = Some v0 /\
+     AI0c.AI0c.cap_val (AI0c.AI0c.store R c) g = Some v /\ v = (v0 + en)%Z)
+  := fun R d c0 c => eq_refl.
+Definition caps_fit_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (d : AI0c.AI0c.Delta) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.caps_fit L R d c =
+  (forall g pk en : Z,
+   In (g, (pk, en)) d ->
+   exists v lim : Z,
+     AI0c.AI0c.cap_val (AI0c.AI0c.store R c) g = Some v /\
+     In (g, lim) (AI0c.AI0c.l_caps L) /\ (v + pk <= lim)%Z)
+  := fun L R d c => eq_refl.
+Definition caps_within_eq : forall (R : AI0c.AI0c.Resumable) (d : AI0c.AI0c.Delta)
+         (c0 c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.caps_within R d c0 c =
+  (forall g pk en : Z,
+   In (g, (pk, en)) d ->
+   exists v0 v : Z,
+     AI0c.AI0c.cap_val (AI0c.AI0c.store R c0) g = Some v0 /\
+     AI0c.AI0c.cap_val (AI0c.AI0c.store R c) g = Some v /\ (v <= v0 + pk)%Z)
+  := fun R d c0 c => eq_refl.
+Definition cut_sound_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.cut_sound_stmt L R K =
+  (forall (B : AI0c.AI0c.kBody K) (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_gamma K a c ->
+   AI0c.AI0c.AtBoundary L R c ->
+   match AI0c.AI0c.k_cut K B a with
+   | AI0c.AI0c.CutSeg u => AI0c.AI0c.k_occurs K B u c
+   | AI0c.AI0c.CutBodyEnd => True
+   | AI0c.AI0c.CutStuck => True
+   end)
+  := fun L R K => eq_refl.
+Definition decode_eq :
+  @AI0c.AI0c.decode =
+  (fix decode (L : AI0c.AI0c.Layout) (st : PS.Values.state) (ts : list Z) {struct ts} :
+       option (list AI0c.AI0c.ktok) :=
+     match ts with
+     | [] => Some []
+     | t :: ts' =>
+         match AI0c.AI0c.l_tok L st t with
+         | Some k =>
+             match decode L st ts' with
+             | Some ks => Some (k :: ks)
+             | None => None
+             end
+         | None => None
+         end
+     end)
+  := eq_refl.
+Definition def_foo_A_eq :
+  @AI0c.AI0c.def_foo_A =
+  ([92%Z; 100%Z; 101%Z; 102%Z; 92%Z; 102%Z; 111%Z; 111%Z; 123%Z; 92%Z; 65%Z; 125%Z])
+  := eq_refl.
+Definition def_foo_hat_eq :
+  @AI0c.AI0c.def_foo_hat =
+  ([92%Z; 100%Z; 101%Z; 102%Z; 92%Z; 102%Z; 111%Z; 111%Z; 123%Z; 92%Z; 94%Z; 94%Z;
+    52%Z; 49%Z; 125%Z])
+  := eq_refl.
+Definition def_x_A_eq :
+  @AI0c.AI0c.def_x_A =
+  ([92%Z; 100%Z; 101%Z; 102%Z; 92%Z; 120%Z; 123%Z; 92%Z; 65%Z; 125%Z])
+  := eq_refl.
+Definition def_x_hat_eq :
+  @AI0c.AI0c.def_x_hat =
+  ([92%Z; 100%Z; 101%Z; 102%Z; 92%Z; 120%Z; 123%Z; 92%Z; 94%Z; 94%Z; 52%Z; 49%Z;
+    125%Z])
+  := eq_refl.
+Definition depth_sound_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.depth_sound_stmt L R K =
+  (forall (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_gamma K a c ->
+   exists lvs : list AI0c.AI0c.LevelView,
+     AI0c.AI0c.l_stack L (AI0c.AI0c.store R c) = Some lvs /\
+     length lvs = S (AI0c.AI0c.k_depth K a))
+  := fun L R K => eq_refl.
+Definition disp_shape_eq : forall o : option (option (Z * Z * Z)),
+  @AI0c.AI0c.disp_shape o =
+  (option_map (option_map (fun p : Z * Z * Z => fst (fst p))) o)
+  := fun o => eq_refl.
+Definition end_document_eq :
+  @AI0c.AI0c.end_document =
+  ([92%Z; 101%Z; 110%Z; 100%Z; 123%Z; 100%Z; 111%Z; 99%Z; 117%Z; 109%Z; 101%Z;
+    110%Z; 116%Z; 125%Z])
+  := eq_refl.
+Definition env_document_eq :
+  @AI0c.AI0c.env_document =
+  ([123%Z; 100%Z; 111%Z; 99%Z; 117%Z; 109%Z; 101%Z; 110%Z; 116%Z; 125%Z])
+  := eq_refl.
+Definition env_holds_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (env : AI0c.AI0c.TokEnv) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.env_holds L R env c =
+  (length (AI0c.AI0c.te_cat env) = 256 /\
+   (forall b : Z,
+    (0 <= b < 256)%Z ->
+    AI0c.AI0c.l_cat L (AI0c.AI0c.store R c) b =
+    Some (nth (Z.to_nat b) (AI0c.AI0c.te_cat env) 0%Z)) /\
+   AI0c.AI0c.l_endlinechar L (AI0c.AI0c.store R c) = Some (AI0c.AI0c.te_endlinechar env))
+  := fun L R env c => eq_refl.
+Definition ev_shape_eq : forall e : option AI0c.AI0c.LevelEvent,
+  @AI0c.AI0c.ev_shape e =
+  (match e with
+   | Some (AI0c.AI0c.EvPush _wc1 d) => Some (true, d)
+   | Some (AI0c.AI0c.EvPop _wc2 d) => Some (false, d)
+   | None => None
+   end)
+  := fun e => eq_refl.
+Definition first_line_eq :
+  @AI0c.AI0c.first_line =
+  (fix first_line (t : list Z) : list Z :=
+     match t with
+     | [] => []
+     | b :: t' =>
+         if ((b =? 10)%Z || (b =? 13)%Z)%bool
+         then []
+         else if (b =? 0)%Z then first_line t' else b :: first_line t'
+     end)
+  := eq_refl.
+Definition flatten_eq :
+  @AI0c.AI0c.flatten =
+  (fix flatten (cv : AI0c.AI0c.CopyVal) : list AI0c.AI0c.ktok :=
+     match cv with
+     | [] => []
+     | AI0c.AI0c.CLit t :: cv' => t :: flatten cv'
+     | AI0c.AI0c.CArgCopy a :: cv' => AI0c.AI0c.arg_toks a ++ flatten cv'
+     end)
+  := eq_refl.
+Definition fold_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.fold L R K =
+  (fix fold
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) {struct n} : AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match AI0c.AI0c.k_popped K a with
+         | Some d =>
+             match fr with
+             | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
+             | (d', k) :: fr' =>
+                 if d =? d'
+                 then res n' B fr' a (k a)
+                 else AI0c.AI0c.POutside AI0c.AI0c.WHole
+             end
+         | None =>
+             if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
+             then AI0c.AI0c.POutside AI0c.AI0c.WHole
+             else
+              match AI0c.AI0c.k_cut K B a with
+              | AI0c.AI0c.CutSeg u =>
+                  match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
+                  | Some cs =>
+                      if AI0c.AI0c.K_cases <? length cs
+                      then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
+                      else
+                       match AI0c.AI0c.select L R K a u cs with
+                       | AI0c.AI0c.SelOk _ r => res n' B fr a r
+                       | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
+                       | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+                       end
+                  | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+                  end
+              | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
+              | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
+              end
+         end
+     end
+   with res
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct n} :
+       AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match r with
+         | AI0c.AI0c.Post w d =>
+             if AI0c.AI0c.k_cap_ok K a (d a)
+             then fold n' B fr (AI0c.AI0c.k_apply K a w)
+             else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
+         | AI0c.AI0c.Ends rc pdf err w =>
+             AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+         | AI0c.AI0c.Hole _wc1 _wc2 w_h k =>
+             let a_h := AI0c.AI0c.k_apply K a w_h in
+             fold n' B ((AI0c.AI0c.k_depth K a_h, k) :: fr) a_h
+         end
+     end
+   for
+   fold)
+  := fun L R K => eq_refl.
+Definition fs_exact_eq :
+  @AI0c.AI0c.fs_exact =
+  ({| AI0c.AI0c.fs_case_fold := false; AI0c.AI0c.fs_normalise := false |})
+  := eq_refl.
+Definition fsnap_eq :
+  @AI0c.AI0c.fsnap =
+  (list (list Z * list Z))
+  := eq_refl.
+Definition fuel_monotone_stmt_eq : forall E : AI0c.AI0c.Engine,
+  @AI0c.AI0c.fuel_monotone_stmt E =
+  (forall (x : PS.Values.io) (f1 f2 : nat),
+   f1 <= f2 ->
+   AI0c.AI0c.out_of_fuel (AI0c.AI0c.job E f1 x) = false -> AI0c.AI0c.job E f2 x = AI0c.AI0c.job E f1 x)
+  := fun E => eq_refl.
+Definition gamma_copies_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.gamma_copies_stmt L R K =
+  (forall (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_gamma K a c ->
+   forall (cid : AI0c.AI0c.kCopyId K) (cv : AI0c.AI0c.CopyVal),
+   In (cid, cv) (AI0c.AI0c.k_copies K a) ->
+   exists (p : Z) (ts : list Z),
+     AI0c.AI0c.k_copy_ptr K c cid = Some p /\
+     AI0c.AI0c.l_toklist L (AI0c.AI0c.store R c) p = Some ts /\
+     AI0c.AI0c.decode L (AI0c.AI0c.store R c) ts = Some (AI0c.AI0c.flatten cv))
+  := fun L R K => eq_refl.
+Definition guard_sound_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.guard_sound_stmt L R K =
+  (forall (g : AI0c.AI0c.kG K) (a : AI0c.AI0c.kA K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) 
+     (b : bool) (B : AI0c.AI0c.kBody K),
+   AI0c.AI0c.k_geval K g a u = Some b ->
+   forall c : AI0c.AI0c.conf R,
+   AI0c.AI0c.k_gamma K a c ->
+   AI0c.AI0c.AtBoundary L R c ->
+   AI0c.AI0c.k_occurs K B u c -> AI0c.AI0c.k_gmean K g c u <-> b = true)
+  := fun L R K => eq_refl.
+Definition has_pair_eq :
+  @AI0c.AI0c.has_pair =
+  (fix has_pair (t : list Z) : bool :=
+     match t with
+     | [] => false
+     | [a] => false
+     | a :: (b :: _wc1) as t' => ((a =? b)%Z || has_pair t')%bool
+     end)
+  := eq_refl.
+Definition hat0_text_eq :
+  @AI0c.AI0c.hat0_text =
+  (AI0c.AI0c.hat_head ++ AI0c.AI0c.def_foo_A ++ AI0c.AI0c.begin_document ++ AI0c.AI0c.hat_tail)
+  := eq_refl.
+Definition hat0x_text_eq :
+  @AI0c.AI0c.hat0x_text =
+  (AI0c.AI0c.hat_head ++ AI0c.AI0c.def_x_A ++ AI0c.AI0c.begin_document ++ AI0c.AI0c.hat_tail)
+  := eq_refl.
+Definition hat1_text_eq :
+  @AI0c.AI0c.hat1_text =
+  (AI0c.AI0c.hat_head ++ AI0c.AI0c.def_foo_hat ++ AI0c.AI0c.begin_document ++ AI0c.AI0c.hat_tail)
+  := eq_refl.
+Definition hat1x_text_eq :
+  @AI0c.AI0c.hat1x_text =
+  (AI0c.AI0c.hat_head ++ AI0c.AI0c.def_x_hat ++ AI0c.AI0c.begin_document ++ AI0c.AI0c.hat_tail)
+  := eq_refl.
+Definition hat_head_eq :
+  @AI0c.AI0c.hat_head =
+  ([92%Z; 100%Z; 111%Z; 99%Z; 117%Z; 109%Z; 101%Z; 110%Z; 116%Z; 99%Z; 108%Z;
+    97%Z; 115%Z; 115%Z; 123%Z; 97%Z; 114%Z; 116%Z; 105%Z; 99%Z; 108%Z; 101%Z;
+    125%Z; 10%Z; 92%Z; 65%Z; 100%Z; 100%Z; 84%Z; 111%Z; 72%Z; 111%Z; 111%Z; 107%Z;
+    123%Z; 101%Z; 110%Z; 118%Z; 47%Z; 100%Z; 111%Z; 99%Z; 117%Z; 109%Z; 101%Z;
+    110%Z; 116%Z; 47%Z; 98%Z; 101%Z; 102%Z; 111%Z; 114%Z; 101%Z; 125%Z; 123%Z;
+    92%Z; 101%Z; 114%Z; 114%Z; 109%Z; 101%Z; 115%Z; 115%Z; 97%Z; 103%Z; 101%Z;
+    123%Z; 66%Z; 69%Z; 70%Z; 79%Z; 82%Z; 69%Z; 125%Z; 125%Z; 10%Z; 92%Z; 65%Z;
+    116%Z; 66%Z; 101%Z; 103%Z; 105%Z; 110%Z; 68%Z; 111%Z; 99%Z; 117%Z; 109%Z;
+    101%Z; 110%Z; 116%Z; 123%Z; 92%Z; 101%Z; 114%Z; 114%Z; 109%Z; 101%Z; 115%Z;
+    115%Z; 97%Z; 103%Z; 101%Z; 123%Z; 72%Z; 79%Z; 79%Z; 75%Z; 125%Z; 125%Z; 10%Z])
+  := eq_refl.
+Definition hat_tail_eq :
+  @AI0c.AI0c.hat_tail =
+  ([10%Z; 120%Z; 10%Z; 92%Z; 101%Z; 110%Z; 100%Z; 123%Z; 100%Z; 111%Z; 99%Z;
+    117%Z; 109%Z; 101%Z; 110%Z; 116%Z; 125%Z; 10%Z])
+  := eq_refl.
+Definition init_files_sound_stmt_eq : forall (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.init_files_sound_stmt W L R K =
+  (forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+   AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+   AI0c.AI0c.k_gamma_files K (AI0c.AI0c.k_init_files K cfg)
+     (PS.Values.io_fs (AI0c.AI0c.w_doc_io W d)))
+  := fun W L R K => eq_refl.
+Definition io_agree_eq : forall (f : AI0c.AI0c.iofield) (x y : PS.Values.io),
+  @AI0c.AI0c.io_agree f x y =
+  (match f with
+   | AI0c.AI0c.FOut => PS.Values.io_out x = PS.Values.io_out y
+   | AI0c.AI0c.FStdin => PS.Values.io_stdin x = PS.Values.io_stdin y
+   | AI0c.AI0c.FArgv => PS.Values.io_argv x = PS.Values.io_argv y
+   | AI0c.AI0c.FCharSigned => PS.Values.io_char_signed x = PS.Values.io_char_signed y
+   | AI0c.AI0c.FFiles => PS.Values.io_files x = PS.Values.io_files y
+   | AI0c.AI0c.FNextHandle => PS.Values.io_next_handle x = PS.Values.io_next_handle y
+   | AI0c.AI0c.FFs => PS.Values.io_fs x = PS.Values.io_fs y
+   | AI0c.AI0c.FEnv => PS.Values.io_env x = PS.Values.io_env y
+   | AI0c.AI0c.FKpse => PS.Values.io_kpse x = PS.Values.io_kpse y
+   | AI0c.AI0c.FKpsefind => PS.Values.io_kpsefind x = PS.Values.io_kpsefind y
+   | AI0c.AI0c.FIn => PS.Values.io_in x = PS.Values.io_in y
+   | AI0c.AI0c.FGz => PS.Values.io_gz x = PS.Values.io_gz y
+   | AI0c.AI0c.FClock => PS.Values.io_clock x = PS.Values.io_clock y
+   | AI0c.AI0c.FCstate => PS.Values.io_cstate x = PS.Values.io_cstate y
+   end)
+  := fun f x y => eq_refl.
+Definition is_blank_eq : forall b : Z,
+  @AI0c.AI0c.is_blank b =
+  (((b =? 32)%Z || (b =? 9)%Z || (b =? 13)%Z || (b =? 10)%Z)%bool)
+  := fun b => eq_refl.
+Definition is_prefix_eq :
+  @AI0c.AI0c.is_prefix =
+  (fix is_prefix (p t : list Z) {struct p} : bool :=
+     match p with
+     | [] => true
+     | b :: p' =>
+         match t with
+         | [] => false
+         | b' :: t' => ((b =? b')%Z && is_prefix p' t')%bool
+         end
+     end)
+  := eq_refl.
+Definition is_scan_eq : forall (R : AI0c.AI0c.Resumable) (c : AI0c.AI0c.conf R),
+  @AI0c.AI0c.is_scan R c =
+  (exists (p : Z) (ts : list Z) (b : bool), AI0c.AI0c.scan R c = Some (p, ts, b))
+  := fun R c => eq_refl.
+Definition job_eq : forall (E : AI0c.AI0c.Engine) (fuel : nat) (x : PS.Values.io),
+  @AI0c.AI0c.job E fuel x =
+  (PS.Interp.callp (AI0c.AI0c.e_procs E) (AI0c.AI0c.e_strings_base E) 
+     (AI0c.AI0c.e_ext E) fuel (AI0c.AI0c.e_main E) [] (AI0c.AI0c.e_init E x))
+  := fun E fuel x => eq_refl.
+Definition key_agrees_sound_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.key_agrees_sound_stmt L R K =
+  (forall (a : AI0c.AI0c.kA K) (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+     (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_key_agrees K a key = true ->
+   AI0c.AI0c.k_gamma K a c -> AI0c.AI0c.KeyHolds L R K key c)
+  := fun L R K => eq_refl.
+Definition kpass_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K)
+         (f : AI0c.AI0c.kF K),
+  @AI0c.AI0c.kpass L R K cfg B f =
+  (match AI0c.AI0c.k_a0 K cfg f with
+   | Some a => AI0c.AI0c.fold L R K (AI0c.AI0c.k_fuel K) B [] a
+   | None => AI0c.AI0c.POutside AI0c.AI0c.WPreamble
+   end)
+  := fun L R K cfg B f => eq_refl.
+Definition kverdict_of_eq : forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo),
+  @AI0c.AI0c.kverdict_of rc pdf err =
+  (if ((rc =? 0)%Z && pdf)%bool then AI0c.AI0c.KReady else AI0c.AI0c.KNotReady rc pdf err)
+  := fun rc pdf err => eq_refl.
+Definition lev_coherent_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable),
+  @AI0c.AI0c.lev_coherent_stmt L R =
+  (forall (x : PS.Values.io) (c c1 : AI0c.AI0c.conf R),
+   AI0c.AI0c.Reach R (AI0c.AI0c.start R x) c ->
+   AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1)
+  := fun L R => eq_refl.
+Definition locate_eq :
+  @AI0c.AI0c.locate =
+  (fix locate (p t : list Z) (line col : Z) (pre : list Z) {struct t} :
+       option (Z * Z * list Z * list Z) :=
+     if AI0c.AI0c.is_prefix p t
+     then Some (line, col, pre, skipn (length p) t)
+     else
+      match t with
+      | [] => None
+      | b :: t' =>
+          if (b =? 13)%Z
+          then
+           match t' with
+           | [] => None
+           | b2 :: t'' =>
+               if (b2 =? 10)%Z
+               then locate p t'' (line + 1)%Z 0%Z []
+               else locate p t' (line + 1)%Z 0%Z []
+           end
+          else
+           if (b =? 10)%Z
+           then locate p t' (line + 1)%Z 0%Z []
+           else locate p t' line (col + 1)%Z (b :: pre)
+      end)
+  := eq_refl.
+Definition lookup_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (sk : AI0c.AI0c.kSK K) (a : AI0c.AI0c.kA K),
+  @AI0c.AI0c.lookup L R K sk a =
+  (match
+     find
+       (fun
+          e : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K) *
+              AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K) =>
+        (AI0c.AI0c.k_sk_eqb K (AI0c.AI0c.key_kind (fst e)) sk &&
+         AI0c.AI0c.k_key_agrees K a (fst e))%bool) (AI0c.AI0c.k_cache K)
+   with
+   | Some e => Some (snd e)
+   | None => None
+   end)
+  := fun L R K sk a => eq_refl.
+Definition loop_rel_agrees_stmt_eq :
+  @AI0c.AI0c.loop_rel_agrees_stmt =
+  (forall (Fx : Type) (p : Fx -> AI0c.AI0c.PassRes Fx) (f0 : Fx),
+   (AI0c.AI0c.protocol_loop p f0 = AI0c.AI0c.KReady <->
+    (exists e : option AI0c.AI0c.ErrInfo,
+       AI0c.AI0c.LoopRel (AI0c.AI0c.rel_of p) 0 f0 AI0c.AI0c.VCompiles e)) /\
+   (forall (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo),
+    AI0c.AI0c.protocol_loop p f0 = AI0c.AI0c.KNotReady rc pdf err <->
+    AI0c.AI0c.LoopRel (AI0c.AI0c.rel_of p) 0 f0 (AI0c.AI0c.VFails rc pdf) err))
+  := eq_refl.
+Definition lv_shape_eq : forall lv : AI0c.AI0c.LevelView,
+  @AI0c.AI0c.lv_shape lv =
+  (match lv with
+   | AI0c.AI0c.LvTerminal => AI0c.AI0c.ShTerminal
+   | AI0c.AI0c.LvFile _wc1 _wc2 _wc3 _wc4 => AI0c.AI0c.ShFile
+   | AI0c.AI0c.LvToks ty _wc5 _wc6 => AI0c.AI0c.ShToks ty
+   end)
+  := fun lv => eq_refl.
+Definition max_passes_eq :
+  @AI0c.AI0c.max_passes =
+  (3)
+  := eq_refl.
+Definition nat_list_eqb_eq :
+  @AI0c.AI0c.nat_list_eqb =
+  (fix nat_list_eqb (xs ys : list nat) {struct xs} : bool :=
+     match xs with
+     | [] => match ys with
+             | [] => true
+             | _wc1 :: _wc2 => false
+             end
+     | x :: xs' =>
+         match ys with
+         | [] => false
+         | y :: ys' => ((x =? y) && nat_list_eqb xs' ys')%bool
+         end
+     end)
+  := eq_refl.
+Definition obs_agree_eq : forall (l : AI0c.AI0c.obsloc) (s1 s2 : PS.Values.state),
+  @AI0c.AI0c.obs_agree l s1 s2 =
+  (match l with
+   | AI0c.AI0c.OCell b o => PS.Values.cell_at s1 b o = PS.Values.cell_at s2 b o
+   | AI0c.AI0c.OHp => PS.Values.hp s1 = PS.Values.hp s2
+   | AI0c.AI0c.OFp => PS.Values.fp s1 = PS.Values.fp s2
+   | AI0c.AI0c.OFsp => PS.Values.fsp s1 = PS.Values.fsp s2
+   | AI0c.AI0c.OBsize b =>
+       PS.Values.bsize (PS.Values.hget s1 b) = PS.Values.bsize (PS.Values.hget s2 b)
+   | AI0c.AI0c.OIo f => AI0c.AI0c.io_agree f (PS.Values.st_io s1) (PS.Values.st_io s2)
+   end)
+  := fun l s1 s2 => eq_refl.
+Definition other_begin_eq :
+  @AI0c.AI0c.other_begin =
+  (fix other_begin (t : list Z) : bool :=
+     match t with
+     | [] => false
+     | _wc1 :: t' =>
+         (AI0c.AI0c.is_prefix AI0c.AI0c.begin_cs t &&
+          match skipn (length AI0c.AI0c.begin_cs) t with
+          | [] => false
+          | b :: u =>
+              (AI0c.AI0c.is_blank b || (b =? 37)%Z) &&
+              AI0c.AI0c.seps_then_document (b =? 37)%Z u
+          end || other_begin t')%bool
+     end)
+  := eq_refl.
+Definition out_of_fuel_eq : forall r : PS.Interp.eres,
+  @AI0c.AI0c.out_of_fuel r =
+  (match r with
+   | PS.Interp.EOk _wc1 _wc2 => false
+   | PS.Interp.EHalt _wc3 _wc4 => false
+   | PS.Interp.EStk s _wc5 => AI0c.AI0c.stuck_is_fuel s
+   end)
+  := fun r => eq_refl.
+Definition page_segments_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.page_segments_stmt L R K =
+  (forall (B : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) (c c' : AI0c.AI0c.conf R),
+   AI0c.AI0c.PageStart R c -> AI0c.AI0c.k_segend K B u c c' <-> AI0c.AI0c.PageEnd R c')
+  := fun L R K => eq_refl.
+Definition parse_installed_stmt_eq : forall (E : AI0c.AI0c.Engine) (W : AI0c.AI0c.World)
+         (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.parse_installed_stmt E W L R K =
+  (forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+   AI0c.AI0c.k_parse K d = Some (cfg, B) -> AI0c.AI0c.Installed E W (AI0c.AI0c.k_inst K cfg) d)
+  := fun E W L R K => eq_refl.
+Definition pct_amp_line_eq : forall t : list Z,
+  @AI0c.AI0c.pct_amp_line t =
+  (AI0c.AI0c.is_prefix [37%Z; 38%Z] (AI0c.AI0c.first_line t))
+  := fun t => eq_refl.
+Definition popped_exact_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.popped_exact_stmt L R K =
+  (forall (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_gamma K a c ->
+   (forall d : nat, AI0c.AI0c.k_popped K a = Some d -> AI0c.AI0c.HoleEnd R d c) /\
+   (forall d : nat,
+    In d (AI0c.AI0c.k_open K a) -> AI0c.AI0c.HoleEnd R d c -> AI0c.AI0c.k_popped K a = Some d))
+  := fun L R K => eq_refl.
+Definition protocol_functional_stmt_eq : forall (E : AI0c.AI0c.Engine)
+         (O : AI0c.AI0c.Observation) (W : AI0c.AI0c.World),
+  @AI0c.AI0c.protocol_functional_stmt E O W =
+  (forall (d : AI0c.AI0c.Doc) (v1 : AI0c.AI0c.Verdict) (e1 : option AI0c.AI0c.ErrInfo)
+     (v2 : AI0c.AI0c.Verdict) (e2 : option AI0c.AI0c.ErrInfo),
+   AI0c.AI0c.Protocol E O W d v1 e1 ->
+   AI0c.AI0c.Protocol E O W d v2 e2 -> v1 = v2 /\ e1 = e2)
+  := fun E O W => eq_refl.
+Definition protocol_loop_eq : forall (Fx : Type) (pass : Fx -> AI0c.AI0c.PassRes Fx) (f0 : Fx),
+  @AI0c.AI0c.protocol_loop Fx pass f0 =
+  (AI0c.AI0c.retry pass AI0c.AI0c.max_passes f0)
+  := fun Fx pass f0 => eq_refl.
+Definition rel_of_eq : forall (Fx : Type) (p : Fx -> AI0c.AI0c.PassRes Fx) (s : Fx)
+         (o : AI0c.AI0c.PassOut Fx),
+  @AI0c.AI0c.rel_of Fx p s o =
+  (match p s with
+   | AI0c.AI0c.POutside _wc1 => False
+   | AI0c.AI0c.PEnded rc pdf err s' =>
+       match o with
+       | AI0c.AI0c.PO rc' pdf' err' s'' =>
+           rc = rc' /\ pdf = pdf' /\ err = err' /\ s' = s''
+       end
+   end)
+  := fun Fx p s o => eq_refl.
+Definition retry_eq :
+  @AI0c.AI0c.retry =
+  (fix retry
+     (Fx : Type) (pass : Fx -> AI0c.AI0c.PassRes Fx) (left : nat) 
+     (f : Fx) {struct left} : AI0c.AI0c.KVerdict :=
+     match left with
+     | 0 => AI0c.AI0c.KOutside AI0c.AI0c.WFuel
+     | S left' =>
+         match pass f with
+         | AI0c.AI0c.POutside w => AI0c.AI0c.KOutside w
+         | AI0c.AI0c.PEnded rc pdf err f' =>
+             if (rc =? 0)%Z
+             then
+              match pass f' with
+              | AI0c.AI0c.POutside w => AI0c.AI0c.KOutside w
+              | AI0c.AI0c.PEnded rc2 pdf2 err2 _wc1 => AI0c.AI0c.kverdict_of rc2 pdf2 err2
+              end
+             else
+              match left' with
+              | 0 => AI0c.AI0c.KNotReady rc pdf err
+              | S _wc2 => retry Fx pass left' f'
+              end
+         end
+     end)
+  := eq_refl.
+Definition segend_boundary_stmt_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.segend_boundary_stmt L R K =
+  (forall (B : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K)) (c c' : AI0c.AI0c.conf R),
+   AI0c.AI0c.k_segend K B u c c' -> AI0c.AI0c.AtBoundary L R c')
+  := fun L R K => eq_refl.
+Definition select_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.select L R K =
+  (fix select
+     (a : AI0c.AI0c.kA K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+     (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct cs} :
+       AI0c.AI0c.Sel (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) :=
+     match cs with
+     | [] => AI0c.AI0c.SelNone (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+     | (g, r) :: cs' =>
+         match AI0c.AI0c.k_geval K g a u with
+         | Some true => AI0c.AI0c.SelOk (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) r
+         | Some false => select a u cs'
+         | None => AI0c.AI0c.SelUndecided (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+         end
+     end)
+  := fun L R K => eq_refl.
+Definition seps_then_document_eq :
+  @AI0c.AI0c.seps_then_document =
+  (fix seps_then_document (inc : bool) (t : list Z) {struct t} : bool :=
+     match t with
+     | [] => false
+     | b :: t' =>
+         if inc
+         then seps_then_document (negb ((b =? 10)%Z || (b =? 13)%Z)) t'
+         else
+          if AI0c.AI0c.is_prefix AI0c.AI0c.env_document t
+          then true
+          else
+           if AI0c.AI0c.is_blank b
+           then seps_then_document false t'
+           else if (b =? 37)%Z then seps_then_document true t' else false
+     end)
+  := eq_refl.
+Definition stuck_is_fuel_eq :
+  @AI0c.AI0c.stuck_is_fuel =
+  (fix stuck_is_fuel (s : PS.Values.stuck) : bool :=
+     match s with
+     | PS.Values.StOverflow => false
+     | PS.Values.StDivZero => false
+     | PS.Values.StConv _wc1 => false
+     | PS.Values.StUninit => false
+     | PS.Values.StBounds _wc2 => false
+     | PS.Values.StType _wc3 => false
+     | PS.Values.StExternal _wc4 => false
+     | PS.Values.StFuel => true
+     | PS.Values.StGoto _wc5 => false
+     | PS.Values.StCharSign => false
+     | PS.Values.StNaNBits => false
+     | PS.Values.StOther _wc6 => false
+     | PS.Values.StIn _wc7 s' => stuck_is_fuel s'
+     end)
+  := eq_refl.
+Definition tt_backed_up_eq :
+  @AI0c.AI0c.tt_backed_up =
+  (3%Z)
+  := eq_refl.
+Definition tt_parameter_eq :
+  @AI0c.AI0c.tt_parameter =
+  (0%Z)
+  := eq_refl.
+Definition usepackage_hyperref_eq :
+  @AI0c.AI0c.usepackage_hyperref =
+  ([92%Z; 117%Z; 115%Z; 101%Z; 112%Z; 97%Z; 99%Z; 107%Z; 97%Z; 103%Z; 101%Z;
+    123%Z; 104%Z; 121%Z; 112%Z; 101%Z; 114%Z; 114%Z; 101%Z; 102%Z; 125%Z])
+  := eq_refl.
+Definition verdict_of_eq : forall (rc : Z) (pdf : bool),
+  @AI0c.AI0c.verdict_of rc pdf =
+  (if ((rc =? 0)%Z && pdf)%bool then AI0c.AI0c.VCompiles else AI0c.AI0c.VFails rc pdf)
+  := fun rc pdf => eq_refl.
+Definition warning_issued_eq :
+  @AI0c.AI0c.warning_issued =
+  (1%Z)
+  := eq_refl.
+Definition world_clears_stmt_eq : forall W : AI0c.AI0c.World,
+  @AI0c.AI0c.world_clears_stmt W =
+  (forall (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap),
+   PS.Values.io_fs (AI0c.AI0c.pass_io W d fs) = AI0c.AI0c.w_clear W d fs)
+  := fun W => eq_refl.
+Definition Holes_CN_eq :
+  @AI0c.Holes.CN =
+  (AI0c.AI0c.LvToks 5 32 [])
+  := eq_refl.
+Definition Holes_EOFL_eq :
+  @AI0c.Holes.EOFL =
+  (AI0c.AI0c.LvToks AI0c.Holes.tt_every_eof 40 [])
+  := eq_refl.
+Definition Holes_F_eq :
+  @AI0c.Holes.F =
+  (AI0c.AI0c.LvFile 1 1 0 0)
+  := eq_refl.
+Definition Holes_G2_eq :
+  @AI0c.Holes.G2 =
+  (AI0c.AI0c.LvFile 2 1 0 0)
+  := eq_refl.
+Definition Holes_K_dodge_eq :
+  @AI0c.Holes.K_dodge =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_dodge (fun x : nat => x = 10))
+  := eq_refl.
+Definition Holes_K_emph_eq :
+  @AI0c.Holes.K_emph =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_emph (fun x : nat => x = 21))
+  := eq_refl.
+Definition Holes_K_eof_eq :
+  @AI0c.Holes.K_eof =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_eof (fun x : nat => x = 6))
+  := eq_refl.
+Definition Holes_K_foo_eq :
+  @AI0c.Holes.K_foo =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_foo (fun x : nat => x = 9))
+  := eq_refl.
+Definition Holes_K_page_eq :
+  @AI0c.Holes.K_page =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_page (fun x : nat => x = 28))
+  := eq_refl.
+Definition Holes_K_pb_eq :
+  @AI0c.Holes.K_pb =
+  (AI0c.Holes.Ktr AI0c.Holes.tr_pb (fun x : nat => x = 4))
+  := eq_refl.
+Definition Holes_K_s_eq : forall arg : AI0c.AI0c.Arg,
+  @AI0c.Holes.K_s arg =
+  ({|
+     AI0c.AI0c.kA := nat;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := nat;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := unit;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := fun _wc1 : AI0c.AI0c.Doc => None;
+     AI0c.AI0c.k_init_files := fun _wc2 : unit => tt;
+     AI0c.AI0c.k_a0 := fun _wc3 _wc4 : unit => None;
+     AI0c.AI0c.k_apply := fun _wc5 w : nat => w;
+     AI0c.AI0c.k_files := fun _wc6 : nat => tt;
+     AI0c.AI0c.k_cut := fun (_wc7 : unit) (_wc8 : nat) => AI0c.AI0c.CutStuck;
+     AI0c.AI0c.k_cache := [];
+     AI0c.AI0c.k_key_agrees := fun (_wc9 : nat) (_wc10 : AI0c.AI0c.Key unit unit) => false;
+     AI0c.AI0c.k_sk_eqb := fun _wc11 _wc12 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc13 : unit) (_wc14 : nat) (_wc15 : AI0c.AI0c.Seg unit) => None;
+     AI0c.AI0c.k_cap_ok := fun (_wc16 : nat) (_wc17 : AI0c.AI0c.Delta) => true;
+     AI0c.AI0c.k_depth := fun _wc18 : nat => 0;
+     AI0c.AI0c.k_open := fun _wc19 : nat => [];
+     AI0c.AI0c.k_popped := fun _wc20 : nat => None;
+     AI0c.AI0c.k_copies := fun _wc21 : nat => [];
+     AI0c.AI0c.k_fuel := 0;
+     AI0c.AI0c.k_gamma := fun (a : nat) (c : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s)) => a = c;
+     AI0c.AI0c.k_gamma_files := fun (_wc22 : unit) (_wc23 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc24 : unit) (_wc25 : AI0c.AI0c.obsloc) (_wc26 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc27 : unit) (_wc28 : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s)) (_wc29 : AI0c.AI0c.Seg unit)
+       => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc30 : unit) (u : AI0c.AI0c.Seg unit) (c : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s))
+       => u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [arg] |} /\ c = 1;
+     AI0c.AI0c.k_segend :=
+       fun (_wc31 : unit) (_wc32 : AI0c.AI0c.Seg unit)
+         (_wc33 c' : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s)) => c' = 8;
+     AI0c.AI0c.k_body_start :=
+       fun (_wc34 _wc35 : unit) (_wc36 : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s)) => False;
+     AI0c.AI0c.k_inst :=
+       fun _wc37 : unit =>
+       {|
+         AI0c.AI0c.inst_rev := [];
+         AI0c.AI0c.inst_char_signed := true;
+         AI0c.AI0c.inst_tree := [];
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr :=
+       fun (_wc38 : AI0c.AI0c.conf (AI0c.Holes.Rtr AI0c.Holes.tr_s)) (_wc39 : unit) => None
+   |})
+  := fun arg => eq_refl.
+Definition Holes_Ktr_eq : forall (tr : list AI0c.Holes.TC) (ends : nat -> Prop),
+  @AI0c.Holes.Ktr tr ends =
+  ({|
+     AI0c.AI0c.kA := nat;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := nat;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := unit;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := fun _wc1 : AI0c.AI0c.Doc => None;
+     AI0c.AI0c.k_init_files := fun _wc2 : unit => tt;
+     AI0c.AI0c.k_a0 := fun _wc3 _wc4 : unit => None;
+     AI0c.AI0c.k_apply := fun _wc5 w : nat => w;
+     AI0c.AI0c.k_files := fun _wc6 : nat => tt;
+     AI0c.AI0c.k_cut := fun (_wc7 : unit) (_wc8 : nat) => AI0c.AI0c.CutStuck;
+     AI0c.AI0c.k_cache := [];
+     AI0c.AI0c.k_key_agrees := fun (_wc9 : nat) (_wc10 : AI0c.AI0c.Key unit unit) => false;
+     AI0c.AI0c.k_sk_eqb := fun _wc11 _wc12 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc13 : unit) (_wc14 : nat) (_wc15 : AI0c.AI0c.Seg unit) => None;
+     AI0c.AI0c.k_cap_ok := fun (_wc16 : nat) (_wc17 : AI0c.AI0c.Delta) => true;
+     AI0c.AI0c.k_depth := fun _wc18 : nat => 0;
+     AI0c.AI0c.k_open := fun _wc19 : nat => [];
+     AI0c.AI0c.k_popped := fun _wc20 : nat => None;
+     AI0c.AI0c.k_copies := fun _wc21 : nat => [];
+     AI0c.AI0c.k_fuel := 0;
+     AI0c.AI0c.k_gamma := fun (a : nat) (c : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) => a = c;
+     AI0c.AI0c.k_gamma_files := fun (_wc22 : unit) (_wc23 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc24 : unit) (_wc25 : AI0c.AI0c.obsloc) (_wc26 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc27 : unit) (_wc28 : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) (_wc29 : AI0c.AI0c.Seg unit) => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc30 : unit) (_wc31 : AI0c.AI0c.Seg unit) (_wc32 : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) => True;
+     AI0c.AI0c.k_segend :=
+       fun (_wc33 : unit) (_wc34 : AI0c.AI0c.Seg unit) (_wc35 c' : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) =>
+       ends c';
+     AI0c.AI0c.k_body_start := fun (_wc36 _wc37 : unit) (_wc38 : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) => False;
+     AI0c.AI0c.k_inst :=
+       fun _wc39 : unit =>
+       {|
+         AI0c.AI0c.inst_rev := [];
+         AI0c.AI0c.inst_char_signed := true;
+         AI0c.AI0c.inst_tree := [];
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc40 : AI0c.AI0c.conf (AI0c.Holes.Rtr tr)) (_wc41 : unit) => None
+   |})
+  := fun tr ends => eq_refl.
+Definition Holes_Ltr_eq : forall tr : list AI0c.Holes.TC,
+  @AI0c.Holes.Ltr tr =
+  ({|
+     AI0c.AI0c.l_stack :=
+       fun st : PS.Values.state =>
+       Some (AI0c.Holes.tc_stack (AI0c.Holes.at_ tr (Z.to_nat (PS.Values.fsp st))));
+     AI0c.AI0c.l_tok := AI0c.Holes.ltok;
+     AI0c.AI0c.l_toklist := AI0c.Holes.ltoklist;
+     AI0c.AI0c.l_cat := fun (_wc1 : PS.Values.state) (_wc2 : Z) => Some 0%Z;
+     AI0c.AI0c.l_endlinechar := fun _wc3 : PS.Values.state => Some 13%Z;
+     AI0c.AI0c.l_history := fun _wc4 : PS.Values.state => Some 0%Z;
+     AI0c.AI0c.l_caps := []
+   |})
+  := fun tr => eq_refl.
+Definition Holes_M_eq :
+  @AI0c.Holes.M =
+  (AI0c.AI0c.LvToks 5 30 [])
+  := eq_refl.
+Definition Holes_P10_eq :
+  @AI0c.Holes.P10 =
+  (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 10 [7%Z])
+  := eq_refl.
+Definition Holes_P11_eq :
+  @AI0c.Holes.P11 =
+  (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 11 [7%Z])
+  := eq_refl.
+Definition Holes_P12_eq :
+  @AI0c.Holes.P12 =
+  (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 12 [8%Z])
+  := eq_refl.
+Definition Holes_P13_eq :
+  @AI0c.Holes.P13 =
+  (AI0c.AI0c.LvToks AI0c.AI0c.tt_parameter 13 [7%Z])
+  := eq_refl.
+Definition Holes_Rtr_eq : forall tr : list AI0c.Holes.TC,
+  @AI0c.Holes.Rtr tr =
+  ({|
+     AI0c.AI0c.conf := nat;
+     AI0c.AI0c.store := AI0c.Holes.st_at;
+     AI0c.AI0c.start := fun _wc1 : PS.Values.io => 0;
+     AI0c.AI0c.step :=
+       fun n : nat =>
+       if S n <? length tr
+       then AI0c.AI0c.SNext (S n)
+       else AI0c.AI0c.SHalted 0 (AI0c.Holes.st_at n);
+     AI0c.AI0c.dispatch := fun _wc2 : nat => None;
+     AI0c.AI0c.lev := fun n : nat => AI0c.Holes.tc_lev (AI0c.Holes.at_ tr n);
+     AI0c.AI0c.scan := fun n : nat => AI0c.Holes.tc_scan (AI0c.Holes.at_ tr n);
+     AI0c.AI0c.pb := fun n : nat => AI0c.Holes.tc_pb (AI0c.Holes.at_ tr n);
+     AI0c.AI0c.twin := fun n n' : nat => n = n'
+   |})
+  := fun tr => eq_refl.
+Definition Holes_T_eq :
+  @AI0c.Holes.T =
+  (AI0c.AI0c.LvTerminal)
+  := eq_refl.
+Definition Holes_X_eq :
+  @AI0c.Holes.X =
+  (AI0c.AI0c.LvToks 5 31 [])
+  := eq_refl.
+Definition Holes_arg_x_eq : forall s : option nat,
+  @AI0c.Holes.arg_x s =
+  ({|
+     AI0c.AI0c.arg_toks := [AI0c.AI0c.KChar 11 120];
+     AI0c.AI0c.arg_env := AI0c.Holes.env0;
+     AI0c.AI0c.arg_scan := s
+   |})
+  := fun s => eq_refl.
+Definition Holes_arg_xw_eq : forall s : option nat,
+  @AI0c.Holes.arg_xw s =
+  ({|
+     AI0c.AI0c.arg_toks := [AI0c.AI0c.KChar 11 120];
+     AI0c.AI0c.arg_env := AI0c.Holes.env_wrong;
+     AI0c.AI0c.arg_scan := s
+   |})
+  := fun s => eq_refl.
+Definition Holes_arg_y_eq : forall s : option nat,
+  @AI0c.Holes.arg_y s =
+  ({|
+     AI0c.AI0c.arg_toks := [AI0c.AI0c.KChar 11 121];
+     AI0c.AI0c.arg_env := AI0c.Holes.env0;
+     AI0c.AI0c.arg_scan := s
+   |})
+  := fun s => eq_refl.
+Definition Holes_at__eq : forall (tr : list AI0c.Holes.TC) (n : nat),
+  @AI0c.Holes.at_ tr n =
+  (nth n tr AI0c.Holes.tc0)
+  := fun tr n => eq_refl.
+Definition Holes_end_dodge_eq :
+  @AI0c.Holes.end_dodge =
+  (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_dodge) (AI0c.Holes.Rtr AI0c.Holes.tr_dodge) AI0c.Holes.K_dodge
+     [] tt AI0c.Holes.u_dodge 0)
+  := eq_refl.
+Definition Holes_end_emph_eq :
+  @AI0c.Holes.end_emph =
+  (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_emph) (AI0c.Holes.Rtr AI0c.Holes.tr_emph) AI0c.Holes.K_emph []
+     tt AI0c.Holes.u_emph 1)
+  := eq_refl.
+Definition Holes_end_eof_eq :
+  @AI0c.Holes.end_eof =
+  (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_eof) (AI0c.Holes.Rtr AI0c.Holes.tr_eof) AI0c.Holes.K_eof [] tt
+     AI0c.Holes.u_eof 0)
+  := eq_refl.
+Definition Holes_end_page_eq : forall (u : AI0c.AI0c.Seg unit) (c : nat),
+  @AI0c.Holes.end_page u c =
+  (AI0c.AI0c.SegEnd (AI0c.Holes.Ltr AI0c.Holes.tr_page) (AI0c.Holes.Rtr AI0c.Holes.tr_page) AI0c.Holes.K_page []
+     tt u c)
+  := fun u c => eq_refl.
+Definition Holes_env0_eq :
+  @AI0c.Holes.env0 =
+  ({| AI0c.AI0c.te_cat := repeat 0%Z 256; AI0c.AI0c.te_endlinechar := 13 |})
+  := eq_refl.
+Definition Holes_env_wrong_eq :
+  @AI0c.Holes.env_wrong =
+  ({| AI0c.AI0c.te_cat := repeat 12%Z 256; AI0c.AI0c.te_endlinechar := 99 |})
+  := eq_refl.
+Definition Holes_ev_eq : forall (s : list AI0c.AI0c.LevelView) (e : option AI0c.AI0c.LevelEvent),
+  @AI0c.Holes.ev s e =
+  ({|
+     AI0c.Holes.tc_stack := s;
+     AI0c.Holes.tc_lev := e;
+     AI0c.Holes.tc_scan := None;
+     AI0c.Holes.tc_pb := None
+   |})
+  := fun s e => eq_refl.
+Definition Holes_io0_eq :
+  @AI0c.Holes.io0 =
+  ({|
+     PS.Values.io_out := [];
+     PS.Values.io_stdin := [];
+     PS.Values.io_argv := [];
+     PS.Values.io_char_signed := true;
+     PS.Values.io_files := [];
+     PS.Values.io_next_handle := 0;
+     PS.Values.io_fs := [];
+     PS.Values.io_env := [];
+     PS.Values.io_kpse := [];
+     PS.Values.io_kpsefind := [];
+     PS.Values.io_in := [];
+     PS.Values.io_gz := [];
+     PS.Values.io_clock := [];
+     PS.Values.io_cstate := []
+   |})
+  := eq_refl.
+Definition Holes_ltok_eq : forall (_wc1 : PS.Values.state) (t : Z),
+  @AI0c.Holes.ltok _wc1 t =
+  (if (t =? 7)%Z
+   then Some (AI0c.AI0c.KChar 11 120)
+   else if (t =? 8)%Z then Some (AI0c.AI0c.KChar 11 121) else None)
+  := fun _wc1 t => eq_refl.
+Definition Holes_ltoklist_eq : forall (_wc1 : PS.Values.state) (p : Z),
+  @AI0c.Holes.ltoklist _wc1 p =
+  (if ((p =? 10)%Z || (p =? 11)%Z || (p =? 13)%Z)%bool
+   then Some [7%Z]
+   else if (p =? 12)%Z then Some [8%Z] else None)
+  := fun _wc1 p => eq_refl.
+Definition Holes_pbe_eq : forall (s : list AI0c.AI0c.LevelView) (b : bool),
+  @AI0c.Holes.pbe s b =
+  ({|
+     AI0c.Holes.tc_stack := s;
+     AI0c.Holes.tc_lev := None;
+     AI0c.Holes.tc_scan := None;
+     AI0c.Holes.tc_pb := Some b
+   |})
+  := fun s b => eq_refl.
+Definition Holes_st_at_eq : forall n : nat,
+  @AI0c.Holes.st_at n =
+  ({|
+     PS.Values.heap := PArray.make 1 PS.Values.empty_block;
+     PS.Values.hp := 0;
+     PS.Values.fp := 0;
+     PS.Values.fsp := Z.of_nat n;
+     PS.Values.st_io := AI0c.Holes.io0
+   |})
+  := fun n => eq_refl.
+Definition Holes_tc0_eq :
+  @AI0c.Holes.tc0 =
+  ({|
+     AI0c.Holes.tc_stack := [];
+     AI0c.Holes.tc_lev := None;
+     AI0c.Holes.tc_scan := None;
+     AI0c.Holes.tc_pb := None
+   |})
+  := eq_refl.
+Definition Holes_tok_x_eq :
+  @AI0c.Holes.tok_x =
+  ([AI0c.AI0c.KChar 11 120])
+  := eq_refl.
+Definition Holes_tr_dodge_eq :
+  @AI0c.Holes.tr_dodge =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.M 2));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (11%Z, [7%Z], true);
+      AI0c.Holes.tc_pb := None
+    |}; AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.X 2));
+    AI0c.Holes.ev [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P11 3));
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P11 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.X 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tr_emph_eq :
+  @AI0c.Holes.tr_emph =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (11%Z, [7%Z], false);
+      AI0c.Holes.tc_pb := None
+    |};
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.X 3));
+    AI0c.Holes.ev [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P11 4));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (13%Z, [7%Z], false);
+      AI0c.Holes.tc_pb := None
+    |};
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.CN 4));
+    AI0c.Holes.ev [AI0c.Holes.P13; AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P13 5));
+    AI0c.Holes.ev [AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPop AI0c.Holes.P13 5));
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.CN 4));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.X 3));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tr_eof_eq :
+  @AI0c.Holes.tr_eof =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.Holes.G2; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.G2 2));
+    AI0c.Holes.ev [AI0c.Holes.EOFL; AI0c.Holes.G2; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.EOFL 3));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.EOFL; AI0c.Holes.G2; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (11%Z, [7%Z], true);
+      AI0c.Holes.tc_pb := None
+    |}; AI0c.Holes.ev [AI0c.Holes.G2; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.EOFL 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.G2 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tr_foo_eq :
+  @AI0c.Holes.tr_foo =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None;
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (10%Z, [7%Z], true);
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (12%Z, [8%Z], true);
+      AI0c.Holes.tc_pb := None
+    |}; AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.P12; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P12 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P12 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tr_page_eq :
+  @AI0c.Holes.tr_page =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None;
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (10%Z, [7%Z], true);
+      AI0c.Holes.tc_pb := None
+    |}; AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] true;
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] false;
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] true;
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] false;
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] true;
+    AI0c.Holes.pbe [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] false;
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (11%Z, [7%Z], false);
+      AI0c.Holes.tc_pb := None
+    |};
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.X 3));
+    AI0c.Holes.ev [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P11 4));
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (13%Z, [7%Z], false);
+      AI0c.Holes.tc_pb := None
+    |};
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P11 4));
+    AI0c.Holes.ev [AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.CN 4));
+    AI0c.Holes.ev [AI0c.Holes.P13; AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P13 5));
+    AI0c.Holes.ev [AI0c.Holes.CN; AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPop AI0c.Holes.P13 5));
+    AI0c.Holes.ev [AI0c.Holes.X; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.CN 4));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.X 3));
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T]
+      (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.M; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 3));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.M 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tr_pb_eq :
+  @AI0c.Holes.tr_pb =
+  ([AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] None; AI0c.Holes.pbe [AI0c.Holes.F; AI0c.Holes.T] true;
+    AI0c.Holes.ev [AI0c.Holes.P10; AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush AI0c.Holes.P10 2));
+    AI0c.Holes.ev [AI0c.Holes.F; AI0c.Holes.T] (Some (AI0c.AI0c.EvPop AI0c.Holes.P10 2));
+    AI0c.Holes.pbe [AI0c.Holes.F; AI0c.Holes.T] false])
+  := eq_refl.
+Definition Holes_tr_s_eq :
+  @AI0c.Holes.tr_s =
+  ([{|
+      AI0c.Holes.tc_stack := [AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := Some (AI0c.AI0c.EvPush AI0c.Holes.F 1);
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (11%Z, [7%Z], true);
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := Some (AI0c.AI0c.EvPush AI0c.Holes.X 2);
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := Some (AI0c.AI0c.EvPush AI0c.Holes.P11 3);
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.P11; AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := Some (13%Z, [7%Z], false);
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.X; AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := Some (AI0c.AI0c.EvPop AI0c.Holes.P11 3);
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := Some (AI0c.AI0c.EvPop AI0c.Holes.X 2);
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |};
+    {|
+      AI0c.Holes.tc_stack := [AI0c.Holes.F; AI0c.Holes.T];
+      AI0c.Holes.tc_lev := None;
+      AI0c.Holes.tc_scan := None;
+      AI0c.Holes.tc_pb := None
+    |}])
+  := eq_refl.
+Definition Holes_tr_window_eq :
+  @AI0c.Holes.tr_window =
+  ([AI0c.Holes.ev [AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.Holes.T; AI0c.Holes.T] (Some (AI0c.AI0c.EvPush (AI0c.AI0c.LvFile 0 0 0 0) 1));
+    AI0c.Holes.ev [AI0c.AI0c.LvFile 0 0 0 0; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.AI0c.LvFile 42 1 0 0; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.Holes.T; AI0c.Holes.T] None;
+    AI0c.Holes.ev [AI0c.AI0c.LvFile 42 1 0 0; AI0c.Holes.T] None])
+  := eq_refl.
+Definition Holes_tt_every_eof_eq :
+  @AI0c.Holes.tt_every_eof =
+  (19%Z)
+  := eq_refl.
+Definition Holes_u_dodge_eq :
+  @AI0c.Holes.u_dodge =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x None] |})
+  := eq_refl.
+Definition Holes_u_emph_eq :
+  @AI0c.Holes.u_emph =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x None] |})
+  := eq_refl.
+Definition Holes_u_eof_eq :
+  @AI0c.Holes.u_eof =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x None] |})
+  := eq_refl.
+Definition Holes_u_foo_eq :
+  @AI0c.Holes.u_foo =
+  ({|
+     AI0c.AI0c.sg_kind := tt;
+     AI0c.AI0c.sg_args := [AI0c.Holes.arg_x (Some 0); AI0c.Holes.arg_y (Some 1)]
+   |})
+  := eq_refl.
+Definition Holes_u_page_after_eq :
+  @AI0c.Holes.u_page_after =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x None] |})
+  := eq_refl.
+Definition Holes_u_page_before_eq :
+  @AI0c.Holes.u_page_before =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x (Some 0)] |})
+  := eq_refl.
+Definition Holes_u_pb_eq :
+  @AI0c.Holes.u_pb =
+  ({| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [AI0c.Holes.arg_x None] |})
+  := eq_refl.
+Definition LoopTable_agrees_eq : forall (v : AI0c.AI0c.KVerdict) (e : AI0c.LoopTable.Expect),
+  @AI0c.LoopTable.agrees v e =
+  (match v with
+   | AI0c.AI0c.KReady =>
+       match e with
+       | AI0c.LoopTable.EReady => true
+       | AI0c.LoopTable.ENot _wc1 _wc2 _wc3 => false
+       | AI0c.LoopTable.EOut => false
+       end
+   | AI0c.AI0c.KNotReady rc pdf (Some {| AI0c.AI0c.er_msg := [] |}) => false
+   | AI0c.AI0c.KNotReady rc pdf
+     (Some
+      {| AI0c.AI0c.er_msg := [t]; AI0c.AI0c.er_context := []; AI0c.AI0c.er_line := Some _wc4 |}) =>
+       false
+   | AI0c.AI0c.KNotReady rc pdf
+     (Some {| AI0c.AI0c.er_msg := [t]; AI0c.AI0c.er_context := []; AI0c.AI0c.er_line := None |}) =>
+       match e with
+       | AI0c.LoopTable.EReady => false
+       | AI0c.LoopTable.ENot rc' pdf' t' =>
+           ((rc =? rc')%Z && Bool.eqb pdf pdf' && (t =? t')%Z)%bool
+       | AI0c.LoopTable.EOut => false
+       end
+   | AI0c.AI0c.KNotReady rc pdf
+     (Some {| AI0c.AI0c.er_msg := [t]; AI0c.AI0c.er_context := _wc5 :: _wc6 |}) => false
+   | AI0c.AI0c.KNotReady rc pdf (Some {| AI0c.AI0c.er_msg := t :: _wc7 :: _wc8 |}) => false
+   | AI0c.AI0c.KNotReady rc pdf None => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WFuel => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WCut => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WNoEnd => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WHole => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WNoSummary => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WTooManyCases => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WNoCase => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WUndecided =>
+       match e with
+       | AI0c.LoopTable.EReady => false
+       | AI0c.LoopTable.ENot _wc9 _wc10 _wc11 => false
+       | AI0c.LoopTable.EOut => true
+       end
+   | AI0c.AI0c.KOutside AI0c.AI0c.WCapacity => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WPreamble => false
+   | AI0c.AI0c.KOutside AI0c.AI0c.WParse => false
+   end)
+  := fun v e => eq_refl.
+Definition LoopTable_loop_table_eq :
+  @AI0c.LoopTable.loop_table =
+  ([([(true, true)], AI0c.LoopTable.EOut); ([(true, false)], AI0c.LoopTable.EOut);
+    ([(false, true)], AI0c.LoopTable.EOut); ([(false, false)], AI0c.LoopTable.EOut);
+    ([(true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (false, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (false, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(false, true); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, true); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, true)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, false)], AI0c.LoopTable.EOut);
+    ([(false, false); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, false); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, true)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, false)], AI0c.LoopTable.EOut);
+    ([(true, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, false); (true, true)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, true)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (false, true); (true, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, false)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, false)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, false); (true, true)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, true)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, false); (true, true)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, true)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, false)], AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (false, true); (true, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, false)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, true)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, false)], AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, false); (true, true)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, true)], AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, false)], AI0c.LoopTable.ENot 2 false 1);
+    ([(false, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, true); (true, false)], AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, true); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, true); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, false); (true, false)], AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, false); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, false); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, true); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, true); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, true); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, true); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, false); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, false); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, true); (false, false); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, false); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, true); (true, false)], AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, true); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, true); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, false); (true, false)], AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, false); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, false); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, true); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, true); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, true); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, true); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, false); (true, true)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, false); (true, false)], AI0c.LoopTable.EOut);
+    ([(false, false); (false, false); (false, true)], AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, false); (false, false)], AI0c.LoopTable.ENot 3 false 2);
+    ([(true, true); (true, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, false); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, false); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (true, false); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, false); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, false); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, true); (true, true); (false, false); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(true, true); (true, false); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (true, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, true); (false, true); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, true); (false, false); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, true); (false, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (true, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, false); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, false); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (true, false); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, true); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, false); (true, false)],
+     AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, false); (false, true)],
+     AI0c.LoopTable.EReady);
+    ([(true, false); (true, true); (false, false); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(true, false); (true, false); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (true, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 1);
+    ([(true, false); (false, true); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 2 true 1);
+    ([(true, false); (false, false); (true, true); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(true, false); (false, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 2 false 1);
+    ([(false, true); (true, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, true); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, true); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, true); (true, true); (false, false)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, true); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, false); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, false); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, false); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (true, false); (true, true); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(false, true); (true, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, true); (true, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (true, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (true, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (false, true); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, true); (false, true); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, true); (false, true); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, true); (false, true); (true, false); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (false, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, true); (false, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, true); (false, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, true); (false, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, false); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, true); (false, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, true); (false, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, true); (false, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, true); (false, false); (true, false); (true, true)],
+     AI0c.LoopTable.EReady);
+    ([(false, true); (false, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, true); (false, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, true); (false, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, true); (false, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, true); (false, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, true); (false, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, true); (true, true); (true, false)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, true); (true, true); (false, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, true); (true, true); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (true, true); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, false); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (true, false); (true, true); (true, false)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (true, false); (true, true); (false, true)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (true, false); (true, true); (false, false)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (true, false); (true, false); (true, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 0 false 2);
+    ([(false, false); (true, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (true, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (true, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, true); (true, true); (true, true)], AI0c.LoopTable.EReady);
+    ([(false, false); (false, true); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, false); (false, true); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, false); (false, true); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, false); (false, true); (true, false); (true, true)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (false, true); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, false); (false, true); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, false); (false, true); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, false); (false, true); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, true); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, true); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, true); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, true); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, true); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, true); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, true); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, false); (true, true); (true, true)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (false, false); (true, true); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, false); (false, false); (true, true); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, false); (false, false); (true, true); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, false); (false, false); (true, false); (true, true)],
+     AI0c.LoopTable.EReady);
+    ([(false, false); (false, false); (true, false); (true, false)],
+     AI0c.LoopTable.ENot 0 false 3);
+    ([(false, false); (false, false); (true, false); (false, true)],
+     AI0c.LoopTable.ENot 4 true 3);
+    ([(false, false); (false, false); (true, false); (false, false)],
+     AI0c.LoopTable.ENot 4 false 3);
+    ([(false, false); (false, false); (false, true); (true, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, false); (false, true); (true, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, false); (false, true); (false, true)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, false); (false, true); (false, false)],
+     AI0c.LoopTable.ENot 3 true 2);
+    ([(false, false); (false, false); (false, false); (true, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, false); (false, false); (true, false)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, false); (false, false); (false, true)],
+     AI0c.LoopTable.ENot 3 false 2);
+    ([(false, false); (false, false); (false, false); (false, false)],
+     AI0c.LoopTable.ENot 3 false 2)])
+  := eq_refl.
+Definition LoopTable_table_failures_eq :
+  @AI0c.LoopTable.table_failures =
+  (filter
+     (fun r : list (bool * bool) * AI0c.LoopTable.Expect =>
+      negb
+        (AI0c.LoopTable.agrees (AI0c.AI0c.protocol_loop (AI0c.LoopTable.toy_seq (fst r)) 0)
+           (snd r))) AI0c.LoopTable.loop_table)
+  := eq_refl.
+Definition LoopTable_toy_seq_eq : forall (outs : list (bool * bool)) (f : nat),
+  @AI0c.LoopTable.toy_seq outs f =
+  (match nth_error outs f with
+   | Some (z, p) =>
+       AI0c.AI0c.PEnded (if z then 0%Z else (Z.of_nat f + 1)%Z) p
+         (Some
+            {|
+              AI0c.AI0c.er_msg := [Z.of_nat f];
+              AI0c.AI0c.er_context := [];
+              AI0c.AI0c.er_line := None
+            |}) (S f)
+   | None => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+   end)
+  := fun outs f => eq_refl.
+Definition Sentinels_Est_eq :
+  @AI0c.Sentinels.Est =
+  ({|
+     AI0c.AI0c.e_procs := PArray.make 1 AI0c.Toy.toy_proc;
+     AI0c.AI0c.e_strings_base := 0;
+     AI0c.AI0c.e_ext :=
+       fun (_wc1 : Z -> list PS.Values.cell -> PS.Values.state -> PS.Interp.eres) 
+         (_wc2 : Z) (_wc3 : list PS.Interp.xarg) (st : PS.Values.state) =>
+       if AI0c.Split.pre_bit (PS.Values.io_stdin (PS.Values.st_io st))
+       then PS.Interp.EHalt 0 (AI0c.Split.halt_st (PS.Values.st_io st))
+       else PS.Interp.EStk PS.Values.StCharSign (AI0c.Split.halt_st (PS.Values.st_io st));
+     AI0c.AI0c.e_main := 0;
+     AI0c.AI0c.e_init :=
+       fun x : PS.Values.io =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := 0;
+         PS.Values.fp := 0;
+         PS.Values.fsp := 0;
+         PS.Values.st_io := x
+       |};
+     AI0c.AI0c.e_rev := []
+   |})
+  := eq_refl.
+Definition Sentinels_I2_eq :
+  @AI0c.Sentinels.I2 =
+  (AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Toy.Rtoy)
+  := eq_refl.
+Definition Sentinels_Il_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.Il c =
+  (exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rl,
+     AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rl c0 /\
+     (c1 = c0 \/ AI0c.AI0c.twin AI0c.Sentinels.Rl c0 c1) /\ AI0c.AI0c.Reach AI0c.Sentinels.Rl c1 c)
+  := fun c => eq_refl.
+Definition Sentinels_Iloose_eq : forall _wc1 : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+  @AI0c.Sentinels.Iloose _wc1 =
+  (True)
+  := fun _wc1 => eq_refl.
+Definition Sentinels_Ir_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.Ir c =
+  (exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rr,
+     AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rr c0 /\
+     (c1 = c0 \/ AI0c.AI0c.twin AI0c.Sentinels.Rr c0 c1) /\ AI0c.AI0c.Reach AI0c.Sentinels.Rr c1 c)
+  := fun c => eq_refl.
+Definition Sentinels_Ist_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.Ist c =
+  (exists c0 c1 : AI0c.AI0c.conf AI0c.Sentinels.Rst,
+     AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Sentinels.Rst c0 /\
+     (c1 = c0 \/ AI0c.AI0c.twin AI0c.Sentinels.Rst c0 c1) /\ AI0c.AI0c.Reach AI0c.Sentinels.Rst c1 c)
+  := fun c => eq_refl.
+Definition Sentinels_K0b_eq :
+  @AI0c.Sentinels.K0b =
+  ({|
+     AI0c.AI0c.kA := unit;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Toy.toy_parse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => tt;
+     AI0c.AI0c.k_a0 := fun (_wc2 : AI0c.AI0c.Doc) (_wc3 : unit) => Some tt;
+     AI0c.AI0c.k_apply := fun _wc4 _wc5 : unit => tt;
+     AI0c.AI0c.k_files := fun _wc6 : unit => tt;
+     AI0c.AI0c.k_cut :=
+       fun _wc7 _wc8 : unit => AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(tt, AI0c.AI0c.Ends 0 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc9 : unit) (_wc10 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc11 _wc12 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc13 _wc14 : unit) (_wc15 : AI0c.AI0c.Seg unit) => Some true;
+     AI0c.AI0c.k_cap_ok := fun (_wc16 : unit) (_wc17 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc18 : unit => 1;
+     AI0c.AI0c.k_open := fun _wc19 : unit => [];
+     AI0c.AI0c.k_popped := fun _wc20 : unit => None;
+     AI0c.AI0c.k_copies := fun _wc21 : unit => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma := fun (_wc22 : unit) (c : AI0c.AI0c.conf AI0c.Sentinels.Rb) => snd c = true;
+     AI0c.AI0c.k_gamma_files := fun (_wc23 : unit) (_wc24 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc25 : unit) (_wc26 : AI0c.AI0c.obsloc) (_wc27 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc28 : unit) (_wc29 : AI0c.AI0c.conf AI0c.Sentinels.Rb) (_wc30 : AI0c.AI0c.Seg unit) => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc31 : unit) (u : AI0c.AI0c.Seg unit) (_wc32 : AI0c.AI0c.conf AI0c.Sentinels.Rb) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc33 : unit) (_wc34 : AI0c.AI0c.Seg unit) (_wc35 _wc36 : AI0c.AI0c.conf AI0c.Sentinels.Rb) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (d : AI0c.AI0c.Doc) (_wc37 : unit) (c : AI0c.AI0c.conf AI0c.Sentinels.Rb) =>
+       AI0c.AI0c.BodyStart AI0c.Toy.Ltoy AI0c.Sentinels.Rb d c;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Toy.Etoy;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc38 : AI0c.AI0c.conf AI0c.Sentinels.Rb) (_wc39 : unit) => None
+   |})
+  := eq_refl.
+Definition Sentinels_K0s_eq :
+  @AI0c.Sentinels.K0s =
+  ({|
+     AI0c.AI0c.kA := bool;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := bool;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Split.kparse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => tt;
+     AI0c.AI0c.k_a0 :=
+       fun (d : AI0c.AI0c.Doc) (_wc2 : unit) =>
+       if AI0c.Split.pre_bit (AI0c.AI0c.d_main d) then Some true else None;
+     AI0c.AI0c.k_apply := fun (a : bool) (_wc3 : unit) => a;
+     AI0c.AI0c.k_files := fun _wc4 : bool => tt;
+     AI0c.AI0c.k_cut :=
+       fun (_wc5 : unit) (_wc6 : bool) =>
+       AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(true, AI0c.AI0c.Ends 0 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc7 : bool) (_wc8 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc9 _wc10 : unit => true;
+     AI0c.AI0c.k_geval := fun (g a : bool) (_wc11 : AI0c.AI0c.Seg unit) => Some (Bool.eqb g a);
+     AI0c.AI0c.k_cap_ok := fun (_wc12 : bool) (_wc13 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc14 : bool => 1;
+     AI0c.AI0c.k_open := fun _wc15 : bool => [];
+     AI0c.AI0c.k_popped := fun _wc16 : bool => None;
+     AI0c.AI0c.k_copies := fun _wc17 : bool => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma :=
+       fun (a : bool) (c : AI0c.AI0c.conf AI0c.Sentinels.Rst) =>
+       AI0c.Split.sc_pc c = 1 /\ AI0c.Split.sc_bit c = true /\ a = true;
+     AI0c.AI0c.k_gamma_files := fun (_wc18 : unit) (_wc19 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc20 : unit) (_wc21 : AI0c.AI0c.obsloc) (_wc22 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (g : bool) (c : AI0c.AI0c.conf AI0c.Sentinels.Rst) (_wc23 : AI0c.AI0c.Seg unit) =>
+       AI0c.Split.sc_bit c = g;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc24 : unit) (u : AI0c.AI0c.Seg unit) (_wc25 : AI0c.AI0c.conf AI0c.Sentinels.Rst) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc26 : unit) (_wc27 : AI0c.AI0c.Seg unit) (_wc28 _wc29 : AI0c.AI0c.conf AI0c.Sentinels.Rst) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (d : AI0c.AI0c.Doc) (_wc30 : unit) (c : AI0c.AI0c.conf AI0c.Sentinels.Rst) =>
+       AI0c.AI0c.BodyStart AI0c.Split.Lsplit AI0c.Sentinels.Rst d c;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Sentinels.Est;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc31 : AI0c.AI0c.conf AI0c.Sentinels.Rst) (_wc32 : unit) => None
+   |})
+  := eq_refl.
+Definition Sentinels_K2_eq :
+  @AI0c.Sentinels.K2 =
+  ({|
+     AI0c.AI0c.kA := bool;
+     AI0c.AI0c.kF := bool;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Toy.toy_parse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => false;
+     AI0c.AI0c.k_a0 := fun (_wc2 : AI0c.AI0c.Doc) (f : bool) => Some f;
+     AI0c.AI0c.k_apply := fun (_wc3 : bool) (_wc4 : unit) => true;
+     AI0c.AI0c.k_files := fun a : bool => a;
+     AI0c.AI0c.k_cut :=
+       fun (_wc5 : unit) (_wc6 : bool) =>
+       AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(tt, AI0c.AI0c.Ends 0 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc7 : bool) (_wc8 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc9 _wc10 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc11 : unit) (_wc12 : bool) (_wc13 : AI0c.AI0c.Seg unit) => Some true;
+     AI0c.AI0c.k_cap_ok := fun (_wc14 : bool) (_wc15 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc16 : bool => 1;
+     AI0c.AI0c.k_open := fun _wc17 : bool => [];
+     AI0c.AI0c.k_popped := fun _wc18 : bool => None;
+     AI0c.AI0c.k_copies := fun _wc19 : bool => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma := fun (_wc20 : bool) (_wc21 : AI0c.AI0c.conf AI0c.Toy.Rtoy) => True;
+     AI0c.AI0c.k_gamma_files :=
+       fun (f : bool) (fs : AI0c.AI0c.fsnap) => fs = (if f then AI0c.Sentinels.fs1 else []);
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc22 : unit) (_wc23 : AI0c.AI0c.obsloc) (_wc24 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc25 : unit) (_wc26 : AI0c.AI0c.conf AI0c.Toy.Rtoy) (_wc27 : AI0c.AI0c.Seg unit) => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc28 : unit) (u : AI0c.AI0c.Seg unit) (_wc29 : AI0c.AI0c.conf AI0c.Toy.Rtoy) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc30 : unit) (_wc31 : AI0c.AI0c.Seg unit) (_wc32 _wc33 : AI0c.AI0c.conf AI0c.Toy.Rtoy) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (_wc34 : AI0c.AI0c.Doc) (_wc35 : unit) (c : AI0c.AI0c.conf AI0c.Toy.Rtoy) => snd c = 1;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Toy.Etoy;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc36 : AI0c.AI0c.conf AI0c.Toy.Rtoy) (_wc37 : unit) => None
+   |})
+  := eq_refl.
+Definition Sentinels_Kl_eq :
+  @AI0c.Sentinels.Kl =
+  ({|
+     AI0c.AI0c.kA := bool;
+     AI0c.AI0c.kF := bool;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Split.kparse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => false;
+     AI0c.AI0c.k_a0 :=
+       fun (d : AI0c.AI0c.Doc) (f : bool) =>
+       if AI0c.Split.pre_bit (AI0c.AI0c.d_main d) then Some f else None;
+     AI0c.AI0c.k_apply := fun (_wc2 : bool) (_wc3 : unit) => true;
+     AI0c.AI0c.k_files := fun a : bool => a;
+     AI0c.AI0c.k_cut :=
+       fun (_wc4 : unit) (_wc5 : bool) =>
+       AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(tt, AI0c.AI0c.Ends 0 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc6 : bool) (_wc7 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc8 _wc9 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc10 : unit) (_wc11 : bool) (_wc12 : AI0c.AI0c.Seg unit) => Some true;
+     AI0c.AI0c.k_cap_ok := fun (_wc13 : bool) (_wc14 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc15 : bool => 1;
+     AI0c.AI0c.k_open := fun _wc16 : bool => [];
+     AI0c.AI0c.k_popped := fun _wc17 : bool => None;
+     AI0c.AI0c.k_copies := fun _wc18 : bool => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma :=
+       fun (_wc19 : bool) (c : AI0c.AI0c.conf AI0c.Sentinels.Rl) =>
+       AI0c.Split.sc_pc c = 1 /\
+       AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c)) = true /\
+       (AI0c.Split.sc_bit c = false \/ PS.Values.io_fs (AI0c.Split.sc_io c) = []);
+     AI0c.AI0c.k_gamma_files :=
+       fun (f : bool) (fs : AI0c.AI0c.fsnap) => fs = (if f then AI0c.Sentinels.fs1 else []);
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc20 : unit) (_wc21 : AI0c.AI0c.obsloc) (_wc22 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc23 : unit) (_wc24 : AI0c.AI0c.conf AI0c.Sentinels.Rl) (_wc25 : AI0c.AI0c.Seg unit) => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc26 : unit) (u : AI0c.AI0c.Seg unit) (_wc27 : AI0c.AI0c.conf AI0c.Sentinels.Rl) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc28 : unit) (_wc29 : AI0c.AI0c.Seg unit) (_wc30 _wc31 : AI0c.AI0c.conf AI0c.Sentinels.Rl) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (d : AI0c.AI0c.Doc) (_wc32 : unit) (c : AI0c.AI0c.conf AI0c.Sentinels.Rl) =>
+       AI0c.AI0c.BodyStart AI0c.Split.Lsplit AI0c.Sentinels.Rl d c;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Split.Esplit;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc33 : AI0c.AI0c.conf AI0c.Sentinels.Rl) (_wc34 : unit) => None
+   |})
+  := eq_refl.
+Definition Sentinels_L2_eq :
+  @AI0c.Sentinels.L2 =
+  ({|
+     AI0c.AI0c.l_stack :=
+       fun st : PS.Values.state =>
+       Some
+         [AI0c.AI0c.LvFile 0 (fst (AI0c.Sentinels.pos2 st)) (snd (AI0c.Sentinels.pos2 st)) 0;
+          AI0c.AI0c.LvTerminal];
+     AI0c.AI0c.l_tok := fun (_wc1 : PS.Values.state) (_wc2 : Z) => None;
+     AI0c.AI0c.l_toklist := fun (_wc3 : PS.Values.state) (_wc4 : Z) => None;
+     AI0c.AI0c.l_cat := fun (_wc5 : PS.Values.state) (_wc6 : Z) => None;
+     AI0c.AI0c.l_endlinechar := fun _wc7 : PS.Values.state => None;
+     AI0c.AI0c.l_history := fun _wc8 : PS.Values.state => Some 0%Z;
+     AI0c.AI0c.l_caps := []
+   |})
+  := eq_refl.
+Definition Sentinels_O2_eq :
+  @AI0c.Sentinels.O2 =
+  ({|
+     AI0c.AI0c.ob_pdf := fun _wc1 : PS.Values.state => true;
+     AI0c.AI0c.ob_err := fun _wc2 : PS.Values.state => None;
+     AI0c.AI0c.ob_files := fun _wc3 : PS.Values.state => AI0c.Sentinels.fs1
+   |})
+  := eq_refl.
+Definition Sentinels_Rb_eq :
+  @AI0c.Sentinels.Rb =
+  ({|
+     AI0c.AI0c.conf := AI0c.Sentinels.bconf;
+     AI0c.AI0c.store := AI0c.Sentinels.bstore;
+     AI0c.AI0c.start := fun x : PS.Values.io => (x, 0, true);
+     AI0c.AI0c.step := AI0c.Sentinels.bstep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Sentinels.bconf => if snd (fst c) =? 0 then None else Some None;
+     AI0c.AI0c.lev := fun _wc1 : AI0c.Sentinels.bconf => None;
+     AI0c.AI0c.scan := fun _wc2 : AI0c.Sentinels.bconf => None;
+     AI0c.AI0c.pb := fun _wc3 : AI0c.Sentinels.bconf => None;
+     AI0c.AI0c.twin := fun c c' : AI0c.Sentinels.bconf => c = c'
+   |})
+  := eq_refl.
+Definition Sentinels_Rl_eq :
+  @AI0c.Sentinels.Rl =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store :=
+       fun c : AI0c.Split.SC =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := AI0c.Split.sc_line c;
+         PS.Values.fp := AI0c.Split.sc_col c;
+         PS.Values.fsp := Z.of_nat (AI0c.Split.sc_pc c);
+         PS.Values.st_io := AI0c.Split.sc_io c
+       |};
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Sentinels.lstep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => Some None
+       | S (S _wc1) => None
+       end;
+     AI0c.AI0c.lev := fun _wc2 : AI0c.Split.SC => None;
+     AI0c.AI0c.scan := fun _wc3 : AI0c.Split.SC => None;
+     AI0c.AI0c.pb := fun _wc4 : AI0c.Split.SC => None;
+     AI0c.AI0c.twin := AI0c.Split.bit_twin
+   |})
+  := eq_refl.
+Definition Sentinels_Rr_eq :
+  @AI0c.Sentinels.Rr =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store :=
+       fun c : AI0c.Split.SC =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := AI0c.Split.sc_line c;
+         PS.Values.fp := AI0c.Split.sc_col c;
+         PS.Values.fsp := Z.of_nat (AI0c.Split.sc_pc c);
+         PS.Values.st_io := AI0c.Split.sc_io c
+       |};
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Sentinels.rstep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => Some None
+       | S (S _wc1) => None
+       end;
+     AI0c.AI0c.lev := fun _wc2 : AI0c.Split.SC => None;
+     AI0c.AI0c.scan := fun _wc3 : AI0c.Split.SC => None;
+     AI0c.AI0c.pb := fun _wc4 : AI0c.Split.SC => None;
+     AI0c.AI0c.twin := AI0c.Split.bit_twin
+   |})
+  := eq_refl.
+Definition Sentinels_Rst_eq :
+  @AI0c.Sentinels.Rst =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store :=
+       fun c : AI0c.Split.SC =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := AI0c.Split.sc_line c;
+         PS.Values.fp := AI0c.Split.sc_col c;
+         PS.Values.fsp := Z.of_nat (AI0c.Split.sc_pc c);
+         PS.Values.st_io := AI0c.Split.sc_io c
+       |};
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Sentinels.ststep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => Some None
+       | S (S _wc1) => None
+       end;
+     AI0c.AI0c.lev := fun _wc2 : AI0c.Split.SC => None;
+     AI0c.AI0c.scan := fun _wc3 : AI0c.Split.SC => None;
+     AI0c.AI0c.pb := fun _wc4 : AI0c.Split.SC => None;
+     AI0c.AI0c.twin := AI0c.Split.bit_twin
+   |})
+  := eq_refl.
+Definition Sentinels_b1_eq :
+  @AI0c.Sentinels.b1 =
+  ({|
+     AI0c.Split.sc_pc := 1;
+     AI0c.Split.sc_bit := false;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 AI0c.Sentinels.fs1
+   |})
+  := eq_refl.
+Definition Sentinels_bconf_eq :
+  @AI0c.Sentinels.bconf =
+  ((PS.Values.io * nat * bool)%type)
+  := eq_refl.
+Definition Sentinels_bstep_eq : forall c : AI0c.Sentinels.bconf,
+  @AI0c.Sentinels.bstep c =
+  (let (p, b) := c in
+   let (x, n) := p in
+   if b
+   then
+    if n <? 3
+    then AI0c.AI0c.SNext (x, S n, true)
+    else AI0c.AI0c.SHalted 0 (AI0c.Toy.toy_halt_state x)
+   else AI0c.AI0c.SHalted 1 (AI0c.AI0c.e_init AI0c.Toy.Etoy x))
+  := fun c => eq_refl.
+Definition Sentinels_bstore_eq : forall c : AI0c.Sentinels.bconf,
+  @AI0c.Sentinels.bstore c =
+  (match snd (fst c) with
+   | 0 => AI0c.AI0c.e_init AI0c.Toy.Etoy (fst (fst c))
+   | S _wc1 => AI0c.Toy.past (AI0c.AI0c.e_init AI0c.Toy.Etoy (fst (fst c)))
+   end)
+  := fun c => eq_refl.
+Definition Sentinels_d2_eq :
+  @AI0c.Sentinels.d2 =
+  ({| AI0c.AI0c.d_files := []; AI0c.AI0c.d_main := AI0c.AI0c.begin_document |})
+  := eq_refl.
+Definition Sentinels_fs1_eq :
+  @AI0c.Sentinels.fs1 =
+  ([([97%Z], [])])
+  := eq_refl.
+Definition Sentinels_lstep_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.lstep c =
+  (match AI0c.Split.sc_pc c with
+   | 0 =>
+       AI0c.AI0c.SNext
+         {|
+           AI0c.Split.sc_pc := 1;
+           AI0c.Split.sc_bit := false;
+           AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |}
+   | S _wc1 =>
+       if AI0c.Split.sc_bit c
+       then
+        match PS.Values.io_fs (AI0c.Split.sc_io c) with
+        | [] =>
+            AI0c.AI0c.SHalted
+              (AI0c.Split.code_of (AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c))))
+              (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+        | _wc2 :: _wc3 =>
+            AI0c.AI0c.SStuck (PS.Values.StIn 0 PS.Values.StCharSign)
+              (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+        end
+       else
+        AI0c.AI0c.SHalted
+          (AI0c.Split.code_of (AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c))))
+          (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+   end)
+  := fun c => eq_refl.
+Definition Sentinels_obs_wide_eq : forall c c' : AI0c.Split.SC,
+  @AI0c.Sentinels.obs_wide c c' =
+  (AI0c.Split.sc_pc c = AI0c.Split.sc_pc c' /\
+   AI0c.Split.sc_line c = AI0c.Split.sc_line c' /\ AI0c.Split.sc_col c = AI0c.Split.sc_col c')
+  := fun c c' => eq_refl.
+Definition Sentinels_pos2_eq : forall st : PS.Values.state,
+  @AI0c.Sentinels.pos2 st =
+  (if (PS.Values.fsp st =? 0)%Z
+   then (0%Z, 0%Z)
+   else
+    match PS.Values.io_fs (PS.Values.st_io st) with
+    | [] =>
+        match AI0c.AI0c.body_pos (PS.Values.io_stdin (PS.Values.st_io st)) with
+        | Some p => p
+        | None => (0%Z, 0%Z)
+        end
+    | _wc1 :: _wc2 => (0%Z, 0%Z)
+    end)
+  := fun st => eq_refl.
+Definition Sentinels_rstep_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.rstep c =
+  (match AI0c.Split.sc_pc c with
+   | 0 =>
+       AI0c.AI0c.SNext
+         {|
+           AI0c.Split.sc_pc := 1;
+           AI0c.Split.sc_bit := AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c));
+           AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |}
+   | S _wc1 =>
+       AI0c.AI0c.SHalted
+         (AI0c.Split.code_of (AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c))))
+         (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+   end)
+  := fun c => eq_refl.
+Definition Sentinels_same_obs_b_eq : forall c c' : AI0c.AI0c.conf AI0c.Sentinels.Rb,
+  @AI0c.Sentinels.same_obs_b c c' =
+  (fst c = fst c')
+  := fun c c' => eq_refl.
+Definition Sentinels_ststep_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.ststep c =
+  (match AI0c.Split.sc_pc c with
+   | 0 =>
+       AI0c.AI0c.SNext
+         {|
+           AI0c.Split.sc_pc := 1;
+           AI0c.Split.sc_bit := AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c));
+           AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |}
+   | S _wc1 =>
+       if AI0c.Split.sc_bit c
+       then AI0c.AI0c.SHalted 0 (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+       else
+        AI0c.AI0c.SStuck (PS.Values.StIn 0 PS.Values.StCharSign)
+          (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+   end)
+  := fun c => eq_refl.
+Definition Sentinels_t1_eq :
+  @AI0c.Sentinels.t1 =
+  ({|
+     AI0c.Split.sc_pc := 1;
+     AI0c.Split.sc_bit := true;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 AI0c.Sentinels.fs1
+   |})
+  := eq_refl.
+Definition Split_Esplit_eq :
+  @AI0c.Split.Esplit =
+  ({|
+     AI0c.AI0c.e_procs := PArray.make 1 AI0c.Toy.toy_proc;
+     AI0c.AI0c.e_strings_base := 0;
+     AI0c.AI0c.e_ext :=
+       fun (_wc1 : Z -> list PS.Values.cell -> PS.Values.state -> PS.Interp.eres) 
+         (_wc2 : Z) (_wc3 : list PS.Interp.xarg) (st : PS.Values.state) =>
+       PS.Interp.EHalt
+         (AI0c.Split.code_of (AI0c.Split.pre_bit (PS.Values.io_stdin (PS.Values.st_io st))))
+         (AI0c.Split.halt_st (PS.Values.st_io st));
+     AI0c.AI0c.e_main := 0;
+     AI0c.AI0c.e_init :=
+       fun x : PS.Values.io =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := 0;
+         PS.Values.fp := 0;
+         PS.Values.fsp := 0;
+         PS.Values.st_io := x
+       |};
+     AI0c.AI0c.e_rev := []
+   |})
+  := eq_refl.
+Definition Split_Isplit_eq : forall c : AI0c.Split.SC,
+  @AI0c.Split.Isplit c =
+  (exists c0 c1 : AI0c.AI0c.conf AI0c.Split.Rsplit,
+     AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Split.Rsplit c0 /\
+     (c1 = c0 \/ AI0c.AI0c.twin AI0c.Split.Rsplit c0 c1) /\ AI0c.AI0c.Reach AI0c.Split.Rsplit c1 c)
+  := fun c => eq_refl.
+Definition Split_K0_eq :
+  @AI0c.Split.K0 =
+  ({|
+     AI0c.AI0c.kA := bool;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := bool;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Split.kparse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => tt;
+     AI0c.AI0c.k_a0 :=
+       fun (d : AI0c.AI0c.Doc) (_wc2 : unit) => Some (AI0c.Split.pre_bit (AI0c.AI0c.d_main d));
+     AI0c.AI0c.k_apply := fun (a : bool) (_wc3 : unit) => a;
+     AI0c.AI0c.k_files := fun _wc4 : bool => tt;
+     AI0c.AI0c.k_cut :=
+       fun (_wc5 : unit) (_wc6 : bool) =>
+       AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(true, AI0c.AI0c.Ends 0 true None tt); (false, AI0c.AI0c.Ends 1 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc7 : bool) (_wc8 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc9 _wc10 : unit => true;
+     AI0c.AI0c.k_geval := fun (g a : bool) (_wc11 : AI0c.AI0c.Seg unit) => Some (Bool.eqb g a);
+     AI0c.AI0c.k_cap_ok := fun (_wc12 : bool) (_wc13 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc14 : bool => 1;
+     AI0c.AI0c.k_open := fun _wc15 : bool => [];
+     AI0c.AI0c.k_popped := fun _wc16 : bool => None;
+     AI0c.AI0c.k_copies := fun _wc17 : bool => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma :=
+       fun (a : bool) (c : AI0c.AI0c.conf AI0c.Split.Rsplit) =>
+       AI0c.Split.sc_pc c = 1 /\ AI0c.Split.sc_bit c = a;
+     AI0c.AI0c.k_gamma_files := fun (_wc18 : unit) (_wc19 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc20 : unit) (_wc21 : AI0c.AI0c.obsloc) (_wc22 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (g : bool) (c : AI0c.AI0c.conf AI0c.Split.Rsplit) (_wc23 : AI0c.AI0c.Seg unit) =>
+       AI0c.Split.sc_bit c = g;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc24 : unit) (u : AI0c.AI0c.Seg unit) (_wc25 : AI0c.AI0c.conf AI0c.Split.Rsplit) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc26 : unit) (_wc27 : AI0c.AI0c.Seg unit) (_wc28 _wc29 : AI0c.AI0c.conf AI0c.Split.Rsplit) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (d : AI0c.AI0c.Doc) (_wc30 : unit) (c : AI0c.AI0c.conf AI0c.Split.Rsplit) =>
+       AI0c.AI0c.BodyStart AI0c.Split.Lsplit AI0c.Split.Rsplit d c;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Split.Esplit;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc31 : AI0c.AI0c.conf AI0c.Split.Rsplit) (_wc32 : unit) => None
+   |})
+  := eq_refl.
+Definition Split_Lsplit_eq :
+  @AI0c.Split.Lsplit =
+  ({|
+     AI0c.AI0c.l_stack :=
+       fun st : PS.Values.state =>
+       Some [AI0c.AI0c.LvFile 0 (PS.Values.hp st) (PS.Values.fp st) 0; AI0c.AI0c.LvTerminal];
+     AI0c.AI0c.l_tok := fun (_wc1 : PS.Values.state) (_wc2 : Z) => None;
+     AI0c.AI0c.l_toklist := fun (_wc3 : PS.Values.state) (_wc4 : Z) => None;
+     AI0c.AI0c.l_cat := fun (_wc5 : PS.Values.state) (_wc6 : Z) => None;
+     AI0c.AI0c.l_endlinechar := fun _wc7 : PS.Values.state => None;
+     AI0c.AI0c.l_history := fun _wc8 : PS.Values.state => Some 0%Z;
+     AI0c.AI0c.l_caps := []
+   |})
+  := eq_refl.
+Definition Split_Osplit_eq :
+  @AI0c.Split.Osplit =
+  ({|
+     AI0c.AI0c.ob_pdf := fun _wc1 : PS.Values.state => true;
+     AI0c.AI0c.ob_err := fun _wc2 : PS.Values.state => None;
+     AI0c.AI0c.ob_files := fun _wc3 : PS.Values.state => []
+   |})
+  := eq_refl.
+Definition Split_Rsplit_eq :
+  @AI0c.Split.Rsplit =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store :=
+       fun c : AI0c.Split.SC =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := AI0c.Split.sc_line c;
+         PS.Values.fp := AI0c.Split.sc_col c;
+         PS.Values.fsp := Z.of_nat (AI0c.Split.sc_pc c);
+         PS.Values.st_io := AI0c.Split.sc_io c
+       |};
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Split.sstep;
+     AI0c.AI0c.dispatch :=
+       fun c : AI0c.Split.SC =>
+       match AI0c.Split.sc_pc c with
+       | 0 => None
+       | 1 => Some None
+       | S (S _wc1) => None
+       end;
+     AI0c.AI0c.lev := fun _wc2 : AI0c.Split.SC => None;
+     AI0c.AI0c.scan := fun _wc3 : AI0c.Split.SC => None;
+     AI0c.AI0c.pb := fun _wc4 : AI0c.Split.SC => None;
+     AI0c.AI0c.twin := AI0c.Split.bit_twin
+   |})
+  := eq_refl.
+Definition Split_bit_twin_eq : forall c c' : AI0c.Split.SC,
+  @AI0c.Split.bit_twin c c' =
+  (AI0c.Split.sc_pc c = AI0c.Split.sc_pc c' /\
+   AI0c.Split.sc_line c = AI0c.Split.sc_line c' /\
+   AI0c.Split.sc_col c = AI0c.Split.sc_col c' /\ AI0c.Split.sc_io c = AI0c.Split.sc_io c')
+  := fun c c' => eq_refl.
+Definition Split_body0_eq :
+  @AI0c.Split.body0 =
+  ({|
+     AI0c.Split.sc_pc := 1;
+     AI0c.Split.sc_bit := true;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Split_c1_of_eq : forall x : PS.Values.io,
+  @AI0c.Split.c1_of x =
+  ({|
+     AI0c.Split.sc_pc := 1;
+     AI0c.Split.sc_bit := AI0c.Split.pre_bit (PS.Values.io_stdin x);
+     AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin x));
+     AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin x));
+     AI0c.Split.sc_io := x
+   |})
+  := fun x => eq_refl.
+Definition Split_code_of_eq : forall b : bool,
+  @AI0c.Split.code_of b =
+  (if b then 0%Z else 1%Z)
+  := fun b => eq_refl.
+Definition Split_d0_eq :
+  @AI0c.Split.d0 =
+  ({| AI0c.AI0c.d_files := []; AI0c.AI0c.d_main := [90%Z] ++ AI0c.AI0c.begin_document |})
+  := eq_refl.
+Definition Split_halt_st_eq : forall x : PS.Values.io,
+  @AI0c.Split.halt_st x =
+  ({|
+     PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+     PS.Values.hp := 0;
+     PS.Values.fp := 0;
+     PS.Values.fsp := 0;
+     PS.Values.st_io := x
+   |})
+  := fun x => eq_refl.
+Definition Split_kparse_eq : forall d : AI0c.AI0c.Doc,
+  @AI0c.Split.kparse d =
+  (match AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) with
+   | Some _wc1 => Some (d, tt)
+   | None => None
+   end)
+  := fun d => eq_refl.
+Definition Split_obs_split_eq : forall c c' : AI0c.Split.SC,
+  @AI0c.Split.obs_split c c' =
+  (AI0c.Split.sc_pc c = AI0c.Split.sc_pc c' /\
+   AI0c.Split.sc_line c = AI0c.Split.sc_line c' /\
+   AI0c.Split.sc_col c = AI0c.Split.sc_col c' /\ AI0c.Split.sc_io c = AI0c.Split.sc_io c')
+  := fun c c' => eq_refl.
+Definition Split_pos_of_eq : forall t : list Z,
+  @AI0c.Split.pos_of t =
+  (match AI0c.AI0c.body_pos t with
+   | Some p => p
+   | None => (0%Z, 0%Z)
+   end)
+  := fun t => eq_refl.
+Definition Split_pre_bit_eq : forall t : list Z,
+  @AI0c.Split.pre_bit t =
+  (match t with
+                     | [] => false
+                     | b :: _wc1 => (b =? 90)%Z
+                     end)
+  := fun t => eq_refl.
+Definition Split_sstep_eq : forall c : AI0c.Split.SC,
+  @AI0c.Split.sstep c =
+  (match AI0c.Split.sc_pc c with
+   | 0 =>
+       AI0c.AI0c.SNext
+         {|
+           AI0c.Split.sc_pc := 1;
+           AI0c.Split.sc_bit := AI0c.Split.pre_bit (PS.Values.io_stdin (AI0c.Split.sc_io c));
+           AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |}
+   | S _wc1 =>
+       AI0c.AI0c.SHalted (AI0c.Split.code_of (AI0c.Split.sc_bit c))
+         (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+   end)
+  := fun c => eq_refl.
+Definition Split_twin0_eq :
+  @AI0c.Split.twin0 =
+  ({|
+     AI0c.Split.sc_pc := 1;
+     AI0c.Split.sc_bit := false;
+     AI0c.Split.sc_line := 1;
+     AI0c.Split.sc_col := 17;
+     AI0c.Split.sc_io := AI0c.Split.x0
+   |})
+  := eq_refl.
+Definition Split_x0_eq :
+  @AI0c.Split.x0 =
+  (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 (PS.Values.io_fs (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy AI0c.Split.d0)))
+  := eq_refl.
+Definition Toy_Etoy_eq :
+  @AI0c.Toy.Etoy =
+  ({|
+     AI0c.AI0c.e_procs := PArray.make 1 AI0c.Toy.toy_proc;
+     AI0c.AI0c.e_strings_base := 0;
+     AI0c.AI0c.e_ext :=
+       fun (_wc1 : Z -> list PS.Values.cell -> PS.Values.state -> PS.Interp.eres) 
+         (_wc2 : Z) (_wc3 : list PS.Interp.xarg) (st : PS.Values.state) => 
+       PS.Interp.EHalt 0 st;
+     AI0c.AI0c.e_main := 0;
+     AI0c.AI0c.e_init :=
+       fun x : PS.Values.io =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := 0;
+         PS.Values.fp := 0;
+         PS.Values.fsp := 0;
+         PS.Values.st_io := x
+       |};
+     AI0c.AI0c.e_rev := []
+   |})
+  := eq_refl.
+Definition Toy_Itoy_eq :
+  @AI0c.Toy.Itoy =
+  (AI0c.AI0c.Reached AI0c.Toy.Wtoy AI0c.Toy.Rtoy)
+  := eq_refl.
+Definition Toy_Ktoy_eq :
+  @AI0c.Toy.Ktoy =
+  ({|
+     AI0c.AI0c.kA := unit;
+     AI0c.AI0c.kF := unit;
+     AI0c.AI0c.kWr := unit;
+     AI0c.AI0c.kSK := unit;
+     AI0c.AI0c.kG := unit;
+     AI0c.AI0c.kAV := unit;
+     AI0c.AI0c.kCfg := AI0c.AI0c.Doc;
+     AI0c.AI0c.kBody := unit;
+     AI0c.AI0c.kCopyId := unit;
+     AI0c.AI0c.k_parse := AI0c.Toy.toy_parse;
+     AI0c.AI0c.k_init_files := fun _wc1 : AI0c.AI0c.Doc => tt;
+     AI0c.AI0c.k_a0 := fun (_wc2 : AI0c.AI0c.Doc) (_wc3 : unit) => Some tt;
+     AI0c.AI0c.k_apply := fun _wc4 _wc5 : unit => tt;
+     AI0c.AI0c.k_files := fun _wc6 : unit => tt;
+     AI0c.AI0c.k_cut :=
+       fun _wc7 _wc8 : unit => AI0c.AI0c.CutSeg {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_cache :=
+       [({| AI0c.AI0c.key_kind := tt; AI0c.AI0c.key_reads := [] |},
+         [(tt, AI0c.AI0c.Ends 0 true None tt)])];
+     AI0c.AI0c.k_key_agrees := fun (_wc9 : unit) (_wc10 : AI0c.AI0c.Key unit unit) => true;
+     AI0c.AI0c.k_sk_eqb := fun _wc11 _wc12 : unit => true;
+     AI0c.AI0c.k_geval := fun (_wc13 _wc14 : unit) (_wc15 : AI0c.AI0c.Seg unit) => Some true;
+     AI0c.AI0c.k_cap_ok := fun (_wc16 : unit) (_wc17 : AI0c.AI0c.Delta) => false;
+     AI0c.AI0c.k_depth := fun _wc18 : unit => 1;
+     AI0c.AI0c.k_open := fun _wc19 : unit => [];
+     AI0c.AI0c.k_popped := fun _wc20 : unit => None;
+     AI0c.AI0c.k_copies := fun _wc21 : unit => [];
+     AI0c.AI0c.k_fuel := 10;
+     AI0c.AI0c.k_gamma := fun (_wc22 : unit) (_wc23 : AI0c.AI0c.conf AI0c.Toy.Rtoy) => True;
+     AI0c.AI0c.k_gamma_files := fun (_wc24 : unit) (_wc25 : AI0c.AI0c.fsnap) => True;
+     AI0c.AI0c.k_av_gamma :=
+       fun (_wc26 : unit) (_wc27 : AI0c.AI0c.obsloc) (_wc28 : PS.Values.state) => True;
+     AI0c.AI0c.k_gmean :=
+       fun (_wc29 : unit) (_wc30 : AI0c.AI0c.conf AI0c.Toy.Rtoy) (_wc31 : AI0c.AI0c.Seg unit) => True;
+     AI0c.AI0c.k_occurs :=
+       fun (_wc32 : unit) (u : AI0c.AI0c.Seg unit) (_wc33 : AI0c.AI0c.conf AI0c.Toy.Rtoy) =>
+       u = {| AI0c.AI0c.sg_kind := tt; AI0c.AI0c.sg_args := [] |};
+     AI0c.AI0c.k_segend :=
+       fun (_wc34 : unit) (_wc35 : AI0c.AI0c.Seg unit) (_wc36 _wc37 : AI0c.AI0c.conf AI0c.Toy.Rtoy) => False;
+     AI0c.AI0c.k_body_start :=
+       fun (d : AI0c.AI0c.Doc) (_wc38 : unit) (c : AI0c.AI0c.conf AI0c.Toy.Rtoy) =>
+       AI0c.AI0c.BodyStart AI0c.Toy.Ltoy AI0c.Toy.Rtoy d c;
+     AI0c.AI0c.k_inst :=
+       fun d : AI0c.AI0c.Doc =>
+       {|
+         AI0c.AI0c.inst_rev := AI0c.AI0c.e_rev AI0c.Toy.Etoy;
+         AI0c.AI0c.inst_char_signed := PS.Values.io_char_signed (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_tree := AI0c.AI0c.w_tree_digest AI0c.Toy.Wtoy (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy d);
+         AI0c.AI0c.inst_fs := AI0c.AI0c.fs_exact
+       |};
+     AI0c.AI0c.k_copy_ptr := fun (_wc39 : AI0c.AI0c.conf AI0c.Toy.Rtoy) (_wc40 : unit) => None
+   |})
+  := eq_refl.
+Definition Toy_Ltoy_eq :
+  @AI0c.Toy.Ltoy =
+  ({|
+     AI0c.AI0c.l_stack :=
+       fun st : PS.Values.state =>
+       Some
+         [AI0c.AI0c.LvFile 0 (fst (AI0c.Toy.toy_pos st)) (snd (AI0c.Toy.toy_pos st)) 0;
+          AI0c.AI0c.LvTerminal];
+     AI0c.AI0c.l_tok := fun (_wc1 : PS.Values.state) (_wc2 : Z) => None;
+     AI0c.AI0c.l_toklist := fun (_wc3 : PS.Values.state) (_wc4 : Z) => None;
+     AI0c.AI0c.l_cat := fun (_wc5 : PS.Values.state) (_wc6 : Z) => None;
+     AI0c.AI0c.l_endlinechar := fun _wc7 : PS.Values.state => None;
+     AI0c.AI0c.l_history := fun _wc8 : PS.Values.state => Some 0%Z;
+     AI0c.AI0c.l_caps := []
+   |})
+  := eq_refl.
+Definition Toy_Otoy_eq :
+  @AI0c.Toy.Otoy =
+  ({|
+     AI0c.AI0c.ob_pdf := fun _wc1 : PS.Values.state => true;
+     AI0c.AI0c.ob_err := fun _wc2 : PS.Values.state => None;
+     AI0c.AI0c.ob_files := fun _wc3 : PS.Values.state => []
+   |})
+  := eq_refl.
+Definition Toy_Rdeep_eq : forall E : AI0c.AI0c.Engine,
+  @AI0c.Toy.Rdeep E =
+  ({|
+     AI0c.AI0c.conf := AI0c.Toy.dconf;
+     AI0c.AI0c.store := AI0c.Toy.dstore E;
+     AI0c.AI0c.start := fun x : PS.Values.io => (x, 0);
+     AI0c.AI0c.step := AI0c.Toy.dstep E;
+     AI0c.AI0c.dispatch := fun c : AI0c.Toy.dconf => if snd c =? 0 then None else Some None;
+     AI0c.AI0c.lev := fun _wc1 : AI0c.Toy.dconf => None;
+     AI0c.AI0c.scan := fun _wc2 : AI0c.Toy.dconf => None;
+     AI0c.AI0c.pb := fun _wc3 : AI0c.Toy.dconf => None;
+     AI0c.AI0c.twin := fun c c' : AI0c.Toy.dconf => c = c'
+   |})
+  := fun E => eq_refl.
+Definition Toy_Rtoy_eq :
+  @AI0c.Toy.Rtoy =
+  (AI0c.Toy.Rdeep AI0c.Toy.Etoy)
+  := eq_refl.
+Definition Toy_Wtoy_eq :
+  @AI0c.Toy.Wtoy =
+  ({|
+     AI0c.AI0c.w_doc_io := AI0c.Toy.doc_io;
+     AI0c.AI0c.w_next_pass := AI0c.Toy.with_fs;
+     AI0c.AI0c.w_clear := fun (_wc1 : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap) => fs;
+     AI0c.AI0c.w_tree_digest := fun _wc2 : PS.Values.io => []
+   |})
+  := eq_refl.
+Definition Toy_dconf_eq :
+  @AI0c.Toy.dconf =
+  ((PS.Values.io * nat)%type)
+  := eq_refl.
+Definition Toy_doc_io_eq : forall d : AI0c.AI0c.Doc,
+  @AI0c.Toy.doc_io d =
+  ({|
+     PS.Values.io_out := [];
+     PS.Values.io_stdin := AI0c.AI0c.d_main d;
+     PS.Values.io_argv := [];
+     PS.Values.io_char_signed := true;
+     PS.Values.io_files := [];
+     PS.Values.io_next_handle := 0;
+     PS.Values.io_fs := [];
+     PS.Values.io_env := [];
+     PS.Values.io_kpse := [];
+     PS.Values.io_kpsefind := [];
+     PS.Values.io_in := [];
+     PS.Values.io_gz := [];
+     PS.Values.io_clock := [];
+     PS.Values.io_cstate := []
+   |})
+  := fun d => eq_refl.
+Definition Toy_dstep_eq : forall (E : AI0c.AI0c.Engine) (c : AI0c.Toy.dconf),
+  @AI0c.Toy.dstep E c =
+  (match AI0c.AI0c.job E (snd c) (fst c) with
+   | PS.Interp.EOk _wc1 _wc2 => AI0c.AI0c.SNext (fst c, S (snd c))
+   | PS.Interp.EHalt code st => AI0c.AI0c.SHalted code st
+   | PS.Interp.EStk s st =>
+       if AI0c.AI0c.stuck_is_fuel s
+       then AI0c.AI0c.SNext (fst c, S (snd c))
+       else AI0c.AI0c.SStuck s st
+   end)
+  := fun E c => eq_refl.
+Definition Toy_dstore_eq : forall (E : AI0c.AI0c.Engine) (c : AI0c.Toy.dconf),
+  @AI0c.Toy.dstore E c =
+  (match snd c with
+   | 0 => AI0c.AI0c.e_init E (fst c)
+   | S _wc1 => AI0c.Toy.past (AI0c.AI0c.e_init E (fst c))
+   end)
+  := fun E c => eq_refl.
+Definition Toy_graded_eq : forall battery : list AI0c.AI0c.Witness,
+  @AI0c.Toy.graded battery =
+  (forall w : AI0c.AI0c.Witness,
+   In w battery ->
+   forall v : AI0c.AI0c.Verdict,
+   AI0c.AI0c.w_grade w = AI0c.AI0c.OVerdict v ->
+   exists e : option AI0c.AI0c.ErrInfo,
+     AI0c.AI0c.Protocol AI0c.Toy.Etoy AI0c.Toy.Otoy AI0c.Toy.Wtoy (AI0c.AI0c.w_doc w) v e)
+  := fun battery => eq_refl.
+Definition Toy_obs_toy_eq : forall c c' : AI0c.AI0c.conf AI0c.Toy.Rtoy,
+  @AI0c.Toy.obs_toy c c' =
+  (snd c = 0 <-> snd c' = 0)
+  := fun c c' => eq_refl.
+Definition Toy_past_eq : forall st : PS.Values.state,
+  @AI0c.Toy.past st =
+  ({|
+     PS.Values.heap := PS.Values.heap st;
+     PS.Values.hp := PS.Values.hp st;
+     PS.Values.fp := PS.Values.fp st;
+     PS.Values.fsp := 1;
+     PS.Values.st_io := PS.Values.st_io st
+   |})
+  := fun st => eq_refl.
+Definition Toy_toy_halt_state_eq : forall x : PS.Values.io,
+  @AI0c.Toy.toy_halt_state x =
+  (match AI0c.AI0c.job AI0c.Toy.Etoy 3 x with
+   | PS.Interp.EOk _wc1 _wc2 => AI0c.AI0c.e_init AI0c.Toy.Etoy x
+   | PS.Interp.EHalt _wc3 st => st
+   | PS.Interp.EStk _wc4 _wc5 => AI0c.AI0c.e_init AI0c.Toy.Etoy x
+   end)
+  := fun x => eq_refl.
+Definition Toy_toy_parse_eq : forall d : AI0c.AI0c.Doc,
+  @AI0c.Toy.toy_parse d =
+  (match AI0c.AI0c.body_pos (AI0c.AI0c.d_main d) with
+   | Some _wc1 => Some (d, tt)
+   | None => None
+   end)
+  := fun d => eq_refl.
+Definition Toy_toy_pos_eq : forall st : PS.Values.state,
+  @AI0c.Toy.toy_pos st =
+  (if (PS.Values.fsp st =? 0)%Z
+   then (0%Z, 0%Z)
+   else
+    match AI0c.AI0c.body_pos (PS.Values.io_stdin (PS.Values.st_io st)) with
+    | Some p => p
+    | None => (0%Z, 0%Z)
+    end)
+  := fun st => eq_refl.
+Definition Toy_toy_proc_eq :
+  @AI0c.Toy.toy_proc =
+  ({|
+     PS.Syntax.p_params := [];
+     PS.Syntax.p_frame := 1;
+     PS.Syntax.p_result := None;
+     PS.Syntax.p_body := PS.Syntax.SExt 0 []
+   |})
+  := eq_refl.
+Definition Toy_with_fs_eq : forall (x : PS.Values.io) (fs : AI0c.AI0c.fsnap),
+  @AI0c.Toy.with_fs x fs =
+  ({|
+     PS.Values.io_out := PS.Values.io_out x;
+     PS.Values.io_stdin := PS.Values.io_stdin x;
+     PS.Values.io_argv := PS.Values.io_argv x;
+     PS.Values.io_char_signed := PS.Values.io_char_signed x;
+     PS.Values.io_files := PS.Values.io_files x;
+     PS.Values.io_next_handle := PS.Values.io_next_handle x;
+     PS.Values.io_fs := fs;
+     PS.Values.io_env := PS.Values.io_env x;
+     PS.Values.io_kpse := PS.Values.io_kpse x;
+     PS.Values.io_kpsefind := PS.Values.io_kpsefind x;
+     PS.Values.io_in := PS.Values.io_in x;
+     PS.Values.io_gz := PS.Values.io_gz x;
+     PS.Values.io_clock := PS.Values.io_clock x;
+     PS.Values.io_cstate := PS.Values.io_cstate x
+   |})
+  := fun x fs => eq_refl.

@@ -45,6 +45,9 @@ From PS Require Import Syntax Values Interp.
 From AI0c Require Import AI0c Proofs Toy.
 Import ListNotations.
 Local Open Scope Z_scope.
+(* Version 10: this file's records get eliminators too, which Check.v binds (as in
+   AI0c.v, after its imports). *)
+Set Nonrecursive Elimination Schemes.
 
 (* ------------------------------------------------------------ the engine and step* *)
 

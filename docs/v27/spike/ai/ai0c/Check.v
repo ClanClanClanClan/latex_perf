@@ -110,13 +110,13 @@
    end, ChosenSub's pin, the monotonicity theorems that the subset premise gives (Proofs.v §Mono),
    Sentinels.v §H (c) ported and §N, each new theorem bound with its full statement and each new
    reached definition pinned (~/.cache/lp-ai0c/v15/coq/gen/).
-   VERSION 16 (review 15): DecisionSplit's and DecisionSplitV's equations reprinted with the
-   capacity conjunct, and at the end CapErr's pins and the new theorems' bindings (AI0c.v §1,
-   Proofs.v, Sentinels.v §O; ~/.cache/lp-ai0c/v16/coq/gen/). Part 2 (review 16; review 15, R15K-2,
-   R15K-3): CapErr's, DecisionSplit's and DecisionSplitV's equations reprinted in place (CapErr's
-   free prefix and new-line substitution; NoCapOut), cap_prefix's and cap_room_prefix's pins
-   dropped, and at the end NoCapOut's definitions and lemmas and Sentinels.v §O (b), §O (c), §P
-   (~/.cache/lp-ai0c/v16/coq/gen2/). *)
+   VERSION 16 (review 15): DecisionSplit's and DecisionSplitV's equations with the capacity
+   conjunct, at the end CapErr's pins and the new theorems' bindings (AI0c.v §1, Proofs.v,
+   Sentinels.v §O; ~/.cache/lp-ai0c/v16/coq/gen/). Part 2 (review 16; review 15, R15K-2, R15K-3):
+   CapErr's, DecisionSplit's and DecisionSplitV's equations reprinted in place (CapErr's free prefix
+   and new-line substitution; NoCapOut), cap_prefix's and cap_room_prefix's pins dropped, at the end
+   NoCapOut's definitions and lemmas, §O (b), §O (c), §P (~/.cache/lp-ai0c/v16/coq/gen2/). Part 3:
+   at the end §O (d)'s 11 bindings (save_not_caperr, save_split; ~/.cache/lp-ai0c/v16/p3/gen/). *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.

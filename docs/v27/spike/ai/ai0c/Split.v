@@ -1,7 +1,7 @@
-(* AI-0c part 1, version 15 (version 14's but for this header). Version 14, part 2b: the toy is also stated under
-   VERSION 14's statements (the block at the end of this file: split_decision14, split_kill14, split_no_pass14,
-   the lower bounds split_eq_not_admissible14 and split_reached_not_admissible14, no_kill_under_eq14, and
-   k0_not_covered14 in place of version 13's k0_treatment_eq), its call being its return.
+(* AI-0c part 1, version 16 (version 15's but for this header and split_decision14's proof, NoCapOut by nocap_of_obs;
+   version 15 was version 14's but for the header). Version 14, part 2b: the toy is also stated under VERSION 14's
+   statements (at the end: split_decision14, split_kill14, split_no_pass14, the lower bounds split_eq_not_admissible14 and
+   split_reached_not_admissible14, no_kill_under_eq14, and k0_not_covered14 for k0_treatment_eq), its call being its return.
    Version 14, part 2a: VERSION 13 RECORDS. Every statement here is version 13's,
    under its *13 name (AI0c.v §10d; twinD13, LReached13, DecisionSplit13, Treatment13,
    DesignRequirements13), and the toy's Resumable makes its decision return its own call

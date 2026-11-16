@@ -1,10 +1,10 @@
-(* AI-0c part 1, version 15, part 2 (brief §1 (i); NOTE.md §1.7): THE MONOTONICITY the subset
-   premise gives, at the end (§Mono): under ChosenSub (AI0c.v §10e) LegalChosen's pdfTeX_L runs,
-   passes and protocol runs are LegalAll's, so the PASS meaning, a Treatment and LTwinsHalt carry
-   down to LegalChosen, ObsAdmissible's nine fields that bound nothing from above carry too, the
-   splits and the KILLs carry up to LegalAll, a LegalAll PASS carries down under a LegalChosen
-   pair inside it, and a LegalAll PASS member is a KILL at no LegalChosen pair; adm_both_reach and
-   adm_both_twin name the two fields that do not carry. Nothing admitted, no Obligation added.
+(* AI-0c part 1, version 16 (review 15, R15K-1; review 16, R16S-1): the capacity conjunct's lemmas,
+   before split_runs (caperro_none, nl_subst_length, caperr_length, caperro_short, laterpass_pass,
+   looprel_laterpass, loopafter_laterpass, nocap_graded, nocap_of_obs); split_runs, decision_split_of_v
+   and kill_needs_two_outcomes carry the new conjunct. Version 15, part 2: THE MONOTONICITY under
+   ChosenSub (§Mono, at the end): LegalChosen's pdfTeX_L runs, passes and protocol runs are LegalAll's,
+   so the PASS meaning, a Treatment, LTwinsHalt and the nine ObsAdmissible fields that bound nothing
+   from above carry down, the splits and KILLs up. Nothing admitted, no Obligation added.
    Version 14, part 2a (review 13, R13P-1, R13T-2; NOTE.md §1.7; brief §2): DECISION
    CALLS. The version 14 block at the end: call_trace (the fold's first item at every decision
    call, SegEnd listing DecCall), call_no_frames, fold_select and res_branch_cover (what the fold

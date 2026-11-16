@@ -1291,6 +1291,46 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        and the reproducers are §6's "VERSION 15, PART 3" sub-list and
        `~/.cache/lp-ai0c/v15/plants/` [M: `summary.txt`'s last line, the full builds of the plant candidate f021708e, tree 5a066243, whose build inputs this commit's equal with Check.v's comments blanked: 514 rows, all as wanted, WRONG 0; 459 refused, 2 controls ALL OK, 11 SHA and 19 LIMIT rows ALL OK EXCEPT the provenance, 55 BARE rows, 22 of them ALL OK]: version 14's 457 rows ported (10 moved to version 15's text, the prose rows and the two kernels part 2 adds; K1-K3's coqchk line, V12_web_repinned and the pob rows' scripts; 51 layer rows given the catchers version 15 adds before theirs; 3 base rows whose first catcher is now a §Mono theorem, each with a `_v14` layer for version 14's; 2 rows' counts) and 57 new (§3's 11, `twin/tests.txt`'s 17, the weakening families of part 2's sentinels and theorems, 20, and 9 more layers); each row's own description, stage and culprit in `table15.md`, the discrimination table and the weakenings with no semantic sentinel, each with its reason, in `disctable15.md`; the reproducers
        `~/.cache/lp-ai0c/v15/p3/repro/` (`cases15.md`, `carriers15.txt`).
+     - **Version 16, part 2: every pass's first error; CapErr's form; the kept items; two calls**
+       (review 16's design checks, R16S-1..5 and R16R-1..5, each disposed of in
+       `~/.cache/lp-ai0c/v16/coq/dcheck_dispositions.md`; review 15, R15C-2, R15K-2, R15K-3; brief
+       §1 (b), §5, §6). (1) R16S-1 (HIGH): part 1's conjunct `~ CapErrO e /\ ~ CapErrO e'` read
+       the GRADED first error, which in a loop role is the LAST pass's, so a split pass that
+       overflowed and left files a later pass fails on differently was still a KILL for a memory
+       reason [M: review 16's mp/, re-run in `~/.cache/lp-ai0c/v16/coq/verify/mp/results_mine.txt`:
+       VFails 1 no with "! File ended while scanning definition of \cachedht." against VCompiles,
+       on one layout]. `DecisionSplit` and `DecisionSplitV` now end in `NoCapOut d ro o /\
+       NoCapOut d ro o'` (AI0c.v §10c): no pass of either graded continuation, the split pass
+       itself (`SplitPass`) or any pass the protocol runs after it (`LaterPass`, §1), has a
+       `CapErr` first error, whichever run of each pass is taken. Proofs.v's `nocap_graded` shows
+       it implies part 1's conjunct and `nocap_of_obs` decides it on the toys; Sentinels.v §O (b)
+       is the two-pass case (`cap2_pair` meets part 1's conjunct, `cap2_own_cap`, `cap2_no_split`,
+       `cap2_no_kill`). (2) R16S-2, R16S-4: `CapErr` leaves the prefix free (print_err's "! ", or
+       print_file_line's "<file>:<line>: " under the installation's file_line_error_style) and
+       compares its fixed bytes after print_char's new-line substitution (`nl_subst`), so
+       `cap_prefix` and `cap_room_prefix` are `cap_text` and `cap_room_text`; §O (c) proves the
+       three measured lines `CapErr`'s (`cap_nl_caperr`, `cap_nle_caperr`, `cap_fle_caperr`);
+       `twin/caps.txt` gains two `form` lines (l.1888, l.1621), 43 lines in all. (3) R16S-3,
+       R16S-5 (`dout` (f) and the LIMIT): the search's instances are also read BY NAME (tfm_lookup
+       finds one for a later expanded base font of the same name and size, and copy_expand_params
+       rebinds it, changing a later paragraph's breaks [M: review 16's share/, re-run in
+       `~/.cache/lp-ai0c/v16/coq/verify/share/`]), and their strings bring the pool nearer the
+       bound at which print_char and show_token_list drop characters silently. (4) R16R-1..5
+       (prose): the existence argument's post-break case and its edges, finite_shrink's error with
+       the first error on δ, the count-scaled insertion sums, `\ignoreprimitiveerror` and §6's
+       table, two unreachable instance-load checks; build.sh's citation check now also covers
+       `twin/errs_ch.txt`'s five layout-closure blocks. (5) Brief §5 (R15C-2): `twin/tests.txt`'s
+       first line and build.sh's `tests_h` name the key-sequence check, together. (6) Brief §6:
+       Sentinels.v §P (a), one toy per kept item of KeepsCall (the input stack's shape,
+       `\endlinechar`, `hist_ok`, the dispatch, lev and pb shapes; `\catcode` is §N (b)'s), each
+       `?_no_split` false once that item is dropped (R15K-2); §P (b), two calls of one kind in one
+       pass: `tc_split`, a split that only a pdfTeX_L run reaches, false under LReach made Reach
+       (`tc_no_split_reach` is the weakened form's refutation), and OwnOut's first return,
+       `tc_own_first`, `tc_twin_same_pc` and `tc_adm_same_pc`, false under review 15's W5
+       (R15K-3; R14K-4 (a)). Every weakening was measured by a coqc-only plant with a probe that
+       proves the sentinel's statement false under it and fails against this tree (§6's
+       "VERSION 16, PART 2" sub-list). Check.v: 808 heads, 619 pins, reach exact [M: the
+       worktree build's log].
      - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2809-2956). `doutD lg c o`
        (l.2879) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
        `KeepsCall c c'` (l.2865: Keeps' layout part, the dispatch, lev and pb shapes, the input
@@ -1487,8 +1527,9 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        twin. Part 2a said Keeps excludes such a pair through `hist_ok`; that was wrong, and
        part 2b corrected AI0c.v: it was the halting-span LIMIT (version 13; version 14, part 2a,
        makes such a halt a DHalt outcome of the call, §1.7 below). With
-       `\pdfignoreprimitiveerror` (pdftex.web l.27694) the report goes to the log only and history is not
-       changed [R].
+       `\ignoreprimitiveerror` (pdftex.web l.27694; the primitive's name, l.37273: version 16, part 2,
+       corrects version 15's `\pdfignoreprimitiveerror`, review 16's R16R-4) the report goes to the
+       log only and history is not changed [R].
      - the input stack: written in the narrowed closure only on error's interaction branch
        (l.2030) and by show_context's save and restore, not taken under
        `-interaction=nonstopmode` (`15c59737:scripts/tools/_oracle.py` l.102) [R/I]: it
@@ -3234,7 +3275,33 @@ record.
   excluded by any check (`dout: LIMIT`, build.sh; §6). [VERSION 16 (review 15, R15K-1 HIGH): the
   same holds through the cumulative capacities, now refused by `DecisionSplit`'s `CapErr`
   conjunct, checked in Coq, and through the transcript read back, added to the LIMIT; `dout` (f),
-  §6.]
+  §6. Part 2 (review 16): on EVERY pass of each graded continuation (`NoCapOut`, R16S-1), with
+  `CapErr` up to the prefix and the new-line character (R16S-2, R16S-4); the instances' NAMES and
+  the pool's silent bounds added to the LIMIT (R16S-3, R16S-5).]
+- **Checked by Coq since version 16: the capacity exclusion; trusted: what CapErr reads** (AI0c.v
+  §1 `CapErr`, `nl_subst`, `po_err`, `LaterPass`; §10c `SplitPass`, `GradedPass`, `NoCapOut`;
+  Proofs.v `nocap_graded`, `nocap_of_obs`; Sentinels.v §O, §O (b), §O (c); version 16, part 2,
+  review 16's R16S-1, R16S-2, R16S-4). CHECKED: no `DecisionSplit` or `DecisionSplitV`, so no
+  KILL, rests on a pair either of whose graded continuations has a pass (the split pass, or any
+  pass `LaterPass` lists after it, whichever run of each is taken) whose first error is
+  `CapErr`'s; the measured message lines under a `\newlinechar` and under
+  file_line_error_style are `CapErr`'s (§O (c)); and on the toys, part 1's last-pass conjunct
+  would leave §O (b)'s two-pass split a KILL (`cap2_pair`) where `NoCapOut` refuses it
+  (`cap2_no_split`). TRUSTED: that `er_msg` is the message line its comment says, from print_err's
+  start to error's ".", with print_char's line breaks and without max_print_line's wrap (the
+  Observation is a definition: §5, "The cause"); that the cumulative capacities are exactly
+  `cap_names`' seven and read_font_info's room error (`twin/caps.txt`'s reading of the 37
+  overflow sites, prose; its texts and completeness are checked against pdftex.web by build.sh);
+  and that a free prefix and print_char's substitution are all that printing does to those
+  bytes (`caps.txt`'s two `form` lines, l.1888 and l.1621, prose; print_file_line is tex.ch's,
+  l.4655-4668). Wider is conservative: a message holding the bytes after any prefix is excluded,
+  GRAY, never a wrong KILL.
+- **Checked by build.sh since version 16, part 2: every change-file site of the spans is cited**
+  (review 16, R16R-5): build.sh's citation check (`errcite.pl`) reads `twin/errs_ch.txt` too, and
+  each of its five layout-closure blocks must be cited in `dout`'s prose by its file and a line
+  inside its @x..@z lines [M: `~/.cache/lp-ai0c/v16/coq/errcite/results.txt`: the tex.ch jump_out
+  citation or the char-warning one deleted, each refused]. What a site's classification says is
+  prose, which nothing checks.
 - **Checked by Coq since version 15, part 2: the monotonicity, under a premise** (Proofs.v
   §Mono; AI0c.v §10e). What is checked is that IF `ChosenSub R` (every LegalChosen outcome is a
   LegalAll outcome) THEN every pdfTeX_L run, pass and protocol run at LegalChosen is one at
@@ -3752,9 +3819,9 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
     | call | listed parameters that can move a decision | read there but moving none |
     |---|---|---|
     | D1 (line_break) | `\pretolerance`, `\tolerance`, `\emergencystretch`, `\looseness`; `\linepenalty`, `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`; `\hyphenpenalty`, `\exhyphenpenalty`; `\hsize`, `\hangindent`, `\hangafter`, `\parshape`; `\leftskip`, `\rightskip`, `\parfillskip`; `\lastlinefit`; `\pdfadjustspacing`, `\pdfprotrudechars`; `\uchyph` (through hyphenate's output, whose decisions ChosenDec leaves out) | the penalties post_line_break puts between lines (`\interlinepenalty`, `\clubpenalty`, `\widowpenalty`, `\brokenpenalty`, e-TeX's arrays), pdfTeX's line-height dimensions, the tracing parameters |
-    | D2 (a) (champion and fire) | page_goal alone (the page's badness, l.28255-28262) | none: pi is the node's value (l.28254) and insert_penalties the insertions' float_cost (l.28311), which `\floatingpenalty` set when the `\insert` was read; page_max_depth is read at contribute (l.28158, l.28226-28228), after the return; `\vsize` only by freeze_page_specs, before the call |
-    | D2 (b) (an insertion whole or split) | page_goal alone (l.28313, l.28367) | none: count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
-    | D3 (vsplit) | `\splitmaxdepth` alone (vert_break's d, l.27742) | none (the `to` dimension is input) |
+    | D2 (a) (champion and fire) | page_goal alone (the page's badness, l.28255-28262) | `\tracingpages` (l.28263), which only prints (version 16, part 2; review 16, R16R-4: part 1 said none); pi is the node's value (l.28254) and insert_penalties the insertions' float_cost (l.28311), which `\floatingpenalty` set when the `\insert` was read; page_max_depth is read at contribute (l.28158, l.28226-28228), after the return; `\vsize` only by freeze_page_specs, before the call |
+    | D2 (b) (an insertion whole or split) | page_goal alone (l.28313, l.28367) | `\tracingpages` (l.28373) and, through vert_break (l.28371), `\ignoreprimitiveerror` (l.27694), which decides only whether its error halts (R16R-4); count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
+    | D3 (vsplit) | `\splitmaxdepth` alone (vert_break's d, l.27742) | `\ignoreprimitiveerror` (l.27694), as in D2 (b) (R16R-4); the `to` dimension is input |
 
     So any list moves D2 only through page_goal and D3 only through `\splitmaxdepth`; with the
     dimensions D1's choice comes close to LegalAll's. A parameter's effect on the run ITSELF is no
@@ -3811,14 +3878,22 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
     rc 1 at "! TeX capacity exceeded, sorry [main memory size=5000000]." inside line_break against
     rc 0; ao70/al70, the overflow in a later `\edef`, after the return; re-run in
     `~/.cache/lp-ai0c/v16/design/repro/results.txt`]. Version 16 makes `DecisionSplit` and
-    `DecisionSplitV` refuse any pair either of whose graded first errors is `CapErr`'s: overflow's
-    message line ("! TeX capacity exceeded, sorry [<name>=") for main memory, the pool, the
-    strings, font memory, font_max, font_mem_size and PDF memory, or read_font_info's "! Font ...
-    not loaded: Not enough room left." [M: each provoked by a tiny constructed file, the message
-    line's bytes as the transcript and 15c59737's `first_error_block` hold them,
-    `~/.cache/lp-ai0c/v16/design/tex/caps/results.txt`]. So no KILL rests on a cumulative
-    capacity, in either direction, and such a document is GRAY (`cap_gray`), as AI-5's clause
-    already makes it never READY. THE READING OF EVERY OVERFLOW SITE of pdftex.web (37, each
+    `DecisionSplitV` refuse any pair either of whose graded continuations has a PASS whose first
+    error is `CapErr`'s (`NoCapOut`: the split pass and every pass the protocol runs after it;
+    part 1 read the graded, last pass's, first error alone, and review 16's mp/ overflowed on the
+    split pass and failed differently on the next two, R16S-1 HIGH [M: re-run,
+    `~/.cache/lp-ai0c/v16/coq/verify/mp/results_mine.txt`]): overflow's message line ("TeX
+    capacity exceeded, sorry [<name>=", after any prefix) for main memory, the pool, the strings,
+    font memory, font_max, font_mem_size and PDF memory, or read_font_info's "Font ... not
+    loaded: Not enough room left.", each compared after print_char's new-line substitution (part
+    2: review 16's R16S-2, R16S-4, a `\newlinechar` among the bytes and the installation's
+    file_line_error_style each defeated part 1's "! "-anchored test) [M: each provoked by a tiny
+    constructed file, the message line's bytes as the transcript and 15c59737's
+    `first_error_block` hold them, `~/.cache/lp-ai0c/v16/design/tex/caps/results.txt`; the
+    new-line and file:line forms in `~/.cache/lp-ai0c/v16/coq/verify/caps/r2/` and `fle/`]. So no
+    KILL rests on a cumulative capacity, in either direction, and such a document is GRAY
+    (`cap_gray`; `cap2_no_split`, the two-pass case), as AI-5's clause already makes it never
+    READY. THE READING OF EVERY OVERFLOW SITE of pdftex.web (37, each
     `overflow("...")` line) is `twin/caps.txt`, which build.sh checks byte for byte against
     pdftex.web, for completeness, and against AI0c.v's bytes; the rule is that a capacity is IN iff
     pdfTeX's own search, or a dictated run, can consume it differently from another run of the same
@@ -3844,13 +3919,20 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
       pattern memory ops per language; tex.ch l.1397, l.1411, l.1571, l.2977, l.2991, l.3109,
       l.3114) are the same names, all out [R, by hand].
     CONSERVATIVE (GRAY, never a wrong KILL): a document's own `\errmessage` with those bytes (its
-    message line is "! " + its text + "." too [M: the same results.txt, errmsg]); a genuine layout
-    split whose graded outcome also overflows such a capacity. `dout` (g) keeps trusting OUT, for
-    the PASS, a decision outcome that overflows where pdfTeX's own does not; the KILL side is now
-    checked in Coq. The OTHER readers of the persisting state, font and string numbers and the
-    transcript read back by `\openin` [M: `~/.cache/lp-ai0c/v16/design/tex/logread/results.txt`:
-    one layout, 39957 against 1799 log lines read back, rc 1 against rc 0], are not excluded:
-    the numbering LIMIT, an owner item.
+    message line is "! " + its text + "." too [M: the same results.txt, errmsg]), and any message
+    holding those bytes after its prefix; a genuine layout split whose graded continuation also
+    overflows such a capacity on some pass. `dout` (g) keeps trusting OUT, for the PASS, a decision
+    outcome that overflows where pdfTeX's own does not; the KILL side is now checked in Coq. The
+    OTHER readers of the persisting state, font and string numbers, the transcript read back by
+    `\openin` [M: `~/.cache/lp-ai0c/v16/design/tex/logread/results.txt`: one layout, 39957
+    against 1799 log lines read back, rc 1 against rc 0], and since part 2 the instances' NAMES
+    and the pool's silent bounds (review 16, R16S-3, R16S-5; below), are not excluded: the
+    numbering LIMIT, an owner item. CapErr WIDENED to every overflow (brief §9's row) would make
+    more documents GRAY and no KILL wrong: what it would wrongly exclude is a genuine layout split
+    graded with an overflow of a capacity the spans reset (say the input stack or the save stack,
+    under one layout's continuation), which no sentinel here states (proving a message is NOT
+    `CapErr`'s needs a decision procedure over every prefix and new-line character): disclosed,
+    not measured [I].
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
@@ -3903,6 +3985,28 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
     autoexpand: a TFM per instance) and halt earlier at read_font_info's error, so pdfTeX's own
     halt before deciding may be no dout outcome [I, not measured]. The capacities, the third
     reader of that state, are excluded in Coq instead (the capacity exclusion, above).
+    VERSION 16, PART 2 (review 16, R16S-3 MEDIUM, R16S-5 LOW; `dout` (f)): two more readers, in
+    this LIMIT and build.sh's `dout: LIMIT` line, not excluded. (3) THE INSTANCES' NAMES:
+    tfm_lookup (l.17500-17525) finds a loaded font by name and size alone; new_font never reuses
+    an expanded font, so a later `\font` of the same name and size is a second base font [M:
+    review 16's fname/: after `\pdffontexpand\c`, `\font\d=cmti10` gives `\ifx\c\d` false]; when
+    it is expanded, load_expand_font's lookup HITS the search's instance and copy_expand_params
+    REBINDS it to the second font's step and `\lpcode`, `\rpcode`, `\efcode` arrays (l.17536,
+    l.17544, l.17465-17499), relinking it into that font's chain (l.17591-17593), so a later
+    paragraph in the first font reads the second's codes [M: review 16's share/, re-run in
+    `~/.cache/lp-ai0c/v16/coq/verify/share/`: P3's line 2 ends "...qbbaaa" with glue set -0.87115
+    after pdfTeX's own P1 against "...qbb" with 0.28287 after its stand-in; without the second
+    font the P3 boxes are identical]; inside one paragraph holding both fonts, which base font an
+    instance is bound to follows the order of the loads, so D1's packed lines could differ too [I,
+    not measured]. (4) THE POOL's SILENT BOUNDS: print_char drops a character when the pool is
+    full (l.1643) and show_token_list is bounded by pool_size-pool_ptr (tokens_to_string,
+    l.15782-15786; the PDF literals, specials, colour stack and `\pdfsetmatrix`), while
+    expand_font_name makes the instance's name with no str_room (l.17398-17408): within the
+    instances' few tens of bytes of a full pool, a later string is cut short with no error [R].
+    For the owner: the same two alternatives as above; excluding (3) would refuse a split in a
+    document that expands two base fonts of one name and size, which the statements cannot see
+    (Doc is bytes); (4) needs a pool within a few tens of bytes of full, which a document past
+    AI-5's bound is outside the tier for anyway [I].
   - **A split only an unchosen layout gives** [M: my constructed
     `~/.cache/lp-ai0c/v11/p1/tex/ov3.tex`, `ov4.tex`, `ov5.tex` and their logs, local TL2026
     pdflatex]. ov3 sets `\hsize` to the width of `aaaa`, `\rightskip=0pt plus 1fil`, and sets
@@ -4142,6 +4246,38 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
     `kill_v_mono`, `pass_excludes_kill_chosen` and the split carries; Krc14's and Khv's
     Obligations, design and DecAfterBody proofs; `rc14_pass`, `rc14_no_kill`,
     `kc_split_without_keeps`, `oo_split`), each named in its row's code (rows15.zsh).
+  VERSION 16, PART 2 (review 15, R15K-2, R15K-3; review 16, R16S-1, R16S-2, R16S-4; brief §1 (b),
+  §6), MEASURED by coqc-only plants [M: `~/.cache/lp-ai0c/v16/coq/plants/`: `rows/` the plant
+  scripts, `chains/` each row's layers (q.sh, chain.sh: the declaration each layer fails at is
+  admitted by an axiom in the plant's copy alone, until Check.v), `probes/` a probe per row that
+  proves the semantic sentinel's statement FALSE under the plant, compiled against the plant's
+  last layer with Print Assumptions free of the plant's axiom, and refused against this tree,
+  `probes/results.txt`; full-build plant rows are brief §9's, a later part]:
+  - NoCapOut replaced by part 1's last-pass conjunct (V16_nocap_last): after the proofs that
+    build a split (shape), refused at §O (b)'s `cap2_no_split` (layer 8), whose statement the
+    probe refutes from `cap2_pair`; the conjunct dropped (V16_nocap_drop): at §O's
+    `cap_no_split` (layer 13) and `cap2_no_split` (layer 14), both refuted by the probe;
+  - part 1's CapErr (V16_caperr_v1), the prefix anchored to "! " (V16_caperr_anchored) and no
+    new-line substitution (V16_caperr_nosubst): after `caperr_length` and `cap_msg_caperr`
+    (shape), at §O (c)'s `cap_fle_caperr`, `cap_nl_caperr` and `cap_nle_caperr` respectively (the
+    probes refute exactly those statements under each plant);
+  - each kept item of KeepsCall made True: the input stack's shape at `ks_no_split`, `hist_ok`
+    at `kh_no_split`, the lev shape at `kv_no_split`, pb at `kp_no_split` (each at layer 1), the
+    dispatch shape at `kd_no_split` (after Split.v's `split_keepscall`, shape), `\endlinechar` at
+    `ke_no_split` (after Proofs.v's `endlineCall_conflict_unsat`), `\catcode` at §N (b)'s
+    `kc_no_doutD` (layer 2, after `catCall_conflict_unsat`); each probe proves the split the item's
+    `?_no_split` denies: R15K-2 answered, every kept item now HAS a semantic sentinel;
+  - DecisionSplit's LReach made Reach (V16_split_reach; version 15's V15_split_reach): after the
+    split constructions (shape), at §P (b)'s `tc_split` (layer 12), refuted by the probe through
+    `tc_no_split_reach`: R14K-4 (a) answered;
+  - OwnOut's first return made "any later return" (V16_ownout_reach, review 15's W5): after 26
+    proof-shape catchers (every proof that inverts OwnOut's Until, Proofs.v's
+    `graded_out_lprotocol` first), refused at §P (b)'s `tc_cout_ret` (layer 27: a return one step
+    after its call, false once call 2's return is an own outcome of call 1; `tc_twin_same_pc` and
+    `tc_adm_same_pc` rest on it) and `tc_own_first` (layer 28); the probe proves `tc_own_first`'s
+    and `tc_twin_same_pc`'s statements false under the plant: R15K-3 answered.
+  The summary, each row with its own description, its catchers in order and its probe:
+  `~/.cache/lp-ai0c/v16/coq/plants/summary.txt` (14 rows, 14 as wanted).
 - **LTwinsHalt in version 14: carried twice, so lt2 alone is caught by CallsCovered** (version
   14, part 2b; review 13, R13C-1; brief §4, a DEVIATION). The brief asked for §A ported with "under
   review 13's lt2 weakening PASS holds". Under version 14 that is false, and Coq shows why: on

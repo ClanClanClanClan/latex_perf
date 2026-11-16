@@ -4485,23 +4485,102 @@ Proof.
       split; [right; split; [exact (doutD_ncall L R lg _ _ Hd)|exact Hd]|reflexivity].
 Qed.
 
-(* Version 16 (brief §1 (b)): CapErr's conjunct of DecisionSplit and DecisionSplitV (AI0c.v §1),
-   decided on the toys by the message's length: no first error holds it, and a capacity's message
-   line is at least 41 bytes long (cap_prefix's 32, a name's 9 or more and its "="; cap_room_prefix's
-   7 and cap_room_suffix's 34), while every toy's message is one byte. *)
+(* Version 16 (brief §1 (b)): CapErr (AI0c.v §1) decided on the toys by the message's length: no
+   first error holds it, and a capacity's message line is at least 39 bytes long (cap_text's 30, a
+   name's 9 or more and its "="; cap_room_text's 5 and cap_room_suffix's 34; nl_subst keeps the
+   length), while every toy's message is one byte. Version 16, part 2 (review 16, R16S-2, R16S-4):
+   the prefix is free and the fixed bytes are compared after nl_subst, so the bound is 39, not 41. *)
 Lemma caperro_none : ~ CapErrO None.
 Proof. intros []. Qed.
 
-Lemma caperr_length : forall e, CapErr e -> (41 <= length (er_msg e))%nat.
+Lemma nl_subst_length : forall nl m, length (nl_subst nl m) = length m.
+Proof. intros [c|] m; [apply map_length|reflexivity]. Qed.
+
+Lemma caperr_length : forall e, CapErr e -> (39 <= length (er_msg e))%nat.
 Proof.
-  intros e [(nm & rest & Hin & H)|(mid & H)]; rewrite H; rewrite !app_length.
-  - unfold cap_names in Hin.
+  intros e (nl & pre & [(nm & rest & Hin & H)|(mid & H)]); rewrite H; rewrite !app_length.
+  - rewrite nl_subst_length, !app_length. unfold cap_names in Hin.
     destruct Hin as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; cbn; lia.
-  - cbn. lia.
+  - rewrite !nl_subst_length. cbn. lia.
 Qed.
 
-Lemma caperro_short : forall m ctx l, (length m < 41)%nat -> ~ CapErrO (Some (mkErr m ctx l)).
+Lemma caperro_short : forall m ctx l, (length m < 39)%nat -> ~ CapErrO (Some (mkErr m ctx l)).
 Proof. intros m ctx l Hl H. pose proof (caperr_length _ H) as H'. cbn in H'. lia. Qed.
+
+(* Version 16, part 2 (review 16, R16S-1 HIGH): NoCapOut (AI0c.v §10c). Every pass LaterPass lists
+   is a pass of P; every first error a graded outcome carries is a graded pass's (so NoCapOut
+   implies part 1's conjunct, ~ CapErrO e); and under an Observation no halting state of which
+   holds a CapErr first error, every outcome is NoCapOut. *)
+Lemma laterpass_pass {St : Type} (P : St -> PassOut St -> Prop) :
+  forall k po po', LaterPass P k po po' -> exists s, P s po'.
+Proof.
+  intros k po po' H. induction H as [k rc pdf err s' po _ _ Hp|k rc pdf err s' po1 po _ _ _ _ IH|k pdf err s' po Hp].
+  - exists s'. exact Hp.
+  - exact IH.
+  - exists s'. exact Hp.
+Qed.
+
+Lemma looprel_laterpass {St : Type} (P : St -> PassOut St -> Prop) :
+  forall k s v e, LoopRel P k s v e ->
+    exists po, P s po /\ (po_err po = e \/ exists po', LaterPass P k po po' /\ po_err po' = e).
+Proof.
+  intros k s v e H.
+  induction H as [k s rc pdf err s' Hp Hrc Hk|k s rc pdf err s' v e Hp Hrc Hk _ IH
+                 |k s pdf err s' rc2 pdf2 err2 s'' Hp Hp2].
+  - exists (PO rc pdf err s'). split; [exact Hp|left; reflexivity].
+  - exists (PO rc pdf err s'). split; [exact Hp|right].
+    destruct IH as (po1 & Hp1 & [He|(po' & Hl & He)]).
+    + exists po1. split; [apply lap_next; assumption|exact He].
+    + exists po'. split; [eapply lap_after; eassumption|exact He].
+  - exists (PO 0 pdf err s'). split; [exact Hp|right].
+    exists (PO rc2 pdf2 err2 s''). split; [apply lap_confirm; exact Hp2|reflexivity].
+Qed.
+
+Lemma loopafter_laterpass {St : Type} (P : St -> PassOut St -> Prop) :
+  forall k po v e, LoopAfter P k po v e ->
+    po_err po = e \/ exists po', LaterPass P k po po' /\ po_err po' = e.
+Proof.
+  intros k po v e H. destruct H as [rc pdf err s' Hrc Hk|rc pdf err s' v e Hrc Hk Hl
+                                   |pdf err s' rc2 pdf2 err2 s'' Hp2].
+  - left. reflexivity.
+  - right. destruct (looprel_laterpass P _ _ _ _ Hl) as (po1 & Hp1 & [He|(po' & Hl' & He)]).
+    + exists po1. split; [apply lap_next; assumption|exact He].
+    + exists po'. split; [eapply lap_after; eassumption|exact He].
+  - right. exists (PO rc2 pdf2 err2 s''). split; [apply lap_confirm; exact Hp2|reflexivity].
+Qed.
+
+Theorem nocap_graded : forall E O W R d ro o v e, NoCapOut E O W R d ro o ->
+  GradedOut E O W R d ro o v e -> ~ CapErrO e.
+Proof.
+  intros E O W R d ro o v e Hn G.
+  assert (Hsp : forall po0, SplitPass O R o po0 ->
+            (match ro with
+             | RLoop k => LoopAfter (Pass E O W d) k po0 v e
+             | RConfirm => v = verdict_of (match po0 with PO rc _ _ _ => rc end)
+                                          (match po0 with PO _ pdf _ _ => pdf end) /\ e = po_err po0
+             end) -> ~ CapErrO e).
+  { intros po0 Hs Hm. destruct ro as [k|].
+    - destruct (loopafter_laterpass _ _ _ _ _ Hm) as [He|(po' & Hl & He)]; rewrite <- He; apply Hn.
+      + left. exact Hs.
+      + right. exists k, po0. auto.
+    - destruct Hm as [_ ->]. apply Hn. left. exact Hs. }
+  destruct o as [c'|rc st]; cbn in G.
+  - destruct G as (rc & st & Hh & Hm). apply (Hsp (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))).
+    + exists rc, st. auto.
+    + destruct ro; exact Hm.
+  - apply (Hsp (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))); [reflexivity|].
+    destruct ro; exact G.
+Qed.
+
+Theorem nocap_of_obs : forall E O W R, (forall st, ~ CapErrO (ob_err O st)) ->
+  forall d ro o, NoCapOut E O W R d ro o.
+Proof.
+  intros E O W R Hobs d ro o po [Hs|(k & po0 & _ & _ & Hl)].
+  - destruct o as [c'|rc st]; cbn in Hs.
+    + destruct Hs as (rc & st & _ & ->). exact (Hobs st).
+    + subst po. exact (Hobs st).
+  - destruct (laterpass_pass _ _ _ _ Hl) as (s & fuel & code & st & _ & ->). exact (Hobs st).
+Qed.
 
 (* A DecisionSplit is two pdfTeX_L protocol runs with different outcomes. *)
 Theorem split_runs : forall E O W L R lg, ai7_agrees_stmt E R ->

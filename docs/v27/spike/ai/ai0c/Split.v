@@ -663,11 +663,11 @@ Proof.
   - exists RConfirm, [], body0, (DHalt 0 (halt_st x0)), (DRet twin0).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 true), None. split; [exact G1|]. split; [exact G2|].
-    split; [intros [H _]; discriminate|]. split; exact caperro_none.
+    split; [intros [H _]; discriminate|]. split; apply nocap_of_obs; intros st; exact caperro_none.
   - exists RConfirm, [], body0, (DHalt 0 (halt_st x0)), (DRet twin0).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 true), None. split; [exact G1|]. split; [exact G2|].
-    split; [discriminate|]. split; exact caperro_none.
+    split; [discriminate|]. split; apply nocap_of_obs; intros st; exact caperro_none.
 Qed.
 
 Lemma k0_design14 : DesignRequirements Wtoy Lsplit Rsplit K0.

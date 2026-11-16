@@ -54,9 +54,10 @@
 #                tests.txt, the choosing tests AI0c.v's dout dictates, each with its pdftex.web
 #                line, its header and count checked in every copy and each text byte for byte
 #                where pdftex.web is found (version 15); caps.txt, every overflow site of
-#                pdftex.web, in or out of AI0c.v's CapErr with why, and the bytes of CapErr's
-#                lists, checked against AI0c.v in every copy and against pdftex.web, byte for
-#                byte and for completeness, where it is found (version 16)
+#                pdftex.web, in or out of AI0c.v's CapErr with why, the bytes of CapErr's
+#                lists and (version 16, part 2) the two printing sites its form rests on,
+#                checked against AI0c.v in every copy and against pdftex.web, byte for byte and
+#                for completeness, where it is found (version 16)
 #   options.allow the option commands the libraries may hold, exactly those in use (version 14)
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
@@ -253,12 +254,17 @@ echo "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(gr
 # no error site of a span is left unclassified by (c) or (g); version 15's prose classified five
 # of them nowhere (pop_node's l.24583, pause_for_instructions' l.2284, open_log_file's l.12203,
 # l.12217 and l.12453). In every copy: errs.txt's site lines are committed, and so is AI0c.v.
+# Version 16, part 2 (review 16, R16R-5): and every LAYOUT-CLOSURE block of twin/errs_ch.txt (a row
+# naming "(layout closure") is cited there by its change file's name and a line inside its @x..@z
+# lines (`<file> l.N` or `<file> l.A-B`), so that the change files' sites are classified too.
 cat > $tmpd/errcite.pl <<'PERL'
 use strict; use warnings;
-# errcite.pl <AI0c.v> <errs.txt>: every site line of errs.txt's layout rows is cited in dout's
-# prose (Resumable's comment from "DECISION OUTCOMES, BY DECISION" to the dout field), as l.N or
-# inside a cited range l.A-B; a citation of a change file's or pdftex.am's line is not counted
-my ($v, $e) = @ARGV;
+# errcite.pl <AI0c.v> <errs.txt> <errs_ch.txt>: every site line of errs.txt's layout rows is cited
+# in dout's prose (Resumable's comment from "DECISION OUTCOMES, BY DECISION" to the dout field), as
+# l.N or inside a cited range l.A-B; a citation of a change file's or pdftex.am's line is not
+# counted; and every layout-closure block of errs_ch.txt is cited as `<its file> l.N` or
+# `<its file> l.A-B` with A inside its @x..@z lines
+my ($v, $e, $ech) = @ARGV;
 open my $h, '<:raw', $v or exit 2; local $/; my $s = <$h>; close $h;
 my $a = index($s, '(* DECISION OUTCOMES, BY DECISION'); my $b = index($s, "  dout : Legality -> conf -> DOut conf -> Prop }.");
 ($a >= 0 && $b > $a && index($s, '(* DECISION OUTCOMES, BY DECISION', $a + 1) < 0) or do { print "dout's prose not found once\n"; exit 1 };
@@ -281,11 +287,22 @@ for my $r (@l) {
 }
 @sites or do { print "no site lines read\n"; exit 1 };
 if (@miss) { print scalar(@miss) . " of " . scalar(@sites) . " site lines not cited: @miss\n"; exit 1 }
-print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges read)\n";
+open my $gc, '<:raw', $ech or exit 2; local $/ = "\n"; my @ch = grep { !/^#/ && /\(layout closure/ } <$gc>; close $gc;
+@ch or do { print "no layout-closure block of errs_ch.txt read\n"; exit 1 };
+my @chmiss;
+for my $r (@ch) {
+  my ($file, $xa, $za) = $r =~ /^(\S+) \@x l\.([0-9]+) \@y l\.[0-9]+ \@z l\.([0-9]+)[ :]/ or do { print "an errs_ch.txt row of an unexpected form\n"; exit 1 };
+  my $base = $file =~ s{.*/}{}r;
+  my $hit = 0;
+  while ($p =~ /(?<![A-Za-z0-9_-])\Q$base\E l\.([0-9]+)/g) { $hit = 1 if $1 >= $xa && $1 <= $za }
+  push @chmiss, "$file \@x l.$xa" unless $hit;
+}
+if (@chmiss) { print scalar(@chmiss) . " of " . scalar(@ch) . " layout-closure blocks of errs_ch.txt not cited: @chmiss\n"; exit 1 }
+print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges read), and errs_ch.txt's " . scalar(@ch) . " layout-closure blocks, each cited by its file and a line inside it\n";
 exit 0;
 PERL
-ec=$(perl $tmpd/errcite.pl AI0c.v twin/errs.txt); rc=$?
-(( rc == 0 )) || { print -r -- "$ec"; echo "FAIL: an error site of twin/errs.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
+ec=$(perl $tmpd/errcite.pl AI0c.v twin/errs.txt twin/errs_ch.txt); rc=$?
+(( rc == 0 )) || { print -r -- "$ec"; echo "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
 echo "ok twin/errs.txt's $ec"
 # Version 15 (brief §1 (h); review 14, R14P-4): twin/tests.txt, the CHOOSING TESTS of the decision
 # spans that AI0c.v's dout (§3, item (b)) dictates, one line per test, `D<k> l.<n> <the exact text
@@ -302,9 +319,11 @@ echo "ok twin/errs.txt's $ec"
 # (~/.cache/lp-ai0c/v15/dcheck/all/plant/results.txt, P3-P5). So a test deleted, added, swapped,
 # relabelled, moved to another line or kind, or the header edited, fails in every copy; a wrong
 # text where pdftex.web is found. What each test dictates is prose, which nothing checks.
+# Version 16, part 2 (review 15, R15C-2): the header (tests_h, and twin/tests.txt's first line,
+# pinned byte for byte together) names the key-sequence check too.
 tests_n=25 tests_d=20
 tests_keys="D1:25447:dict D1:25457:dict D1:25544:dict D1:24809:dict D1:24831:dict D1:25223:dict D1:25227:dict D1:25284:dict D1:25288:dict D1:25307:dict D1:25720:dict D1:25724:dict D1:25730:dict D1:25746:dict D1:25751:dict D1:24751:own D1:25312:own D1:25478:own D1:25722:own D2:28264:dict D2:28273:dict D2:28290:own D2:28317:dict D3:27667:dict D3:27671:dict"
-tests_h="# tests, the choosing tests of AI0c.v's dout (version 15) in pdftex.web (sha256 $wsha): $tests_n lines below, one per test, \"D<k> l.<n> <the exact text of pdftex.web line n> | <what the decision dictates>\"; $tests_d dictated, $(( tests_n - tests_d )) marked \"own:\" (pdfTeX's own in every dictated run, with why); a test of the spans not listed is pdfTeX's own; build.sh checks this line and the count in every copy, and each text against pdftex.web byte for byte where pdftex.web with this sha256 is found"
+tests_h="# tests, the choosing tests of AI0c.v's dout (version 15) in pdftex.web (sha256 $wsha): $tests_n lines below, one per test, \"D<k> l.<n> <the exact text of pdftex.web line n> | <what the decision dictates>\"; $tests_d dictated, $(( tests_n - tests_d )) marked \"own:\" (pdfTeX's own in every dictated run, with why); a test of the spans not listed is pdfTeX's own; build.sh checks this line, the count and the sequence of the lines' keys in every copy, and each text against pdftex.web byte for byte where pdftex.web with this sha256 is found"
 cat > $tmpd/tests.pl <<'PERL'
 use strict; use warnings;
 # tests.pl <tests.txt> <header> <n> <n dictated> <keys> [<pdftex.web>]: exit 0 and one summary
@@ -347,9 +366,11 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # Version 16 (brief §1 (b); review 15, R15K-1): twin/caps.txt, every OVERFLOW SITE of pdftex.web
 # (each line holding `overflow("`), one line each, `<key> l.<n> <the exact text of pdftex.web line
 # n> | <why>`, key `cap_<name>` for a site of a cumulative capacity AI0c.v's CapErr names and `out`
-# for every other, and the `part:<definitions>` lines whose string literal is part of CapErr's
-# other byte lists (cap_prefix, cap_room_prefix, cap_room_suffix), concatenated in the file's
-# order. In every copy: its first line must be byte for byte caps_h below (pdftex.web's pinned
+# for every other, the `part:<definitions>` lines whose string literal is part of CapErr's other
+# byte lists (cap_text, cap_room_text, cap_room_suffix), concatenated in the file's order, and
+# (version 16, part 2; review 16, R16S-2, R16S-4) the `form` lines, the printing sites CapErr's
+# form rests on (print_err's "! ", which CapErr leaves free, and print_char's new-line test, which
+# nl_subst models), which carry no bytes. In every copy: its first line must be byte for byte caps_h below (pdftex.web's pinned
 # sha256 and the counts), its lines exactly caps_n of that form with no line number twice, their
 # keys exactly caps_keys; each `cap_<name>` line's `overflow("<s>"` string must be the bytes of
 # AI0c.v's `Definition cap_<name> : list Z`, each part definition the concatenation of its lines'
@@ -359,9 +380,9 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # last line names twin/caps.txt. Why a site is in or out is prose (AI0c.v §1, dout (f), (g); NOTE.md
 # §6), which nothing checks; caps.txt changed together with caps_keys passes where pdftex.web is not
 # found (the co-located pins' LIMIT below).
-caps_n=42
-caps_keys="part:cap_prefix,cap_room_prefix:1888 part:cap_prefix:2218 part:cap_room_prefix:13124 part:cap_room_suffix:13230 part:cap_room_suffix:2029 cap_pool:1322 cap_strings:1333 cap_main_memory:3127 cap_main_memory:3224 cap_strings:12217 cap_font_memory:13527 cap_pdf_mem:15327 cap_font_max:17419 cap_font_mem_size:17446 cap_font_max:17880 cap_font_mem_size:17912 out:1176 out:5030 out:6590 out:6657 out:6792 out:7100 out:7128 out:8202 out:8320 out:8322 out:9137 out:9365 out:15376 out:15663 out:16792 out:16812 out:18288 out:18422 out:26980 out:27073 out:27076 out:27287 out:27460 out:36503 out:38705 out:38961"
-caps_h="# caps, the overflow sites of pdftex.web (sha256 $wsha) and the bytes of AI0c.v's CapErr (version 16): $caps_n lines below, \"<key> l.<n> <the exact text of pdftex.web line n> | <why>\"; 5 \"part:<definitions>\" lines whose string is part of those definitions' bytes, in order; 11 \"cap_<name>\" lines, the sites of a cumulative capacity CapErr names, whose overflow string is that definition's bytes; 26 \"out\" lines, every other overflow site, with why; build.sh checks this line, the count, the keys and the bytes against AI0c.v in every copy, and each text byte for byte and that every overflow site is listed where pdftex.web with this sha256 is found"
+caps_n=43
+caps_keys="form:1888 form:1621 part:cap_text:2218 part:cap_room_text:13124 part:cap_room_suffix:13230 part:cap_room_suffix:2029 cap_pool:1322 cap_strings:1333 cap_main_memory:3127 cap_main_memory:3224 cap_strings:12217 cap_font_memory:13527 cap_pdf_mem:15327 cap_font_max:17419 cap_font_mem_size:17446 cap_font_max:17880 cap_font_mem_size:17912 out:1176 out:5030 out:6590 out:6657 out:6792 out:7100 out:7128 out:8202 out:8320 out:8322 out:9137 out:9365 out:15376 out:15663 out:16792 out:16812 out:18288 out:18422 out:26980 out:27073 out:27076 out:27287 out:27460 out:36503 out:38705 out:38961"
+caps_h="# caps, the overflow sites of pdftex.web (sha256 $wsha) and the bytes of AI0c.v's CapErr (version 16): $caps_n lines below, \"<key> l.<n> <the exact text of pdftex.web line n> | <why>\"; 2 \"form\" lines, the printing sites CapErr's form rests on (its free prefix, its new-line substitution), with why; 4 \"part:<definitions>\" lines whose string is part of those definitions' bytes, in order; 11 \"cap_<name>\" lines, the sites of a cumulative capacity CapErr names, whose overflow string is that definition's bytes; 26 \"out\" lines, every other overflow site, with why; build.sh checks this line, the count, the keys and the bytes against AI0c.v in every copy, and each text byte for byte and that every overflow site is listed where pdftex.web with this sha256 is found"
 cat > $tmpd/caps.pl <<'PERL'
 use strict; use warnings;
 # caps.pl <caps.txt> <header> <n> <keys> <AI0c.v> [<pdftex.web>]: exit 0 and one summary line, or 1
@@ -400,7 +421,7 @@ for my $i (0 .. $#t) {
     my @ds = split /,/, $1;
     my ($lit) = $txt =~ /"([^"]*)"/ or do { printf "line %d: no string\n", $i + 2; exit 1 };
     $cat{$_} .= $lit for @ds;
-  } elsif ($key ne 'out') { printf "line %d: key %s is not cap_<name>, part:<definitions> or out\n", $i + 2, $key; exit 1 }
+  } elsif ($key ne 'out' && $key ne 'form') { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
   if (defined $web) {
     ($ln <= @w && $txt eq $w[$ln - 1]) or do { printf "line %d: its text is not pdftex.web's l.%d\n", $i + 2, $ln; exit 1 };
   }
@@ -477,15 +498,22 @@ echo "caps: LIMIT (NOTE §7): twin/caps.txt changed together with build.sh's pin
 # capacity halt (push_node's hlist_stack above all) is an ordinary outcome, counted as layout.
 # Version 16 (brief §1 (b); review 15, R15K-1): the clause is trusted for the PASS alone; the KILL
 # side is checked in Coq, DecisionSplit and DecisionSplitV refusing any pair whose first errors
-# include a cumulative capacity's (AI0c.v's CapErr, its bytes checked against twin/caps.txt above).
-echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair whose first errors include a cumulative capacity's (CapErr), in either direction"
+# include a cumulative capacity's (AI0c.v's CapErr, its bytes checked against twin/caps.txt above);
+# version 16, part 2 (review 16, R16S-1): on EVERY pass of either graded continuation (NoCapOut),
+# not on the last pass's first error alone.
+echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair either of whose graded continuations has a pass whose first error is a cumulative capacity's (NoCapOut, CapErr), in either direction"
 # Version 15, part 2 (review 15, R15A-2): pdfTeX's own search loads expanded font instances for
 # candidate lines it never chooses (try_break, l.25197-25198), which the dictated run of its own
 # decision does not load, so a later font's or string's number differs (AI0c.v §3, dout (f)).
 # Version 16 (brief §1 (a)): the search's transcript too, which a document can read back by
 # \openin of its own log (~/.cache/lp-ai0c/v16/design/tex/logread/), and the residual of dout
 # (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads).
-echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS and the TRANSCRIPT: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), and under \\tracingparagraphs>0 it writes feasible breaks the dictated run does not, so a document whose graded outcome reads a font or string number, or its own log, after such a paragraph can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these"
+# Version 16, part 2 (review 16, R16S-3, R16S-5): the instances are also read BY NAME (tfm_lookup,
+# l.17500-17525, which a later base font of the same name and size, expanded, hits; and
+# copy_expand_params, l.17465-17499, which rebinds the hit instance to that font's \lpcode,
+# \rpcode and \efcode, ~/.cache/lp-ai0c/v16/coq/verify/share/), and their strings fill the pool,
+# which print_char's and show_token_list's silent bounds read (l.1643, l.15782-15786).
+echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS, the TRANSCRIPT, the instances' NAMES and the POOL's silent bounds: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), which a later base font of the same name and size finds by name and rebinds (tfm_lookup, l.17500-17525; copy_expand_params, l.17465-17499), changing a later paragraph's breaks, and whose strings bring the pool nearer the bound at which print_char and show_token_list drop characters silently (l.1643, l.15782-15786); and under \\tracingparagraphs>0 it writes feasible breaks the dictated run does not, so a document whose graded outcome reads a font or string number, its own log, a later paragraph in a second expanded base font of the instance's name and size, or a string built near a full pool, after such a paragraph, can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these"
 for f in $FILES Check; do
   coqc -Q $PSD PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"

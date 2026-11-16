@@ -5,10 +5,23 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 16, PART 2 (review 16's design checks: R16S-1 HIGH, R16S-2, R16S-3 MEDIUM, R16S-4,
+   R16S-5, R16R-1..5 LOW; review 15, R15C-2, R15K-2, R15K-3; brief §5, §6): DecisionSplit's and
+   DecisionSplitV's capacity conjunct is NoCapOut (§10c), over EVERY pass of each graded
+   continuation (the split pass and LaterPass's, §1), where part 1 read the graded, last pass's,
+   first error alone (R16S-1); CapErr leaves the prefix free and compares its fixed bytes after
+   print_char's new-line substitution (nl_subst; R16S-2, R16S-4), so cap_prefix and
+   cap_room_prefix are cap_text and cap_room_text; dout's prose: (b) the count-scaled insertion
+   sums (R16R-3), (c) finite_shrink's error and the first error on δ (R16R-2), two unreachable
+   instance-load checks marked (R16R-5), \ignoreprimitiveerror named (R16R-4), (f) the instances
+   read by NAME (tfm_lookup and copy_expand_params' rebinding; R16S-3) and the pool's silent
+   bounds (R16S-5) added to what persists and to the LIMIT, the existence argument's post-break
+   case and edges (R16R-1). Sentinels.v §O (b), §O (c) and §P are the new sentinels.
    VERSION 16, PART 1 (review 15, R15K-1 HIGH, R15P-1, R15P-2, R15C-1, R15P-3, R15T-2; brief §1-§4,
    §8): CapErr and CapErrO (§1), a cumulative capacity's overflow or read_font_info's room error,
    by the message line's bytes (er_msg's comment made exact); DecisionSplit and DecisionSplitV
-   (§10c) gain ~ CapErrO e /\ ~ CapErrO e', so no KILL rests on a capacity in either direction.
+   (§10c) gain ~ CapErrO e /\ ~ CapErrO e', so no KILL rests on a capacity in either direction
+   (part 2: on every pass, NoCapOut).
    dout's prose: (b)'s arithmetic exception stated generally; (c)'s main-list font checks on δ
    through an earlier post-break check, and the five errs.txt sites it left unclassified; (e)'s
    one parameter list, with what each can move per call kind, and ChosenDec widened by (f)'s
@@ -262,16 +275,25 @@ Definition pass_io (W : World) (d : Doc) (fs : fsnap) : io :=
 
 (* er_msg (version 16; brief §1 (b)) is THE ERROR'S MESSAGE LINE: the bytes printed from print_err's
    start to error's "." (that "." included), as printed, before the transcript wraps it at
-   max_print_line: print_err's "! " (print_nl("! "), pdftex.web l.1888; the protocol passes no
-   -file-line-error, under which tex.ch l.808 prints file:line: instead), its argument, what the
-   raising routine prints after it (overflow's name, "=", the number and "]", l.2220), and error's
-   "." (l.2029), which show_context's lines follow. Versions 1-15 said "the bytes print_err
-   printed", which for an overflow are "! TeX capacity exceeded, sorry [" alone (l.2218) and name no
-   capacity [R]. The transcript holds the line above [M: ~/.cache/lp-ai0c/v16/design/tex/caps/
-   results.txt: main memory, the pool, the strings, font memory, font_max, font_mem_size and
-   read_font_info's room error, each provoked by a tiny constructed file, each "! ... ." on the
-   line(s) 15c59737's _oracle.first_error_block starts with, a line of 79 bytes continuing on the
-   next]. *)
+   max_print_line: print_err's prefix, its argument, what the raising routine prints after it
+   (overflow's name, "=", the number and "]", l.2220), and error's "." (l.2029), which
+   show_context's lines follow. The prefix is print_nl("! ") (pdftex.web l.1888) or, where
+   file_line_error_style_p holds, print_file_line's "<file>:<line>: " (tex.ch l.808-812,
+   l.4655-4668), which -file-line-error or the installation's file_line_error_style sets
+   (texmfmp.c l.975 reads it from texmf.cnf or the environment; version 16, part 2: review 16,
+   R16S-4 [M: ~/.cache/lp-ai0c/v16/coq/verify/fle/, "./mem.tex:5: TeX capacity exceeded, sorry
+   [main memory size=5000000]." under file_line_error_style=t and under -file-line-error]). Every
+   byte goes through print_char, which prints a LINE BREAK (byte 10, print_ln's write_ln, l.1595)
+   instead of a character equal to \newlinechar (l.1621-1623), so where the document sets
+   \newlinechar to a byte of the message the line holds 10 there (version 16, part 2: review 16,
+   R16S-2 [M: ~/.cache/lp-ai0c/v16/coq/verify/caps/r2/, nl_mem.log, "! TeX capacity exceeded, sorry
+   [main memory size" 10 "5000000]." under \newlinechar=`\=]); the wrap at max_print_line is not
+   in er_msg. Versions 1-15 said "the bytes print_err printed", which for an overflow are
+   "! TeX capacity exceeded, sorry [" alone (l.2218) and name no capacity [R]. The transcript holds
+   the line above [M: ~/.cache/lp-ai0c/v16/design/tex/caps/results.txt: main memory, the pool, the
+   strings, font memory, font_max, font_mem_size and read_font_info's room error, each provoked by a
+   tiny constructed file, each "! ... ." on the line(s) 15c59737's _oracle.first_error_block starts
+   with, a line of 79 bytes continuing on the next]. *)
 Record ErrInfo : Type := mkErr {
   er_msg : list Z;                    (* the error's message line (above) *)
   er_context : list (list Z);         (* show_context's lines *)
@@ -287,12 +309,21 @@ Record Observation : Type := mkObs {
 (* CUMULATIVE CAPACITIES' FIRST ERRORS (version 16; review 15, R15K-1 HIGH; brief §1 (b)). CapErr e
    holds iff e's message line (er_msg, above) is overflow's for a CUMULATIVE CAPACITY, one that
    pdfTeX's own line-break search, or a dictated run, can consume differently from another run of
-   the same layout (the search's persisting state, dout (f)), or read_font_info's room error:
-   "! TeX capacity exceeded, sorry [<name>=" and anything after it, for the seven names below, or
-   "! Font <anything> not loaded: Not enough room left.". The names, with their overflow sites and
-   why each is in, and every other overflow site of pdftex.web with why it is out, are
-   twin/caps.txt's lines, which build.sh checks against pdftex.web byte for byte and against these
-   definitions' bytes in every copy:
+   the same layout (the search's persisting state, dout (f)), or read_font_info's room error: after
+   ANY prefix, "TeX capacity exceeded, sorry [<name>=" and anything after it, for the seven names
+   below, or "Font <anything> not loaded: Not enough room left.", each of those fixed bytes with
+   every byte equal to some c replaced by 10 (nl_subst (Some c)) or none replaced (nl_subst None).
+   VERSION 16, PART 2 (review 16): the prefix is free, since print_err prints "! " or
+   print_file_line's "<file>:<line>: " (er_msg's comment; R16S-4: under the installation's
+   file_line_error_style no overflow matched part 1's "! "-anchored test, so the conjunct was
+   vacuous there), and the fixed bytes are compared after print_char's new-line substitution
+   (R16S-2: part 1's test missed an overflow printed under a \newlinechar that is one of its bytes,
+   so review 15's own4370 pair with \newlinechar=`\= was a KILL again [M: review 16's
+   own4370nl/tol200_4370nl, VFails 1 no against VCompiles]); both widen CapErr, so both are
+   conservative (GRAY, never a wrong KILL). Sentinels.v §O (c) proves the measured lines CapErr.
+   The names, with their overflow sites and why each is in, and every other overflow site of
+   pdftex.web with why it is out, are twin/caps.txt's lines, which build.sh checks against
+   pdftex.web byte for byte and against these definitions' bytes in every copy:
    - "main memory size" (get_avail, l.3127; get_node, l.3224): the search's active, passive and
      delta nodes grow lo_mem_max (l.3240-3242), which never shrinks and which get_avail's test
      reads (l.3125), and leave the free list's layout (rover) behind;
@@ -310,15 +341,18 @@ Record Observation : Type := mkObs {
      l.13124): font_ptr and fmem_ptr again, for an instance loaded as a TFM (l.17541).
    Every other overflow is of a stack or buffer that the spans reset or do not use, or of a table
    only the document's own commands fill (twin/caps.txt): an ordinary outcome, counted as layout.
-   DecisionSplit and DecisionSplitV (§10c) refuse a pair of graded outcomes either of whose first
-   errors is CapErr, so no KILL rests on a cumulative capacity, in either direction: such a document
-   is GRAY, as AI-5's clause already makes it never READY (Sentinels.v §O, cap_gray). CONSERVATIVE
-   (GRAY, never a wrong KILL): a document's own \errmessage with these bytes (its message line is
-   "! " ++ its text ++ "." too [M: the same results.txt, errmsg]); a genuine layout split whose
-   graded outcome also overflows such a capacity. The test is on the bytes alone, so an overflow is
-   recognized whatever its number and wherever it is raised. *)
-Definition cap_prefix : list Z :=          (* "! TeX capacity exceeded, sorry [" *)
-  [33; 32; 84; 101; 88; 32; 99; 97; 112; 97; 99; 105; 116; 121; 32; 101; 120; 99; 101; 101;
+   DecisionSplit and DecisionSplitV (§10c) refuse a pair of outcomes either of whose graded
+   continuations has a pass whose first error is CapErr (NoCapOut: the split pass itself and every
+   later pass; version 16, part 2, review 16's R16S-1: part 1 tested only the LAST pass's first
+   error), so no KILL rests on a cumulative capacity, in either direction: such a document is GRAY,
+   as AI-5's clause already makes it never READY (Sentinels.v §O, cap_gray; §O (b), cap2_no_split).
+   CONSERVATIVE (GRAY, never a wrong KILL): a document's own \errmessage with these bytes (its
+   message line is "! " ++ its text ++ "." too [M: the same results.txt, errmsg]), and any message
+   holding them after its prefix; a genuine layout split whose graded continuation also overflows
+   such a capacity on some pass. The test is on the bytes alone, so an overflow is recognized
+   whatever its number, wherever it is raised and whatever prefix and new-line character print it. *)
+Definition cap_text : list Z :=            (* "TeX capacity exceeded, sorry [" *)
+  [84; 101; 88; 32; 99; 97; 112; 97; 99; 105; 116; 121; 32; 101; 120; 99; 101; 101;
    100; 101; 100; 44; 32; 115; 111; 114; 114; 121; 32; 91].
 Definition cap_main_memory : list Z :=     (* "main memory size" *)
   [109; 97; 105; 110; 32; 109; 101; 109; 111; 114; 121; 32; 115; 105; 122; 101].
@@ -342,15 +376,25 @@ Definition cap_pdf_mem : list Z :=         (* "PDF memory size (pdf_mem_size)" *
 Definition cap_names : list (list Z) :=
   [cap_main_memory; cap_pool; cap_strings; cap_font_memory; cap_font_max; cap_font_mem_size;
    cap_pdf_mem].
-Definition cap_room_prefix : list Z :=     (* "! Font " *)
-  [33; 32; 70; 111; 110; 116; 32].
+Definition cap_room_text : list Z :=       (* "Font " *)
+  [70; 111; 110; 116; 32].
 Definition cap_room_suffix : list Z :=     (* " not loaded: Not enough room left." *)
   [32; 110; 111; 116; 32; 108; 111; 97; 100; 101; 100; 58; 32; 78; 111; 116; 32; 101; 110;
    111; 117; 103; 104; 32; 114; 111; 111; 109; 32; 108; 101; 102; 116; 46].
 
+(* print_char's new-line substitution (l.1621-1623): every byte equal to c printed as a line
+   break, byte 10; None, no \newlinechar among the bytes. *)
+Definition nl_subst (nl : option Z) (m : list Z) : list Z :=
+  match nl with
+  | Some c => map (fun b => if b =? c then 10 else b) m
+  | None => m
+  end.
+
 Definition CapErr (e : ErrInfo) : Prop :=
-  (exists nm rest, In nm cap_names /\ er_msg e = cap_prefix ++ nm ++ 61 :: rest) \/
-  (exists mid, er_msg e = cap_room_prefix ++ mid ++ cap_room_suffix).
+  exists nl pre,
+    (exists nm rest, In nm cap_names /\
+       er_msg e = pre ++ nl_subst nl (cap_text ++ nm ++ [61]) ++ rest) \/
+    (exists mid, er_msg e = pre ++ nl_subst nl cap_room_text ++ mid ++ nl_subst nl cap_room_suffix).
 
 Definition CapErrO (e : option ErrInfo) : Prop :=
   match e with Some x => CapErr x | None => False end.
@@ -400,6 +444,23 @@ Inductive LoopAfter {St : Type} (P : St -> PassOut St -> Prop) (k : nat)
     LoopAfter P k (PO rc pdf err s') v e
 | la_confirm : forall pdf err s' rc2 pdf2 err2 s'',
     P s' (PO rc2 pdf2 err2 s'') -> LoopAfter P k (PO 0 pdf err s') (verdict_of rc2 pdf2) err2.
+
+(* Version 16, part 2 (review 16, R16S-1 HIGH): a pass's first error, and THE PASSES THE PROTOCOL
+   RUNS AFTER the loop's pass k has ended with po, rule for rule LoopRel's from that pass's outcome
+   on (as LoopAfter's): another pass of the loop if po's rc is not 0 while passes remain, and every
+   pass after that one (lap_next, lap_after), or the confirming pass if its rc is 0 (lap_confirm).
+   §10c's NoCapOut reads every such pass's first error. *)
+Definition po_err {St : Type} (po : PassOut St) : option ErrInfo :=
+  match po with PO _ _ err _ => err end.
+
+Inductive LaterPass {St : Type} (P : St -> PassOut St -> Prop)
+  : nat -> PassOut St -> PassOut St -> Prop :=
+| lap_next : forall k rc pdf err s' po,
+    rc <> 0 -> (S k < max_passes)%nat -> P s' po -> LaterPass P k (PO rc pdf err s') po
+| lap_after : forall k rc pdf err s' po1 po,
+    rc <> 0 -> (S k < max_passes)%nat -> P s' po1 -> LaterPass P (S k) po1 po ->
+    LaterPass P k (PO rc pdf err s') po
+| lap_confirm : forall k pdf err s' po, P s' po -> LaterPass P k (PO 0 pdf err s') po.
 
 (* One pass of document d from files fs: the job HALTS. The model has ONE modelled exit,
    uexit from web2c's do_final_end, which exits 1 if history is error_message_issued or
@@ -862,11 +923,21 @@ Record Resumable : Type := mkRes {
      \dimen=\maxdimen); D2 (b)'s split at a q past pdfTeX's own stop,
      height(r):=height(r)+best_height_plus_depth and x_over_n(best_height_plus_depth,1000)*count(n)
      (l.28372-28376); D3's and D2 (b)'s scans past pdfTeX's own stop with a negative
-     \splitmaxdepth or depth(p), cur_height:=cur_height+prev_dp-d at every node (l.27633-27636).
-     Version 15's [I] that a line's width sums were the only source is dropped. Each such layout is
-     material no pdfTeX run packs together (a line, a box, an insertion class or a page past 2^31 sp
-     above or below): pdfTeX's own run on that material never makes the sum, so no verdict of a
-     pdfTeX run depends on the dropped layout [I]. Such a layout is no outcome; one a return's
+     \splitmaxdepth or depth(p), cur_height:=cur_height+prev_dp-d at every node (l.27633-27636); and
+     (version 16, part 2; review 16, R16R-3) the COUNT-SCALED sums of an insertion class with
+     \count n<>1000: D2 (b)'s split's w:=x_over_n(w,count(n))*1000 (l.28368) before vert_break and,
+     under whole, h:=x_over_n(height(p),1000)*count(n) (l.28316-28318), which can pass +-2^31 while
+     box n's material stays inside it (\count=2000 and two 9000pt insertions in one line: 36000pt of
+     h against an 18000pt box). Version 15's [I] that a line's width sums were the only source is
+     dropped. Each such layout but the count-scaled ones is material no pdfTeX run packs together (a
+     line, a box, an insertion class or a page past 2^31 sp above or below): pdfTeX's own run on that
+     material never makes the sum, so no verdict of a pdfTeX run depends on the dropped layout [I].
+     The count-scaled sums pdfTeX's OWN run can make too [M: review 16's
+     ~/.cache/lp-ai0c/v16/dcheck/res/t2/: a 3-line insertion with \dimen=5pt and \vsize=700pt,
+     \tracingpages prints "split252 to -31036.0" at \count=20 and "to -30896.0" at \count=1, "to 5.0"
+     at \count=1000: C wraps where R is Stuck]; where pdfTeX's own path is Stuck in R, LTwinsHalt
+     fails on it and only the outcomes that halt are outcomes, so no split and no PASS: the
+     document is GRAY, never wrongly decided [R/I]. Such a layout is no outcome; one a return's
      continuation overflows on is the fold's GRAY class (§8's class limits).
      (c) THE OUTCOMES of the dictated run of δ: DRet c', c' the configuration at the span's return,
      the first decision return of kind k after the call (dret c' = Some k: after line_break's last
@@ -875,14 +946,23 @@ Record Resumable : Type := mkRes {
      DHalt rc st, rc and the final state, at any error, fatal error or overflow it raises, which
      under the protocol's -interaction=nonstopmode and -halt-on-error (NOTE.md F14) halts the run
      (web2c's tex.ch changes error: with halt_on_error_p it sets history:=fatal_error_stop and
-     calls jump_out, tex.ch l.879-895 [R]). The sites (twin/errs.txt and twin/errs_ch.txt, the
+     calls jump_out, tex.ch l.879-895 [R]; jump_out then runs close_files_and_terminate and
+     do_final_end, which exits 1 unless history is spotless or warning_issued, tex.ch l.858-871,
+     twin/errs_ch.txt's jump_out block). The sites (twin/errs.txt and twin/errs_ch.txt, the
      evidence, not a definition), each WITH WHETHER IT CAN DEPEND ON δ:
      - finite_shrink's "Infinite glue shrinkage found in a paragraph" (l.24460-24472), at
        \leftskip and \rightskip (check_shrinkage, l.24481) before any test and at each glue the
-       main loop reaches (l.25605), which in every dictated run is every glue of the list: NOT on
-       δ (only an earlier hyphenation error, under h, can come first);
-     - char-warning-pdftex.ch's error for \tracinglostchars>2 (its l.38-39, l.55-57; pdftex.am
-       l.85), from hyphenate's new_character for a \hyphenchar the font lacks (l.26649,
+       main loop reaches (l.25605), which in every dictated run is every glue of the list: RAISED in
+       every dictated run that reaches the glue without an earlier error, but WHICH error comes
+       first is ON δ (version 16, part 2; review 16, R16R-2; version 16's part 1 said only an earlier
+       hyphenation error could): a post-break check at a node of B (l.24994, l.25004), a line
+       evaluation's push_node or font load from an element of B, or hyphenation under h, can come
+       first [M: review 16's ~/.cache/lp-ai0c/v16/dcheck/res/t3/: a post-break text of step 5, then
+       a discretionary D whose post-break text has step 10, then a glue with infinite shrink; with
+       no node at D rc 1 "! Infinite glue shrinkage found in a paragraph.", with D a break rc 1
+       "using fonts with different step of expansion"];
+     - char-warning-pdftex.ch's error for \tracinglostchars>2 (char-warning-pdftex.ch l.38-39,
+       l.55-57; pdftex.am l.85), from hyphenate's new_character for a \hyphenchar the font lacks (l.26649,
        l.13566): on δ through h alone (review 13's hy1/hy0, t0/t1);
      - the sites in try_break's EVALUATION of a candidate line, before its first choosing test,
        ON δ through the lines the run evaluates, from each element of B to every candidate up to
@@ -893,9 +973,13 @@ Record Resumable : Type := mkRes {
        kerns" (l.25194-25198, l.20632-20642): cal_margin_kern_var's do_subst_font on the line's
        edge characters (l.20619-20630), so expand_font, get_expand_font and load_expand_font
        (l.17597-17610, l.17578-17595, l.17528-17546), with do_subst_font's and expand_font's
-       pdf_errors (l.20834, l.17608), read_font_info's errors and room check (l.13143, l.13236,
-       l.13353; l.13215-13216) and tex.ch's 2048pt check for an expanded font without
-       autoexpand, auto_expand_font's overflows, the pool and pdf_mem, as for hpack below; those
+       pdf_errors (l.20834, l.17608), read_font_info's errors and room check (l.13143, l.13236;
+       l.13215-13216), auto_expand_font's overflows, the pool and pdf_mem, as for hpack below
+       (read_font_info's l.13353 and tex.ch's 2048pt check, tex.ch l.2461-2470, are UNREACHABLE for
+       an instance: load_expand_font reads it at font_size[f] (l.17541), so s>=0 and z:=s, while
+       tex.ch's check replaces the s<0 branch and l.13353's z>=2048pt cannot hold for an already
+       loaded base font's size; version 16, part 2, review 16's R16R-5, which part 1 listed as
+       reachable, a harmless over-inclusion); those
        loads MAKE expanded font instances that persist after the return ((f); review 15,
        R15A-2, R15CH-6), and the overflows and the room error among them are CapErr's (§1), on
        which no split rests (§10c);
@@ -919,14 +1003,15 @@ Record Resumable : Type := mkRes {
      - post_line_break's packing of B's lines: push_node again (\pdfprotrudechars>0; review 14's
        hz0/hz1), new_margin_kern's (l.20902), hpack's font expansion (do_subst_font, l.20834;
        expand_font, l.17608; divide_scaled, l.15839, l.15841) and, through get_expand_font and
-       load_expand_font (l.17541), read_font_info's errors (l.13143, l.13236, l.13353) and
-       tex.ch's 2048pt check (tex.ch l.2461-2470), auto_expand_font's overflows (font_max,
+       load_expand_font (l.17541), read_font_info's errors (l.13143, l.13236; l.13353 and tex.ch's
+       2048pt check, tex.ch l.2461-2470, unreachable there, as above), auto_expand_font's overflows (font_max,
        l.17418-17419; font_mem_size, l.17445-17446), the pool (expand_font_name's make_string,
        l.17408) and pdf_mem (pdf_get_mem, l.15326-15327, through init_font_base, l.17268): ON δ
        (which lines are packed, at which expansion);
      - vert_break's "Infinite glue shrinkage found in box being split" (l.27692-27703; D3, and
        D2 (b) through l.28371): ON δ, through the scan's extent ((b); review 13's vs1/vs0 and
-       fn1/fn0); with \pdfignoreprimitiveerror (l.27694) it goes to the log and halts nothing;
+       fn1/fn0); with \ignoreprimitiveerror (l.27694; the primitive, l.37273, version 16 part 2 corrects
+       version 15's \pdfignoreprimitiveerror, review 16's R16R-4) it goes to the log and halts nothing;
      - D2 (a)'s span (the test, its badness and the \tracingpages diagnostics, l.28253-28300)
        raises none;
      - the confusion sites, as twin/errs.txt lists them (l.24986, l.25019, l.25569, l.25662,
@@ -944,9 +1029,9 @@ Record Resumable : Type := mkRes {
        reached from a span only through normalize_selector's "if job_name=0 then open_log_file"
        (l.2193), and job_name is nonzero once main.tex is input (start_input, l.12567-12568),
        before any decision call [R];
-     - the input side's and the terminal's (input_ln's buffer overflow, l.1176, term_input's
-       fatal_error, l.1849, begin_file_reading's, (g)) and the trie's (first_fit, (g)): off the
-       protocol's path, (g).
+     - the input side's and the terminal's (input_ln's buffer overflow, l.1176, defined in C by
+       tex.ch l.474-501, term_input's fatal_error, l.1849, begin_file_reading's, (g)) and the trie's
+       (first_fit, (g)): off the protocol's path, (g).
      (d) LEGALALL: dout LegalAll c o iff dcall c = Some k and o is the outcome of the dictated run
      of some δ legal at c for D_k.
      (e) LEGALCHOSEN: dout LegalChosen c o iff dcall c = Some k and o is the outcome of the
@@ -1037,7 +1122,9 @@ Record Resumable : Type := mkRes {
      or after q), vert_break's dead locals aside, and allocate nothing. D1's packs the same lines
      with the same values (B's records carry pdfTeX's own chain's line data, \lastlinefit's
      included, l.25308-25311, since each node of the chain is created from the record of its own
-     line), but IT IS NOT pdfTeX's OWN RUN UP TO UNREAD STATE: version 15's "differs in what nothing
+     line), except in a paragraph whose fonts include two expanded base fonts of one name and size,
+     where the order in which instances are loaded decides which base font each is bound to (the
+     rebinding below) [I, not measured], but IT IS NOT pdfTeX's OWN RUN UP TO UNREAD STATE: version 15's "differs in what nothing
      after the return reads: the free list's layout and dyn_used" WAS FALSE (R15K-1).
      WHAT pdfTeX's OWN SEARCH LEAVES THAT THE DICTATED RUN OF δ_own DOES NOT, AND WHAT READS IT
      LATER [R, searched: every global D1's closure assigns (twin/G.txt) with every routine outside
@@ -1065,14 +1152,35 @@ Record Resumable : Type := mkRes {
        (copy_expand_params, l.17469-17474). Read later: by the CAPACITIES (read_font_info's room
        check, l.13215; auto_expand_font's and copy_font_info's tests, l.17418, l.17445, l.17879,
        l.17911; find_font_dimen's, l.13526; make_string's and str_room's, l.1332, l.1321;
-       pdf_get_mem's, l.15326) and by NUMBER (the next \font's number, font_ptr+1; find_font_dimen's
+       pdf_get_mem's, l.15326), by the POOL's SILENT BOUNDS (version 16, part 2; review 16, R16S-5:
+       print_char drops a character when the pool is full, l.1643, and show_token_list is bounded by
+       pool_size-pool_ptr in tokens_to_string, l.15782-15786, and in the PDF literals, specials, the
+       colour stack and \pdfsetmatrix, l.18589-18592, l.18719-18722, l.18618-18621, l.18669-18671,
+       while expand_font_name makes its name with no str_room, l.17398-17408, so within the
+       instances' few tens of bytes of a full pool a later string is cut short with no error), by
+       NAME (version 16, part 2; review 16, R16S-3: tfm_lookup, l.17500-17525, finds a loaded font
+       by font_name and font_size alone; new_font never reuses an EXPANDED font, so a later \font of
+       the same name and size makes a second base font [M: review 16's
+       ~/.cache/lp-ai0c/v16/dcheck/state/fname/: after \pdffontexpand\c, \font\d=cmti10 gives
+       \ifx\c\d false]; when it is expanded, load_expand_font's tfm_lookup (l.17536) HITS the
+       search's instance and copy_expand_params (l.17544, l.17465-17499) REBINDS it to the new base
+       font's step, auto_expand and \lpcode, \rpcode and \efcode arrays, and get_expand_font relinks
+       it into that font's chain, l.17591-17593, so a later paragraph in the first font reads the
+       second's codes [M: review 16's share/, re-run in ~/.cache/lp-ai0c/v16/coq/verify/share/:
+       after v15's fx_own and fx_sim, the same P1 layout, a second expanded cmti10 \d with
+       \lpcode\d`q=\rpcode\d`q=1000, a paragraph in \d, then P3 in the first font: P3's line 2 ends
+       "...qbbaaa" with glue set -0.87115 after pdfTeX's own P1 and "...qbb" with 0.28287 after the
+       stand-in; without \d, ctl_own and ctl_sim, the P3 boxes are identical]) and by NUMBER (the next \font's number, font_ptr+1; find_font_dimen's
        f<font_ptr, l.13507, which makes a \fontdimen beyond the parameters of the font loaded last
        before the paragraph an error once an instance follows it, l.13515-13518; \pdffontname and
        the PDF's font resource names; later string numbers). An instance's metrics are its base
        font's at a ratio (l.17411-17463) or that ratio's TFM, so no layout value differs [M:
        ~/.cache/lp-ai0c/v15/dcheck/all/tex/fz_own.tex, pdfTeX's own, rc 0, and fz_sim.tex, the same
        layout with ties standing for the dictated run of pdfTeX's own decision, two fonts fewer and
-       rc 1, "! renumbered.", from \ifnum\pdffontname\z=57; review 15, R15A-2, R15CH-6].
+       rc 1, "! renumbered.", from \ifnum\pdffontname\z=57; review 15, R15A-2, R15CH-6], but WHERE
+       A SECOND BASE FONT OF THE SAME NAME AND SIZE IS EXPANDED LATER, the rebinding above changes a
+       later paragraph's layout values: version 16's part 1 said "no layout value differs",
+       unconditionally (R16S-3).
      - THE TRANSCRIPT. The search's \tracingparagraphs lines go to the log (and, with
        \tracingonline>0, the terminal): pdfTeX's own search records every feasible break, the
        dictated run B's alone. No later code of pdfTeX's reads them, but a DOCUMENT CAN, by \openin
@@ -1081,7 +1189,9 @@ Record Resumable : Type := mkRes {
        10000 and 200, 39957 against 1799 log lines read back, rc 1 against rc 0 through an
        \errmessage on the count]. Neither run's history differs: begin_diagnostic's
        history:=warning_issued (l.6214) is in both.
-     - NOTHING ELSE READ AFTER THE RETURN [R/I, by hand over readers.txt]: the search's other globals are
+     - NOTHING ELSE READ AFTER THE RETURN [R/I, by hand over readers.txt], the instances' names and
+       the pool's silent bounds above aside (version 16, part 2: review 16, R16S-3, R16S-5, which
+       part 1's "nothing else" missed): the search's other globals are
        dead there (the 83 that no routine outside D1's closure mentions: minimal_demerits,
        best_place, threshold, pass_number, the font-expansion step and limits, the protrusion
        pointers and the like, each re-initialized at line_break's entry or before its use there,
@@ -1101,12 +1211,16 @@ Record Resumable : Type := mkRes {
      its graded outcome (rc, PDF written, first error) is δ_own's dictated graded outcome EXCEPT
      where that persisting state is read: (i) by a CUMULATIVE CAPACITY, an overflow or
      read_font_info's room error that one run reaches and the other does not, in EITHER direction
-     (own4370: pdfTeX's own overflows inside the span; ao70: after the return), EXCLUDED: no
-     DecisionSplit rests on a graded outcome whose first error is CapErr's (§1, §10c); (ii) by a
-     font or string NUMBER, or by the transcript read back, NOT EXCLUDED: version 15's disclosed
-     LIMIT, the transcript added (build.sh's dout LIMIT line; NOTE.md §6), under which a document
-     can show a DecisionSplit between OwnOut and δ_own's dictated outcome on ONE layout, a KILL for
-     a reason other than layout. D1's other differences are unread: the search's demerits (0 in
+     (own4370: pdfTeX's own overflows inside the span; ao70: after the return), on the split pass
+     or on any later pass, EXCLUDED: no DecisionSplit rests on an outcome any pass of whose graded
+     continuation has a CapErr first error (NoCapOut, §1, §10c; version 16, part 2: part 1 read the
+     graded, last pass's, first error alone, and review 16's mp/ overflowed on the split pass and
+     failed differently on the next two, R16S-1); (ii) by a font or string NUMBER, by the transcript
+     read back, by an instance's NAME (the rebinding) or by the pool's SILENT BOUNDS, NOT EXCLUDED:
+     version 15's disclosed LIMIT, the transcript added in part 1 and the names and the pool in
+     part 2 (build.sh's dout LIMIT line; NOTE.md §6), under which a document can show a
+     DecisionSplit between OwnOut and δ_own's dictated outcome on ONE layout, a KILL for a reason
+     other than layout. D1's other differences are unread: the search's demerits (0 in
      the dictated run, l.25300), its dead globals, and, for π=P2 or P3, the first pass pdfTeX's own
      made and dropped where \pretolerance>=0 and, for π=P3, a P2 iteration run to the end
      (hyphenate leaves an already hyphenated word as it is, l.26246, l.26272-26280). AN ERROR AFTER
@@ -1136,12 +1250,19 @@ Record Resumable : Type := mkRes {
        point (l.25223);
      - at a break node CREATED at cur_p after recording a line from r (break_width's
        check_expand_pars on a post-break text, l.24994-25005; R15A-3, R15CH-3): the same, cur_p in
-       B;
+       B, where the font the failing check compares with was fixed on r's chain or by the main
+       list; where it was fixed by a post-break check at a node OFF r's chain, r's chain does not
+       hold the fixer, and the next bullet's B does (version 16, part 2; review 16, R16R-1);
      - a check_expand_pars failure at a main-list, pre-break, replace or post-break text's font,
        whose step or limits an earlier POST-BREAK check fixed at a break node D that pdfTeX's
        search created (l.24994-25005) and never continued (R15P-1, ce_own): B is every forced break,
        D, and the final break, legal since D is a legal breakpoint (try_break created a node there)
-       and B holds every forced break; a forced discretionary before D whose post-break text fixes
+       and B holds every forced break; WHERE p IS ITSELF A POST-BREAK CHECK, at a discretionary E,
+       B also holds E (version 16, part 2; review 16, R16R-1: without it no node is created at E and
+       E's post-break text is never checked [M: review 16's ~/.cache/lp-ai0c/v16/dcheck/res/t1/: D's
+       post-break text of step 5 and E's of step 10 on an unexpanded main list; pdfTeX's own rc 1 at
+       E; a node at E alone rc 0, D forced alone rc 0, D and E forced rc 1 with the same message at
+       E]), legal since try_break created a node at E too; a forced discretionary before D whose post-break text fixes
        the step first is in B and in every run of the search alike, so both compare with the same
        values. Before p the dictated run checks the main list's fonts (every run's) and the
        post-break texts at B's nodes (D's and the forced ones, all checked by pdfTeX's search before
@@ -1149,17 +1270,19 @@ Record Resumable : Type := mkRes {
        (it checked them all without error), while p's font differs from them in step, or else in
        limits; so the dictated run fails at p, or at the first of p's font and a fixing font it
        checks, with the same message (the step's, l.20668, where the steps differ, else the
-       limits', l.20674 and l.20681, one text) [I]. Its lines from D's node to candidates past
-       where pdfTeX's search deactivated it are the dictated run's alone, but their edges are D's
-       (from which pdfTeX's search evaluated lines) and each candidate's (evaluated from another
-       node), so they search no edge and load no instance pdfTeX's search did not, ONE RESIDUAL
-       aside [I]: cal_margin_kern_var runs only at a nonzero shortfall (l.25194), and an edge
+       limits', l.20674 and l.20681, one text) [I]. Its lines from EACH ELEMENT OF B (the start, a
+       forced break, D, E) to candidates past where pdfTeX's search deactivated that element are the
+       dictated run's alone, but their LEFT edges are that element's (from which pdfTeX's search
+       evaluated lines) and their RIGHT edges each candidate's (evaluated from another node), so
+       they search no edge and load no instance pdfTeX's search did not, ONE RESIDUAL aside [I]
+       (version 16, part 2, review 16's R16R-1: part 1 argued from D's node alone and named left
+       edges only): cal_margin_kern_var runs only at a nonzero shortfall (l.25194), and an edge
        character whose \efcode is neither 0 nor 1000 expands to an instance other than its font's
        stretch and shrink fonts (l.20840-20847, which \pdffontexpand made, l.17618-17621); where
-       every line pdfTeX's search evaluated from that edge had a zero shortfall and the font has no
-       autoexpand (a TFM per instance, l.17541), the dictated run may load that instance first and
-       halt earlier at read_font_info's error, and there pdfTeX's own halt may be no dout outcome,
-       NOT EXCLUDED (what is left, NOTE.md §6). [M: review 15's ce_own.tex, ce_nonode.tex, re-run in
+       every line pdfTeX's search evaluated with that character at its LEFT OR RIGHT edge had a zero
+       shortfall and the font has no autoexpand (a TFM per instance, l.17541), the dictated run may
+       load that instance first and halt earlier at read_font_info's error, and there pdfTeX's own
+       halt may be no dout outcome, NOT EXCLUDED (what is left, NOTE.md §6). [M: review 15's ce_own.tex, ce_nonode.tex, re-run in
        ~/.cache/lp-ai0c/v16/design/repro/results.txt: ce_own rc 1, "using fonts with different
        step of expansion"; ce_forced, the same with \hyphenpenalty=-10000, so that pdfTeX's own
        breaks at D, the halt with the same message, a run whose B holds D; ce_nonode, no node at D,
@@ -1168,8 +1291,9 @@ Record Resumable : Type := mkRes {
        halts there with the same error.
      So PDFTEX'S OWN OUTCOME IS AN OUTCOME AT BOTH LEGALITIES (version 15 said so unconditionally,
      "the numbering LIMIT aside"), EXCEPT where it or δ_own's dictated outcome differs through a
-     cumulative capacity (excluded from every split, §10c), through a font or string number or the
-     transcript read back (the LIMIT), or in the residual above: δ_own's where its run raises no
+     cumulative capacity (excluded from every split, §10c), through a font or string number, the
+     transcript read back, an instance's name or the pool's silent bounds (the LIMIT), or in the
+     residual above: δ_own's where its run raises no
      error before deciding, and through the resolution where its search raises one, recovered from
      or not. The decision the recovering hypothetical run names AFTER such an error is in ChosenDec
      too, and its outcome can be another halt [M: review 15's f1_own.tex, re-run in
@@ -1197,8 +1321,9 @@ Record Resumable : Type := mkRes {
      condition v0 + peak <= limit]: so such capacity splits, an overflow DHalt under one decision
      where pdfTeX's own does not overflow, are trusted OUT of the PASS side by this definition
      (build.sh's LIMIT line; NOTE.md §6). THE KILL SIDE IS CHECKED IN COQ since version 16, in both
-     directions: DecisionSplit and DecisionSplitV refuse any pair of graded outcomes either of whose
-     first errors is a cumulative capacity's (CapErr, §1; §10c), the converse of this clause
+     directions: DecisionSplit and DecisionSplitV refuse any pair of outcomes either of whose graded
+     continuations has a pass whose first error is a cumulative capacity's (NoCapOut, CapErr, §1;
+     §10c; on every pass since version 16's part 2, review 16's R16S-1), the converse of this clause
      (pdfTeX's own outcome overflowing where a decision's does not, review 15's own4370 and ao70)
      included, so no KILL rests on a capacity in either direction and such a document is GRAY
      (Sentinels.v §O). Applied to font expansion, the precedent has a
@@ -1973,16 +2098,20 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      LegalAll page grows past pdfTeX's own bound (R15A-1, R15CH-1), so what can still cause it
      is a layout under which the run AFTER a return reaches a configuration R does not step: an
      int32 overflow computed on that layout downstream (a box or a page sum of material no
-     pdfTeX run packs together), a construct the model leaves Stuck that only that layout
-     reaches, or a loop that ends only for some layouts (an output routine re-contributing
-     material for some page breaks). (A Stuck run INSIDE a span is no outcome at all: dout (b)'s
-     exception, any int32 sum a dictated run computes out of range, version 16.)
-   - A CUMULATIVE CAPACITY'S OVERFLOW (version 16; review 15, R15K-1): a DecisionSplit whose graded
-     outcomes include one whose first error is CapErr's (AI0c.v §1) is no split, so a document
+     pdfTeX run packs together, or an insertion class's count-scaled sum, which pdfTeX's own run
+     can make too: dout (b), version 16, part 2, review 16's R16R-3), a construct the model leaves
+     Stuck that only that layout reaches, or a loop that ends only for some layouts (an output
+     routine re-contributing material for some page breaks). (A Stuck run INSIDE a span is no
+     outcome at all: dout (b)'s exception, any int32 sum a dictated run computes out of range,
+     version 16; where pdfTeX's own run is Stuck there too, LTwinsHalt fails and the document is
+     GRAY.)
+   - A CUMULATIVE CAPACITY'S OVERFLOW (version 16; review 15, R15K-1): a DecisionSplit one of whose
+     outcomes has a graded continuation with a pass whose first error is CapErr's (AI0c.v §1; on any
+     pass since version 16's part 2, review 16's R16S-1) is no split, so a document
      whose graded outcome depends on a layout decision only through such an overflow, or whose
      only splits carry one, is neither KILLed nor (its protocol having two outcomes) PASSed: GRAY
      (Sentinels.v §O, cap_gray). GRAY because of it: YES, by design, as AI-5's clause already makes
-     such a document never READY. *)
+     such a document never READY (§O (b), cap2_no_split, its two-pass case). *)
 Fixpoint fold (n : nat) (B : kBody K) (wl : list Item) (acc : list (PassRes (kF K))) {struct n}
   : PassRes (kF K) :=
   match wl with
@@ -3103,7 +3232,7 @@ Definition Keeps (L : Layout) (R : Resumable) (c c' : conf R) : Prop :=
      -halt-on-error (tex.ch l.879-895): it is a DHalt outcome, never a return [R/M: chscan.out's
      flagged blocks in the spans are exactly these errors]. So no legal return differs from its
      call in hist_ok (version 13 left the halting decisions out of every run, the halting-span
-     LIMIT; version 14 makes them DHalt outcomes). With \pdfignoreprimitiveerror (is_bit_set(..,
+     LIMIT; version 14 makes them DHalt outcomes). With \ignoreprimitiveerror (is_bit_set(..,
      1), l.27694) vert_break's report goes to the log only and history is not changed [R].
    - the input stack (input_ptr, input_stack, cur_input, in_open, line): written in the narrowed
      closure only on error's interaction branch (error_stop_mode, l.2030: get_token, term_input,
@@ -3658,6 +3787,33 @@ Definition GradedOut (d : Doc) (ro : PassRole) (o : DOut (conf R)) (v : Verdict)
       end
   end.
 
+(* Version 16, part 2 (review 16, R16S-1 HIGH): THE PASSES OF AN OUTCOME's GRADED CONTINUATION, as a
+   pass in role ro of d: the SPLIT PASS itself, ending where the outcome's run halts (a halt's own
+   state; where pdfTeX's own run from a return halts, as GradedOut reads it), and in a loop role
+   every pass the protocol runs after it (LaterPass over pdfTeX's own passes, each from the files
+   the one before leaves). NoCapOut: NO SUCH PASS's FIRST ERROR IS A CUMULATIVE CAPACITY's (CapErr,
+   §1), whichever run of each pass is taken. Part 1 refused CapErr on the graded first error alone,
+   which in a loop role is the LAST pass's (LoopAfter's la_retry and la_confirm), so a split pass
+   that overflowed and handed a later pass files that fail differently still gave a KILL [M: review
+   16's mp/, re-run in ~/.cache/lp-ai0c/v16/coq/verify/mp/results_mine.txt: pdfTeX's own pass 1 rc 1
+   at "! TeX capacity exceeded, sorry [main memory size=5000000].", leaving half a cache file;
+   passes 2 and 3 rc 1 at "! File ended while scanning definition of \cachedht."; the dictated
+   stand-in's pass 1 rc 0 and its confirming pass rc 0: VFails 1 no against VCompiles on one
+   layout]. *)
+Definition SplitPass (o : DOut (conf R)) (po : PassOut fsnap) : Prop :=
+  match o with
+  | DRet c' => exists rc st, HaltsBefore R (fun _ => False) (fun _ => True) c' rc st /\
+                 po = PO rc (ob_pdf O st) (ob_err O st) (ob_files O st)
+  | DHalt rc st => po = PO rc (ob_pdf O st) (ob_err O st) (ob_files O st)
+  end.
+
+Definition GradedPass (d : Doc) (ro : PassRole) (o : DOut (conf R)) (po : PassOut fsnap) : Prop :=
+  SplitPass o po \/
+  exists k po0, ro = RLoop k /\ SplitPass o po0 /\ LaterPass (Pass E O W d) k po0 po.
+
+Definition NoCapOut (d : Doc) (ro : PassRole) (o : DOut (conf R)) : Prop :=
+  forall po, GradedPass d ro o po -> ~ CapErrO (po_err po).
+
 (* d's graded outcome DEPENDS ON A LAYOUT DECISION (version 14; brief §2): on a pass that d's
    pdfTeX_L protocol runs, in its role, at a decision call c that a pdfTeX_L run of that pass
    reaches, two OUTCOMES of c (COut: pdfTeX's own, from R, or a doutD one; a return or a halt
@@ -3673,30 +3829,34 @@ Definition GradedOut (d : Doc) (ro : PassRole) (o : DOut (conf R)) (v : Verdict)
    outcomes and yet no call may have two graded outcomes: then no DecisionSplit and no KILL hold,
    and every treatment is Outside (stuck_outside_gen's reasoning, Sentinels.v), so the document is
    GRAY, the class the fold's limits list (§8).
-   VERSION 16 (review 15, R15K-1 HIGH; brief §1 (b)): NEITHER GRADED OUTCOME'S FIRST ERROR IS A
-   CUMULATIVE CAPACITY'S OVERFLOW (~ CapErrO e /\ ~ CapErrO e', CapErr: §1). pdfTeX's own
-   line-break search leaves state behind that the dictated run of its own decision does not (main
-   memory's high-water mark and free list, the expanded font instances with their font memory,
-   strings and PDF memory: dout (f)), and later code reads it through those capacities, so
-   pdfTeX's own outcome (OwnOut) and its own decision's dout outcome could be graded differently on
-   ONE layout, through an overflow (review 15's own4370/tol200_4370 and ao70/al70). Both directions
-   are refused here: dout (g) still trusts out, for the PASS, a decision outcome that overflows
-   where pdfTeX's own does not, and this conjunct keeps every KILL off a capacity's overflow,
-   checked in Coq. A document whose only splits carry such an error is GRAY (Sentinels.v §O). *)
+   VERSION 16 (review 15, R15K-1 HIGH; brief §1 (b)): NO PASS OF EITHER GRADED CONTINUATION HAS A
+   CUMULATIVE CAPACITY'S OVERFLOW AS ITS FIRST ERROR (NoCapOut d ro o /\ NoCapOut d ro o', above;
+   CapErr: §1). pdfTeX's own line-break search leaves state behind that the dictated run of its own
+   decision does not (main memory's high-water mark and free list, the expanded font instances with
+   their font memory, strings and PDF memory: dout (f)), and later code reads it through those
+   capacities, so pdfTeX's own outcome (OwnOut) and its own decision's dout outcome could be graded
+   differently on ONE layout, through an overflow (review 15's own4370/tol200_4370 and ao70/al70).
+   Both directions are refused here: dout (g) still trusts out, for the PASS, a decision outcome
+   that overflows where pdfTeX's own does not, and this conjunct keeps every KILL off a capacity's
+   overflow, checked in Coq. Part 1's conjunct, ~ CapErrO e /\ ~ CapErrO e', read the graded
+   first error alone, the LAST pass's in a loop role, and missed an overflow on the split pass
+   whose files a later pass fails on differently (review 16, R16S-1 HIGH: mp/); NoCapOut implies it
+   (Proofs.v, nocap_graded). A document whose only splits carry such an error is GRAY (Sentinels.v
+   §O; §O (b), cap2_no_split, the two-pass case). *)
 Definition DecisionSplit (d : Doc) : Prop :=
   exists ro fs c o o', LRunsAs d ro fs /\ LReach L R lg (start R (pass_io W d fs)) c /\
     COut L R lg c o /\ COut L R lg c o' /\
     exists v e v' e',
       GradedOut d ro o v e /\ GradedOut d ro o' v' e' /\ ~ (v = v' /\ e = e') /\
-      ~ CapErrO e /\ ~ CapErrO e'.
+      NoCapOut d ro o /\ NoCapOut d ro o'.
 
-(* The verdict-only strength (R12K-2): the graded VERDICTS differ; neither first error is a
-   cumulative capacity's overflow (version 16, as above). *)
+(* The verdict-only strength (R12K-2): the graded VERDICTS differ; no pass of either graded
+   continuation has a cumulative capacity's overflow as its first error (version 16, as above). *)
 Definition DecisionSplitV (d : Doc) : Prop :=
   exists ro fs c o o', LRunsAs d ro fs /\ LReach L R lg (start R (pass_io W d fs)) c /\
     COut L R lg c o /\ COut L R lg c o' /\
     exists v e v' e', GradedOut d ro o v e /\ GradedOut d ro o' v' e' /\ v <> v' /\
-      ~ CapErrO e /\ ~ CapErrO e'.
+      NoCapOut d ro o /\ NoCapOut d ro o'.
 
 (* KILL (version 14, version 13's form): a pinned kernel that may see everything decides d, d's
    graded outcome depends on a layout decision (DecisionSplit), and every treatment is Outside.

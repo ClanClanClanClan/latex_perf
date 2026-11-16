@@ -1,0 +1,22 @@
+# errs_ch, BY HAND (version 14; brief §3; review 13, R13T-2, R13P-2): the error sites that web2c's
+# change files add to the decision spans' closures (twin/errs.txt's routines), which
+# precision_check.py, reading pdftex.web alone, cannot list. EVIDENCE of which spans can raise an
+# error (a DHalt outcome of AI0c.v's dout), not a definition.
+# Method: every @x/@y/@z block of the change files pdftexdir/am/pdftex.am ties into pdfTeX
+# (pdftex_ch_srcs, pdftex.am l.69-86, with synctexdir/am/synctex.am's pdftex_ch_synctex) whose new
+# text holds more calls of error, fatal_error, overflow, succumb, confusion, pdf_error, char_warning
+# or int_error than its old text, located in pdftex.web by its @x lines and kept where they lie in
+# a routine of errs.txt's closures (scratch ~/.cache/lp-ai0c/v14/p3/errs/chmap.py), then each read
+# by hand. Three candidates were not sites: tex.ch @x l.2113 (its "error" is inside a string of
+# open_log_file's banner, "file:line:error style"), tex.ch @x l.2679 (IPC, ship_out's DVI code,
+# matched only by its first line `done:`) and synctexdir/synctex-rec.ch0 @x l.269 (prose).
+# Line numbers are the change file's; each line: file, the block's @x/@y/@z lines, the routine and
+# its closure, what the new text raises.
+tex.ch @x l.875 @y l.877 @z l.896: error (layout closure; every error of every span goes through it): under -halt-on-error (halt_on_error_p, l.879) the error ENDS THE RUN: history:=fatal_error_stop (l.893); jump_out (l.894)
+tex.ch @x l.834 @y l.849 @z l.873: jump_out (layout closure): close_files_and_terminate (l.870), then do_final_end (l.871), uexit(1) unless history is spotless or warning_issued (l.858-864): how such a halt ends the run, with rc 1
+tex.ch @x l.2461 @y l.2463 @z l.2473: read_font_info (layout closure; D1's span through font expansion: do_subst_font, expand_font, get_expand_font, load_expand_font): a font scaled to 2048pt or more is an error (start_font_error_message l.2468, error l.2469)
+pdftexdir/char-warning-pdftex.ch @x l.17 @y l.32 @z l.61 (pdftex.am l.85): char_warning (layout closure; D1's span: hyphenate, new_character, char_warning): with \tracinglostchars>2 a missing character is an error (print_err l.39, error l.57); review 13's t0/t1
+tex.ch @x l.474 @y l.495 @z l.501: input_ln (layout closure, through term_input and file reading): defined in C (texmfmp.c), whose input-buffer overflow is C-side (gscan's C-side LIMIT)
+enctexdir/enctex2.ch @x l.225 @y l.235 @z l.276: get_next (input side): with enc\TeX's \mubyte, overflow("buffer size") (l.259)
+unbalanced-braces.ch @x l.38 @y l.44 @z l.53: end_token_list (input side): fatal_error("Unbalanced output routine") (l.51)
+unbalanced-braces.ch @x l.75 @y l.77 @z l.84: get_next (input side): fatal_error("Unbalanced write command") (l.81)

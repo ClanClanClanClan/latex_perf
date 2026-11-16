@@ -1,4 +1,4 @@
-# AI-0c part 1: the Coq statements, mapped and audited (version 13)
+# AI-0c part 1: the Coq statements, mapped and audited (version 14)
 
 **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
@@ -10,28 +10,42 @@ arguments (§2.2), and output-routine summaries keyed by read set (§2.4, §3.3)
 `Interp.v`'s types with `step*` as a parameter" (`b3828c3b:docs/v27/spike/AI-scoping.md`,
 row AI-0c of §8.2).
 
-**What version 14 says, in two sentences** (§1.7; part 2a). PASS(d): some treatment decides d,
-and then EVERY pdfTeX_L run of d's protocol (any legal layout decision at every decision call,
-whether the decision's span returns or halts the run, on every pass) has the graded outcome the
-treatment gives, proved in Coq for every treatment (`pass_meaning`). KILL(d): two outcomes of
-one decision call reached on a pass d's protocol runs (each pdfTeX's own or another legal
-decision's, a return or a halt inside the span) lead to different graded outcomes
-(`DecisionSplit`), and then every treatment is Outside, proved (`kill_of_decision_split`). The protocol GRADES (rc, pdf); the cause is reported beside
-it, and both strengths of the KILL are stated (verdict and cause, verdict alone).
+**What version 14 says, in two sentences** (§1.7). PASS(d): a treatment decides d (and PASS
+(3) asks that d's passes reach the body start and that every pdfTeX_L configuration on them
+halts), and then d's pdfTeX_L protocol has an outcome and EVERY pdfTeX_L run of it (a decision
+legal by lg at every decision CALL, whether its span returns or halts the run, on every pass,
+with LoopRel's continuation) has the treatment's verdict, and its cause where the treatment
+answers NOT READY, all of them ONE (verdict, cause): `pass_meaning`, proved for every treatment,
+under every admissible (Inv, `same_obs`), at every legality. KILL(d): a pinned kernel that may see
+everything decides d, and on a pass d's pdfTeX_L protocol runs, in its role, two OUTCOMES of one
+decision call a pdfTeX_L run of that pass reaches (each pdfTeX's own or a legal decision's, a
+return or a halt inside the span) have different graded outcomes (`DecisionSplit`), and then
+every treatment is Outside, a theorem of the rest (`kill_of_decision_split`). The protocol GRADES
+(rc, pdf) and reports the cause beside it, and both strengths of the KILL are stated:
+`ai0c_kill_stmt` over `DecisionSplit` (the verdict or the cause differs) and `ai0c_kill_v_stmt`
+over `DecisionSplitV` (the verdicts differ).
 
 Tags: [R] read at the cited place, [M] measured (a build, a Coq proof that compiles, a log),
-[I] inferred. Line numbers are those of the committed files, except in six places of §2:
+[I] inferred. Line numbers are those of the committed files, except in seven places of §2:
 the review-6 table and the two paragraphs after it give version 7's (`c5ad1b32`), the
 review-7 table and the two paragraphs after it give version 8's (`7cd9f262`), the
 review-8 table and the two paragraphs after it give version 9's (`70f631a3`), the
 review-9 table and the two paragraphs after it give version 10's (`1fa19cc3`), the
-review-10 table and the two paragraphs after it give version 11's (`ca2b9318`), and the
-review-11 table and the two paragraphs after it give version 12's (`b9a10b55`). A line
-number inside a plant's culprit, or in §7's discrimination and plant tables, is of the
-planted copy (§7): part 3's candidate `dbd5f468`, whose `.v` files' lines are this commit's,
-since this part changed only comments, each comment block rewritten in as many lines [M: every
-hunk of `git diff -U0 b6dd479a` on the build's files lies inside AI0c.v l.8-41, Proofs.v
-l.1-37, or keeps its position and length]. Every pdftex.web line is of
+review-10 table and the two paragraphs after it give version 11's (`ca2b9318`), the
+review-11 table and the two paragraphs after it give version 12's (`b9a10b55`), and the
+review-12 table and the two paragraphs after it give version 13's (`032e05d6`); §5's block on
+version 13's meaning and §7's version 13 blocks also give version 13's, as each says. Every
+other line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version
+14: git blame names the commit that wrote the NOTE line, the cited line of the file at that
+commit is mapped to this commit through `git diff -U0`'s hunks, and a citation whose line
+changed was resolved by the declaration enclosing it at the origin commit (its `*13` record
+where version 14 renamed it) or by hand [M: `~/.cache/lp-ai0c/v14/p4/cites.py`, `cites2.py`,
+`resolve.py`; every change in `applied.log`, `applied2.log`, `applied3.log`]. A line number inside a plant's
+culprit, or in §7's discrimination and plant tables, is of the planted copy (§7): part 3's
+candidate `12b90500`, whose `.v` files' lines are this commit's, since this part changed only
+comments of AI0c.v and Check.v, each comment block rewritten in as many lines [M: with comments
+stripped as Coq lexes them, AI0c.v and Check.v are byte for byte `dc21b6ad`'s, and their line
+counts equal, `~/.cache/lp-ai0c/v14/p4/cmp/`]. Every pdftex.web line is of
 `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` (sha256 `38537f10...`, as
 `twin/G.txt`'s first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
@@ -39,22 +53,22 @@ l.1-37, or keeps its position and length]. Every pdftex.web line is of
 
 | file | what it holds |
 |---|---|
-| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 13: the kernel class is the alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); `twin` is two returns of one decision call under two legal decisions (§3, trusted prose, with the trusted field `dret` and the parameter `Legality`); abstraction is forced at every decision return (§9 `SegEnd`'s `DecRet`, `dec_segments_stmt`); §10c states the two meanings (`pass_meaning_stmt`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`) over pdfTeX_L (`LStep`, `LReach`, `LReached`, `twinD`). Version 12's statements stay in §10b under `*12` names Version 14, part 2a: Resumable's `dcall` and `dout` (replacing `twin`), `DOut`, `DecCall`, `call_segments_stmt` (`dr_call`), `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, `LStep` from calls, `LEnds`, `CallsCovered`, `GradedOut`, the meanings over call outcomes (§10c), and version 13's statements as *13 records (§10d, `DesignRequirements13`). |
-| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 13: THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` with no Obligation added, the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), the forced folds at decision returns (`main_trace_at`, `dec_trace`, `dec_no_frames`, `dec_fold_state`, `lpath_reroot`), ObsAdmissible under pdfTeX_L satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`), `pass_excludes_kill`, and both legalities' instances. Version 12's theorems stay, about the `*12` statements Version 14, part 2a: the block "version 14: decision calls" (`call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, `pass_meaning`, `kill_of_decision_split` at both strengths and legalities, `kill_needs_two_outcomes`, admissibility under the jump, `nocall_*`, `call_segend`); version 13's block renamed *13. |
-| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). Its twin relation is equality and its `dret` None, since a trace has no node lists and no decision: its own instance of the abstract relation, not pdfTeX_L's twin. It states no observer equivalence Version 14, part 2a: its `dcall` is None and its `dout` empty, in place of `twin` := equality. |
-| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 13's Treatment hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 13's statements are satisfiable together. Its twin relation is equality and its `dret` None (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality Version 14, part 2a: version 14's Treatment (DecAfterBody at calls and CallsCovered, both from `nocall_*` since the toy has no decision call), with `dcall` None and `dout` empty in place of `twin` := equality. |
-| [`Split.v`](Split.v) | Version 14, part 2b: also under version 14's statements, its call being its return (`split_decision14`, `split_kill14`, `split_no_pass14`, the lower bounds `split_eq_not_admissible14` and `split_reached_not_admissible14`, `k0_not_covered14`; Split.v l.582-717). a toy whose io keeps the main file's text, as pdfTeX's does. Its body start is its decision return (`dret` DLine), so the other bit is a `twinD`: d0's graded outcome depends on the decision (`split_decision`), the KILL fires at either legality without a treatment examined (`split_kill`) and no PASS lists d0; under equality no KILL holds; equality and pdfTeX's own reached set are not admissible Version 14, part 2a: every statement is a version 13 record (*13 names, AI0c.v §10d), the toy's decision return its own call (`dcall` = `dret`) and `dout` its `bit_twin` as returns. |
-| [`Sentinels.v`](Sentinels.v) | Version 14, part 2b: the sentinels of version 14's classes on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, the pass meaning sentinel; §A ported: a Stuck return, the split conjunct; §K ported: a call before the body), and §B, §C, §F under version 14's statements (§5); the version 13 sections below are kept as records. eleven sections proved in the build (§1.7, §5, §7). Under version 13's statements: C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin, and THE PASS MEANING SENTINEL `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry, lost with `dr_page` at version 10's and `dr_dec` dropped), H (a) lo0's and (c) review 12's Rc.v shape (PASSes the weakened kernel classes lose), H (b) a split through the second pass's files, I (cq0's shape, a KILL from the entry before the `\catcode` change), J (review 12's EscapeK.v and cp0/cp1 shape: a KILL, and under version 12's fold points a PASS that `pass_meaning` refutes) and K (a decision before the body start: `DecAfterBody` discriminates). A, B and E (TwinsHalt's and ReachesBody's refutations) are still on version 12's statements. Each toy's twin is its own instance of the abstract relation. Which weakening each section catches is measured (§7's discrimination table) Version 14, part 2a: every version 13 section is a version 13 record (*13 names, AI0c.v §10d; version 12's with `DesignRequirements13`), each toy's decision returns its own calls and `dout` its version 13 twin as returns; §B's toy is Toy.v's, whose `twinK` is now empty. |
+| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones |
+| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements |
+| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence |
+| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality |
+| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.582-717): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements) |
+| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
 | [`LoopTable.v`](LoopTable.v) | the protocol loop on all 340 pass sequences of length 1 to 4. The expected values were generated by [`gen_loop_table.py`](gen_loop_table.py), which runs the oracle's own code, held verbatim in [`oracle_excerpt.py`](oracle_excerpt.py) |
-| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36) |
-| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach (61 since version 14, part 2a; 56 at part 1, 55 at version 13), with its full type; and a definitional equation for every definition they reach (489 since version 14, part 2b; 423; 392; 378), computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `~/.cache/lp-ai0c/v14/p2a/gen/`, `~/.cache/lp-ai0c/v14/p2b/gen/`). 691 bindings and 489 equations: 1180 statements (part 2a: 511, 423, 934; part 1: 415, 392, 807; version 13: 388, 378, 766) [M: `~/.cache/lp-ai0c/v14/build-worktree-p2b.out`] |
-| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (691; 511 at version 14, part 2a; 415 at part 1; 388 at version 13), one per line, which stage 3 compares exactly |
-| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (550; 484 at version 14, part 2a; 448 at part 1; 433 at version 13), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
+| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); unchanged in version 14 |
+| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`). 691 bindings, 61 of them eliminators, and 489 definitional equations: 1180 statements (1161 Props, 19 Types), pinning 550 names (version 13: 388 bindings, 55 eliminators, 378 equations, 766 statements, 433 pins) [M: `~/.cache/lp-ai0c/v14/build-worktree-e4643f91.out`] |
+| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (691; 388 at version 13), one per line, which stage 3 compares exactly |
+| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (550; 433 at version 13), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
 | [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled |
-| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s header and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte and runs the precision and completeness checks; prints the scan's LIMIT lines; refuses CoInductive, CoFixpoint and `cofix` anywhere and runs the eliminator-name and Local belts again on the comment-blanked text (version 13); elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation (version 13); computes in Coq what the statements reach and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c, version 13); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7).; since version 14, part 3, refuses any cycle in the pin graph and any equation that is an alias of a constant (review 13, R13T-1), any Global command and any option command options.allow does not list (trust item 13), and compares twin/errs.txt with G.roots in every copy and with precision_check.py's output where pdftex.web is found. Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
-| [`twin/gscan.py`](twin/gscan.py) | reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries that the decision spans' routines (since version 13 `line_break` and `vert_break`) and every routine they call assign, outside allocation; fails on its own RECALL check; method in its header (§5). Since version 13 G is evidence of what a decision span writes, not part of `twin`'s definition |
+| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; prints the LIMIT lines (the scan's two, `dout`'s capacities clause); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
+| [`twin/gscan.py`](twin/gscan.py) | reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries that the decision spans' routines (since version 13 `line_break` and `vert_break`) and every routine they call assign, outside allocation; fails on its own RECALL check; method in its header (§5). G is evidence of what a decision span writes, against which `KeepsCall` is checked, not a definition |
 | [`twin/G.txt`](twin/G.txt) | gscan.py's output: 143 routines (124 layout, 19 input side), 223 of 568 globals (208 [L], 15 [I]), 4 eqtb assignment sites, each global with its declaration and assignment lines [M: its header]; build.sh re-runs the scan and compares this file byte for byte where pdftex.web with the pinned sha256 is found, else prints a LIMIT line |
-| [`twin/G.roots`](twin/G.roots) | version 13: the committed manifest of the scan's ROOTS, STOP and INPUT sets, which must be G.txt's three header lines in every copy, and from which precision_check.py's completeness check starts |
+| [`twin/G.roots`](twin/G.roots) | version 13: the committed manifest of the scan's ROOTS, STOP and INPUT sets, which must be G.txt's and (version 14) errs.txt's three header lines in every copy, and from which precision_check.py's completeness check starts |
 | [`twin/precision_check.py`](twin/precision_check.py) | a second check, sharing no code with gscan.py, that every entry G.txt prints is an assignment of that global in that routine's body and not a local's, and (version 13) that its own call graph from G.roots reaches exactly the closure G.json lists; build.sh runs it beside the scan; and (version 14, part 3) given a fourth argument, writes twin/errs.txt |
 | [`twin/pdftex.web.sha256`](twin/pdftex.web.sha256) | the sha256 of the pdftex.web the scan reads (not in the repository) |
 | [`twin/errs.txt`](twin/errs.txt) | version 14, part 3 (brief §3; review 13, R13T-2, R13P-2): the ERROR SITES of the decision spans' closures, mechanical: every routine of the layout closure and the input side (precision_check.py's own call graph from G.roots) that calls error, pdf_error, succumb, overflow, fatal_error, confusion or char_warning, with the pdftex.web lines of each call (28 layout and 8 input-side routines); evidence of which spans can raise an error that halts the run (a DHalt), not a definition; compared with G.roots in every copy, byte for byte with precision_check.py's output where pdftex.web is found |
@@ -234,106 +248,106 @@ ran the local TL2026 pdflatex on tiny test files of their own.
     (R12W-3); font and string numbers shifting under (A1) (R12W-4); a tail-recursive loop's
     iterations twins of each other (R12W-5); pdfTeX's own copies classified two ways (R12W-6);
     and G's roots checked only for self-consistency (R12T-2).
-- **Version 13 answers all 14** (§2), and changes approach (brief §0): it states what PASS and
-  KILL are MEANT to say, as definitions and theorems, and fixes the class of each gap rather than
-  its instance. It is machine-checked with the spike's pinned Coq 8.18.0 by `./build.sh` (§7), in
-  three copies of this commit's tree but NOTE.md (tree `2c88f27c`, the candidate `c6d211b8`)
-  [M: `~/.cache/lp-ai0c/v13/`, rc=0 in each]:
-  - the worktree: `build-worktree-c6d211b8.out`, `ALL OK`;
-  - a fresh `git archive`: `build-fresh-archive-c6d211b8.out`, `ALL OK EXCEPT h2.sha256's
-    provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot
-    see 15c59737 here`;
-  - a `git clone --shared` checkout: `build-clone-shared-c6d211b8.out`, `ALL OK`.
+- **Version 13 answered all 14** (§2; `032e05d6`; its builds: `~/.cache/lp-ai0c/v13/`, rc=0 in
+  each, on the candidate `c6d211b8`: the worktree and a `git clone --shared` checkout `ALL OK`, a
+  fresh `git archive` `ALL OK EXCEPT` the two provenance items). It changed approach (brief §0):
+  it stated what PASS and KILL are MEANT to say, as definitions and theorems, and fixed the class
+  of each gap rather than its instance.
+- **Review 13 judged version 13 NOT READY in three of its four lenses** (`032e05d6`) [R:
+  `~/.cache/lp-ai0c/v13/wf_result.json`, keys `closure`, `killmeaning`, `passmeaning` and `trust`,
+  their verdict and severity fields; its scratch `~/.cache/lp-ai0c/review13/`].
+  - The closure lens judged it "CLOSED WITH THREE LOWS. I found no wrong verdict and no HIGH or
+    MEDIUM finding": review 12's 14 findings closed or moot, 41 earlier plant rows as wanted on
+    `032e05d6`, and R13C-1, R13C-2, R13C-3 (LOW).
+  - The killmeaning lens judged it "NOT READY. One MEDIUM (R13K-1) and one LOW (R13K-2). I found
+    no wrong verdict."
+  - The passmeaning lens judged it "NOT READY": one HIGH (R13P-1), proved in Coq on a toy and
+    measured on constructed .tex files in D1, D2 and D3, and two LOW (R13P-2, R13P-3).
+  - The trust lens judged it "NOT READY, with two LOW findings. No wrong verdict": R13T-1, R13T-2.
+
+  That is 10 findings: 1 HIGH, 1 MEDIUM and 8 LOW. R13P-1, R13T-2, R13P-2 and R13C-2 are four
+  sides of one class, a decision whose span halts the run [I]. Every finding limits what PASS or
+  KILL MEAN, or what the build PINS:
+  - **A decision that halts inside its span** (R13P-1, HIGH; R13T-2, R13P-2, R13C-2, LOW).
+    Version 13's pdfTeX_L jumped only from a decision RETURN its run had reached to a twin of it.
+    So where a legal decision HALTS the run inside its span (vert_break's infinite-shrink error,
+    in D3 and in D2's insertion split; char-warning-pdftex.ch's error under
+    `\tracinglostchars>2` in D1's hyphenation) that outcome was in no pdfTeX_L run, and where
+    pdfTeX's own decision halts, neither was any other decision of that call: review 13's
+    vs1/vs0, fn1/fn0 and hy1/hy0 (rc 1 against rc 0) and its HaltSpan.v, and the converse, t0/t1
+    (pdfTeX's own decision returns and compiles, another halts). PASS's "every legal layout" was
+    false there and the KILL could not fire; NOTE's halting-span LIMIT named two causes of the
+    class where every error the span raises is one, change-file code included, and it had no
+    sentinel and no build LIMIT line.
+  - **One segment per summary** (R13K-1, MEDIUM). Every alternative of an `EndsAlt` had to halt
+    before the same segment end, and the fold carried one abstract state, so on rg0/rg1's real
+    shape (rg1 halts at the `\errmessage` after the paragraph, rg0 ships the page) every treatment
+    was Outside with no DecisionSplit (GRAY), and version 12's KILL form without its split
+    conjunct held under version 13's class (review 13's RG.v, RG2.v).
+  - **Strengths not told apart** (R13K-2, LOW): no sentinel or plant separated the two KILL
+    strengths, and NOTE §6 did not say that a cause-only document is GRAY under a verdict-only
+    ruling.
+  - **Discrimination evidence** (R13C-1, R13C-3, LOW): no sentinel tested `LTwinsHalt` (its
+    weakening lt2 was refused at Check.v's pin alone), no row recorded it or `DecAfterBody`, and
+    §7's plant table gave rows their group's description.
+  - **Twin's "exactly"** (R13P-3, LOW): D1's span includes post_line_break's hpack and
+    append_to_vlist, so its returns differ in more than the list said; a citation was one line
+    off.
+  - **Two equations naming each other** (R13T-1, LOW): the vacuous-pin refusal caught only a
+    self-reference, so review 13's P1 (an equation renaming `agrees_with`'s body into another
+    pinned name, each equation naming the other) changed PASS clause (2) and ended ALL OK.
+- **Version 14 answers all 10** (§2) by closing both classes (brief §0): a decision is taken at
+  its CALL, and a call's outcomes are its returns AND the halts its span's code makes under a
+  legal decision, so the halting-span LIMIT is part of the semantics; and a summary case may
+  BRANCH, the fold carrying a finite set of abstract states. The meaning statements keep their
+  form and are re-proved with no Obligation added. It is machine-checked with the spike's pinned
+  Coq 8.18.0 by `./build.sh` (§7), in three copies of this commit's tree but NOTE.md (tree
+  `b0c750a8`, the candidate `e4643f91`, not on any branch) [M: `~/.cache/lp-ai0c/v14/`, rc=0 in each]:
+  - the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-e4643f91.out`, `ALL OK`, rc=0, 6:48.69 wall, 383.95 s user;
+  - a fresh `git archive` of `e4643f91`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-e4643f91/`): `build-fresh-archive-e4643f91.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 6:19.29 wall, 364.07 s user;
+  - a `git clone --shared` checkout of `e4643f91`, sparse to those two directories (`clone-e4643f91/`): `build-clone-shared-e4643f91.out`, `ALL OK`, rc=0, 5:03.16 wall, 291.20 s user.
 
   What the build proves and checks:
   - §10's theorems hold for every instantiation that meets the Obligations. The headline
     corollaries take ADR-015's world premise (`Proofs.v`).
-  - **PASS means what it is meant to** (version 13; §1.7). Where a treatment decides d with
-    (v, e), every pdfTeX_L run of d's protocol (any legal decision at every decision call, on
-    every pass, with LoopRel's continuation) has the graded outcome (v, e), and they all have one
+  - **PASS means what it is meant to, halting layouts included** (§1.7). Where a treatment
+    decides d with (v, e), d's pdfTeX_L protocol has an outcome, every pdfTeX_L run of it (a
+    legal decision at every decision call, whether its span returns or halts, on every pass,
+    with LoopRel's continuation) has the graded outcome (v, e), and they all have one
     (`pass_meaning`, for every treatment, every admissible (Inv, `same_obs`) and every legality;
-    `ai0c_pass_meaning` for every member a PASS lists). No case of its proof failed, so no escape
-    class is named for it. Since version 14, part 2a, a decision whose span halts the run is in
-    pdfTeX_L too (a DHalt outcome of its call, §1.7), so version 13's halting-span LIMIT is gone.
-  - **A KILL is a layout split, by definition** (version 13; §1.7). `ai0c_kill_stmt` holds
-    `DecisionSplit` d as a conjunct: two legal decisions at one decision return reached on a pass
-    d's pdfTeX_L protocol runs lead to different graded outcomes. Its "every treatment is
-    Outside" conjunct is a theorem of the others (`kill_of_decision_split`,
-    `kill_iff_decision_split`), with no Obligation added. The verdict-only strength is stated
-    beside it (`DecisionSplitV`, `ai0c_kill_v_stmt`, `kill_v_iff_decision_split`): the protocol
-    grades (rc, pdf), and the cause is reported beside it (R12K-2; §6).
-  - **The kernel class is the alternative-outcome class** (version 13; §1.7). A summary may end
-    a pass with a finite set of alternatives, each stating only what LoopRel consumes of that
-    pass in its role (`EndsAlt`, `Alt`), and the loop decides only where every alternative's
-    continuation decides the same (verdict, cause) (`loop_dec`, `over_alts_iff`). Version 12's
-    ends are its one-alternative cases (`loop_one_alt`, `sound_one_alt`, `res_one_alt`).
-    `retry_sound`, `decider_exact` and the corollaries are re-proved.
-  - **Version 14, part 1: the kernel class is the branching class** (review 13, R13K-1; §1.7).
-    A summary case may branch (`Branches` over `BPost` and `BEnd`): sound where ONE branch
-    describes the run, so layouts whose runs halt in different segments can be summarized; the
-    fold carries a worklist of (frames, abstract state) items with one shared fuel and ends a
-    pass with every leaf's alternatives. `main`, the traces, `kpass_exact`, `pass_meaning` and
-    the rest are re-proved with no Obligation added, version 13's ends are its one-branch cases
-    (`sound_one_branch`, `res_one_branch`, `fold_one_path`), and what the class still cannot
-    express is stated (§1.7).
-  - **Version 14, part 2a: decisions are taken at their calls** (review 13, R13P-1, R13T-2,
-    R13P-2, R13P-3; §1.7, §5). The trusted field `dcall` marks each decision call and `dout`
-    REPLACES `twin`: a call's outcomes are its returns and its halts inside the span (change-file
-    errors included). pdfTeX_L jumps from a call to a `doutD` return and a run ends at a DHalt
-    too; the fold is forced at calls (`SegEnd`, `dec_segments_stmt`, `dr_call`); a treatment's
-    case at every call covers every outcome (`CallsCovered`); `DecisionSplit` compares two
-    outcomes of a call. `pass_meaning` and `kill_of_decision_split` (both strengths, both
-    legalities) are re-proved with no Obligation added, and use neither `ObsClosed` nor
-    `same_obs` (measured, §6). The halting-span LIMIT is gone. Split.v's and Sentinels.v's
-    theorems are kept as version 13 records (*13 names) until the next part ports them
-    [M: `~/.cache/lp-ai0c/v14/build-worktree-p2a.out`, ALL OK, rc 0].
-  - **Version 14, part 2b: the sentinels of version 14's classes** (review 13, R13P-1, R13T-2,
-    R13K-1, R13K-2, R13C-1; §5, §6). On a toy family whose calls and returns are distinct
-    (Sentinels.v §L): a halting span in both directions, each a KILL and a version 13 PASS
-    (§L (a), (b)); the forced fold at a call (§L (c)); a cause-only split, GRAY under a
-    verdict-only ruling (§M); RG.v and RG2.v, PASS under version 14's class and every treatment
-    Outside under version 13's (§H (d)), with the pass meaning sentinel; a Stuck return refuting
-    PASS through LTwinsHalt and through CallsCovered, and the split conjunct's sentinel (§A,
-    ported); a call before the body start (§K, ported); §B, §C, §F and Split.v's toy under version
-    14's statements. Every new theorem is bound in Check.v; reach exact; the build's numbers are
-    in its log [M: `~/.cache/lp-ai0c/v14/build-worktree-p2b.out`]. §D, §E, §G, §H (a)-(c), §I and
-    §J remain version 13 (or 12) records, each with what carries its discrimination in version
-    14 (Sentinels.v's header; §6).
-  - **Version 14, part 3: the trust holes and the evidence** (review 13, R13T-1, R13T-2, R13P-2,
-    R13C-1, R13C-3, trust items 3 and 13; brief §3, §4; §5, §7). Stage 3 refuses any cycle in the
-    pin graph and any equation that is an alias of a constant, so review 13's P1 (two equations
-    naming each other) is refused, and with both refusals out (BARE) its PASS-clause change is
-    real (review 13's P1Probe compiles against that tree, not against the control's). Stage 1
-    refuses a Global command and every option command options.allow does not list, on the
-    comment-blanked text. twin/errs.txt lists, from precision_check.py's call graph, every
-    routine of the spans' closures that calls an error routine (28 layout, 8 input side),
-    compared in every copy; twin/errs_ch.txt lists the change files' sites by hand, which the
-    change-file LIMIT line names. The One-grading paragraph (§5) names lg as well as same_obs.
-    The plants: version 13's 348 rows ported (60 whose plant no longer applied moved to version
-    14's text, 3 retired, 28 more whose plant needed version 14's text to keep its catcher, and 13
-    given a new expected line: 11 now refused earlier by version 14's own checks, the alias
-    refusal, the option whitelist or errs.txt's header, and 2 by version 14's counts), review
-    13's plants and version 14's rows, 457 in all, every one as wanted [M:
-    `~/.cache/lp-ai0c/v14/plants/summary.txt`, WRONG=0]; brief §4's discrimination
-    rows each with its layers, and the per-row table with each row's own description (§7). Three
-    builds of the plant candidate end ALL OK (the fresh archive EXCEPT the two provenance items),
-    rc 0 [M: `~/.cache/lp-ai0c/v14/build-*-12b90500.out`]. No theorem is added; the audit finds 27
-    assumptions, all Primitive.
-  - **`twin` is the alternative decision** (version 13; §1.7, §5). Two configurations are twins
-    iff they are returns of the same call of the same decision (D1 line_break, D2 the page
-    builder's choice, D3 vsplit's vert_break) from one configuration under two legal decisions:
-    trusted prose, with the trusted field `dret` marking the returns, each call and return point
-    cited in pdftex.web [R]. Coq sees `twinD` = `twin` /\ both returns of one kind /\ `Keeps`.
-    Legality is a parameter (`LegalAll`, `LegalChosen`); every theorem holds at both.
-  - **Abstraction is forced at every decision** (version 13; §1.7). Every decision return is a
-    segment end (`SegEnd`'s `DecRet`) with no hole open (`dec_segments_stmt`), so every return a
-    pass reaches is a fold state of every kernel run (`dec_fold_state`), and a treatment's body
-    start precedes every decision return of its passes (`DecAfterBody`), proved through
-    `lpath_reroot`, not left as a LIMIT.
-  - **Reached, Inv and the bounds are taken under pdfTeX_L** (pdfTeX's step and the jump to a
-    `twinD`): Inv is exactly what pdfTeX_L reaches (`inv_determinedL`); ObsAdmissible is
-    satisfiable (`lreached_admissible`, `keepsD_admissible`); review 11's CatConflict premise is
-    unsatisfiable (`catD_conflict_unsat`, `endlineD_conflict_unsat`).
+    `ai0c_pass_meaning` for every member a PASS lists).
+  - **A KILL is a split between two outcomes of a decision call, by definition** (§1.7).
+    `ai0c_kill_stmt` holds `DecisionSplit` d as a conjunct: two outcomes of one decision call
+    reached on a pass d's pdfTeX_L protocol runs (pdfTeX's own or a legal decision's, a return or
+    a halt inside the span) have different graded outcomes. Its every-treatment-Outside conjunct
+    is a theorem of the others (`kill_of_decision_split`, `kill_iff_decision_split`), at both
+    strengths (`DecisionSplitV`, `ai0c_kill_v_stmt`) and both legalities.
+  - **Decisions are taken at their calls** (§1.7, §5). The trusted fields `dcall` and `dret` mark
+    the calls and returns of D1 (line_break), D2 (the page builder's champion test and one
+    insertion's choice) and D3 (vsplit's vert_break), each point cited in pdftex.web and printed
+    [M: `~/.cache/lp-ai0c/v14/p4/web/cited_lines.txt`]; the trusted field `dout` gives a call's
+    outcomes under a legal decision, its returns and its halts (any error, fatal error or
+    overflow the span raises, change files included). Coq sees `doutD` (a call, a return of its
+    kind, `KeepsCall`); `twin` and `twinD` are definitions. pdfTeX_L jumps from a call to a
+    `doutD` return, and a run ends where R halts or at a `DHalt` outcome (`LStep`, `LEnds`).
+  - **Abstraction is forced at every decision call** (§1.7). Every call is a segment end
+    (`SegEnd`'s `DecCall`) with no frame open (`dec_segments_stmt`), so every call a pass reaches
+    is a fold state of every kernel run (`call_trace`, `dec_fold_state`); a treatment's case at
+    each such call covers every outcome (`CallsCovered`: a return in one continuing branch's γ, a
+    halt in one end branch's alternative); and no decision call precedes a treatment's body start
+    (`DecAfterBody`, at calls).
+  - **The kernel class is the branching class** (§1.7). A summary case may be `Branches` of
+    continuations (`BPost`) and end alternatives (`BEnd`), sound where ONE branch describes the
+    run; the fold carries a worklist of (frames, abstract state) items with one shared fuel.
+    Version 13's ends are its one-branch cases (`sound_one_branch`, `res_one_branch`), and a
+    kernel without `Branches` folds as version 13's did (`fold_one_path`). What the class still
+    cannot express is stated (§1.7).
+  - **Inv and the bounds are taken under pdfTeX_L**: Inv is exactly what pdfTeX_L reaches
+    (`inv_determinedL`); ObsAdmissible is satisfiable (`lreached_admissible`,
+    `keepsD_admissible`); review 11's CatConflict premise is unsatisfiable for twins and for a
+    call and its return (`catD_conflict_unsat`, `catCall_conflict_unsat`, and their
+    `\endlinechar` forms). The meaning theorems use ObsAdmissible's Inv fields only, neither
+    `ObsClosed` nor a `same_obs` field (measured by plants; an owner decision, §6).
   - A treatment's body starts no later than the last boundary before the step that reads
     the `}` of the main file's unique literal `\begin{document}`. That is before `\begin`'s
     body, `\document`, the .aux read and the hooks (§1.7, F9).
@@ -348,32 +362,36 @@ ran the local TL2026 pdflatex on tiny test files of their own.
     28 Coq tests evaluate it.
   - **PASS (3)'s member conditions** are checked on every pass the protocol may run on a
     member for its kernel: the member reaches its body start (`ReachesBody`) and every pdfTeX_L
-    configuration of its passes halts where its passes halt (`LTwinsHalt`). A kernel that
-    decides a document runs its second pass (`decided_kpass_next`).
-  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7): under version 13's statements
-    a no-layout KILL refuted three ways (C), a PASS over a non-trivial twin with the pass meaning
-    sentinel (D), no flip through `adm_obs_upper` (F), KILLs through a decision split at the page
-    builder entry (G), through the second pass's files (H (b)) and before a `\catcode` change
-    (I), PASSes the weakened kernel classes lose (H (a), (c)), review 12's escape refuted (J) and
-    `DecAfterBody`'s discrimination (K). For each of version 13's conjuncts and bounds, and
-    version 12's and 11's, the measured discrimination table names the theorem that fails under
-    its weakening alone, layer by layer down to Check.v, except `LTwinsHalt` and `DecAfterBody`,
-    which had no row (review 13, R13C-1: `LTwinsHalt` rested on Check.v's pin alone); version 14,
-    part 2b gives each a sentinel (Sentinels.v §A, ported, and §K, ported; §5).
-  - A PASS member is a KILL under NO pair (`pass_excludes_kill`); under equality the KILL never
-    fires (`kill_never_under_eqL`); neither PASS nor KILL speaks of a document the model has no
-    verdict on (`kill_has_verdictL`, `pass_member_has_verdictL`).
+    configuration of its passes halts (`LTwinsHalt`). A kernel that decides a document runs its
+    second pass (`decided_kpass_next`). Since version 14 `LTwinsHalt` is carried twice: on the
+    passes a deciding treatment folds, `CallsCovered` refutes what it refutes (part 2b, [I], §6).
+  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 14's: a halting span
+    in both directions, each a KILL and, under version 13's pdfTeX_L, a PASS (§L (a), (b)); the
+    forced fold at a call (§L (c)); a cause-only split, KILL at the cause strength only and GRAY
+    under a verdict-only ruling (§M); RG.v and RG2.v, decided by a `Branches` case, every
+    treatment Outside under version 13's class, and the pass meaning sentinel (§H (d)); a Stuck
+    return reached by the jump refuting PASS through `LTwinsHalt` and `CallsCovered`, and the
+    KILL's split conjunct (§A ported); a call before the body start (§K ported); §B, §C, §F and
+    Split.v's toy under version 14's statements. Version 13's sections are kept as records. For
+    every weakening brief §4 lists, the measured discrimination table names each layer's
+    refusal down to Check.v (§7); jumps only from returns, `doutD` without its kept items and the
+    legality widened reach no semantic sentinel, nor do `dr_call` or `dr_dec` made True (§6).
+  - A PASS member is a KILL under NO pair (`pass_excludes_kill`), and neither PASS nor KILL
+    speaks of a document the model has no verdict on (`kill_has_verdictL`,
+    `pass_member_has_verdictL`). Equality no longer excludes a KILL: a split between pdfTeX's
+    own return and another decision's halt needs no twin pair (`hl_kill_under_eq`; version 13's
+    `kill_never_under_eqL` is kept as `kill_never_under_eqL13`).
   - On a toy whose io keeps the text, the KILL fires exactly because the decision decides the
-    outcome, over a twin no run of pdfTeX reaches, at either legality (`Split.v`).
+    outcome, over an outcome no run of pdfTeX reaches, at either legality (`Split.v`).
   - The relational protocol loop agrees with the functional one, for every pass function
     that states every triple. The functional one matches the oracle's own code on 340
     sequences, the confirming pass's Outside reason included. Eleven wrong loops are
     refused, each at the expected check (`mutants/`).
   - The scoping's holes can be stated, in LaTeX's measured order. Version 5's None dodge,
     the `\everyeof` escape and the `Some n` re-scan dodge are refused (`Holes.v` tests 6-8).
-  - The Obligations, the DesignRequirements and version 13's Treatment can hold together, with
+  - The Obligations, the DesignRequirements and version 14's Treatment can hold together, with
     PASS, no KILL and the pass meaning, at either legality (`Toy.v`).
-  - **What the build pins** [M: build logs]:
+  - **What the build pins** [M: `~/.cache/lp-ai0c/v14/build-worktree-e4643f91.out`]:
     - Coq's library is the opam switch's: `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH`
       and `OCAMLFIND_CONF` are unset, and `coqc -where` and `coqchk -where` must be the
       switch's `lib/coq`, which the log prints.
@@ -382,81 +400,78 @@ ran the local TL2026 pdflatex on tiny test files of their own.
       126 axioms in their closure, all in Coq's standard library.
     - The belts: no assumption, checker-weakening, search-hiding, locality, file-loading,
       module, notation, hint, class, instance or coercion command in any file, comments
-      included; since version 13 no CoInductive, CoFixpoint or `cofix` either, and the
-      eliminator-name and Local belts run again on each file with its comments and strings
-      blanked, across lines (review 12's pob). No Record, Structure, Class, Inductive,
-      CoInductive or Variant command in any library holds a `:=` but its own.
-    - `Check.v` binds 388 heads: cited theorems, tests, sentinels, record fields, and 55
-      eliminators. With its 378 definitional equations, each of its 766 statements is first
-      elaborated ALONE, with no head in sight, so no hole, untyped binder or unfixed implicit
-      argument can be filled from the head's type. Its comments are read as Coq lexes them, and
-      since version 13 an equation whose right side names its own pinned constant is refused.
-      The heads must be exactly `Check.heads`, and the 433 pinned names exactly `Check.defs`.
-    - Coq then computes what the statements mean (stage 4a): from Check.v's 333 statements
-      but its pins, its search reaches 378 AI0c definitions and fixpoints and 55 inductives
-      and records (132 constructors, 92 of the 137 record fields, each a plain projection, no
-      let in their types), none opaque, and stops at 113 names of h2/coq and Coq's library.
-      Those are exactly the 433 pins; from the pins' own statements it reaches no AI0c object
-      more.
-    - Stage 4c (version 13): each of the 55 inductives and records is pinned by its eliminator
-      binding, and its `_ind`'s type is `Constr.equal` to the scheme Coq generates (15 Prop:
-      Minimality; 40 Type: Induction).
-    - Stage 4b prints one sha256 over the standard library's files that the 68 Coq names the
+      included; no CoInductive, CoFixpoint or `cofix` either, and the eliminator-name and Local
+      belts run again on each file with its comments and strings blanked, across lines (review
+      12's pob). No Record, Structure, Class, Inductive, CoInductive or Variant command in any
+      library holds a `:=` but its own. Since version 14 no Global command, and the 3 option
+      commands on the comment-blanked text are exactly `options.allow`'s.
+    - `Check.v` binds 691 heads: cited theorems, tests, sentinels, record fields, and 61
+      eliminators. With its 489 definitional equations, each of its 1180 statements (1161
+      Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
+      binder or unfixed implicit argument can be filled from the head's type. Its comments are
+      read as Coq lexes them; an equation whose right side names its own pinned constant is
+      refused, and since version 14 so is any cycle in the pin graph (550 pins, 1698 edges, no
+      cycle) and any alias of a constant (11 aliases, each to a constructor or an inductive).
+      The heads must be exactly `Check.heads` (691), and the 550 pinned names exactly
+      `Check.defs`.
+    - Coq then computes what the statements mean (stage 4a): from Check.v's 630 statements
+      but its pins, its search reaches 489 AI0c definitions and fixpoints and 61 inductives
+      and records (143 constructors, 93 of the 156 record fields, each a plain projection,
+      no let in their types), none opaque, and stops at 117 names of h2/coq and Coq's
+      library. Those are exactly the 550 pins.
+    - Stage 4c: each of the 61 inductives and records is pinned by its eliminator binding, and
+      its `_ind`'s type is `Constr.equal` to the scheme Coq generates (19 Prop: Minimality;
+      42 Type: Induction).
+    - Stage 4b prints one sha256 over the standard library's files that the 71 Coq names the
       search stops at come from (14 libraries, which load 214 `.vo` files), and the three
       `.v` files the primitive whitelist is read from. Nothing compares it: a LIMIT.
-    - G: `twin/G.roots` must be `twin/G.txt`'s three header lines (2 roots, 19 stop, 13 input);
-      where pdftex.web with the pinned sha256 is found, gscan.py's recall check passes (1333
-      lines checked, floor 1000; 1742 `:=`, 1729 kept and parsed, 13 blanked), G.txt is its
-      output byte for byte, and precision_check.py confirms 926 of 926 entries and 6 of 6 eqtb
-      site entries and finds from G.roots exactly G.json's closure (124 layout and 19
-      input-side routines, 0 differences). Two LIMIT lines: the scan reads pdftex.web alone
-      (not web2c's change files, nor the C library its routines call), and G.roots, gscan.py
-      and G.txt changed together pass.
-    - The log opens with the sha256 of every source file, the five files of `twin/` among
-      them.
-    - The audit runs Print Assumptions on each of the 2417 constants Coq lists in the eight
-      libraries and on Check.v's 984 names, by fully qualified name. Every assumption used is
-      one of the names Coq's three primitive files declare with `Primitive` (27 of their 59).
-      The Check library's 766 constants must be exactly the bindings checkv.pl parsed.
-  - **348 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v13/plants/summary.txt`, of
-    part 3's candidate `dbd5f468`]:
-    - 314 were refused at the stage meant to catch them (16 of them BARE rows, refused by the
-      checks left in build.sh);
-    - two controls passed, and two rows whose environment build.sh clears left the control's log
-      byte for byte (`R10T2_coqlib_env`, `R11C_T_env`);
-    - six SHA rows and twelve LIMIT rows show what the checks cannot see;
-    - twelve more BARE rows, with the checks they name taken out of build.sh, end ALL OK, as the
-      build they answer did (review 12's pob once the coinductive belt, the blanked-text belt and
-      stage 4c are out; an eliminator name or a Local after a comment once belt0 is out; a
-      vacuous pin once its refusal is out; a callee dropped from G once the completeness check
-      is out; version 12's and 11's).
-
-    Review 12's pob, pob2 and pg, which ended ALL OK on version 12, are refused with their
-    culprits named.
+    - G: `twin/G.roots` must be `twin/G.txt`'s and `twin/errs.txt`'s three header lines (2
+      roots, 19 stop, 13 input); where pdftex.web with the pinned sha256 is found, gscan.py's
+      recall check passes (1333 lines checked, floor 1000; 1742 `:=`, 1729 kept and parsed,
+      13 blanked), G.txt is its output byte for byte, precision_check.py confirms 926 of 926
+      entries and 6 of 6 eqtb site entries, finds from G.roots exactly G.json's closure
+      (124 layout and 19 input-side routines, 0 differences), and its error-site list is
+      twin/errs.txt byte for byte (28 layout and 8 input-side routines calling an error
+      routine). The log prints 5 LIMIT lines: the scan and errs.txt read pdftex.web alone
+      (not web2c's change files, whose error sites twin/errs_ch.txt lists by hand, nor the C
+      library its routines call); G's and errs.txt's co-located files changed together pass;
+      `dout`'s capacities clause; an object changed together with its pin; the standard
+      library's sha256.
+    - The log opens with the sha256 of every source file it reads (26 lines).
+    - The audit runs Print Assumptions on each of the 3280 constants Coq lists in the eight
+      libraries and on Check.v's 1409 names, by fully qualified name (4689 blocks, 1360
+      closed). Every assumption used is one of the names Coq's three primitive files declare
+      with `Primitive` (27 of their 59). The Check library's 1180 constants must be exactly
+      the bindings checkv.pl parsed.
+  - **457 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v14/plants/summary.txt`, of
+    part 3's candidate `12b90500`, whose `.v` files' lines are this commit's]: its last line
+    reads `REV=12b90500 tree=70633a2649b156957265b54afad2f2e9c0bc5f53 rows=457 as-wanted=457 WRONG=0: refused=411, controls ALL OK=2, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=15, BARE rows=46 of which ALL OK=18`. Version 13's rows are ported among them (moved to version 14's text,
+    ported to keep their catcher, or given a new expected line, as part 3's commit `dc21b6ad`
+    says), with review 13's plants and version 14's rows. Review 13's P1, which ended ALL OK on version 13,
+    is refused at the pin-graph check with its culprit named, and with that check out at the
+    alias check.
 - **Not claimed.**
   - That a kernel for pdfTeX meeting the Obligations exists.
   - That a real AI-7 `step*` can meet `ai7_agrees_stmt` and `lev_coherent_stmt`, or define
-    scan's flag, `dret` and the twin relation as stated.
-  - Which `same_obs` the Treatment uses. Inv is determined by `twinD` under pdfTeX_L, and no
-    verdict depends on the choice between the bounds (`pass_excludes_kill`; §6), but part (3)
-    must commit to one before any battery is graded. That the KILL is about LAYOUT rests on
-    `twin` meaning what AI0c.v §3 says: two returns of one decision call under two legal
-    decisions (§1.7, §5).
+    scan's flag, `dcall`, `dret` and `dout` as stated.
+  - Which `same_obs` the Treatment uses, if any. Inv is determined under pdfTeX_L, and the
+    meaning theorems use no `same_obs` field (§6), but part (3) must commit to one before any
+    battery is graded unless the owner drops it (§6). That the KILL is about LAYOUT rests on
+    `dout` meaning what AI0c.v §3 says: the outcomes of one decision call under legal decisions
+    (§1.7, §5).
   - That D4's search finds every place a layout routine chooses by cost or badness, and that
-    `dret` marks every return of D1-D3: both are readings of pdftex.web, not proofs [I]. G is
-    evidence for `Keeps`, not a definition; its recall, precision and completeness checks
-    bound how it can be wrong, but it reads pdftex.web without web2c's change files and the C
-    library (two LIMITs, §5, §7).
-  - That a decision whose span halts the run is covered: since version 14, part 2a, it is: such
-    a decision is a DHalt outcome of its call (`dout`, `doutD`), a pdfTeX_L run ends there
-    (`LEnds`), and the KILL compares it (`DecisionSplit` over call outcomes; §1.7). What is
-    trusted instead is `dcall`'s and `dout`'s prose (§5), and the capacities clause (§6).
+    `dcall` and `dret` mark every call and return of D1-D3: readings of pdftex.web, not proofs
+    [I]. G and `twin/errs.txt` are evidence for `KeepsCall` and for `dout`'s halts, not
+    definitions; their checks bound how they can be wrong, but they read pdftex.web without
+    web2c's change files and the C library (LIMITs, §5, §7), whose error sites
+    `twin/errs_ch.txt` lists by hand.
+  - That the capacities clause holds: overflow outcomes are trusted out by `dout`'s definition
+    and printed as a build LIMIT line (§6).
   - That every two pdfTeX_L protocol runs with different outcomes give a DecisionSplit (the
     converse of `split_runs`): not proved, and no theorem needs it [I].
-  - That `dr_dec`'s weakening ALONE is caught by a sentinel: measured, only by
-    `pass_meaning`'s proof and the design proofs' shape, then Check.v (§7); and that the
-    KILL's split conjunct alone is caught by a sentinel: only by Proofs.v's KILL theorems and
-    Check.v (§7).
+  - That every weakening is caught by a semantic sentinel: jumps only from returns, `doutD`
+    without its kept items, the legality widened, and `dr_call` or `dr_dec` made True reach none
+    (§6, §7).
   - How many real documents the GRAY classes take. Rule (a)'s cost on real documents is
     unmeasured (§6).
   - That a change to an object made TOGETHER with its pin is seen: it passes every stage,
@@ -467,9 +482,10 @@ ran the local TL2026 pdflatex on tiny test files of their own.
     checkv.pl's stripper is version 11's: the constants' comparison sees only constants
     (row V12_pc1_import_L2, §7). Stand.v, each statement elaborated without the Import,
     stays what pins the statements.
-  - That Sentinels.v §A, §B and §E hold of version 13's statements: they are still on version
-    12's (`*12` names); ReachesBody and LTwinsHalt are version 13's forms of what they refute.
-  - Version 13 has not been reviewed yet.
+  - That Sentinels.v §E holds of version 14's statements: it is kept as version 12's record
+    (§6); §D, §G, §H (a)-(c), §I and §J are version 13 records, each with what carries its
+    discrimination now (Sentinels.v's header).
+  - Version 14 has not been reviewed yet.
 
 ## 1. The design, in seven points
 
@@ -509,36 +525,36 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      can hole a macro's second argument (test 2). The hole is tied by tokens, not by a
      scan, so a segment that resumes after the page builder can hole an argument scanned
      before it (test 3).
-   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.1516). AI-7's `scan`
+   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.1823). AI-7's `scan`
      carries a flag: TRUE iff some token of this argument was TOKENIZED during this scan,
      that is, get_next made it from a file or terminal line (state ≠ token_list), not from
-     a token-list level (AI0c.v l.462-469). The flag is trusted, like `scan` itself (§5). A
+     a token-list level (AI0c.v l.507-514). The flag is trusted, like `scan` itself (§5). A
      scan in the segment whose flag is true and whose tokens decode to the argument's is a
-     `TokScan` (l.1260), and the table is stated there: all 256 catcodes and `\endlinechar`
+     `TokScan` (l.1526), and the table is stated there: all 256 catcodes and `\endlinechar`
      are the ones the kernel declared (`env_holds`). It is read at the scan's end, which is
      exact for catcodes, since macro_call scans without expansion.
    - **Arguments scanned in their own segment** (`arg_scan = Some n`): the n-th scan after
-     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.1247),
+     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.1513),
      AND every scan in the segment that tokenized these tokens meets the declared table
-     (`TokScansHold`, l.1265). Version 6 checked the table only at the scan `Some n` names.
+     (`TokScansHold`, l.1531). Version 6 checked the table only at the scan `Some n` names.
      Naming a later token-list re-scan of equal tokens, which every
      `\DeclareTextFontCommand` command makes through `\text@command`, then left the file
      scan's table unstated (review 6, R6C-4). `Holes.v` test 8 refuses that declaration
-     with a wrong table and admits it with the right one (l.668, l.689).
+     with a wrong table and admits it with the right one (l.671, l.692).
    - **Arguments declared scanned before the segment** (`arg_scan = None`): admissible only
      if no scan in the segment that stores those tokens tokenized any of them (`NoTokScan`,
-     AI0c.v l.1273). So a kernel cannot declare None for an argument whose tokens the engine
+     AI0c.v l.1539). So a kernel cannot declare None for an argument whose tokens the engine
      tokenizes during a scan in the segment; a token tokenized in the segment BEFORE the
-     scan that stores it does not count (exception 1 below; AI0c.v l.1494-1500; review 7,
+     scan that stores it does not count (exception 1 below; AI0c.v l.1801-1807; review 7,
      R7C-4 (b)). Version 6 asked instead whether a FILE level was on top at the scan's end.
      A scan delimited by a token of `\everyeof`'s list, which next_line pushes above the
      file when it ends (catchfile's `\CatchFileDef` pattern), escaped that test (review 6,
-     R6M-5); `Holes.v` test 7 refuses it now (l.615). Version 5's dodge, an earlier push of
+     R6M-5); `Holes.v` test 7 refuses it now (l.617). Version 5's dodge, an earlier push of
      equal tokens, stays refused (test 6).
    - Both rules tie by tokens, so they also refuse a truthful declaration when another
      argument with equal tokens is tokenized in the same segment under another table; the
      kernel then cuts the segment there (completeness only).
-   - **What the table rule does not state** (AI0c.v l.1504-1515):
+   - **What the table rule does not state** (AI0c.v l.1811-1822):
      1. a look-ahead token made by `\futurelet` or `\@ifnextchar` before the scan began and
         scanned from a backed-up list, for `Some` and `None` alike (the scan that stores it
         tokenized nothing);
@@ -569,7 +585,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      only pops that happened.
    - Every segment's summary stops at such a pop (`SegEnd`).
    - AI-7's stack events must agree with the stack's height on every step of a job
-     (`lev_coherent_stmt`, AI0c.v l.1439). The step condition is `HeightStep` (l.711), which
+     (`lev_coherent_stmt`, AI0c.v l.1746). The step condition is `HeightStep` (l.839), which
      part (3)'s invariant must also meet on every step from it (§1.7). With heights
      coherent, the first pop at depth d after a push at depth d is that level's own. The
      exception is a step that hides a matched pop and push, which only lengthens what a
@@ -595,184 +611,184 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      `FaithfulEngine` also asked for SOME outcome (a verdict, a timeout or a refusal) on
      every document the model decides. No theorem used it, and it is false for an oracle
      relation that records only the runs made, such as a battery's grades (review 6,
-     R6M-8). Version 7 dropped it (AI0c.v l.316-327), so `FaithfulEngine` is
-     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1222-1224,
+     R6M-8). Version 7 dropped it (AI0c.v l.352-363), so `FaithfulEngine` is
+     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1512-1514,
      `exact (H d)`), and for such a relation it says nothing about a document nobody ran.
 7. **PASS and KILL say what they are meant to.** PASS(d): some treatment decides d, and then
    every legal layout of d gives the graded outcome the treatment gives, so layout cannot
-   change the verdict or the cause. KILL(d): d's graded outcome depends on a layout decision,
-   two legal decisions at one decision point leading to different graded outcomes, and hence
-   every treatment is Outside. Version 13 states both in Coq (AI0c.v §10c) and proves the rest
-   (brief §0). A treatment (`Treatment Inv same_obs K`, AI0c.v l.2544) is a kernel that meets
-   the Obligations and the DesignRequirements, is pinned, starts its body before every
-   decision return of its passes, and whose γ, occurrence predicate and cached keys are closed
-   under `same_obs` on `Inv`, toward every twin from which some pdfTeX_L run halts. PASS (3)
-   adds two conditions on each member it lists, on the member's own passes (below).
-   - **Why version 13 changes approach** (brief §0). Reviews 10, 11 and 12 each found the next
-     gap between a hand-made approximation and what PASS and KILL are meant to say: the kernel
-     class asked more than the protocol consumes (R11F-1, the first pass's error; R12K-1, an
-     ungraded pass's rc bit); `twin`, defined as what a twin may differ in, was too large or
-     too small in a new way each round (R10F-*, R11F-2, R11F-3, R11X-1, R12W-2..6, R12C-3,
-     R12T-2); and abstraction was forced only at page builder entries, so a layout decision
-     copied before the next entry escaped (R12C-1 = R12W-1). Version 13 fixes the class, not
-     the next instance: it states the two meanings directly and derives the rest, and where a
-     meaning theorem could not be proved the obstacle would be the remaining escape class. None
-     was found for `pass_meaning`; the classes that remain were named (§6: the halting-span
-     LIMIT, which version 14, part 2a, removes, and the capacities clause).
-   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.2611) says it: where K
-     decides d, d's pdfTeX_L protocol (`LProtocol`, l.2579: the oracle's loop, LoopRel, over
-     `LPass`, l.2573, a pdfTeX_L run of a pass that halts) has an outcome, every run of it has
-     K's (the verdict, and for KNotReady the cause: `graded_as`, l.2598), and all of them have
-     ONE (verdict, cause). `pass_meaning` (Proofs.v l.2884) proves it of every treatment, under
-     every admissible (Inv, `same_obs`), at every legality, with nothing admitted and no
-     Obligation added; `ai0c_pass_meaning` (l.2907) gives it for every member a PASS lists.
-     pdfTeX's own protocol is one of the runs (`protocol_lprotocol`, l.2826). A pdfTeX_L run
-     takes any legal decision at every decision call, on every pass, its later decisions
-     included, and LoopRel's continuation from the files each pass leaves.
-   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.2627): on a
-     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.2590, over `LLoopPass`,
-     l.2584), a configuration c that a pdfTeX_L run of the pass reaches and a `twinD` c' of c
-     have different graded outcomes (`GradedIn`, l.2383: pdfTeX's own continuation from each,
-     the protocol going on by `LoopAfter` from the files it leaves). `ai0c_kill_stmt`
-     (l.2643) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\ every treatment
-     Outside, and the last conjunct is a theorem of the others (`kill_of_decision_split`,
-     `kill_iff_decision_split`, Proofs.v l.2923, l.2937): a DecisionSplit is two pdfTeX_L
-     protocol runs with different outcomes (`graded_lprotocol`, l.2844; `split_runs`,
-     l.2863), which `pass_meaning` forbids wherever a treatment decides d. So a KILL can never
-     hold without a layout split, whatever the kernel class misses (R12K-1's family). The
-     verdict-only strength is `DecisionSplitV` (AI0c.v l.2634) and `ai0c_kill_v_stmt`
-     (l.2652), with `decision_split_of_v` (Proofs.v l.2950), `kill_v_iff_decision_split`
-     (l.2957) and `kill_v_killL` (l.2970): see "Two strengths of the KILL" below.
-     - Where this departs from the brief: the brief's DecisionSplit takes the twin "in Inv,
-       related by same_obs" and the pass by `RunsAs`. Here the split names no observer
-       equivalence and no body start, and the pass is one the pdfTeX_L protocol runs: it is a
-       property of d and pdfTeX_L alone [R: AI0c.v l.2627]. ObsAdmissible, which the KILL
-       asks, puts c' in Inv and in c's `same_obs` class (`adm_inv_lower`, `adm_obs_lower`);
-       every decision return a pass reaches is at or after a treatment's body start
-       (`DecAfterBody`, below); and `RunsAs`'s passes are pdfTeX_L passes (`pass_lpass`,
-       Proofs.v l.2796), so the brief's form is a special case, and the KILL also counts a
-       dependence that shows only after an earlier alternative decision.
+   change the verdict or the cause, a layout whose decision halts the run included. KILL(d):
+   d's graded outcome depends on a layout decision, two outcomes of one decision call leading
+   to different graded outcomes, and hence every treatment is Outside. Version 13 stated both
+   in Coq and proved the rest (brief §0); version 14 keeps the statements' form over a
+   pdfTeX_L whose decisions are taken at their CALLS, with a call's halts among its outcomes,
+   and over the branching kernel class (review 13, R13P-1, R13K-1; brief §0). A treatment
+   (`Treatment Inv same_obs K`, AI0c.v l.2987) is a kernel that meets the Obligations and the
+   DesignRequirements, is pinned, has γ, occurrence predicate and cached keys closed under
+   `same_obs` on `Inv` toward every configuration from which some pdfTeX_L run ends
+   (`ObsClosed`, l.2939), starts its body before every decision CALL of its passes
+   (`DecAfterBody`, l.2951), and whose case at every decision call it can reach covers every
+   outcome of the call (`CallsCovered`, l.2978). PASS (3) adds two conditions on each member
+   it lists, on the member's own passes (below).
+   - **Why version 13 changed approach, and what version 14 fixed** (brief §0). Reviews 10, 11
+     and 12 each found the next gap between a hand-made approximation and what PASS and KILL are
+     meant to say: the kernel class asked more than the protocol consumes (R11F-1; R12K-1);
+     `twin`, defined as what a twin may differ in, was too large or too small in a new way each
+     round (R10F-*, R11F-2, R11F-3, R11X-1, R12W-2..6, R12C-3, R12T-2); and abstraction was
+     forced only at page builder entries (R12C-1 = R12W-1). Version 13 fixed the class, not the
+     next instance: it stated the two meanings and derived the rest, and named what remained as
+     LIMITs (the halting-span LIMIT and the capacities clause). Review 13 found the classes those
+     still left: a decision whose span HALTS the run was in no pdfTeX_L run (R13P-1, R13T-2,
+     R13P-2, R13C-2), and a summary described ONE segment, so layouts halting in different
+     segments could not both be summarized (R13K-1). Version 14 makes the halt an outcome of the
+     call and lets a case branch; the halting-span LIMIT becomes part of the semantics, and what
+     the class still cannot express is stated (below). What remains trusted out is the
+     capacities clause (§6).
+   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.3056) says it: where K
+     decides d, d's pdfTeX_L protocol (`LProtocol`, l.3022: the oracle's loop, LoopRel, over
+     `LPass`, l.3016, a pdfTeX_L run of a pass that ENDS, at R's halt or at a `DHalt` outcome of
+     a call it reaches, `LEnds`, l.2609) has an outcome, every run of it has K's (the verdict,
+     and for KNotReady the cause: `graded_as`, l.3041), and all of them have ONE (verdict,
+     cause). `pass_meaning` (Proofs.v l.4515) proves it of every treatment, under every
+     admissible (Inv, `same_obs`), at every legality, with nothing admitted and no Obligation
+     added; `ai0c_pass_meaning` (l.4537) gives it for every member a PASS lists. pdfTeX's own
+     protocol is one of the runs (`pass_lpass`, `protocol_lprotocol`, l.4398, l.4407). A
+     pdfTeX_L run takes any legal decision at every decision call, on every pass, its later
+     decisions included, and LoopRel's continuation from the files each pass leaves.
+   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.3084): on a
+     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.3033, over `LLoopPass`,
+     l.3027), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
+     (`COut`, l.2579: pdfTeX's own, `OwnOut` l.2571, from R alone, or a `doutD` one; a return or
+     a halt inside the span) have different graded outcomes (`GradedOut`, l.3066: a return's is
+     its `GradedIn`, l.2798, pdfTeX's continuation from it with the protocol going on by
+     `LoopAfter`; a halt's is the pass ending there, its (rc, pdf, err, files), then LoopRel).
+     `ai0c_kill_stmt` (l.3100) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\
+     every treatment Outside, and the last conjunct is a theorem of the others
+     (`kill_of_decision_split`, `kill_iff_decision_split`, Proofs.v l.4552, l.4566): a
+     DecisionSplit is two pdfTeX_L protocol runs with different outcomes (`graded_out_lprotocol`,
+     l.4460; `split_runs`, l.4482), which `pass_meaning` forbids wherever a treatment decides d.
+     So a KILL can never hold without a layout split, whatever the kernel class misses. The
+     verdict-only strength is `DecisionSplitV` (AI0c.v l.3091) and `ai0c_kill_v_stmt` (l.3109),
+     with `decision_split_of_v`, `kill_v_iff_decision_split` and `kill_v_killL` (Proofs.v
+     l.4579, l.4587, l.4600): see "Two strengths of the KILL" below.
+     - The split names no observer equivalence and no body start, and the pass is one the
+       pdfTeX_L protocol runs: it is a property of d and pdfTeX_L alone [R: AI0c.v l.3084].
+       Every decision call a pass reaches is at or after a treatment's body start
+       (`DecAfterBody`), so the KILL also counts a dependence that shows only after an earlier
+       alternative decision.
      - Whether every two pdfTeX_L protocol runs with different outcomes give a DecisionSplit
        (the converse of `split_runs`) is not proved [I: by a hybrid of the two runs, jump by
        jump; no theorem here needs it].
-   - **`twin` is the alternative decision** (AI0c.v §3, the `twin` field, l.603). `twin lg c
-     c'` holds iff c and c' are RETURNS OF THE SAME CALL of the same D_i FROM ONE
-     CONFIGURATION, under two decisions legal by lg. Nothing else: no alignment on the input,
-     no list of what a twin may differ in, no copies axis, because everything downstream of a
-     return is the twin's own run, computed by pdfTeX's code, and every return is a fold state
-     of every treatment (below). The trusted field `dret` (AI0c.v l.492, beside `pb`) marks
-     the returns, each call and return point cited in pdftex.web and re-read in this part [M:
-     every cited line printed, `~/.cache/lp-ai0c/v13/p4/web/dret_lines.txt`]:
-     - D1 (`DLine`): line_break (pdftex.web l.24195), whose span is "Find optimal
-       breakpoints" (l.24200, the module l.25445-25490) and post_line_break (called at
-       l.25767, declared at l.25781), returns to its caller after its last statement,
-       `pack_begin_line:=0` (l.24204): to end_graf (l.29990) or to init_math (l.30616), its
-       only two callers;
-     - D2 (`DPage`): inside build_page (l.28104), at each legal page breakpoint p that the
-       page builder tests ("Check if node p is a new champion breakpoint", the module
-       l.28253-28278, used at l.28152-28154, entered only where pi < inf_penalty, l.28254),
-       the test returns at fire_up(p)'s call (l.28274) where it fires and at the statement
-       after the module (l.28155) where it does not; and where an insertion is appended to the
-       current page ("Append an insertion", l.28302-28324), the choice between the whole
-       insertion (l.28317-28319) and a split ("Find the best way to split the insertion",
-       l.28365-28380, vert_break at l.28371) returns at that choice's end (l.28322);
-     - D3 (`DSplit`): vsplit's vert_break (declared at l.27588) returns to vsplit at l.27742,
-       vert_break's only other caller being the insertion split (l.28371).
-
-     Four of part 2a's citations here were off and are corrected in AI0c.v's prose and this
-     NOTE (comments only, line counts kept) [R: the printed lines]: `pack_begin_line:=0` is
-     pdftex.web l.24204, not l.24203; the champion test's module ends at l.28278 and the
-     insertion's at l.28324; the split module starts at l.28365, l.28361 being the TeX part
-     before it; and the D list's fire_up call is l.28274, its test l.28273. Coq sees one part
-     of `twin`: `twinD` (AI0c.v l.2211) = `twin` /\ both configurations decision returns of
-     one kind /\ `Keeps` (AI0c.v l.2146), which
-     since version 13 also keeps `dret`'s value. `DecRet` (l.684) is a boundary (`AtBoundary`'s
-     last disjunct, l.688-690).
-   - **Legality is a parameter** (`Legality`, AI0c.v l.428): `LegalAll`, any legal decision
-     (version 11's D1-D3 list), and `LegalChosen`, a decision pdfTeX's own code takes at that
-     call for some values of the layout parameters it reads (which parameters, is the owner's
-     to name, §6). `twin` takes it as its first argument, and every version 13 definition
-     that reads twin takes it. No proof inspects it, so every theorem holds for whatever
-     relation `twin` gives at a legality; the two instances are stated (`pass_meaning_all`,
+   - **Where the decisions are: dcall, dret and dout** (AI0c.v §3; trusted, §5). `dcall c =
+     Some k` (the field, l.575; its prose l.538-574) iff c is at the CALL of a span of D_k, and
+     `dret c = Some k` (l.537; prose l.517-536) iff the step that produced c RETURNED from one:
+     D1 line_break, D2 the page builder's champion test at a legal page breakpoint and one
+     insertion's whole-or-split choice, D3 vsplit's vert_break. The calls are listed under
+     "Decision calls" below; the returns [R: pdftex.web, each line printed in this part,
+     `~/.cache/lp-ai0c/v14/p4/web/cited_lines.txt`]: D1 after line_break's last statement
+     (`pack_begin_line:=0`, l.24204) to end_graf (l.29990) or init_math (l.30616); D2 at
+     fire_up(p)'s call (l.28274) where the champion test (l.28253-28278) fires and at the
+     statement after its use (l.28155) where it does not, and at the end of the insertion's
+     choice (l.28322); D3 into vsplit at l.27742. `dout lg c o`
+     (l.725; prose l.576-724, `DOut`, l.469) holds iff c is at a call of D_k and o is an OUTCOME
+     of the call's span under a decision legal by lg: `DRet c'`, the first decision return of
+     kind k after the call on that run, or `DHalt rc st`, any error, fatal error or overflow the
+     span's code raises, which halts the run under `-halt-on-error`. The span's run under a
+     decision, the halts it can raise and what two returns of one call may differ in are below.
+     Coq sees `doutD` (AI0c.v l.2558): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
+     Some k` and `KeepsCall c c'` (l.2544); `twin` (l.2586, two returns of one call) and
+     `twinD` (l.2594) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v l.464):
+     `LegalAll`, any legal decision (the D1-D3 lists), and `LegalChosen`, a decision pdfTeX's own
+     code takes at that call for some values of the layout parameters it reads (which ones, is
+     the owner's to name, §6). `dout` takes it as its first argument; no proof inspects it, so
+     every theorem holds at both, and the instances are written out (`pass_meaning_all`,
      `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
-     Proofs.v l.3039-3055). The owner's decision selects an instance and redesigns nothing.
-   - **Abstraction is forced at every decision** (R12C-1 = R12W-1). `SegEnd` lists `DecRet`
-     (AI0c.v l.1286), so no Post, Hole push or end of a summary runs past a decision return,
-     and `dec_segments_stmt` (l.1576, a DesignRequirement, `dr_dec`, beside `dr_page`) says no
-     hole is open at one. So the fold resumes every decision return that a pass reaches after
-     its start at a top-level boundary (`dec_trace`, Proofs.v l.669, and `dec_no_frames`,
-     l.2640; `main_trace_at`, l.537, is main_trace for any forced end, and `main_trace`,
-     l.648, its PageStart instance), and every decision return a pass reaches is a fold state
-     of every kernel run (`dec_fold_state`, l.2772). The page-builder segment rule is kept, not
-     restated: the triggering summary stops at build_page's entry; D2's returns are inside
-     build_page, so the segment from the entry ends at the first one if it comes before the
-     return, and the segments from there (fire_up's packaging and the output routine's tokens
-     among them) are the kernel's.
-   - **Decisions before a kernel's body start cannot escape** (brief §2). A treatment's body
-     start comes no later than the first decision return of each of its passes
-     (`DecAfterBody`, AI0c.v l.2535, a Treatment conjunct), so a pdfTeX_L run cannot leave
-     pdfTeX's run before the fold begins (`lpath_reroot`, Proofs.v l.2375). That is proved,
-     not left as a LIMIT: an `\sbox` of a `\parbox` in the preamble is either after the body
-     start, where the fold stops at its return, or the kernel is not a treatment. Every kernel
-     can meet it by starting its body at a boundary before its passes' first decision return
-     (Toy.v's does, through `nodec_after_body`, Proofs.v l.2423); the KILL's K0 need not.
-     Sentinels.v §K shows the clause discriminates: without it a kernel that computes a
-     decision made before its body start decides d0 and `pass_meaning` is false for it
-     (`k_weak_rest`, `k_meaning_fails`, Sentinels.v l.4934, l.4972).
-   - **Reached, Inv and the bounds are under pdfTeX_L.** `LStep` (pdfTeX's step or the jump to
-     a `twinD`), `LReach` (its reflexive and transitive closure), `LHalts` and `LReached`
-     (AI0c.v l.2218, l.2221, l.2224, l.2492). `ObsAdmissible` (l.2502) keeps version 12's
-     eleven fields with Reached and `twinK` replaced by `LReached` and `twinD`:
-     - **Inv is an INVARIANT** (`adm_start`, `adm_step`, `adm_height`), contains every
-       `twinD` of an LReached configuration (`adm_inv_lower`, l.2506), and holds only
-       LReached configurations (`adm_inv_upper`, l.2507), any number of jumps allowed. So Inv
-       is exactly what pdfTeX_L reaches (`inv_determinedL`, Proofs.v l.2463): part (3)
-       chooses only `same_obs`, and the later decisions of an alternative run get twins too.
-     - **`same_obs`** is an equivalence (`adm_refl`, `adm_sym`, `adm_trans`), relates every
-       two `twinD`s in Inv (`adm_obs_lower`, AI0c.v l.2511), relates two configurations of Inv only
-       if a chain of `twinD`s joins them (`adm_obs_upper`, l.2512), and keeps what the
-       Obligations read and the Layout names (`adm_keeps`, AI0c.v l.2514; `Keeps`, l.2146: the
-       dispatch shape, lev's shape, pb's value, the input stack's shape, `hist_ok`, every
-       `\catcode` and `\endlinechar`, and `dret`'s value).
+     `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727).
+   - **pdfTeX_L** (AI0c.v §10b). `LStep c c' := step R c = SNext c' \/ (dcall c <> None /\
+     doutD lg c (DRet c'))` (l.2603), `LReach` its reflexive and transitive closure (l.2606),
+     `LEnds c rc st` (l.2609) R's halt at c or a `DHalt rc st` outcome of a call at c, `LHalts`
+     (l.2613) and `LReached` (l.2908). pdfTeX's own run is a pdfTeX_L run through R's steps
+     (`pass_lpass`), so no field says that pdfTeX's own decision is among `dout`'s outcomes; the
+     prose still does.
+   - **Abstraction is forced at every decision call.** `SegEnd` lists `DecCall` (AI0c.v l.812)
+     beside `DecRet` (`SegEnd`, l.1560; `AtBoundary`, l.816), so no Post, Hole push or end of a
+     summary runs past a call, and `dec_segments_stmt` (l.1889, a DesignRequirement, `dr_dec`)
+     says no hole is open at a call or a return. So the fold resumes every call a pass reaches
+     after its body start at a top-level boundary (`call_trace`, `call_no_frames`, Proofs.v l.940,
+     l.4164), and every call a pass reaches is a fold state of every kernel run
+     (`dec_fold_state`, l.4374). The segment from a call ends at its return, another call or a
+     page builder entry (`call_segend`, l.3985), and a kernel's own segment end there is
+     REQUIRED to be a decision return (`call_segments_stmt`, AI0c.v l.1903, `dr_call`), which
+     the meaning proofs do not use [M: §6]. `CallsCovered` (AI0c.v l.2978, over `OutHolds`
+     l.2962 and `res_branches` l.1037) makes the case the fold selects at a call cover every
+     `doutD` outcome: a return in one continuing branch's γ, a halt in one end branch's
+     alternative. **Decisions before a kernel's body start cannot escape**: `DecAfterBody`
+     (l.2951) puts no decision call at a pass's start or before its body start, so every jump is
+     at or after the fold's start (`lpath_reroot`, Proofs.v l.3895); every kernel can meet it by
+     starting its body at a boundary before its passes' first call (Toy.v's does, through
+     `nocall_after_body`, Proofs.v l.3960); the KILL's K0 need not. Sentinels.v §K, ported, shows
+     the clause discriminates: under version 13's form (`DecAfterBody13`, at returns) a kernel
+     deciding a call before its body start is a treatment and `pass_meaning` fails for it
+     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7432, l.7456).
+   - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.2921) keeps version
+     13's eleven fields over version 14's `twinD` and `LReached`, with Inv closed under the JUMP
+     (`adm_inv_lower`: a `doutD` return of an LReached call is in Inv):
+     - **Inv is an INVARIANT** (`adm_start`, `adm_step`, `adm_height`), closed under the jump
+       and holding only LReached configurations (`adm_inv_upper`), so Inv is exactly what
+       pdfTeX_L reaches (`inv_determinedL`, Proofs.v l.4019): part (3) chooses only `same_obs`.
+     - **`same_obs`** is an equivalence (`adm_refl`, `adm_sym`, `adm_trans`) that relates every
+       two `twinD`s in Inv (`adm_obs_lower`), relates two configurations of Inv only if a chain
+       of `twinD`s joins them (`adm_obs_upper`), and keeps what the Obligations read and the
+       Layout names (`adm_keeps`; `Keeps`, AI0c.v l.2488, with `dcall` and `dret`).
      - It is satisfiable: (LReached, the closure of `twinD`) meets every field wherever the
-       stack's height is coherent on pdfTeX_L's configurations (`lreached_admissible`,
-       Proofs.v l.2578), and the closure of `twinD` meets them with any Inv that meets its
-       own five (`keepsD_admissible`, l.2558, keeps_admissible's analogue).
-     - Review 11's CatConflict premise stays unsatisfiable: no `twinD` pair differs in a
-       `\catcode` or `\endlinechar` (`catD_conflict_unsat`, `endlineD_conflict_unsat`,
-       l.2592, l.2596).
-     - Every admissible `same_obs` relates a configuration that is no decision return to
-       itself alone (`same_obs_off_dec`, l.2483), and equality, or pdfTeX's own reached set,
-       is not admissible wherever a `twinD` exists that is another configuration, or one
-       pdfTeX does not reach (`eq_not_admissibleL`, Proofs.v l.2603;
-       `reached_not_admissibleL`, l.2612).
+       stack's height is coherent on pdfTeX_L's configurations (`lreached_admissible`, Proofs.v
+       l.4093), and the closure of `twinD` meets them with any Inv that meets its own five
+       (`keepsD_admissible`, l.4073).
+     - Review 11's CatConflict premise stays unsatisfiable, for twins and for a call and its
+       return (`catD_conflict_unsat`, `endlineD_conflict_unsat`, `catCall_conflict_unsat`,
+       `endlineCall_conflict_unsat`, l.4107-4119).
+     - Every admissible `same_obs` relates a configuration that is no decision return to itself
+       alone (`same_obs_off_dec`, l.4038); equality is not admissible wherever an LReached
+       configuration has a `twinD` that is another reached configuration, nor pdfTeX's own reached
+       set wherever a reached call has a `doutD` return pdfTeX does not reach (`eq_not_admissibleL`,
+       `reached_not_admissibleL`, l.4128, l.4137).
+     - **What the meaning theorems use** [M: plants, `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`]:
+       neither `ObsClosed` nor any `same_obs` field; only the Inv fields. A treatment abstracts
+       because its case at every call covers every outcome, not because `same_obs` forgets
+       layout; whether to drop `same_obs` and `ObsClosed` is an owner decision (§6).
 
-     `ObsClosed` (AI0c.v l.2521) binds toward twins from which SOME pdfTeX_L run halts
-     (`LHalts`), which `pass_meaning` needs at every jump (a twin's own pdfTeX run need not
-     halt where the rest of a pdfTeX_L run does); it binds at least toward the twins version
-     12's did (`obs_closed_of_halts`, Proofs.v l.2532), and under the bounds closure along
-     `twinD` is enough (`obs_closed_of_twinD`, l.3080). A PASS member's pdfTeX_L
-     configurations halt (`LTwinsHalt`, AI0c.v l.2555, in `ai0c_pass_stmt`, l.2563, in place
-     of `TwinsHalt`).
-   - **How pass_meaning is proved** (Proofs.v §"version 13: pdfTeX_L"). A halting pdfTeX_L
-     path is counted by its jumps (`LPath`, l.2283; `lreach_lpath`, l.2302). With no jump,
-     `main` and pdfTeX's step being a function give the fold's end; at the first jump, at y,
-     the fold has a state at y (`dec_trace`) with no frame (`dec_no_frames`), the twin y' is
-     in Inv and `same_obs` (`adm_inv_lower`, `adm_obs_lower`), the rest of the run halts from
-     it, so γ holds y' (`ObsClosed`), y' is a boundary (`Keeps`), and the same fold decides
-     the rest (`lmain`, l.2659). One pass from the kernel's body start, through `a0_sound` and
-     `lpath_reroot` (`lpass_exact`, l.2690); the loop by induction on LoopRel over pdfTeX_L
-     passes, each pass's outcome in one of its result's ends and every end's continuation
-     deciding the loop's (v, e) (`lloop_sound`, l.2717). No case failed, so no escape class is
-     named for it [M: the build; Print Assumptions on `pass_meaning`,
-     `kill_of_decision_split`, `kill_iff_decision_split`, `lreached_admissible` and
-     `ai0c_pass_meaning`: PrimInt63, PrimFloat and PArray only, `~/.cache/lp-ai0c/v13/p2a/pa/`].
-     What it does not cover is a decision whose span halts the run for some legal decision:
-     that decision has no return, so no twin, and no pdfTeX_L run takes it (§6).
+     `ObsClosed` binds toward configurations from which SOME pdfTeX_L run ends (`LHalts`),
+     at least toward those version 12's did (`obs_closed_of_halts`, Proofs.v l.4047). A PASS
+     member's pdfTeX_L configurations halt (`LTwinsHalt`, AI0c.v l.2997, in `ai0c_pass_stmt`,
+     l.3005).
+   - **How pass_meaning is proved** (Proofs.v, the block "version 14: decision calls", l.3814
+     on). A pdfTeX_L path is counted by its jumps (`LPath`, l.3838; `lreach_lpath`, l.3857;
+     `jump_lreach`, l.3872). With no jump, `main` and pdfTeX's step being a function give the
+     fold's end; at a reached call, the fold's first item is there (`call_trace`) with no frame
+     (`call_no_frames`), and the case it applies has, for every `doutD` outcome, a branch that
+     holds it (`call_case`, l.4236, through `fold_select`, l.4173, and CallsCovered); the fold
+     puts that branch where the run goes (`res_branch_cover`, l.4192): a continuing branch's
+     item in a later worklist with the same result, the jump's return in its γ, an end branch's
+     alternative among the result's ends. THE L-RUN LEMMA `lmain` (l.4263), by induction on the
+     jumps: a run ending where R halts ends as `main` says, one ending at a DHalt ends in the
+     alternative of an end branch of the case at that call, and at a jump the same fold decides
+     the rest. Then one pass from the kernel's body start (`lpass_exact`, l.4298, through
+     `lpath_reroot` and DecAfterBody), and the loop by induction on LoopRel over pdfTeX_L passes
+     (`lloop_sound`, l.4324). No case failed [M: the build; Print Assumptions on `pass_meaning`,
+     `kill_of_decision_split` and the rest: PrimInt63, PrimFloat and PArray only,
+     `~/.cache/lp-ai0c/v14/p2a/pa/PA.out`, and the build's audit].
+   - **Version 13's design, kept as records** (AI0c.v l.2616-2640, `twin13` to `LHalts13`, and
+     §10d, l.3116 on; Proofs.v's version 13 block, renamed `*13`). Version 13's `twin` was a trusted field relating two RETURNS of one
+     decision call; Coq saw `twinD13` = `twin13` /\ one kind /\ `Keeps`, and version 13's
+     pdfTeX_L (`LStep13`) jumped from a decision RETURN to a `twinD13` of it; SegEnd forced the
+     fold at returns only, `DecAfterBody13` was at returns, and there was no `CallsCovered`.
+     Version 13's PASS meaning (`pass_meaning13`, Proofs.v l.3441) and KILL route are proved over
+     those, and the sentinels of version 13's sections (Split.v's first block, Sentinels.v §C,
+     §D, §F-§K) are stated over them, each toy's decision return its own call and `dout` its
+     version 13 twin as returns. The paragraphs below that say "version 13" describe them.
    - **The kernel class is the alternative-outcome class** (version 13, part 1; review 12,
      R12K-1, HIGH). The protocol GRADES one pass's (rc, pdf), the cause reported beside it: the
      confirming pass, after a pass with rc 0, or the loop's last pass when it fails
-     (LoopRel, AI0c.v l.228-238). From every other pass it reads only whether rc is 0 and the
+     (LoopRel, AI0c.v l.264-274). From every other pass it reads only whether rc is 0 and the
      files the pass leaves, and with `max_passes` = 3 it never grades the first [R].
      - **Why version 12's class was not enough.** Version 11's class made a kernel state every
        pass's exact triple; version 12 (review 11, R11F-1) let a pass of the loop end with
@@ -786,47 +802,47 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review12/killmeaning/tex/proto.out`, which ran the oracle's loop by
        hand]. So the first pass's rc AND its files move with layout, every treatment was
        Outside, and version 12's KILL held where neither split did.
-     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.857): a
-       finite set of ALTERNATIVES, each an `Alt` (l.840) that is an exact end `AExact rc pdf
+     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.1023): a
+       finite set of ALTERNATIVES, each an `Alt` (l.988) that is an exact end `AExact rc pdf
        err w` (what `Ends` states) or an rc-bit end `ARc rc0 w` (what `EndsRc` states), each
-       with its own write set. Its `SoundRes` case (l.1309) says the job halts inside the
+       with its own write set. Its `SoundRes` case (l.1608) says the job halts inside the
        segment and its outcome satisfies ONE alternative, with that alternative's files in
-       γ (`AltHolds`, l.1299): the real outcome lies in one alternative's γ. The fold ends
-       such a pass with `PEndedAlt` (`PassRes`, l.940; `res`, l.1186). So per alternative a
+       γ (`AltHolds`, l.1573): the real outcome lies in one alternative's γ. The fold ends
+       such a pass with `PEndedAlt` (`PassRes`, l.1124; `res`, l.1436). So per alternative a
        kernel states only what LoopRel consumes from the pass in its role: at a pass the
        loop may retry or confirm from, the rc bit and the files (`ARc`); where the loop
        grades it, the exact triple (`AExact`). That triple is exactly what the graded
-       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.214-215:
+       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.250-251:
        `VCompiles` only for (0, true), `VFails rc pdf` otherwise]. An alternative always
        carries files, also at the confirming pass, whose files no pass reads; a kernel
        that states nothing there uses an abstract file value whose `k_gamma_files` holds of
        every file system, since `kF` is its own type [I].
-     - **The loop** (`loop_dec`, l.1066; `retry`, l.1099, is its verdict). The loop now
-       computes a `Decision` (l.957): the graded (verdict, cause), or Outside with a reason.
-       At each pass it takes every END of the pass result (`over_alts`, l.1038: the one end
+     - **The loop** (`loop_dec`, l.1260; `retry`, l.1293, is its verdict). The loop now
+       computes a `Decision` (l.1141): the graded (verdict, cause), or Outside with a reason.
+       At each pass it takes every END of the pass result (`over_alts`, l.1222: the one end
        of a `PEnded` or `PEndedRc` pass, each alternative of a `PEndedAlt` set), continues
        from it as version 12 did (an exact end as version 11's `PEnded`, an rc-bit end as
        version 12's `PEndedRc`, Outside `WUngraded` where the loop would grade it), and
-       combines the continuations with `agree` (l.1011): their common (verdict, cause) where
+       combines the continuations with `agree` (l.1195): their common (verdict, cause) where
        every one is decided and they are equal, else Outside (the first Outside
-       alternative's reason, or the new `WAlternatives`, l.934, where two decided ones
+       alternative's reason, or the new `WAlternatives`, l.1116, where two decided ones
        differ or the set is empty). The confirming pass is read the same way: each of its
        ends is graded, and they must agree. The comparison is on the verdict AND the cause
-       (`dec_eqb`, l.1001): `KReady` drops the cause, so the loop's decision carries it, and a
+       (`dec_eqb`, l.1185): `KReady` drops the cause, so the loop's decision carries it, and a
        kernel that decides gives one cause too. `over_alts_iff` and `loop_dec_S` (Proofs.v
-       l.887, l.853) prove it: a set decides (v, e) iff it is nonempty and every
+       l.1177, l.1143) prove it: a set decides (v, e) iff it is nonempty and every
        alternative's continuation decides (v, e).
-     - **Tests** (AI0c.v §11, l.2769-2815): `alt_agree` (review 12's Rc.v shape, two rc-bit
+     - **Tests** (AI0c.v §11, l.3328-3374): `alt_agree` (review 12's Rc.v shape, two rc-bit
        alternatives, KReady), `alt_exact_agree` (the same, two exact ones), `alt_files_agree`
        (rg0/rg1's shape: the alternatives' files differ too, KReady), `alt_split` (the
        continuations' verdicts differ: Outside `WAlternatives`), `alt_cause` (two compiling
        ends of the confirming pass with different causes: Outside), `alt_empty`,
        `alt_ungraded_last` and `alt_one` (a set of one exact end decides what toy_fail's
-       `PEnded` passes do). `loop_rel_agrees_stmt` (l.2852) now quantifies over pass
-       functions that state every triple (`StatesTriple`, l.2844), since `rel_of` relates no
+       `PEnded` passes do). `loop_rel_agrees_stmt` (l.3411) now quantifies over pass
+       functions that state every triple (`StatesTriple`, l.3403), since `rel_of` relates no
        set of alternatives to an outcome either; mutants/RefuteM1-3 discharge it so.
-     - **Version 12's ends are the one-alternative cases** (Proofs.v l.2197-2231): rewriting
-       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.1048)
+     - **Version 12's ends are the one-alternative cases** (Proofs.v l.2484-2535): rewriting
+       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.1232)
        changes no decision (`loop_one_alt`); `Ends` and `EndsRc` are sound exactly where
        their one-alternative `EndsAlt` is (`sound_one_alt`); and the fold ends a pass with
        the one-alternative form of version 12's result (`res_one_alt`). Every existing
@@ -837,17 +853,17 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        refuses each with the same number of wrong rows as version 12 did (186, 36, 210, 107,
        186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v13/build-worktree-p1.out` against
        `~/.cache/lp-ai0c/v12/build-worktree-p4.out`].
-     - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.424, l.648)
-       for every pass the fold ends, through `EndsAs` (l.414: ONE of the pass result's ends
-       holds); `kpass_exact_gen` and `kpass_exact` (l.687, l.710), whose statement
-       `kpass_exact_stmt` (AI0c.v l.1594) gains a third conjunct for `PEndedAlt`;
-       `cont_uniform` (Proofs.v l.1004), now on the loop's DECISION: one (verdict, cause) is the
+     - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.566, l.893)
+       for every pass the fold ends, through `EndsAs` (l.446: ONE of the pass result's ends
+       holds); `kpass_exact_gen` and `kpass_exact` (l.976, l.1000), whose statement
+       `kpass_exact_stmt` (AI0c.v l.1935) gains a third conjunct for `PEndedAlt`;
+       `cont_uniform` (Proofs.v l.1294), now on the loop's DECISION: one (verdict, cause) is the
        protocol's continuation after every outcome the pass result allows, each alternative
        included, since `agree` decides only where all do (`agree_decided`,
-       `over_alts_decided`, `confirm_after`, l.804, l.821, l.981); `retry_uniform`,
-       `retry_sound` and `decider_exact` (l.1046, l.1058, l.1181); `kernel_loop` (l.1101: at
+       `over_alts_decided`, `confirm_after`, l.1094, l.1111, l.1271); `retry_uniform`,
+       `retry_sound` and `decider_exact` (l.1336, l.1348, l.1471); `kernel_loop` (l.1391: at
        the loop's pass k the kernel is in the files of the end the real run's outcome lies
-       in, with the same decision); `kernel_role` (l.1135); `decided_kpass_next` (l.1797).
+       in, with the same decision); `kernel_role` (l.1425); `decided_kpass_next` (l.2083).
        `graded_functional`, `graded_from_start` and `graded_protocol` do not read the class
        and compile unchanged. No Obligation was added. Print Assumptions on `rc_summary`,
        `kill_iff_split` and `decider_exact`: primitives only; `loop_one_alt` is closed [M:
@@ -870,38 +886,38 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review13/killmeaning/coq/RG.v`, `RG2.v`]. So the split conjunct was
        load-bearing there, which the paragraph on the split conjunct below said only of version
        12's class.
-     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.912): a NONEMPTY finite
-       list `b :: bs` (nonempty by construction) of `Branch`es (l.893), each a continuation
+     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.1024): a NONEMPTY finite
+       list `b :: bs` (nonempty by construction) of `Branch`es (l.1005), each a continuation
        `BPost w d` (what `Post` states) or an end alternative `BEnd al` (`AExact` or `ARc`, with
-       its own write set). Its `SoundRes` case (l.1500) says: given every continuing branch's
-       capacities (`BrCaps`, l.1465), ONE branch describes pdfTeX's run from c (`BrHolds`,
-       l.1451): either the run reaches the segment's end in that continuation's γ, with
+       its own write set). Its `SoundRes` case (l.1634) says: given every continuing branch's
+       capacities (`BrCaps`, l.1599), ONE branch describes pdfTeX's run from c (`BrHolds`,
+       l.1585): either the run reaches the segment's end in that continuation's γ, with
        `Post`'s `hist_ok`, capacity and admission conjuncts, or it halts before the end and that
        alternative's `AltHolds` holds. Which branch is the run's need not be known. Holes are
        unchanged, and a hole's continuation may itself branch (its `k` returns any `Res`).
-     - **The fold** (AI0c.v §8, `fold` l.1276). It carries a WORKLIST of `Item`s (l.1211),
+     - **The fold** (AI0c.v §8, `fold` l.1402). It carries a WORKLIST of `Item`s (l.1337),
        each a frame stack and an abstract state, and the LEAVES the finished items ended with;
        one fuel, shared by every item, decreases at every step of any of them. It steps the
        first item as version 13's fold stepped its one state; a `Post`, a `Hole` or a popped
        frame's continuation continues it; `Ends`, `EndsRc` and `EndsAlt` end it with a leaf; a
-       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.1215),
+       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.1341),
        replaces it by one item per continuing branch, first in the worklist (`br_items`,
-       l.1220), and a leaf of its end branches' alternatives (`br_leaves`, l.1229). Where
-       no item is left the pass ends with the leaves (`pass_of_leaves`, l.1118: one leaf is its
+       l.1346), and a leaf of its end branches' alternatives (`br_leaves`, l.1355). Where
+       no item is left the pass ends with the leaves (`pass_of_leaves`, l.1244: one leaf is its
        own result, several are `PEndedAlt` of all their ends); where any item is Outside, or the
        fuel runs out, the pass is Outside with that item's `Why`. `loop_dec` and `retry` are
        unchanged: a pass's alternatives are its leaves' ends, and the loop decides (verdict,
        cause) only where every one of their continuations does (`over_alts_iff`).
      - **Re-proved, with no Obligation and no DesignRequirement added** (Proofs.v). `main`
-       (l.546) over the worklist: every item, at every configuration its frames, γ and the
+       (l.566) over the worklist: every item, at every configuration its frames, γ and the
        boundary describe, has its run end as the fold's result says (`Goal`), and a branching
        case's run follows one branch, a continuing branch's item being in the next worklist
        (`br_items_in`) and an end branch's alternative among the leaves (`br_leaves_in`), which
-       stay among the result's ends (`acc_incl`, l.473). `main_trace_at`, `main_trace` and
-       `dec_trace` (l.716, l.873, l.898) for every item: at c_s the fold's FIRST item has γ there, with the
-       rest of a worklist and leaves behind it; `fold_no_frames` (l.918) and `dec_no_frames`
+       stay among the result's ends (`acc_incl`, l.493). `main_trace_at`, `main_trace` and
+       `dec_trace` (l.736, l.893, l.918) for every item: at c_s the fold's FIRST item has γ there, with the
+       rest of a worklist and leaves behind it; `fold_no_frames` (l.960) and `dec_no_frames`
        empty its frames; `kpass_exact_gen` and `kpass_exact` (statement unchanged); `lmain`,
-       `lpass_exact` and `dec_fold_state` (l.3282, whose statement now names the worklist), and so
+       `lpass_exact` and `dec_fold_state` (since part 2a `*13` records, `dec_fold_state13` l.3328, its statement naming the worklist), and so
        `pass_meaning`, `kill_of_decision_split` and the rest of §10c's theorems, on version 13's
        pdfTeX_L; version 12's `treatment_outside_if_split` and `treatment_outside_if_page_split`
        through `main` and `main_trace` at the worklist's one first item. `decider_exact`,
@@ -912,7 +928,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `decided_kpass_next`, `pass_meaning`, `kill_of_decision_split`, `dec_fold_state`,
        `fold_one_path`, `decide_one_path`, `res_one_branch`, `sound_one_branch`,
        `res_one_alt_gen` and `rc_summary`: PrimInt63, PrimFloat and PArray only, `~/.cache/lp-ai0c/v14/p1/pa/`].
-     - **Version 13's ends are the one-branch cases** (Proofs.v l.2472-2740). `Post w d` is sound
+     - **Version 13's ends are the one-branch cases** (Proofs.v l.2516-2784). `Post w d` is sound
        exactly where `Branches (BPost w d) []` is, and `EndsAlt (al :: als)` exactly where
        `Branches (BEnd al) (map BEnd als)` is (`sound_one_branch`), and the fold computes the
        same on each pair (`res_one_branch`); `Ends` and `EndsRc` are their one-alternative
@@ -927,7 +943,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        Sentinels.v, LoopTable.v and the mutants compile unchanged, and the loop table refuses
        j1-j8 with the same wrong-row counts as version 13 (186, 36, 210, 107, 186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v14/build-worktree-p1.out` against `~/.cache/lp-ai0c/v13/build-worktree-p4.out`], since
        `loop_dec` did not change.
-     - **What the class still cannot express** (AI0c.v l.1251-1275, at the fold), each with
+     - **What the class still cannot express** (AI0c.v l.1377-1401, at the fold), each with
        whether a document whose graded outcome does not depend on layout can still be GRAY
        because of it [I]:
        - *Guards are uniform on γ* (`guard_sound_stmt`). One item selects ONE case for every
@@ -953,10 +969,14 @@ ran the local TL2026 pdflatex on tiny test files of their own.
          alternative of each. GRAY because of it: not in principle (a pass's worklist is finite
          and a kernel may pick any `k_fuel`); in practice yes, since a real-time kernel's fuel
          can run out (`WFuel`) on a document with many such decisions.
-     - **Not yet done** (brief §4): RG.v and RG2.v ported as Sentinels.v §H (d), the sentinel
-       for this class (a treatment deciding d0 under version 14's class, every treatment
-       Outside and the KILL without its split conjunct under version 13's), and its plant row;
-       the split conjunct is kept.
+     - **Its sentinel** (part 2b): RG.v and RG2.v are ported as Sentinels.v §H (d), where a
+       `Branches` case at the return decides d0 under version 14's class (`rg_pass`, `rg2_pass`,
+       Sentinels.v l.6531, l.6741) and, under version 13's class (no cached `Branches` case,
+       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.6543,
+       l.6753, through `nb_outside_gen`, l.5937) and the KILL without its split conjunct holds
+       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.6557, l.6519);
+       its plant row V14_class13 is refused at `main`, then `stuck_outside_gen`, `krg_obligations`,
+       `krg2_obligations` and Check.v (§7). The split conjunct is kept.
    - **Decision calls: the jump starts at the call** (version 14, part 2a; review 13, R13P-1
      HIGH, R13T-2, R13P-2, R13P-3, R13C-2 LOW; brief §2).
      - **Why version 13's pdfTeX_L was too small** [R: review 13's passmeaning and trust lenses,
@@ -973,7 +993,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review13/passmeaning/tex/summary.txt`, `coq/HaltSpan.v`; re-run on a fresh
        build of 032e05d6, `~/.cache/lp-ai0c/v13/verify/`]. pass_meaning's "every legal layout" was
        false there and the KILL could not fire.
-     - **dcall, a trusted field** (AI0c.v l.537-574). `dcall c = Some k` iff c is at the CALL of a
+     - **dcall, a trusted field** (AI0c.v l.538-575). `dcall c = Some k` iff c is at the CALL of a
        span of D_k: D1 line_break's entry (l.24195, first statement l.24198) from end_graf
        (l.29990) and init_math (l.30616), its only two calls [M: grep]; D2, inside build_page
        (l.28104), the entry of "Check if node p is a new champion breakpoint" (l.28253, used at
@@ -983,14 +1003,17 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        l.29807). The vert_break that build_page's insertion split calls (l.28371) is code of D2's
        span, not a D3 call [M: grep "vert_break(": l.27742 and l.28371 only]. THE SPANS DO NOT
        NEST [R]: line_break's and vert_break's closure (twin/G.txt, 124 routines) has none of
-       build_page, fire_up and vsplit, and D2's spans call badness, begin_diagnostic and, in the
-       insertion choice, vert_break only; so the first decision return of kind k after a call of
+       build_page, fire_up and vsplit, and D2's spans call badness (l.28298, l.28300), x_over_n
+       (l.28368, l.28375), the diagnostics of `\tracingpages` (l.28281-28291, l.28383-28391) and,
+       in the insertion choice, vert_break (l.28371), no line_break, build_page or vsplit (this
+       NOTE part corrects part 2a's "badness, begin_diagnostic and vert_break only", in AI0c.v's
+       comment too [R: the printed lines]); so the first decision return of kind k after a call of
        D_k on pdfTeX's run is that call's own return, and no page builder entry, decision call,
        other decision return or input-level pop lies strictly inside a span. Every pdftex.web
        line the dcall, dret and dout comments and KeepsCall's cite was printed and checked by
        eye: 150 citations [M: `~/.cache/lp-ai0c/v14/p2a/web/cited_lines.txt`, from `cites.py`];
        none was wrong.
-     - **dout replaces twin** (AI0c.v l.575-724, `DOut` l.468). `dout lg c o` holds iff c is at a
+     - **dout replaces twin** (AI0c.v l.576-725, `DOut` l.469). `dout lg c o` holds iff c is at a
        call of D_k and o is an OUTCOME of the call's span under a decision legal by lg: `DRet c'`,
        the first decision return of kind k after the call on that run, or `DHalt rc st`, ANY
        error, fatal error or overflow the span's code raises, which under `-halt-on-error`
@@ -1015,14 +1038,14 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        post_line_break's hpack and append_to_vlist, so D1 returns differ also in prev_depth
        (l.21439), the vertical list's tail, the migrated adjust material (l.26015-26020) and font
        instances and their strings (l.17411-17450); NOTE's R12W-4 row is corrected (§2).
-     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2487-2634). `doutD lg c o`
-       (l.2557) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
-       `KeepsCall c c'` (l.2543: Keeps' layout part, the dispatch, lev and pb shapes, the input
+     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2488-2635). `doutD lg c o`
+       (l.2558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
+       `KeepsCall c c'` (l.2544: Keeps' layout part, the dispatch, lev and pb shapes, the input
        stack's shape, `hist_ok`, every `\catcode` and `\endlinechar`, without dret and dcall,
-       which a call and its return differ in by definition). `OwnOut` (l.2570) is pdfTeX's own
+       which a call and its return differ in by definition). `OwnOut` (l.2571) is pdfTeX's own
        outcome from R alone (the first return of the call's kind, or a halt before it), `COut`
-       (l.2578) an outcome, own or doutD; `twin` (l.2585) is two returns of one call and `twinD`
-       (l.2593) keeps version 13's form over it; `Keeps` (l.2487) also keeps dcall. The kept
+       (l.2579) an outcome, own or doutD; `twin` (l.2586) is two returns of one call and `twinD`
+       (l.2594) keeps version 13's form over it; `Keeps` (l.2488) also keeps dcall. The kept
        items were re-checked: against G's narrowed evidence (history: begin_diagnostic's
        warning_issued, invisible to `hist_ok`; every error halts, so it is a DHalt, never a
        return; the input stack, written only on error's interaction branch; eqtb, line_break's
@@ -1037,35 +1060,35 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        the one naming `\endlinechar` (enc\TeX's buffer reading, which reads it) are outside the
        spans [R]. So no legal return writes a kept item, and doutD's kept items exclude no return
        of dout [R/M].
-     - **pdfTeX_L** (AI0c.v l.2602-2616). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
-       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.2608): R halts at c, or c is a call with a
-       `DHalt rc st` outcome; `LPass` (l.3014) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
+     - **pdfTeX_L** (AI0c.v l.2603-2617). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
+       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.2609): R halts at c, or c is a call with a
+       `DHalt rc st` outcome; `LPass` (l.3016) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
        run through R's steps (`pass_lpass`, Proofs.v l.4398), so no field says pdfTeX's own
        decision is in dout; the prose still does. A field `dout_own` was not added: R already
        gives pdfTeX's own outcome (`OwnOut`), and `DecisionSplit` compares it.
-     - **Forced folds at calls.** `DecCall` (AI0c.v l.811) joins `AtBoundary` (l.815) and `SegEnd`
-       (l.1559) beside `DecRet`; `dec_segments_stmt` (l.1888) asks no frame open at a return OR
+     - **Forced folds at calls.** `DecCall` (AI0c.v l.812) joins `AtBoundary` (l.816) and `SegEnd`
+       (l.1560) beside `DecRet`; `dec_segments_stmt` (l.1889) asks no frame open at a return OR
        a call. The segment from a call ends at its return or a halt: REQUIRED as a new
-       DesignRequirement `dr_call : call_segments_stmt` (l.1902: from a call the kernel's own
+       DesignRequirement `dr_call : call_segments_stmt` (l.1903: from a call the kernel's own
        segment end is a decision return), and then PROVED as far as Coq sees it (`call_segend`,
        Proofs.v l.3985: the first SegEnd after a call is a decision return, a decision call or a
        page builder entry), the rest being dcall's non-nesting prose. No theorem needs it;
        it makes "the case at a call describes its span" a Coq fact.
-     - **CallsCovered, in Treatment** (AI0c.v l.2976, `OutHolds` l.2960, `res_branches` l.1036).
+     - **CallsCovered, in Treatment** (AI0c.v l.2978, `OutHolds` l.2962, `res_branches` l.1037).
        At every decision call c of Inv that a γ describes, the case the fold selects there
        (`k_cut`, `lookup`, `select`) has, for EVERY `doutD` outcome, one branch that holds it: a
        continuing branch's γ the return, an end branch's `AltHolds` the halt. `res_branches`
        lists Post's one continuation, Ends' and EndsRc's one end, EndsAlt's ends, a Branches
-       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.2985), not in K0's
-       Obligations. `DecAfterBody` (l.2949) is at calls: no decision CALL at a pass's start or
+       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.2987), not in K0's
+       Obligations. `DecAfterBody` (l.2951) is at calls: no decision CALL at a pass's start or
        before the body start.
-     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.2919; deviation). `adm_inv_lower`
+     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.2921; deviation). `adm_inv_lower`
        is now `LReached c -> doutD lg c (DRet c') -> Inv c'`. The brief says ObsAdmissible is
        unchanged over twin and twinD; but a doutD return of a call whose own decision halts has
        no reached return to be a twin of, so version 13's field (Inv closed under twinD from a
        reached return) would leave it out of Inv and `lreached_admissible` would fail [I]. The
        observer fields are unchanged over version 14's twinD.
-     - **DecisionSplit over call outcomes** (AI0c.v l.3082, `GradedOut` l.3064). On a pass d's
+     - **DecisionSplit over call outcomes** (AI0c.v l.3084, `GradedOut` l.3066). On a pass d's
        pdfTeX_L protocol runs, in its role, at a reached call c, two outcomes of c (`COut`) have
        different graded outcomes: a return's is its GradedIn; a DHalt's is the pass ending
        there, (rc, pdf, err, files) of its state, then LoopRel. `DecisionSplitV` asks the
@@ -1112,7 +1135,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        fields (`adm_start`, `adm_step`, `adm_height`, `adm_inv_lower`, `adm_inv_upper`). So a
        treatment now abstracts because its case at every call covers every outcome, not because
        `same_obs` forgets layout.
-     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.3114-3212; Proofs.v's
+     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.3116-3214; Proofs.v's
        version 13 block, l.2822-3813). Toy.v and Holes.v are ported (no decision call: `dcall`
        None, `dout` empty; `nocall_*`, Proofs.v l.3922-3977), and Toy.v's treatment is version
        14's. Split.v and Sentinels.v keep every theorem as a version 13 RECORD: version 13's
@@ -1121,28 +1144,29 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `ai0c_pass13_stmt`, `LPass13`, `LProtocol13`, `LRunsAs13`, `pass_meaning13_stmt`,
        `DecisionSplit13`, `DecisionSplitV13`, `ai0c_kill13_stmt`, `ai0c_kill13_v_stmt`), version
        13's proofs renamed *13, version 12's and 13's DesignRequirements as
-       `DesignRequirements13` (l.1919; without `dr_call`, which §G's kernels, whose segment from
+       `DesignRequirements13` (AI0c.v l.1920; without `dr_call`, which §G's kernels, whose segment from
        a page builder entry that is also a call ends at the page builder's return, would fail),
        and each toy's Resumable making its decision returns its own calls (`dcall` = `dret`) with
-       `dout` its version 13 twin as returns and no halt, so `twin13` (l.2620: the returns dout
+       `dout` its version 13 twin as returns and no halt, so `twin13` (AI0c.v l.2621: the returns dout
        gives at a configuration) is that twin. §B's toy is Toy.v's, whose dout is now empty:
        its `twinK` is empty where it was equality, which no bound of §B reads. Proof steps
        changed only where the new conjuncts ask (Keeps' dcall, SegEnd's and AtBoundary's
        DecCall, dec_segments_stmt's DecCall). LoopTable.v and the mutants compile unchanged, and
        j1-j8 are refused with version 13's wrong-row counts [M: `~/.cache/lp-ai0c/v14/build-worktree-p2a.out`].
-     - **Not yet done** (brief §3-§5): the sentinels of this part's class (§L: HaltSpan.v's shape,
-       pdfTeX's own decision halting and another returning, and t0/t1's, the converse; §H (d),
-       RG.v and RG2.v; §A ported; §M, ce0/ce1) and their weakenings' plant rows (DecCall out of
-       SegEnd, CallsCovered dropped, DHalt dropped from LPass and DecisionSplit, jumps only from
-       returns, doutD without its kept items, DecAfterBody on returns only); the port of Split.v
-       and Sentinels.v §A-§K from version 13 records to calls; the mechanical error-site list
-       (twin/errs.txt) and the trust holes of brief §3; NOTE's title, status, §2 table and §7.
+     - **Done in parts 2b and 3** (brief §3, §4): the sentinels of this class (Sentinels.v §L:
+       HaltSpan.v's shape, pdfTeX's own decision halting and another returning, and t0/t1's,
+       the converse; §L (c), the forced fold at a call; §H (d); §A and §K ported; §M, ce0/ce1;
+       §5) with their weakenings' plant rows (DecCall out of SegEnd, CallsCovered dropped, DHalt
+       dropped from LPass and DecisionSplit, jumps only from returns, doutD without its kept
+       items, DecAfterBody on returns only; §7), the mechanical error-site list (twin/errs.txt;
+       §5) and the trust holes of brief §3. Split.v and §B, §C, §F are ported to version 14's
+       statements; §D, §E, §G, §H (a)-(c), §I and §J stay records (§6).
    - **A KILL means a split, by definition** (version 13, part 1; review 12, R12K-1). Part 1
      made the KILL hold its split as a conjunct, then version 12's `BodySplit` \/ `PageSplit`,
      with the every-treatment-Outside conjunct a theorem of the others (`kill_of_splits`,
-     `kill_iff_split`, Proofs.v l.1595, l.1605), so that a KILL can never hold without a
+     `kill_iff_split`, Proofs.v l.1881, l.1891), so that a KILL can never hold without a
      layout split, whatever the kernel class misses. Since part 2a that KILL is
-     `ai0c_kill12_stmt` (AI0c.v l.2451; `kill_of_splits` and its siblings are about it), and
+     `ai0c_kill12_stmt` (AI0c.v l.2866; `kill_of_splits` and its siblings are about it), and
      `ai0c_kill_stmt` holds `DecisionSplit` (above). Under version 13's class every KILL
      sentinel also fails by its Outside conjunct, so the split conjunct guards a class gap
      rather than a toy: measured, its weakening alone is refused only by Proofs.v's KILL
@@ -1150,35 +1174,40 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      (`rc_kill12`, version 12's class and KILL together). Review 13 (R13K-1) showed more: under
      version 13's class itself the split conjunct is load-bearing, on rg0/rg1's real shape (its
      RG.v: every treatment Outside, no DecisionSplit, and the KILL without the conjunct holds);
-     version 14's branching class (above) is the fix, and RG.v's port is brief §4's.
+     version 14's branching class (above) is the fix, RG.v is ported as §H (d), and under version
+     14 the conjunct's weakening reaches §M's `cm_no_kill_v` (row V13_split_true_L2) and the
+     conjunct has a sentinel of its own (§A ported's `sa_kill_without_split`, §5).
    - **Two strengths of the KILL** (version 13; review 12, R12K-2, LOW). The oracle grades
      (rc, PDF written) and reports the cause beside it (`15c59737:scripts/tools/_oracle.py`
      l.2290-2311, first_error_block: "A DIAGNOSTIC, NOT EVIDENCE"), while a split as stated
      counts a difference in the cause alone. Both strengths are stated: `DecisionSplitV`
-     (AI0c.v l.2634: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.2652), beside
+     (AI0c.v l.3091: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.3109), beside
      `DecisionSplit` and `ai0c_kill_stmt`, each with its kill theorem (`kill_v_iff_decision_split`,
-     Proofs.v l.2957) and the verdict-only KILL implying the other (`kill_v_killL`, l.2970);
+     Proofs.v l.4587) and the verdict-only KILL implying the other (`kill_v_killL`, l.4600);
      version 12's `BodySplitV`, `PageSplitV` and `ai0c_kill12_v_stmt` are part 1's. Which
      strength a KILL may rest on is the owner's decision, with a recommendation (§6); every
-     KILL is to be reported with its strength.
-   - **Sentinels.v §H (c)** (l.3213-3600) ports review 12's Rc.v. On `out_rc` (l.3237), a
+     KILL is to be reported with its strength. Version 14 keeps both over call outcomes, and
+     Sentinels.v §M (ce0/ce1's shape; review 13, R13K-2) tells them apart: the cause-strength
+     KILL holds, the verdict-only one fails, every treatment is Outside (`cm_kill`,
+     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6266-6286).
+   - **Sentinels.v §H (c)** (l.3271-3658) ports review 12's Rc.v. On `out_rc` (l.3295), a
      pass from no files ends rc 0 with a PDF or rc 1 with an error by the bit layout sets,
      writes the aux file either way, and every pass from the aux file compiles.
-     - `Krc` (l.3247) ends the first pass with TWO exact alternatives and never reads the bit.
+     - `Krc` (l.3305) ends the first pass with TWO exact alternatives and never reads the bit.
        It is a treatment that decides d0, outside version 12's class (`rc_treatment`,
-       l.3518), PASS holds on [d0] (`rc_pass`, l.3538), and d0 has no DecisionSplit and is a
-       KILL under no pair (`rc_no_kill`, l.3546).
+       l.3576), PASS holds on [d0] (`rc_pass`, l.3596), and d0 has no DecisionSplit and is a
+       KILL under no pair (`rc_no_kill`, l.3604).
      - The weakenings: under version 12's class (no set of alternatives, a premise) every
        treatment is Outside on d0, since two pdfTeX_L runs of the first pass differ in whether
-       rc is 0 (`rc_v12_outside`, l.3554, through Proofs.v's `outside_if_first_rc_differs`,
-       l.3161), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
-       KILL holds with `K0rc` (Sentinels.v l.3356), the pinned kernel that reads the bit
-       (`rc_kill12`, l.3566). `rc_summary` (l.3584) collects all of it, at either legality.
+       rc is 0 (`rc_v12_outside`, l.3612, through Proofs.v's `outside_if_first_rc_differs`,
+       l.3718, since version 14 `outside_if_first_rc_differs13`), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
+       KILL holds with `K0rc` (Sentinels.v l.3414), the pinned kernel that reads the bit
+       (`rc_kill12`, l.3624). `rc_summary` (l.3642) collects all of it, at either legality.
      - Measured (§7): the class made version 12's is refused, once Proofs.v's ten theorems
        that read it are out of the way, at §H (c)'s `krc_obligations` (row V13_class12_L2),
        then at Check.v's `SoundRes_eq`.
    - **What a decision span writes of a kept item** (brief §2; AI0c.v, twinD's comment,
-     l.2163-2210). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
+     l.2163-2210 at version 13; since version 14 KeepsCall's comment, l.2500-2543). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
      vacuity (R11F-2), and checks against pdftex.web, with G as the evidence of what the spans
      assign: gscan.py with its ROOTS the D1 and D3 spans (`line_break`, whose span includes
      `post_line_break`, and `vert_break`) reaches 143 routines and 223 globals, 4 eqtb
@@ -1217,8 +1246,8 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        and char_warning (l.13543, l.13550) save and restore [M: `twin/G.txt` l.253-257]: they
        exclude nothing.
      - capacities: font expansion's new instances (auto_expand_font, reached from
-       post_line_break's hpack) can exhaust font_max (l.17419-17420), font_mem_size
-       (l.17446-17447) and the string pool (expand_font_name's make_string, l.17408) depending
+       post_line_break's hpack) can exhaust font_max (l.17418-17419), font_mem_size
+       (l.17445-17446; R13P-3's citation corrected) and the string pool (expand_font_name's make_string, l.17408) depending
        on the decision, which halts the run inside the span: the capacities clause (AI0c.v §3)
        and AI-5's precedent applied to it (§6).
 
@@ -1228,25 +1257,27 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    - **What the sentinels show under version 13** (Split.v, Sentinels.v; part 2b; review 12,
      R12C-1 = R12W-1, R12K-3). Every toy marks its decision return with `dret` where its
      layout sets the bit, and every statement is for every legality `lg`. A KILL is proved through
-     `kill_iff_decision_split` (no treatment examined); a PASS through version 13's `Treatment`
-     (closures by `obs_closed_of_twinD`, Proofs.v l.3080; `DecAfterBody`; `dr_dec`), and its "no
-     KILL" through `pass_excludes_kill` (l.3114: no KILL under ANY pair). Where the old
+     `kill_iff_decision_split13` (no treatment examined); a PASS through version 13's `Treatment`
+     (closures by `obs_closed_of_twinD13`, Proofs.v l.3637; `DecAfterBody13`; `dr_dec`), and its "no
+     KILL" through `pass_excludes_kill13` (l.3671: no KILL under ANY pair). Where the old
      discrimination no longer holds, the column says what replaced it. The line numbers in
-     the Split.v row are Split.v's, in every other row Sentinels.v's.
+     the Split.v row are Split.v's, in every other row Sentinels.v's, at this commit: since
+     version 14 these are version 13 records (each toy's call its own return), and version 14's
+     sentinels are §5's.
 
      | Section | Version 13 result | Weakening, and what it gives | Replaces |
      |---|---|---|---|
-     | Split.v | `split_decision` l.455, `split_kill` l.490 (both strengths), `split_no_pass` l.501 | under `eq`: `no_kill_under_eq` l.541; `split_eq_not_admissible` l.548, `split_reached_not_admissible` l.562 | same discrimination, over twinD and LReached |
-     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.780), by `adm_inv_upper` (`kill68_not_admissible` l.784) and by the split conjunct (`kill68_no_split` l.790); `kill68_rest` l.933 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
-     | D (relocation) | `kr_treatment` l.1278, `reloc_pass` l.1292, `reloc_no_kill` l.1309 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1319: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
-     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.1718, `wide_rest` l.1732 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.1890 and `wide_reloc_no_flip` l.1893 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.1825) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
-     | G (page split) | `page_first_boundary` l.2336 (the body start has no twinD), `page_split` l.2357 (DecisionSplit at the entry), `page_kill` l.2375 | `page_weak_rest` l.2401, `page_dec_kill_refuted` l.2447: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
-     | H (a) lo0 | `lo_treatment` l.2940, `lo_pass` l.2959, `lo_no_kill` l.2967 | version 11's class: every such treatment Outside (`lo_v11_outside` l.2975, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.2987); with version 12's KILL form, a KILL (`lo_v11_kill` l.2996) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
-     | H (b) second pass | `fw_split` l.3151 (RLoop 0), `fw_kill` l.3182 | version 11's first-pass split misses it (`fw_no_split11` l.3201, over the canonical pair) | same |
-     | H (c) Rc.v | `rc_treatment` l.3518, `rc_pass` l.3538, `rc_no_kill` l.3546 | version 12's class: Outside (`rc_v12_outside` l.3554, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3566); `rc_summary` l.3584 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
-     | I (cq0) | `cq_admissible` l.3976, `cq_no_twin_after` l.3979 (no twinD after the \catcode change), `cq_twin_before` l.3982, `cq_page_split` l.3990, `cq_kill` l.4013 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.3698 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
-     | J (EscapeK.v, cp0/cp1) | `e_split` l.4248, `e_kill` l.4387, `e_no_pass` l.4404; review 12's Ke fails the Obligations (`ke_not_sound` l.4438: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4465 to `ai0c_killW_stmt` l.4515: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4621, `e_no_kill_W` l.4636, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4645); without γ's closure: `e_meaning_needs_closed` l.4659 | new (R12C-1 = R12W-1) |
-     | K (decision before the body) | `k_split` l.4900, `k_kill` l.4923 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.4934), and `pass_meaning` is false for it (`k_meaning_fails` l.4972) | new (part 2a's DecAfterBody) |
+     | Split.v | `split_decision` l.466, `split_kill` l.501 (both strengths), `split_no_pass` l.512 | under `eq`: `no_kill_under_eq` l.552; `split_eq_not_admissible` l.559, `split_reached_not_admissible` l.573 | same discrimination, over twinD and LReached |
+     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.834), by `adm_inv_upper` (`kill68_not_admissible` l.838) and by the split conjunct (`kill68_no_split` l.844); `kill68_rest` l.987 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
+     | D (relocation) | `kr_treatment` l.1333, `reloc_pass` l.1347, `reloc_no_kill` l.1364 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1374: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
+     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.1774, `wide_rest` l.1788 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.1946 and `wide_reloc_no_flip` l.1949 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.1881) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
+     | G (page split) | `page_first_boundary` l.2393 (the body start has no twinD), `page_split` l.2414 (DecisionSplit at the entry), `page_kill` l.2432 | `page_weak_rest` l.2458, `page_dec_kill_refuted` l.2504: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
+     | H (a) lo0 | `lo_treatment` l.2998, `lo_pass` l.3017, `lo_no_kill` l.3025 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3033, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3045); with version 12's KILL form, a KILL (`lo_v11_kill` l.3054) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
+     | H (b) second pass | `fw_split` l.3209 (RLoop 0), `fw_kill` l.3240 | version 11's first-pass split misses it (`fw_no_split11` l.3259, over the canonical pair) | same |
+     | H (c) Rc.v | `rc_treatment` l.3576, `rc_pass` l.3596, `rc_no_kill` l.3604 | version 12's class: Outside (`rc_v12_outside` l.3612, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3624); `rc_summary` l.3642 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
+     | I (cq0) | `cq_admissible` l.4035, `cq_no_twin_after` l.4038 (no twinD after the \catcode change), `cq_twin_before` l.4041, `cq_page_split` l.4049, `cq_kill` l.4072 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.3756 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
+     | J (EscapeK.v, cp0/cp1) | `e_split` l.4308, `e_kill` l.4447, `e_no_pass` l.4464; review 12's Ke fails the Obligations (`ke_not_sound` l.4498: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4525 to `ai0c_killW_stmt` l.4575: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4681, `e_no_kill_W` l.4696, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4705); without γ's closure: `e_meaning_needs_closed` l.4719 | new (R12C-1 = R12W-1) |
+     | K (decision before the body) | `k_split` l.4961, `k_kill` l.4984 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.4995), and `pass_meaning` is false for it (`k_meaning_fails` l.5033) | new (part 2a's DecAfterBody) |
 
      The toy of §J realizes both of review 12's shapes: from build_page's entry on the store holds
      a copy of the bit (cp0's `\count9=\prevgraf`) and the kept `\catcode64` shows it (ka0's
@@ -1254,11 +1285,11 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      protocol's flags: cp0 `[prevgraf=4]` rc 0 against cp1 `[prevgraf=5]`,
      `! the box has more than four lines.`, rc 1; ka0 `[catcode64=12]`, no pages, rc 0, against ka1
      `[catcode64=11]`, 1 page, rc 0 [M: `~/.cache/lp-ai0c/v13/p2b/tex/`, as review 12 measured].
-     §A, §B and §E are still on version 12's statements (they refute PASSes by TwinsHalt and
-     ReachesBody, which version 13 keeps as LTwinsHalt and ReachesBody); they are not ported (§6).
-   - **The pin** (`Pinned`, AI0c.v l.2253; F9). The statement's body start (`BodyStart`, l.2240)
+     §A, §B and §E stayed on version 12's statements in version 13; version 14, part 2b, ports §A
+     and §B to version 14's statements (§1.7 below, §5), and §E stays version 12's record (§6).
+   - **The pin** (`Pinned`, AI0c.v l.2668; F9). The statement's body start (`BodyStart`, l.2655)
      holds at any configuration where the main file's level is at or past the END of the
-     unique literal `\begin{document}` of `d_main` (`body_pos`, l.2106). The main file's
+     unique literal `\begin{document}` of `d_main` (`body_pos`, l.2447). The main file's
      level is the file level DIRECTLY over the terminal, under ANY levels above it, and
      "at or past" compares (line, column). A run's first such configuration is the one
      produced by the step that reads the literal's `}`, while `\begin`'s argument is
@@ -1269,16 +1300,18 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      - otherwise, the dispatch point before `\begin` is fetched.
 
      Either one comes before `\begin`'s body, `env/document/before`, `\document`, the .aux
-     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.1742-1753;
+     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.2083-2094;
      review 6, F6-2; review 7, R7F-5, R7C-4 (c)].
-     - **Why the two wordings agree.** AI0c.v l.1748 says "the last boundary up to that
+     - **Why the two wordings agree.** AI0c.v l.2089 says "the last boundary up to that
        configuration". That agrees, because the configuration is no boundary [I from R].
-       A boundary (`AtBoundary`, AI0c.v l.688-690) is a dispatch point (`Bnd`, `BndTok`),
-       a configuration whose producing step has a stack event (`lev`), or one with a
-       page-builder event (`pb`). The step that reads the `}` fails all three:
+       A boundary (`AtBoundary`, AI0c.v l.816-818) is a dispatch point (`Bnd`, `BndTok`),
+       a configuration whose producing step has a stack event (`lev`), one with a
+       page-builder event (`pb`), or (since versions 13 and 14) a decision return or call
+       (`DecRet`, `DecCall`, which no step inside a macro's argument scan is [R: dret's and
+       dcall's points, AI0c.v §3]). The step that reads the `}` fails the first three:
        - it runs inside macro_call's argument scan, so it is not a dispatch point;
        - it reads a byte of the line the main file's level holds, so it neither pushes
-         nor pops a level (the literal has no line end, AI0c.v l.2097-2099);
+         nor pops a level (the literal has no line end, AI0c.v l.2438-2440);
        - it is neither build_page's entry nor its return.
 
        Version 8 gave only the first reason; boundaries also include lev and pb events
@@ -1287,7 +1320,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        such a peek (R7F-5).
 
      A pinned kernel's body start comes no later than that on every pass its abstract
-     files allow (`NotLate`, AI0c.v l.2247). It may come earlier, so a document that fails in its
+     files allow (`NotLate`, AI0c.v l.2662). It may come earlier, so a document that fails in its
      preamble can still be decided from a preamble boundary.
    - **No page-builder clause.** Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads, so that clause put every
@@ -1295,9 +1328,9 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      The literal alone stops review 5's late start (R5M-1). Every page builder entry after
      the body start is a segment end (SegEnd), so it passes through a closed γ; since
      version 11 it is also a top-level boundary, with no hole open or resumed there
-     (`page_segments_stmt`'s second conjunct; AI0c.v l.1758-1773; "What closure buys"
+     (`page_segments_stmt`'s second conjunct; AI0c.v l.2099-2114; "What closure buys"
      below).
-   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.1774-1829).
+   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.2115-2170).
      BodyStart compares the main file's column, loc - start in TeX's BUFFER, with
      `body_pos`'s column, which counts FILE BYTES.
      - **How the two can differ.** pdfTeX changes the buffer before the literal on its line
@@ -1314,7 +1347,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        catcode sup_mark. So it needs two consecutive EQUAL bytes, whatever byte has catcode
        7, and it can create a new pair only from one [R: pdftex.web l.8700-8726].
      - **Nothing else moves positions** before the literal on its line, given the pinned
-       format and its identity xord [R: AI0c.v l.1783-1800 cites each of these]:
+       format and its identity xord [R: AI0c.v l.2124-2141 cites each of these]:
        - the first line and next_line;
        - input_line's line ends and input_ln's trailing spaces;
        - the xord loop and cp227.tcx;
@@ -1325,24 +1358,24 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        - the normal sup_mark branch.
      - **The format and xord need no `%&` line.** The pinned format and its identity xord
        hold only WITHOUT a `%&` first line, which can load another format and a TCX
-       (AI0c.v l.1792-1795; review 8, R8F-3).
+       (AI0c.v l.2133-2136; review 8, R8F-3).
 
      So `body_pos` is None (GRAY) when any of four rules applies:
      - (a) the literal's line, from its start up to and including the literal's first
        byte, holds two consecutive equal bytes. This is exact for the shift and
-       conservative otherwise (`has_pair`, AI0c.v l.2049; l.2110).
+       conservative otherwise (`has_pair`, AI0c.v l.2390; l.2451).
      - (b) a `%` byte comes before the literal on its line. Then the literal is in a
-       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.2110).
+       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.2451).
      - (c) `d_main` also holds another spelling of the environment's start: `\begin`, then
        one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
-       `{document}` (`other_begin`, AI0c.v l.2071; review 7, R7C-2, R7F-6). `\begin{ document}` is
+       `{document}` (`other_begin`, AI0c.v l.2412; review 7, R7C-2, R7F-6). `\begin{ document}` is
        not one: its argument is ` document`, another environment.
-     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.2085; `pct_amp_line`,
-       l.2095; l.2107; review 8, R8F-3).
+     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.2426; `pct_amp_line`,
+       l.2436; l.2448; review 8, R8F-3).
        - **When texmfmp.c parses it.** It runs parse_first_line on the main input file
          when texmf.cnf's parse_first_line is set and the command line names no format or
          no TCX (texmfmp.c l.984-987). The local TL2026's texmf.cnf sets it at l.746, and
-         unsets it only for tex and initex [R: AI0c.v l.1810-1829, from the texk/web2c
+         unsets it only for tex and initex [R: AI0c.v l.2151-2170, from the texk/web2c
          sources it names]; the pinned image's copy is unchecked.
        - **The test.** The first two bytes of kpathsea's read_line must be `%` and `&`
          (texmfmp.c l.2138). read_line stops at the first LF or CR and drops NUL bytes
@@ -1363,34 +1396,34 @@ ran the local TL2026 pdflatex on tiny test files of their own.
          GRAY [M: `~/.cache/lp-ai0c/v9/repro/results.txt`, `TcxPos9.v`: `t2_none`,
          `t2_alt_pos`].
    - **GRAY by the literal.** `body_pos` is also None when the literal is absent from
-     `d_main` or occurs in it twice or more (AI0c.v l.1830-1835). Then no pinned kernel
+     `d_main` or occurs in it twice or more (AI0c.v l.2171-2176). Then no pinned kernel
      decides the document, by Pinned's first conjunct, which `pinned_needs_body_start`
-     (Proofs.v l.1730) restates. Without a page-builder clause, that conjunct is what keeps
+     (Proofs.v l.2016) restates. Without a page-builder clause, that conjunct is what keeps
      such a document from taking a late start: with no BodyStart, Pinned's Until bounds
-     nothing [I from R: AI0c.v l.2240-2258].
-   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.2263; `ReachesBody`,
-     l.2271).
+     nothing [I from R: AI0c.v l.2655-2673].
+   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.2678; `ReachesBody`,
+     l.2686).
      - **The definitions.** `KPass K d fs` is Pinned's antecedent without the Until: K
        parses d, some abstract file state of K's describes fs, and K has a start state
        there, so the protocol may run a pass of d from fs. `ReachesBody K d` asks for a
        BodyStart on d's first pass, as version 7 did, AND on every KPass pass. So a later
        pass whose files (written by pass 1) hold the body is no longer outside the pin
        (review 7, R7C-2, R7F-7). Pinned is unchanged. It is written without KPass because
-       its Until needs K's configuration and body (l.2254-2258).
+       its Until needs K's configuration and body (l.2669-2673).
      - **The second pass is always covered.** A kernel that decides d runs d's second pass,
        from the abstract files its first pass ends with: after rc 0 a confirming pass,
        otherwise a retry, and a pass without a start state is Outside. So KPass holds on a
        file system that only a NON-initial abstract file state may describe
-       (`decided_kpass_next`, Proofs.v l.1797; review 8, R8F-4).
-       `pass_members_reach_body` (Proofs.v l.1880) writes the every-pass clause out where
+       (`decided_kpass_next`, Proofs.v l.2083; review 8, R8F-4).
+       `pass_members_reach_body` (Proofs.v l.2166) writes the every-pass clause out where
        Check.v binds it (Check.v l.439; review 8, R8C-2's fix).
-     - **The clause bites** (Sentinels.v §B, l.424-642). Take a two-pass toy whose first
+     - **The clause bites** (Sentinels.v §B, l.477-695). Take a two-pass toy whose first
        pass reaches its body start and whose twins halt. Its second pass, from the one file
        its first pass writes, never reaches a BodyStart.
        - Its PASS is refuted for every Inv, `same_obs` and battery (`two_pass_refuted`,
-         Sentinels.v l.604).
+         Sentinels.v l.657).
        - Its kernel K2 is a treatment that decides it, under an admissible pair, and only
-         the every-pass clause fails (`only_every_pass_fails`, l.620).
+         the every-pass clause fails (`only_every_pass_fails`, l.673).
        - Under review 8's plantK (KPass narrowed to the kernel's initial abstract files),
          `decided_kpass_next` no longer compiles. With it removed, a scratch file proves
          that toy's PASS on Coq's primitives only [M: `~/.cache/lp-ai0c/v9/narrow/`:
@@ -1413,7 +1446,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        version 13 are exactly what pdfTeX_L reaches (`inv_determinedL`); Split.v's twin0 and
        §D's relocated twin are reached by pdfTeX_L and by no run of the toy's own step.
    - **Closure toward halting twins, and halting configurations on each PASS member**
-     (`ObsClosed`, AI0c.v l.2521; `LHalts`, l.2224; `LTwinsHalt`, l.2555).
+     (`ObsClosed`, AI0c.v l.2939; `LHalts`, l.2613; `LTwinsHalt`, l.2997).
      - **KILL side.** A twin from which no pdfTeX_L run halts binds nothing in ObsClosed.
        `DecisionSplit` compares GRADED outcomes, which need both runs to halt (`GradedIn`), so
        a Stuck twin cannot split. In version 6 a Stuck twin satisfied the split's negated
@@ -1430,24 +1463,29 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        halts; under pdfTeX_L, Inv is what pdfTeX_L reaches, so `LTwinsHalt` is its form there.
      - **What it buys.** On a member every Inv configuration halts, so ObsClosed binds toward
        all of them, and `pass_meaning` covers every pdfTeX_L run of its protocol. A kernel that
-       decides d runs d's first pass (`decided_kpass`, Proofs.v l.1776) and its second
-       (`decided_kpass_next`, l.1797), so LTwinsHalt always covers both.
-     - **The sentinels** (Sentinels.v §A, l.132-423, and §E, l.1348-1663) refute a PASS by
-       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.396;
-       `only_twins_halt_fails`, l.407) and by its every-pass clause (§E: `late_pass_refuted`,
-       l.1631; `only_late_twins_fail`, l.1642). Both sections are still on version 12's
-       statements (`ai0c_pass12_stmt`, `TwinsHalt`); their toys have no decision return, so
-       under version 13's statements their twins vanish [I], and a port needs a toy whose
-       Stuck configuration is reached by a jump. Not done in version 13 (§6).
-     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.942-1347; version 10; review 9,
+       decides d runs d's first pass (`decided_kpass`, Proofs.v l.2062) and its second
+       (`decided_kpass_next`, l.2083), so LTwinsHalt always covers both.
+     - **The sentinels** (Sentinels.v §A, l.184-476, and §E, l.1403-1719) refute a PASS by
+       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.449;
+       `only_twins_halt_fails`, l.460) and by its every-pass clause (§E: `late_pass_refuted`,
+       l.1687; `only_late_twins_fail`, l.1698), as version 12's records (`ai0c_pass12_stmt`,
+       `TwinsHalt`): their toys have no decision call, so under later statements their twins
+       vanish [I]. Version 14, part 2b, ports §A with a toy whose Stuck return is reached by the
+       jump (review 13, R13C-1): every kernel deciding d0 breaks LTwinsHalt
+       (`sa_twins_halt_fails`, Sentinels.v l.6941, through `twins_halt_fails_gen`, l.6058;
+       `sa_no_pass`, l.6958), every treatment is Outside through CallsCovered too (`sa_outside`,
+       l.6949, through `stuck_outside_gen`, l.6020), and only review 13's lt2 with CallsCovered
+       dropped admits the PASS (`sa_weak`, l.6969); §B is ported (`two_pass_refuted14`,
+       `only_every_pass_fails14`, l.7104, l.7117); §E stays version 12's record (§6).
+     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.996-1402; version 10; review 9,
        R9F-1), under version 13's statements. Split.v's configurations, but the bit is an
        allocation effect that decides nothing; the body start is a decision return, and its
        twin, which no run of the toy's step reaches, halts. Version 13's kernel `Kr` is a
-       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1278), PASS holds on d0
-       (`reloc_pass`, l.1292), and d0 is a KILL under no pair (`reloc_no_kill`, l.1309).
-       THE PASS MEANING SENTINEL `reloc_meaning` (l.1319) shows two different pdfTeX_L runs of
-       d0's first pass (pdfTeX's own, and the jump to the twin) and applies `pass_meaning` to
-       them. So ObsAdmissible's fields do not make PASS impossible where `twin` is not
+       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1333), PASS holds on d0
+       (`reloc_pass`, l.1347), and d0 is a KILL under no pair (`reloc_no_kill`, l.1364).
+       Version 13's pass meaning sentinel `reloc_meaning` (l.1374) shows two different version
+       13 pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to the twin) and applies
+       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.6771). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
        equality, and an Obligations field that would (review 9's obfield) breaks this
        section's `kr_obligations` (§7).
      - **Per member.** LTwinsHalt is per member and on the member's own passes, where the
@@ -1457,10 +1495,10 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
-     (`page_split_needs_dec`, `body_split_needs_dec`, Proofs.v l.2497, l.2513); pdfTeX's
+     (`page_split_needs_dec13`, `body_split_needs_dec13`, Proofs.v l.3051, l.3067); pdfTeX's
      `dret` marks neither, since build_page's entry precedes every D2 test and a pass's first
      boundary precedes every decision [R: dret's prose]. Both lose their meaning. Their
-     definitions stay (AI0c.v l.2395, l.2412), with version 12's statements that use them, under
+     definitions stay (AI0c.v l.2810, l.2827), with version 12's statements that use them, under
      `*12` names (`ObsAdmissible12`, `ObsClosed12`, `Treatment12`, `ai0c_pass12_stmt`,
      `ai0c_kill12_stmt`, `ai0c_kill12_v_stmt`, AI0c.v §10b), and version 12's theorems
      (`kill_of_split`, `kill_of_page_split`, `kill_iff_split`, `graded_functional`,
@@ -1468,70 +1506,76 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      DecisionSplit (below). What version 12's route was, in short:
      - a treatment was Outside on d whenever, on some pass the protocol runs (`RunsAs`), every
        NotLate boundary had a twin related by `same_obs` with another graded outcome
-       (`BodySplit`; `treatment_outside_if_split`, Proofs.v l.1460; `kill_of_split`,
-       l.1499), or one page builder entry after a statement body start did (`PageSplit`;
-       `treatment_outside_if_page_split`, l.1518; `kill_of_page_split`, l.1580), given
+       (`BodySplit`; `treatment_outside_if_split`, Proofs.v l.1751; `kill_of_split`,
+       l.1790), or one page builder entry after a statement body start did (`PageSplit`;
+       `treatment_outside_if_page_split`, l.1809; `kill_of_page_split`, l.1866), given
        `page_segments_stmt`'s second conjunct (no hole open at an entry);
-     - the graded outcome (`GradedIn`, AI0c.v l.2383) is the (verdict, cause) the protocol
+     - the graded outcome (`GradedIn`, AI0c.v l.2798) is the (verdict, cause) the protocol
        reaches from a configuration's halt, the later passes pdfTeX's own from the files it
        leaves; it is unique and, from a pass's start, the protocol's (`graded_functional`,
-       `graded_from_start`, `graded_protocol`, Proofs.v l.1315, l.1328, l.1344). Version 13's
+       `graded_from_start`, `graded_protocol`, Proofs.v l.1605, l.1618, l.1634). Version 13's
        DecisionSplit compares the same graded outcome;
      - on real LaTeX `BodySplit` fails (review 10, R10F-3) [I from M: review 10's
        constructed `review10/fresh/tex/startstate.tex` and `box27.log` found one non-void box
        before `\documentclass`, box 27, LaTeX's `\@arstrutbox`], which is why version 11 added
        `PageSplit`; version 13 has neither, and a decision return is the split point;
      - a split that shows only through a later pass's `.aux` is counted since version 12, and
-       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3151, l.3182, where
-       version 11's first-pass split fails, `fw_no_split11`, l.3201).
+       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3209, l.3240, where
+       version 11's first-pass split fails, `fw_no_split11`, l.3259).
    - **What the KILL measures, and the one grading** (review 6, R6C-3, R6M-4; R5M-2; AI0c.v
      §10c). Version 12's KILL was about what `same_obs` forgets, between the bounds `twin`
-     set. Version 13's KILL is a DecisionSplit, a property of d and pdfTeX_L alone: it names
-     no observer equivalence, so `same_obs` decides only which kernels are treatments, and
+     set. Since version 13 the KILL is a DecisionSplit, a property of d and pdfTeX_L alone: it
+     names no observer equivalence, so `same_obs` decides only which kernels are treatments, and
      the KILL's Outside conjunct follows for every admissible pair. What one pair still buys,
-     and what the bounds now say:
+     and what the bounds now say (version 14):
      - a PASS member is a KILL under NO pair, not only under the PASS's own
-       (`pass_excludes_kill`, Proofs.v l.3114; `pass_kill_exclusiveL`, l.2978, the one-pair
-       form);
-     - under equality the KILL's own K0 is a treatment, so the KILL never fires
-       (`kill_never_under_eqL`, l.3000), and wherever `twinD` is contained in equality no
-       KILL holds, whatever Inv and `same_obs` (`kill_needs_twinD`, l.2991);
-     - equality is not admissible wherever a `twinD` relates an LReached configuration to
-       another, and pdfTeX's own reached set is not admissible wherever one has a `twinD`
-       pdfTeX does not reach (`eq_not_admissibleL`, Proofs.v l.2603;
-       `reached_not_admissibleL`, l.2612; Split.v's `split_eq_not_admissible` and `split_reached_not_admissible`,
-       Split.v l.548, l.562), so review 7's trivial PASS under equality has a false premise
-       wherever layout can decide otherwise;
-     - review 6's no-layout KILL (Kill68, Sentinels.v §C, l.643-941) is refuted by
-       `adm_obs_upper` (`kill68_refuted`, l.780), by `adm_inv_upper`
-       (`kill68_not_admissible`, l.784) and by the split conjunct (`kill68_no_split`, l.790:
-       a toy with no decision return has no `twinD`), so neither upper bound alone decides it
-       any more;
-     - `adm_obs_upper` no longer guards a verdict: with it made `True`, `pass_meaning`,
-       `kill_of_decision_split` and `pass_excludes_kill` still compile [M:
-       `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`], and on §D's relocation toy, where
-       version 11's weakening turned D's PASS into a KILL, no weakening of it flips a verdict
-       now (`wide_reloc_no_flip`, Sentinels.v l.1893; version 12's flip, which needs version
-       12's split conjunct as well, is `wide_reloc_flip12`, l.1825). Brief §2 asked that the
-       weakening still flip a verdict; under version 13 it cannot (§6).
+       (`pass_excludes_kill`, Proofs.v l.4677; `pass_kill_exclusiveL`, l.4608, the one-pair
+       form); within one legality only, so the grading fixes `lg` as well as `same_obs` (§5);
+     - equality no longer excludes a KILL. Version 13's `kill_never_under_eqL13` (l.3557: under
+       equality the KILL's K0 was a treatment) has no version 14 form: a split between pdfTeX's
+       own return of a call and another legal decision's halt involves no twin pair, so (LReached,
+       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.5794).
+       What survives of `kill_needs_twinD13` is `kill_needs_two_outcomes` (Proofs.v l.4622): where
+       every call has one outcome no KILL holds, whatever Inv and `same_obs`;
+     - equality is not admissible wherever an LReached configuration has a `twinD` that is another
+       reached configuration, and pdfTeX's own reached set is not admissible wherever a reached
+       call has a `doutD` return pdfTeX does not reach (`eq_not_admissibleL`,
+       `reached_not_admissibleL`, Proofs.v l.4128, l.4137; on Split.v's toy
+       `split_eq_not_admissible14`, `split_reached_not_admissible14`), so review 7's trivial PASS
+       under equality has a false premise wherever two returns of a reached call are reached; what
+       stops a trivial PASS under version 14 is CallsCovered and `dout`'s size, not `same_obs`'s
+       lower bound (§5);
+     - review 6's no-layout KILL (Kill68, Sentinels.v §C) is refuted under version 14's
+       statements by `adm_obs_upper` (`kill68_refuted14`, l.7149), by `adm_inv_upper`
+       (`kill68_not_admissible14`, l.7152) and by the split conjunct (`kill68_no_split14`, l.7155:
+       a toy with no decision call has no DecisionSplit), as version 13's records do
+       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.834, l.838, l.844);
+     - `adm_obs_upper` decides no verdict: with it made `True`, version 14's `pass_meaning` and
+       `kill_of_decision_split` still build [M: `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`],
+       and on §D's relocation toy no weakening of it flips a verdict (`wide_reloc_no_flip`,
+       Sentinels.v l.1949, a version 13 record; version 12's flip, which needs version 12's split
+       conjunct as well, is `wide_reloc_flip12`, l.1881).
 
-     PASS and KILL are still claims about ONE (Inv, `same_obs`), which part (3) commits before
-     any battery is graded; Inv is determined by `twinD` (`inv_determinedL`), so what part (3)
-     commits is `same_obs`. The commitment is protocol, not Coq.
-   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.2563) are about ONE treatment, all inside
+     PASS and KILL are still claims about ONE (Inv, `same_obs`) and one legality, which part (3)
+     commits before any battery is graded; Inv is determined (`inv_determinedL`), so what part
+     (3) commits is `same_obs` and `lg`, unless the owner drops `same_obs` (§6). The commitment
+     is protocol, not Coq.
+   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.3005) are about ONE treatment, all inside
      `exists K`, with `ObsAdmissible` outside. PASS (2) is no contradiction on the battery.
      PASS (3) asks, for each listed member, `ReachesBody K d`, `LTwinsHalt K d` and a
      verdict. What a PASS member MEANS is `pass_meaning` (`ai0c_pass_meaning`, Proofs.v
-     l.2907); `pass_member_has_verdictL` (l.3022) restates the verdict.
-   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.2643): ObsAdmissible, a pinned kernel K0 with no
+     l.4537); `pass_member_has_verdictL` (l.4643) restates the verdict.
+   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.3100): ObsAdmissible, a pinned kernel K0 with no
      observer restriction that decides the document, a DecisionSplit, and every treatment
      Outside on it, the last a theorem of the others. So the KILL fires neither because the
-     model has no verdict on d (`kill_has_verdictL`, Proofs.v l.3012), nor because of where
+     model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4633), nor because of where
      the body starts, nor for a reason other than a legal decision.
-   - **GRAY by construction** (R5C-6). Two kinds of document are neither PASS members nor
+   - **GRAY by construction** (R5C-6). These kinds of document are neither PASS members nor
      KILL witnesses:
      - one the model is Stuck on (`pass_member_has_verdictL`, `kill_has_verdictL`);
-     - one whose `body_pos` is None (`pinned_needs_body_start`, Proofs.v l.1730).
+     - one whose `body_pos` is None (`pinned_needs_body_start`, Proofs.v l.2016);
+     - under a verdict-only ruling, one whose only split is in the cause (Sentinels.v §M,
+       `cm_gray`; §6).
 
      Nor is a PASS member a document with a pdfTeX_L configuration, on a pass its kernel may
      run, from which the model does not halt (LTwinsHalt).
@@ -1547,8 +1591,8 @@ are **admissible** (completeness and reuse), and no theorem uses them. `AI0c.v` 
 Three of `ai7_agrees_stmt`'s four parts are likewise used by no theorem: the start store,
 "the engine halts ⇒ R halts", and the Stuck clause. They state what AI-7 must build.
 PASS (3)'s member conditions are not admission: version 12's `pass_closed_on_members` uses
-TwinsHalt, `pass_members_reach_body` uses ReachesBody, and version 13's `ai0c_pass_meaning`
-reads a member's PASS through both.
+TwinsHalt, `pass_members_reach_body` uses ReachesBody, and `ai0c_pass_meaning` (version 13's and
+14's) reads a member's PASS through both.
 
 ## 2. The reviews, and what changed
 
@@ -2130,7 +2174,7 @@ the verdict and severity fields]. The twinmeaning and trust lenses both numbered
 `R12T-`; here twinmeaning's are R12W-1..6 and trust's stay R12T-1..2 (brief, ID NOTE). R12C-1 and
 R12W-1 are one gap found twice, so the table's 13 finding rows hold all 14 findings, and a last
 row answers the trust lens's inventory item 8. Paths in the table are under `~/.cache/lp-ai0c/`; the `where`
-column gives this commit's lines.
+column gives version 13's lines (`032e05d6`).
 
 | finding | what it said | answer in version 13 | where |
 |---|---|---|---|
@@ -2215,6 +2259,113 @@ column gives this commit's lines.
 - **mutants/.** j1-j8 on `loop_dec`'s exact-end branch, j8 on the confirming pass's Outside
   reason; RefuteM1-3 discharge `StatesTriple` (`mutants.sh` l.31-36).
 
+**Review 13** (of version 13, `032e05d6`): four lenses [R: `~/.cache/lp-ai0c/v14/BRIEF.md`
+l.1-10; `~/.cache/lp-ai0c/v13/wf_result.json`, keys `closure`, `killmeaning`, `passmeaning` and
+`trust`]:
+- a closure lens, `~/.cache/lp-ai0c/review13/closure/`;
+- a killmeaning lens, `~/.cache/lp-ai0c/review13/killmeaning/`;
+- a passmeaning lens, `~/.cache/lp-ai0c/review13/passmeaning/`;
+- a trust lens, `~/.cache/lp-ai0c/review13/trust/`.
+
+The closure lens judged version 13 "CLOSED WITH THREE LOWS. I found no wrong verdict and no HIGH
+or MEDIUM finding": review 12's 14 findings closed or moot, and 41 earlier rows as wanted against
+`032e05d6`. The killmeaning lens judged it "NOT READY" (one MEDIUM, one LOW, no wrong verdict),
+the passmeaning lens "NOT READY" (one HIGH, two LOW), and the trust lens "NOT READY, with two LOW
+findings. No wrong verdict" [R: the verdict and severity fields]. The brief re-ran the HIGH's and
+the MEDIUM's evidence on a fresh build of `032e05d6` (vs1 rc 1 against vs0 rc 0, fn1 against fn0,
+hy1 against hy0; HaltSpan.v, RG.v and RG2.v compile with primitives only) [R: BRIEF l.8-10,
+`~/.cache/lp-ai0c/v13/verify/`]. The table's 10 rows hold all 10 findings, and two last rows
+answer the trust lens's inventory items 3 and 13. Paths in the table are under
+`~/.cache/lp-ai0c/`; the `where` column gives this commit's lines.
+
+| finding | what it said | answer in version 14 | where |
+|---|---|---|---|
+| R13P-1 (HIGH) no alternative at a decision call whose current decision halts inside its span | version 13's `LStep` was R's step or a `twinD` jump, and `twinD` needs `dret`, so a jump could only REPLACE a return the run had already reached; where the current decision halts inside the span, no other legal decision of that call was in any pdfTeX_L run; review 13 reproduced it in D3 (vs1/vs1d against vs0/vs0b: `\vsplit` of a box with `\vskip0pt minus1fil` past the legal `\penalty0`, "Infinite glue shrinkage found in box being split", rc 1, against `\splitmaxdepth=0pt`, rc 0), D2 (fn1/fn0: the same error in build_page's insertion split) and D1 (hy1/hy0: "Missing character" under `\tracinglostchars=3` in line_break's second pass), and in Coq (HaltSpan.v: no DecisionSplit, every LPass outcome VFails 1, `pass_meaning_stmt` for every kernel giving KNotReady 1); PASS's stated meaning was false there, NOTE's weakened form too, and the KILL could not fire [M: `review13/passmeaning/tex/summary.txt`, `coq/HaltSpan.v`] | the brief's preferred fix, as a class: the jump starts at the decision CALL. The trusted field `dcall` marks the calls (D1 line_break's entry from end_graf and init_math; D2 the champion test's entry at each legal page breakpoint and one insertion's whole-or-split choice; D3 vsplit's call of vert_break; the spans do not nest), and `dout` REPLACES `twin`: a call's outcomes under a legal decision are its returns (`DRet`) and its halts inside the span (`DHalt`, any error, fatal error or overflow, change files included). Coq sees `doutD`; `twin` and `twinD` are definitions; pdfTeX_L jumps from a call to a `doutD` return and a run ends at a `DHalt` too (`LEnds`). The fold is forced at calls (`DecCall` in `SegEnd`, `dec_segments_stmt` over calls, `call_segments_stmt` as `dr_call`, `call_segend`), a treatment's case at every call covers every outcome (`CallsCovered`), `DecAfterBody` is at calls, Inv is closed under the jump, and `DecisionSplit` compares two outcomes of a reached call (`GradedOut`: a halt's graded outcome is the pass ending there). `pass_meaning` and `kill_of_decision_split` (both strengths, both legalities) are re-proved with no Obligation added, Print Assumptions primitives only. Sentinels.v §L (a) is HaltSpan.v's shape: pdfTeX's own decision halts, another returns and compiles, DecisionSplit and the KILL with a K0, no PASS; under version 13's pdfTeX_L, or with CallsCovered dropped, a kernel folding inside the span exactly to the halt decides it (`hl_pass13`, `hl_weak`); §L (c): a kernel folding across a call is unsound only through `DecCall`. HaltSpan.v is ported (HaltSpan14: the split, two protocol outcomes, `pass_meaning` false for every kernel that decides d) | AI0c.v `DOut` l.469, `dret` l.517-537, `dcall` l.538-575, `dout` l.576-725, `DecCall` l.812, `AtBoundary` l.816, `SegEnd` l.1560, `dec_segments_stmt` l.1889, `call_segments_stmt` l.1903, `dr_call` l.1913, `KeepsCall` l.2544, `doutD` l.2558, `OwnOut` l.2571, `COut` l.2579, `twin` l.2586, `twinD` l.2594, `LStep` l.2603, `LEnds` l.2609, `ObsAdmissible` l.2921, `DecAfterBody` l.2951, `CallsCovered` l.2978, `Treatment` l.2987, `pass_meaning_stmt` l.3056, `GradedOut` l.3066, `DecisionSplit` l.3084; Proofs.v `call_trace` l.940, `call_segend` l.3985, `call_case` l.4236, `lmain` l.4263, `pass_meaning` l.4515, `kill_of_decision_split` l.4552, l.4687-4727; Sentinels.v §L l.5041-6075 (`hl_split_a` l.5725, `hl_kill` l.5757, `hl_no_pass` l.5819, `hl_weak` l.5830, `hl_pass13` l.5864, `hl_cross_not_sound` l.5909); `v14/repro/ports/HaltSpan14.v`; §7 rows V14_lstep13.., V14_dhalt_.., V14_callscov_true.., V14_deccall_out.. |
+| R13K-1 (MEDIUM) the alternative-outcome class works per segment | every alternative of `EndsAlt` must halt before the same segment end (`HaltsBefore endP`), `Post` needs every configuration to reach it, the fold keeps one abstract state and guards are uniform on γ; so on rg0/rg1's real shape (rg1's pass 1 halts at `! page total over 40pt before the aux.` after build_page has contributed the lines, rg0 ships `[1`, both protocols VCompiles with no cause) every treatment was Outside with no DecisionSplit (GRAY), and version 12's KILL form without its split conjunct held under version 13's own class; NOTE called the class "only what LoopRel consumes" and "fixed, not the instance" [M: `review13/killmeaning/tex/proto.out`; `coq/RG.v`, `RG2.v`, primitives only] | the class, by the finding's first route: a summary case may BRANCH (`Res`'s `Branches`: a nonempty list of `BPost` continuations and `BEnd` alternatives, sound where ONE branch describes the run, `BrHolds`), a hole's continuation may branch, and the fold carries a worklist of (frames, abstract state) items with one shared fuel and ends a pass with every leaf's alternatives (`pass_of_leaves`). `main`, the traces, `kpass_exact` and everything downstream are re-proved with no Obligation added; version 13's ends are the one-branch cases, and a kernel with no cached `Branches` folds as version 13's did (`fold_one_path`, `decide_one_path`). What the class still cannot express (guards uniform on γ, a hole spanning its level's life, fuel) is stated with whether each can leave a layout-independent document GRAY (§1.7). RG.v and RG2.v are Sentinels.v §H (d): a `Branches` case at the return decides d0 (PASS on [d0]), under version 13's class every treatment is Outside and the KILL without its split conjunct holds, and RG2.v gives the pass meaning sentinel. The claims R13K-1 cited are corrected (NOTE §1.7, §6; AI0c.v's header) | AI0c.v `Branch` l.1005, `Res` l.1019 (`Branches` l.1024), `pass_of_leaves` l.1244, `Item` l.1337, `br_caps_ok` l.1341, `br_items` l.1346, `br_leaves` l.1355, the class's limits l.1377-1401, `fold` l.1402, `res` l.1436, `BrHolds` l.1585, `BrCaps` l.1599, `SoundRes`'s case l.1634; Proofs.v `acc_incl` l.493, `br_items_in` l.534, `br_leaves_in` l.550, `main` l.566, `main_trace_at` l.736, `sound_one_branch` l.2598, `res_one_branch` l.2637, `fold_one_path` l.2732, `decide_one_path` l.2769; Sentinels.v §H (d) l.6294-6787 (`rg_no_split` l.6519, `rg_pass` l.6531, `rg_outside13` l.6543, `rg_kill_without_split13` l.6557, `rg2_pass` l.6741, `rg2_outside13` l.6753, `rg2_meaning` l.6771); §7 rows V14_class13.. |
+| R13K-2 (LOW) the two KILL strengths not told apart; the GRAY consequence unstated | every KILL sentinel split in the verdict, so no toy had a cause-only split where `ai0c_kill_stmt` holds and `ai0c_kill_v_stmt` fails (ce0/ce1, review 12's pair, had no toy), no plant conflated the strengths, and NOTE §6 did not say that under a verdict-only ruling a cause-only document is GRAY | Sentinels.v §M, ce0/ce1's shape: a call whose two legal decisions fail alike (rc 1, no PDF) with different first errors; the cause-strength KILL holds, the verdict-only KILL fails under every pair, every treatment is Outside, and `cm_gray` states the GRAY sentence as a theorem; NOTE §6 records it with the recommendation; row V14_strengths (DecisionSplitV's `v <> v'` replaced by DecisionSplit's disjunction) is refused down to §M's `cm_no_split_v` and Check.v | Sentinels.v §M l.6076-6293 (`cm_no_split_v` l.6254, `cm_kill` l.6266, `cm_no_kill_v` l.6276, `cm_outside` l.6279, `cm_gray` l.6286); here §6; §7 rows V14_strengths.. |
+| R13C-1 (LOW) no sentinel tests LTwinsHalt; no row for LTwinsHalt or DecAfterBody; NOTE and carriers13.txt overclaim | review 13's lt2 (LTwinsHalt over pdfTeX's own reached configurations) was refused only at Check.v's `LTwinsHalt_eq`; lt0 and lt1 only by proof shape; its dab (DecAfterBody made vacuous) was refused at Proofs.v, §K and Check.v but no row recorded it; carriers13.txt's R7StuckPass line and NOTE l.302-305 (version 13's) claimed a discrimination that did not exist [M: `review13/closure/plants/lt2.layers`, `dab.layers`] | §A ported: d0's first pass reaches by the jump a return whose run is Stuck; every kernel deciding d0 breaks LTwinsHalt, and every treatment is Outside through CallsCovered too; only lt2 WITH CallsCovered dropped admits the PASS (a deviation: lt2 alone does not, below). §K ported: a call before the body start; under `DecAfterBody13` a treatment decides d0 and `pass_meaning` fails for it. Rows V14_lt2, V14_lt0, V14_lt1, V14_dab and V14_dab_ret with their layers; carriers14.txt's R7StuckPass line corrected; NOTE's status corrected | Sentinels.v §A ported l.6788-7060 (`sa_twins_halt_fails` l.6941, `sa_outside` l.6949, `sa_no_pass` l.6958, `sa_weak` l.6969), `twins_halt_fails_gen` l.6058, `stuck_outside_gen` l.6020; §K ported l.7226-7472 (`kk14_not_after` l.7402, `k14_weak` l.7432, `k14_meaning_fails` l.7456); `v14/repro/carriers14.txt`; here §6; §7 rows V14_lt2.., V14_dab.. |
+| R13C-2 (LOW) the halting-span LIMIT has no sentinel and no LIMIT line; the two-sentence statement and pass_meaning_stmt's comment claim any legal layout | the brief asked for a sentinel for every named LIMIT; NOTE §6 had none and said a toy could not state a decision without a return; no build LIMIT line named the class; NOTE l.13-16 and AI0c.v's pass_meaning_stmt comment (version 13's) said any legal layout | moot as a LIMIT: a halt inside a span is a `DHalt` outcome (R13P-1's row), so `pass_meaning` covers it and the two-sentence statement and `pass_meaning_stmt`'s comment are now true as written ("whether its span returns or halts"). Its sentinels are §L (a) and (b); the build's LIMIT line is now the capacities clause's (`dout: LIMIT`), the one class `dout` trusts out | AI0c.v `pass_meaning_stmt`'s comment l.3048-3055; Sentinels.v `hl_split_a` l.5725, `hl_split_b` l.5693; build.sh l.256-258; here the two-sentence statement, §6 |
+| R13C-3 (LOW) §7's plant table gives rows their group's description | NOTE l.3748-3755 (version 13's) described all eight R12C_ rows by one list, and the V13_pg* rows likewise | `plants/planttable14.py` takes each row's own description: its plant script's header, the catchers a layer takes out, or the checks a BARE row takes out; §7's table is regenerated from the summary | `v14/plants/planttable14.py`, `table14.md`; §7 |
+| R13P-2 (LOW) the halting-span LIMIT's two cases miss change-file errors | AI0c.v's history bullet and NOTE named only vert_break's error and font capacity, and called finite_shrink's common to every decision; char-warning-pdftex.ch (tied in by pdftex.am l.85) makes char_warning an error under `\tracinglostchars>2`, which G, reading pdftex.web alone, cannot see; hy1/hy0 halt inside D1's span or not by the decision [M: `review13/passmeaning/tex/summary.txt`] | `dout`'s DHalt prose states the class by its cause: any error, fatal error or overflow the span raises, change-file code included, citing char-warning-pdftex.ch's error (its l.38-39, l.55-57), tex.ch's halt-on-error branch (l.879-895) and 2048pt check (l.2461-2470), and finite_shrink's as a DHalt of every decision of the call; the change-file LIMIT line names `twin/errs_ch.txt`, the change files' sites by hand | AI0c.v `dout`'s prose l.613-631; KeepsCall's comment l.2500-2543; `twin/errs_ch.txt`; build.sh l.252-254 |
+| R13P-3 (LOW) twin's "exactly" list leaves things out for D1 | post_line_break is inside D1's span, so its append_to_vlist sets prev_depth (pdftex.web l.21439) and its hpack makes font instances and strings; AI0c.v put both downstream of every return; NOTE's R12W-4 row rested on that; the capacity tests were cited one line off (l.17419-17420, l.17446-17447) | "differ in, including", not "exactly"; the list names prev_depth, the vertical list's tail, migrated adjust and pre-adjust material, prev_graf, the box warnings and font expansion's instances and strings, and says hpack and append_to_vlist inside post_line_break are in D1's span; the capacities cite the tests at l.17418-17419 and l.17445-17446 (AI0c.v, build.sh's LIMIT line, NOTE §1.7); R12W-4's row gives the corrected reason | AI0c.v `dout`'s prose l.659-670, capacities l.685-705; build.sh l.258; here §2's R12W-4 row, §1.7 |
+| R13T-1 (LOW) two equations naming each other pin nothing | the vacuous-pin refusal caught only a right side naming its own constant; review 13's P1 moved `agrees_with`'s body into `agrees_with_def` with KNotReady's case True, `agrees_with_eq` naming `agrees_with_def` and `agrees_with_def_eq` naming `agrees_with`; ALL OK, PASS clause (2) changed (P1Probe proved it against the planted tree) [M: `review13/trust/p1.diff`, `build-p1.out`, `probe/P1Probe.v`] | the finding's options 2 and 3, together: checkv.pl builds the pin graph ("the statement of pin X names pin Y": an equation's right side, an eliminator binding's statement) and refuses any CYCLE, naming its members, and the shell has Coq classify every ALIAS (a right side that is one name applied to the fun's own variables only), refusing any whose name is a constant; the build prints the graph's counts. P1 is refused at the cycle check (V14_P1), with that check out at the alias check (V14_P1_L2), and with both out it ends ALL OK (V14_P1_L3), where review 13's P1Probe compiles against the planted tree and not against the control's [M: `v14/p3/p1probe/run.out`]; NOTE §5's Checked item says what stage 3 refuses | build.sh l.553-583 (the graph and its cycles), l.640-641 (the G and A lines), l.695-724 (the classification and refusal); here §5 "Checked"; §7 rows V14_P1.., V14_cycle_fun.., V14_alias_honest.. |
+| R13T-2 (LOW) a cost-parameter-only change makes line_break's own span raise an error; the analysis of the spans' errors is incomplete | t0/t1 differ only in `\pretolerance`: t0 rc 0 with a PDF, t1 rc 1 at `! Missing character` (char-warning-pdftex.ch), so t0's line_break call has a legal decision with no return, which neither KILL nor `pass_meaning` covered; AI0c.v and NOTE named two errors in the spans; review 13 listed the closure's error callers by precision_check.py's own call graph and asked for that list mechanically [M: `review13/trust/tex/t0.tex`, `t1.tex`, `t1.log`; `tools/pc/pcx.py`] | the halt is an outcome (R13P-1's row), so t0/t1's shape is Sentinels.v §L (b): pdfTeX's own decision returns and compiles, another halts in the span; version 14 gives the KILL, and under version 13's pdfTeX_L a kernel deciding d0 READY makes version 13's PASS hold although a legal layout fails (`hl_pass13`). `twin/errs.txt`, mechanical: every routine of the spans' closures calling error, pdf_error, succumb, overflow, fatal_error, confusion or char_warning, with the lines of each call (28 layout, 8 input side), compared with G.roots in every copy and byte for byte where pdftex.web is found; `twin/errs_ch.txt` by hand; `KeepsCall` re-checked against the 23 change files pdftex.am ties in. The tier condition the finding suggested (`\tracinglostchars<=2` as an admission check) is not needed: such a halt is an outcome the meaning covers [I] | Sentinels.v `hl_split_b` l.5693, `hl_pass13` l.5864; `twin/errs.txt`, `twin/errs_ch.txt`; twin/precision_check.py l.325-374; build.sh l.210-240, l.254; AI0c.v KeepsCall's comment l.2500-2543 |
+| trust inventory item 3 (no finding id) the grading must fix lg | `pass_excludes_kill` holds within one legality, so a PASS at LegalChosen and a KILL at LegalAll can both hold on one document; NOTE §5's "One grading" named only `same_obs` | the "One grading" paragraph names `lg` beside `same_obs` | here §5 "One grading"; §1.7 "What the KILL measures" |
+| trust inventory item 13 (no finding id) option flags cross a Require-only boundary | `Global Set`, `Global Unset`, `#[global]` and `Export Set` in a library reach Check.v, Stand.v, Reach.v and Scheme.v; the belts refused Unset only | stage 1 refuses any Global command and requires the option commands on the comment-blanked text to be exactly `options.allow` (the three in use); rows V14_opt_* end as wanted. One measurement contradicts the lens's reading [R] of it: `Global Set Asymmetric Patterns.` in Sentinels.v does reach Check.v, whose compile then fails at stage 0 (`fold_eq`) [M: rows V14_opt_asym, V14_opt_attr] | build.sh l.359-379; `options.allow`; §7 rows V14_opt_.. |
+
+**Where version 14 departs from a finding's own fix, or from its brief.**
+- **One leaf keeps its own result** (part 1; brief §1 said a pass ends `PEndedAlt` with every
+  leaf's alternative): with exactly one leaf the pass ends with that leaf's own result
+  (`PEnded`, `PEndedRc` or `PEndedAlt`), so every version 13 kernel's result is version 13's term
+  for term (`fold_one_path`); with several leaves it is `PEndedAlt` of all their ends.
+- **Nonempty by construction, new items first** (part 1): `Branches b bs` makes the list
+  nonempty structurally, and a branching case's items go first in the worklist (depth first),
+  so the one-path fuel accounting is version 13's.
+- **`adm_inv_lower` changed** (part 2a; brief §2 said ObsAdmissible unchanged): it closes Inv
+  under the `doutD` jump from a reached call, not under `twinD` from a reached return; a call
+  whose own decision halts has no reached return for the other outcomes to be twins of, so
+  `lreached_admissible` would fail otherwise [I].
+- **No `dout_own` field** (part 2a; the brief offered it): R already gives pdfTeX's own outcome
+  (`OwnOut`), which `DecisionSplit` compares; the prose says pdfTeX's own decision is in `dout`.
+- **`DesignRequirements13`** (part 2a): version 13's six-field record, for the version 12 and 13
+  records; Sentinels.v §G's kernels, whose segment from a page builder entry that is also a call
+  ends at the page builder's return, would fail `dr_call`.
+- **`kill_never_under_eqL` is not restated** (part 2a): false under version 14 (a split between
+  a return and a halt involves no twin pair; `hl_kill_under_eq`); `kill_needs_twinD` becomes
+  `kill_needs_two_outcomes`, and `eq_not_admissibleL` asks both configurations reached.
+- **`CallsCovered` carries an `Inv c` premise** (part 2a): at every call the fold can reach.
+- **A toy family with distinct calls and returns** (part 2b; brief §4 asked to port every toy):
+  version 13's toys make a call its own return, which no version 14 treatment can cover
+  (`k0_not_covered14`), so the new sentinels use one family (§L's `CToys`); §D, §E, §G, §H
+  (a)-(c), §I and §J stay records (§6).
+- **lt2 alone does not bring back §A's PASS** (part 2b; brief §4 said "under lt2 PASS holds"):
+  CallsCovered puts the Stuck return in a continuing branch's γ and `main` forces its run to
+  halt, so the PASS holds only with lt2 and CallsCovered dropped (`sa_weak`); §6.
+- **§A's Stuck return is on the first pass** (part 2b): the passes where LTwinsHalt alone would
+  matter are passes the loop never folds, and those cannot refute a PASS for every kernel.
+- **§K's toy reuses §L's**, the other decision halting rather than returning (part 2b): with a
+  returning twin, γ's ObsClosed would already catch the weakening.
+- **No bindings for `fold13`, `res13` and part 1's other new definitions** (part 1): they are
+  pinned by their equations, the lemmas citing them bound.
+- **The cycle message** (part 3) joins a cycle's members with " -> ", which reads as an ordered
+  path but is not one; left, so that the tree stays the plant candidate's.
+- **The alias rule is wider, and honest aliases are refused too** (part 3; R13T-1's option 2 said
+  "in order"): a head applied to the fun's variables in any order or number is an alias, a
+  constructor or an inductive may be one, a definition that really is an alias must be pinned by
+  its unfolded body (row V14_alias_honest), and eliminator bindings' statements are edges of the
+  cycle graph too.
+- **Global is never whitelistable** (part 3), and the belt rows use `Printing Width`, since a
+  flag like Asymmetric Patterns fails closed at stage 0 before the belt can run.
+- **This part** (brief §5): only comments changed in the build's files: AI0c.v's (dcall's D2
+  callee list, corrected: x_over_n and the diagnostics too; §10b's version comment; a lemma name
+  in DecAfterBody's comment, `lpath_reroot`; the header's version 13 paragraph's `LReach13`) and
+  Check.v's header (a version 14 paragraph), each block rewritten in as many lines; NOTE's line
+  citations refreshed by origin commit.
+
+**Other changes in version 14.**
+- **AI0c.v.** The header (l.8-43); §3's `DOut`, `dret`'s prose, `dcall` and `dout` (l.469,
+  l.517-725); §4's `DecCall` and `AtBoundary`; §7's `Branch` and `Branches`; §8's `Item`, the
+  worklist fold and `pass_of_leaves`; §9's `BrHolds`, `BrCaps`, `SoundRes`'s `Branches` case,
+  `SegEnd`'s `DecCall`, `dec_segments_stmt` over calls, `call_segments_stmt` and `dr_call`,
+  `DesignRequirements13`; §10b's `Keeps` (with `dcall`), `KeepsCall`, `doutD`, `OwnOut`, `COut`,
+  `twin`, `twinD`, `LStep`, `LEnds`; §10c (version 14's statements); §10d (version 13's as
+  records).
+- **Proofs.v.** The header; the worklist fold's proofs (`main` and the traces, `kpass_exact_gen`)
+  and the one-branch cases; the block "version 14: decision calls" (l.3814 on); version 13's
+  pdfTeX_L block renamed `*13`.
+- **The toys.** Toy.v and Holes.v ported (no decision call); Split.v's version 14 block;
+  Sentinels.v §L, §M, §H (d), §A and §K ported, §B, §C, §F under version 14, the version 13
+  sections as records.
+- **Check.v and its manifests** [M: build log]: 691 bindings (388 in version 13), 61 of them eliminators (55); 489 definitional equations (378); 1180 statements elaborated alone (766), 1161 Props and 19 Types; 550 pinned names in Check.defs (433); 691 heads in Check.heads; the pin graph 550 pins, 1698 edges, no cycle, 11 aliases. The new and reprinted
+  bindings were generated by `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/` and `p2b/gen/` (version
+  13's gen12.py), named in Check.v's header.
+- **build.sh.** The pin graph's cycle and alias refusals (l.553-583, l.640-641, l.695-724); the
+  option belt (l.359-379); twin/errs.txt's comparisons (l.210-240); the LIMIT lines (l.254-258);
+  the source list and file comments (l.1-59, l.112-121).
+- **twin/.** `precision_check.py`'s error sites (l.325-374), `errs.txt` and `errs_ch.txt` new.
+- **options.allow** new (the option belt's whitelist).
+- **mutants/.** Unchanged; j1-j8 are refused with version 13's wrong-row counts.
+
 ## 3. Map: each definition to its section of AI-scoping.md
 
 | `AI0c.v` (§) | definitions | AI-scoping.md |
@@ -2223,16 +2374,17 @@ column gives this commit's lines.
 | §1 | `Doc`, `World`, `pass_io`, `Pass`, `Verdict`, `LoopRel`, `LoopAfter` (version 12), `Protocol`, `protocol_functional_stmt` | §2.3 protocol; §2.4 passes |
 | §1 | `OracleOut`, `FsSem`, `Installation`, `Installed`, `FaithfulEngine`, `FaithfulCause`, `OracleAgreesAt`, `CauseAgreesAt` | §2.1 world premise; ADR-014 §4.2; ruling 2026-11-07 item 5 |
 | §2 | `LevelView`, `ktok`, `Layout`, `decode`, `cap_val` | §2.1; §3.1; §3.5 |
-| §3 | `DKind`, `Legality` (version 13), `LevelEvent`, `Resumable` (`step*`, `dispatch`, `lev`, `scan` with its tokenized flag, `pb`, `dret` (version 13), `twin`), `Reach`, `Until`, `NthAfter`, `HaltsBefore`, `StuckFrom`, `ai7_agrees_stmt` | §2.1 "There is no `step*`"; §8.3 AI-7; §4.3 I_heap (twins) |
-| §4 | `Bnd`, `BndTok`, `DecRet` (version 13), `AtBoundary`, `PageStart`, `PageEnd`, `HoleEnd`, `HeightStep` | §2.1 boundaries; §2.4, §3.3 |
+| §3 | `DKind`, `Legality` (version 13), `DOut` (version 14), `LevelEvent`, `Resumable` (`step*`, `dispatch`, `lev`, `scan` with its tokenized flag, `pb`, `dret` (version 13), `dcall` and `dout` (version 14, `dout` replacing version 13's `twin`)), `Reach`, `Until`, `NthAfter`, `HaltsBefore`, `StuckFrom`, `ai7_agrees_stmt` | §2.1 "There is no `step*`"; §8.3 AI-7; §4.3 I_heap (the decisions' outcomes) |
+| §4 | `Bnd`, `BndTok`, `DecRet` (version 13), `DecCall` (version 14), `AtBoundary`, `PageStart`, `PageEnd`, `HoleEnd`, `HeightStep` | §2.1 boundaries; §2.4, §3.3 |
 | §5 | `TokEnv`, `Arg`, `CTok`, `CopyVal`, `flatten` | §2.1 (M2); §2.2 (three uses; Copy) |
 | §6 | `obsloc`, `obs_agree`, `Key` | §4.1 (M3) |
-| §7 | `Delta`, `Alt`, `alt_map` (version 13), `Res` (`EndsRc` since version 12, `EndsAlt` since version 13), `Seg`, `Summary`, `K_cases`, `CutRes` | §2.2; §8 K = 64 |
-| §8 | `Kernel`, `Why` (`WUngraded`, version 12; `WAlternatives`, version 13), `PassRes` (`PEndedRc`, version 12; `PEndedAlt`, version 13), `Decision`, `agree`, `alts_of`, `over_alts`, `one_alt`, `loop_dec` (version 13), `retry`, `protocol_loop`, `lookup`, `select`, `fold`/`res`, `kpass`, `decide`, `decide_doc` | §2.3; §2.4 |
-| §9 | `env_holds`, `ArgScanned`, `TokScan`, `TokScansHold`, `NoTokScan`, `SegEnd` (`DecRet` since version 13), `PushOf`, `AltHolds` (version 13), `SoundRes`, `SoundEntry`, the 14 `Obligations`, `dec_segments_stmt` (version 13), the 6 `DesignRequirements` | §2.1-§2.4; §3.3; §4.1, §4.4; §5 |
+| §7 | `Delta`, `Alt`, `alt_map` (version 13), `Branch`, `br_ends` (version 14), `Res` (`EndsRc` since version 12, `EndsAlt` since version 13, `Branches` since version 14), `res_branches` (version 14), `Seg`, `Summary`, `K_cases`, `CutRes` | §2.2; §8 K = 64 |
+| §8 | `Kernel`, `Why` (`WUngraded`, version 12; `WAlternatives`, version 13), `PassRes` (`PEndedRc`, version 12; `PEndedAlt`, version 13), `Decision`, `agree`, `alts_of`, `over_alts`, `one_alt`, `loop_dec` (version 13), `retry`, `protocol_loop`, `lookup`, `select`, `Item`, `br_caps_ok`, `br_items`, `br_leaves`, `pass_of_leaves` (version 14), `fold`/`res` (over a worklist since version 14), `kpass`, `decide`, `decide_doc` | §2.3; §2.4 |
+| §9 | `env_holds`, `ArgScanned`, `TokScan`, `TokScansHold`, `NoTokScan`, `SegEnd` (`DecRet` since version 13, `DecCall` since version 14), `PushOf`, `AltHolds` (version 13), `BrHolds`, `BrCaps` (version 14), `SoundRes`, `SoundEntry`, the 14 `Obligations`, `dec_segments_stmt` (version 13; over calls since version 14), `call_segments_stmt` (version 14), the 7 `DesignRequirements` (`dr_call` since version 14) and version 13's 6 as `DesignRequirements13` | §2.1-§2.4; §3.3; §4.1, §4.4; §5 |
 | §10 | `kpass_exact_stmt`, `static_decider_exact_stmt`, the three pdflatex corollaries and their `*_at` forms, `ai0c_no_contradiction_stmt` | §2.3; §8.2 AI-0c PASS (2) |
-| §10b | `begin_document`, `begin_cs`, `env_document`, `is_prefix`, `locate`, `has_pair`, `is_blank`, `seps_then_document`, `other_begin`, `first_line`, `pct_amp_line`, `body_pos`, `disp_shape`, `Keeps` (with `dret` since version 13), `twinK`, `twinD`, `LStep`, `LReach`, `LHalts` (version 13), `PassRole`, `BodyStart`, `NotLate`, `Pinned`, `KPass`, `ReachesBody`, `Reached`, `Halts`, `RunEnds`, `LoopPass`, `RunsAs`, `GradedIn` (version 12); version 12's statements as `ObsAdmissible12`, `ObsClosed12`, `TwinsHalt`, `Treatment12`, `ai0c_pass12_stmt`, `BodySplit`, `PageSplit`, `BodySplitV`, `PageSplitV`, `ai0c_kill12_stmt`, `ai0c_kill12_v_stmt` | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
-| §10c (version 13) | `LReached`, `ObsAdmissible`, `ObsClosed`, `DecAfterBody`, `Treatment`, `LTwinsHalt`, `ai0c_pass_stmt`, `LPass`, `LProtocol`, `LLoopPass`, `LRunsAs`, `graded_as`, `pass_meaning_stmt`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt` | §8.2 AI-0c PASS (2), (3) and KILL, as meanings; §4.3 I_heap under pdfTeX_L |
+| §10b | `begin_document`, `begin_cs`, `env_document`, `is_prefix`, `locate`, `has_pair`, `is_blank`, `seps_then_document`, `other_begin`, `first_line`, `pct_amp_line`, `body_pos`, `disp_shape`, `Keeps` (with `dret` since version 13, `dcall` since version 14), `twinK`, `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` (definitions since version 14), `LStep` (from calls since version 14), `LEnds` (version 14), `LReach`, `LHalts`, and version 13's `twin13`, `twinD13`, `LStep13`, `LReach13`, `LHalts13`, `PassRole`, `BodyStart`, `NotLate`, `Pinned`, `KPass`, `ReachesBody`, `Reached`, `Halts`, `RunEnds`, `LoopPass`, `RunsAs`, `GradedIn` (version 12); version 12's statements as `ObsAdmissible12`, `ObsClosed12`, `TwinsHalt`, `Treatment12`, `ai0c_pass12_stmt`, `BodySplit`, `PageSplit`, `BodySplitV`, `PageSplitV`, `ai0c_kill12_stmt`, `ai0c_kill12_v_stmt` | §8.2 AI-0c PASS (2), (3) and KILL; §2.4 (i) the body start; §3.1 observers; §4.3 I_heap |
+| §10c (version 14) | `LReached`, `ObsAdmissible` (Inv closed under the jump), `ObsClosed`, `DecAfterBody` (at calls), `OutHolds`, `CallsCovered`, `Treatment`, `LTwinsHalt`, `ai0c_pass_stmt`, `LPass` (ending at `LEnds`), `LProtocol`, `LLoopPass`, `LRunsAs`, `graded_as`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV` (over call outcomes), `ai0c_kill_stmt`, `ai0c_kill_v_stmt` | §8.2 AI-0c PASS (2), (3) and KILL, as meanings; §4.3 I_heap under pdfTeX_L |
+| §10d (version 13, records) | `LReached13`, `ObsAdmissible13`, `ObsClosed13`, `DecAfterBody13`, `Treatment13`, `LTwinsHalt13`, `ai0c_pass13_stmt`, `LPass13`, `LProtocol13`, `LLoopPass13`, `LRunsAs13`, `pass_meaning13_stmt`, `DecisionSplit13`, `DecisionSplitV13`, `ai0c_kill13_stmt`, `ai0c_kill13_v_stmt` | the same, version 13's form, for the version 13 records |
 | §11 | 24 functional (six since version 12, eight since version 13) and 9 relational named tests; `rel_of`, `StatesTriple`, `loop_rel_agrees_stmt`; 28 tests of `body_pos` and one of its literal's bytes; `LoopTable.v`'s 340 rows | §2.4 witness h1; run_to_fixpoint's branches; §2.4 (i) |
 ## 4. What the report leaves undefined, contradictory or wrong
 
@@ -2277,14 +2429,14 @@ column gives this commit's lines.
 - **F9. Where the body starts contradicts itself** (§2.1 against §2.4 (i)-(iii)) [R].
   **Done (reviews 5 to 8):**
   - **The body start is at the latest the last boundary before `\begin{document}`'s `}`
-    is read.** The statement fixes it (`BodyStart`, AI0c.v l.2240). It is any
+    is read.** The statement fixes it (`BodyStart`, AI0c.v l.2655). It is any
     configuration at which the main file's level is at or past the END of the unique
-    literal `\begin{document}` in `d_main` (`body_pos`, l.2106). The main file's level is
+    literal `\begin{document}` in `d_main` (`body_pos`, l.2447). The main file's level is
     the file level directly over the terminal, under any levels above it.
     - **Its first occurrence in a run** is the configuration produced by the step that
       reads the literal's `}`, inside `\begin`'s argument scan. `\begin` is
       `\protected\def\begin#1` (latex.ltx l.15951), and get_x_token calls macro_call before
-      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.1744-1748].
+      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.2085-2089].
     - **So the latest pinned body start is the last boundary before that step.** That is
       the pop of a backed-up `\begin` level, when a preamble command's `\@ifnextchar`
       peeked it (`\@fileswith@ptions` after a package's name, latex.ltx l.19421-19424 [R:
@@ -2320,7 +2472,7 @@ column gives this commit's lines.
       texmfmp.c's input_line reads them (a BOM is skipped only on Windows) [R].
     - Uniqueness is checked on the text after the first occurrence's end. That is exact,
       since the literal's backslash is only its first byte, so two occurrences cannot
-      overlap (AI0c.v l.2012-2014) [I from R].
+      overlap (AI0c.v l.2353-2355) [I from R].
   - **The literal's column** (review 7, R7F-1; review 8, R8F-3).
     - **Where it can differ.** The column `body_pos` counts in bytes is the column
       BodyStart reads in TeX's buffer, with one exception. On the literal's line, an
@@ -2329,16 +2481,16 @@ column gives this commit's lines.
       7's `hat1.tex` showed it [M: review 7, `review7/fresh/tex/hat1.log` l.29, l.60]. The
       reduction needs two consecutive equal bytes of catcode 7.
     - **What holds otherwise.** Nothing else moves a position before the literal on its
-      line, given the pinned format and its identity xord [R: AI0c.v l.1783-1800]. Those
+      line, given the pinned format and its identity xord [R: AI0c.v l.2124-2141]. Those
       hold only without a `%&` first line, which can load another format and a TCX [R:
-      AI0c.v l.1792-1795, l.1810-1829].
+      AI0c.v l.2133-2136, l.2151-2170].
     - **So `body_pos` is None** on:
       - (a) two consecutive equal bytes on the literal's line, up to and including its
         first byte;
       - (b) a `%` before it on its line;
       - (c) another spelling `\begin`, separators, `{document}` anywhere in `d_main`;
       - (d) a first line that parse_first_line reads as `%&` (§1.7).
-  - **Evaluated in Coq** [M: AI0c.v l.3008-3087: 29 `Example`s, 28 of `body_pos`, checked
+  - **Evaluated in Coq** [M: AI0c.v l.3567-3646: 29 `Example`s, 28 of `body_pos`, checked
     by `eq_refl` in every build]. Version 7's values beside version 8's are in
     `~/.cache/lp-ai0c/v8/evals/summary.txt`, made by `evals/run.sh` from c5ad1b32's and
     version 8's AI0c.v. Version 8's 21 Examples are unchanged in version 9 and keep their
@@ -2381,21 +2533,21 @@ column gives this commit's lines.
     - has it twice or more: a commented copy on another line, filecontents, verbatim
       examples of it, or a second literal in leftover text after `\end{document}` (review
       7, R7F-6);
-    - or falls under (a), (b), (c) or (d) (AI0c.v l.1800-1835).
+    - or falls under (a), (b), (c) or (d) (AI0c.v l.2141-2176).
 
     `\begin {document}` compiles [M: review 6, `review6/meaning/tex1/sp.log` l.66, `Output
     written on sp.pdf (1 page`]. How often real documents fall in these classes is
     unmeasured (§6).
-  - **The late-literal residual** (AI0c.v l.1836-1852). A body begun before its literal is
+  - **The late-literal residual** (AI0c.v l.2177-2193). A body begun before its literal is
     reached leaves the pin loose on that document, since no configuration before the body
     is a BodyStart. Examples: a body begun by `\csname document\endcsname`, or by a
     `\begin{document}` in an `\input` file, with the unique literal later in `d_main`,
     after `\end{document}`, never executed.
     - **KILL side: conservative.** A loose pin only admits more treatments, so it makes the
       KILL, which quantifies over every treatment, harder to fire [I from R: AI0c.v
-      l.2648].
+      l.3105].
     - **PASS side.** `ai0c_pass_stmt` asks `ReachesBody` of every listed member: a
-      BodyStart on its first pass and on every pass its kernel may run (l.2271). A kernel
+      BodyStart on its first pass and on every pass its kernel may run (l.2686). A kernel
       that decides the member runs its second pass (`decided_kpass_next`), and Sentinels.v
       §B shows the clause refuting a PASS whose second pass misses the body.
     - **What ReachesBody misses.** It does not exclude a literal the run passes only AFTER
@@ -2404,7 +2556,7 @@ column gives this commit's lines.
       out of PASS (3)'s members (§6).
     - Version 7's other example, the real begin written `\begin {document}` with the unique
       literal in a later comment (review 7, R7C-2), is GRAY by (c) since version 8.
-  - **The early-literal residual** (AI0c.v l.1853-1863; review 7, R7F-6). A unique literal
+  - **The early-literal residual** (AI0c.v l.2194-2204; review 7, R7F-6). A unique literal
     the run passes BEFORE the real body starts, without executing it.
     - **Where the literal can be:** skipped inside `\iffalse`; in a macro body
       (`\newcommand`, `\typeout`'s text); or in a comment made by a catcode-14 byte other
@@ -2416,7 +2568,7 @@ column gives this commit's lines.
       main file passes the literal's end at once. There the pin lands too EARLY: a
       treatment must start its body in the preamble.
     - **KILL side.** Version 12's KILL was NOT conservative there (fewer kernels Pinned,
-      fewer treatments to be Outside, the KILL graded over preamble twins). Version 13's KILL
+      fewer treatments to be Outside, the KILL graded over preamble twins). Since version 13 the KILL
       is a DecisionSplit with a pinned K0 (`kill_iff_decision_split`), and the split names no
       body start, so an early pin changes only which K0 is Pinned [I].
     - **PASS side:** harder.
@@ -2444,31 +2596,37 @@ column gives this commit's lines.
   the `\output` tokens are cut like any token list.
 - **F16. AI-0c's PASS (3) and KILL could not be stated so as to discriminate.** Any kernel
   meeting the Obligations is exact, an engine-simulating one included. **Done:**
-  - both are stated over a `Treatment`: pinned to the statement's body start, its body
-    start before every decision return of its passes (`DecAfterBody`), and closed under
-    `same_obs` on part (3)'s invariant `Inv`, toward twins from which some pdfTeX_L run halts
+  - both are stated over a `Treatment`: pinned to the statement's body start, its body start
+    before every decision call of its passes (`DecAfterBody`), closed under `same_obs` on part
+    (3)'s invariant `Inv` toward configurations from which some pdfTeX_L run ends, and (version
+    14) its case at every decision call covering every outcome of the call (`CallsCovered`)
     (`ai0c_pass_stmt`, `ai0c_kill_stmt`);
   - since version 13 both are stated as MEANINGS (§1.7): PASS means every pdfTeX_L run of a
     member's protocol grades as the treatment says (`pass_meaning`), and the KILL holds a
-    `DecisionSplit`, two legal decisions at one decision return graded differently, with its
-    every-treatment-Outside conjunct a theorem (`kill_of_decision_split`);
+    `DecisionSplit`, since version 14 two outcomes of one decision call (a return or a halt
+    inside the span) graded differently, with its every-treatment-Outside conjunct a theorem
+    (`kill_of_decision_split`);
   - PASS (3) asks of each member that its passes reach its body start and that its pdfTeX_L
     configurations halt (`ReachesBody`, `LTwinsHalt`);
-  - a PASS member is a KILL under no pair (`pass_excludes_kill`), under equality the KILL
-    never fires (`kill_never_under_eqL`), and equality and pdfTeX's own reached set are not
-    admissible wherever a `twinD` relates an LReached configuration to another, resp. to one
-    pdfTeX does not reach (`eq_not_admissibleL`, `reached_not_admissibleL`);
-  - `ObsAdmissible` bounds Inv and `same_obs` from below AND from above by `twinD` under
-    pdfTeX_L, so Inv is determined (`inv_determinedL`), the bounds can always be met together
-    (`keepsD_admissible`), and no KILL holds where `twinD` is equality (`kill_needs_twinD`);
-    and the sentinels prove in the build that the member conditions, the forced folds and the
-    kernel class refute what they were added to refute (§1.7, §7). Version 12's route
-    (BodySplit, PageSplit, `kill_of_split`, `kill_of_page_split`) is kept under `*12` names.
+  - a PASS member is a KILL under no pair (`pass_excludes_kill`), within one legality; equality
+    and pdfTeX's own reached set are not admissible wherever two returns of a reached call are
+    reached, resp. a reached call has a return pdfTeX does not reach (`eq_not_admissibleL`,
+    `reached_not_admissibleL`); under version 14 equality no longer excludes a KILL
+    (`hl_kill_under_eq`), and where every call has one outcome no KILL holds
+    (`kill_needs_two_outcomes`);
+  - `ObsAdmissible` bounds Inv and `same_obs` from below AND from above under pdfTeX_L, so Inv is
+    determined (`inv_determinedL`) and the bounds can always be met together
+    (`keepsD_admissible`, `lreached_admissible`); the meaning theorems use only its Inv fields
+    (§6); and the sentinels prove in the build that the member conditions, the forced folds,
+    `CallsCovered` and the kernel class refute what they were added to refute (§1.7, §7).
+    Version 12's route (BodySplit, PageSplit, `kill_of_split`, `kill_of_page_split`) is kept
+    under `*12` names, version 13's under `*13` names.
   **Open:**
-  - one `same_obs` must be fixed from §3.1 and committed before grading (Inv is fixed by
-    `twinD`), though no verdict depends on the choice between the bounds;
-  - AI-7's `twin` and `dret` must mean what AI0c.v §3 says, or the four bounds bind other
-    than meant (§5);
+  - one `same_obs` must be fixed from §3.1 and committed before grading (Inv is fixed under
+    pdfTeX_L), though no verdict depends on it, unless the owner drops it (§6); and one
+    legality;
+  - AI-7's `dcall`, `dret` and `dout` must mean what AI0c.v §3 says, or PASS and KILL mean
+    other than meant (§5);
   - AI-7's step* must be fine-grained (`Toy.v`);
   - a kernel keyed on one document's text must be excluded by protocol, by freezing the
     kernel before the sealed witnesses are drawn.
@@ -2506,10 +2664,11 @@ column gives this commit's lines.
     whether they reach these sites, and pdfTeX_L runs can reach `pdfshipout`, `makeover` or
     `doextension` [I: review 6, R6M-3 vote 0, as `ai.closure` R7C-1 reports]. The grading
     precondition is therefore a Coq obligation on each member, `LTwinsHalt` (AI0c.v
-    l.2555): every configuration pdfTeX_L reaches on a pass its kernel may run on the
+    l.2997): every configuration pdfTeX_L reaches on a pass its kernel may run on the
     member halts. Part (3) must discharge it for every member it lists (§6). Review 7's
-    PASS through a Stuck twin is refuted in the build (Sentinels.v §A, on version 12's
-    statements).
+    PASS through a Stuck twin is refuted in the build (Sentinels.v §A, as version 12's record,
+    and since version 14, part 2b, ported: a Stuck return reached by the jump refutes every PASS
+    through `LTwinsHalt` and through `CallsCovered`, §1.7).
 - **F22 (review 2, F-6). The scoping's `aux#_empty` is not the oracle's pass 1.** The oracle
   clears only `<job>.{pdf,log,fls,fmt}`, so a stale `.aux` in the document's directory is
   read on pass 1 [R: `_oracle.run_pdflatex`, C-95]. **Done:** `Protocol` starts from the
@@ -2548,13 +2707,13 @@ connect those definitions to the oracle. Their installation labels are trusted a
 
 The corollaries are also trusted to be applied to the oracle whose runs were made on the
 installation it is indexed by. `w_clear`'s file set and the argv appear only in comments.
-The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.178-181), as
+The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.214-217), as
 `_oracle.py` l.1666 passes it. A wrong one makes the world premise false, which only AI-0c
 part (2)'s differential can detect. The argv names no format, so a `%&` first line can
 still select one (§6).
 
 **The cause.** `FaithfulCause` relates the model's `ErrInfo` to the oracle's
-`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.329-336;
+`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.365-372;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
 '!', with up to three more lines. The two differ in two cases:
@@ -2603,20 +2762,21 @@ Their meaning trusts the following:
     loc := p, l.8239).
   - For back_input's, begin_file_reading's and macro levels, it comes from those
     procedures' own assignments (l.8282-8283, l.8324-8328, l.9360).
-- **scan's flag** (AI0c.v l.462-469). It is TRUE iff get_next produced some token of this
+- **scan's flag** (AI0c.v l.507-514). It is TRUE iff get_next produced some token of this
   argument from a file or terminal line during this scan (state ≠ token_list), not from a
   token-list level. Like `scan`, it is trusted until AI-7 defines it against the program
   text. A flag that is false where a token was tokenized lets a `None` declaration and a
   wrong table through. It cannot make a verdict wrong, since the table is admission.
-- **AI-7's `twin` and `dret`** (AI0c.v l.472-603), below: two returns of one call of one
-  decision D_i under two legal decisions, and where the returns are.
-- **`d_main`'s binding** (AI0c.v l.167-172; review 6, F6-4). `d_main` is the bytes of the
+- **AI-7's `dcall`, `dret` and `dout`** (AI0c.v l.517-725), below: where the calls and returns
+  of the decisions D1-D3 are, and a call's outcomes under legal decisions, its returns and its
+  halts.
+- **`d_main`'s binding** (AI0c.v l.203-208; review 6, F6-4). `d_main` is the bytes of the
   file the engine opens for the toplevel name the World's argv gives.
   - Only `body_pos` reads it, so it affects the pin, not the verdict.
   - Nothing in the statements ties it to what kpathsea's lookup of the toplevel name
     opens, which may be a case-folded match (F23).
   - The toys bind it to the engine's stdin, which pdfTeX never reads for its main file
-    (Toy.v l.38-42).
+    (Toy.v l.42-46).
 - **The Layout's readers,** among them the main file's level and position, which
   `BodyStart` reads.
 - **R's `step` and `store` between a job's start and its outcome.** `ai7_agrees_stmt` pins
@@ -2624,112 +2784,67 @@ Their meaning trusts the following:
   every engine, and under it every configuration looks alike (`Toy.v`). So the meaning of
   these claims rests on AI-7's step* being pdfTeX's program, statement by statement.
 
-**What the sentinels show, and what that trusts: version 14, part 2b** (review 13, R13P-1,
-R13T-2, R13K-1, R13K-2, R13C-1; brief §4). The sentinels of version 14's classes are Coq theorems
-on toys, each bound in Check.v with its pins, Print Assumptions primitives only
-[M: `~/.cache/lp-ai0c/v14/p2b/pa/PA.out` and the build's audit]. What they rest on is the
-toys' own instances of the trusted fields, never pdfTeX's: each toy's `dcall`, `dret` and `dout`
-are definitions for its own step* (AI0c.v §3: "The toys' outcomes are instances of the abstract
-relation for their own step*"), so a sentinel shows that a STATEMENT discriminates, not that
-pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence review 13 measured
-(vs1/vs0, fn1/fn0, hy1/hy0, t0/t1, rg0/rg1, ce0/ce1).
-- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5080): the body
-  start (pc 1, a dispatch point), a decision CALL (pc 2, `dcall` DLine) whose own decision returns
-  or halts inside the span, its RETURN (pc 3, `dret` DLine), build_page's entry (pc 4); `dout` at
-  the call gives the returns and halts the toy's parameters allow; the call and its return keep
-  every item `KeepsCall` reads (`ct_doutD_ret`); the engine ends with pdfTeX's own run's outcome
-  (`Ec`, `ct_ai7`). Version 13's toys (Split.v, §A-§K) made a call its own return (part 2a), which
-  version 14's KILL accepts (Split.v's version 14 block) but no version 14 treatment can cover:
-  CallsCovered asks a continuing branch's γ to hold every return, and a return that is the call
-  itself holds no segment end (`k0_not_covered14`).
-- **What each sentinel refuses, with its weakening** (file:line at this commit):
-  - §L (a), HaltSpan.v's shape (R13P-1): pdfTeX's own decision halts in the span, another legal
-    one returns and compiles: `hl_split_a` (l.5725), `hl_kill` (l.5757), `hl_no_pass` (l.5819).
-    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.5864), version 13's
-    PASS over the kernel that folds inside the span exactly to the halt. Weakening, CallsCovered
-    dropped: `hl_weak` (l.5830).
-  - §L (b), t0/t1's shape (R13T-2): pdfTeX's own decision returns and compiles, another halts:
-    `hl_split_b` (l.5693) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
-    the same kernel decides d0 READY and `hl_pass13` holds although a legal layout fails. There
-    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq` l.5794): version
-    13's `kill_never_under_eqL` has no version 14 form (§1.7).
-  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.5909); weakening, DecCall out of
-    SegEnd.
-  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6266), `cm_no_kill_v` (l.6276), `cm_outside`
-    (l.6229), `cm_gray` (l.6286); weakening, the strengths conflated.
-  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6531, `rg2_pass`
-    l.6691, a Branches case at the return); weakening, the class back to one-segment ends
-    (CacheNoBranches): every treatment Outside (`rg_outside13` l.6543, `rg2_outside13` l.6753,
-    through the generic `nb_outside_gen` l.5937) and the KILL without its split conjunct holds
-    (`rg_kill_without_split13` l.6557) where no DecisionSplit does (`rg_no_split` l.6519); and the
-    pass meaning sentinel (`rg2_meaning` l.6771, §D's `reloc_meaning` ported).
-  - §A, ported (R13C-1): a Stuck return reached by the jump on d0's first pass refutes every PASS
-    through LTwinsHalt (`sa_twins_halt_fails` l.6941, through `twins_halt_fails_gen` l.6058,
-    `sa_no_pass` l.6958) and through CallsCovered (`sa_outside` l.6949, through
-    `stuck_outside_gen` l.6020); weakening, review 13's lt2 with CallsCovered dropped: `sa_weak`
-    (l.6919). On the same d0 the KILL without its split conjunct holds while no DecisionSplit does
-    (`sa_kill_without_split` l.7044, `sa_no_split` l.7036): the split conjunct's sentinel under
-    version 14's own class (part 3 found none, §7).
-  - §K, ported (`DecAfterBody` at calls, review 13's dab): a call before the body start, under
-    version 13's `DecAfterBody13` a treatment deciding d0 for which `pass_meaning` fails
-    (`k14_weak` l.7432, `k14_meaning_fails` l.7456, `k14_split` l.7415, `k14_kill` l.7464).
-  - §B, §C and §F under version 14's statements (l.7061-7225) and Split.v's toy (Split.v l.582-717).
-- **What Coq does NOT check here.** That pdfTeX's `dout` has outcomes of these shapes is the
-  trusted prose (AI0c.v §3) and review 13's measurements; the plant rows that refuse each
-  weakening at its sentinel are the next part's (brief §4's evidence); the toys' dispatch, lev,
-  scan and pb readers are their own.
-
-**What PASS and KILL mean, and what that trusts: version 14, part 2a** (review 13, R13P-1,
-R13T-2, R13P-2, R13P-3; brief §2). The block after this one is version 13's; where they differ,
-this one holds: `twin` is no longer trusted (a definition), `dcall` and `dout` are.
-- **Trusted: where the calls are** (`dcall`, AI0c.v l.537-574, beside `dret`): D1 line_break's
-  entry from end_graf and init_math; D2 the champion test's entry at each legal page breakpoint
-  and one insertion's whole-or-split choice; D3 vsplit's call of vert_break; and that the spans
-  do not nest and hold no page builder entry, decision call, other decision return or
-  input-level pop (§1.7; every cited line printed and checked,
-  `~/.cache/lp-ai0c/v14/p2a/web/cited_lines.txt`). AI-7 defines it against the program text;
-  nothing here checks it, as for `dret` and `pb`.
-- **Trusted: what an outcome is** (`dout`, AI0c.v l.575-724, replacing `twin`): the outcomes of
+**What PASS and KILL mean, and what that trusts** (version 14; review 13, R13P-1, R13T-2,
+R13P-2, R13P-3, R13K-1; brief §1, §2). `twin` is no longer trusted (a definition); `dcall` and
+`dout` are, beside `dret`. The block after the sentinels' one is version 13's, kept for the
+record.
+- **Trusted: where the calls and returns are** (`dcall`, AI0c.v l.538-575; `dret`, l.517-537;
+  each beside `pb`): D1 line_break's entry from end_graf and init_math, returning after its last
+  statement; D2, inside build_page, the champion test's entry at each legal page breakpoint and
+  one insertion's whole-or-split choice, returning at fire_up's call or the statement after the
+  test, and at the choice's end; D3 vsplit's call of vert_break and its return into vsplit. The
+  spans do not nest and hold no page builder entry, decision call, other decision return or
+  input-level pop (§1.7). Every pdftex.web line cited for these points was printed and checked
+  in this part [M: `~/.cache/lp-ai0c/v14/p4/web/cited_lines.txt`: none wrong; the D2 callee list
+  completed, §1.7]. AI-7 defines both against the program text; nothing here checks them, as
+  for `pb`.
+- **Trusted: what an outcome is** (`dout`, AI0c.v l.576-725, replacing `twin`): the outcomes of
   a call's span under a decision legal by lg, a return (the first decision return of the call's
   kind) or a halt (any error, fatal error or overflow the span's code raises, change files
-  included, which halts under `-halt-on-error`); LegalChosen's and LegalAll's runs of the span
-  as §1.7 says; that pdfTeX's own outcome is one (prose; no field). The D list (D1-D4) moves into
-  this prose unchanged. What two returns of one call differ in is listed as "including", not
-  "exactly" (R13P-3).
-- **Trusted: capacities** (in `dout`'s prose): no outcome, and no run from a return, exceeds
-  AI-5's main-memory bound, font_max (pdftex.web l.17418-17419), font_mem_size (l.17445-17446) or
-  the string pool (l.17408) where pdfTeX's own outcome of the call does not. Such splits are
-  trusted OUT, not excluded by a Coq check; every build prints it ("dout: LIMIT", build.sh).
-- **Evidence: which spans can raise an error** (version 14, part 3; brief §3; review 13, R13T-2,
-  R13P-2). Not a definition: what `dout`'s DHalt prose is read against, as G is for KeepsCall.
-  - `twin/errs.txt`, MECHANICAL: precision_check.py, given a fourth argument, writes every
-    routine of the spans' closures (its own call graph from G.roots: 124 layout and 19
+  included, which halts under `-halt-on-error`: l.613-631); LegalChosen's and LegalAll's runs of
+  the span (l.632-654); that pdfTeX's own outcome is one (prose; no field, l.655-658). The D list
+  (D1-D4, l.580-608) is in this prose, unchanged: D1 line_break's breakpoints, D2 build_page's
+  page break and insertion splits, D3 vsplit's split point, D4 none other (the search of every
+  `badness` call and every "least" or "best" choice), each cited in pdftex.web [R]. What two
+  returns of one call differ in is listed as "including", not "exactly" (l.659-670; R13P-3).
+- **Trusted: capacities** (in `dout`'s prose, l.685-705): no outcome, and no run from a return,
+  exceeds AI-5's main-memory bound, font_max (pdftex.web l.17418-17419), font_mem_size
+  (l.17445-17446) or the string pool (l.17408) where pdfTeX's own outcome of the call does not.
+  Such splits are trusted OUT, not excluded by a Coq check; every build prints it as a LIMIT line
+  (`dout: LIMIT`, build.sh l.256-258). §6 gives the bound no decision moves.
+- **Evidence: which spans can raise an error** (part 3; brief §3; review 13, R13T-2, R13P-2).
+  Not a definition: what `dout`'s DHalt prose is read against, as G is for `KeepsCall`.
+  - `twin/errs.txt`, MECHANICAL: precision_check.py, given a fourth argument (l.325-374), writes
+    every routine of the spans' closures (its own call graph from G.roots: 124 layout and 19
     input-side routines) that calls error, pdf_error, succumb, overflow, fatal_error, confusion
     or char_warning in its body or a module it splices, with the pdftex.web lines of each call
     (succumb, a macro, read before expansion, the procedures after; dead `debug...gubed` code
-    left out): 28 layout and 8 input-side routines [M: twin/errs.txt]. In every copy its first
-    line must name pdftex.web's pinned sha256 and its three set lines must be G.roots'; where
-    pdftex.web is found it must be precision_check.py's output byte for byte (build.sh stage 0).
-    Among them: vert_break (error l.27703, the infinite-shrink error), finite_shrink (l.24472),
-    new_character (char_warning, l.13566), read_font_info (error l.13143, l.13236; pdf_error
-    l.13353), pdf_error (succumb, l.15637), auto_expand_font (overflow l.17419, l.17446), and the
-    pdf_error sites review 13 listed.
+    left out): 28 layout and 8 input-side routines [M: twin/errs.txt; the build's `ok errors:`
+    line]. In every copy its first line must name pdftex.web's pinned sha256 and its three set
+    lines must be G.roots'; where pdftex.web is found it must be precision_check.py's output byte
+    for byte (build.sh l.210-240). Among them: vert_break (error l.27703, the infinite-shrink
+    error), finite_shrink (l.24472), new_character (char_warning, l.13566), read_font_info (error
+    l.13143, l.13236; pdf_error l.13353), pdf_error (succumb, l.15637), auto_expand_font
+    (overflow l.17419, l.17446), and the pdf_error sites review 13 listed.
   - `twin/errs_ch.txt`, BY HAND: the change files' sites in those routines, each with its .ch
     lines: tex.ch's halt-on-error branch of `error` (@x l.875; history:=fatal_error_stop and
     jump_out, l.893-894) and jump_out's uexit (@x l.834), read_font_info's 2048pt check (@x
-    l.2461), char-warning-pdftex.ch's \tracinglostchars>2 error (@x l.17; print_err l.39, error
+    l.2461), char-warning-pdftex.ch's `\tracinglostchars>2` error (@x l.17; print_err l.39, error
     l.57), input_ln in C (@x l.474), and the input side's enctex2.ch overflow (@x l.225) and
     unbalanced-braces.ch fatal errors (@x l.38, l.75). Found by mapping every change-file block
-    that adds such a call to the closure's lines (scratch
-    `~/.cache/lp-ai0c/v14/p3/errs/chmap.py`), then read: three candidates were not sites.
-    Nothing checks it; the gscan change-file LIMIT line names it, and its sha256 line shows a
-    change (plant row V14_errs_ch, SHA).
-- **Checked by Coq** (AI0c.v §4, §9, §10b, §10c; Proofs.v's version 14 block):
-  - `doutD` (l.2557): `dout`, the call is a call, a return is a return of the call's kind and
-    keeps what no span writes (`KeepsCall`, l.2543), re-checked against G and the change files
-    (§1.7); `twin` (l.2585) and `twinD` (l.2593) are definitions from outcomes (`COut`, `OwnOut`);
+    that adds such a call to the closure's lines (scratch `~/.cache/lp-ai0c/v14/p3/errs/chmap.py`),
+    then read: three candidates were not sites. Nothing checks it; the gscan change-file LIMIT
+    line names it (build.sh l.254), and its sha256 line shows a change (plant row V14_errs_ch,
+    SHA).
+- **Checked by Coq** (AI0c.v §4, §7-§9, §10b, §10c; Proofs.v):
+  - the branching class: a `Branches` case is sound where ONE branch describes the run
+    (`SoundRes`, `BrHolds`, `BrCaps`, AI0c.v l.1585-1634), and the fold over the worklist ends a
+    pass as `main` says (Proofs.v l.566); version 13's ends are its one-branch cases;
+  - `doutD` (AI0c.v l.2558): `dout`, the call is a call, a return is a return of the call's kind
+    and keeps what no span writes (`KeepsCall`, l.2544), re-checked against G and the change files
+    (§1.7); `twin` (l.2586) and `twinD` (l.2594) are definitions from outcomes (`COut`, `OwnOut`);
   - pdfTeX_L jumps only at calls and ends at R's halts and at DHalt outcomes (`LStep`, `LEnds`,
-    l.2602-2612), and Inv is exactly what it reaches (`inv_determinedL`);
+    l.2603-2612), and Inv is exactly what it reaches (`inv_determinedL`);
   - every call a pass reaches after the body start is a fold state of every kernel run with no
     frame open (`SegEnd`'s and `AtBoundary`'s DecCall, `dec_segments_stmt`, `call_trace`,
     `dec_fold_state`), no decision call precedes a treatment's body start (`DecAfterBody`), and
@@ -2740,11 +2855,10 @@ this one holds: `twin` is no longer trusted (a definition), `dcall` and `dout` a
     layouts included (`pass_meaning`), and the KILL's last conjunct follows from a
     DecisionSplit over call outcomes (`kill_of_decision_split`, both strengths and legalities);
   - neither uses `ObsClosed` or a `same_obs` field (measured by plants, §6); nor
-    DesignRequirements' `dr_call` (version 14, part 3 [M: with `dr_call : True`, AI0c.v and
-    Proofs.v compile, and the first refusal is Toy.v's toy_design, a proof of the field:
-    `~/.cache/lp-ai0c/v14/plants-quick/chain_P_V13_drcall_true.txt`; rows V13_drcall_true*,
-    §7]): the meaning proofs read a call's segment end through SegEnd's DecCall and
-    `dec_segments_stmt`, not through `call_segments_stmt`.
+    DesignRequirements' `dr_call` [M: with `dr_call : True`, AI0c.v and Proofs.v compile, and the
+    first refusal is Toy.v's `toy_design`, a proof of the field: rows V13_drcall_true*, §7]: the
+    meaning proofs read a call's segment end through SegEnd's DecCall and `dec_segments_stmt`,
+    not through `call_segments_stmt`.
 
   So what PASS and KILL mean now rests on `dcall`, `dret`, `dout` (with the D list, the
   legalities and the capacities clause), and on what it rested on before (scan's flag, the
@@ -2753,10 +2867,73 @@ this one holds: `twin` is no longer trusted (a definition), `dcall` and `dout` a
   no legal decision of the call produces) lets a KILL fire for a reason other than layout.
   `kill_never_under_eqL` no longer holds (§1.7): under version 14, what stops a trivial PASS is
   `CallsCovered` and `dout`'s size, not `same_obs`'s lower bound. The version 13 records keep
-  version 13's trust, with each toy's `dout` its version 13 twin.
+  version 13's trust, with each toy's `dout` its version 13 twin as returns.
 
-**What PASS and KILL mean, and what that trusts** (version 13; review 12, R12C-1 = R12W-1,
-R12W-2..6, R12C-3, R12T-2; brief §2). Version 12's definitions (`twinK`, its alignment on the
+**What the sentinels show, and what that trusts** (version 14, part 2b; review 13, R13P-1,
+R13T-2, R13K-1, R13K-2, R13C-1; brief §4). The sentinels of version 14's classes are Coq
+theorems on toys, each bound in Check.v with its pins, Print Assumptions primitives only [M:
+`~/.cache/lp-ai0c/v14/p2b/pa/PA.out` and the build's audit]. What they rest on is the toys' own
+instances of the trusted fields, never pdfTeX's: each toy's `dcall`, `dret` and `dout` are
+definitions for its own step* (AI0c.v §3: "The toys' outcomes are instances of the abstract
+relation for their own step*"), so a sentinel shows that a STATEMENT discriminates, not that
+pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence review 13 measured
+(vs1/vs0, fn1/fn0, hy1/hy0, t0/t1, rg0/rg1, ce0/ce1).
+- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5080): the
+  body start (pc 1, a dispatch point), a decision CALL (pc 2, `dcall` DLine) whose own decision
+  returns or halts inside the span, its RETURN (pc 3, `dret` DLine), build_page's entry (pc 4);
+  `dout` at the call gives the returns and halts the toy's parameters allow; the call and its
+  return keep every item `KeepsCall` reads (`ct_doutD_ret`); the engine ends with pdfTeX's own
+  run's outcome (`Ec`, `ct_ai7`). Version 13's toys (Split.v, §A-§K) made a call its own return
+  (part 2a), which version 14's KILL accepts (Split.v's version 14 block) but no version 14
+  treatment can cover: CallsCovered asks a continuing branch's γ to hold every return, and a
+  return that is the call itself holds no segment end (`k0_not_covered14`, Split.v l.710).
+- **What each sentinel refuses, with its weakening** (Sentinels.v; the plant rows that refuse
+  each weakening at its sentinel are in §7's discrimination table):
+  - §L (a), HaltSpan.v's shape (R13P-1): pdfTeX's own decision halts in the span, another legal
+    one returns and compiles: `hl_split_a` (l.5725), `hl_kill` (l.5757), `hl_no_pass` (l.5819).
+    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.5864), version
+    13's PASS over the kernel that folds inside the span exactly to the halt. Weakening,
+    CallsCovered dropped: `hl_weak` (l.5830).
+  - §L (b), t0/t1's shape (R13T-2): pdfTeX's own decision returns and compiles, another halts:
+    `hl_split_b` (l.5693) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
+    the same kernel decides d0 READY and `hl_pass13` holds although a legal layout fails. There
+    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.5794): version
+    13's `kill_never_under_eqL` has no version 14 form (§1.7).
+  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.5909); weakening, DecCall out of
+    SegEnd.
+  - The generic refutations (l.5929-6075), for every World, Layout and Resumable: under version
+    13's class a call with one return that halts at once and one that reaches a page builder
+    entry makes every treatment Outside (`nb_outside_gen`, l.5937); a jump-reached return whose
+    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6020) and breaks
+    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6058).
+  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6266), `cm_no_kill_v` (l.6276), `cm_outside`
+    (l.6279), `cm_gray` (l.6286), `cm_no_split_v` (l.6254); weakening, the strengths conflated.
+  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6531,
+    `rg2_pass` l.6741, a Branches case at the return); weakening, the class back to one-segment
+    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.6543, `rg2_outside13`
+    l.6753, through `nb_outside_gen`) and the KILL without its split conjunct holds
+    (`rg_kill_without_split13` l.6557) where no DecisionSplit does (`rg_no_split` l.6519); and
+    the pass meaning sentinel (`rg2_meaning` l.6771, §D's `reloc_meaning` ported).
+  - §A, ported (R13C-1): a Stuck return reached by the jump on d0's first pass refutes every PASS
+    through LTwinsHalt (`sa_twins_halt_fails` l.6941, `sa_no_pass` l.6958) and through
+    CallsCovered (`sa_outside` l.6949); weakening, review 13's lt2 with CallsCovered dropped:
+    `sa_weak` (l.6969). On the same d0 the KILL without its split conjunct holds while no
+    DecisionSplit does (`sa_kill_without_split` l.7044, `sa_no_split` l.7036): the split
+    conjunct's sentinel under version 14's own class.
+  - §K, ported (`DecAfterBody` at calls, review 13's dab): a call before the body start, under
+    version 13's `DecAfterBody13` a treatment deciding d0 for which `pass_meaning` fails
+    (`k14_weak` l.7432, `k14_meaning_fails` l.7456, `k14_split` l.7415, `k14_kill` l.7464).
+  - §B, §C and §F under version 14's statements (l.7061-7225: `two_pass_refuted14`,
+    `only_every_pass_fails14`, `kill68_refuted14`, `kill68_not_admissible14`, `kill68_no_split14`,
+    `wide_refuted14`, `wide_rest14`) and Split.v's toy (Split.v l.582-717).
+- **What Coq does NOT check here.** That pdfTeX's `dout` has outcomes of these shapes is the
+  trusted prose (AI0c.v §3) and review 13's measurements; the toys' dispatch, lev, scan and pb
+  readers are their own.
+
+**What PASS and KILL meant, and what that trusted, in version 13** (review 12, R12C-1 = R12W-1,
+R12W-2..6, R12C-3, R12T-2; brief §2), kept for the record with VERSION 13's line numbers
+(`032e05d6`); version 14's `dout` replaces this `twin`, and the bullets from "G is evidence" on
+are this commit's. Version 12's definitions (`twinK`, its alignment on the
 input, G as the list of what a twin may differ in) are kept only under `*12` names for the
 sentinels that record a weakening; they no longer define `twin`, and this section no longer
 describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md` §5 do).
@@ -2861,10 +3038,12 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
     relate them, and the KILL could fire for a reason other than layout. Version 13's form
     makes this a question of D's and `dret`'s faithfulness to pdftex.web, which §1.7 and the
     lists above cite line by line, not of a list of what may differ.
+
+**G, review 12's twin findings, the one grading** (this commit's lines).
 - **G is evidence, not a definition** (`twin/gscan.py`, its output `twin/G.txt`, the manifest
   `twin/G.roots`, the second check `twin/precision_check.py`).
   - **What it is for.** It lists what the decision spans' code may assign, so that `Keeps`
-    can be checked against pdftex.web: no span assigns a `\catcode` or `\endlinechar`, and
+    (since version 14 `KeepsCall`) can be checked against pdftex.web: no span assigns a `\catcode` or `\endlinechar`, and
     which spans can change `hist_ok` (§1.7, "What a decision span writes of a kept item").
     Nothing in Coq reads it.
   - **The method,** so that a reader can redo it (`gscan.py`'s header, l.1-64, says it in
@@ -2897,7 +3076,7 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
     build logs]. The precision check refuses wrong additions; omissions are refused by the
     G.roots comparison (a routine moved into STOP or out of ROOTS) and by the completeness
     check (a callee dropped any other way).
-  - **LIMITs**, printed by every build (build.sh l.211-219): the scan reads pdftex.web alone,
+  - **LIMITs**, printed by every build (build.sh l.245-255): the scan reads pdftex.web alone,
     not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand,
     cited in gscan.py) nor the C library its routines call (`pdf_char_used`, written by
     pdftex.h's `pdfmarkchar` from `pdf_print_char`, pdftex.web l.15708, which is ship_out's and
@@ -2926,7 +3105,7 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
   - R12T-2 (the scan's roots are self-consistency only): applies to G as evidence; closed by
     twin/G.roots and the completeness check, and review 12's pg is a plant row (§7).
 - **One grading, by protocol.** PASS and KILL are claims about ONE `same_obs` AND ONE legality
-  `lg`, both committed before any battery is graded; Inv follows from `twinD` (`inv_determinedL`).
+  `lg`, both committed before any battery is graded; Inv follows (`inv_determinedL`).
   Coq cannot force one `same_obs`, but since version 13 nothing a grader could gain by choosing
   two: a PASS member is a KILL under no pair (`pass_excludes_kill`), and the KILL's split names no
   `same_obs`. It cannot force one `lg` either, and there choosing two DOES matter (version 14,
@@ -2944,7 +3123,7 @@ AI-7's criteria should therefore say, as a definition the size of `Interp.v`, th
 stores are a subsequence of an instrumented exec's trace, at labelled program points.
 Every `push_input`/`pop_input` must be its own event, and every argument scan's
 tokenization must be recorded. With those labels, `dispatch`, `scan` (its flag included),
-`pb`, `lev`, `dret` and `twin` could be defined rather than trusted. Review 4's faithfulness lens
+`pb`, `lev`, `dcall`, `dret` and `dout` could be defined rather than trusted. Review 4's faithfulness lens
 checked that a statement-level step* can meet `lev_coherent_stmt`:
 - `input_ptr` changes only by one, in push_input and pop_input;
 - every cleanup loop pops one level per iteration;
@@ -2956,14 +3135,14 @@ audit finds [M: §7]).
 - **Coq's standard library definitions that the statements reach** (version 11; review 10,
   R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
   `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
-  of what the statements mean, and nothing pins them [R: build.sh l.818-829].
+  of what the statements mean, and nothing pins them [R: build.sh l.942-953].
   - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
     points the XDG data directories (which coqc adds to its load path) at an empty
     directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
-    `lib/coq`, which it prints (build.sh l.51-75) [R].
+    `lib/coq`, which it prints (build.sh l.64-88) [R].
   - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
     libraries the reached `Coq.*` names come from and of every library they load, and of the
-    three `.v` files the primitive whitelist is read from (build.sh l.818-862) [R]. Nothing
+    three `.v` files the primitive whitelist is read from (build.sh l.942-986) [R]. Nothing
     compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
     reached library's definitions name another library's, the search does not follow them,
     so the line covers what those libraries load, not only the libraries themselves [I].
@@ -2978,7 +3157,7 @@ audit finds [M: §7]).
   - They are pinned by their sha256 in `h2.sha256` before they compile.
   - Wherever git sees `f4f50725`, `h2.sha256` must be that commit's blobs. In the
     repository's own checkout, `git diff f4f50725 -- h2/coq` must also be empty (build.sh
-    l.77-91, l.107-145).
+    l.90-104, l.122-160).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
   - The grep belt reads only the ai0c files: a change in `h2/coq` fails at the pin first.
@@ -2986,7 +3165,7 @@ audit finds [M: §7]).
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.602-816) [I]. A field `Search is:Field` lists is exempt from an
+  constants (build.sh l.726-940) [I]. A field `Search is:Field` lists is exempt from an
   equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
   x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
   constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
@@ -2998,7 +3177,7 @@ audit finds [M: §7]).
   clone), with the belt out at the let check, with that out too at the plain-projection
   check (every World field then needs an equation), and end ALL OK only with all three out
   (rows R10T1_mfB, _git, _L2, _L3, _L4) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`].
-- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.864-914) trusts Coq's `Scheme`
+- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.988-1038) trusts Coq's `Scheme`
   command to generate the default scheme of each reached inductive, and Ltac2's
   `Constr.equal` on the two types; it compares types, not bodies, which the eliminator's
   binding then pins [R]. A `Scheme ... Minimality` for a CoInductive does not fail, so it
@@ -3009,11 +3188,15 @@ audit finds [M: §7]).
 - `lev`'s depths against the stack's height: `lev_coherent_stmt`, and `HeightStep` on every
   step from Inv.
 - The kernel's pops against `lev` (`popped_exact_stmt`).
-- `ObsAdmissible`'s four bounds relative to `twinD` under pdfTeX_L, and that they can be met
-  together (`lreached_admissible`, `keepsD_admissible`).
-- What PASS and KILL mean (`pass_meaning`, `kill_of_decision_split`, at either legality), the
-  forced folds at decision returns (`dec_fold_state`, `lpath_reroot`), and the alternative-
-  outcome kernel class's loop (`over_alts_iff`, `retry_sound`, `decider_exact`).
+- `ObsAdmissible`'s four bounds relative to `twinD` under pdfTeX_L, Inv closed under the jump
+  from a call, and that they can be met together (`lreached_admissible`, `keepsD_admissible`).
+- What PASS and KILL mean (`pass_meaning`, `kill_of_decision_split`, at either legality and
+  both strengths), over pdfTeX_L's jumps from decision calls and its halts inside spans
+  (`LStep`, `LEnds`, `doutD`); the forced folds at decision calls (`call_trace`,
+  `dec_fold_state`, `lpath_reroot`) and the coverage of every call's outcomes
+  (`CallsCovered`, `call_case`, `lmain`); the branching kernel class's fold (`main` over the
+  worklist, `fold_one_path`) and the alternative-outcome loop (`over_alts_iff`, `retry_sound`,
+  `decider_exact`).
 - Each PASS member's body start on every pass (`ReachesBody`) and halting pdfTeX_L
   configurations (`LTwinsHalt`).
 - In the build: what each of these refutes (Sentinels.v), and everything §10 needs.
@@ -3023,8 +3206,10 @@ audit finds [M: §7]).
 - That `twin/G.roots` is G.txt's header in every copy; and where pdftex.web with the pinned
   sha256 is found, that `twin/G.txt` is `gscan.py`'s output, that the scan's recall check
   passes, that the precision check confirms every entry, and that the completeness check
-  finds exactly G.json's closure (§7). Not that the scan reads the program pdfTeX is built
-  from, or the C library it calls (LIMITs).
+  finds exactly G.json's closure (§7); since version 14, that `twin/errs.txt`'s header is
+  G.roots' in every copy and that the file is precision_check.py's output where pdftex.web is
+  found. Not that the scan reads the program pdfTeX is built from, or the C library it calls
+  (LIMITs), nor `twin/errs_ch.txt` (by hand).
 - That every pinned eliminator is the scheme Coq generates (stage 4c). Of the equations, stage
   3 refuses (version 14, part 3; review 13, R13T-1) a right side that names its own pinned
   constant; any CYCLE in the pin graph, "the statement of pin X (an equation's right side, an
@@ -3059,21 +3244,21 @@ audit finds [M: §7]).
   reached inductive's or constructor's type holds a let, and each reached field the
   exemption covers is a plain projection: both checked by stage 4a since version 11, and
   the belt refuses a `:=` in a record, class or inductive declaration other than its own
-  (build.sh l.259-320). A reached field that is not a plain projection needs its own
+  (build.sh l.298-378). A reached field that is not a plain projection needs its own
   equation.
 
 ## 6. What remains open in these statements
 
-**The owner's decisions, as they now stand** (version 13; brief §1, §2, §5). Version 13 turned
-the twin-size question into a parameter and stated both strengths of the KILL, so each decision
-below SELECTS among statements that are all proved; none redesigns anything.
-- **Axis 1: legality** (`Legality`, AI0c.v l.411-428; brief §2). Which decisions at a decision
-  call are legal:
-  - **LegalAll** (the large twin): D1-D3 are FREE, any legal breakpoint sequence, page break
+**The owner's decisions, as they now stand** (version 14; brief §5). Each decision below SELECTS
+among statements that are all proved, or records a measurement; none redesigns anything.
+- **Axis 1: legality** (`Legality`, AI0c.v l.464; `dout`'s prose on the two runs of a span,
+  l.632-654; brief §2). Which decisions at a decision call are legal, so which outcomes `dout`
+  gives:
+  - **LegalAll** (the large set of outcomes): D1-D3 are FREE, any legal breakpoint sequence, page break
     and split point, including layouts pdfTeX would not choose under the document's own
     `\tolerance`, `\looseness`, `\vsize` and so on. The KILL counts a split that only such a
     layout produces, and PASS must cover such layouts.
-  - **LegalChosen** (the smaller twin): the choices pdfTeX's own code makes at that call for
+  - **LegalChosen** (the smaller set): the choices pdfTeX's own code makes at that call for
     SOME values of the layout parameters it reads, every value downstream still computed with
     the document's own. The KILL fires less often and PASS is easier. Which parameters may vary
     is part of the decision: the cost parameters (`\pretolerance`, `\tolerance`, `\looseness`,
@@ -3084,9 +3269,15 @@ below SELECTS among statements that are all proved; none redesigns anything.
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
-    `kill_of_decision_split_chosen`, Proofs.v l.3039-3055), and every sentinel theorem is
-    stated for every `lg` (the toys' `twin` ignores it). The decision picks which instance part
-    (3) grades at, and, for LegalChosen, which parameters vary.
+    `kill_of_decision_split_chosen`, `kill_v_of_decision_split_all`,
+    `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727), and every sentinel theorem is stated
+    for every `lg` (the toys' `dout` ignores it). The decision picks which instance part (3)
+    grades at, and, for LegalChosen, which parameters vary. Since version 14 a legality also fixes
+    which HALTS are outcomes: under LegalAll the halt of any legal choice (a split point whose
+    scan passes an infinitely shrinkable glue, review 13's vs1), under LegalChosen those pdfTeX's
+    own code makes for some parameter values (hy1's and t1's `\pretolerance`, a cost parameter;
+    vs1's `\splitmaxdepth`, a dimension) [R: review 13's summaries, `dout`'s prose]. PASS and KILL are
+    graded at one legality (§5, "One grading").
   - **A split only an unchosen layout gives** [M: my constructed
     `~/.cache/lp-ai0c/v11/p1/tex/ov3.tex`, `ov4.tex`, `ov5.tex` and their logs, local TL2026
     pdflatex]. ov3 sets `\hsize` to the width of `aaaa`, `\rightskip=0pt plus 1fil`, and sets
@@ -3095,7 +3286,7 @@ below SELECTS among statements that are all proved; none redesigns anything.
     \linepenalty=10000 \emergencystretch=100pt`, every cost parameter pushed toward fewer
     lines: still `[prevgraf=2]`, rc 0. ov5 widens `\hsize` by 30pt instead: `[prevgraf=1]`, `!
     one line.`, rc 1. The one-line layout of ov3's paragraph (no break but the final one) is a
-    legal D1 sequence, so at line_break's return it is a twin of ov3's under LegalAll, and its
+    legal D1 sequence, so at line_break's call it is an outcome of ov3's call under LegalAll (version 13: a twin of its return), and its
     run ends with rc 1 [I: its `\prevgraf` is 1, post_line_break l.25810, and nothing else
     after the paragraph differs]. pdfTeX's code chooses that line for no value of the cost
     parameters [I from R: `try_break` l.25223 deactivates a line whose badness exceeds
@@ -3104,14 +3295,14 @@ below SELECTS among statements that are all proved; none redesigns anything.
     `\hsize` among the parameters, ov5's choice puts it back.
 - **R12K-2: may a KILL rest on the cause alone?** The oracle grades (rc, PDF written); the cause
   rides beside it (`15c59737:scripts/tools/_oracle.py` l.2290-2311, first_error_block: "A
-  DIAGNOSTIC, NOT EVIDENCE"). Version 13 states both strengths: `ai0c_kill_v_stmt` over
+  DIAGNOSTIC, NOT EVIDENCE"). Version 13 stated both strengths, and version 14 keeps them over call outcomes: `ai0c_kill_v_stmt` over
   `DecisionSplitV` (the graded verdicts differ) and `ai0c_kill_stmt` over `DecisionSplit` (the
   verdict or the cause differs), each with its kill theorem, the first implying the second
   (`kill_v_killL`). Review 12's ce0/ce1 show the difference: lo0 with a footer that errors on
   every pass, at `\looseness` 0 and 1, both VFails 1 false, with the cause's context line
   `l.17 T` against `l.15 S` [M: review 12, `~/.cache/lp-ai0c/review12/killmeaning/tex/ce.out`].
   So any document that fails inside an output routine, footer or float is a cause-only KILL
-  candidate [I: review 12's]. **Recommendation (the brief's; the owner decides):** the KILL may
+  candidate [I: review 12's]. **Recommendation (the brief's; the owner decides): YES.** The KILL may
   rest on the cause, because the product promises the exact cause (vision: "provable compile
   verdict + exact cause"), and a treatment that cannot fix the cause cannot keep that promise;
   every KILL is reported with its strength (verdict, or cause only). Every KILL sentinel here
@@ -3124,65 +3315,8 @@ below SELECTS among statements that are all proved; none redesigns anything.
   l.6286). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
   undecided, outside both answers, and the product reports neither a verdict nor a cause for
   them. That is one more reason for the recommendation above [I].
-- **`adm_obs_upper`: keep it, and record that it decides no verdict** (part 2b's
-  recommendation; brief §2 asked that its weakening still flip one). Version 13's KILL holds
-  DecisionSplit, which names no observer equivalence, and `pass_meaning` does not use the
-  bound: with it made `True`, Proofs.v compiles but for the six theorems that read or build
-  it, `pass_meaning`, `kill_of_decision_split` and `pass_excludes_kill` among those that
-  compile [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]. So a PASS member is a KILL
-  under no pair, and a wider `same_obs` only makes a treatment harder to meet; §F proves that
-  no weakening of it flips a verdict (`wide_reloc_no_flip`, Sentinels.v l.1893). The bound
-  still says what `same_obs` may be, and `obs_closed_of_twinD` uses it.
-- **What became moot** (brief §2):
-  - **Axis 2, copies of a layout value.** Version 11's and 12's twin agreed with c outside
-    node lists, G and O_L, so after a copy of a G value made by other code (a document's
-    `\count1=\prevgraf`, an `\edef` of `\the\pagetotal`, pdfTeX's `\pdfobj` numbers) the
-    configurations had no twin of another layout, and the owner was to say whether G should
-    hold copies. Version 13's twin relates returns of one decision call only, and every copy
-    is downstream of a return, where every treatment's fold stops (SegEnd's `DecRet`,
-    `dec_segments_stmt`) and its γ holds every twin (ObsClosed): every downstream copy is
-    abstracted through the forced fold, which is what reviews 10-12 required. R10F-1 and
-    R12C-1 were findings exactly because a copy let exact layout be read; Sentinels.v §J is
-    that shape, a KILL under version 13 and, under version 12's fold points, a PASS that
-    `pass_meaning` refutes.
-  - **Version 12's other owner items:** `mem` out of G's list (its writes were "clause (i)"),
-    `param_stack` and `param_ptr` in G rather than input state, and the scan's reading choices
-    (debug code dead, `stat` and `init` kept, file variables apart, the allocator's and
-    termination macros' own bodies out): G defines nothing now, so none of them changes what
-    `twin` relates; they shape only the evidence for `Keeps`.
-  - **The font-instance capacity clause** is no longer an open choice: AI-5's main-memory
-    precedent is applied (below).
-
-**Open in the statements** (version 13).
-- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.562-583, the
-  capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
-  inside its own span (post_line_break's hpack makes a new instance per new ratio). But the
-  number of instances has a bound no decision moves: `fix_expand_value` clamps a ratio to the
-  font's stretch and shrink limits in steps (pdftex.web l.17548-17576) and `get_expand_font`
-  makes one only for a ratio not yet loaded (l.17578-17595), so a font has at most
-  stretch/step + shrink/step instances, each nw+ni+nk words of font memory (l.17442-17447) and
-  one name string (l.17399-17408). As for main memory, the tier admits a document only where
-  that bound, compared with the limit itself, fits; then no legal decision overflows, and a
-  document past it is outside the tier, never READY. That check is AI-5's to add; nothing here
-  makes it, so the capacities clause still trusts it out.
-- **The halting-span LIMIT is moot** (version 14, part 2a; review 13, R13P-1, R13T-2, R13P-2,
-  R13C-2). Version 13's pdfTeX_L jumped only from a decision RETURN pdfTeX's run had reached, so a
-  decision whose span halts the run (vert_break's infinite-shrink error, l.27695-27697;
-  char-warning-pdftex.ch's error for `\tracinglostchars`>2; the other errors §1.7 lists) was in
-  no run, and where pdfTeX's own decision halted, no other decision of that call was either
-  (review 13's vs1/vs0, fn1/fn0, hy1/hy0, t0/t1 and HaltSpan.v). Version 14 starts the jump at
-  the decision CALL, and a call's outcomes are its returns AND its halts (`dout`, `doutD`), so
-  such a decision is a pdfTeX_L run that ends at the call (`LEnds`), `pass_meaning` covers it,
-  and `DecisionSplit` compares it (§1.7). What remains is the capacities clause (the bullet
-  above), whose overflow outcomes are trusted out by `dout`'s definition and printed by the
-  build as a LIMIT line ("dout: LIMIT", build.sh). The sentinels for both directions are
-  Sentinels.v §L (version 14, part 2b): HaltSpan.v's shape (pdfTeX's own decision halts, another
-  returns and compiles: `hl_split_a`) and t0/t1's (pdfTeX's own returns and compiles, another
-  halts: `hl_split_b`), each a KILL with a K0 and no PASS (`hl_kill`, `hl_no_pass`), each a
-  version 13 PASS under version 13's pdfTeX_L (`hl_pass13`, the kernel folding inside the span
-  exactly to pdfTeX's own outcome).
-- **Owner decision: drop ObsAdmissible's same_obs and ObsClosed from PASS and KILL?**
-  (version 14, part 2a; brief §2) [M: plants, `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`,
+- **Drop `same_obs` and `ObsClosed` from PASS and KILL?** (version 14, part 2a; brief §2: record
+  it as an owner decision, do not drop it) [M: plants, `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`,
   `meas.py`]. With the jump at calls and CallsCovered, version 14's `pass_meaning` and
   `kill_of_decision_split` (both strengths, both legalities) were measured by four plants, each
   changing AI0c.v only and deleting, never admitting, every failing declaration of Proofs.v's
@@ -3210,6 +3344,57 @@ below SELECTS among statements that are all proved; none redesigns anything.
   `kill_never_under_eqL` is already false under version 14 (a split between a return and a halt
   needs no twin pair), and part (3)'s observer equivalence would no longer be graded by AI-0c at
   all. Not done here: the brief says record it, do not drop it.
+  Version 13's item on `adm_obs_upper` (keep the bound, which decides no verdict; §F's
+  `wide_reloc_no_flip`, Sentinels.v l.1949) is subsumed: under version 14 no `same_obs` field is
+  used either, and the recommendation above would retire the bound with the rest.
+- **What became moot** (brief §2, §5):
+  - **The halting-span LIMIT** (version 14, part 2a; review 13, R13P-1, R13T-2, R13P-2, R13C-2).
+    Version 13's pdfTeX_L jumped only from a decision RETURN pdfTeX's run had reached, so a
+    decision whose span halts the run (vert_break's infinite-shrink error, pdftex.web
+    l.27695-27697; char-warning-pdftex.ch's error for `\tracinglostchars`>2; every other error the
+    span raises, §1.7) was in no run, and where pdfTeX's own decision halted, no other decision of
+    that call was either (review 13's vs1/vs0, fn1/fn0, hy1/hy0, t0/t1 and HaltSpan.v). Version 14
+    starts the jump at the decision CALL, and a call's outcomes are its returns AND its halts
+    (`dout`, `doutD`), so such a decision is a pdfTeX_L run that ends at the call (`LEnds`),
+    `pass_meaning` covers it, and `DecisionSplit` compares it (§1.7). Its sentinels are
+    Sentinels.v §L (version 14, part 2b): HaltSpan.v's shape (pdfTeX's own decision halts, another
+    returns and compiles: `hl_split_a`) and t0/t1's (pdfTeX's own returns and compiles, another
+    halts: `hl_split_b`), each a KILL with a K0 and no PASS (`hl_kill`, `hl_no_pass`), each a
+    version 13 PASS under version 13's pdfTeX_L (`hl_pass13`, the kernel folding inside the span
+    exactly to pdfTeX's own outcome). What `dout` still trusts out is the capacities clause (the
+    first item of the next list), printed by the build as a LIMIT line (`dout: LIMIT`, build.sh
+    l.256-258).
+  - **Axis 2, copies of a layout value.** Version 11's and 12's twin agreed with c outside
+    node lists, G and O_L, so after a copy of a G value made by other code (a document's
+    `\count1=\prevgraf`, an `\edef` of `\the\pagetotal`, pdfTeX's `\pdfobj` numbers) the
+    configurations had no twin of another layout, and the owner was to say whether G should
+    hold copies. Since version 13 the outcomes compared are those of one decision call only, and every copy
+    is downstream of a call's return, where every treatment's fold stops (SegEnd's `DecRet`,
+    `dec_segments_stmt`) and its case covers every outcome (CallsCovered, version 14): every downstream copy is
+    abstracted through the forced fold, which is what reviews 10-12 required. R10F-1 and
+    R12C-1 were findings exactly because a copy let exact layout be read; Sentinels.v §J is
+    that shape, a KILL under version 13 and, under version 12's fold points, a PASS that
+    `pass_meaning` refutes.
+  - **Version 12's other owner items:** `mem` out of G's list (its writes were "clause (i)"),
+    `param_stack` and `param_ptr` in G rather than input state, and the scan's reading choices
+    (debug code dead, `stat` and `init` kept, file variables apart, the allocator's and
+    termination macros' own bodies out): G defines nothing now, so none of them changes what
+    `dout` relates; they shape only the evidence for `KeepsCall`.
+  - **The font-instance capacity clause** is no longer an open choice: AI-5's main-memory
+    precedent is applied (below).
+
+**Open in the statements** (version 14).
+- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.685-705, the
+  capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
+  inside its own span (post_line_break's hpack makes a new instance per new ratio). But the
+  number of instances has a bound no decision moves: `fix_expand_value` clamps a ratio to the
+  font's stretch and shrink limits in steps (pdftex.web l.17548-17576) and `get_expand_font`
+  makes one only for a ratio not yet loaded (l.17578-17595), so a font has at most
+  stretch/step + shrink/step instances, each nw+ni+nk words of font memory (l.17442-17447) and
+  one name string (l.17399-17408). As for main memory, the tier admits a document only where
+  that bound, compared with the limit itself, fits; then no legal decision overflows, and a
+  document past it is outside the tier, never READY. That check is AI-5's to add; nothing here
+  makes it, so the capacities clause still trusts it out.
 - **Not shown by a sentinel** [M: §7's discrimination table, version 13]: `dr_dec`'s weakening
   alone is refused only by `pass_meaning`'s proof, then the design proofs' shape and Check.v (no
   toy has a hole open across a decision call or return and no page builder entry; §G shows it
@@ -3258,26 +3443,31 @@ below SELECTS among statements that are all proved; none redesigns anything.
   is kept as version 12's record: under version 14 its shape is a Stuck return on a pass the loop
   folds, which `stuck_outside_gen`'s argument covers [I: not instantiated on §E's toy, whose call
   is its return].
-- **The observer equivalence.** Part (3) must fix one `same_obs` from §3.1's observers and
-  commit it before any battery is graded.
+- **The observer equivalence.** Unless the owner drops it (above), part (3) must fix one
+  `same_obs` from §3.1's observers and commit it before any battery is graded.
   - Inv is not part (3)'s choice: it is what pdfTeX_L reaches (`inv_determinedL`). So §4.3's
-    I_heap and AI-7's stack coherence enter through `twin`, `dret` and step.
+    I_heap and AI-7's stack coherence enter through `dcall`, `dret`, `dout` and step.
   - `same_obs` must be admissible; no verdict depends on where between the bounds it lies
-    (`pass_excludes_kill`; the bullet on `adm_obs_upper` above).
-  - Equality is admissible only where every LReached configuration's only `twinD` is itself
-    (`eq_not_admissibleL`), and then the KILL cannot fire (`kill_never_under_eqL`,
-    `kill_needs_twinD`).
+    (`pass_excludes_kill`; the meaning theorems use none of its fields, above).
+  - Equality is admissible only where no reached call has two reached returns
+    (`eq_not_admissibleL`); since version 14 that no longer stops a KILL (a split between a
+    return and a halt, `hl_kill_under_eq`), and no KILL holds only where every call has one
+    outcome (`kill_needs_two_outcomes`).
   - `Toy.v` shows that with a coarse step*, even its one admissible pair admits a kernel with
     an empty read set.
-- **AI-7's twin relation and `dret`.** All four bounds bind only as far as `twinD` relates
-  (§5). AI-7 must define `twin` and `dret` against the program text; until then, part (3)'s
-  commitment can be checked against their stated meaning only by hand. That D4's search finds
-  every place a layout routine chooses by cost or badness, and that `dret` marks every return
-  of D1-D3, are readings of pdftex.web [I]. Memory and font capacity splits are trusted out by
-  the definition, unless AI-5 adds its checks (above).
+- **AI-7's `dcall`, `dret` and `dout`.** What PASS and KILL mean binds only as far as `dout`
+  gives outcomes (§5). AI-7 must define `dcall`, `dret` and `dout` against the program text;
+  until then, part (3)'s commitment can be checked against their stated meaning only by hand.
+  That D4's search finds every place a layout routine chooses by cost or badness, and that
+  `dcall` and `dret` mark every call and return of D1-D3, are readings of pdftex.web [I]; that
+  every halt a span can raise is among the errors twin/errs.txt and twin/errs_ch.txt list is
+  evidence, not a proof. Memory and font capacity splits are trusted out by the definition,
+  unless AI-5 adds its checks (above).
 - **What the KILL asks of real documents** [I]. A DecisionSplit needs, on one pass the protocol
-  runs, a decision return whose two legal decisions lead to different graded outcomes. Version
-  12's measurements, re-read:
+  runs, a decision call two of whose outcomes (pdfTeX's own or a legal decision's, a return or
+  a halt inside the span) lead to different graded outcomes; review 13's vs1/vs0, fn1/fn0,
+  hy1/hy0 and t0/t1 are candidates through a halt [R: review 13's summaries]. Version 12's
+  measurements, re-read (each compares two returns of one call):
   - **pt0, a DecisionSplit candidate at its paragraph's line_break return** [I from M: review
     10's constructed `~/.cache/lp-ai0c/review10/fresh/tex/pt0.tex` and `pt1.tex`, which differ
     only in `\tolerance=9999 \looseness=0` against `\looseness=1`; version 12's re-run by the
@@ -3310,7 +3500,7 @@ below SELECTS among statements that are all proved; none redesigns anything.
     differs only in a decision of one line_break call inside a `\vbox`, so each first pass
     (and, the run being the same on every pass, its confirming pass) has graded verdicts that
     differ: VCompiles against VFails 1 false for cp0/cp1, VFails 0 false against VCompiles for
-    ka0/ka1 (`verdict_of`, AI0c.v l.214-215) [I: the twin's run approximated by the other
+    ka0/ka1 (`verdict_of`, AI0c.v l.250-251) [I: the twin's run approximated by the other
     file's]. So both are DecisionSplit candidates at both strengths, where version 12 let a
     treatment decide them by exact layout. Sentinels.v §J is the toy of both shapes.
 
@@ -3318,9 +3508,10 @@ below SELECTS among statements that are all proved; none redesigns anything.
   on a toy with no layout at all. Since version 9 that KILL is refuted by either upper bound,
   and since version 13 by its split conjunct too (Sentinels.v §C: `kill68_refuted`,
   `kill68_not_admissible`, `kill68_no_split`; `~/.cache/lp-ai0c/v9/repro/v9/Kill69.v`). A KILL
-  for a reason other than layout now needs a `twin` that relates two configurations that are
-  not returns of one decision call under two legal decisions. That is `twin`'s and `dret`'s
-  trust (§5), not a per-grading choice.
+  for a reason other than layout now needs a `dout` outcome that no legal decision of the call
+  produces. That is `dcall`'s, `dret`'s and `dout`'s trust (§5), not a per-grading choice;
+  under version 14's statements §C's refutations hold too (`kill68_refuted14`,
+  `kill68_not_admissible14`, `kill68_no_split14`).
 - **LTwinsHalt, F21's precondition** (F21; review 7, R7C-1). Part (3) must prove LTwinsHalt
   for every member it lists: every configuration pdfTeX_L reaches on a member's pass must
   halt. Whether other legal layouts of ordinary papers reach F21's Stuck sites
@@ -3365,7 +3556,7 @@ below SELECTS among statements that are all proved; none redesigns anything.
     - `\documentclass{article}\begin{document}` (`ss`);
     - a literal indented by two spaces or two tabs (one space or one tab is not).
   - **A literal alone** at its line's start is never GRAY by (a) or (b) [I from R: AI0c.v
-    l.2110].
+    l.2451].
   - **Rule (d)** is conservative where the `%&` line names nothing loadable.
   - **A narrower rule (a)** seems possible [I from R: pdftex.web l.8680-8737]. The reduction
     runs only inside the scan of a control-sequence name, after an escape character on the
@@ -3417,7 +3608,10 @@ below SELECTS among statements that are all proved; none redesigns anything.
   - `Holes.v`, that the scoping's holes can be stated;
   - `Split.v`, that the KILL can fire for the reason it is meant to, a decision split over
     a twin pdfTeX's own run does not reach, with all four bounds holding;
-  - `Toy.v`, since version 13, that the statements and `pass_meaning` hold together.
+  - `Toy.v`, since version 13, that the statements and `pass_meaning` hold together (since
+    version 14, version 14's);
+  - Sentinels.v §L, §H (d) and §A ported, that version 14's statements hold together with a
+    PASS or a KILL on toys with distinct calls and returns.
 
   The KILL needs a pinned kernel that decides the document to exist.
 - **The seal.** A review-8 measurement that read sealed held-out documents was discarded;
@@ -3429,9 +3623,25 @@ below SELECTS among statements that are all proved; none redesigns anything.
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
-**Version 14, part 3** (brief §3 and §4's evidence): what this commit's checks print, the plants, the discrimination rows and the reproducers. Everything in this block is made from output files by `~/.cache/lp-ai0c/v14/p3/note7.py`; the blocks after it are version 13's runs, kept for comparison, with version 13's line numbers.
+**Version 14** (brief §5: §7 regenerated from output files). This block is made from output files only:
+this commit's three builds by `~/.cache/lp-ai0c/v14/p4/note14.py` and `p4/mk7.py`; part 3's plant candidate's
+builds, the checks' lines and the plant evidence by part 3's `p3/note7.py` (run on the plant candidate
+`12b90500` for its builds, on this commit's worktree log for the checks, and on the plant summary and
+the tables made from it). The blocks after it are version 13's runs, kept for comparison, with version
+13's line numbers, but "What `build.sh` checks", which is this commit's.
 
-**Where version 14, part 3 ran.** On the plant candidate `12b90500` (not on any branch; this commit's
+**Where this commit ran.** On the candidate `e4643f91` (tree `b0c750a8`, not on any branch; this commit's
+tree but for NOTE.md, which the build does not read), Coq 8.18.0 from the opam switch `l0-testing`,
+one build after another; logs under `~/.cache/lp-ai0c/v14/` (made by `p4/build3.sh`, part 3's
+`p3/build3.sh` but for its header):
+- the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-e4643f91.out`, `ALL OK`, rc=0, 6:48.69 wall, 383.95 s user;
+- a fresh `git archive` of `e4643f91`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-e4643f91/`): `build-fresh-archive-e4643f91.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 6:19.29 wall, 364.07 s user;
+- a `git clone --shared` checkout of `e4643f91`, sparse to those two directories (`clone-e4643f91/`): `build-clone-shared-e4643f91.out`, `ALL OK`, rc=0, 5:03.16 wall, 291.20 s user.
+
+Against part 3's worktree log (`build-worktree-12b90500.out`) this commit's differs in 4 lines: the sha256 line of AI0c.v, the sha256 line of Check.v, Check.v's sha256 on its `Check.v:` line, the time line
+[M: `diff` of the two logs]: the two files whose comments changed, and the time; every count is the same.
+
+**Where part 3's plant candidate ran** (the plants' tree, whose `.v` files' lines are this commit's). On the plant candidate `12b90500` (not on any branch; part 3's commit `dc21b6ad`'s
 tree but for NOTE.md, which the build does not read), Coq 8.18.0 from the opam switch `l0-testing`,
 one build after another, the plants running beside them (the machine was loaded); logs under
 `~/.cache/lp-ai0c/v14/` (made by `p3/build3.sh`):
@@ -3439,7 +3649,7 @@ one build after another, the plants running beside them (the machine was loaded)
 - `build-fresh-archive-12b90500.out`, from a fresh `git archive` of `12b90500`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-12b90500/`): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 12:40.30 wall, 536.67 s user;
 - `build-clone-shared-12b90500.out`, from a `git clone --shared` checkout of `12b90500` (`clone-12b90500/`): `ALL OK`, rc=0, 12:00.47 wall, 542.68 s user;
 
-**What the worktree log says of brief §3's checks** [M: `build-worktree-12b90500.out`]:
+**What the worktree log says of brief §3's checks** [M: `build-worktree-e4643f91.out`]:
 - `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecursive Elimination Schemes. in AI0c.v; Set Nonrecursive Elimination Schemes. in Holes.v; Set Nonrecursive Elimination Schemes. in Split.v)`
 - `Check.v: the pin graph (a pin's statement naming another pin): 550 pins, 1698 edges, no cycle; 11 aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive (constructor Holes_T_eq AI0c.AI0c.LvTerminal, inductive Sentinels_Iloose_eq True, inductive Sentinels_cm_halt_eq False, constructor Sentinels_cm_pout_eq None, inductive Sentinels_cm_ret_eq True, constructor Sentinels_hl_pout_eq None, inductive Sentinels_rg_halt_eq False, inductive Sentinels_rg_ret_eq True, inductive Sentinels_sa_halt_eq False, constructor Sentinels_sa_pout_eq None, inductive Sentinels_sa_ret_eq True)`
 - `ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; 28 layout and 8 input-side routines listed as calling an error routine`
@@ -3496,8 +3706,6 @@ the weakenings listed in `plants/disc14.txt`]:
 | §3: the vacuous pin | twinD's equation X = (X); Obligations pinned by a vacuous equation | V13_vacuous: `FAIL: Check.v's form`; V13_vacuous_L2 (BARE): `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it...`; V13_vacuous_ind: `FAIL: Check.v's form`; V13_vacuous_ind_L2 (BARE): `FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach` |
 | §2/§3 (review 12, R12T-2): G.roots and the completeness check | review 12's pg and its variants | V13_pg: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_hidden: `FAIL: precision_check.py (rc 1)`; V13_pg_hidden_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_groots_edit: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'` |
 | review 12's closure plants | each its own (the table's rows) | R12C_G_drop_strstart: `FAIL: twin/G.txt is not gscan.py's output`; R12C_G_noctl: `FAIL: gscan.py's recall check (rc 1)`; R12C_P_graded_noerr: Proofs.v `graded_functional` (l.1613); R12C_P_keeps_nocat: Proofs.v `keeps_boundary` (l.1670); R12C_P_loop_norc: Proofs.v `kernel_loop` (l.1400); R12C_P_runsas_any: Proofs.v `kernel_role` (l.1443); R12C_P_retry_grades_rc: AI0c.v `ungraded_last` (l.3303); R12C_P_retry_grades_rc_L2: AI0c.v `alt_ungraded_last` (l.3368) |
-
-**Two notes on the discrimination table.** (1) A layer admits its catchers with an axiom, so a catcher false under the plant (`jump_lreach`, which V14_lstep13_L3 admits [I]) lets every later theorem through, and the later layers then meet only proofs of the plant's shape. (2) V14_callscov_true_L5 is refused at Check.v's binding of `lmain`, not at `CallsCovered_eq`: with `call_case` admitted, `lmain`'s proof no longer uses its section premise `CallsCovered`, so its discharged statement loses that premise [M: `plants/V14_callscov_true_L5.out`, Coq's "has type ... while it is expected to have type"].
 
 **The plant table** (every row, as the summary gives it; each row's own description, review 13's
 R13C-3: its plant script's header, a layer's catchers, a BARE row's checks taken out)
@@ -3974,7 +4182,7 @@ and what carries it now.
 
 **Version 13's runs, for comparison.** **Where version 13 ran.** The build was run on version 13's candidate's tree before the commit was made:
 tree `2c88f27c`, the tree of the commit object `c6d211b8` made for the run (not on any branch),
-which is this commit's but for NOTE.md, which the build does not read [M: `git diff --stat` of
+which is version 13's commit `032e05d6`'s but for NOTE.md, which the build does not read [M: `git diff --stat` of
 the candidate against the worktree, empty but for NOTE.md]. Coq is 8.18.0, from the opam switch
 `l0-testing`. Three full outputs, one after another (the machine was loaded by other work),
 under `~/.cache/lp-ai0c/v13/` (made by `p4/build3.sh`):
@@ -4107,25 +4315,29 @@ three statements and Check.defs's 41 names through Prop-valued definitions, foun
 and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499 blocks and
 597 closed.
 
-**What `build.sh` checks**, each stage failing closed:
-- **Stage 0, before the numbered stages** (build.sh l.46-223).
-  - **Coq's library** (l.50-65; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
+**What `build.sh` checks**, each stage failing closed (this commit's build.sh: its line numbers are
+this commit's, refreshed by origin commit; the counts quoted in the stages are version 13's
+builds', version 14's are in the version 14 block above; version 14's additions close the list):
+- **Stage 0, before the numbered stages** (build.sh l.59-262).
+  - **Coq's library** (l.63-78; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
     `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` are unset, and `XDG_DATA_HOME` and
     `XDG_DATA_DIRS` point at an empty directory, since coqc adds their `coq/` to its load
     path.
-  - **The Coq version and library** (l.66-74). coqc and coqchk must be 8.18.0, and their
+  - **The Coq version and library** (l.79-87). coqc and coqchk must be 8.18.0, and their
     `-where` must be the opam switch's `lib/coq`, with nothing on stderr; both are printed.
     With the unset taken out, a `COQLIB` pointing at a copy of the library is refused here
     (row R10T2_coqlib_env_BARE); with it in, the same environment leaves the log the
     control's (R10T2_coqlib_env).
-  - **Every source's sha256** (l.92-106; review 8, R8C-2, R8F-4). The log opens with one
+  - **Every source's sha256** (l.105-121; review 8, R8C-2, R8F-4). The log opens with one
     `sha256 <file>` line for each of the 23 source files the build reads in the ai0c
     directory: build.sh, the seven libraries' `.v` files, Check.v, Check.heads, Check.defs,
     h2.sha256, the generator, the oracle excerpt, `mutants/mutants.sh`, the three
     `RefuteM*.v`, and the five files of `twin/` (`gscan.py` and `G.txt` since version 11,
-    `precision_check.py` and `pdftex.web.sha256` since version 12, `G.roots` since version 13). A missing one fails. So
+    `precision_check.py` and `pdftex.web.sha256` since version 12, `G.roots` since version 13);
+    since version 14, 26, with `options.allow`, `twin/errs.txt` and `twin/errs_ch.txt` [M: the
+    sha256 lines of this commit's worktree log]. A missing one fails. So
     no change to a source leaves the log byte for byte the same (plant C_sha_comment).
-  - **The h2 pin** (l.72-86, l.101-139; review 7, R7F-3).
+  - **The h2 pin** (l.90-104, l.122-160; review 7, R7F-3).
     - The sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v` are computed with
       perl's Digest::SHA. They must be byte for byte the committed `h2.sha256`, before any
       of the three is compiled, and the three hashes are printed.
@@ -4134,16 +4346,16 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     - In the repository's own checkout of `docs/v27/spike/ai/ai0c`, the three files must be
       tracked and `git diff --quiet f4f50725 -- h2/coq` must succeed.
     - What a copy cannot check is named on the last line.
-  - **The generator** (l.140-155). `LoopTable.v` must be exactly what `gen_loop_table.py`
+  - **The generator** (l.161-176). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
     be exactly that revision's code.
-  - **G** (l.162-219; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
+  - **G** (l.177-255; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
     else the spike's source tree's. Where its sha256 is `twin/pdftex.web.sha256`'s (and
     `twin/G.txt`'s first line names it), gscan.py is re-run into the temporary directory: its
     recall check must pass, `twin/G.txt` must be its output byte for byte, and
     precision_check.py must confirm every entry it prints. Elsewhere the log prints a LIMIT
     line and the last line names `twin/G.txt's provenance` (rows V12_noweb,
-    V12_noweb_G_line). Every build then prints (l.211-219) `gscan: LIMIT (NOTE §7): the scan
+    V12_noweb_G_line). Every build then prints (l.245-255) `gscan: LIMIT (NOTE §7): the scan
     reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch
     names taken by hand), nor the C library its routines call (pdf_char_used,
     vf_packet_length and the like: C-side state G does not list)` and, since version 13, that
@@ -4163,9 +4375,9 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     G.roots comparison and the completeness check (V13_pg, V13_pg_span, V13_pg_hidden; the
     "Since version 13" bullets below); a planted pdftex.web whose sha256 is re-pinned beside it
     is a LIMIT (V12_web_repinned).
-  - **Every file compiles**, `Check.v` included (build.sh l.220-223). So Check.v's bindings are
+  - **Every file compiles**, `Check.v` included (build.sh l.259-262). So Check.v's bindings are
     checked before the grep runs.
-- **Stage 1: a grep belt** (build.sh l.225-320). It forbids these words in any ai0c file,
+- **Stage 1: a grep belt** (build.sh l.264-378). It forbids these words in any ai0c file,
   comments included:
   - `Admitted`, `admit`, `Admit`, `Axiom`(s), `Parameter`(s), `Conjecture`(s), `Module`,
     `Unset`, `bypass_check`, `Blacklist`, `Strategy`, `Opaque` and `Transparent`;
@@ -4174,27 +4386,27 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - any attribute (`#[`) and any `Local` declaration;
   - `Hypothesis` and `Context` in `AI0c.v`;
   - since version 10, any `Scheme` command, and any declaration in an AI0c library of a
-    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.244-250): Check.v pins each
+    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.283-289): Check.v pins each
     inductive and record by the eliminator Coq generates.
 
   A section variable elsewhere becomes a premise when its Section closes, and Check.v's
   bindings catch that. grep's exit status is checked.
-  - **Since version 11, a declaration scan** (l.259-297; review 10, R10T-1). A Record,
+  - **Since version 11, a declaration scan** (l.298-336; review 10, R10T-1). A Record,
     Structure, Class, Inductive, CoInductive or Variant command, in any library, must hold
     exactly one `:=`, its own. A manifest field `f : T := t`, a let parameter `(x := t)`, a
     let among a constructor's binders, a `where` notation and a mutual `with` are refused.
     Comments and string literals are skipped as Coq lexes them, and the scan prints
     `file:line:command`. Review 10's mfA, mfB (in an archive and in a git-visible clone) and
     the manifest-only record are refused here (rows R10T1_mfA, _mfB, _mfB_git, _mini).
-- **Stage 2: coqchk** (build.sh l.322-349), Coq's independent kernel checker, re-checks every
+- **Stage 2: coqchk** (build.sh l.381-408), Coq's independent kernel checker, re-checks every
   library, Check.v's included.
   - Its summary is parsed by a strict grammar. It must have exactly one `* Axioms:` header
     and at least 100 axiom lines, every one fully qualified under `Coq.`, and no line but
     the summary's own.
   - It must report nothing relying on type-in-type, unsafe fixpoints or assumed positivity.
-- **Stage 3: Check.v** (build.sh l.351-600; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
+- **Stage 3: Check.v** (build.sh l.410-694; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
   R7F-4; review 8, R8C-1, R8F-1, R8C-2; review 9, R9F-1, R9F-3, R9C-F1).
-  - **Its comments** (l.401-428; version 12; review 11, R11T-1). checkv.pl strips comments as
+  - **Its comments** (l.460-487; version 12; review 11, R11T-1). checkv.pl strips comments as
     Coq lexes them: comments nest, and a string literal is lexed inside a comment as outside
     one, as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between
     them. A string outside every comment is still refused, and an unclosed one fails. Against
@@ -4203,7 +4415,7 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
     grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
     Review 11's pc1 is refused here, its culprit named (row V12_pc1).
-  - **Its form is parsed** (checkv.pl, l.347-481). It must be three preamble lines that
+  - **Its form is parsed** (checkv.pl, l.467-642). It must be three preamble lines that
     Import ZArith, List and Uint63 and Require the AI0c libraries without Importing them,
     then nothing but two kinds of binding:
     - `Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.`, each named after
@@ -4229,7 +4441,7 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - **Locate.** For every name, `Locate` must print exactly one line: `Constant
     AI0c.<File>.<name>` for a head, and Constant, Inductive or Constructor for a name in a
     statement. A Notation or an abbreviation standing in for a theorem fails.
-  - **Each statement elaborated alone** (l.460-471, l.507-531; R8C-1, R8F-1). checkv.pl
+  - **Each statement elaborated alone** (l.619-630, l.668-692; R8C-1, R8F-1). checkv.pl
     writes Stand.v, which holds `Definition S_<b> := <statement>.` and then `Definition <b>
     : S_<b> := @<head>.` (or the equation's `fun`) for each binding b, and stage 3 compiles
     it.
@@ -4245,7 +4457,7 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.602-816; version 10, review 9, R9F-1,
+- **Stage 4a: what the statements reach** (build.sh l.726-940; version 10, review 9, R9F-1,
   R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
   only, is replaced; version 11, review 10, R10T-1, R10T-3). This stage is computed by Coq.
   - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
@@ -4265,10 +4477,10 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
       included, has its equation in Check.v. A record's field is pinned by its record's
       eliminator binding instead, but only (since version 11) when its body, as the one
       delta step gives it, is a plain projection `fun <params> r => match r with <ctor> x1
-      .. xn => xj end` (`plain_proj`, l.711-727); a field that is not needs its own equation,
-      and the log names it (`reach: the field ... is not a plain projection`, l.801).
+      .. xn => xj end` (`plain_proj`, l.835-851); a field that is not needs its own equation,
+      and the log names it (`reach: the field ... is not a plain projection`, l.925).
     - Since version 11, no reached inductive's or constructor's type holds a let (`has_let`,
-      l.687-701; the check, l.750, l.754). A manifest field is such a let, which conversion
+      l.811-825; the check, l.874, l.878). A manifest field is such a let, which conversion
       erases where nothing uses it, so the eliminator's binding would not pin its body.
     - Every reached inductive or record has its eliminator binding.
     - So a reached object without a pin fails. A pin of an object the search does not
@@ -4288,16 +4500,16 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
   - **No section-variable line** (version 11; review 10, R10T-3). Ltac2 requires the search's
     match on a reference to have a `VarRef` arm; it cannot run, since `refs` collects only
     constants, inductives and constructors and the roots are constants of compiled
-    libraries, and were it reached it would stop the search with an error (l.669-675,
-    l.790). Version 10's log check for it, which could not fire, is gone.
-- **Stage 4b: Coq's standard library** (build.sh l.818-862; version 11; review 10, R10T-2).
+    libraries, and were it reached it would stop the search with an error (l.793-799,
+    l.914). Version 10's log check for it, which could not fire, is gone.
+- **Stage 4b: Coq's standard library** (build.sh l.942-986; version 11; review 10, R10T-2).
   The 65 Coq names stage 4a stops at come from 13 libraries, which load 214 `.vo` files. One
   sha256 is printed over the sorted (path relative to `coqc -where`, sha256) of those 214 and
   of the three `.v` files the primitive whitelist is read from. Nothing compares it, which
   the LIMIT line says: a changed library file shows only in it and in the two `-where`
   lines, since the planted copy lives at another path (rows L_stdlib_changed,
   L_stdlib_whitelist).
-- **Stage 4: the audit** (build.sh l.916-996). The eight libraries, Check.v's included, are
+- **Stage 4: the audit** (build.sh l.1040-1120). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
   - `Search _ inside` lists the library's constants. Every entry must have the form
@@ -4307,16 +4519,16 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     fully qualified name.
   - Every assumption used must be, by `About`'s "Expands to", one of the names the installed
     `PrimInt63.v`, `PrimFloat.v` and `PArray.v` declare with `Primitive`.
-  - **Check's constants** (l.925-927, l.957-971; version 12; review 11, R11T-1). Stage 4's
+  - **Check's constants** (l.1049-1051, l.1081-1095; version 12; review 11, R11T-1). Stage 4's
     audit compares the Check library's `Search _ inside AI0c.Check` entries with the bindings
     checkv.pl parsed (its T and P lines), both ways, and names a constant that is only one of
     them. The log line is `audit: the Check library's 766 constants are exactly the bindings
     checkv.pl parsed`. A guard checks that the comparison covered as many constants as there
-    are bindings (l.970). With checkv.pl's version 11 stripper back, pc1 is refused here
+    are bindings (l.1094). With checkv.pl's version 11 stripper back, pc1 is refused here
     (V12_pc1_L2), and with the comparison out, by the guard (V12_pc1_L3).
 - **Since version 13** (part 3; review 12, R12T-1, R12T-2; trust inventory item 8), each also a
   plant row (below):
-  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.864-914; R12T-1). The inductives
+  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.988-1038; R12T-1). The inductives
     the eliminator bindings pin must be exactly the inductives and records stage 4a reached (so
     no inductive is pinned by an equation instead of its eliminator, and no `_ind` binding pins a
     definition). Then a file generated in the build's temporary directory runs, for each,
@@ -4334,20 +4546,20 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     for a CoInductive record does not fail [M: same]; so it is the type comparison, not the
     command, that refuses review 12's pob (a CoInductive Obligations with a hand-written
     Obligations_ind of the old type).
-  - **The belts on Coq's lexing** (build.sh l.254-258, l.268-319; R12T-1). A coinductive type or
+  - **The belts on Coq's lexing** (build.sh l.293-297, l.307-358; R12T-1). A coinductive type or
     a cofixpoint is refused in every file, comments included (none is used). decl.pl writes each
     file with its comments and strings blanked, newlines kept, and the eliminator-name belt
     (with `with`, a mutual block's second name, among its keywords) and the Local belt run again
     on that text with a regex that may span lines (`belt0`): so `Definition (**) X_ind`,
     `Local (**) Definition` and a newline after the keyword are refused, which the line-based
     grep, needing `[[:space:]]+` on one line, did not see. The messages are the grep's.
-  - **checkv.pl refuses a vacuous equation** (build.sh l.473-478; review 12's trust inventory,
+  - **checkv.pl refuses a vacuous equation** (build.sh l.533-538; review 12's trust inventory,
     item 8): an equation whose right side names the pinned constant itself pins nothing (`X =
     (X)` holds of every X by `eq_refl`, and so do `X = (fun a => X a)` and the like). None of
     the 378 equations' right sides names its own constant [M: a scan of Check.v]; a fixpoint's
     body names its fix-bound variable, which Coq prints unqualified.
-  - **G's roots pinned, its closure checked complete** (build.sh l.170-205; twin/G.roots;
-    twin/gscan.py l.507-516; twin/precision_check.py l.1-14, l.227-314; R12T-2). The committed
+  - **G's roots pinned, its closure checked complete** (build.sh l.185-238; twin/G.roots;
+    twin/gscan.py l.507-516; twin/precision_check.py l.1-24, l.238-324; R12T-2). The committed
     manifest twin/G.roots (`roots: ...`, `stop: ...`, `input side: ...`) must be G.txt's three
     header lines in every copy (G.txt is committed, so no pdftex.web is needed for it), and
     precision_check.py, reading the sets from G.roots and not from gscan.py, must find with its
@@ -4359,23 +4571,44 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
     `~/.cache/lp-ai0c/v13/p3/gwide/`]. The scan's ROOTS are now the decision spans' routines,
     `line_break` (whose span includes `post_line_break`) and `vert_break`, as brief §2 asked and
     part 2b measured in scratch; D2's choice is code inside `build_page`, read by hand (AI0c.v,
-    twinD's comment, l.2170-2173, which now cites twin/G.txt): 143 routines, 223 globals (208
+    KeepsCall's comment since version 14, l.2500-2543, which cites twin/G.txt): 143 routines, 223 globals (208
     [L], 15 [I]), 4 eqtb sites, recall check passing with 1333 lines checked, precision 926 of
     926 entries and 6 of 6 eqtb sites confirmed [M]. §7's sentence above that the precision check
     refuses "a wrong scan shipped with its own G.txt" held for wrong ADDITIONS only (review 12,
     R12T-2): a scan that omits is refused since this part by the G.roots comparison (a routine
     moved into STOP or out of ROOTS) and by the completeness check (a callee dropped any other
     way).
-  - **The LIMIT lines** (build.sh l.218-219): the scan reads pdftex.web alone, not web2c's change
+  - **The LIMIT lines** (build.sh l.254-255): the scan reads pdftex.web alone, not web2c's change
     files nor the C library its routines call (pdf_char_used, vf_packet_length: C-side state G
     does not list; part 2b's R12W-3 line), and twin/G.roots, twin/gscan.py and twin/G.txt changed
     together pass (co-located pins; their sha256 lines show it).
-- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.998-1000).
+- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.1122-1124).
   - Three wrong LoopRels are proved wrong, each refutation failing inside its proof against
     the real file.
   - Eight wrong `retry`s, each well-typed, are refused by the loop table at `loop_table_ok`
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
+- **Version 14's additions** (part 3; review 13, R13T-1, R13T-2, R13P-2; trust item 13):
+  - **The option belt** (stage 1, build.sh l.359-379): no Global command anywhere, comments
+    blanked (`belt0`), and the option commands (Set, Unset, Test, Add, Remove, with or without
+    Local, Global or Export) on the comment-blanked text of every library, sorted, must be byte
+    for byte the committed `options.allow` (the three in use), so an added one fails and a
+    whitelist line no file holds fails too.
+  - **The pin graph** (stage 3, build.sh l.553-583, l.640-641, l.695-724): checkv.pl builds the
+    graph "the statement of pin X names pin Y" (an equation's right side, an eliminator binding's
+    statement, its own inductive left out), refuses any cycle with its members named, and prints
+    its G line (pins, edges, cycles) and an A line per ALIAS (a right side that is, parentheses
+    stripped, one name applied to the fun's own variables only); the shell has Coq classify each
+    alias's head (`Constr.Unsafe.kind` of the elaborated name, in a file it writes) and refuses
+    one that is a constant, so a definition is pinned by a text of its body, never by another
+    pin's name.
+  - **The error sites** (stage 0, build.sh l.210-240): twin/errs.txt's first line must name
+    pdftex.web's pinned sha256 and twin/G.roots, and its three set lines must be G.roots' in every
+    copy; where pdftex.web is found, precision_check.py, given a fourth argument, writes the list
+    again and it must be twin/errs.txt byte for byte.
+  - **The LIMIT lines** (build.sh l.254-258): the change-file line names twin/errs.txt and
+    twin/errs_ch.txt; the co-located line names twin/errs.txt and precision_check.py too; and
+    `dout: LIMIT` prints the capacities clause that `dout` trusts out (§6).
 
 **Where the plants ran.** The plants and the discrimination chains ran in part 3, on fresh
 copies of its candidate `dbd5f468` (tree `5071ec61`, `b6dd479a`'s but NOTE.md); part 3's three

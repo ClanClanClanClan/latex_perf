@@ -54,7 +54,7 @@
    returns. Abstraction is forced at EVERY decision: SegEnd lists decision returns (§9),
    dec_segments_stmt empties the frames there, a treatment's body start precedes every
    decision return (DecAfterBody), and Reached, Inv and the bounds are taken under pdfTeX_L
-   (LReach: pdfTeX's step and the jump to a twinD, §10b, §10c). Part 1 (R12K-1, R12K-2): the
+   (LReach13 since version 14: R's step and the jump to a twinD13, §10d). Part 1 (R12K-1, R12K-2): the
    kernel class is the ALTERNATIVE-OUTCOME class: a summary may end a pass with a finite set
    of alternatives (EndsAlt over Alt, §7), each stating only what LoopRel consumes of that
    pass in its role, and the fold ends the pass with PEndedAlt; the loop decides (verdict,
@@ -563,15 +563,15 @@ Record Resumable : Type := mkRes {
      vsplit or vert_break, and vert_break's calls no line_break, build_page or vsplit (the
      call graph of twin/G.txt's closure from its roots line_break and vert_break, 124
      routines, has none of build_page, fire_up and vsplit [M: G.txt]); D2's spans (a) and (b)
-     are code inside build_page after its entry, which calls badness (l.28298, l.28300),
-     begin_diagnostic (l.28281) and, in (b), vert_break (l.28371), and no line_break,
-     build_page or vsplit. So on pdfTeX's run the first decision return of kind k after a
-     call of D_k is that call's own return (OwnOut, §10b), and no page builder entry, no
-     decision call and no other decision return lies strictly inside a span [R]; nor does a
-     pop of an input level (G's writes of input_ptr are begin_file_reading's,
-     end_file_reading's, back_input's, begin_token_list's and end_token_list's, reached only
-     from error's interaction branch, which -interaction=nonstopmode never takes [R: G.txt]).
-     TRUSTED, like dret: AI-7 defines it against the program text. *)
+     are code inside build_page after its entry, calling badness (l.28298, l.28300), x_over_n
+     (l.28368, l.28375), the diagnostics of tracing_pages (l.28281-28291, l.28383-28391) and,
+     in (b), vert_break (l.28371): no line_break, build_page or vsplit. So on pdfTeX's run the
+     first decision return of kind k after a call of D_k is that call's own return (OwnOut,
+     §10b), and no page builder entry, no decision call and no other decision return lies
+     strictly inside a span [R]; nor does a pop of an input level (G's writes of input_ptr
+     are begin_file_reading's, end_file_reading's, back_input's, begin_token_list's and
+     end_token_list's, reached only from error's interaction branch, which nonstopmode never
+     takes [R: G.txt]). TRUSTED, like dret: AI-7 defines it against the program text. *)
   dcall : conf -> option DKind;
   (* DECISION OUTCOMES (version 14: review 13, R13P-1, R13P-2, R13P-3, R13T-2; brief §2; earlier
      versions' [twin]: review 7, R7F-2; review 10, R10F-1, R10F-2, R10F-5, R10F-6; review 12,
@@ -2041,27 +2041,27 @@ End Judgement.
 
 (* ======================================================================== §10b treatment *)
 
-(* VERSION 13 (review 12; brief §0, §2). This section is version 12's text, and the statements
-   it introduces are version 12's, kept under *12 names (ObsAdmissible12, ObsClosed12,
+(* VERSIONS 13 AND 14 (reviews 12, 13; brief §0, §2). This section is version 12's text, and the
+   statements it introduces are version 12's, kept under *12 names (ObsAdmissible12, ObsClosed12,
    Treatment12, ai0c_pass12_stmt, ai0c_kill12_stmt, ai0c_kill12_v_stmt) for Sentinels.v's
-   sections A, B and E, which part 2b did not port, and the version-12 records in §D and §F
-   (reloc_pass12, wide_reloc_flip12); §10c below states version 13's PASS and
-   KILL under the same names without the 12. What changed, in one place:
-   - twin is two returns of one decision call under two legal decisions (§3), and the bounds
-     use twinD (twin, one decision kind, Keeps; Keeps also keeps dret) under pdfTeX_L (LReach:
-     pdfTeX's step and the jump to a twinD), so Inv is what pdfTeX_L reaches (inv_determinedL);
-   - SegEnd lists decision returns and dec_segments_stmt empties the frames there, so every
-     decision return after the body start is a fold state of every kernel run (dec_trace);
-   - a treatment's body start comes before every decision return of its passes
-     (DecAfterBody), and its closures bind toward twins from which SOME pdfTeX_L run halts
-     (ObsClosed's LHalts);
+   sections A, B and E as version 12 records (A and B are also ported to version 14 there) and
+   the version-12 records in §D and §F (reloc_pass12, wide_reloc_flip12); §10c states version
+   14's PASS and KILL under the same names without the 12, §10d version 13's as *13 records.
+   - version 13: twin was two returns of one decision call, and the bounds used twinD under its
+     pdfTeX_L (LReach13: R's step and the jump from a decision RETURN to a twinD13); version 14:
+     dout gives a decision CALL's outcomes, its returns and its halts (§3), pdfTeX_L jumps from
+     a call to a doutD return and a run ends at a DHalt too (LStep, LEnds), Inv is what it reaches;
+   - SegEnd lists decision returns (version 13) and calls (version 14), dec_segments_stmt empties
+     the frames there, so every decision call after the body start is a fold state of every
+     kernel run (dec_fold_state);
+   - a treatment's body start comes before every decision call of its passes (DecAfterBody;
+     version 13's: every return), and its case at every call covers every outcome (CallsCovered);
    - PASS MEANS that every pdfTeX_L run of a member's protocol grades as the treatment says
-     (pass_meaning_stmt; Proofs.v, pass_meaning), and the KILL is a DecisionSplit (two legal
-     decisions at one decision return grade differently), its every-treatment-Outside conjunct
-     a theorem (kill_of_decision_split). BodySplit and PageSplit are retired from the KILL: under
-     twinD they need a decision return at a page builder entry, or at every boundary where a
-     body could start, which pdfTeX's dret never gives (Proofs.v, page_split_needs_dec,
-     body_split_needs_dec).
+     (pass_meaning_stmt; Proofs.v, pass_meaning), and the KILL is a DecisionSplit (two outcomes of
+     one decision call grade differently), its every-treatment-Outside conjunct a theorem
+     (kill_of_decision_split). BodySplit and PageSplit are retired from the KILL: under twinD
+     they need a decision return at a page builder entry, or at every boundary where a body
+     could start, which dret never gives (Proofs.v, page_split_needs_dec13, body_split_needs_dec13).
    Where the bullets below say "twin", "Reached" or a split, they describe version 12.
 
    What AI-0c's PASS (3) and KILL quantify over (row AI-0c of §8.2; reviews 3 H1, 4, 5, 6,
@@ -2945,7 +2945,7 @@ Definition ObsClosed (P : conf R -> Prop) : Prop :=
    So every jump of a pdfTeX_L run is at or after the body start, where the fold stops at the call
    (SegEnd), resumes it with no frame open (dec_segments_stmt) and its case covers every outcome
    (CallsCovered); pdfTeX_L's runs then cannot differ from pdfTeX's before the fold begins
-   (Proofs.v, lrun_reroot, lpass_exact). Version 13 asked it of decision returns (DecAfterBody13);
+   (Proofs.v, lpath_reroot, lpass_exact). Version 13 asked it of decision returns (DecAfterBody13);
    a return before the body start no longer matters, since no jump starts there. It is a
    Treatment condition, like Pinned's: the KILL's K0 need not meet it. *)
 Definition DecAfterBody (K : Kernel L R) : Prop :=

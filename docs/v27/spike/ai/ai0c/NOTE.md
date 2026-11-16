@@ -689,17 +689,22 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      fire_up(p)'s call (l.28274) where the champion test (l.28253-28278) fires and at the
      statement after its use (l.28155) where it does not, and at the end of the insertion's
      choice (l.28322); D3 into vsplit at l.27742. `dout lg c o`
-     (l.725; prose l.576-724, `DOut`, l.469) holds iff c is at a call of D_k and o is an OUTCOME
-     of the call's span under a decision legal by lg: `DRet c'`, the first decision return of
-     kind k after the call on that run, or `DHalt rc st`, any error, fatal error or overflow the
-     span's code raises, which halts the run under `-halt-on-error`. The span's run under a
-     decision, the halts it can raise and what two returns of one call may differ in are below.
+     (version 15: the field at the end of AI0c.v §3's Resumable, its ONE definition the prose
+     before it, items (a)-(h); `DOut`, l.469) holds iff c is at a call of D_k and o is the
+     outcome of the DICTATED RUN of a decision δ legal by lg: pdfTeX's own span code with the document's own
+     values, each choosing test of `twin/tests.txt` taking the outcome δ dictates; `DRet c'`, the
+     first decision return of kind k after the call on that run, or `DHalt rc st`, any error,
+     fatal error or overflow it raises, which halts the run under `-halt-on-error`. The decisions
+     as data, the dictation and what two returns of one call may differ in are below ("dout by
+     decision").
      Coq sees `doutD` (AI0c.v l.2558): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
      Some k` and `KeepsCall c c'` (l.2544); `twin` (l.2586, two returns of one call) and
-     `twinD` (l.2594) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v l.464):
-     `LegalAll`, any legal decision (the D1-D3 lists), and `LegalChosen`, a decision pdfTeX's own
-     code takes at that call for some values of the layout parameters it reads (which ones, is
-     the owner's to name, §6). `dout` takes it as its first argument; no proof inspects it, so
+     `twinD` (l.2594) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
+     comment cites dout's definition): `LegalAll`, every legal decision (dout (a), (d)), and
+     `LegalChosen`, the legal decisions pdfTeX's own code arrives at from the call with the
+     owner's listed parameters set to some values, each run with the document's own values
+     (dout (e)), a subset of LegalAll's BY CONSTRUCTION (which parameters, is the owner's to
+     name, §6). `dout` takes it as its first argument; no proof inspects it, so
      every theorem holds at both, and the instances are written out (`pass_meaning_all`,
      `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
      `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727).
@@ -1022,22 +1027,52 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        tex.ch l.2461-2470), vert_break's infinite-shrink error (l.27695-27697), finite_shrink's
        (l.24460-24468, a DHalt of every decision of the call), pdf_error's sites in the spans'
        closure, and read_font_info's failure for an expanded font that does not auto-expand
-       (load_expand_font l.17541, l.13133-13143). The span's run under a decision is, for
-       LegalChosen, pdfTeX's own span code with the layout parameters it reads set to some values
-       and restored at the return; for LegalAll, pdfTeX's own span code in which every test that
-       chooses among legal decisions (try_break's feasibility and least tests, line_break's
-       choice of pass l.25446-25453 and of the line count l.25742, vert_break's l.27667-27671,
-       the champion and fire tests l.28264, l.28273, the insertion's l.28317) may take either
-       outcome. Whether LegalAll's returns are exactly version 13's D1-D3 lists: as sets of
-       layouts, yes [I], since every candidate those tests examine is a legal breakpoint [R] and
-       every layout of the lists is reached by some outcome sequence [I]; what the lists left out,
-       LegalAll has, the halts. The capacities clause is kept with AI-5's precedent (the tests
-       at l.17418-17419 and l.17445-17446, R13P-3's citation corrected), its overflow outcomes
+       (load_expand_font l.17541, l.13133-13143). HISTORY, superseded by version 15 (next
+       bullet): version 14 defined the span's run under a decision operationally, for LegalChosen
+       as pdfTeX's own span code under changed parameters, and for LegalAll as pdfTeX's own span
+       code with a list of choosing tests free; review 14 refuted both readings (R14P-1: a test
+       left out, l.25223, hides legal layouts; R14P-2, R14K-2: free tests follow stale or unset
+       pointers; R14K-1, R14P-3: the parameters' own effects become outcomes), and with them the
+       [I] claim that LegalAll's returns were exactly the D1-D3 lists. The capacities clause is
+       kept with AI-5's precedent (the tests at l.17418-17419 and l.17445-17446, R13P-3's
+       citation corrected), its overflow outcomes
        trusted out with a build LIMIT line ("dout: LIMIT", build.sh). "What two returns of one
        call differ in" is now "including", not "exactly" (R13P-3): D1's span contains
        post_line_break's hpack and append_to_vlist, so D1 returns differ also in prev_depth
        (l.21439), the vertical list's tail, the migrated adjust material (l.26015-26020) and font
        instances and their strings (l.17411-17450); NOTE's R12W-4 row is corrected (§2).
+     - **dout by decision** (version 15; review 14, R14P-1, R14P-2, R14K-1, R14K-2, R14P-3,
+       R14P-4, R14K-5; brief §1 (a)-(h)). ONE declarative definition, in AI0c.v §3 (the prose
+       before Resumable's `dout` field, items (a)-(h)), which `Legality`'s comment, this NOTE and
+       build.sh cite: (a) a decision is DATA, per call kind, with its legality: D1 δ = (π, h, B),
+       the pass that takes the breaks (P1, P2 or P3, all legal; named because P3's background
+       moves `\lastlinefit`'s last line), whether hyphenate runs (either, whatever the pass), and a
+       sequence of legal breakpoints of the list with or without hyphenate's discretionaries,
+       every forced one in it, ending with the final break; D2 (a) δ = (record p as the
+       champion?, fire?), fire forced at a forced penalty and legal only with a champion on the
+       current page, a too-full page (c=awful_bad) forcing nothing under LegalAll (§6); D2 (b)
+       whole, or a split at a legal point at or before the insertion's first forced one; D3 a legal
+       split point at or before the first forced one. (b) The DICTATED RUN of δ is pdfTeX's own
+       span code with the document's own values in which each choosing test takes the outcome δ
+       dictates: 19 tests, listed with the exact text of their pdftex.web lines in
+       `twin/tests.txt` (and six left to pdfTeX's code, marked `own:` with why), which build.sh
+       checks (in every copy its header and count, and where pdftex.web is found each text byte
+       for byte). Every dictated run is well defined (the pointers it follows are set on the call;
+       D1's active list holds one node per element of B and is never empty before the final
+       break) and its layout is δ, so LegalAll's outcomes are exactly the D1-D3 layouts with their
+       halts BY CONSTRUCTION. (c) The outcomes are its return or its halt, each error site said to
+       depend on δ or not. (d) LegalAll takes every legal δ; (e) LegalChosen the legal decisions
+       pdfTeX's own code ARRIVES AT under some values of the owner's parameters (a hypothetical run
+       that only names δ, its errors recovered as in nonstopmode), each run dictated with the
+       document's own values, so LegalChosen is a subset of LegalAll BY CONSTRUCTION; review 14's
+       `\hsize`, `\lastlinefit` and `\leftskip` cases and review 13's hy1/hy0 and vs1/vs0 come out as
+       the definition says [M: `~/.cache/lp-ai0c/v15/design/cases.md`]. (f) pdfTeX's own outcome
+       is the dictated outcome of its own decision (graded at least), and a halt its search raises
+       evaluating a candidate it never chooses is an outcome under both legalities (resolution:
+       the brief's recommendation, made exact). (g) Only AI-5's four capacities are trusted out;
+       every other capacity halt (push_node's hlist_stack, review 14's hz0/hz1) is an ordinary
+       outcome. (h) `twin/tests.txt`. What Coq checks of this: nothing but doutD's filter (next
+       bullet); the prose is trusted (§5).
      - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2488-2635). `doutD lg c o`
        (l.2558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
        `KeepsCall c c'` (l.2544: Keeps' layout part, the dispatch, lev and pb shapes, the input
@@ -2798,20 +2833,29 @@ record.
   in this part [M: `~/.cache/lp-ai0c/v14/p4/web/cited_lines.txt`: none wrong; the D2 callee list
   completed, §1.7]. AI-7 defines both against the program text; nothing here checks them, as
   for `pb`.
-- **Trusted: what an outcome is** (`dout`, AI0c.v l.576-725, replacing `twin`): the outcomes of
-  a call's span under a decision legal by lg, a return (the first decision return of the call's
-  kind) or a halt (any error, fatal error or overflow the span's code raises, change files
-  included, which halts under `-halt-on-error`: l.613-631); LegalChosen's and LegalAll's runs of
-  the span (l.632-654); that pdfTeX's own outcome is one (prose; no field, l.655-658). The D list
-  (D1-D4, l.580-608) is in this prose, unchanged: D1 line_break's breakpoints, D2 build_page's
-  page break and insertion splits, D3 vsplit's split point, D4 none other (the search of every
-  `badness` call and every "least" or "best" choice), each cited in pdftex.web [R]. What two
-  returns of one call differ in is listed as "including", not "exactly" (l.659-670; R13P-3).
-- **Trusted: capacities** (in `dout`'s prose, l.685-705): no outcome, and no run from a return,
+- **Trusted: what an outcome is** (`dout`, AI0c.v §3, replacing `twin`; version 15: ONE
+  declarative definition, the prose before the field, items (a)-(h), §1.7 "dout by decision").
+  What is trusted is now four pieces of it: (a) THE DECISIONS as data per call kind with their
+  legality (D1 (π, h, B), D2 (rec, fire) and whole-or-split, D3 q; D4 none other, the search of
+  every `badness` call and every "least" or "best" test, each cited in pdftex.web [R]); (b) THE
+  DICTATION, which choosing tests a decision dictates and how (the tests' lines and texts are
+  `twin/tests.txt`'s, which build.sh checks against pdftex.web; what each dictates is prose),
+  with the argument that every dictated run is well defined and its layout is the decision;
+  (c) THE OUTCOMES and the list of error sites, each said to depend on δ or not; (e) CHOSENDEC,
+  the decisions pdfTeX's own code arrives at under the owner's parameter values, and the
+  argument that they are legal. (d) and the subset LegalChosen of LegalAll then hold by
+  construction, and (f) argues that pdfTeX's own outcome is one. Version 14's operational
+  readings (LegalAll's freed tests, LegalChosen's restored parameters) are history (review 14,
+  §2). What two returns of one call differ in is listed as "including", not "exactly"
+  (R13P-3).
+- **Trusted: capacities** (in `dout`'s prose, item (g)): no outcome, and no run from a return,
   exceeds AI-5's main-memory bound, font_max (pdftex.web l.17418-17419), font_mem_size
   (l.17445-17446) or the string pool (l.17408) where pdfTeX's own outcome of the call does not.
   Such splits are trusted OUT, not excluded by a Coq check; every build prints it as a LIMIT line
-  (`dout: LIMIT`, build.sh l.256-258). §6 gives the bound no decision moves.
+  (`dout: LIMIT`, build.sh). Since version 15 (R14K-5) every OTHER capacity halt is an ordinary
+  outcome, counted as layout: push_node's hlist_stack (max 512, l.3796, l.24574), the one
+  fixed-size internal stack the spans reach on the protocol's path, and pdf_mem (l.15326-15327);
+  trie_size and the input stack are off that path. §6 gives the bound no decision moves.
 - **Evidence: which spans can raise an error** (part 3; brief §3; review 13, R13T-2, R13P-2).
   Not a definition: what `dout`'s DHalt prose is read against, as G is for `KeepsCall`.
   - `twin/errs.txt`, MECHANICAL: precision_check.py, given a fourth argument (l.325-374), writes
@@ -2860,8 +2904,9 @@ record.
     meaning proofs read a call's segment end through SegEnd's DecCall and `dec_segments_stmt`,
     not through `call_segments_stmt`.
 
-  So what PASS and KILL mean now rests on `dcall`, `dret`, `dout` (with the D list, the
-  legalities and the capacities clause), and on what it rested on before (scan's flag, the
+  So what PASS and KILL mean now rests on `dcall`, `dret`, `dout` (version 15: the decision
+  lists, the dictation with `twin/tests.txt`, the site list, ChosenDec and the capacities
+  clause), and on what it rested on before (scan's flag, the
   step's granularity, the Layout's readers). Too small (`dout` with fewer outcomes than the legal
   decisions, the halts among them) brings back a PASS where layout matters; too large (an outcome
   no legal decision of the call produces) lets a KILL fire for a reason other than layout.
@@ -2990,11 +3035,12 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
   The span of D2 is the test and the choice, not fire_up or the output routine, which are
   downstream: so a twin pair at a D2 return differs in what is on the page and on the
   contributions, not yet in box255 or `\outputpenalty`.
-- **Trusted: the two legalities** (`Legality`, AI0c.v l.411-428). LegalAll is the D list;
-  LegalChosen is a decision pdfTeX's own code takes at that call for some values of the layout
-  parameters it reads, the rest of the configuration the call's. That every LegalChosen twin
-  is a LegalAll twin is prose, not a Coq check. Which instance PASS and KILL are graded at is
-  the owner's decision (§6); every theorem holds at both (`pass_meaning_all`,
+- **Trusted: the two legalities** (`Legality`, AI0c.v l.411-428; version 13's reading, HISTORY:
+  version 15 defines both in `dout`'s prose, AI0c.v §3, items (d) and (e), §1.7 "dout by
+  decision"). LegalAll was the D list; LegalChosen a decision pdfTeX's own code takes at that
+  call for some values of the layout parameters it reads, the rest of the configuration the
+  call's. That every LegalChosen twin is a LegalAll twin was prose, not a Coq check. Which
+  instance PASS and KILL are graded at is the owner's decision (§6); every theorem holds at both (`pass_meaning_all`,
   `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
   Proofs.v l.3039-3055).
 - **Trusted: capacities** (AI0c.v l.562-583; AI-5's precedent, applied, §6). A twin is not
@@ -3110,7 +3156,9 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
   two: a PASS member is a KILL under no pair (`pass_excludes_kill`), and the KILL's split names no
   `same_obs`. It cannot force one `lg` either, and there choosing two DOES matter (version 14,
   part 3; review 13's trust item 3): `pass_excludes_kill` holds within one `lg` only, and
-  LegalChosen's decisions are among LegalAll's (prose only, AI0c.v §3), so a document can be a
+  LegalChosen's decisions are among LegalAll's (by construction since version 15: ChosenDec holds
+  legal decisions only and both use the same dictated run, AI0c.v §3, `dout` (e); prose, not a
+  Coq check), so a document can be a
   PASS member at LegalChosen and a KILL at LegalAll (a split only LegalAll's decisions make). The
   grading protocol fixes `lg` with `same_obs`.
   - **The old route is closed.** Review 6's verifier proved both statements on one document,
@@ -3251,33 +3299,60 @@ audit finds [M: §7]).
 
 **The owner's decisions, as they now stand** (version 14; brief §5). Each decision below SELECTS
 among statements that are all proved, or records a measurement; none redesigns anything.
-- **Axis 1: legality** (`Legality`, AI0c.v l.464; `dout`'s prose on the two runs of a span,
-  l.632-654; brief §2). Which decisions at a decision call are legal, so which outcomes `dout`
-  gives:
-  - **LegalAll** (the large set of outcomes): D1-D3 are FREE, any legal breakpoint sequence, page break
-    and split point, including layouts pdfTeX would not choose under the document's own
-    `\tolerance`, `\looseness`, `\vsize` and so on. The KILL counts a split that only such a
-    layout produces, and PASS must cover such layouts.
-  - **LegalChosen** (the smaller set): the choices pdfTeX's own code makes at that call for
-    SOME values of the layout parameters it reads, every value downstream still computed with
-    the document's own. The KILL fires less often and PASS is easier. Which parameters may vary
-    is part of the decision: the cost parameters (`\pretolerance`, `\tolerance`, `\looseness`,
-    `\linepenalty`, `\hyphenpenalty`, `\exhyphenpenalty`, `\adjdemerits`,
-    `\doublehyphendemerits`, `\finalhyphendemerits`, `\emergencystretch`, `\lastlinefit`, the
-    page builder's penalties), or the dimensions too (`\hsize`, `\parshape`, `\vsize`); with
-    the dimensions it comes close to LegalAll.
+- **Axis 1: legality** (`Legality`, AI0c.v §3; since version 15 its ONE definition is `dout`'s
+  prose there, items (a)-(h), §1.7 "dout by decision"; brief §1). Which decisions at a decision
+  call are legal, so which outcomes `dout` gives:
+  - **LegalAll** (the large set of outcomes; `dout` (d)): every LEGAL decision, as data (`dout`
+    (a)), each run DICTATED with the document's own values: any pass and any legal breakpoint
+    sequence, hyphenated or not, with every forced break; any page break (a champion recorded on
+    the current page, fired at it or at any later breakpoint, a forced penalty always firing);
+    any insertion whole or split at any legal point; any split point; up to the first forced
+    break where the code stops there. That includes layouts pdfTeX would not choose under the
+    document's own `\tolerance`, `\looseness`, `\vsize` and so on. The KILL counts a split that
+    only such a layout produces, and PASS must cover such layouts and their halts.
+  - **LegalChosen** (the smaller set; `dout` (e)): the legal decisions pdfTeX's own code ARRIVES
+    AT from the call with the owner's listed parameters set to SOME values, each run DICTATED with
+    the document's own values; the run under those values only names the decision (its errors
+    recovered as nonstopmode recovers them, touching nothing else). So every LegalChosen outcome
+    is a LegalAll outcome BY CONSTRUCTION, which version 14's run of the span under the changed
+    parameters was not (review 14, R14K-1, R14P-3). The KILL fires less often and PASS is easier.
+    Which parameters may vary is part of the decision: the cost parameters (`\pretolerance`,
+    `\tolerance`, `\looseness`, `\linepenalty`, `\hyphenpenalty`, `\exhyphenpenalty`,
+    `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`, `\emergencystretch`,
+    `\lastlinefit`, the page builder's penalties), or the dimensions too (`\hsize`, `\parshape`,
+    `\vsize` as the frozen page specifications page_goal and page_max_depth, `\splitmaxdepth`);
+    with the dimensions it comes close to LegalAll. A parameter's effect on the run ITSELF is no
+    outcome, only its effect on the decision: the widths `\hsize` packs, the `\parfillskip`
+    `\lastlinefit` sets, `\leftskip`'s infinite-shrink error, the extent `\splitmaxdepth` gives
+    vert_break's scan [M: `~/.cache/lp-ai0c/v15/design/cases.md`, w0/w1, lfa/lfb, ls0/ls1,
+    vs0/vs1: no split from any of them]. `\hyphenpenalty` and `\exhyphenpenalty` also decide
+    which discretionaries are breakpoints, so a value below 10000 where the document's is at or
+    above it can decide a break no legal decision has; ChosenDec leaves such a decision out.
+  - **A too-full page** (`dout` (a), D2; brief §1 (a)). Settled: under LegalAll a champion test
+    where the page is too full, or carries insert_penalties of 10000 or more (c=awful_bad,
+    pdftex.web l.28257-28262), forces NO fire. Version 11-14's D lists named only forced
+    penalties ("every forced break firing", the penalties of l.28258 and l.28273), and an
+    overfull page is legal as an overfull line (D1) and a split past the too-full point (D3) are.
+    pdfTeX's own code fires there, so under LegalChosen it does. The alternative, a LegalAll that
+    forces the fire at c=awful_bad as pdfTeX's code does, drops every page that runs past its
+    first too-full point; it changes `dout` (a)'s D2 sentence and `twin/tests.txt`'s l.28273
+    line and nothing in Coq. The owner may prefer it; this version recommends the one settled
+    here, for the consistency with D1 and D3.
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
     `kill_of_decision_split_chosen`, `kill_v_of_decision_split_all`,
     `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727), and every sentinel theorem is stated
     for every `lg` (the toys' `dout` ignores it). The decision picks which instance part (3)
-    grades at, and, for LegalChosen, which parameters vary. Since version 14 a legality also fixes
-    which HALTS are outcomes: under LegalAll the halt of any legal choice (a split point whose
-    scan passes an infinitely shrinkable glue, review 13's vs1), under LegalChosen those pdfTeX's
-    own code makes for some parameter values (hy1's and t1's `\pretolerance`, a cost parameter;
-    vs1's `\splitmaxdepth`, a dimension) [R: review 13's summaries, `dout`'s prose]. PASS and KILL are
-    graded at one legality (§5, "One grading").
+    grades at, and, for LegalChosen, which parameters vary. A legality also fixes which HALTS are
+    outcomes: under LegalAll the halt of any legal decision's dictated run (review 13's vs0 at the
+    split point null, hy0 hyphenating, review 14's hz0 breaking after its deep box), under
+    LegalChosen the halts of the chosen decisions' dictated runs (hy0 under `\pretolerance` or
+    `\looseness=-1`, hz0 under `\looseness`) and, under both, a halt pdfTeX's search raises
+    evaluating a candidate (`dout` (f)) [M: cases.md]. Version 15 no longer counts vs0's halt
+    under `\splitmaxdepth` (version 14 did): every value of it decides the same split point, and
+    its effect on the scan is no outcome [M: cases.md]. PASS and KILL are graded at one legality
+    (§5, "One grading").
   - **A split only an unchosen layout gives** [M: my constructed
     `~/.cache/lp-ai0c/v11/p1/tex/ov3.tex`, `ov4.tex`, `ov5.tex` and their logs, local TL2026
     pdflatex]. ov3 sets `\hsize` to the width of `aaaa`, `\rightskip=0pt plus 1fil`, and sets
@@ -3285,14 +3360,21 @@ among statements that are all proved, or records a measurement; none redesigns a
     it into two lines: `[prevgraf=2]`, rc 0, a PDF. ov4 adds `\tolerance=10000 \looseness=-1
     \linepenalty=10000 \emergencystretch=100pt`, every cost parameter pushed toward fewer
     lines: still `[prevgraf=2]`, rc 0. ov5 widens `\hsize` by 30pt instead: `[prevgraf=1]`, `!
-    one line.`, rc 1. The one-line layout of ov3's paragraph (no break but the final one) is a
-    legal D1 sequence, so at line_break's call it is an outcome of ov3's call under LegalAll (version 13: a twin of its return), and its
-    run ends with rc 1 [I: its `\prevgraf` is 1, post_line_break l.25810, and nothing else
-    after the paragraph differs]. pdfTeX's code chooses that line for no value of the cost
-    parameters [I from R: `try_break` l.25223 deactivates a line whose badness exceeds
-    inf_bad, and takes one only as `artificial_demerits` when no active node is left; ov4
-    measures one setting], so LegalChosen with the cost parameters only has no such split; with
-    `\hsize` among the parameters, ov5's choice puts it back.
+    one line.`, rc 1. RE-DERIVED under version 15 [M: `~/.cache/lp-ai0c/v15/design/cases.md`,
+    re-run there]: the one-line layout of ov3's paragraph is the dictated run of δ = (P1, false,
+    (final)), the start node kept active past the space, which is not in B (l.25223 dictated
+    FALSE there); with the space made no breakpoint (`ov3_d1.tex`) it gives `[prevgraf=1]`, rc 1:
+    a LegalAll split. No value of the cost parameters records that line [R: at the final break
+    the start node's line is overfull, no cost value gives it shrink, and the start node is not
+    the last active node, so l.25284's artificial case does not apply and l.25288 deactivates it
+    unrecorded], so LegalChosen with the cost parameters only has no such split; with `\hsize`
+    among them, ov5's decision (one line) is in ChosenDec, and its dictated run packs that line
+    at ov3's own `\hsize`, overfull: rc 1 again (`ov3_d1.tex`'s run). Review 14's ovneg1
+    (R14P-1) is the same shape, a one-line layout that fits, which version 14's LegalAll lacked
+    because l.25223 deactivated the start node at an overfull candidate: under version 15 it is
+    the dictated run of (P2, h, (final)), rc 1 [M: `ovneg1_d1.tex`], a LegalAll split; no cost
+    value gives it [R]; `\hsize=120pt` decides it [M: `ovneg1_cH.tex`, `[prevgraf=1]`], a
+    LegalChosen split with `\hsize`.
 - **R12K-2: may a KILL rest on the cause alone?** The oracle grades (rc, PDF written); the cause
   rides beside it (`15c59737:scripts/tools/_oracle.py` l.2290-2311, first_error_block: "A
   DIAGNOSTIC, NOT EVIDENCE"). Version 13 stated both strengths, and version 14 keeps them over call outcomes: `ai0c_kill_v_stmt` over

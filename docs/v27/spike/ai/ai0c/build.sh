@@ -234,28 +234,35 @@ echo "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(gr
 # (tests_n lines, tests_d dictated), and the file must hold exactly tests_n test lines of that
 # form, tests_n - tests_d of them `own:`, with no line number twice and no `|` in a dictation;
 # where pdftex.web is found, each text must be byte for byte pdftex.web's line n (below), else the
-# last line names twin/tests.txt. So a test deleted or added, or the header edited, fails in every
-# copy; a wrong line number or a wrong text where pdftex.web is found. What each test dictates is
-# prose, which nothing checks.
-tests_n=25 tests_d=19
+# last line names twin/tests.txt. Since review 15 (R15A-5) the SEQUENCE of the lines' keys,
+# `D<k>:<n>:dict` or `D<k>:<n>:own`, must also be exactly tests_keys below in every copy: version
+# 15's part 1 checked only the counts, so an own/dictated pair swapped, a test replaced by another
+# line of pdftex.web with its exact text, or a D tag changed passed even where pdftex.web is found
+# (~/.cache/lp-ai0c/v15/dcheck/all/plant/results.txt, P3-P5). So a test deleted, added, swapped,
+# relabelled, moved to another line or kind, or the header edited, fails in every copy; a wrong
+# text where pdftex.web is found. What each test dictates is prose, which nothing checks.
+tests_n=25 tests_d=20
+tests_keys="D1:25447:dict D1:25457:dict D1:25544:dict D1:24809:dict D1:24831:dict D1:25223:dict D1:25227:dict D1:25284:dict D1:25288:dict D1:25307:dict D1:25720:dict D1:25724:dict D1:25730:dict D1:25746:dict D1:25751:dict D1:24751:own D1:25312:own D1:25478:own D1:25722:own D2:28264:dict D2:28273:dict D2:28290:own D2:28317:dict D3:27667:dict D3:27671:dict"
 tests_h="# tests, the choosing tests of AI0c.v's dout (version 15) in pdftex.web (sha256 $wsha): $tests_n lines below, one per test, \"D<k> l.<n> <the exact text of pdftex.web line n> | <what the decision dictates>\"; $tests_d dictated, $(( tests_n - tests_d )) marked \"own:\" (pdfTeX's own in every dictated run, with why); a test of the spans not listed is pdfTeX's own; build.sh checks this line and the count in every copy, and each text against pdftex.web byte for byte where pdftex.web with this sha256 is found"
 cat > $tmpd/tests.pl <<'PERL'
 use strict; use warnings;
-# tests.pl <tests.txt> <header> <n> <n dictated> [<pdftex.web>]: exit 0 and one summary line, or 1
-my ($f, $hdr, $n, $nd, $web) = @ARGV;
+# tests.pl <tests.txt> <header> <n> <n dictated> <keys> [<pdftex.web>]: exit 0 and one summary
+# line, or 1
+my ($f, $hdr, $n, $nd, $keys, $web) = @ARGV;
 open my $h, '<:raw', $f or exit 2; local $/ = "\n"; my @l = <$h>; close $h;
 (@l && $l[-1] =~ /\n\z/) or do { print "the file does not end with a newline\n"; exit 1 };
 chomp @l;
 $l[0] eq $hdr or do { print "its first line is not the pinned header\n"; exit 1 };
 my @t = @l[1 .. $#l];
 @t == $n or do { printf "%d test lines, not %d\n", scalar @t, $n; exit 1 };
-my (%seen, $own, @w);
+my (%seen, $own, @w, @k);
 if (defined $web) { open my $g, '<:raw', $web or exit 2; @w = <$g>; close $g; chomp @w; }
 for my $i (0 .. $#t) {
   my ($k, $ln, $txt, $dict) = $t[$i] =~ /^(D[123]) l\.([1-9][0-9]*) (.*) \| ([^|]+)\z/s
     or do { printf "line %d is not 'D<k> l.<n> <text> | <dictation>'\n", $i + 2; exit 1 };
   $seen{$ln}++ and do { print "l.$ln is listed twice\n"; exit 1 };
   $own++ if $dict =~ /^own: /;
+  push @k, "$k:$ln:" . ($dict =~ /^own: / ? 'own' : 'dict');
   if (defined $web) {
     ($ln <= @w && $txt eq $w[$ln - 1])
       or do { printf "line %d: its text is not pdftex.web's l.%d\n", $i + 2, $ln; exit 1 };
@@ -263,15 +270,21 @@ for my $i (0 .. $#t) {
 }
 $own //= 0;
 $n - $own == $nd or do { printf "%d dictated tests, not %d\n", $n - $own, $nd; exit 1 };
+my @pk = split ' ', $keys;
+for my $i (0 .. $#t) {
+  ($i <= $#pk && $k[$i] eq $pk[$i])
+    or do { printf "line %d's key is %s, not the pinned %s\n", $i + 2, $k[$i], $pk[$i] // 'none'; exit 1 };
+}
+@pk == @t or do { printf "%d pinned keys, %d lines\n", scalar @pk, scalar @t; exit 1 };
 print defined $web ? "$n texts, each byte for byte pdftex.web's line\n"
-                   : "$n tests (" . ($n - $own) . " dictated, $own own), each 'D<k> l.<n> <text> | <dictation>', no line number twice\n";
+                   : "$n tests (" . ($n - $own) . " dictated, $own own), each 'D<k> l.<n> <text> | <dictation>', no line number twice, their keys the pinned sequence\n";
 exit 0;
 PERL
-tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d); rc=$?
-(( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt (its header, count or form; rc $rc)"; exit 1; }
+tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d "$tests_keys"); rc=$?
+(( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt (its header, count, form or keys; rc $rc)"; exit 1; }
 echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 if [[ -f $web && $(sha256 $web) == $wsha ]]; then
-  tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d $web); rc=$?
+  tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d "$tests_keys" $web); rc=$?
   (( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt is not pdftex.web's lines (rc $rc)"; exit 1; }
   echo "ok twin/tests.txt's $tt"
   gs=$(python3 -I twin/gscan.py $web $tmpd/gscan 2>&1); rc=$?
@@ -304,12 +317,16 @@ fi
 # error sites in the spans' closures are twin/errs_ch.txt's, read by hand, which nothing checks
 echo "gscan: LIMIT (NOTE §7): the scan and twin/errs.txt read pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand; the change files' error sites in the spans' closures listed by hand in twin/errs_ch.txt, which nothing checks), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
 echo "gscan: LIMIT (NOTE §7): twin/G.roots, twin/gscan.py and twin/G.txt changed together pass, and so do twin/errs.txt and twin/precision_check.py (co-located pins; their sha256 lines show it)"
-echo "tests: LIMIT (NOTE §7): twin/tests.txt changed together with build.sh's pinned counts passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)"
+echo "tests: LIMIT (NOTE §7): twin/tests.txt changed together with build.sh's pinned counts and keys passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)"
 # Version 14, part 2a (brief §2): the capacities clause of Resumable's dout (AI0c.v §3) is trusted,
 # not checked: an outcome of a decision span that overflows where pdfTeX's own does not. Version 15
 # (brief §1 (g); review 14, R14K-5): only AI-5's four capacities are trusted out; every other
 # capacity halt (push_node's hlist_stack above all) is an ordinary outcome, counted as layout.
-echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.17408); no Coq check excludes such a split"
+echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); no Coq check excludes such a split"
+# Version 15, part 2 (review 15, R15A-2): pdfTeX's own search loads expanded font instances for
+# candidate lines it never chooses (try_break, l.25197-25198), which the dictated run of its own
+# decision does not load, so a later font's or string's number differs (AI0c.v §3, dout (f)).
+echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), so a document whose graded outcome reads a font or string number after such a paragraph can show a DecisionSplit on one layout; no Coq check excludes such a split"
 for f in $FILES Check; do
   coqc -Q $H2 PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"

@@ -676,8 +676,13 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        (`DecAfterBody`), so the KILL also counts a dependence that shows only after an earlier
        alternative decision.
      - Whether every two pdfTeX_L protocol runs with different outcomes give a DecisionSplit
-       (the converse of `split_runs`) is not proved [I: by a hybrid of the two runs, jump by
-       jump; no theorem here needs it].
+       (the converse of `split_runs`) is not proved, and it holds only where every hybrid run
+       halts [I: by a hybrid of the two runs, jump by jump, each alternative continued by
+       pdfTeX's own run as GradedOut grades it; no theorem here needs it]. Version 15, part 2
+       (review 14, R14K-3): where a hybrid's own continuation is Stuck or diverges while both
+       runs end, no DecisionSplit holds although the protocol has two outcomes; every treatment
+       is then Outside and the document is GRAY (AI0c.v's DecisionSplit comment, and the class
+       limits at the fold, R14K-6). Version 14's "exactly" there is dropped.
    - **Where the decisions are: dcall, dret and dout** (AI0c.v §3; trusted, §5). `dcall c =
      Some k` (the field, l.575; its prose l.538-574) iff c is at the CALL of a span of D_k, and
      `dret c = Some k` (l.537; prose l.517-536) iff the step that produced c RETURNED from one:
@@ -1045,34 +1050,115 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        R14P-4, R14K-5; brief §1 (a)-(h)). ONE declarative definition, in AI0c.v §3 (the prose
        before Resumable's `dout` field, items (a)-(h)), which `Legality`'s comment, this NOTE and
        build.sh cite: (a) a decision is DATA, per call kind, with its legality: D1 δ = (π, h, B),
-       the pass that takes the breaks (P1, P2 or P3, all legal; named because P3's background
-       moves `\lastlinefit`'s last line), whether hyphenate runs (either, whatever the pass), and a
+       the pass that takes the breaks (P1, P2 or P3, P3 legal only where `\emergencystretch`>0
+       since version 15's part 2, R15A-4; named because P3's background moves `\lastlinefit`'s
+       last line), whether hyphenate runs (either, whatever the pass), and a
        sequence of legal breakpoints of the list with or without hyphenate's discretionaries,
        every forced one in it, ending with the final break; D2 (a) δ = (record p as the
-       champion?, fire?), fire forced at a forced penalty and legal only with a champion on the
-       current page, a too-full page (c=awful_bad) forcing nothing under LegalAll (§6); D2 (b)
+       champion?, fire?), fire forced at a forced penalty AND at a too-full page (c=awful_bad;
+       part 1 forced nothing there, which review 15's R15A-1 and R15CH-1 refuted, §6), and legal
+       only where δ records p or least_page_cost<awful_bad, a property of c; D2 (b)
        whole, or a split at a legal point at or before the insertion's first forced one; D3 a legal
        split point at or before the first forced one. (b) The DICTATED RUN of δ is pdfTeX's own
        span code with the document's own values in which each choosing test takes the outcome δ
-       dictates: 19 tests, listed with the exact text of their pdftex.web lines in
-       `twin/tests.txt` (and six left to pdfTeX's code, marked `own:` with why), which build.sh
-       checks (in every copy its header and count, and where pdftex.web is found each text byte
-       for byte). Every dictated run is well defined (the pointers it follows are set on the call;
+       dictates: 20 tests since part 2 (19 in part 1; l.25284 is dictated TRUE wherever reached,
+       so no demerits are summed, R15CH-2), listed with the exact text of their pdftex.web lines
+       in `twin/tests.txt` (and five left to pdfTeX's code, marked `own:` with why), which
+       build.sh checks (in every copy its header, count and pinned key sequence, R15A-5, and
+       where pdftex.web is found each text byte for byte). Every dictated run is well defined (the pointers it follows are set on the call;
        D1's active list holds one node per element of B and is never empty before the final
-       break) and its layout is δ, so LegalAll's outcomes are exactly the D1-D3 layouts with their
-       halts BY CONSTRUCTION. (c) The outcomes are its return or its halt, each error site said to
+       break) and its layout is δ, so LegalAll's outcomes are the D1-D3 layouts with their halts
+       BY CONSTRUCTION, but for one exception: a dictated run that R's arithmetic leaves Stuck
+       has no outcome, which after part 2 is a line past 2^31 sp of width. (c) The outcomes are its return or its halt, each error site said to
        depend on δ or not. (d) LegalAll takes every legal δ; (e) LegalChosen the legal decisions
        pdfTeX's own code ARRIVES AT under some values of the owner's parameters (a hypothetical run
        that only names δ, its errors recovered as in nonstopmode), each run dictated with the
        document's own values, so LegalChosen is a subset of LegalAll BY CONSTRUCTION; review 14's
        `\hsize`, `\lastlinefit` and `\leftskip` cases and review 13's hy1/hy0 and vs1/vs0 come out as
        the definition says [M: `~/.cache/lp-ai0c/v15/design/cases.md`]. (f) pdfTeX's own outcome
-       is the dictated outcome of its own decision (graded at least), and a halt its search raises
-       evaluating a candidate it never chooses is an outcome under both legalities (resolution:
-       the brief's recommendation, made exact). (g) Only AI-5's four capacities are trusted out;
-       every other capacity halt (push_node's hlist_stack, review 14's hz0/hz1) is an ordinary
-       outcome. (h) `twin/tests.txt`. What Coq checks of this: nothing but doutD's filter (next
-       bullet); the prose is trusted (§5).
+       is the dictated outcome of its own decision (graded at least) up to font and string
+       numbers (a LIMIT since part 2, R15A-2), and a halt its search raises before it decides
+       (evaluating a candidate, creating a node, at a glue or a word; part 2 widened part 1's
+       line evaluations, R15CH-3, R15CH-4) is an outcome under both legalities (resolution: the
+       brief's recommendation, made exact). (g) Only AI-5's four capacities are trusted out
+       (read_font_info's room check among them since part 2, R15CH-5); every other capacity halt
+       (push_node's hlist_stack, review 14's hz0/hz1) is an ordinary outcome. (h)
+       `twin/tests.txt`. What Coq checks of this: nothing but doutD's filter (next bullet) and,
+       since part 2, the monotonicity the subset premise gives (below); the prose is trusted
+       (§5).
+     - **Review 15's design checks, answered** (version 15, part 2; R15A-1..5 and R15CH-1..7, all
+       twelve confirmed and fixed; each with its verification and fix in
+       `~/.cache/lp-ai0c/v15/coq/dcheck_dispositions.md`). In `dout`'s prose: D2's fire is
+       FORCED at a too-full page (c=awful_bad) under both legalities and legal only where δ
+       records p or least_page_cost<awful_bad, a property of c (R15A-1, R15CH-1; §6's ruling,
+       reversed); P3 is legal only where `\emergencystretch`>0 (R15A-4); l.25284 is dictated
+       TRUE, so a dictated run sums no demerits (R15CH-2), and a dictated run Stuck in R has no
+       outcome ((b)'s one exception, after the fix a line past 2^31 sp); (c) adds the
+       font-expansion sites of try_break's evaluation and classes check_expand_pars on a
+       post-break text ON δ (R15A-2, R15A-3, R15CH-3, R15CH-6, R15CH-7); (f) says pdfTeX's own
+       outcome is its decision's dictated outcome only up to font and string numbers, a LIMIT
+       (R15A-2), and widens the resolution to every error a search raises before it decides,
+       recovered from or not, so that pdfTeX's own halt is an outcome at both legalities
+       (R15CH-3, R15CH-4); (g) trusts read_font_info's room check out with AI-5's capacities
+       (R15CH-5); `twin/tests.txt` has 20 dictated tests and 5 own, its key sequence pinned in
+       build.sh (R15A-5). [M: the checkers' reproducers re-run,
+       `~/.cache/lp-ai0c/v15/coq/dcheck/tex/results.txt`; the tests.txt plants,
+       `~/.cache/lp-ai0c/v15/coq/plants_tests/results.txt`: P1 and P3-P5 and P7 refused in
+       every copy, P2 where pdftex.web is found, P6, a dictation's prose, passing, as the
+       LIMIT line says.]
+     - **The monotonicity the subset gives** (version 15, part 2; brief §1 (i)). AI0c.v §10e's
+       `ChosenSub R` (every LegalChosen outcome of `dout` is a LegalAll outcome) is `dout` (e)'s
+       "by construction" as a Coq premise, Hsub. Coq does not check it of pdfTeX's `dout`
+       (trusted, §5); no Resumable field asks it; every toy meets it, its `dout` ignoring the
+       legality (Sentinels.v §N, `ct_chosen_sub`). Under it (Proofs.v §Mono, at the end): doutD,
+       COut, LStep, LReach, LEnds, LHalts, twin, twinD and its closure, LReached, LPass,
+       LProtocol, LLoopPass and LRunsAs at LegalChosen are LegalAll's (`doutD_mono` to
+       `lrunsas_mono`). So, each a theorem: the PASS meaning at LegalAll gives it at LegalChosen
+       (`pass_meaning_mono`, its existence conjunct from the treatment's Obligations;
+       `pass_meaning_mono_runs`, the other two conjuncts, without them); a Treatment at LegalAll
+       is one at LegalChosen, under the same pair or a smaller one (`treatment_mono`,
+       `treatment_mono_sub`, with `calls_covered_mono` over fewer outcomes and
+       `obs_closed_mono`, `obs_closed_mono_sub` toward fewer halting twins), and so is
+       `LTwinsHalt` (`ltwins_halt_mono`); of ObsAdmissible's eleven fields the nine that do not
+       bound Inv or same_obs FROM ABOVE carry over, and with the two upper bounds given at
+       LegalChosen the record does (`adm_mono`); DecisionSplit and DecisionSplitV at
+       LegalChosen are splits at LegalAll (`decision_split_mono`, `decision_split_v_mono`);
+       the KILL at LegalChosen is the KILL at LegalAll under every pair admissible there
+       (`kill_mono`, `kill_v_mono`); a PASS at LegalAll is a PASS at LegalChosen under a pair
+       admissible there inside LegalAll's (`pass_stmt_mono`); and a PASS member at LegalAll is
+       a KILL at no pair of LegalChosen (`pass_excludes_kill_chosen`). WHERE ONE FAILS, and
+       which field breaks it: ObsAdmissible's `adm_inv_upper` and `adm_obs_upper`, wherever
+       LegalChosen reaches less: a pair admissible at BOTH legalities makes every
+       configuration LegalAll reaches LegalChosen-reached (`adm_both_reach`) and every LegalAll
+       twinD pair of reached configurations a LegalChosen chain (`adm_both_twin`), so the KILL
+       and PASS statements at the two legalities are about different pairs (a theorem, not a
+       toy); and `pass_meaning_stmt`'s existence conjunct without a run at LegalChosen (a
+       LegalAll protocol run may end only through a jump outside ChosenDec [I]), which the
+       Obligations supply (`decider_exact`, `protocol_lprotocol`). Every one is bound in
+       Check.v with its full statement, ChosenSub pinned (31 new heads in Proofs.v).
+     - **Version 15, part 2's sentinels** (review 14, R14C-1, R14C-2, R14K-4; brief §2;
+       Sentinels.v's header). §H (c) PORTED: review 14's RcPort14.v, R12K-1's one-segment
+       EndsAlt shape on the call family, under version 14's statements: no split
+       (`rc14_no_split`), no KILL at either strength under every pair and legality
+       (`rc14_no_kill`), a Treatment with no Branches case (`krc14_treatment`,
+       `krc14_no_branches`) and PASS on [d0] (`rc14_pass`); version 14's "superseded by §H (d)"
+       was wrong, §H (d)'s kernels all using a Branches case. `rg2_meaning` writes its jumps
+       out as LStep's disjunct (not `jump_lreach`), so the jumps-only-from-returns plant is
+       refused at that sentinel. §N (b): Lkc, whose `\catcode` reads the program point, so
+       every return differs from its call in KeepsCall's l_cat; `dout`'s clear-bit return,
+       which fails, is no doutD outcome, so no split (`kc_no_split`), while that split holds
+       with doutD's KeepsCall dropped (`kc_split_without_keeps`): the doutD-without-kept-items
+       row's semantic sentinel. §N (c): a `dout` lacking pdfTeX's own outcome
+       (`oo_dout_lacks_own`) with a split between pdfTeX's own return and `dout`'s
+       (`oo_split`), false under COut := doutD: R14K-4 (b)'s sentinel. §N (d): Khv, §L's Khl with
+       a Branches case at the call whose end branch says rc 0, meets every Treatment conjunct
+       but CallsCovered and decides d0 READY while a legal halt fails (`hv_vacuous`), false
+       under vacuous halt coverage: R14K-4 (c)'s sentinel. §L (a)'s header: hl_pass13 is a
+       version 13 RECORD, and LStep13 alone has no semantic sentinel there. R14K-4 (a)
+       (DecisionSplit's LReach made Reach) has none: §6 says why. R14K-3: AI0c.v's DecisionSplit comment drops version 14's "exactly"; the
+       converse of `split_runs` holds only where every hybrid run halts, the rest GRAY. R14K-6:
+       the class limits at the fold (AI0c.v §8) list an outcome whose own continuation does not
+       halt, and what can still cause it after version 15's `dout`.
      - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2488-2635). `doutD lg c o`
        (l.2558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
        `KeepsCall c c'` (l.2544: Keeps' layout part, the dispatch, lev and pb shapes, the input
@@ -2847,10 +2933,30 @@ record.
   construction, and (f) argues that pdfTeX's own outcome is one. Version 14's operational
   readings (LegalAll's freed tests, LegalChosen's restored parameters) are history (review 14,
   §2). What two returns of one call differ in is listed as "including", not "exactly"
-  (R13P-3).
+  (R13P-3). VERSION 15, PART 2 (review 15's design checks, §1.7): in (a) the forced fire at a
+  too-full page and the fire's legality as a predicate on c (least_page_cost<awful_bad), P3 only
+  where `\emergencystretch`>0; in (b) l.25284 dictated, no demerits summed, and ONE EXCEPTION
+  to "every legal δ has an outcome", a dictated run R's arithmetic leaves Stuck, after the fix a
+  line past 2^31 sp of width [I]; in (c) the evaluation's font-expansion sites and
+  check_expand_pars' post-break case, both ON δ; in (e) and (f) the resolution widened to every
+  error a search raises before it decides. What (f) no longer claims: that pdfTeX's own outcome
+  is its decision's dictated outcome in FONT AND STRING NUMBERS, which the search's
+  margin-kern evaluation can change (R15A-2) [M: review 15's fz_own and fz_sim, re-run]: a
+  DecisionSplit on one layout is then possible for a document that reads such a number, not
+  excluded by any check (`dout: LIMIT`, build.sh; §6).
+- **Checked by Coq since version 15, part 2: the monotonicity, under a premise** (Proofs.v
+  §Mono; AI0c.v §10e). What is checked is that IF `ChosenSub R` (every LegalChosen outcome is a
+  LegalAll outcome) THEN every pdfTeX_L run, pass and protocol run at LegalChosen is one at
+  LegalAll, a LegalChosen split or KILL is a LegalAll one, and a LegalAll PASS, treatment or
+  meaning carries to LegalChosen as §1.7 lists, with the two fields of ObsAdmissible that do not
+  carry named by theorems (`adm_both_reach`, `adm_both_twin`). Nothing checks the premise of
+  pdfTeX's `dout`: it is `dout` (e)'s "by construction", prose, as trusted as `dout` itself;
+  the toys meet it (`ct_chosen_sub`). Nothing checks the prose of `dout` either.
 - **Trusted: capacities** (in `dout`'s prose, item (g)): no outcome, and no run from a return,
-  exceeds AI-5's main-memory bound, font_max (pdftex.web l.17418-17419), font_mem_size
-  (l.17445-17446) or the string pool (l.17408) where pdfTeX's own outcome of the call does not.
+  exceeds AI-5's main-memory bound, font_max (pdftex.web l.17418-17419; since version 15's part
+  2 also read_font_info's room check, l.13215-13216, for an instance of a font expanded without
+  autoexpand, R15CH-5), font_mem_size (l.17445-17446) or the string pool (l.17408) where
+  pdfTeX's own outcome of the call does not.
   Such splits are trusted OUT, not excluded by a Coq check; every build prints it as a LIMIT line
   (`dout: LIMIT`, build.sh). Since version 15 (R14K-5) every OTHER capacity halt is an ordinary
   outcome, counted as layout: push_node's hlist_stack (max 512, l.3796, l.24574), the one
@@ -3305,7 +3411,8 @@ among statements that are all proved, or records a measurement; none redesigns a
   - **LegalAll** (the large set of outcomes; `dout` (d)): every LEGAL decision, as data (`dout`
     (a)), each run DICTATED with the document's own values: any pass and any legal breakpoint
     sequence, hyphenated or not, with every forced break; any page break (a champion recorded on
-    the current page, fired at it or at any later breakpoint, a forced penalty always firing);
+    the current page, fired at it or at any later breakpoint up to the first too-full one, a
+    forced penalty and a too-full page always firing);
     any insertion whole or split at any legal point; any split point; up to the first forced
     break where the code stops there. That includes layouts pdfTeX would not choose under the
     document's own `\tolerance`, `\looseness`, `\vsize` and so on. The KILL counts a split that
@@ -3327,17 +3434,37 @@ among statements that are all proved, or records a measurement; none redesigns a
     vert_break's scan [M: `~/.cache/lp-ai0c/v15/design/cases.md`, w0/w1, lfa/lfb, ls0/ls1,
     vs0/vs1: no split from any of them]. `\hyphenpenalty` and `\exhyphenpenalty` also decide
     which discretionaries are breakpoints, so a value below 10000 where the document's is at or
-    above it can decide a break no legal decision has; ChosenDec leaves such a decision out.
-  - **A too-full page** (`dout` (a), D2; brief §1 (a)). Settled: under LegalAll a champion test
-    where the page is too full, or carries insert_penalties of 10000 or more (c=awful_bad,
-    pdftex.web l.28257-28262), forces NO fire. Version 11-14's D lists named only forced
-    penalties ("every forced break firing", the penalties of l.28258 and l.28273), and an
-    overfull page is legal as an overfull line (D1) and a split past the too-full point (D3) are.
-    pdfTeX's own code fires there, so under LegalChosen it does. The alternative, a LegalAll that
-    forces the fire at c=awful_bad as pdfTeX's code does, drops every page that runs past its
-    first too-full point; it changes `dout` (a)'s D2 sentence and `twin/tests.txt`'s l.28273
-    line and nothing in Coq. The owner may prefer it; this version recommends the one settled
-    here, for the consistency with D1 and D3.
+    above it can decide a break no legal decision has, and a value above -10000 where the
+    document's is at or below it can skip a forced one (review 15, R15CH-7); a larger page_goal
+    can decide not to fire where the document's page is too full, and a positive
+    `\emergencystretch` where the document's is not can decide the emergency pass, which is not
+    legal there (review 15, R15A-4); ChosenDec leaves each such decision out (`dout` (e)).
+  - **A too-full page** (`dout` (a), D2; brief §1 (a); review 15, R15A-1, R15CH-1). Settled in
+    version 15's part 2, reversing part 1: under BOTH legalities a champion test where the page is
+    too full, or carries insert_penalties of 10000 or more (c=awful_bad, pdftex.web
+    l.28257-28262), FORCES the fire, as pdfTeX's code does, and a fire is legal only where the
+    decision records p or least_page_cost<awful_bad at the call. Part 1 let c=awful_bad force
+    nothing under LegalAll (for the consistency with D1's overfull lines and D3's splits past the
+    too-full point) and asked for "a champion recorded on the current page"; review 15 found two
+    faults in that. (1) The legality was not a property of the configuration: with a record at
+    c=awful_bad left unfired, least_page_cost cannot tell "no champion" from "a champion", and
+    read through best_page_break it let a fire break at a node the output routine had put back
+    from the previous page, with that page's best_size [M premise: review 15's
+    `~/.cache/lp-ai0c/v15/dcheck/all/tex/stale2.tex`, re-run in `~/.cache/lp-ai0c/v15/coq/dcheck/`:
+    `out1` packs `\ht255=80.0pt`, page 1's goal less its insertion, and page 2's champion tests
+    include `t=61.234` again, the glue `\unvbox255` moved back]. (2) A LegalAll page then grew
+    without bound between forced penalties, and build_page's unchecked int32 sums (l.28220,
+    l.28251) passed 2^31 sp, Stuck in R's arithmetic (h2/coq Values.v l.337-346), so every
+    document with more than 32768pt of material between forced penalties (about 55 pages, where
+    LaTeX's float output re-contributes held material) was GRAY at LegalAll [M: review 15's
+    f4_sum.tex, re-run there: 2700 lines give `\ht0=32392.30554pt`, 2800 give
+    `\ht2=-31943.69446pt`]. With the forced fire, `least_page_cost` is reset only by
+    freeze_page_specs (l.28010) and set only at a record (l.28266), so least_page_cost<awful_bad
+    holds exactly where a champion was recorded on the current page, and a LegalAll page ends
+    at the first legal breakpoint past its too-full point, as pdfTeX's own does. What is given
+    up: a page broken AFTER its first too-full breakpoint (at the document's own page_goal),
+    which pdfTeX's code decides only under a larger page_goal. D1's overfull lines and D3's splits
+    past the too-full point stay legal: one paragraph's or one box's material.
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
@@ -3353,6 +3480,30 @@ among statements that are all proved, or records a measurement; none redesigns a
     under `\splitmaxdepth` (version 14 did): every value of it decides the same split point, and
     its effect on the scan is no outcome [M: cases.md]. PASS and KILL are graded at one legality
     (§5, "One grading").
+  - **What the choice gives for free** (version 15, part 2; brief §1 (i); Proofs.v §Mono, §1.7),
+    given `dout` (e)'s subset, `ChosenSub`, as the premise: a KILL at LegalChosen is a KILL at
+    LegalAll, under every pair admissible there (`kill_mono`, `kill_v_mono`); a PASS member at
+    LegalAll is never KILLed at LegalChosen (`pass_excludes_kill_chosen`); a LegalAll treatment
+    and its meaning hold at LegalChosen (`treatment_mono`, `pass_meaning_mono`), and a LegalAll
+    PASS is a LegalChosen PASS under a LegalChosen-admissible pair inside LegalAll's
+    (`pass_stmt_mono`). So grading at LegalAll is the STRONGER claim for PASS and the weaker one
+    for KILL: choosing LegalChosen keeps every LegalAll PASS (under its own pair) and KILLs no
+    LegalAll PASS member; what it can change is LegalAll's KILLs and GRAYs, each of which may
+    become a PASS, stay or turn GRAY. What does not come for free: the PAIR. No (Inv, same_obs)
+    is admissible at both legalities wherever LegalAll reaches a configuration LegalChosen does
+    not (`adm_both_reach`), so each legality's PASS and KILL are stated over its own pair (§5,
+    "One grading").
+  - **Font and string numbers** (version 15, part 2; review 15, R15A-2; `dout` (f)). pdfTeX's own
+    search loads expanded font instances for lines it never chooses (\pdfadjustspacing>1,
+    \pdfprotrudechars>1, microtype's default), which the dictated run of its own decision does
+    not, so later font and string numbers differ [M: review 15's fz_own rc 0, fz_sim rc 1]. A
+    document whose graded outcome reads such a number after such a paragraph can show a split
+    between pdfTeX's own outcome and its decision's, on ONE layout: a KILL for a reason other
+    than layout, which this version does NOT exclude (build.sh's `dout: LIMIT` line). The
+    alternatives, for the owner: define D1's dictated run to make pdfTeX's own search's
+    instances first (it would also make every decision's run halt where pdfTeX's own search
+    halts, which the resolution of `dout` (f) does not ask), or exclude such documents from the
+    tier. Recommended: keep the LIMIT; only a document comparing font numbers sees it [I].
   - **A split only an unchosen layout gives** [M: my constructed
     `~/.cache/lp-ai0c/v11/p1/tex/ov3.tex`, `ov4.tex`, `ov5.tex` and their logs, local TL2026
     pdflatex]. ov3 sets `\hsize` to the width of `aaaa`, `\rightskip=0pt plus 1fil`, and sets
@@ -3505,6 +3656,33 @@ among statements that are all proved, or records a measurement; none redesigns a
   only at §K's `kk14_not_after`; lt2 at §L's `twins_halt_fails_gen` (then §H (d)'s `rg_pass`); the
   strengths conflated at §M's `cm_no_split_v`; the KILL's split conjunct made True at §M's
   `cm_no_kill_v`.
+  VERSION 15, PART 2 (review 14, R14C-1, R14K-4; brief §2), what changed in that list:
+  - `doutD` without its kept items NOW HAS a semantic sentinel: Sentinels.v §N (b)'s
+    `kc_no_split`, whose statement the weakening makes false (`kc_split_without_keeps` states
+    the split it then allows);
+  - jumps only from returns NOW REACHES one: §H (d)'s `rg2_meaning` writes its jumps out, so
+    review 14's jumpret plant, layered past Proofs.v's lemmas, is refused there (rg2_r1 is
+    reached only by the jump from rg_c2, a call that is no return) [I: not yet re-measured;
+    brief §4's plants port];
+  - COut without pdfTeX's own outcome (R14K-4 (b)) has one: §N (c)'s `oo_split`;
+  - OutHolds' halt case made True (R14K-4 (c)) has one: §N (d)'s `hv_vacuous`, a kernel meeting
+    every Treatment conjunct but CallsCovered that decides READY a document a legal halt fails
+    [I: that under the weakening CallsCovered then holds for it, which no theorem here states];
+  - STILL NONE, with why: DecisionSplit's LReach made Reach (R14K-4 (a)): every split sentinel's
+    call is reached by pdfTeX's own steps, and one reached only after an earlier alternative
+    decision of the same pass needs two calls in one pass, which the call family has not (a new
+    toy family, more than this part's half day); the legality widened and `dr_call` or `dr_dec`
+    made True, as above.
+  - `dr_page`'s second conjunct (no hole open at a page builder entry; R14C-1's third item, §G
+    not ported): UNUSED BY VERSION 14's MEANING THEOREMS, MEASURED [M:
+    `~/.cache/lp-ai0c/v15/coq/plants/G_drpage2/`: with that conjunct made True, Proofs.v
+    compiles once six version 12 theorems are peeled, `treatment_outside_if_page_split`,
+    `kill_of_page_split`, `kill_of_splits`, `kill_iff_split`, `kill_v_of_splits`,
+    `kill_v_iff_split` (`peel.txt`): `pass_meaning`, `kill_of_decision_split` and the rest of
+    version 14's block compile; the toys then fail at their design proofs' shape (`toy_design`,
+    `k0_design`, `khl_design` and the like, which prove the conjunct)]. pass_meaning destructs
+    DesignRequirements for `dr_dec` alone (Proofs.v's `pass_meaning`). So it is a
+    DesignRequirement as `dr_call` is: a Coq fact about a kernel that no meaning theorem needs.
 - **LTwinsHalt in version 14: carried twice, so lt2 alone is caught by CallsCovered** (version
   14, part 2b; review 13, R13C-1; brief §4, a DEVIATION). The brief asked for §A ported with "under
   review 13's lt2 weakening PASS holds". Under version 14 that is false, and Coq shows why: on

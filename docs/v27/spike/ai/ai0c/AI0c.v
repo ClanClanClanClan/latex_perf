@@ -5,6 +5,17 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 15, PART 2 (review 15's design checks, R15A-1..5, R15CH-1..7; review 14, R14K-3,
+   R14K-6; NOTE.md §1.7, §5, §6; brief §1 (i), §2): dout's prose answers the design checks (D2's
+   fire forced at a too-full page and legal only where least_page_cost<awful_bad or p is recorded,
+   a property of c; P3 only where \emergencystretch>0; l.25284 dictated, so a dictated run sums no
+   demerits, and a dictated run Stuck in R has no outcome; the font-expansion sites of try_break's
+   evaluation and check_expand_pars' post-break case on δ; pdfTeX's own outcome its decision's up
+   to font and string numbers, a LIMIT; the resolution widened to every error a search raises
+   before it decides; read_font_info's room check among the trusted capacities). §10e adds
+   ChosenSub, the subset premise of Proofs.v's monotonicity theorems (§Mono). DecisionSplit's
+   comment drops "exactly" (R14K-3), and the class limits at the fold list an outcome whose own
+   continuation does not halt (R14K-6). No statement of version 14 changes.
    VERSION 15, PART 1 (review 14, R14P-1, R14P-2, R14K-1, R14K-2, R14P-3, R14P-4, R14K-5; NOTE.md
    §1.7, §6; brief §1 (a)-(h)): dout is defined BY DECISION, in ONE declarative definition (§3,
    the prose before Resumable's dout field, items (a)-(h)), which Legality's comment cites. A
@@ -461,7 +472,8 @@ Inductive DKind : Type := DLine | DPage | DSplit.
      hyphenation and breakpoint sequence, D2's champion and fire, an insertion whole or split at a
      point, D3's split point), each giving the outcome of its DICTATED run: pdfTeX's own span code
      with the document's own values, each choosing test of twin/tests.txt taking the outcome δ
-     dictates (dout (b), (c)). Its outcomes are exactly the D1-D3 layouts with their halts.
+     dictates (dout (b), (c)). Its outcomes are the D1-D3 layouts with their halts, each whose
+     dictated run R's arithmetic computes (dout (b)'s one exception).
    - LegalChosen (dout (e)): the dictated runs of the decisions in ChosenDec(c), the legal
      decisions pdfTeX's own code arrives at from c with the owner's listed parameters (NOTE.md
      §6) set to some values, the run under those values serving only to name the decision. So
@@ -606,7 +618,11 @@ Record Resumable : Type := mkRes {
           - π, THE PASS that takes the breaks: P1 the first (threshold \pretolerance, second_pass
             and final_pass false, l.25446-25450), P2 the second (threshold \tolerance,
             l.25452-25453), P3 the emergency pass (P2's iteration, then background[2] plus
-            \emergencystretch and final_pass, l.25482-25485). Every π is legal. δ names it so that
+            \emergencystretch and final_pass, l.25482-25485). P1 and P2 are always legal; P3 is
+            LEGAL ONLY WHERE \emergencystretch>0, the only case in which pdfTeX's code reaches it
+            (final_pass:=(emergency_stretch<=0), l.25453, l.25480): at 0 it would be P2 again, and
+            below 0 its background[2] (l.25484) would lower \lastlinefit's active_glue and give a
+            last line no pass computes (review 15, R15A-4, R15CH-7). δ names π so that
             pdfTeX's own decision's dictated run is pdfTeX's own outcome ((f)): P3's background
             enters e-TeX's \lastlinefit data (active_glue from cur_active_width[2],
             l.40090-40093, l.40133-40134, kept at l.25310-25311 and l.25071-25072) and so the last
@@ -621,9 +637,10 @@ Record Resumable : Type := mkRes {
             with hyphenate's discretionaries iff h (as every dictated iteration leaves it: (b)
             reaches every word), containing every FORCED breakpoint and ending with the final
             break. A legal breakpoint is a node at which the main loop calls try_break with a pi
-            below inf_penalty (l.24751-24752): a glue after a non-discardable node or a font
-            kern (l.25599-25603), an explicit kern or a math node followed by glue (kern_break,
-            l.25530-25531, l.25547, l.25564-25565), a penalty (l.25567), a discretionary
+            below inf_penalty (l.24751-24752): with auto_breaking (not inside math: the math
+            node's subtype sets it, l.25564), a glue after a non-discardable node or a font kern
+            (l.25599-25603) and an explicit kern or a math node followed by glue (kern_break,
+            l.25530-25531, l.25547, l.25564-25565); a penalty (l.25567); a discretionary
             (l.25617, l.25622, whose pi is \exhyphenpenalty or \hyphenpenalty); forced are a pi at
             or below -inf_penalty (l.24753) and the final break (try_break(eject_penalty) at
             cur_p=null, l.25719). B names a breakpoint by POSITION, not by pointer: a node of the
@@ -633,14 +650,27 @@ Record Resumable : Type := mkRes {
             run from c is read in another.
      (D2) (a) at the champion test's entry at a legal page breakpoint p (pi<inf_penalty, l.28254):
           δ = (rec, fire): whether p is recorded as the champion, whether fire_up runs. Fire is
-          FORCED where pi<=eject_penalty (l.28273's forced disjunct), and LEGAL only if a champion
-          is recorded on the CURRENT page, since freeze_page_specs last set least_page_cost to
-          awful_bad (l.28006-28010), counting p itself if δ records it. A page that is too full,
-          or that carries insert_penalties of 10000 or more (c=awful_bad, l.28257-28262), forces
-          NO fire under LegalAll: version 11-14's D lists named only forced penalties, and an
-          overfull page is legal as an overfull line (D1) and a split past the too-full point (D3)
-          are (NOTE.md §6 records the alternative, a LegalAll that forces it; pdfTeX's own code
-          fires there, so LegalChosen does).
+          FORCED where l.28273's test holds with c's own values: pi<=eject_penalty, or c=awful_bad,
+          a page too full or carrying insert_penalties of 10000 or more (l.28257-28262). Fire is
+          LEGAL only where δ records p or least_page_cost<awful_bad at the call, A PROPERTY OF THE
+          CONFIGURATION: least_page_cost is reset only by freeze_page_specs (l.28010) and set only
+          at a record (l.28266), and every record at c=awful_bad fires, so least_page_cost<awful_bad
+          iff a champion was recorded on the CURRENT page since its freeze, and the champion fire_up
+          breaks at (best_page_break, with best_size and best_ins_ptr, set together at
+          l.28265-28271) is a node of the current page. Version 15's part 1 asked for "a champion
+          recorded on the current page", which no field of c records, and ruled that c=awful_bad
+          forced no fire under LegalAll (review 15, R15A-1, R15CH-1, MEDIUM): read through
+          best_page_break, that let a fire break at a node the output routine had put back from the
+          previous page, with that page's best_size [M premise: review 15's stale2.tex, re-run in
+          ~/.cache/lp-ai0c/v15/coq/dcheck/tex/results.txt]; and a LegalAll page then grew without
+          bound between forced penalties, so build_page's unchecked int32 sums (l.28220, l.28251)
+          passed 2^31 sp, Stuck in R's arithmetic (h2/coq Values.v), and every document with more
+          than 32768pt of material between forced penalties was GRAY at LegalAll [M: review 15's
+          f4_sum.tex, same results.txt: a vbox's height sum wrapping past 2^31 sp in C]. With the
+          fire forced at c=awful_bad a LegalAll page ends at the first legal breakpoint past its
+          too-full point, as pdfTeX's own does. D1's overfull lines and D3's splits past the
+          too-full point stay legal: their material is one paragraph's or one box's. pdfTeX's own
+          code fires at c=awful_bad under every value of the parameters, so LegalChosen does too.
           (b) at an insertion's whole-or-split choice (its page insertion node not split_up,
           l.28311-28312): δ = whole, or a split at q, a legal breakpoint of the insertion's list
           (ins_ptr(p)) at or before its first forced one, as for D3; both are always legal.
@@ -674,8 +704,14 @@ Record Resumable : Type := mkRes {
        iff cur_p is the successor in B of r's break, so r STAYS ACTIVE past an overfull
        candidate unless that candidate is r's successor, and is deactivated there (a forced
        break, being in B, is always a successor);
-       l.25227 is TRUE (where cur_p is not r's successor nothing is recorded); l.25288 FALSE and
-       l.25307 TRUE (at r's successor the line from r is recorded, best_place[fit_class]:=
+       l.25227 is TRUE (where cur_p is not r's successor nothing is recorded); at r's successor
+       l.25284 is TRUE (so its else, l.25288, is never reached, and artificial_demerits makes
+       d:=0 at the record, l.25300: every line's demerits, every record's total and every active
+       node's total_demerits are 0, and no demerits are summed; review 15, R15CH-2: computed, the
+       demerits of B's lines were summed past 2^31-1, Stuck in R's arithmetic, where pdfTeX's own
+       search, which records nothing above awful_bad, never sums them, so a legal B of 22 or more
+       very bad lines had no outcome [M: dcheck's f3_dem, pdfTeX's own totals stopping at
+       1000010000]) and l.25307 TRUE (the line from r is recorded, best_place[fit_class]:=
        break_node(r), l.25308-25309); l.24809 is TRUE iff that record was made in this call (at
        r=last_active after it), and l.24831 TRUE for its fitness class alone, so the break's one
        active node is created from best_place (l.25062-25077: its passive node's prev_break,
@@ -700,9 +736,10 @@ Record Resumable : Type := mkRes {
      (l.25719); post_line_break follows break_node(best_bet) and its prev_break chain
      (l.25821-25823), which is B's, and best_line=line_number(best_bet) (l.25735) is prev_graf+1
      plus B's length (l.25501, l.25068, l.25309), so its confusion test (l.25807-25808) does not
-     fire. total_demerits along B may pass awful_bad or wrap; only dictated tests and the trace
-     read them. D2: best_page_break and best_size are set on the current page (by rec, and fire's
-     legality) before fire_up reads them (l.28443, l.28455, l.28462, l.28520); best_ins_ptr of
+     fire; no demerits are summed (d:=0, above), and only dictated tests and the trace read d.
+     D2: best_page_break and best_size are set on the current page (by rec, or by the record
+     least_page_cost<awful_bad shows, (a)) before fire_up reads them (l.28443, l.28455, l.28462,
+     l.28520); best_ins_ptr of
      the page insertion nodes is set with them (l.28267-28271), or null at a node created later
      (l.28337). D3 and D2 (b): best_place, vert_break's local (l.27597), is set at q (l.27668)
      before vert_break returns it (l.27607): the scan reaches q, since l.27671 is FALSE before q
@@ -713,6 +750,17 @@ Record Resumable : Type := mkRes {
      the D1-D3 layouts, with their halts, BY CONSTRUCTION: no outcome follows a stale or unset
      best_bet, best_page_break or best_place (R14P-2, R14K-2), and no legal layout is lost to a
      test left to pdfTeX (R14P-1: l.25223's deactivation of an overfull candidate is dictated).
+     ONE EXCEPTION, BY R's ARITHMETIC: a dictated run is pdfTeX's code in R's semantics (h2/coq),
+     where an int32 sum outside the range is Stuck (C's signed overflow is undefined), and a
+     dictated run that is Stuck has NO outcome, so its δ's layout is dropped. After the
+     dictation of l.25284 (no demerits) and the forced too-full fire ((a): page_total bounded as
+     pdfTeX's own) the sums such a run makes that pdfTeX's own does not are a line's own width
+     sums, from an element of B to a candidate up to its successor (cur_active_width,
+     break_width), which post_line_break's hpack sums again on B's lines: a layout with a line
+     past 2^31 sp of width (B = the final break alone, on a paragraph wider than 32768pt in all),
+     a line pdfTeX's own search never evaluates, since it deactivates a node at its first
+     overfull candidate (l.25223) [I]. Such a layout is no outcome; one a return's continuation
+     overflows on is the fold's GRAY class (§8's class limits).
      (c) THE OUTCOMES of the dictated run of δ: DRet c', c' the configuration at the span's return,
      the first decision return of kind k after the call (dret c' = Some k: after line_break's last
      statement, l.24204; at fire_up(p)'s call, l.28274, or the statement after the champion test,
@@ -729,13 +777,30 @@ Record Resumable : Type := mkRes {
      - char-warning-pdftex.ch's error for \tracinglostchars>2 (its l.38-39, l.55-57; pdftex.am
        l.85), from hyphenate's new_character for a \hyphenchar the font lacks (l.26649,
        l.13566): on δ through h alone (review 13's hy1/hy0, t0/t1);
-     - pdf_error's sites in try_break's EVALUATION of a candidate line, before its first choosing
-       test: push_node's stack overflow (l.24573-24574) from total_pw (l.25192-25193, for
-       \pdfprotrudechars>1; find_protchar_left, l.24603, and find_protchar_right, l.24630-24631),
-       on δ through the lines the run evaluates, from each element of B to every candidate up to
-       its successor (review 14's hz with \pdfprotrudechars=2); check_expand_pars's (l.20668,
-       l.20674, l.20681, for \pdfadjustspacing>1), on the fonts the loop meets, which is every
-       font of the list, so not on δ;
+     - the sites in try_break's EVALUATION of a candidate line, before its first choosing test,
+       ON δ through the lines the run evaluates, from each element of B to every candidate up to
+       its successor: push_node's stack overflow (l.24573-24574) from total_pw (l.25192-25193,
+       for \pdfprotrudechars>1; find_protchar_left, l.24603, and find_protchar_right,
+       l.24630-24631; review 14's hz with \pdfprotrudechars=2); and, for \pdfadjustspacing>1 and
+       \pdfprotrudechars>1 at a line with a nonzero shortfall, "Calculate variations of marginal
+       kerns" (l.25194-25198, l.20632-20642): cal_margin_kern_var's do_subst_font on the line's
+       edge characters (l.20619-20630), so expand_font, get_expand_font and load_expand_font
+       (l.17597-17610, l.17578-17595, l.17528-17546), with do_subst_font's and expand_font's
+       pdf_errors (l.20834, l.17608), read_font_info's errors and room check (l.13143, l.13236,
+       l.13353; l.13215-13216) and tex.ch's 2048pt check for an expanded font without
+       autoexpand, auto_expand_font's overflows, the pool and pdf_mem, as for hpack below; those
+       loads MAKE expanded font instances that persist after the return ((f); review 15,
+       R15A-2, R15CH-6);
+     - check_expand_pars's pdf_errors (l.20668, l.20674, l.20681, for \pdfadjustspacing>1),
+       which the MAIN LOOP raises, not try_break's evaluation (R15CH-7): on the fonts of the main
+       list, the pre-break texts and the replace texts (l.25557, l.25586, l.25637, l.25647,
+       l.25670, l.25680), which every dictated run meets, and on a POST-BREAK text's fonts only
+       where try_break creates a break node at that discretionary (break_width, l.24994,
+       l.25004, in l.24809's TRUE branch, l.24825): ON δ for a font met only in a post-break
+       text, through whether that discretionary is in B (review 15, R15A-3, R15CH-3 [M:
+       dcheck's pb_own_nobrk.tex rc 0, pb_forced.tex, its break forced, rc 1 "using fonts with
+       different step of expansion"]); and since the first font checked fixes the step and the
+       limits (l.20665-20682), which of the three messages comes first can depend on δ [I];
      - post_line_break's packing of B's lines: push_node again (\pdfprotrudechars>0; review 14's
        hz0/hz1), new_margin_kern's (l.20902), hpack's font expansion (do_subst_font, l.20834;
        expand_font, l.17608; divide_scaled, l.15839, l.15841) and, through get_expand_font and
@@ -769,70 +834,112 @@ Record Resumable : Type := mkRes {
      by going on without the character (l.13566-13567); that recovery touches the hypothetical run
      alone. An error that ends a run even then (pdf_error's succumb, l.15637; an overflow; a
      confusion; the hundredth error, l.2033-2036) ends it with no decision, unless its decision is
-     already taken (D1's, at the exit, before post_line_break). The ACTUAL outcome is the dictated
-     run of δ, (b), with the DOCUMENT'S OWN values. So LEGALCHOSEN IS A SUBSET OF LEGALALL BY
-     CONSTRUCTION: ChosenDec(c) holds legal decisions only, and dout LegalChosen uses LegalAll's
-     dictated runs. Where the intersection with the legal decisions removes nothing [R/I]: D1's
-     chain holds only breakpoints try_break recorded at (it is called at legal breakpoints only,
-     and returns at an inhibited one, l.24751-24752), passes through every forced one (l.25223
-     deactivates every active node there) and ends at the final one (best_bet is chosen after
-     try_break(eject_penalty), l.25719-25734); D2's fire is forced at the forced penalties, and
-     with no champion yet on the page least_page_cost is awful_bad, so l.28264 records p wherever
-     l.28273 fires (c<=awful_bad, l.28257-28262); vert_break's best_place is a legal breakpoint at
-     or before the first forced one (l.27660, l.27667, l.27671). That holds for every parameter
-     that moves neither a breakpoint's legality nor hyphenate's output: all of NOTE.md §6's lists
-     but \hyphenpenalty and \exhyphenpenalty, which decide whether a discretionary is a breakpoint
-     (l.25617, l.25622, l.24751-24752): a P' below inf_penalty where c's value is at or above it
-     can decide a B that is not legal at c, and ChosenDec leaves it out (as it would one from
-     \uchyph, l.26218, which changes hyphenate's output and is on no list). Review 14's R14K-1
-     cases [M: ~/.cache/lp-ai0c/v15/design/cases.md]: \hsize' chooses the breaks, which are packed
-     at the document's \hsize (w0/w1: \wd0 stays 5cm, rc 0); \lastlinefit' changes the choice only
-     (lfa/lfb: the same decision, \parfillskip untouched, rc 0); \leftskip' raises no error the
-     document does not (ls0/ls1: the error is the hypothetical run's, rc 0). Review 13's hy1/hy0
-     with \pretolerance among the parameters: P' with \pretolerance=-1 decides (P2, true, B'),
-     whose dictated run hyphenates and raises the \tracinglostchars error, a DHalt (\looseness=-1
-     alone does the same, forcing the second pass). Review 13's vs1/vs0 with \splitmaxdepth: every
-     P' decides the penalty, so at vs0 no halt (version 14's run under d' made the hypothetical
-     scan's error an outcome). ov3-ov5 and ovneg1: NOTE.md §6.
+     already taken (D1's, at the exit, before post_line_break); a hypothetical run Stuck in R's
+     arithmetic names no decision either. The errors such a run raises before its decision, ended on
+     or recovered from, also name the halting decisions of (f)'s resolution. The ACTUAL outcome is
+     the dictated run of δ, (b), with the DOCUMENT'S OWN values. So LEGALCHOSEN IS A SUBSET OF
+     LEGALALL BY CONSTRUCTION: ChosenDec(c) holds legal decisions only, and dout LegalChosen uses
+     LegalAll's dictated runs. Where the intersection with the legal decisions removes nothing
+     [R/I]: D1's chain holds only breakpoints try_break recorded at (it is called at legal
+     breakpoints only, and returns at an inhibited one, l.24751-24752), passes through every forced
+     one (l.25223 deactivates every active node there) and ends at the final one (best_bet is chosen
+     after try_break(eject_penalty), l.25719-25734); D2's fire is legal wherever pdfTeX's code fires
+     (with no champion yet on the page least_page_cost is awful_bad, so l.28264 records p wherever
+     l.28273 fires, c<=awful_bad, l.28257-28262; where it fires without recording p,
+     c>least_page_cost, so least_page_cost<awful_bad); vert_break's best_place is a legal breakpoint
+     at or before the first forced one (l.27660, l.27667, l.27671). That holds for every parameter
+     that moves neither a breakpoint's legality, nor hyphenate's output, nor D2's cost: all of
+     NOTE.md §6's lists but three. (1) \hyphenpenalty and \exhyphenpenalty, which decide whether a
+     discretionary is a breakpoint (l.25617, l.25622, l.24751-24752), in both directions: a P' below
+     inf_penalty where c's value is at or above it can decide a B through a discretionary that is no
+     breakpoint at c, and a P' above -inf_penalty where c's value is at or below it a B that skips a
+     discretionary forced at c (R15CH-7); (2) for D2, page_goal and page_max_depth, through c
+     (l.28255-28262): a P' under which c<awful_bad where c's own value is awful_bad decides not to
+     fire where the fire is forced at c ((a)); (3) \emergencystretch, where c's value is <=0 and the
+     value in P' is >0: a P3 decision, not legal at c ((a)). ChosenDec leaves each such decision out
+     (as it would one from \uchyph, l.26218, which changes hyphenate's output and is on no list).
+     Review 14's R14K-1 cases [M: ~/.cache/lp-ai0c/v15/design/cases.md]: \hsize' chooses the breaks,
+     which are packed at the document's \hsize (w0/w1: \wd0 stays 5cm, rc 0); \lastlinefit' changes
+     the choice only (lfa/lfb: the same decision, \parfillskip untouched, rc 0); \leftskip' raises
+     no error the document does not (ls0/ls1: the error is the hypothetical run's, rc 0). Review
+     13's hy1/hy0 with \pretolerance among the parameters: P' with \pretolerance=-1 decides (P2,
+     true, B'), whose dictated run hyphenates and raises the \tracinglostchars error, a DHalt
+     (\looseness=-1 alone does the same, forcing the second pass). Review 13's vs1/vs0 with
+     \splitmaxdepth: every P' decides the penalty, so at vs0 no halt (version 14's run under d' made
+     the hypothetical scan's error an outcome). ov3-ov5 and ovneg1: NOTE.md §6.
      (f) PDFTEX'S OWN OUTCOME [R/I, argued]. pdfTeX's own run from c arrives at its own decision
      δ_own (the hypothetical run with c's own values is pdfTeX's own run up to its first error),
-     legal by (e)'s argument. Its dictated run gives pdfTeX's own outcome, the graded outcome (rc,
-     PDF written, first error) at least, the capacities clause aside. D2's and D3's dictated runs
-     ARE pdfTeX's own (the same tests' outcomes; D3's scan stops at pdfTeX's own stop, the first
-     too-full or forced point, which is at or after q), vert_break's dead locals aside. D1's packs
-     the same lines with the same values (B's records carry pdfTeX's own chain's line data,
-     \lastlinefit's included, l.25308-25311, since each node of the chain is created from the
-     record of its own line), and differs only in what nothing after the return reads: the free
-     list's layout and dyn_used, the search's dead globals (minimal_demerits, best_place,
-     threshold, pass_number and the like), the \tracingparagraphs log, and, for π=P2 or P3, the
-     first pass pdfTeX's own made and dropped where \pretolerance>=0 and, for π=P3, a P2 iteration
-     run to the end (hyphenate leaves an already hyphenated word as it is, l.26246, l.26272-26280).
-     An error after the decision (post_line_break's) is raised by both. Where pdfTeX's SEARCH
-     raises an error BEFORE it decides, EVALUATING a candidate line from an active node r to cur_p
-     that it never chooses (total_pw's push_node overflow: cases.md's hz0_p2), or at a word it
-     hyphenates or a glue it checks, the own run halts with no decision. LegalAll still has that
-     halt, graded the same [I, argued]: take δ = (pdfTeX's pass, its h, the chain of r, then
-     cur_p, then every forced break after it and the final one); its dictated run evaluates,
-     before that point, only lines from the chain's nodes to candidates up to their successors,
-     which pdfTeX's own search evaluated without error on the same list, and then raises the same
-     error at the same place, with the same message and input context (for π=P3 already in its P2
-     iteration). RESOLUTION (the brief's recommendation, made exact): an error raised by
-     evaluating a candidate line is an outcome of the decisions whose dictated run evaluates it (B
-     through r's break with no element strictly between it and cur_p), under both legalities; for
-     LegalChosen, ChosenDec(c) also holds, for every P' whose hypothetical run ends with such a
-     fatal error (pdf_error, an overflow) evaluating the line from an active node r to cur_p, the
-     legal decision (π, h, the chain of r, cur_p, F), π and h that run's pass and F the forced
-     breaks after cur_p and the final one, wherever c's own values raise that error there too
-     (the evaluation reads the list and, of the parameters, only \pdfprotrudechars and
-     \pdfadjustspacing, l.25192-25198, on no list of NOTE.md §6). So pdfTeX's own halt is an
-     outcome at both legalities, and a DecisionSplit resting on it compares two outcomes of the
-     same dout.
+     legal by (e)'s argument. WHERE pdfTeX's OWN RUN RAISES NO ERROR BEFORE IT DECIDES, the
+     dictated run of δ_own gives pdfTeX's own outcome, the graded outcome (rc, PDF written, first
+     error) at least, the capacities clause aside and up to FONT AND STRING NUMBERS (below). D2's
+     and D3's dictated runs ARE pdfTeX's own (the same tests' outcomes; D3's scan stops at
+     pdfTeX's own stop, the first too-full or forced point, which is at or after q), vert_break's
+     dead locals aside. D1's packs the same lines with the same values (B's records carry
+     pdfTeX's own chain's line data, \lastlinefit's included, l.25308-25311, since each node of
+     the chain is created from the record of its own line), and differs in what nothing after the
+     return reads: the free list's layout and dyn_used, the search's demerits (0 in the dictated
+     run, l.25300) and dead globals (minimal_demerits, best_place, threshold, pass_number and the
+     like), the \tracingparagraphs log, and, for π=P2 or P3, the first pass pdfTeX's own made and
+     dropped where \pretolerance>=0 and, for π=P3, a P2 iteration run to the end (hyphenate leaves
+     an already hyphenated word as it is, l.26246, l.26272-26280); AND IN ONE THING THAT IS READ:
+     the expanded font instances pdfTeX's own search loads evaluating lines the dictated run does
+     not evaluate (cal_margin_kern_var, (c); in the dropped first pass too), with their font
+     memory, name strings and pdf_font_elink links, which persist and RENUMBER every font and
+     string made after them (font_ptr, str_ptr: \pdffontname's value, the PDF's font resource
+     names) [M: ~/.cache/lp-ai0c/v15/dcheck/all/tex/fz_own.tex, pdfTeX's own, rc 0, and
+     fz_sim.tex, the same layout with ties standing for the dictated run of pdfTeX's own
+     decision, two fonts fewer and rc 1, "! renumbered.", from \ifnum\pdffontname\z=57; review 15,
+     R15A-2, R15CH-6]. Whoever loads an instance it has the same metrics (an instance is its base
+     font at a ratio, l.17411-17463, or that ratio's TFM), so no layout value differs, but a
+     document whose graded outcome reads a font or string NUMBER after such a call can show a
+     DecisionSplit between OwnOut and δ_own's dictated outcome on ONE layout: a KILL for a reason
+     other than layout, NOT EXCLUDED here (build.sh's dout LIMIT line; NOTE.md §6). An error after
+     the decision (post_line_break's) is raised by both. WHERE pdfTeX's SEARCH RAISES AN ERROR
+     BEFORE IT DECIDES (with -halt-on-error, the own run then halts with no decision): at a word
+     it hyphenates, a glue it checks (finite_shrink), a candidate line it EVALUATES from an active
+     node r to cur_p and never chooses (total_pw's push_node overflow: cases.md's hz0_p2;
+     cal_margin_kern_var's font loads), or the break node it CREATES at cur_p after recording a
+     line from r (break_width's check_expand_pars on a post-break text: R15A-3, R15CH-3), LegalAll
+     still has that halt, graded the same [I, argued]: take δ = (the pass the error is raised in,
+     that pass's h, the chain of an active node r at that point (for a line, the r it is evaluated
+     from; for a node, an r whose line to cur_p that call recorded), then cur_p where the point is
+     a candidate or a node at cur_p, then every forced break after the point and the final one),
+     which is legal (no forced break lies between r's
+     break and the point, l.25223); its dictated run evaluates, before that point, only lines from
+     the chain's nodes to candidates up to their successors and creates only the chain's nodes,
+     all of which pdfTeX's own search evaluated or created without error on the same list in the
+     same pass (each chain node was active from its creation to its successor's), hyphenates the
+     same words and checks the same glues, and then raises the same error at the same place, with
+     the same message and input context (for π=P3 already in its P2 iteration, whose evaluations
+     depend on the positions alone: shortfall and total_pw read no stretch, l.25179-25198).
+     RESOLUTION (the brief's recommendation, made exact, and widened in review 15 from line
+     evaluations to every error a search raises before it decides, R15CH-3, R15CH-4): such an
+     error is an outcome of every decision whose dictated run reaches that point, under both
+     legalities; for LegalChosen, ChosenDec(c) also holds, for every P' whose hypothetical run
+     raises an error before its decision (fatal, or recovered as (e) says), every legal decision δ
+     for the point of that error as above, π and h that run's pass and its h, WHEREVER δ's
+     dictated run with c's own values halts there with that error. So the widening adds halts
+     only, ones the hypothetical run would meet under -halt-on-error. With P' = c's own values the
+     hypothetical run is pdfTeX's own up to its first error, so PDFTEX'S OWN OUTCOME IS AN OUTCOME
+     AT BOTH LEGALITIES (the numbering LIMIT aside): δ_own's where its run raises no error before
+     deciding, and through the resolution where its search raises one, recovered from or not.
+     The decision the recovering hypothetical run names AFTER such an error is in ChosenDec too,
+     and its outcome can be another halt [M: review 15's f1_own.tex, re-run in
+     ~/.cache/lp-ai0c/v15/coq/dcheck/tex/results.txt: pdfTeX's own halts in P1 at finite_shrink's
+     error; recovering, the run with its own values decides (P2, true, B), whose
+     dictated run, simulated by f1_p2.tex, halts first at hyphenate's \tracinglostchars error]:
+     a cause-strength split between two decisions pdfTeX's code reaches, with -halt-on-error and
+     without (R15CH-4; with \pretolerance listed, P' = -1 names that decision anyway). A
+     DecisionSplit resting on pdfTeX's own halt compares two outcomes of the same dout.
      (g) CAPACITIES (version 9, review 8, R8F-5; applied to font expansion since version 13;
-     version 15: review 14, R14K-5). A DRet return is coherent and well-formed; and NO dout
-     OUTCOME, AND NO RUN FROM A dout RETURN, EXCEEDS AI-5's PROVED BOUND on main memory, nor
-     font_max (auto_expand_font's test, l.17418-17419), font_mem_size (l.17445-17446) or the
-     string pool (expand_font_name's make_string, l.17408), where pdfTeX's own outcome of the
-     call, and the run from it, does not. AI-5 is the capacities milestone of AI-scoping.md
+     version 15: review 14, R14K-5, and review 15, R15CH-5). A DRet return is coherent and
+     well-formed; and NO dout OUTCOME, AND NO RUN FROM A dout RETURN, EXCEEDS AI-5's PROVED BOUND
+     on main memory, nor font_max and font_mem_size (auto_expand_font's tests, l.17418-17419,
+     l.17445-17446, and, for an instance of a font expanded WITHOUT autoexpand, which
+     load_expand_font reads as a TFM, l.17541, read_font_info's room check, l.13215-13216, whose
+     error, l.13236, halts under -halt-on-error), or the string pool (expand_font_name's
+     make_string, l.17408), where pdfTeX's own outcome of the call, and the run from it, does
+     not. AI-5 is the capacities milestone of AI-scoping.md
      (b3828c3b, §3.5 item 4 and §8.3's row AI-5): its fragmentation lemma bounds lo_mem_max by a
      function of var_used's peak and the finitely many node sizes, and a document past the proved
      bound is outside the tier, never READY [R]. Nothing there puts that bound BELOW the capacity
@@ -844,29 +951,35 @@ Record Resumable : Type := mkRes {
      stretch and shrink limits, in multiples of its step (l.17548-17576), and get_expand_font
      makes an instance only for a ratio not yet loaded (l.17578-17595), so an expandable font f
      has at most stretch_f/step_f + shrink_f/step_f instances, each with nw+ni+nk words of font
-     memory (l.17442-17446) and one name string (l.17399-17408). Where that bound, summed over
+     memory under autoexpand (l.17442-17446), or its TFM's lf words without it (l.13213-13216),
+     and one name string (l.17399-17408). Where that bound, summed over
      the document's expandable fonts and added to what the run has used, fits font_max,
      font_mem_size and the pool (the limit itself, as for main memory), NO legal decision
      overflows them; past it the document is outside the tier, never READY: a check for AI-5 to
      add, not made here [I]. EVERY OTHER CAPACITY HALT IS AN ORDINARY DHalt OUTCOME, counted as
-     layout, never trusted out: push_node's hlist_stack (max_hlist_stack=512, l.3796; the error
-     at l.24573-24574), the one fixed-size internal stack the spans reach on the protocol's path,
-     from total_pw in try_break and from post_line_break's protrusion (review 14's hz0/hz1 is
-     such a split [M: cases.md]); and pdf_mem (pdf_get_mem's overflow at sup_pdf_mem_size,
-     l.15326-15327, through init_font_base, l.17268, for a new expanded font instance), growable
-     but capped. The other capacities twin/errs.txt lists in the spans' closures are off the
-     protocol's path: trie_size (first_fit's overflow, l.27287, through init_trie, run only
-     under INITEX while the patterns are not packed, l.26143) and the input stack and buffer
-     (begin_file_reading's overflows, l.8320-8324; term_input; input_ln), reached only from
-     error's interaction branch (l.2030), which nonstopmode never takes [R]; hyphenate's arrays
-     are bounded by its own code (hn<=63, l.26236, l.26263) [R]. An outcome's values are values
-     pdfTeX computes on real material, so an outcome overflows an int32 sum only where some
-     pdfTeX_L layout of the same material does (R10F-5; NOTE.md §6).
+     layout, never trusted out: push_node's hlist_stack (max_hlist_stack=512, l.3796; the error at
+     l.24573-24574), the one fixed-size internal stack the spans reach on the protocol's path, from
+     total_pw in try_break and from post_line_break's protrusion (review 14's hz0/hz1 is such a
+     split [M: cases.md]); and pdf_mem (pdf_get_mem's overflow at sup_pdf_mem_size, l.15326-15327,
+     through init_font_base, l.17268, which copy_expand_params calls for a BASE font's lp, rp and ef
+     arrays at its FIRST expanded instance, l.17469-17474, the later instances sharing them,
+     l.17479-17480), growable but capped. The other capacities twin/errs.txt lists in the spans'
+     closures are off the protocol's path: trie_size (first_fit's overflow, l.27287, through
+     init_trie, run only under INITEX while the patterns are not packed, l.26143) and the input
+     stack and buffer (begin_file_reading's overflows, l.8320-8324; term_input; input_ln), reached
+     only from error's interaction branch (l.2030), which nonstopmode never takes [R]; hyphenate's
+     arrays are bounded by its own code (hn<=63, l.26236, l.26263) [R]. An outcome's values are
+     values pdfTeX computes on real material, so an outcome overflows an int32 sum only where some
+     pdfTeX_L layout of the same material does (R10F-5; NOTE.md §6); a dictated run Stuck by such a
+     sum has no outcome ((b)'s exception).
      (h) THE TEST TABLE: twin/tests.txt, one line per choosing test of (b), "D<k> l.<n> <the
      exact text of pdftex.web line n> | <what δ dictates>", the tests left to pdfTeX's own code
-     marked "own:" with why. build.sh checks its header (pdftex.web's pinned sha256 and the
-     counts) and its line count in every copy, and each line's text against pdftex.web byte for
-     byte where pdftex.web with that sha256 is found; elsewhere its last line names tests.txt.
+     marked "own:" with why. build.sh checks in every copy its header (pdftex.web's pinned
+     sha256 and the counts) and the SEQUENCE of its lines' keys, (D<k>, l.<n>, dictated or own),
+     pinned in build.sh, so a test deleted, added, swapped, relabelled or given another line or
+     kind fails there (review 15, R15A-5), and each line's text against pdftex.web byte for byte
+     where pdftex.web with that sha256 is found; elsewhere its last line names tests.txt. What
+     each line dictates is prose, which nothing checks.
      WHAT TWO RETURNS OF ONE CALL DIFFER IN, including (not a definition; review 13, R13P-3):
      D1: everything line_break's span makes, post_line_break's hpack and append_to_vlist
      INCLUDED, since they are inside D1's span: the lines appended (their boxes, glue set,
@@ -875,7 +988,8 @@ Record Resumable : Type := mkRes {
      l.21439), the vertical list's tail, the migrated adjust and pre-adjust material
      (l.26015-26020), prev_graf, the box warnings and last_badness, the last line's \parfillskip
      under \lastlinefit, and font expansion's new instances and their strings (hpack's
-     do_subst_font, get_expand_font, auto_expand_font, l.17411-17450); D2: which material is on
+     do_subst_font, get_expand_font, auto_expand_font, l.17411-17450, and those try_break's
+     evaluation of the run's candidate lines loads, l.25197-25198); D2: which material is on
      the current page and which is back on the contributions, best_page_break, least_page_cost,
      best_size, the page insertions' split nodes and insert_penalties; D3: the split box's
      material, the remainder and split_first_mark, split_bot_mark. EVERY VALUE DOWNSTREAM OF A
@@ -1589,7 +1703,23 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      growing like m^N, and the loop folds the next pass once per alternative of each. GRAY
      because of it: not in principle (a pass's worklist is finite and a kernel may pick any
      k_fuel), in practice yes: a real-time kernel's fuel can run out (WFuel) on a document
-     with many such decisions. *)
+     with many such decisions.
+   - AN OUTCOME WHOSE OWN CONTINUATION DOES NOT HALT (version 15, part 2; review 14, R14K-6): at a
+     reached decision call, an outcome (a doutD return) from which pdfTeX's own run is Stuck in R
+     or diverges makes every treatment Outside: CallsCovered and the fold's soundness make the
+     case at the call describe that return's run, which no halting branch describes
+     (stuck_outside_gen and twins_halt_fails_gen, Sentinels.v; §A ported's sa_outside), while
+     the protocol's HALTING runs may all agree (sa_lprotocol); and the converse of split_runs
+     fails there (§10c, DecisionSplit's comment). GRAY because of it: YES, by design (F21: a
+     Stuck run is not graded). After version 15's dout no outcome follows a stale or unset
+     pointer (R14P-2, R14K-2), no demerits are summed in a dictated run (R15CH-2) and no
+     LegalAll page grows past pdfTeX's own bound (R15A-1, R15CH-1), so what can still cause it
+     is a layout under which the run AFTER a return reaches a configuration R does not step: an
+     int32 overflow computed on that layout downstream (a box or a page sum of material no
+     pdfTeX run packs together), a construct the model leaves Stuck that only that layout
+     reaches, or a loop that ends only for some layouts (an output routine re-contributing
+     material for some page breaks). (A Stuck run INSIDE a span is no outcome at all: dout (b)'s
+     one exception.) *)
 Fixpoint fold (n : nat) (B : kBody K) (wl : list Item) (acc : list (PassRes (kF K))) {struct n}
   : PassRes (kF K) :=
   match wl with
@@ -3270,8 +3400,16 @@ Definition GradedOut (d : Doc) (ro : PassRole) (o : DOut (conf R)) (v : Verdict)
    reaches, two OUTCOMES of c (COut: pdfTeX's own, from R, or a doutD one; a return or a halt
    inside the span) have different GRADED outcomes (GradedOut). A property of d and pdfTeX_L
    alone: it names no observer equivalence and no body start. Both graded runs are pdfTeX_L
-   protocol runs (Proofs.v, split_runs), so a DecisionSplit is exactly two pdfTeX_L protocol runs
-   with different outcomes, at the first decision where they part. *)
+   protocol runs (Proofs.v, split_runs), so a DecisionSplit gives two pdfTeX_L protocol runs with
+   different outcomes, parting at that call. THE CONVERSE (version 15, part 2; review 14, R14K-3:
+   version 14 said "exactly") is not proved, and holds only where every HYBRID run halts: given
+   two protocol runs with different outcomes, compare at their i-th decision call pdfTeX's own
+   outcome with the i-th alternative, each continued by pdfTeX's own run, which GradedOut grades
+   [I]; that needs every such continuation to halt, as LTwinsHalt asks. Where some hybrid's own
+   continuation does not halt (Stuck in R, or diverging) while both runs end, the protocol has two
+   outcomes and yet no call may have two graded outcomes: then no DecisionSplit and no KILL hold,
+   and every treatment is Outside (stuck_outside_gen's reasoning, Sentinels.v), so the document is
+   GRAY, the class the fold's limits list (§8). *)
 Definition DecisionSplit (d : Doc) : Prop :=
   exists ro fs c o o', LRunsAs d ro fs /\ LReach L R lg (start R (pass_io W d fs)) c /\
     COut L R lg c o /\ COut L R lg c o' /\
@@ -3408,6 +3546,20 @@ Definition ai0c_kill13_v_stmt (d : Doc) : Prop :=
   (forall K : Kernel L R, Treatment13 K -> is_outside (decide_doc L R K d) = true).
 
 End Treatment.
+
+(* ======================================================================== §10e version 15 *)
+
+(* VERSION 15, PART 2 (brief §1 (i)): THE SUBSET PREMISE. dout's prose (§3, item (e)) makes every
+   LegalChosen outcome of a call a LegalAll outcome BY CONSTRUCTION (ChosenDec(c) holds legal
+   decisions only, and both legalities use the same dictated runs). ChosenSub is that sentence
+   for a Resumable; Coq does not check it of pdfTeX's (dout is trusted, §3), and no Resumable
+   field asks it: Proofs.v's monotonicity theorems (§Mono, *_mono) take it as their premise
+   Hsub. Every toy's dout ignores the legality, so it holds there (Sentinels.v §N, ct_chosen_sub).
+   What it gives, and where a statement does not carry over (ObsAdmissible's two upper bounds,
+   the PASS meaning's existence conjunct without the Obligations), is said at each theorem and
+   in NOTE.md §1.7 and §6. *)
+Definition ChosenSub (R : Resumable) : Prop :=
+  forall c o, dout R LegalChosen c o -> dout R LegalAll c o.
 
 (* ======================================================================== §11 tests *)
 

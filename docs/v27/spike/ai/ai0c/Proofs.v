@@ -1,4 +1,11 @@
-(* AI-0c part 1, version 14, part 2a (review 13, R13P-1, R13T-2; NOTE.md §1.7; brief §2): DECISION
+(* AI-0c part 1, version 15, part 2 (brief §1 (i); NOTE.md §1.7): THE MONOTONICITY the subset
+   premise gives, at the end (§Mono): under ChosenSub (AI0c.v §10e) LegalChosen's pdfTeX_L runs,
+   passes and protocol runs are LegalAll's, so the PASS meaning, a Treatment and LTwinsHalt carry
+   down to LegalChosen, ObsAdmissible's nine fields that bound nothing from above carry too, the
+   splits and the KILLs carry up to LegalAll, a LegalAll PASS carries down under a LegalChosen
+   pair inside it, and a LegalAll PASS member is a KILL at no LegalChosen pair; adm_both_reach and
+   adm_both_twin name the two fields that do not carry. Nothing admitted, no Obligation added.
+   Version 14, part 2a (review 13, R13P-1, R13T-2; NOTE.md §1.7; brief §2): DECISION
    CALLS. The version 14 block at the end: call_trace (the fold's first item at every decision
    call, SegEnd listing DecCall), call_no_frames, fold_select and res_branch_cover (what the fold
    does with a case's branches), call_case (the case at a call covers every doutD outcome:
@@ -4724,4 +4731,317 @@ Proof.
   intros E O W L R Inv same_obs d Ha Hs.
   exact (kill_of_decision_split E O W L R LegalChosen Inv same_obs d Ha
            (decision_split_of_v E O W L R LegalChosen d Hs)).
+Qed.
+
+(* ======================================================================== version 15 *)
+
+(* VERSION 15, PART 2 (brief §1 (i)): THE MONOTONICITY THE SUBSET GIVES. Under the premise Hsub
+   (AI0c.v §10e, ChosenSub R: every LegalChosen outcome of dout is a LegalAll outcome, which dout's
+   prose gives by construction, item (e), and Coq does not check) doutD, COut, pdfTeX_L's steps,
+   runs, ends, passes and protocol runs at LegalChosen are all LegalAll's (doutD_mono to
+   lrunsas_mono). So:
+   - the PASS meaning at LegalAll gives it at LegalChosen (pass_meaning_mono), its existence
+     conjunct from the treatment's Obligations (pdfTeX's own protocol run is a run at every
+     legality); without them only the other two conjuncts carry over (pass_meaning_mono_runs);
+   - a Treatment at LegalAll is one at LegalChosen, CallsCovered over fewer outcomes and ObsClosed
+     toward fewer halting twins, under the same pair or a smaller one (treatment_mono,
+     treatment_mono_sub, calls_covered_mono, obs_closed_mono, obs_closed_mono_sub), and so is
+     LTwinsHalt (ltwins_halt_mono);
+   - of ObsAdmissible's eleven fields, the nine that do not bound Inv or same_obs FROM ABOVE carry
+     over; adm_inv_upper and adm_obs_upper do not, and given those two the record does (adm_mono).
+     They fail wherever LegalChosen reaches less: a pair admissible at both legalities makes every
+     configuration LegalAll reaches LegalChosen-reached (adm_both_reach) and every LegalAll twinD
+     pair a LegalChosen chain (adm_both_twin);
+   - DecisionSplit and DecisionSplitV at LegalChosen are splits at LegalAll (decision_split_mono,
+     decision_split_v_mono: LReach and COut grow, GradedOut reads pdfTeX's own continuation);
+   - so a KILL at LegalChosen is a KILL at LegalAll under every pair admissible there (kill_mono,
+     kill_v_mono), a PASS at LegalAll is a PASS at LegalChosen under a pair admissible there that
+     lies inside LegalAll's (pass_stmt_mono), and a PASS member at LegalAll is a KILL at no pair of
+     LegalChosen (pass_excludes_kill_chosen).
+   No theorem here inspects the legalities beyond Hsub, and none adds an Obligation. *)
+Section Mono.
+Variables (L : Layout) (R : Resumable).
+Hypothesis Hsub : ChosenSub R.
+
+Lemma doutD_mono : forall c o, doutD L R LegalChosen c o -> doutD L R LegalAll c o.
+Proof. intros c o [Hd Hr]. split; [exact (Hsub c o Hd)|exact Hr]. Qed.
+
+Lemma cout_mono : forall c o, COut L R LegalChosen c o -> COut L R LegalAll c o.
+Proof. intros c o [H|H]; [left; exact H|right; exact (doutD_mono c o H)]. Qed.
+
+Lemma lstep_mono : forall c c', LStep L R LegalChosen c c' -> LStep L R LegalAll c c'.
+Proof.
+  intros c c' [H|[Hn H]]; [left; exact H|right; split; [exact Hn|exact (doutD_mono _ _ H)]].
+Qed.
+
+Lemma lreach_mono : forall c c', LReach L R LegalChosen c c' -> LReach L R LegalAll c c'.
+Proof.
+  intros c c' H. induction H as [a b Hs|a|a y b _ IH1 _ IH2].
+  - apply rt_step. exact (lstep_mono a b Hs).
+  - apply rt_refl.
+  - exact (rt_trans _ _ _ _ _ IH1 IH2).
+Qed.
+
+Lemma lends_mono : forall c rc st, LEnds L R LegalChosen c rc st -> LEnds L R LegalAll c rc st.
+Proof.
+  intros c rc st [H|[Hn H]]; [left; exact H|right; split; [exact Hn|exact (doutD_mono _ _ H)]].
+Qed.
+
+Lemma lhalts_mono : forall c, LHalts L R LegalChosen c -> LHalts L R LegalAll c.
+Proof.
+  intros c (ce & code & st & Hl & He). exists ce, code, st.
+  split; [exact (lreach_mono _ _ Hl)|exact (lends_mono _ _ _ He)].
+Qed.
+
+Lemma twin_mono : forall c c', twin L R LegalChosen c c' -> twin L R LegalAll c c'.
+Proof.
+  intros c c' [c0 [H1 H2]]. exists c0. split; [exact (cout_mono _ _ H1)|exact (cout_mono _ _ H2)].
+Qed.
+
+Lemma twinD_mono : forall c c', twinD L R LegalChosen c c' -> twinD L R LegalAll c c'.
+Proof. intros c c' [Ht Hr]. split; [exact (twin_mono _ _ Ht)|exact Hr]. Qed.
+
+Lemma rst_twinD_mono : forall c c', clos_refl_sym_trans (conf R) (twinD L R LegalChosen) c c' ->
+  clos_refl_sym_trans (conf R) (twinD L R LegalAll) c c'.
+Proof.
+  intros c c' H. induction H as [a b Ht|a|a b _ IH|a y b _ IH1 _ IH2].
+  - apply rst_step. exact (twinD_mono a b Ht).
+  - apply rst_refl.
+  - apply rst_sym. exact IH.
+  - exact (rst_trans _ _ _ _ _ IH1 IH2).
+Qed.
+
+Lemma lreached_mono : forall W c, LReached W L R LegalChosen c -> LReached W L R LegalAll c.
+Proof. intros W c [d [fs Hl]]. exists d, fs. exact (lreach_mono _ _ Hl). Qed.
+
+Lemma lpass_mono : forall O W d fs po, LPass O W L R LegalChosen d fs po -> LPass O W L R LegalAll d fs po.
+Proof.
+  intros O W d fs po (ce & rc & st & Hl & He & Hpo). exists ce, rc, st.
+  split; [exact (lreach_mono _ _ Hl)|]. split; [exact (lends_mono _ _ _ He)|exact Hpo].
+Qed.
+
+Lemma lprotocol_mono : forall O W d v e, LProtocol O W L R LegalChosen d v e -> LProtocol O W L R LegalAll d v e.
+Proof. intros O W d v e H. exact (looprel_mono _ _ _ (lpass_mono O W d) _ _ _ _ H). Qed.
+
+Lemma llooppass_mono : forall O W d k fs, LLoopPass O W L R LegalChosen d k fs -> LLoopPass O W L R LegalAll d k fs.
+Proof.
+  intros O W d k fs H. induction H as [|k fs rc pdf err fs' _ IH Hp Hrc Hk].
+  - apply llp_first.
+  - eapply llp_next; [exact IH|exact (lpass_mono _ _ _ _ _ Hp)|exact Hrc|exact Hk].
+Qed.
+
+Lemma lrunsas_mono : forall O W d ro fs, LRunsAs O W L R LegalChosen d ro fs -> LRunsAs O W L R LegalAll d ro fs.
+Proof.
+  intros O W d [k|] fs H; cbn in *.
+  - exact (llooppass_mono _ _ _ _ _ H).
+  - destruct H as (k & fs0 & pdf & err & H1 & H2). exists k, fs0, pdf, err.
+    split; [exact (llooppass_mono _ _ _ _ _ H1)|exact (lpass_mono _ _ _ _ _ H2)].
+Qed.
+
+End Mono.
+
+(* THE PASS MEANING CARRIES DOWN: where a treatment's verdict is every LegalAll run's, it is every
+   LegalChosen run's, since each of those is a LegalAll run. The existence conjunct needs a
+   LegalChosen run: pdfTeX's own protocol, which the Obligations give (decider_exact and
+   protocol_lprotocol). *)
+Theorem pass_meaning_mono_runs : forall O W L R (K : Kernel L R) d, ChosenSub R ->
+  pass_meaning_stmt O W L R LegalAll K d ->
+  is_outside (decide_doc L R K d) = false ->
+  (forall v e, LProtocol O W L R LegalChosen d v e -> graded_as (decide_doc L R K d) v e) /\
+  (forall v e v' e', LProtocol O W L R LegalChosen d v e -> LProtocol O W L R LegalChosen d v' e' ->
+     v = v' /\ e = e').
+Proof.
+  intros O W L R K d Hsub Hm Hout. destruct (Hm Hout) as [_ [Hg Hu]]. split.
+  - intros v e Hl. exact (Hg v e (lprotocol_mono L R Hsub O W d v e Hl)).
+  - intros v e v' e' H1 H2.
+    exact (Hu v e v' e' (lprotocol_mono L R Hsub O W d v e H1) (lprotocol_mono L R Hsub O W d v' e' H2)).
+Qed.
+
+Theorem pass_meaning_mono : forall E O W L R (K : Kernel L R) d, ChosenSub R ->
+  Obligations E O W L R K ->
+  pass_meaning_stmt O W L R LegalAll K d -> pass_meaning_stmt O W L R LegalChosen K d.
+Proof.
+  intros E O W L R K d Hsub Hob Hm Hout.
+  destruct (pass_meaning_mono_runs O W L R K d Hsub Hm Hout) as [Hg Hu].
+  split; [|split; [exact Hg|exact Hu]].
+  destruct (decider_exact E O W L R K Hob d Hout) as [HR HN].
+  assert (Hp : exists v e, Protocol E O W d v e).
+  { destruct (decide_doc L R K d) as [|rc pdf err|w] eqn:Hd; try discriminate.
+    - destruct (proj1 HR eq_refl) as [e He]. eauto.
+    - exists (VFails rc pdf), err. exact (proj1 (HN rc pdf err) eq_refl). }
+  destruct Hp as (v & e & Hp). exists v, e.
+  exact (protocol_lprotocol E O W L R LegalChosen (ob_ai7 _ _ _ _ _ _ Hob) d v e Hp).
+Qed.
+
+(* ObsClosed binds toward the twins from which SOME pdfTeX_L run ends; LegalChosen's runs are
+   LegalAll's, so a closure at LegalAll is one at LegalChosen, under the same pair or under a pair
+   inside it. *)
+Theorem obs_closed_mono_sub : forall L R (Inv Inv' : conf R -> Prop) (same_obs same_obs' : conf R -> conf R -> Prop)
+    (P : conf R -> Prop), ChosenSub R ->
+  (forall c, Inv' c -> Inv c) -> (forall c c', Inv' c -> Inv' c' -> same_obs' c c' -> same_obs c c') ->
+  ObsClosed L R LegalAll Inv same_obs P -> ObsClosed L R LegalChosen Inv' same_obs' P.
+Proof.
+  intros L R Inv Inv' so so' P Hsub HI HS Hc c c' Hi Hi' Hs Hh HP.
+  exact (Hc c c' (HI c Hi) (HI c' Hi') (HS c c' Hi Hi' Hs) (lhalts_mono L R Hsub c' Hh) HP).
+Qed.
+
+Theorem obs_closed_mono : forall L R Inv same_obs (P : conf R -> Prop), ChosenSub R ->
+  ObsClosed L R LegalAll Inv same_obs P -> ObsClosed L R LegalChosen Inv same_obs P.
+Proof.
+  intros L R Inv so P Hsub. apply (obs_closed_mono_sub L R Inv Inv so so P Hsub); auto.
+Qed.
+
+(* CallsCovered asks every doutD outcome of a covered call to be held by a branch; LegalChosen has
+   fewer. *)
+Theorem calls_covered_mono : forall O L R (Inv Inv' : conf R -> Prop) (K : Kernel L R), ChosenSub R ->
+  (forall c, Inv' c -> Inv c) ->
+  CallsCovered O L R LegalAll Inv K -> CallsCovered O L R LegalChosen Inv' K.
+Proof.
+  intros O L R Inv Inv' K Hsub HI Hc B a c u cs r o Hi Hg Hd Hk Hl Hs Ho.
+  exact (Hc B a c u cs r o (HI c Hi) Hg Hd Hk Hl Hs (doutD_mono L R Hsub c o Ho)).
+Qed.
+
+Theorem treatment_mono_sub : forall E O W L R (Inv Inv' : conf R -> Prop)
+    (same_obs same_obs' : conf R -> conf R -> Prop) (K : Kernel L R), ChosenSub R ->
+  (forall c, Inv' c -> Inv c) -> (forall c c', Inv' c -> Inv' c' -> same_obs' c c' -> same_obs c c') ->
+  Treatment E O W L R LegalAll Inv same_obs K -> Treatment E O W L R LegalChosen Inv' same_obs' K.
+Proof.
+  intros E O W L R Inv Inv' so so' K Hsub HI HS (Hob & Hdr & Hpin & Hg & Ho & Hk & Hdab & Hcc).
+  split; [exact Hob|]. split; [exact Hdr|]. split; [exact Hpin|].
+  split; [intros a; exact (obs_closed_mono_sub L R Inv Inv' so so' _ Hsub HI HS (Hg a))|].
+  split; [intros B u; exact (obs_closed_mono_sub L R Inv Inv' so so' _ Hsub HI HS (Ho B u))|].
+  split; [intros key cs Hin; exact (obs_closed_mono_sub L R Inv Inv' so so' _ Hsub HI HS (Hk key cs Hin))|].
+  split; [exact Hdab|exact (calls_covered_mono O L R Inv Inv' K Hsub HI Hcc)].
+Qed.
+
+Theorem treatment_mono : forall E O W L R Inv same_obs (K : Kernel L R), ChosenSub R ->
+  Treatment E O W L R LegalAll Inv same_obs K -> Treatment E O W L R LegalChosen Inv same_obs K.
+Proof.
+  intros E O W L R Inv so K Hsub. apply (treatment_mono_sub E O W L R Inv Inv so so K Hsub); auto.
+Qed.
+
+Theorem ltwins_halt_mono : forall W L R (K : Kernel L R) d, ChosenSub R ->
+  LTwinsHalt W L R LegalAll K d -> LTwinsHalt W L R LegalChosen K d.
+Proof.
+  intros W L R K d Hsub Ht fs Hk c Hl. exact (Ht fs Hk c (lreach_mono L R Hsub _ _ Hl)).
+Qed.
+
+(* OBSADMISSIBLE, FIELD BY FIELD: the fields that bound Inv and same_obs from BELOW, and those that
+   name no legality, carry over (adm_inv_lower's premises shrink: LReached and doutD at
+   LegalChosen are LegalAll's; adm_obs_lower's twinD likewise); the two UPPER bounds do not, and
+   given them at LegalChosen the record holds there. *)
+Theorem adm_mono : forall W L R Inv same_obs, ChosenSub R ->
+  ObsAdmissible W L R LegalAll Inv same_obs ->
+  (forall c, Inv c -> LReached W L R LegalChosen c) ->
+  (forall c c', Inv c -> Inv c' -> same_obs c c' ->
+     clos_refl_sym_trans (conf R) (twinD L R LegalChosen) c c') ->
+  ObsAdmissible W L R LegalChosen Inv same_obs.
+Proof.
+  intros W L R Inv so Hsub Ha Hup Houp. constructor.
+  - exact (adm_start _ _ _ _ _ _ Ha).
+  - exact (adm_step _ _ _ _ _ _ Ha).
+  - exact (adm_height _ _ _ _ _ _ Ha).
+  - intros c c' Hl Hd.
+    exact (adm_inv_lower _ _ _ _ _ _ Ha c c' (lreached_mono L R Hsub W c Hl) (doutD_mono L R Hsub c _ Hd)).
+  - exact Hup.
+  - exact (adm_refl _ _ _ _ _ _ Ha).
+  - exact (adm_sym _ _ _ _ _ _ Ha).
+  - exact (adm_trans _ _ _ _ _ _ Ha).
+  - intros c c' Hi Hi' Ht. exact (adm_obs_lower _ _ _ _ _ _ Ha c c' Hi Hi' (twinD_mono L R Hsub c c' Ht)).
+  - exact Houp.
+  - exact (adm_keeps _ _ _ _ _ _ Ha).
+Qed.
+
+(* Where the upper bounds break: a pair admissible at BOTH legalities makes LegalAll reach no more
+   than LegalChosen, and every LegalAll twin pair of reached configurations a LegalChosen chain.
+   So wherever some legal decision outside ChosenDec is reached, no pair is admissible at both,
+   and the KILL and PASS statements at the two legalities are about different pairs (kill_mono,
+   pass_stmt_mono). *)
+Theorem adm_both_reach : forall W L R Inv same_obs,
+  ObsAdmissible W L R LegalAll Inv same_obs -> ObsAdmissible W L R LegalChosen Inv same_obs ->
+  forall c, LReached W L R LegalAll c -> LReached W L R LegalChosen c.
+Proof.
+  intros W L R Inv so Ha Hc c Hl.
+  exact (adm_inv_upper _ _ _ _ _ _ Hc c (lreached_inv W L R LegalAll Inv so Ha c Hl)).
+Qed.
+
+Theorem adm_both_twin : forall W L R Inv same_obs,
+  ObsAdmissible W L R LegalAll Inv same_obs -> ObsAdmissible W L R LegalChosen Inv same_obs ->
+  forall c c', LReached W L R LegalAll c -> LReached W L R LegalAll c' -> twinD L R LegalAll c c' ->
+    clos_refl_sym_trans (conf R) (twinD L R LegalChosen) c c'.
+Proof.
+  intros W L R Inv so Ha Hc c c' Hl Hl' Ht.
+  pose proof (lreached_inv W L R LegalAll Inv so Ha c Hl) as Hi.
+  pose proof (lreached_inv W L R LegalAll Inv so Ha c' Hl') as Hi'.
+  exact (adm_obs_upper _ _ _ _ _ _ Hc c c' Hi Hi' (adm_obs_lower _ _ _ _ _ _ Ha c c' Hi Hi' Ht)).
+Qed.
+
+(* THE SPLITS CARRY UP: a split at LegalChosen is a split at LegalAll. *)
+Theorem decision_split_mono : forall E O W L R d, ChosenSub R ->
+  DecisionSplit E O W L R LegalChosen d -> DecisionSplit E O W L R LegalAll d.
+Proof.
+  intros E O W L R d Hsub (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & Hg).
+  exists ro, fs, c, o, o'. split; [exact (lrunsas_mono L R Hsub O W d ro fs Hr)|].
+  split; [exact (lreach_mono L R Hsub _ _ Hl)|].
+  split; [exact (cout_mono L R Hsub _ _ Hc)|]. split; [exact (cout_mono L R Hsub _ _ Hc')|exact Hg].
+Qed.
+
+Theorem decision_split_v_mono : forall E O W L R d, ChosenSub R ->
+  DecisionSplitV E O W L R LegalChosen d -> DecisionSplitV E O W L R LegalAll d.
+Proof.
+  intros E O W L R d Hsub (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & Hg).
+  exists ro, fs, c, o, o'. split; [exact (lrunsas_mono L R Hsub O W d ro fs Hr)|].
+  split; [exact (lreach_mono L R Hsub _ _ Hl)|].
+  split; [exact (cout_mono L R Hsub _ _ Hc)|]. split; [exact (cout_mono L R Hsub _ _ Hc')|exact Hg].
+Qed.
+
+(* THE KILLS CARRY UP, under any pair admissible at LegalAll: the K0 names no legality, the split
+   carries up, and every LegalAll treatment is then Outside (kill_of_decision_split). *)
+Theorem kill_mono : forall E O W L R Inv same_obs Inv' same_obs' d, ChosenSub R ->
+  ai0c_kill_stmt E O W L R LegalChosen Inv same_obs d ->
+  ObsAdmissible W L R LegalAll Inv' same_obs' ->
+  ai0c_kill_stmt E O W L R LegalAll Inv' same_obs' d.
+Proof.
+  intros E O W L R Inv so Inv' so' d Hsub (_ & HK0 & Hs & _) Ha'.
+  apply (proj2 (kill_iff_decision_split E O W L R LegalAll Inv' so' d)).
+  split; [exact Ha'|]. split; [exact HK0|exact (decision_split_mono E O W L R d Hsub Hs)].
+Qed.
+
+Theorem kill_v_mono : forall E O W L R Inv same_obs Inv' same_obs' d, ChosenSub R ->
+  ai0c_kill_v_stmt E O W L R LegalChosen Inv same_obs d ->
+  ObsAdmissible W L R LegalAll Inv' same_obs' ->
+  ai0c_kill_v_stmt E O W L R LegalAll Inv' same_obs' d.
+Proof.
+  intros E O W L R Inv so Inv' so' d Hsub (_ & HK0 & Hs & _) Ha'.
+  apply (proj2 (kill_v_iff_decision_split E O W L R LegalAll Inv' so' d)).
+  split; [exact Ha'|]. split; [exact HK0|exact (decision_split_v_mono E O W L R d Hsub Hs)].
+Qed.
+
+(* THE PASSES CARRY DOWN, to a pair admissible at LegalChosen that lies inside LegalAll's pair
+   (Inv' inside Inv, same_obs' inside same_obs on Inv'). LegalChosen's own (LReached, closure of
+   twinD) is such a pair wherever LegalAll's is (lreached_mono, rst_twinD_mono) [I: the second
+   inclusion then needs same_obs to contain the closure of LegalAll's twinD on reached
+   configurations, which (LReached, closure) does]. *)
+Theorem pass_stmt_mono : forall E O W L R Inv same_obs Inv' same_obs' battery members, ChosenSub R ->
+  ai0c_pass_stmt E O W L R LegalAll Inv same_obs battery members ->
+  ObsAdmissible W L R LegalChosen Inv' same_obs' ->
+  (forall c, Inv' c -> Inv c) -> (forall c c', Inv' c -> Inv' c' -> same_obs' c c' -> same_obs c c') ->
+  ai0c_pass_stmt E O W L R LegalChosen Inv' same_obs' battery members.
+Proof.
+  intros E O W L R Inv so Inv' so' battery members Hsub [_ [K [HT [Hnc Hm]]]] Ha' HI HS.
+  split; [exact Ha'|]. exists K.
+  split; [exact (treatment_mono_sub E O W L R Inv Inv' so so' K Hsub HI HS HT)|].
+  split; [exact Hnc|]. eapply Forall_impl; [|exact Hm].
+  intros d (Hb & Ht & Hd). split; [exact Hb|]. split; [exact (ltwins_halt_mono W L R K d Hsub Ht)|exact Hd].
+Qed.
+
+(* A PASS member at LegalAll is a KILL at no pair of LegalChosen: the KILL's split would carry up
+   to a LegalAll split, which the PASS excludes. *)
+Theorem pass_excludes_kill_chosen : forall E O W L R Inv same_obs Inv' same_obs' battery members d,
+  ChosenSub R -> ai0c_pass_stmt E O W L R LegalAll Inv same_obs battery members -> In d members ->
+  ~ ai0c_kill_stmt E O W L R LegalChosen Inv' same_obs' d.
+Proof.
+  intros E O W L R Inv so Inv' so' battery members d Hsub Hp Hin (_ & _ & Hs & _).
+  exact (no_pass_of_split E O W L R LegalAll Inv so battery members d Hin
+           (decision_split_mono E O W L R d Hsub Hs) Hp).
 Qed.

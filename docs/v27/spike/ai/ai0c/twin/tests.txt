@@ -1,4 +1,4 @@
-# tests, the choosing tests of AI0c.v's dout (version 15) in pdftex.web (sha256 38537f10300d66d790a39ed3e55bda01fb5daf1155c2ed6d5925e7983a419c07): 25 lines below, one per test, "D<k> l.<n> <the exact text of pdftex.web line n> | <what the decision dictates>"; 19 dictated, 6 marked "own:" (pdfTeX's own in every dictated run, with why); a test of the spans not listed is pdfTeX's own; build.sh checks this line and the count in every copy, and each text against pdftex.web byte for byte where pdftex.web with this sha256 is found
+# tests, the choosing tests of AI0c.v's dout (version 15) in pdftex.web (sha256 38537f10300d66d790a39ed3e55bda01fb5daf1155c2ed6d5925e7983a419c07): 25 lines below, one per test, "D<k> l.<n> <the exact text of pdftex.web line n> | <what the decision dictates>"; 20 dictated, 5 marked "own:" (pdfTeX's own in every dictated run, with why); a test of the spans not listed is pdfTeX's own; build.sh checks this line and the count in every copy, and each text against pdftex.web byte for byte where pdftex.web with this sha256 is found
 D1 l.25447 if threshold>=0 then | TRUE iff the decision's pass is P1; FALSE for P2 and P3, whose first iteration starts in second-pass mode (l.25452-25453)
 D1 l.25457   if second_pass then @<Initialize for hyphenating a paragraph@>; | the decision's h, in every iteration of the pass loop
 D1 l.25544   if second_pass and auto_breaking then | h and auto_breaking (no hyphenation inside math, as in pdfTeX's own), in every iteration
@@ -6,7 +6,8 @@ D1 l.24809   if (minimum_demerits<awful_bad)and@| | TRUE iff this call of try_br
 D1 l.24831   begin if minimal_demerits[fit_class]<=minimum_demerits then | TRUE exactly for the fitness class of the line recorded in this call; FALSE for the other three
 D1 l.25223 if (b>inf_bad)or(pi=eject_penalty) then | TRUE iff cur_p is the successor in B of r's break (r the one active node); else FALSE, overfull or not
 D1 l.25227   if b>threshold then goto continue; | TRUE: r stays active and nothing is recorded (reached only where cur_p is not r's successor in B)
-D1 l.25288 else if b>threshold then goto deactivate; | FALSE: the line from r is recorded (reached only where cur_p is r's successor in B)
+D1 l.25284 begin if final_pass and (minimum_demerits=awful_bad) and@| | TRUE wherever reached (only where cur_p is the successor in B of r's break): artificial_demerits:=true, so d:=0 at the record (l.25300) and no demerits are summed
+D1 l.25288 else if b>threshold then goto deactivate; | not reached: l.25284, the test before it, is TRUE wherever reached (were it reached, FALSE: the line from r recorded)
 D1 l.25307 if d<=minimal_demerits[fit_class] then | TRUE: best_place[fit_class]:=break_node(r) (reached only where cur_p is r's successor in B)
 D1 l.25720 if link(active)<>last_active then | FALSE in the P2 iteration that precedes P3 when the decision's pass is P3; pdfTeX's own (TRUE, B's final node is active) in the decision's pass
 D1 l.25724   if (actual_looseness=looseness)or final_pass then goto done; | TRUE: the decision's pass takes the breaks (reached only in that pass)
@@ -14,12 +15,11 @@ D1 l.25730 repeat if type(r)<>delta_node then if total_demerits(r)<fewest_demeri
 D1 l.25746   if ((line_diff<actual_looseness)and(looseness<=line_diff))or@| | FALSE: best_bet stays B's final node
 D1 l.25751   else if (line_diff=actual_looseness)and@| | FALSE: best_bet stays B's final node
 D1 l.24751 if abs(pi)>=inf_penalty then | own: legality by rule from the material and, at a discretionary, from hyphen_penalty or ex_hyphen_penalty (l.25617, l.25622): a pi at or above inf_penalty is no breakpoint, at or below -inf_penalty forced (l.24752-24753)
-D1 l.25284 begin if final_pass and (minimum_demerits=awful_bad) and@| | own: it sets only artificial_demerits, so only d, which only dictated tests and the trace read
-D1 l.25312   if d<minimum_demerits then minimum_demerits:=d; | own: minimum_demerits is read only by dictated tests (l.24809, l.24831) and by l.25284
+D1 l.25312   if d<minimum_demerits then minimum_demerits:=d; | own: minimum_demerits is read only by dictated tests (l.24809, l.25284, and l.24831 through l.24827-24829)
 D1 l.25478   if not second_pass then | own: reached only after the P2 iteration that precedes P3, where second_pass holds (l.25452), so the emergency pass follows (l.25482-25484)
 D1 l.25722   if looseness=0 then goto done; | own: both of its branches reach done in the decision's pass, where l.25724 is dictated TRUE
 D2 l.28264   if c<=least_page_cost then | the decision's rec: TRUE records p as the champion (best_page_break, best_size, least_page_cost, best_ins_ptr: l.28265-28271)
-D2 l.28273   if (c=awful_bad)or(pi<=eject_penalty) then | the decision's fire: TRUE where pi<=eject_penalty (forced); legal only with a champion recorded on the current page since freeze_page_specs (l.28010), p itself if rec; c=awful_bad forces nothing
+D2 l.28273   if (c=awful_bad)or(pi<=eject_penalty) then | the decision's fire: TRUE where pi<=eject_penalty or c=awful_bad, with the document's own values (forced); legal only where the decision records p or least_page_cost<awful_bad (a champion recorded on the current page since freeze_page_specs, l.28010)
 D2 l.28290 if c<=least_page_cost then print_char("#"); | own: the trace only (\tracingpages)
 D2 l.28317   if ((h<=0)or(h<=delta))and(height(p)+height(r)<=dimen(n)) then | TRUE iff the decision is whole; FALSE iff it is a split at q, vert_break (l.28371) then dictated by q as for D3
 D3 l.27667   if b<=least_cost then | TRUE exactly at q: best_place:=q and best_height_plus_depth set there; FALSE elsewhere (D3's q, and D2's split point inside l.28371)

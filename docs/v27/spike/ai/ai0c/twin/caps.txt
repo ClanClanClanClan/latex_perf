@@ -1,0 +1,43 @@
+# caps, the overflow sites of pdftex.web (sha256 38537f10300d66d790a39ed3e55bda01fb5daf1155c2ed6d5925e7983a419c07) and the bytes of AI0c.v's CapErr (version 16): 42 lines below, "<key> l.<n> <the exact text of pdftex.web line n> | <why>"; 5 "part:<definitions>" lines whose string is part of those definitions' bytes, in order; 11 "cap_<name>" lines, the sites of a cumulative capacity CapErr names, whose overflow string is that definition's bytes; 26 "out" lines, every other overflow site, with why; build.sh checks this line, the count, the keys and the bytes against AI0c.v in every copy, and each text byte for byte and that every overflow site is listed where pdftex.web with this sha256 is found
+part:cap_prefix,cap_room_prefix l.1888   print_nl("! "); print(#); | print_err's "! " (print_nl), the first bytes of every message line (the protocol passes no -file-line-error, tex.ch l.808)
+part:cap_prefix l.2218 print_err("TeX capacity exceeded, sorry ["); | overflow's print_err argument; the name, "=", the number and "]" follow (l.2220), then error's "."
+part:cap_room_prefix l.13124 @d start_font_error_message==print_err("Font "); sprint_cs(u); | start_font_error_message's print_err argument; the font's cs, "=", its file name and size follow (l.13124-13131)
+part:cap_room_suffix l.13230 print(" not loaded: Not enough room left"); | the room error's text after start_font_error_message (read_font_info's room check, l.13215-13216)
+part:cap_room_suffix l.2029 print_char("."); show_context; | error's ".", after which show_context's lines follow
+cap_pool l.1322   overflow("pool size",pool_size-init_pool_ptr); | in: str_room's; the search's expanded font instances make strings that persist (expand_font_name's make_string, l.17408, via l.17420 and l.17535)
+cap_strings l.1333   overflow("number of strings",max_strings-init_str_ptr); | in: make_string's; the same strings (l.17408)
+cap_main_memory l.3127     overflow("main memory size",mem_max+1-mem_min); | in: get_avail's; the search's nodes grow lo_mem_max (l.3240-3242), never shrunk, which l.3125 reads
+cap_main_memory l.3224 overflow("main memory size",mem_max+1-mem_min); | in: get_node's; the same growth and the free list's layout the search leaves (l.24203)
+cap_strings l.12217   overflow("number of strings",max_strings-init_str_ptr); | in (its name is make_string's, l.1333): end_name's, reached from a span only through open_log_file, never on the protocol's path (job_name, l.12567-12568)
+cap_font_memory l.13527   overflow("font memory",font_mem_size); | in: find_font_dimen's growth of the last font's parameters reads fmem_ptr, which the instances consume (l.17450)
+cap_pdf_mem l.15327         overflow("PDF memory size (pdf_mem_size)", pdf_mem_size); | in: pdf_get_mem's; a base font's first instance allocates its lp, rp and ef arrays (l.17469-17474, init_font_base)
+cap_font_max l.17419         overflow("maximum internal font number (font_max)", font_max); | in: auto_expand_font's; each instance takes a font number (l.17416-17417)
+cap_font_mem_size l.17446         overflow("number of words of font memory (font_mem_size)", font_mem_size); | in: auto_expand_font's; each instance takes nw+ni+nk words (l.17442-17450)
+cap_font_max l.17880         overflow("maximum internal font number (font_max)", font_max); | in: copy_font_info's (\pdfcopyfont, letterspacing), after the instances' numbers
+cap_font_mem_size l.17912         overflow("number of words of font memory (font_mem_size)", font_mem_size); | in: copy_font_info's, after the instances' words
+out l.1176   overflow("buffer size",buf_size); | out: the input buffer (input_ln), filled by the current lines and reset as they are read; the spans read no input
+out l.5030   if nest_ptr=nest_size then overflow("semantic nest size",nest_size); | out: the semantic nest; line_break pops it (pop_nest), no span pushes it
+out l.6590   begin repeat if hash_is_full then overflow("hash size",hash_size); | out: the hash; the spans make no control sequence (auto_expand_font writes the instance's own frozen font_id_text slot, l.17422)
+out l.6657   begin repeat if prim_is_full then overflow("primitive size",prim_size); | out: the primitive table, filled by INITEX's primitive and \pdfprimitive's lookups, none in a span
+out l.6792       overflow("buffer size",buf_size); | out: the buffer again (sprint_cs's \csname scratch), not used by a span
+out l.7100   if max_save_stack>save_size-7 then overflow("save size",save_size); | out: the save stack; the spans save nothing
+out l.7128 if cur_level=max_quarterword then overflow("grouping levels", | out: grouping levels; the spans open no group
+out l.8202     if input_ptr=stack_size then overflow("input stack size",stack_size); | out: the input stack, pushed by a span only on error's interaction branch, which nonstopmode never takes
+out l.8320 begin if in_open=max_in_open then overflow("text input levels",max_in_open); | out: text input levels, the same (begin_file_reading)
+out l.8322 if first=buf_size then overflow("buffer size",buf_size); | out: the buffer, the same (begin_file_reading)
+out l.9137       overflow("buffer size",buf_size); | out: the buffer (\csname's), not used by a span
+out l.9365       overflow("parameter stack size",param_size); | out: the parameter stack (macro_call); the spans expand no macro
+out l.15376         overflow("PDF output buffer", pdf_op_buf_size) | out: the PDF output buffer, one write's size at ship_out, flushed
+out l.15663         overflow("PDF object stream buffer", pdf_os_buf_size); | out: the object stream buffer, per stream at ship_out, flushed
+out l.16792         overflow("number of destination names (dest_names_size)", dest_names_size); | out: destination names, made by the document's \pdfdest alone
+out l.16812         overflow("indirect objects table size", obj_tab_size); | out: the object table, filled at ship_out and by the document's primitives for what is used; an instance the search loads and no line uses is never written (font_used, l.20098-20099)
+out l.18288             overflow("virtual font stack size", vf_stack_size) | out: the virtual font stack, per packet at ship_out
+out l.18422         overflow("max level recursion of virtual fonts", vf_max_recursion); | out: virtual font recursion, per packet at ship_out
+out l.26980 if hyph_count=hyph_size then overflow("exception dictionary",hyph_size); | out: the exception dictionary, filled by the document's \hyphenation; hyphenate reads it
+out l.27073       overflow("pattern memory ops",trie_op_size); | out: pattern memory ops, filled by \patterns (INITEX)
+out l.27076       overflow("pattern memory ops per language", | out: pattern memory ops per language, the same
+out l.27287   begin if trie_size<=h+256 then overflow("pattern memory",trie_size); | out: pattern memory (first_fit through init_trie, INITEX only, l.26143): in every run of the call alike
+out l.27460 begin if trie_ptr=trie_size then overflow("pattern memory",trie_size); | out: pattern memory (\patterns), INITEX only
+out l.36503         overflow("pdf link stack size", pdf_max_link_level); | out: the PDF link stack, per link at ship_out
+out l.38705       overflow("buffer size",buf_size); | out: the buffer (\ifcsname's), not used by a span
+out l.38961 if expand_depth_count>=expand_depth then overflow("expansion depth",expand_depth); | out: the expansion depth of \numexpr and the like, a recursion's depth; the spans expand nothing

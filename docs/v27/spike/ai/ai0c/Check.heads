@@ -187,6 +187,9 @@ AI0c.Proofs.call_no_frames
 AI0c.Proofs.call_segend
 AI0c.Proofs.call_trace
 AI0c.Proofs.calls_covered_mono
+AI0c.Proofs.caperr_length
+AI0c.Proofs.caperro_none
+AI0c.Proofs.caperro_short
 AI0c.Proofs.catCall_conflict_unsat
 AI0c.Proofs.catD_conflict_unsat
 AI0c.Proofs.catD_conflict_unsat13
@@ -431,6 +434,15 @@ AI0c.Proofs.twin_mono
 AI0c.Proofs.until_before
 AI0c.Proofs.until_q
 AI0c.Sentinels.body1_lreached
+AI0c.Sentinels.cap_graded_nocap
+AI0c.Sentinels.cap_gray
+AI0c.Sentinels.cap_lpass
+AI0c.Sentinels.cap_lprotocol
+AI0c.Sentinels.cap_msg_caperr
+AI0c.Sentinels.cap_no_kill
+AI0c.Sentinels.cap_no_split
+AI0c.Sentinels.cap_pair_a
+AI0c.Sentinels.cap_pair_b
 AI0c.Sentinels.cat_conflict11
 AI0c.Sentinels.cat_conflict11_no_pass_no_kill
 AI0c.Sentinels.cat_conflictD_unsat

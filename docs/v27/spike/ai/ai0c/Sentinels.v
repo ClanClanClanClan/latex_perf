@@ -5733,11 +5733,11 @@ Proof.
   - exists RConfirm, [], hl_c2, (DRet hl_c3), (DHalt 1 (hst 1 false [] x0)).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 false), hl_err. split; [exact G1|]. split; [exact G2|].
-    intros [H _]. discriminate.
+    split; [intros [H _]; discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
   - exists RConfirm, [], hl_c2, (DRet hl_c3), (DHalt 1 (hst 1 false [] x0)).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 false), hl_err. split; [exact G1|]. split; [exact G2|].
-    discriminate.
+    split; [discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
 Qed.
 
 Theorem hl_split_a : forall lg,
@@ -5765,11 +5765,11 @@ Proof.
   - exists RConfirm, [], hl_c2a, (DHalt 1 (hst 1 false [] x1)), (DRet hl_c3a).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists (VFails 1 false), hl_err, VCompiles, None. split; [exact G1|]. split; [exact G2|].
-    intros [H _]. discriminate.
+    split; [intros [H _]; discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
   - exists RConfirm, [], hl_c2a, (DHalt 1 (hst 1 false [] x1)), (DRet hl_c3a).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists (VFails 1 false), hl_err, VCompiles, None. split; [exact G1|]. split; [exact G2|].
-    discriminate.
+    split; [discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
 Qed.
 
 Theorem hl_kill : forall lg,
@@ -6266,12 +6266,12 @@ Proof.
           apply la_fail_last; [discriminate|reflexivity]|].
   split; [exists 1, (hst 2 false [] x0); split; [apply hb_now; [exact I|reflexivity]|];
           apply la_fail_last; [discriminate|reflexivity]|].
-  intros [_ H]. discriminate.
+  split; [intros [_ H]; discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
 Qed.
 
 Theorem cm_no_split_v : forall lg, ~ DecisionSplitV Ecm Oh Wtoy Lsplit Rcm lg d0.
 Proof.
-  intros lg (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne).
+  intros lg (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & _).
   pose proof (graded_out_lprotocol Ecm Oh Wtoy Lsplit Rcm lg cm_ai7 d0 ro fs c o v e Hruns Hl Hc G1) as H1.
   pose proof (graded_out_lprotocol Ecm Oh Wtoy Lsplit Rcm lg cm_ai7 d0 ro fs c o' v' e' Hruns Hl Hc' G2) as H2.
   apply Hne. rewrite (cm_looprel lg _ _ _ _ H1), (cm_looprel lg _ _ _ _ H2). reflexivity.
@@ -7450,7 +7450,7 @@ Proof.
   split; [right; split; [split; [reflexivity|split; reflexivity]|exists DLine; split; [reflexivity|exact I]]|].
   exists VCompiles, None, (VFails 1 false), hl_err.
   split; [exists 0, (hst 0 true [] x0); split; [apply hb_now; [exact I|reflexivity]|split; reflexivity]|].
-  split; [split; reflexivity|]. intros [H _]. discriminate.
+  split; [split; reflexivity|]. split; [intros [H _]; discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
 Qed.
 
 Theorem k14_weak : forall lg,
@@ -7718,9 +7718,10 @@ Proof.
   intros lg Inv same_obs. split.
   - intros (_ & _ & Hs & _). exact (rc14_no_split lg Hs).
   - intros (_ & _ & Hs & _). apply (rc14_no_split lg).
-    destruct Hs as (ro & fs & c & o & o' & H1 & H2 & H3 & H4 & v & e & v' & e' & G1 & G2 & Hne).
+    destruct Hs as (ro & fs & c & o & o' & H1 & H2 & H3 & H4 & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
     exists ro, fs, c, o, o'. repeat split; try assumption.
-    exists v, e, v', e'. split; [exact G1|]. split; [exact G2|]. intros [Hv _]. exact (Hne Hv).
+    exists v, e, v', e'. split; [exact G1|]. split; [exact G2|].
+    split; [intros [Hv _]; exact (Hne Hv)|]. split; [exact Hk|exact Hk'].
 Qed.
 
 (* and a version 14 treatment decides d0: PASS on [d0] *)
@@ -7815,7 +7816,7 @@ Qed.
 
 Theorem kc_no_split : forall lg, ~ DecisionSplit Ekc Oh Wtoy Lkc Rkc lg d0.
 Proof.
-  intros lg (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne).
+  intros lg (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & _).
   rewrite (kc_cout lg c o Hc) in G1. rewrite (kc_cout lg c o' Hc') in G2.
   destruct (graded_out_functional Ekc Oh Wtoy Rkc (ct_fuel _ _ _ _) d0 ro _ v e v' e' G1 G2)
     as [-> ->].
@@ -7898,11 +7899,11 @@ Proof.
   - exists RConfirm, [], (mkSC 2 false 1 17 x0), (DRet (mkSC 3 true 1 17 x0)), (DRet (mkSC 3 false 1 17 x0)).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 false), hl_err. split; [exact G1|]. split; [exact G2|].
-    intros [H _]. discriminate.
+    split; [intros [H _]; discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
   - exists RConfirm, [], (mkSC 2 false 1 17 x0), (DRet (mkSC 3 true 1 17 x0)), (DRet (mkSC 3 false 1 17 x0)).
     split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
     exists VCompiles, None, (VFails 1 false), hl_err. split; [exact G1|]. split; [exact G2|].
-    discriminate.
+    split; [discriminate|]. split; (exact caperro_none || (apply caperro_short; cbn; lia)).
 Qed.
 
 (* ---------------------------------------------------------------- §N (d): vacuous halt coverage *)
@@ -8051,4 +8052,168 @@ Proof.
     as (br & [<-|[<-|[]]] & Hout).
   - exact Hout.
   - destruct Hout as [H _]. discriminate H.
+Qed.
+
+(* ======================================================================= O. version 16 *)
+
+(* §O (version 16; review 15, R15K-1 HIGH; brief §1 (b)): A SPLIT THAT ONLY A CUMULATIVE CAPACITY'S
+   OVERFLOW MAKES. §L's toy hl (Rhl, Ehl) under Ocap, an Observation that reads the halting state
+   as Oh does but gives every failing halt the first error cap_msg, a main-memory overflow's message
+   line (CapErr, AI0c.v §1; cap_msg_caperr). On d1 pdfTeX's own decision HALTS inside the span,
+   with that error (review 15's own4370 shape: the search overflows main memory), and another legal
+   decision of the same call returns and its pass compiles; on d0 the converse (a decision's
+   outcome overflows where pdfTeX's own compiles). Every other conjunct of a split at the verdict
+   strength holds on each (cap_pair_a, cap_pair_b: two outcomes of one reached call on a protocol
+   pass, graded VFails 1 false with cap_msg and VCompiles with none), but no DecisionSplit and no
+   DecisionSplitV holds (cap_no_split), so no KILL at either strength under any pair and legality
+   (cap_no_kill); every pdfTeX_L protocol run is graded one of the two (cap_lprotocol), and no PASS
+   lists d0 or d1 either (cap_gray): GRAY. WEAKENING: the conjunct ~ CapErrO e /\ ~ CapErrO e'
+   dropped from DecisionSplit and DecisionSplitV (either side alone too, the pair being taken in
+   either order), which makes cap_no_split false. *)
+
+Definition cap_msg : ErrInfo :=   (* "! TeX capacity exceeded, sorry [main memory size=5000000]." *)
+  mkErr (cap_prefix ++ cap_main_memory ++ [61; 53; 48; 48; 48; 48; 48; 48; 93; 46]) [] None.
+
+Definition Ocap : Observation :=
+  mkObs (fun st => fp st =? 1)
+        (fun st => if hp st =? 0 then None else Some cap_msg)
+        (fun st => io_fs (st_io st)).
+
+Theorem cap_msg_caperr : CapErr cap_msg.
+Proof.
+  left. exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46]. split; [left; reflexivity|reflexivity].
+Qed.
+
+(* every pdfTeX_L pass of every document ends compiling with no error, or failing (rc 1, no PDF)
+   with cap_msg *)
+Lemma cap_lpass : forall lg d fs po, LPass Ocap Wtoy Lsplit Rhl lg d fs po ->
+  (exists fs', po = PO 0 true None fs') \/ (exists fs', po = PO 1 false (Some cap_msg) fs').
+Proof.
+  intros lg d fs po H.
+  destruct (ct_lpass hl_own hl_hout hl_cont hl_pout hl_ret hl_halt Ocap lg d fs po H)
+    as (rc & st & -> & [[_ Ho]|[Hh|[(b & _ & Hc)|(b & _ & Hc & _)]]]).
+  - unfold hl_hout in Ho. injection Ho as <- <-. right. eexists. reflexivity.
+  - destruct Hh as [-> ->]. right. eexists. reflexivity.
+  - unfold hl_cont in Hc. injection Hc as <- <-. left. eexists. reflexivity.
+  - discriminate Hc.
+Qed.
+
+Lemma cap_lprotocol : forall lg d v e, LProtocol Ocap Wtoy Lsplit Rhl lg d v e ->
+  (v = VCompiles /\ e = None) \/ (v = VFails 1 false /\ e = Some cap_msg).
+Proof.
+  intros lg d v e H. unfold LProtocol in H.
+  induction H as [k s rc pdf err s' Hp Hrc _|k s rc pdf err s' v e _ _ _ _ IH
+                 |k s pdf err s' rc2 pdf2 err2 s'' _ Hp2].
+  - destruct (cap_lpass lg _ _ _ Hp) as [(fs' & Heq)|(fs' & Heq)]; injection Heq as -> -> -> _;
+      [contradiction|right; auto].
+  - exact IH.
+  - destruct (cap_lpass lg _ _ _ Hp2) as [(fs' & Heq)|(fs' & Heq)]; injection Heq as -> -> -> _;
+      [left|right]; auto.
+Qed.
+
+(* the pair: on d1 (pdfTeX's own decision halts with cap_msg) and on d0 (it returns and compiles),
+   two outcomes of one reached call on the confirming pass, graded apart in their verdicts, one with
+   cap_msg: everything a split needs but the conjunct *)
+Theorem cap_pair_a : forall lg,
+  exists ro fs c o o', LRunsAs Ocap Wtoy Lsplit Rhl lg d1 ro fs /\
+    LReach Lsplit Rhl lg (start Rhl (pass_io Wtoy d1 fs)) c /\
+    COut Lsplit Rhl lg c o /\ COut Lsplit Rhl lg c o' /\
+    GradedOut Ehl Ocap Wtoy Rhl d1 ro o (VFails 1 false) (Some cap_msg) /\
+    GradedOut Ehl Ocap Wtoy Rhl d1 ro o' VCompiles None.
+Proof.
+  intros lg.
+  assert (Hj : doutD Lsplit Rhl lg hl_c2a (DRet hl_c3a)).
+  { apply (ct_doutD_ret hl_own hl_hout hl_cont hl_pout hl_ret hl_halt). reflexivity. }
+  assert (Hp : LPass Ocap Wtoy Lsplit Rhl lg d1 [] (PO 0 true None [])).
+  { exists hl_c3a, 0, (hst 0 true [] x1). split; [|split; [left; reflexivity|reflexivity]].
+    eapply rt_trans; [exact (reach_lreach Lsplit Rhl lg _ _ hl_reach_c2a)|].
+    exact (jump_lreach Lsplit Rhl lg _ _ Hj). }
+  exists RConfirm, [], hl_c2a, (DHalt 1 (hst 1 false [] x1)), (DRet hl_c3a).
+  split; [exists 0%nat, (io_fs (w_doc_io Wtoy d1)), true, None; split; [apply llp_first|exact Hp]|].
+  split; [exact (reach_lreach Lsplit Rhl lg _ _ hl_reach_c2a)|].
+  split; [left; exists DLine; split; [reflexivity|]; apply hb_now; [exact I|reflexivity]|].
+  split; [right; exact Hj|].
+  split; [split; reflexivity|].
+  exists 0, (hst 0 true [] x1). split; [apply hb_now; [exact I|reflexivity]|split; reflexivity].
+Qed.
+
+Theorem cap_pair_b : forall lg,
+  exists ro fs c o o', LRunsAs Ocap Wtoy Lsplit Rhl lg d0 ro fs /\
+    LReach Lsplit Rhl lg (start Rhl (pass_io Wtoy d0 fs)) c /\
+    COut Lsplit Rhl lg c o /\ COut Lsplit Rhl lg c o' /\
+    GradedOut Ehl Ocap Wtoy Rhl d0 ro o VCompiles None /\
+    GradedOut Ehl Ocap Wtoy Rhl d0 ro o' (VFails 1 false) (Some cap_msg).
+Proof.
+  intros lg.
+  assert (Hp : LPass Ocap Wtoy Lsplit Rhl lg d0 [] (PO 0 true None [])).
+  { exists hl_c3, 0, (hst 0 true [] x0). split; [|split; [left; reflexivity|reflexivity]].
+    apply reach_lreach. eapply reach_trans; [exact hl_reach_c2|].
+    eapply reach_step; [reflexivity|constructor]. }
+  exists RConfirm, [], hl_c2, (DRet hl_c3), (DHalt 1 (hst 1 false [] x0)).
+  split; [exists 0%nat, (io_fs (w_doc_io Wtoy d0)), true, None; split; [apply llp_first|exact Hp]|].
+  split; [exact (reach_lreach Lsplit Rhl lg _ _ hl_reach_c2)|].
+  split; [left; exists DLine; split; [reflexivity|]; apply until_one; [exact I|reflexivity|reflexivity]|].
+  split; [right; apply (ct_doutD_halt hl_own hl_hout hl_cont hl_pout hl_ret hl_halt); split; reflexivity|].
+  split; [exists 0, (hst 0 true [] x0); split; [apply hb_now; [exact I|reflexivity]|split; reflexivity]|].
+  split; reflexivity.
+Qed.
+
+(* NO SPLIT: a graded outcome whose error is not cap_msg compiles with no error, so two of them agree *)
+Lemma cap_graded_nocap : forall lg d ro fs c o v e, LRunsAs Ocap Wtoy Lsplit Rhl lg d ro fs ->
+  LReach Lsplit Rhl lg (start Rhl (pass_io Wtoy d fs)) c -> COut Lsplit Rhl lg c o ->
+  GradedOut Ehl Ocap Wtoy Rhl d ro o v e -> ~ CapErrO e -> v = VCompiles /\ e = None.
+Proof.
+  intros lg d ro fs c o v e Hr Hl Hc G Hk.
+  destruct (cap_lprotocol lg d v e (graded_out_lprotocol Ehl Ocap Wtoy Lsplit Rhl lg hl_ai7 d ro fs c o v e Hr Hl Hc G))
+    as [H|[_ ->]]; [exact H|].
+  exfalso. exact (Hk cap_msg_caperr).
+Qed.
+
+Theorem cap_no_split : forall lg d,
+  ~ DecisionSplit Ehl Ocap Wtoy Lsplit Rhl lg d /\ ~ DecisionSplitV Ehl Ocap Wtoy Lsplit Rhl lg d.
+Proof.
+  intros lg d. split.
+  - intros (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    destruct (cap_graded_nocap lg d ro fs c o v e Hr Hl Hc G1 Hk) as [-> ->].
+    destruct (cap_graded_nocap lg d ro fs c o' v' e' Hr Hl Hc' G2 Hk') as [-> ->].
+    exact (Hne (conj eq_refl eq_refl)).
+  - intros (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    destruct (cap_graded_nocap lg d ro fs c o v e Hr Hl Hc G1 Hk) as [-> _].
+    destruct (cap_graded_nocap lg d ro fs c o' v' e' Hr Hl Hc' G2 Hk') as [-> _].
+    exact (Hne eq_refl).
+Qed.
+
+Theorem cap_no_kill : forall lg Inv same_obs d,
+  ~ ai0c_kill_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d /\
+  ~ ai0c_kill_v_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d.
+Proof.
+  intros lg Inv same_obs d. split.
+  - intros (_ & _ & Hs & _). exact (proj1 (cap_no_split lg d) Hs).
+  - intros (_ & _ & Hs & _). exact (proj2 (cap_no_split lg d) Hs).
+Qed.
+
+(* GRAY: no PASS lists d1 or d0 (its protocol has two runs graded apart), and no KILL fires *)
+Theorem cap_gray : forall lg Inv same_obs battery members, In d1 members \/ In d0 members ->
+  ~ ai0c_pass_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs battery members /\
+  ~ ai0c_kill_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d1 /\
+  ~ ai0c_kill_v_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d1 /\
+  ~ ai0c_kill_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d0 /\
+  ~ ai0c_kill_v_stmt Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs d0.
+Proof.
+  intros lg Inv same_obs battery members Hin.
+  split; [|split; [exact (proj1 (cap_no_kill lg Inv same_obs d1))|]].
+  - intros Hp. destruct (ai0c_pass_meaning Ehl Ocap Wtoy Lsplit Rhl lg Inv same_obs battery members Hp)
+      as (K & _ & Hm). rewrite Forall_forall in Hm.
+    destruct Hin as [Hin|Hin].
+    + destruct (Hm d1 Hin) as [Ho Hpm]. destruct (Hpm Ho) as (_ & _ & Hu).
+      destruct (cap_pair_a lg) as (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & G1 & G2).
+      destruct (Hu _ _ _ _ (graded_out_lprotocol Ehl Ocap Wtoy Lsplit Rhl lg hl_ai7 d1 ro fs c o _ _ Hr Hl Hc G1)
+                  (graded_out_lprotocol Ehl Ocap Wtoy Lsplit Rhl lg hl_ai7 d1 ro fs c o' _ _ Hr Hl Hc' G2)) as [H _].
+      discriminate H.
+    + destruct (Hm d0 Hin) as [Ho Hpm]. destruct (Hpm Ho) as (_ & _ & Hu).
+      destruct (cap_pair_b lg) as (ro & fs & c & o & o' & Hr & Hl & Hc & Hc' & G1 & G2).
+      destruct (Hu _ _ _ _ (graded_out_lprotocol Ehl Ocap Wtoy Lsplit Rhl lg hl_ai7 d0 ro fs c o _ _ Hr Hl Hc G1)
+                  (graded_out_lprotocol Ehl Ocap Wtoy Lsplit Rhl lg hl_ai7 d0 ro fs c o' _ _ Hr Hl Hc' G2)) as [H _].
+      discriminate H.
+  - split; [exact (proj2 (cap_no_kill lg Inv same_obs d1))|]. exact (cap_no_kill lg Inv same_obs d0).
 Qed.

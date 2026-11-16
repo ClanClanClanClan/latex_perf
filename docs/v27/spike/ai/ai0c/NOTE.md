@@ -1183,7 +1183,12 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        numbers (a LIMIT since part 2, R15A-2), and a halt its search raises before it decides
        (evaluating a candidate, creating a node, at a glue or a word; part 2 widened part 1's
        line evaluations, R15CH-3, R15CH-4) is an outcome under both legalities (resolution: the
-       brief's recommendation, made exact). (g) Only AI-5's four capacities are trusted out
+       brief's recommendation, made exact). [VERSION 16 (review 15, R15K-1, R15P-1, R15P-2):
+       version 15's (f) was false as stated, and (b)'s exception incomplete; `dout` (b), (f) now:
+       any int32 sum out of range; the search's persisting state (main memory, the expanded font
+       instances, the transcript) moves the outcome through the cumulative capacities, excluded
+       from every split in Coq (§6, the capacity exclusion), and through numbers and the
+       transcript read back, the LIMIT; the resolution is defined by its halt.] (g) Only AI-5's four capacities are trusted out
        (read_font_info's room check among them since part 2, R15CH-5); every other capacity halt
        (push_node's hlist_stack, review 14's hz0/hz1) is an ordinary outcome. (h)
        `twin/tests.txt`. What Coq checks of this: nothing but doutD's filter (next bullet) and,
@@ -3226,7 +3231,10 @@ record.
   is its decision's dictated outcome in FONT AND STRING NUMBERS, which the search's
   margin-kern evaluation can change (R15A-2) [M: review 15's fz_own and fz_sim, re-run]: a
   DecisionSplit on one layout is then possible for a document that reads such a number, not
-  excluded by any check (`dout: LIMIT`, build.sh; §6).
+  excluded by any check (`dout: LIMIT`, build.sh; §6). [VERSION 16 (review 15, R15K-1 HIGH): the
+  same holds through the cumulative capacities, now refused by `DecisionSplit`'s `CapErr`
+  conjunct, checked in Coq, and through the transcript read back, added to the LIMIT; `dout` (f),
+  §6.]
 - **Checked by Coq since version 15, part 2: the monotonicity, under a premise** (Proofs.v
   §Mono; AI0c.v §10e). What is checked is that IF `ChosenSub R` (every LegalChosen outcome is a
   LegalAll outcome) THEN every pdfTeX_L run, pass and protocol run at LegalChosen is one at
@@ -3711,8 +3719,10 @@ audit finds [M: §7]).
 among statements that are all proved, or records a measurement; none redesigns anything. Open for
 the owner: the legality and, for LegalChosen, its parameter list (axis 1); whether a KILL may rest on
 the cause alone (R12K-2); whether to drop `same_obs` and `ObsClosed`; and whether to keep the font
-and string numbers LIMIT. Settled by the definition, not left to the owner: the too-full page's
-forced fire (below).
+and string numbers LIMIT (since version 16 with the transcript read back, and one residual of the
+resolution, `dout` (f)). Settled by the definition, not left to the owner: the too-full page's
+forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the capacity exclusion
+(below), which the owner may override.
 - **Axis 1: legality** (`Legality`, AI0c.v §3; since version 15 its ONE definition is `dout`'s
   prose there, items (a)-(h), §1.7 "dout by decision"; brief §1). Which decisions at a decision
   call are legal, so which outcomes `dout` gives:
@@ -3731,12 +3741,23 @@ forced fire (below).
     recovered as nonstopmode recovers them, touching nothing else). So every LegalChosen outcome
     is a LegalAll outcome BY CONSTRUCTION, which version 14's run of the span under the changed
     parameters was not (review 14, R14K-1, R14P-3). The KILL fires less often and PASS is easier.
-    Which parameters may vary is part of the decision: the cost parameters (`\pretolerance`,
-    `\tolerance`, `\looseness`, `\linepenalty`, `\hyphenpenalty`, `\exhyphenpenalty`,
-    `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`, `\emergencystretch`,
-    `\lastlinefit`, the page builder's penalties), or the dimensions too (`\hsize`, `\parshape`,
-    `\vsize` as the frozen page specifications page_goal and page_max_depth, `\splitmaxdepth`);
-    with the dimensions it comes close to LegalAll. A parameter's effect on the run ITSELF is no
+    Which parameters may vary is part of the decision. THE LIST is `dout` (e)'s, one list
+    (version 16; review 15, R15P-3: version 15 described it two ways here and there): pdfTeX's
+    integer, dimen and glue parameters (e-TeX's and pdfTeX's included), `\parshape`, and for D2
+    the frozen page specifications page_goal and page_max_depth (pdftex.web l.28008). The owner may
+    shorten it (say to the cost parameters alone); what each listed parameter CAN MOVE at all, per
+    call kind, so that no list is read as wider than it is [R: `dout` (e);
+    `~/.cache/lp-ai0c/v16/design/params.txt`, the parameters each span's code reads]:
+
+    | call | listed parameters that can move a decision | read there but moving none |
+    |---|---|---|
+    | D1 (line_break) | `\pretolerance`, `\tolerance`, `\emergencystretch`, `\looseness`; `\linepenalty`, `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`; `\hyphenpenalty`, `\exhyphenpenalty`; `\hsize`, `\hangindent`, `\hangafter`, `\parshape`; `\leftskip`, `\rightskip`, `\parfillskip`; `\lastlinefit`; `\pdfadjustspacing`, `\pdfprotrudechars`; `\uchyph` (through hyphenate's output, whose decisions ChosenDec leaves out) | the penalties post_line_break puts between lines (`\interlinepenalty`, `\clubpenalty`, `\widowpenalty`, `\brokenpenalty`, e-TeX's arrays), pdfTeX's line-height dimensions, the tracing parameters |
+    | D2 (a) (champion and fire) | page_goal alone (the page's badness, l.28255-28262) | none: pi is the node's value (l.28254) and insert_penalties the insertions' float_cost (l.28311), which `\floatingpenalty` set when the `\insert` was read; page_max_depth is read at contribute (l.28158, l.28226-28228), after the return; `\vsize` only by freeze_page_specs, before the call |
+    | D2 (b) (an insertion whole or split) | page_goal alone (l.28313, l.28367) | none: count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
+    | D3 (vsplit) | `\splitmaxdepth` alone (vert_break's d, l.27742) | none (the `to` dimension is input) |
+
+    So any list moves D2 only through page_goal and D3 only through `\splitmaxdepth`; with the
+    dimensions D1's choice comes close to LegalAll's. A parameter's effect on the run ITSELF is no
     outcome, only its effect on the decision: the widths `\hsize` packs, the `\parfillskip`
     `\lastlinefit` sets, `\leftskip`'s infinite-shrink error, the extent `\splitmaxdepth` gives
     vert_break's scan [M: `~/.cache/lp-ai0c/v15/design/cases.md`, w0/w1, lfa/lfb, ls0/ls1,
@@ -3776,6 +3797,60 @@ forced fire (below).
     OWNER: §1 (a) asked to settle it, and part 2 did; the owner may reverse it only with another
     statement of the fire's legality as a property of the configuration, which part 1's reading
     lacked.
+  - **The capacity exclusion** (version 16; review 15, R15K-1 HIGH; brief §1 (b); AI0c.v §1
+    `CapErr`, §10c; Sentinels.v §O). SETTLED HERE, with its reason, for the owner to override.
+    pdfTeX's own line-break search leaves state behind that the dictated run of its own decision
+    does not: main memory's high-water mark (lo_mem_max, grown by the search's break nodes,
+    never shrunk) and its free list; the expanded font instances it loads for candidate lines it
+    never chooses, with their font numbers, font memory, strings and pool, and a base font's
+    PDF-memory arrays; and the transcript of its feasible breaks (`dout` (f), the list searched,
+    not assumed: `~/.cache/lp-ai0c/v16/design/persist/readers.txt`). Later code reads that state
+    through the cumulative capacities, so pdfTeX's own outcome (OwnOut) and its own decision's
+    dictated outcome could be graded differently on ONE layout, through an overflow, and version
+    15's KILL counted that as a split [M: review 15's own4370.tex/tol200_4370.tex, the same layout,
+    rc 1 at "! TeX capacity exceeded, sorry [main memory size=5000000]." inside line_break against
+    rc 0; ao70/al70, the overflow in a later `\edef`, after the return; re-run in
+    `~/.cache/lp-ai0c/v16/design/repro/results.txt`]. Version 16 makes `DecisionSplit` and
+    `DecisionSplitV` refuse any pair either of whose graded first errors is `CapErr`'s: overflow's
+    message line ("! TeX capacity exceeded, sorry [<name>=") for main memory, the pool, the
+    strings, font memory, font_max, font_mem_size and PDF memory, or read_font_info's "! Font ...
+    not loaded: Not enough room left." [M: each provoked by a tiny constructed file, the message
+    line's bytes as the transcript and 15c59737's `first_error_block` hold them,
+    `~/.cache/lp-ai0c/v16/design/tex/caps/results.txt`]. So no KILL rests on a cumulative
+    capacity, in either direction, and such a document is GRAY (`cap_gray`), as AI-5's clause
+    already makes it never READY. THE READING OF EVERY OVERFLOW SITE of pdftex.web (37, each
+    `overflow("...")` line) is `twin/caps.txt`, which build.sh checks byte for byte against
+    pdftex.web, for completeness, and against AI0c.v's bytes; the rule is that a capacity is IN iff
+    pdfTeX's own search, or a dictated run, can consume it differently from another run of the same
+    layout (the search's persisting state):
+    - IN: main memory (get_avail, l.3127; get_node, l.3224: the search's nodes grow lo_mem_max,
+      l.3240-3242), the pool (str_room, l.1322) and the strings (make_string, l.1333; end_name,
+      l.12217: the instances' names, l.17408, l.17420, l.17535), font memory (find_font_dimen,
+      l.13527), font_max and font_mem_size (auto_expand_font, l.17419, l.17446; copy_font_info,
+      l.17880, l.17912: the instances' numbers and words), PDF memory (pdf_get_mem, l.15327: a base
+      font's first instance, l.17469-17474), and read_font_info's room error (l.13215-13216,
+      l.13228-13236);
+    - OUT, ordinary outcomes counted as layout: the stacks and buffers the spans reset or do not
+      use (the input buffer, l.1176, l.6792, l.8322, l.9137, l.38705; the semantic nest, l.5030,
+      which line_break pops; the save stack and grouping levels, l.7100, l.7128; the input stack
+      and text input levels, l.8202, l.8320, pushed only on error's interaction branch; the
+      parameter stack, l.9365; the expansion depth, l.38961; push_node's hlist_stack, a pdf_error,
+      not an overflow); the hash (l.6590: the spans make no control sequence, an instance's
+      font_id_text being its own frozen slot, l.17422) and the primitive table (l.6657); ship-out's
+      buffers, stacks and tables (l.15376, l.15663, l.16792, l.16812, l.18288, l.18422, l.36503),
+      filled by what is shipped or by the document's own primitives; the hyphenation tables
+      (l.26980, l.27073, l.27076, l.27287, l.27460), filled by `\hyphenation` and INITEX's
+      `\patterns`. tex.ch's own overflow sites (hash size, expansion depth, exception dictionary,
+      pattern memory ops per language; tex.ch l.1397, l.1411, l.1571, l.2977, l.2991, l.3109,
+      l.3114) are the same names, all out [R, by hand].
+    CONSERVATIVE (GRAY, never a wrong KILL): a document's own `\errmessage` with those bytes (its
+    message line is "! " + its text + "." too [M: the same results.txt, errmsg]); a genuine layout
+    split whose graded outcome also overflows such a capacity. `dout` (g) keeps trusting OUT, for
+    the PASS, a decision outcome that overflows where pdfTeX's own does not; the KILL side is now
+    checked in Coq. The OTHER readers of the persisting state, font and string numbers and the
+    transcript read back by `\openin` [M: `~/.cache/lp-ai0c/v16/design/tex/logread/results.txt`:
+    one layout, 39957 against 1799 log lines read back, rc 1 against rc 0], are not excluded:
+    the numbering LIMIT, an owner item.
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
@@ -3815,6 +3890,19 @@ forced fire (below).
     instances first (it would also make every decision's run halt where pdfTeX's own search
     halts, which the resolution of `dout` (f) does not ask), or exclude such documents from the
     tier. Recommended: keep the LIMIT; only a document comparing font numbers sees it [I].
+    VERSION 16 (brief §1 (a); `dout` (f), its persisting state SEARCHED,
+    `~/.cache/lp-ai0c/v16/design/persist/readers.txt`): the same class has two more members, in
+    this LIMIT now and in build.sh's `dout: LIMIT` line. (1) THE TRANSCRIPT: under
+    `\tracingparagraphs>0` pdfTeX's own search writes every feasible break to the log, its
+    decision's dictated run B's alone, and a document can read its own log back by `\openin` [M:
+    `~/.cache/lp-ai0c/v16/design/tex/logread/results.txt`: one layout, the page's content stream
+    byte for byte equal, 39957 against 1799 lines read back, rc 1 against rc 0 through an
+    `\errmessage` on the count]. (2) ONE RESIDUAL of `dout` (f)'s resolution by property: where
+    every line pdfTeX's search evaluated from an edge had a zero shortfall, a dictated run may
+    load first an instance of that edge's font (a `\efcode` other than 0 and 1000, no
+    autoexpand: a TFM per instance) and halt earlier at read_font_info's error, so pdfTeX's own
+    halt before deciding may be no dout outcome [I, not measured]. The capacities, the third
+    reader of that state, are excluded in Coq instead (the capacity exclusion, above).
   - **A split only an unchosen layout gives** [M: my constructed
     `~/.cache/lp-ai0c/v11/p1/tex/ov3.tex`, `ov4.tex`, `ov5.tex` and their logs, local TL2026
     pdflatex]. ov3 sets `\hsize` to the width of `aaaa`, `\rightskip=0pt plus 1fil`, and sets

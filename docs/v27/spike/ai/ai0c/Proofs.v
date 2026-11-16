@@ -4485,12 +4485,30 @@ Proof.
       split; [right; split; [exact (doutD_ncall L R lg _ _ Hd)|exact Hd]|reflexivity].
 Qed.
 
+(* Version 16 (brief §1 (b)): CapErr's conjunct of DecisionSplit and DecisionSplitV (AI0c.v §1),
+   decided on the toys by the message's length: no first error holds it, and a capacity's message
+   line is at least 41 bytes long (cap_prefix's 32, a name's 9 or more and its "="; cap_room_prefix's
+   7 and cap_room_suffix's 34), while every toy's message is one byte. *)
+Lemma caperro_none : ~ CapErrO None.
+Proof. intros []. Qed.
+
+Lemma caperr_length : forall e, CapErr e -> (41 <= length (er_msg e))%nat.
+Proof.
+  intros e [(nm & rest & Hin & H)|(mid & H)]; rewrite H; rewrite !app_length.
+  - unfold cap_names in Hin.
+    destruct Hin as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; cbn; lia.
+  - cbn. lia.
+Qed.
+
+Lemma caperro_short : forall m ctx l, (length m < 41)%nat -> ~ CapErrO (Some (mkErr m ctx l)).
+Proof. intros m ctx l Hl H. pose proof (caperr_length _ H) as H'. cbn in H'. lia. Qed.
+
 (* A DecisionSplit is two pdfTeX_L protocol runs with different outcomes. *)
 Theorem split_runs : forall E O W L R lg, ai7_agrees_stmt E R ->
   forall d, DecisionSplit E O W L R lg d ->
   exists v e v' e', LProtocol O W L R lg d v e /\ LProtocol O W L R lg d v' e' /\ ~ (v = v' /\ e = e').
 Proof.
-  intros E O W L R lg Hai d (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne).
+  intros E O W L R lg Hai d (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & _).
   exists v, e, v', e'.
   split; [exact (graded_out_lprotocol E O W L R lg Hai d ro fs c o v e Hruns Hl Hc G1)|].
   split; [exact (graded_out_lprotocol E O W L R lg Hai d ro fs c o' v' e' Hruns Hl Hc' G2)|exact Hne].
@@ -4585,10 +4603,11 @@ Qed.
 
 Theorem decision_split_of_v : forall d, DecisionSplitV E O W L R lg d -> DecisionSplit E O W L R lg d.
 Proof.
-  intros d (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne).
+  intros d (ro & fs & c & o & o' & Hruns & Hl & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
   exists ro, fs, c, o, o'. split; [exact Hruns|]. split; [exact Hl|]. split; [exact Hc|].
   split; [exact Hc'|].
-  exists v, e, v', e'. split; [exact G1|]. split; [exact G2|]. intros [Hv _]. exact (Hne Hv).
+  exists v, e, v', e'. split; [exact G1|]. split; [exact G2|].
+  split; [intros [Hv _]; exact (Hne Hv)|]. split; [exact Hk|exact Hk'].
 Qed.
 
 Theorem kill_v_iff_decision_split : forall d,
@@ -4630,7 +4649,7 @@ Theorem kill_needs_two_outcomes : forall d,
   (forall c o o', COut L R lg c o -> COut L R lg c o' -> o = o') ->
   ~ ai0c_kill_stmt E O W L R lg Inv same_obs d.
 Proof.
-  intros d Hu (_ & [K0 [Hob _]] & (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne) & _).
+  intros d Hu (_ & [K0 [Hob _]] & (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & _) & _).
   pose proof (Hu c o o' Hc Hc') as <-.
   destruct (graded_out_functional E O W R (ob_fuel _ _ _ _ _ _ Hob) d ro o v e v' e' G1 G2) as [-> ->].
   apply Hne. auto.

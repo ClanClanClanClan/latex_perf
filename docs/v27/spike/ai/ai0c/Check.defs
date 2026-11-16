@@ -14,6 +14,8 @@ AI0c.AI0c.Branch
 AI0c.AI0c.COut
 AI0c.AI0c.CTok
 AI0c.AI0c.CallsCovered
+AI0c.AI0c.CapErr
+AI0c.AI0c.CapErrO
 AI0c.AI0c.CauseAgreesAt
 AI0c.AI0c.ChosenSub
 AI0c.AI0c.CopyVal
@@ -167,7 +169,18 @@ AI0c.AI0c.br_items
 AI0c.AI0c.br_leaves
 AI0c.AI0c.cache_sound_stmt
 AI0c.AI0c.call_segments_stmt
+AI0c.AI0c.cap_font_max
+AI0c.AI0c.cap_font_mem_size
+AI0c.AI0c.cap_font_memory
+AI0c.AI0c.cap_main_memory
+AI0c.AI0c.cap_names
 AI0c.AI0c.cap_ok_sound_stmt
+AI0c.AI0c.cap_pdf_mem
+AI0c.AI0c.cap_pool
+AI0c.AI0c.cap_prefix
+AI0c.AI0c.cap_room_prefix
+AI0c.AI0c.cap_room_suffix
+AI0c.AI0c.cap_strings
 AI0c.AI0c.cap_val
 AI0c.AI0c.caps_complete
 AI0c.AI0c.caps_end
@@ -407,6 +420,7 @@ AI0c.Sentinels.Lq
 AI0c.Sentinels.O2
 AI0c.Sentinels.ObligationsW
 AI0c.Sentinels.ObsAdmissible11
+AI0c.Sentinels.Ocap
 AI0c.Sentinels.Oh
 AI0c.Sentinels.PageSplit11
 AI0c.Sentinels.Rb
@@ -445,6 +459,7 @@ AI0c.Sentinels.bstep
 AI0c.Sentinels.bstore
 AI0c.Sentinels.c0p
 AI0c.Sentinels.cache_soundW_stmt
+AI0c.Sentinels.cap_msg
 AI0c.Sentinels.cm_c2
 AI0c.Sentinels.cm_cont
 AI0c.Sentinels.cm_err

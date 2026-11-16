@@ -109,7 +109,10 @@
    VERSION 15 (review 14): part 1 changed comments only (dout by decision); part 2 adds, at the
    end, ChosenSub's pin, the monotonicity theorems that the subset premise gives (Proofs.v §Mono),
    Sentinels.v §H (c) ported and §N, each new theorem bound with its full statement and each new
-   reached definition pinned (~/.cache/lp-ai0c/v15/coq/gen/). *)
+   reached definition pinned (~/.cache/lp-ai0c/v15/coq/gen/).
+   VERSION 16 (review 15): DecisionSplit's and DecisionSplitV's equations reprinted with the
+   capacity conjunct, and at the end CapErr's pins and the new theorems' bindings (AI0c.v §1,
+   Proofs.v, Sentinels.v §O; ~/.cache/lp-ai0c/v16/coq/gen/). *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.
@@ -7699,7 +7702,8 @@ Definition DecisionSplit_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Obser
         (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo) (v' : AI0c.AI0c.Verdict) 
       (e' : option AI0c.AI0c.ErrInfo),
         AI0c.AI0c.GradedOut E O W R d ro o v e /\
-        AI0c.AI0c.GradedOut E O W R d ro o' v' e' /\ ~ (v = v' /\ e = e')))
+        AI0c.AI0c.GradedOut E O W R d ro o' v' e' /\
+        ~ (v = v' /\ e = e') /\ ~ AI0c.AI0c.CapErrO e /\ ~ AI0c.AI0c.CapErrO e'))
   := fun E O W L R lg d => eq_refl.
 Definition DecisionSplitV_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
          (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
@@ -7716,7 +7720,8 @@ Definition DecisionSplitV_eq : forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Obse
         (v : AI0c.AI0c.Verdict) (e : option AI0c.AI0c.ErrInfo) (v' : AI0c.AI0c.Verdict) 
       (e' : option AI0c.AI0c.ErrInfo),
         AI0c.AI0c.GradedOut E O W R d ro o v e /\
-        AI0c.AI0c.GradedOut E O W R d ro o' v' e' /\ v <> v'))
+        AI0c.AI0c.GradedOut E O W R d ro o' v' e' /\
+        v <> v' /\ ~ AI0c.AI0c.CapErrO e /\ ~ AI0c.AI0c.CapErrO e'))
   := fun E O W L R lg d => eq_refl.
 Definition AI0c_DKind_ind :
          forall P : AI0c.AI0c.DKind -> Prop,
@@ -15656,3 +15661,223 @@ Definition Sentinels_hv_vacuous :
          AI0c.AI0c.decide_doc AI0c.Split.Lsplit AI0c.Sentinels.Rhl AI0c.Sentinels.Khv AI0c.Split.d0 =
          AI0c.AI0c.KReady
   := @AI0c.Sentinels.hv_vacuous.
+(* Version 16 (review 15, R15K-1; brief §1 (b)): DecisionSplit's and DecisionSplitV's equations
+   reprinted with the capacity conjunct; CapErr, CapErrO and their byte lists pinned (AI0c.v §1);
+   Proofs.v's caperro_none, caperr_length and caperro_short; Sentinels.v §O (cap_msg, Ocap and the
+   cap toy's theorems); by ~/.cache/lp-ai0c/v16/coq/gen/ (spec16_changed.txt, spec16_new.txt). *)
+Definition cap_prefix_eq :
+  @AI0c.AI0c.cap_prefix =
+  ([33%Z; 32%Z; 84%Z; 101%Z; 88%Z; 32%Z; 99%Z; 97%Z; 112%Z; 97%Z; 99%Z; 105%Z;
+    116%Z; 121%Z; 32%Z; 101%Z; 120%Z; 99%Z; 101%Z; 101%Z; 100%Z; 101%Z; 100%Z;
+    44%Z; 32%Z; 115%Z; 111%Z; 114%Z; 114%Z; 121%Z; 32%Z; 91%Z])
+  := eq_refl.
+Definition cap_main_memory_eq :
+  @AI0c.AI0c.cap_main_memory =
+  ([109%Z; 97%Z; 105%Z; 110%Z; 32%Z; 109%Z; 101%Z; 109%Z; 111%Z; 114%Z; 121%Z;
+    32%Z; 115%Z; 105%Z; 122%Z; 101%Z])
+  := eq_refl.
+Definition cap_pool_eq :
+  @AI0c.AI0c.cap_pool =
+  ([112%Z; 111%Z; 111%Z; 108%Z; 32%Z; 115%Z; 105%Z; 122%Z; 101%Z])
+  := eq_refl.
+Definition cap_strings_eq :
+  @AI0c.AI0c.cap_strings =
+  ([110%Z; 117%Z; 109%Z; 98%Z; 101%Z; 114%Z; 32%Z; 111%Z; 102%Z; 32%Z; 115%Z;
+    116%Z; 114%Z; 105%Z; 110%Z; 103%Z; 115%Z])
+  := eq_refl.
+Definition cap_font_memory_eq :
+  @AI0c.AI0c.cap_font_memory =
+  ([102%Z; 111%Z; 110%Z; 116%Z; 32%Z; 109%Z; 101%Z; 109%Z; 111%Z; 114%Z; 121%Z])
+  := eq_refl.
+Definition cap_font_max_eq :
+  @AI0c.AI0c.cap_font_max =
+  ([109%Z; 97%Z; 120%Z; 105%Z; 109%Z; 117%Z; 109%Z; 32%Z; 105%Z; 110%Z; 116%Z;
+    101%Z; 114%Z; 110%Z; 97%Z; 108%Z; 32%Z; 102%Z; 111%Z; 110%Z; 116%Z; 32%Z;
+    110%Z; 117%Z; 109%Z; 98%Z; 101%Z; 114%Z; 32%Z; 40%Z; 102%Z; 111%Z; 110%Z;
+    116%Z; 95%Z; 109%Z; 97%Z; 120%Z; 41%Z])
+  := eq_refl.
+Definition cap_font_mem_size_eq :
+  @AI0c.AI0c.cap_font_mem_size =
+  ([110%Z; 117%Z; 109%Z; 98%Z; 101%Z; 114%Z; 32%Z; 111%Z; 102%Z; 32%Z; 119%Z;
+    111%Z; 114%Z; 100%Z; 115%Z; 32%Z; 111%Z; 102%Z; 32%Z; 102%Z; 111%Z; 110%Z;
+    116%Z; 32%Z; 109%Z; 101%Z; 109%Z; 111%Z; 114%Z; 121%Z; 32%Z; 40%Z; 102%Z;
+    111%Z; 110%Z; 116%Z; 95%Z; 109%Z; 101%Z; 109%Z; 95%Z; 115%Z; 105%Z; 122%Z;
+    101%Z; 41%Z])
+  := eq_refl.
+Definition cap_pdf_mem_eq :
+  @AI0c.AI0c.cap_pdf_mem =
+  ([80%Z; 68%Z; 70%Z; 32%Z; 109%Z; 101%Z; 109%Z; 111%Z; 114%Z; 121%Z; 32%Z; 115%Z;
+    105%Z; 122%Z; 101%Z; 32%Z; 40%Z; 112%Z; 100%Z; 102%Z; 95%Z; 109%Z; 101%Z;
+    109%Z; 95%Z; 115%Z; 105%Z; 122%Z; 101%Z; 41%Z])
+  := eq_refl.
+Definition cap_names_eq :
+  @AI0c.AI0c.cap_names =
+  ([AI0c.AI0c.cap_main_memory; AI0c.AI0c.cap_pool; AI0c.AI0c.cap_strings; AI0c.AI0c.cap_font_memory;
+    AI0c.AI0c.cap_font_max; AI0c.AI0c.cap_font_mem_size; AI0c.AI0c.cap_pdf_mem])
+  := eq_refl.
+Definition cap_room_prefix_eq :
+  @AI0c.AI0c.cap_room_prefix =
+  ([33%Z; 32%Z; 70%Z; 111%Z; 110%Z; 116%Z; 32%Z])
+  := eq_refl.
+Definition cap_room_suffix_eq :
+  @AI0c.AI0c.cap_room_suffix =
+  ([32%Z; 110%Z; 111%Z; 116%Z; 32%Z; 108%Z; 111%Z; 97%Z; 100%Z; 101%Z; 100%Z;
+    58%Z; 32%Z; 78%Z; 111%Z; 116%Z; 32%Z; 101%Z; 110%Z; 111%Z; 117%Z; 103%Z;
+    104%Z; 32%Z; 114%Z; 111%Z; 111%Z; 109%Z; 32%Z; 108%Z; 101%Z; 102%Z; 116%Z;
+    46%Z])
+  := eq_refl.
+Definition CapErr_eq : forall e : AI0c.AI0c.ErrInfo,
+  @AI0c.AI0c.CapErr e =
+  ((exists nm rest : list Z,
+      In nm AI0c.AI0c.cap_names /\
+      AI0c.AI0c.er_msg e = AI0c.AI0c.cap_prefix ++ nm ++ 61%Z :: rest) \/
+   (exists mid : list Z,
+      AI0c.AI0c.er_msg e = AI0c.AI0c.cap_room_prefix ++ mid ++ AI0c.AI0c.cap_room_suffix))
+  := fun e => eq_refl.
+Definition CapErrO_eq : forall e : option AI0c.AI0c.ErrInfo,
+  @AI0c.AI0c.CapErrO e =
+  (match e with
+   | Some x => AI0c.AI0c.CapErr x
+   | None => False
+   end)
+  := fun e => eq_refl.
+Definition Proofs_caperro_none :
+         ~ AI0c.AI0c.CapErrO None
+  := @AI0c.Proofs.caperro_none.
+Definition Proofs_caperr_length :
+         forall e : AI0c.AI0c.ErrInfo, AI0c.AI0c.CapErr e -> 41 <= length (AI0c.AI0c.er_msg e)
+  := @AI0c.Proofs.caperr_length.
+Definition Proofs_caperro_short :
+         forall (m : list Z) (ctx : list (list Z)) (l : option Z),
+         length m < 41 ->
+         ~
+         AI0c.AI0c.CapErrO
+         (Some
+         {| AI0c.AI0c.er_msg := m; AI0c.AI0c.er_context := ctx; AI0c.AI0c.er_line := l |})
+  := @AI0c.Proofs.caperro_short.
+Definition Sentinels_cap_msg_eq :
+  @AI0c.Sentinels.cap_msg =
+  ({|
+     AI0c.AI0c.er_msg :=
+       AI0c.AI0c.cap_prefix ++
+       AI0c.AI0c.cap_main_memory ++
+       [61%Z; 53%Z; 48%Z; 48%Z; 48%Z; 48%Z; 48%Z; 48%Z; 93%Z; 46%Z];
+     AI0c.AI0c.er_context := [];
+     AI0c.AI0c.er_line := None
+   |})
+  := eq_refl.
+Definition Sentinels_Ocap_eq :
+  @AI0c.Sentinels.Ocap =
+  ({|
+     AI0c.AI0c.ob_pdf := fun st : PS.Values.state => (PS.Values.fp st =? 1)%Z;
+     AI0c.AI0c.ob_err :=
+       fun st : PS.Values.state =>
+       if (PS.Values.hp st =? 0)%Z then None else Some AI0c.Sentinels.cap_msg;
+     AI0c.AI0c.ob_files := fun st : PS.Values.state => PS.Values.io_fs (PS.Values.st_io st)
+   |})
+  := eq_refl.
+Definition Sentinels_cap_msg_caperr :
+         AI0c.AI0c.CapErr AI0c.Sentinels.cap_msg
+  := @AI0c.Sentinels.cap_msg_caperr.
+Definition Sentinels_cap_lpass :
+         forall (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc) (fs : AI0c.AI0c.fsnap)
+         (po : AI0c.AI0c.PassOut AI0c.AI0c.fsnap),
+         AI0c.AI0c.LPass AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg d fs po ->
+         (exists fs' : AI0c.AI0c.fsnap, po = AI0c.AI0c.PO 0 true None fs') \/
+         (exists fs' : AI0c.AI0c.fsnap,
+         po = AI0c.AI0c.PO 1 false (Some AI0c.Sentinels.cap_msg) fs')
+  := @AI0c.Sentinels.cap_lpass.
+Definition Sentinels_cap_lprotocol :
+         forall (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc) (v : AI0c.AI0c.Verdict)
+         (e : option AI0c.AI0c.ErrInfo),
+         AI0c.AI0c.LProtocol AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg d v
+         e ->
+         v = AI0c.AI0c.VCompiles /\ e = None \/
+         v = AI0c.AI0c.VFails 1 false /\ e = Some AI0c.Sentinels.cap_msg
+  := @AI0c.Sentinels.cap_lprotocol.
+Definition Sentinels_cap_pair_a :
+         forall lg : AI0c.AI0c.Legality,
+         exists
+         (ro : AI0c.AI0c.PassRole) (fs : AI0c.AI0c.fsnap) (c : AI0c.AI0c.conf AI0c.Sentinels.Rhl)
+         (o o' : AI0c.AI0c.DOut (AI0c.AI0c.conf AI0c.Sentinels.Rhl)),
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg
+         AI0c.Split.d1 ro fs /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg
+         (AI0c.AI0c.start AI0c.Sentinels.Rhl (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d1 fs)) c /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg c o /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg c o' /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Sentinels.Rhl
+         AI0c.Split.d1 ro o (AI0c.AI0c.VFails 1 false) (Some AI0c.Sentinels.cap_msg) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Sentinels.Rhl
+         AI0c.Split.d1 ro o' AI0c.AI0c.VCompiles None
+  := @AI0c.Sentinels.cap_pair_a.
+Definition Sentinels_cap_pair_b :
+         forall lg : AI0c.AI0c.Legality,
+         exists
+         (ro : AI0c.AI0c.PassRole) (fs : AI0c.AI0c.fsnap) (c : AI0c.AI0c.conf AI0c.Sentinels.Rhl)
+         (o o' : AI0c.AI0c.DOut (AI0c.AI0c.conf AI0c.Sentinels.Rhl)),
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg
+         AI0c.Split.d0 ro fs /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg
+         (AI0c.AI0c.start AI0c.Sentinels.Rhl (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) c /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg c o /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg c o' /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Sentinels.Rhl
+         AI0c.Split.d0 ro o AI0c.AI0c.VCompiles None /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Sentinels.Rhl
+         AI0c.Split.d0 ro o' (AI0c.AI0c.VFails 1 false) (Some AI0c.Sentinels.cap_msg)
+  := @AI0c.Sentinels.cap_pair_b.
+Definition Sentinels_cap_graded_nocap :
+         forall (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc) (ro : AI0c.AI0c.PassRole)
+         (fs : AI0c.AI0c.fsnap) (c : AI0c.AI0c.conf AI0c.Sentinels.Rhl)
+         (o : AI0c.AI0c.DOut (AI0c.AI0c.conf AI0c.Sentinels.Rhl)) (v : AI0c.AI0c.Verdict)
+         (e : option AI0c.AI0c.ErrInfo),
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg d ro
+         fs ->
+         AI0c.AI0c.LReach AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg
+         (AI0c.AI0c.start AI0c.Sentinels.Rhl (AI0c.AI0c.pass_io AI0c.Toy.Wtoy d fs)) c ->
+         AI0c.AI0c.COut AI0c.Split.Lsplit AI0c.Sentinels.Rhl lg c o ->
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Sentinels.Rhl d ro
+         o v e -> ~ AI0c.AI0c.CapErrO e -> v = AI0c.AI0c.VCompiles /\ e = None
+  := @AI0c.Sentinels.cap_graded_nocap.
+Definition Sentinels_cap_no_split :
+         forall (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.DecisionSplit AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg d /\
+         ~
+         AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg d
+  := @AI0c.Sentinels.cap_no_split.
+Definition Sentinels_cap_no_kill :
+         forall (lg : AI0c.AI0c.Legality) (Inv : AI0c.AI0c.conf AI0c.Sentinels.Rhl -> Prop)
+         (same_obs : AI0c.AI0c.conf AI0c.Sentinels.Rhl -> AI0c.AI0c.conf AI0c.Sentinels.Rhl -> Prop)
+         (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs d /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs d
+  := @AI0c.Sentinels.cap_no_kill.
+Definition Sentinels_cap_gray :
+         forall (lg : AI0c.AI0c.Legality) (Inv : AI0c.AI0c.conf AI0c.Sentinels.Rhl -> Prop)
+         (same_obs : AI0c.AI0c.conf AI0c.Sentinels.Rhl -> AI0c.AI0c.conf AI0c.Sentinels.Rhl -> Prop)
+         (battery : list AI0c.AI0c.Witness) (members : list AI0c.AI0c.Doc),
+         In AI0c.Split.d1 members \/ In AI0c.Split.d0 members ->
+         ~
+         AI0c.AI0c.ai0c_pass_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs battery members /\
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs AI0c.Split.d1 /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs AI0c.Split.d1 /\
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs AI0c.Split.d0 /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt AI0c.Sentinels.Ehl AI0c.Sentinels.Ocap AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg Inv same_obs AI0c.Split.d0
+  := @AI0c.Sentinels.cap_gray.

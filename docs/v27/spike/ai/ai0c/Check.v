@@ -52,7 +52,7 @@
    warning_issued, tt_backed_up and K_cases changed with only AI0c.v's sha256 in the log).
    So this file now pins EVERY AI0c object reached from any of its statements (through
    definition and fixpoint bodies, the types of constants, inductives' constructors and
-   records' fields, stopping at h2/coq, which h2.sha256 pins, and Coq's library):
+   records' fields, stopping at PS, h2.sha256's three files alone since version 15, and Coq's library):
    - every reached Definition or Fixpoint, Prop-valued or computational, of every AI0c
      library (the toys' too), by a definitional equation: the forms above, the left side
      written @AI0c.<File>.<Name> or AI0c.<File>.<Name>, named <Name>_eq for AI0c.v and
@@ -80,7 +80,7 @@
    which this file's diff and sha256 show (NOTE §7, LIMIT). Which objects the statements
    reach is computed by Coq in every build (build.sh's stage 4a: a search from every
    statement here that is not a pin, through Coq's own bodies, types, constructors and
-   fields, to h2/coq and Coq's library), and the build fails on a reached object without its
+   fields, to PS and Coq's library), and the build fails on a reached object without its
    pin and on a pin of an object the search does not reach. A record in Type has a
    dependent eliminator, whose type writes the constructor with each field named at its
    position ({| f := f; ... |}), so even two fields of one type cannot swap unseen; a

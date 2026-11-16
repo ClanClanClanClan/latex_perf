@@ -34,16 +34,19 @@
 # exercises, and j8 the confirming pass's Outside reason there (over_alts handles Outside for
 # every pass, so j8 rewrites that pass's result to Outside WNoSummary); RefuteM1-3 give
 # loop_rel_agrees_stmt's premise, now StatesTriple, for their toys.
+# Version 15 (review 14, R14T-1): PS is the directory build.sh passes as $1, its fresh copy of
+# h2.sha256's three files compiled alone (build.sh stage 0), never h2/coq itself.
 set -u
 here=${0:a:h}
+PSD=${1:-}
+[[ -n $PSD && $PSD == /* && -f $PSD/Syntax.vo && -f $PSD/Values.vo && -f $PSD/Interp.vo ]] \
+  || { echo "FAIL: mutants.sh takes the PS directory build.sh compiled (an absolute path holding Syntax.vo, Values.vo and Interp.vo)"; exit 1; }
 cd $here/..
-H2=${0:a:h}/../../../h2/coq
-H2=${H2:a}
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 fail=0
-cq() { coqc -Q $H2 PS -Q . AI0c "$@"; }
+cq() { coqc -Q $PSD PS -Q . AI0c "$@"; }
 errline() { print -r -- "$1" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+'; }
 example_at() {  # the Example (or Theorem) whose text contains line $2 of file $1
   sed -n "1,${2}p" $1 | grep -oE '^(Example|Theorem) [A-Za-z0-9_]+' | tail -1 | sed 's/^[A-Za-z]* //'

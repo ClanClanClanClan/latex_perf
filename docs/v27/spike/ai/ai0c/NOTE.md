@@ -1159,6 +1159,30 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        converse of `split_runs` holds only where every hybrid run halts, the rest GRAY. R14K-6:
        the class limits at the fold (AI0c.v §8) list an outcome whose own continuation does not
        halt, and what can still cause it after version 15's `dout`.
+     - **Version 15, part 3: PS is the three pinned files; the plants; the reproducers** (review
+       14, R14T-1, R14T-2; brief §3, §4). build.sh stage 0 copies `h2/coq`'s Syntax.v, Values.v
+       and Interp.v into a fresh directory under its temporary directory, hashes the COPIES
+       against `h2.sha256`, compiles them there, and checks that the directory holds nothing
+       else; every `-Q ... PS` of every coqc and coqchk call, at every stage and in every
+       generated file (Loc.v, Stand.v, Alias.v, Reach.v, PSLib.v, Scheme.v, the audit's), names
+       that directory, and `mutants/mutants.sh` takes it as its argument (R14T-1 (b)). Stage 4a
+       accepts a reached PS name only where its library (the longest PS library Coq's Print
+       Libraries lists after the statements' libraries are Required that prefixes the name) is
+       PS.Syntax, PS.Values or PS.Interp, and prints them (R14T-1 (a)): `reach: the search stops
+       at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS
+       libraries` [M: the builds' logs]. Review 14's PL1 (a pin routed through an unpinned
+       `h2/coq/Ext.v` and its `.vo`), in a fresh archive and in a `git clone --shared` (Ext.v
+       untracked, Ext.vo ignored, which `git diff f4f50725 -- h2/coq` cannot see), is refused at
+       stage 0 by (b) (AI0c.v's `From PS Require Ext.` finds no library in the fresh directory),
+       at stage 4a by (a) alone with (b) taken out, at stage 0 by (b) alone with (a) taken out,
+       and passes only with both out (rows V15_PL1_*); review 14's PL1Probe.v proves the
+       meaning change against that last tree and fails against the candidate's [M:
+       `~/.cache/lp-ai0c/v15/p3/repro/coq/pl1probe.txt`]. R14T-2: where no pdftex.web is found,
+       the last line names `twin/G.txt's, twin/errs.txt's and twin/tests.txt's provenance` (row
+       V15_errs_site_noweb, an errs.txt site line edited). The plants, the discrimination table
+       and the reproducers are §6's "VERSION 15, PART 3" sub-list and
+       `~/.cache/lp-ai0c/v15/plants/` [M: `summary.txt`'s last line, the full builds of the plant candidate f021708e, tree 5a066243, whose build inputs this commit's equal with Check.v's comments blanked: 514 rows, all as wanted, WRONG 0; 459 refused, 2 controls ALL OK, 11 SHA and 19 LIMIT rows ALL OK EXCEPT the provenance, 55 BARE rows, 22 of them ALL OK]: version 14's 457 rows ported (10 moved to version 15's text, the prose rows and the two kernels part 2 adds; K1-K3's coqchk line, V12_web_repinned and the pob rows' scripts; 51 layer rows given the catchers version 15 adds before theirs; 3 base rows whose first catcher is now a §Mono theorem, each with a `_v14` layer for version 14's; 2 rows' counts) and 57 new (§3's 11, `twin/tests.txt`'s 17, the weakening families of part 2's sentinels and theorems, 20, and 9 more layers); each row's own description, stage and culprit in `table15.md`, the discrimination table and the weakenings with no semantic sentinel, each with its reason, in `disctable15.md`; the reproducers
+       `~/.cache/lp-ai0c/v15/p3/repro/` (`cases15.md`, `carriers15.txt`).
      - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2488-2635). `doutD lg c o`
        (l.2558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
        `KeepsCall c c'` (l.2544: Keeps' layout part, the dispatch, lev and pb shapes, the input
@@ -3314,7 +3338,14 @@ audit finds [M: §7]).
     l.90-104, l.122-160).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
-  - The grep belt reads only the ai0c files: a change in `h2/coq` fails at the pin first.
+  - Since version 15 (review 14, R14T-1), PS is exactly those three files: they compile alone
+    in a fresh directory, which every `-Q ... PS` names, and stage 4a refuses a reached PS
+    name whose library is not PS.Syntax, PS.Values or PS.Interp. Version 14 mapped all of
+    `h2/coq` as PS, so an unpinned library there (untracked, or an ignored `.vo`) carried a
+    pin's meaning with the build ALL OK (review 14's PL1; rows V15_PL1_archive and
+    V15_PL1_clone, each with BARE layers showing which check catches it).
+  - The grep belt reads only the ai0c files: a change in `h2/coq`'s three files fails at the
+    pin first, and no other `h2/coq` file is read.
 - **Stage 4a.** The search trusts Ltac2's `Constr.Unsafe.kind` to list the constants,
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
@@ -3683,6 +3714,43 @@ among statements that are all proved, or records a measurement; none redesigns a
     `k0_design`, `khl_design` and the like, which prove the conjunct)]. pass_meaning destructs
     DesignRequirements for `dr_dec` alone (Proofs.v's `pass_meaning`). So it is a
     DesignRequirement as `dr_call` is: a Coq fact about a kernel that no meaning theorem needs.
+  VERSION 15, PART 3 (brief §4), MEASURED [M: the plant rows, each a full build of the plant
+  candidate f021708e, `~/.cache/lp-ai0c/v15/plants/summary.txt`; the discrimination table
+  `~/.cache/lp-ai0c/v15/plants/disctable15.md`; each layer first found by coqc-only trials,
+  `~/.cache/lp-ai0c/v15/plants-quick/fix/all.json` and `chain_V15_*.txt`]:
+  - `doutD` without its kept items (V14_doutD_nokeeps*5) is refused at §N (b)'s `kc_no_doutD`
+    (layer 4: Lkc's call has no doutD outcome, false once KeepsCall is True, the clear-bit return
+    then one); `kc_no_split`, which part 2 named, rests on it and compiles once it is admitted;
+  - the legality widened in `doutD` (V14_legal_any, dout made True, whose first catcher is now
+    §Mono's `doutD_mono`, version 14's Split.v `split_doutD` being row V14_legal_any_v14) now HAS
+    a semantic sentinel, the same `kc_no_doutD` (row V14_legal_any_L3: a halt is then a doutD
+    outcome of Lkc's call, which asks only its dcall);
+  - jumps only from returns (V14_lstep13*5) and review 14's jumpret (V15_jumpret*4, the jump
+    also needing dret R c <> None) are refused at §H (d)'s `rg2_meaning` (layer 4, layer 3),
+    after Proofs.v's lemmas, §Mono's `lstep_mono` and its split carries, and Sentinels.v's
+    `ct_cr_lreach` (shape): the "[I: not yet re-measured]" above is measured;
+  - COut := doutD (V15_cout_doutD*5) at §N (c)'s `oo_split` (layer 4), after the proofs that
+    destruct COut (shape: every other toy's dout holds pdfTeX's own outcome); vacuous halt
+    coverage (V15_halt_vacuous*4) at §N (d)'s `hv_vacuous` (layer 3), after Proofs.v's `lmain`
+    and `pass_meaning`; CallsCovered dropped (V14_callscov_true*6) also reaches `hv_vacuous`
+    (layer 5), after Split.v's `k0_not_covered14`, §L's `hl_weak` and `nb_outside_gen`;
+  - the version 12 class (V13_class12*4, V12_class11*5) at §H (c) ported's `krc14_obligations`
+    (Krc14, version 13's one-segment EndsAlt at the return, then meets no Obligations, so
+    `rc14_pass` is lost: R12K-1's shape);
+  - STILL NONE, each measured and listed with its reason under the table: DecisionSplit's LReach
+    made Reach (V15_split_reach*4: Proofs.v's `split_runs`, §Mono's split carries, then every
+    split sentinel's proof by SHAPE, each call being reached by pdfTeX's own steps, then
+    Check.v's `DecisionSplit_eq`); ChosenSub made True (V15_chosensub_true*3: §Mono's
+    theorems, `ct_chosen_sub`'s shape, ChosenSub's pin; every toy's dout ignores the
+    legality); `dr_page` back to one conjunct (G_drpage_v10*4: version 12 records, then the
+    pin); `dr_call` and `dr_dec` made True (V13_drcall_true*3, V13_drdec_true*4);
+  - version 15's §Mono theorems and part 2's kernels (Krc14, Khv) sit in most layer families'
+    chains: 51 of version 14's 102 layer rows needed more admitted catchers to reach their
+    version 14 catcher (§Mono's `adm_mono`, `adm_both_reach`, `adm_both_twin`, `twinD_mono`,
+    `lstep_mono`, `lpass_mono`, `lrunsas_mono`, `ltwins_halt_mono`, `kill_mono`,
+    `kill_v_mono`, `pass_excludes_kill_chosen` and the split carries; Krc14's and Khv's
+    Obligations, design and DecAfterBody proofs; `rc14_pass`, `rc14_no_kill`,
+    `kc_split_without_keeps`, `oo_split`), each named in its row's code (rows15.zsh).
 - **LTwinsHalt in version 14: carried twice, so lt2 alone is caught by CallsCovered** (version
   14, part 2b; review 13, R13C-1; brief §4, a DEVIATION). The brief asked for §A ported with "under
   review 13's lt2 weakening PASS holds". Under version 14 that is false, and Coq shows why: on
@@ -4605,6 +4673,13 @@ builds', version 14's are in the version 14 block above; version 14's additions 
       three blobs.
     - In the repository's own checkout of `docs/v27/spike/ai/ai0c`, the three files must be
       tracked and `git diff --quiet f4f50725 -- h2/coq` must succeed.
+    - Since version 15 (review 14, R14T-1 (b)), the three files are copied into a fresh
+      directory under the build's temporary directory, the copies are hashed and compiled
+      there, and every `-Q ... PS` of every coqc and coqchk call (every stage, every
+      generated file, and `mutants/mutants.sh`, which takes it as its argument) names that
+      directory, never `h2/coq`. So no other file under `h2/coq`, untracked, ignored or
+      compiled beforehand, can load as PS: `git diff f4f50725 -- h2/coq` sees tracked files
+      only, and `*.vo` is ignored.
     - What a copy cannot check is named on the last line.
   - **The generator** (l.161-176). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
@@ -4615,7 +4690,9 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     recall check must pass, `twin/G.txt` must be its output byte for byte, and
     precision_check.py must confirm every entry it prints. Elsewhere the log prints a LIMIT
     line and the last line names `twin/G.txt's provenance` (rows V12_noweb,
-    V12_noweb_G_line). Every build then prints (l.245-255) `gscan: LIMIT (NOTE §7): the scan
+    V12_noweb_G_line); since version 15 (review 14, R14T-2) it names `twin/G.txt's,
+    twin/errs.txt's and twin/tests.txt's provenance`, every file whose body only pdftex.web
+    checks (row V15_errs_site_noweb). Every build then prints (l.245-255) `gscan: LIMIT (NOTE §7): the scan
     reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch
     names taken by hand), nor the C library its routines call (pdf_char_used,
     vf_packet_length and the like: C-side state G does not list)` and, since version 13, that
@@ -4724,8 +4801,14 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     binding that is not a pin: the theorems', the sentinels' and the field bindings'
     (checkv.pl's `T` lines). It follows every AI0c object it meets: a constant's type and
     its body, an inductive's or record's arity and constructors, and a constructor's type,
-    so a record's fields. It stops at h2/coq (PS, pinned by h2.sha256) and Coq's library;
-    any other name fails.
+    so a record's fields. It stops at PS and Coq's library; any other name fails. Since
+    version 15 (review 14, R14T-1) PS is exactly h2.sha256's three files: stage 0 compiles
+    them alone in a fresh directory that every `-Q ... PS` names, and this stage accepts a PS
+    name only where its library (the longest PS library Coq's Print Libraries lists that
+    prefixes it) is PS.Syntax, PS.Values or PS.Interp, and prints the PS libraries it stops in.
+    Version 14 said "h2/coq (PS, pinned by h2.sha256)", but PS was all of h2/coq and any PS.*
+    name passed, so review 14's PL1 (a pin routed through an unpinned `h2/coq/Ext.v` and its
+    `.vo`) ended ALL OK.
   - **The body it reads** is one delta step on that constant alone: the body as Coq holds
     it, nothing reduced away. Coq's `unfold`, which version 9's search used, returns the
     body beta-iota-zeta-normal, so it drops a name in a subterm that reduction erases, and

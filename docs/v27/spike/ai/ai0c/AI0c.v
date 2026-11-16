@@ -5,6 +5,22 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 14, PART 1 (review 13, R13K-1; NOTE.md §1.7; brief §1): the kernel class is the
+   BRANCHING class. A summary case may branch (Res's Branches, §7): a nonempty finite list of
+   branches, each a continuation (BPost w d, what Post states) or an end alternative (BEnd al,
+   AExact or ARc with its own write set), sound where ONE branch describes pdfTeX's run from
+   the case's configuration (SoundRes and BrHolds, §9); a hole's continuation may branch too.
+   The fold carries a worklist of (frames, abstract state) items with one shared, decreasing
+   fuel, and ends a pass with every leaf's alternatives, or Outside with the first failing
+   item's reason (fold, §8); loop_dec and retry are unchanged. Version 13's class made every
+   alternative of an EndsAlt halt before the same segment end, so on review 13's RG.v
+   (rg0/rg1's real shape) every treatment was Outside with no DecisionSplit. Post, Ends, EndsRc
+   and EndsAlt stay as constructors and are the one-branch cases (Proofs.v, sound_one_branch,
+   res_one_branch, res_one_alt; fold_one_path: a kernel whose cases hold no Branches folds as
+   version 13's did). What the class still cannot express (guards uniform on γ, a hole
+   spanning its level's life, fuel), and whether a layout-independent document can be GRAY
+   because of it, is stated at the fold (§8). Brief §2's decision calls (dcall, dout) are not
+   here yet: pdfTeX_L, twin and the meanings are version 13's.
    VERSION 13 (review 12; NOTE.md §1.7, §2; brief §0): PASS and KILL are stated as MEANINGS
    (§10c). PASS: every pdfTeX_L run of a member's protocol (any legal decision at every
    decision call, on every pass) grades as the treatment says (pass_meaning_stmt, proved in
@@ -833,10 +849,30 @@ Definition Delta : Type := list (Z * (Z * Z)).   (* capacity global, (peak, end)
      one-alternative cases (Proofs.v, sound_one_alt, res_one_alt, loop_one_alt), so every
      version 12 kernel and toy keeps its meaning, and mutants/'s mutants of the exact end's
      branch are refused by the same table rows. A set with no alternative is never sound where the
-     run halts (its SoundRes is an empty disjunction) and retry makes it Outside;
+     run halts (its SoundRes is an empty disjunction) and retry makes it Outside. Version 13's
+     class asked every alternative to halt before the SAME segment end (review 13, R13K-1),
+     which Branches lifts;
+   - [Branches b bs] (version 14; review 13, R13K-1; brief §1): the segment's run is ONE OF
+     the branches b :: bs, a NONEMPTY finite list (nonempty by construction), each a
+     continuation (BPost w d, what Post states) or an end alternative (BEnd al, what one
+     alternative of EndsAlt states), each with its own write set (Branch, below). Version
+     13's EndsAlt made every alternative halt before the same segment end and its fold
+     carried ONE abstract state, so two legal layouts whose runs part at a decision return,
+     one halting at once and the other running on past later forced segment ends, could not
+     both be summarized: on review 13's RG.v (rg0/rg1's real shape: rg1's first pass halts at
+     the \errmessage after the paragraph, rg0's ships the page) every treatment was Outside
+     with no DecisionSplit, so GRAY, and the KILL without its split conjunct held. A branching
+     case is sound where ONE branch describes the run from c (SoundRes, §9); the fold carries
+     a WORKLIST of (frames, abstract state) items with one shared fuel, one item per
+     continuing branch, and ends the pass with every leaf's alternatives (fold, §8). Post is
+     the one-branch case Branches (BPost w d) [], and EndsAlt (al :: als) is Branches (BEnd al)
+     (map BEnd als) (Proofs.v, sound_one_branch, res_one_branch); so are Ends and EndsRc,
+     through their one-alternative EndsAlt (sound_one_alt, res_one_alt). What the class still
+     cannot express is stated at the fold (§8);
    - [Hole i j w_h k]: the j-th time from here that the engine pushes a parameter level
      holding argument i's tokens, in the state the use-site state becomes under w_h; k
-     gives the rest of the segment from the state where that level is popped. *)
+     gives the rest of the segment from the state where that level is popped. Version 14:
+     the continuation k may itself be a Branches case (a hole's continuation may branch). *)
 Inductive Alt (X : Type) : Type :=
 | AExact (rc : Z) (pdf : bool) (err : option ErrInfo) (x : X)
 | ARc (rc0 : bool) (x : X).
@@ -850,16 +886,36 @@ Definition alt_map {X Y : Type} (g : X -> Y) (al : Alt X) : Alt Y :=
   | ARc rc0 x => ARc rc0 (g x)
   end.
 
+(* Version 14 (review 13, R13K-1; brief §1): ONE BRANCH of a branching case: the segment runs to
+   its end, in the use-site state with w applied and with d's capacity increments, as Post
+   says (BPost w d), or the job halts inside the segment in the alternative al, as one
+   alternative of EndsAlt says (BEnd al). *)
+Inductive Branch (Wr A : Type) : Type :=
+| BPost (w : Wr) (d : A -> Delta)
+| BEnd (al : Alt Wr).
+Arguments BPost {Wr A} w d.
+Arguments BEnd {Wr A} al.
+
+(* A branch list's end alternatives, in order. *)
+Fixpoint br_ends {Wr A : Type} (bs : list (Branch Wr A)) : list (Alt Wr) :=
+  match bs with
+  | [] => []
+  | BPost _ _ :: bs' => br_ends bs'
+  | BEnd al :: bs' => al :: br_ends bs'
+  end.
+
 Inductive Res (Wr A : Type) : Type :=
 | Post (w : Wr) (d : A -> Delta)
 | Ends (rc : Z) (pdf : bool) (err : option ErrInfo) (w : Wr)
 | EndsRc (rc0 : bool) (w : Wr)
 | EndsAlt (alts : list (Alt Wr))
+| Branches (b : Branch Wr A) (bs : list (Branch Wr A))
 | Hole (i j : nat) (w_h : Wr) (k : A -> Res Wr A).
 Arguments Post {Wr A} w d.
 Arguments Ends {Wr A} rc pdf err w.
 Arguments EndsRc {Wr A} rc0 w.
 Arguments EndsAlt {Wr A} alts.
+Arguments Branches {Wr A} b bs.
 Arguments Hole {Wr A} i j w_h k.
 
 Record Seg (SK : Type) : Type := mkSeg { sg_kind : SK; sg_args : list Arg }.
@@ -936,7 +992,9 @@ Inductive Why : Type :=
 (* One abstract pass: Outside; ended with exactly (rc, pdf, err) and abstract files (from
    an Ends); or ended with rc 0 iff rc0 and abstract files, nothing else stated (from an
    EndsRc; version 12, review 11, R11F-1); or ended in ONE OF a finite set of such ends, each
-   with its own abstract files (from an EndsAlt; version 13, review 12, R12K-1). *)
+   with its own abstract files (from an EndsAlt; version 13, review 12, R12K-1). Version 14
+   (review 13, R13K-1): a pass the fold ends with several leaves (from a Branches case, or
+   several items) ends with the set of all their ends (fold, pass_of_leaves). *)
 Inductive PassRes (F : Type) : Type :=
 | POutside (w : Why)
 | PEnded (rc : Z) (pdf : bool) (err : option ErrInfo) (files : F)
@@ -1053,6 +1111,16 @@ Definition one_alt {Fx : Type} (r : PassRes Fx) : PassRes Fx :=
   | PEndedAlt alts => PEndedAlt alts
   end.
 
+(* Version 14 (review 13, R13K-1): the pass result of the fold's LEAVES, the ends its worklist's
+   items reached. One leaf is its own result, so a pass the fold ends along one path is version
+   13's result term for term (an Ends ends it PEnded, an EndsRc PEndedRc); several, or none, are
+   the set of all their ends, in order (Proofs.v, alts_of_leaves). *)
+Definition pass_of_leaves {Fx : Type} (ls : list (PassRes Fx)) : PassRes Fx :=
+  match ls with
+  | [l] => l
+  | _ => PEndedAlt (concat (map alts_of ls))
+  end.
+
 (* The protocol's loop over an abstract pass, case for case as run_to_fixpoint. Version 12
    (review 11, R11F-1): a PEndedRc pass is read as LoopRel reads a pass it may retry, for
    whether its rc is 0 and for its files; where the loop would GRADE it (as the confirming
@@ -1138,61 +1206,133 @@ Fixpoint select (a : kA K) (u : Seg (kSK K)) (cs : Summary (kG K) (kWr K) (kA K)
 
 Definition Frame : Type := (nat * (kA K -> Res (kWr K) (kA K)))%type.
 
-(* §2.3's fold, ONE pass. At each boundary the fold first asks whether the level at some
-   depth was just popped (k_popped, exact at every open hole's depth by
+(* Version 14 (review 13, R13K-1; brief §1): one item of the fold's WORKLIST, a path the fold
+   follows: its own frame stack and abstract state. *)
+Definition Item : Type := (list Frame * kA K)%type.
+
+(* A branching case's capacity check: every continuing branch's increments fit (an end branch
+   has none), as Post's check does for its one. *)
+Definition br_caps_ok (a : kA K) (bs : list (Branch (kWr K) (kA K))) : bool :=
+  forallb (fun b => match b with BPost _ d => k_cap_ok K a (d a) | BEnd _ => true end) bs.
+
+(* The items a branching case continues with: one per continuing branch, in order, each with
+   the use site's frames and its own write set applied. *)
+Fixpoint br_items (fr : list Frame) (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list Item :=
+  match bs with
+  | [] => []
+  | BPost w _ :: bs' => (fr, k_apply K a w) :: br_items fr a bs'
+  | BEnd _ :: bs' => br_items fr a bs'
+  end.
+
+(* The leaf a branching case ends with: its end branches' alternatives, each with its files,
+   as one set; none where no branch ends. *)
+Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (PassRes (kF K)) :=
+  match br_ends bs with
+  | [] => []
+  | al :: als => [PEndedAlt (map (alt_map (fun w => k_files K (k_apply K a w))) (al :: als))]
+  end.
+
+(* §2.3's fold, ONE pass. Version 14 (review 13, R13K-1; brief §1): the fold carries a WORKLIST
+   of items, each with its own frames and abstract state, and the LEAVES the finished items
+   ended with; one fuel n, shared by every item, decreases at every step of any of them. It
+   takes the first item: where every item has ended (no item left) the pass ends with the
+   leaves (pass_of_leaves: one leaf is its own result, several are the set of all their ends);
+   where any item is Outside, or the fuel runs out, the pass is Outside with that item's
+   reason. An item at a boundary is version 13's fold state: the fold first asks whether the
+   level at some depth was just popped (k_popped, exact at every open hole's depth by
    popped_exact_stmt): if so it MUST be the innermost frame's depth, and that frame's
-   continuation resumes here and nowhere else (review 2, S1). Otherwise the abstract
-   open-hole depths must equal the frames'. *)
-Fixpoint fold (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) {struct n}
+   continuation resumes here and nowhere else (review 2, S1); otherwise the abstract open-hole
+   depths must equal the frames', and the case the guards select is applied (res). A Post, a
+   Hole or a popped frame's continuation continues the item; an Ends, EndsRc or EndsAlt ends
+   it with its leaf; a Branches case replaces it by one item per continuing branch, in order,
+   and a leaf of its end branches. New items go first, so a pass the fold follows along one
+   path (no Branches) is version 13's fold, step for step and fuel for fuel, with version 13's
+   result.
+   WHAT THE CLASS STILL CANNOT EXPRESS (version 14; brief §1), each with whether a document
+   whose graded outcome does not depend on layout can still be GRAY because of it [I]:
+   - GUARDS ARE UNIFORM ON γ (guard_sound_stmt): one item selects ONE case for every
+     configuration its γ holds, and at a decision return γ holds every twin there (ObsClosed),
+     so the twins' runs of the next segment must all be covered by that one case's branches;
+     its segment kind is one (k_cut reads the abstract state only), and a branch is a
+     continuation or an end, never a hole. GRAY because of it: no, not by itself; the case
+     may hold one branch per twin's run, each continuing branch is its own item with its own
+     abstract state and guards from that segment's end, and a hole can be replaced by running
+     the argument inline; what is lost is a summary that is a hole for one layout and not for
+     another.
+   - A HOLE SPANS ITS LEVEL'S LIFE (SoundRes Hole): it lasts from the push of the argument's
+     parameter level to that level's own pop, which can be mid-command, and it cannot stay
+     open across a decision return or a page builder entry (dec_segments_stmt,
+     page_segments_stmt); its continuation, which may branch, starts at the pop. GRAY because
+     of it: no; a kernel may run the argument inline, cutting at the push and at the pop
+     (popped_exact_stmt asks for the pops of open holes only), so it costs the reuse of the
+     argument's summary, not a verdict.
+   - FUEL (k_fuel, one number per kernel): one fuel bounds the steps of all items together,
+     and the fold never merges two items, even with equal abstract states (it has no join), so
+     a pass whose N decisions each branch into m continuations that never rejoin needs fuel
+     growing like m^N, and the loop folds the next pass once per alternative of each. GRAY
+     because of it: not in principle (a pass's worklist is finite and a kernel may pick any
+     k_fuel), in practice yes: a real-time kernel's fuel can run out (WFuel) on a document
+     with many such decisions. *)
+Fixpoint fold (n : nat) (B : kBody K) (wl : list Item) (acc : list (PassRes (kF K))) {struct n}
   : PassRes (kF K) :=
-  match n with
-  | O => POutside WFuel
-  | S n' =>
-    match k_popped K a with
-    | Some d =>
-      match fr with
-      | (d', k) :: fr' => if Nat.eqb d d' then res n' B fr' a (k a) else POutside WHole
-      | [] => POutside WHole
-      end
-    | None =>
-      if negb (nat_list_eqb (k_open K a) (map fst fr)) then POutside WHole else
-      match k_cut K B a with
-      | CutStuck => POutside WCut
-      | CutBodyEnd => POutside WNoEnd
-      | CutSeg u =>
-        match lookup (sg_kind u) a with
-        | None => POutside WNoSummary
-        | Some cs =>
-          if Nat.ltb K_cases (List.length cs) then POutside WTooManyCases else
-          match select a u cs with
-          | SelOk r => res n' B fr a r
-          | SelNone => POutside WNoCase
-          | SelUndecided => POutside WUndecided
+  match wl with
+  | [] => pass_of_leaves acc
+  | (fr, a) :: wl' =>
+    match n with
+    | O => POutside WFuel
+    | S n' =>
+      match k_popped K a with
+      | Some d =>
+        match fr with
+        | (d', k) :: fr' => if Nat.eqb d d' then res n' B wl' acc fr' a (k a) else POutside WHole
+        | [] => POutside WHole
+        end
+      | None =>
+        if negb (nat_list_eqb (k_open K a) (map fst fr)) then POutside WHole else
+        match k_cut K B a with
+        | CutStuck => POutside WCut
+        | CutBodyEnd => POutside WNoEnd
+        | CutSeg u =>
+          match lookup (sg_kind u) a with
+          | None => POutside WNoSummary
+          | Some cs =>
+            if Nat.ltb K_cases (List.length cs) then POutside WTooManyCases else
+            match select a u cs with
+            | SelOk r => res n' B wl' acc fr a r
+            | SelNone => POutside WNoCase
+            | SelUndecided => POutside WUndecided
+            end
           end
         end
       end
     end
   end
-with res (n : nat) (B : kBody K) (fr : list Frame) (a : kA K) (r : Res (kWr K) (kA K))
-  {struct n} : PassRes (kF K) :=
+with res (n : nat) (B : kBody K) (wl : list Item) (acc : list (PassRes (kF K)))
+  (fr : list Frame) (a : kA K) (r : Res (kWr K) (kA K)) {struct n} : PassRes (kF K) :=
   match n with
   | O => POutside WFuel
   | S n' =>
     match r with
     | Post w d =>
-        if k_cap_ok K a (d a) then fold n' B fr (k_apply K a w) else POutside WCapacity
-    | Ends rc pdf err w => PEnded rc pdf err (k_files K (k_apply K a w))
-    | EndsRc rc0 w => PEndedRc rc0 (k_files K (k_apply K a w))
-    | EndsAlt alts => PEndedAlt (map (alt_map (fun w => k_files K (k_apply K a w))) alts)
+        if k_cap_ok K a (d a) then fold n' B ((fr, k_apply K a w) :: wl) acc
+        else POutside WCapacity
+    | Ends rc pdf err w => fold n' B wl (acc ++ [PEnded rc pdf err (k_files K (k_apply K a w))])
+    | EndsRc rc0 w => fold n' B wl (acc ++ [PEndedRc rc0 (k_files K (k_apply K a w))])
+    | EndsAlt alts =>
+        fold n' B wl (acc ++ [PEndedAlt (map (alt_map (fun w => k_files K (k_apply K a w))) alts)])
+    | Branches b bs =>
+        if br_caps_ok a (b :: bs)
+        then fold n' B (br_items fr a (b :: bs) ++ wl) (acc ++ br_leaves a (b :: bs))
+        else POutside WCapacity
     | Hole _ _ w_h k =>
-      let a_h := k_apply K a w_h in fold n' B ((k_depth K a_h, k) :: fr) a_h
+      let a_h := k_apply K a w_h in fold n' B (((k_depth K a_h, k) :: fr, a_h) :: wl) acc
     end
   end.
 
 Definition kpass (cfg : kCfg K) (B : kBody K) (f : kF K) : PassRes (kF K) :=
   match k_a0 K cfg f with
   | None => POutside WPreamble
-  | Some a => fold (k_fuel K) B [] a
+  | Some a => fold (k_fuel K) B [([], a)] []
   end.
 
 Definition decide (cfg : kCfg K) (B : kBody K) : KVerdict :=
@@ -1303,6 +1443,31 @@ Definition AltHolds (al : Alt (kF K)) (rc : Z) (pdf : bool) (err : option ErrInf
   | ARc rc0 f => (rc =? 0) = rc0 /\ k_gamma_files K f fs
   end.
 
+(* Version 14 (review 13, R13K-1; brief §1): what ONE BRANCH of a branching case says of the run
+   from c, which the use-site state a describes: a continuation runs to the segment's end with
+   Post's conjuncts (hist_ok and the capacities on the way, hist_ok and the capacities' end
+   there [admission], and γ of a under w at the end); an end halts before the segment's end
+   [admission: "before the end"] with its alternative's outcome and files (AltHolds). *)
+Definition BrHolds (endP : conf R -> Prop) (a : kA K) (c : conf R)
+    (br : Branch (kWr K) (kA K)) : Prop :=
+  match br with
+  | BPost w d =>
+      exists c', Until R endP (fun x => hist_ok L R x /\ caps_within (d a) c x) c c' /\
+                 hist_ok L R c' /\ caps_end (d a) c c' /\
+                 k_gamma K (k_apply K a w) c'
+  | BEnd al =>
+      exists rc st, HaltsBefore R endP (fun _ => True) c rc st /\
+        AltHolds (alt_map (fun w => k_files K (k_apply K a w)) al) rc (ob_pdf O st)
+                 (ob_err O st) (ob_files O st)
+  end.
+
+(* A continuing branch's capacity premise, as Post's (an end branch has none). *)
+Definition BrCaps (a : kA K) (c : conf R) (br : Branch (kWr K) (kA K)) : Prop :=
+  match br with
+  | BPost _ d => caps_complete (d a) /\ caps_fit (d a) c
+  | BEnd _ => True
+  end.
+
 (* What one case of a summary promises from c, which the use-site state a describes.
    Conjuncts marked [admission] decide which summaries are admissible; no theorem of §10
    uses them (Proofs.v), since exactness comes from the run semantics alone. *)
@@ -1332,6 +1497,14 @@ Fixpoint SoundRes (endP : conf R -> Prop) (u : Seg (kSK K)) (a : kA K) (c : conf
         exists al, In al alts /\
           AltHolds (alt_map (fun w => k_files K (k_apply K a w)) al) rc (ob_pdf O st)
                    (ob_err O st) (ob_files O st)
+  | Branches b bs =>
+      (* ONE branch describes pdfTeX's run from c (version 14; review 13, R13K-1): either the
+         run reaches the segment's end in that continuation's γ, with Post's conjuncts, or it
+         halts before the end in that alternative (BrHolds); the premise is every continuing
+         branch's capacities, as Post's is its own. Which branch is the run's need not be
+         known: the fold follows every one (§8) *)
+      Forall (BrCaps a c) (b :: bs) ->
+      exists br, In br (b :: bs) /\ BrHolds endP a c br
   | Hole i j w_h k =>
       (* the j-th push from c, before the segment's end, of a parameter level holding
          argument i's tokens [admission: which push, and its tokens]; it is pushed in

@@ -2163,6 +2163,8 @@ Definition AI0c_Res_ind :
          P (AI0c.AI0c.Ends rc pdf err w)) ->
          (forall (rc0 : bool) (w : Wr), P (AI0c.AI0c.EndsRc rc0 w)) ->
          (forall alts : list (AI0c.AI0c.Alt Wr), P (AI0c.AI0c.EndsAlt alts)) ->
+         (forall (b : AI0c.AI0c.Branch Wr A) (bs : list (AI0c.AI0c.Branch Wr A)),
+         P (AI0c.AI0c.Branches b bs)) ->
          (forall (i j : nat) (w_h : Wr) (k : A -> AI0c.AI0c.Res Wr A),
          (forall a : A, P (k a)) -> P (AI0c.AI0c.Hole i j w_h k)) ->
          forall r : AI0c.AI0c.Res Wr A, P r
@@ -2472,6 +2474,10 @@ Definition SoundRes_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layou
                    (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)) al)
                 rc (AI0c.AI0c.ob_pdf O st) (AI0c.AI0c.ob_err O st) 
                 (AI0c.AI0c.ob_files O st))
+     | AI0c.AI0c.Branches b bs =>
+         Forall (AI0c.AI0c.BrCaps L R K a c) (b :: bs) ->
+         exists br : AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K),
+           In br (b :: bs) /\ AI0c.AI0c.BrHolds O L R K endP a c br
      | AI0c.AI0c.Hole i j w_h k =>
          exists
            (arg : AI0c.AI0c.Arg) (c_h : AI0c.AI0c.conf R) (lv : AI0c.AI0c.LevelView) 
@@ -2766,45 +2772,51 @@ Definition fold_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          (K : AI0c.AI0c.Kernel L R),
   @AI0c.AI0c.fold L R K =
   (fix fold
-     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
-     (a : AI0c.AI0c.kA K) {struct n} : AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
-     match n with
-     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
-     | S n' =>
-         match AI0c.AI0c.k_popped K a with
-         | Some d =>
-             match fr with
-             | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
-             | (d', k) :: fr' =>
-                 if d =? d'
-                 then res n' B fr' a (k a)
-                 else AI0c.AI0c.POutside AI0c.AI0c.WHole
-             end
-         | None =>
-             if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
-             then AI0c.AI0c.POutside AI0c.AI0c.WHole
-             else
-              match AI0c.AI0c.k_cut K B a with
-              | AI0c.AI0c.CutSeg u =>
-                  match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
-                  | Some cs =>
-                      if AI0c.AI0c.K_cases <? length cs
-                      then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
-                      else
-                       match AI0c.AI0c.select L R K a u cs with
-                       | AI0c.AI0c.SelOk _ r => res n' B fr a r
-                       | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
-                       | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
-                       end
-                  | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+     (n : nat) (B : AI0c.AI0c.kBody K) (wl : list (AI0c.AI0c.Item L R K))
+     (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) {struct n} :
+       AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match wl with
+     | [] => AI0c.AI0c.pass_of_leaves acc
+     | (fr, a) :: wl' =>
+         match n with
+         | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+         | S n' =>
+             match AI0c.AI0c.k_popped K a with
+             | Some d =>
+                 match fr with
+                 | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 | (d', k) :: fr' =>
+                     if d =? d'
+                     then res n' B wl' acc fr' a (k a)
+                     else AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 end
+             | None =>
+                 if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
+                 then AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 else
+                  match AI0c.AI0c.k_cut K B a with
+                  | AI0c.AI0c.CutSeg u =>
+                      match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
+                      | Some cs =>
+                          if AI0c.AI0c.K_cases <? length cs
+                          then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
+                          else
+                           match AI0c.AI0c.select L R K a u cs with
+                           | AI0c.AI0c.SelOk _ r => res n' B wl' acc fr a r
+                           | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
+                           | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+                           end
+                      | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+                      end
+                  | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
+                  | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
                   end
-              | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
-              | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
-              end
+             end
          end
      end
    with res
-     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (n : nat) (B : AI0c.AI0c.kBody K) (wl : list (AI0c.AI0c.Item L R K))
+     (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr : list (AI0c.AI0c.Frame L R K))
      (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct n} :
        AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
      match n with
@@ -2813,21 +2825,32 @@ Definition fold_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          match r with
          | AI0c.AI0c.Post w d =>
              if AI0c.AI0c.k_cap_ok K a (d a)
-             then fold n' B fr (AI0c.AI0c.k_apply K a w)
+             then fold n' B ((fr, AI0c.AI0c.k_apply K a w) :: wl) acc
              else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
          | AI0c.AI0c.Ends rc pdf err w =>
-             AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+             fold n' B wl
+               (acc ++
+                [AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))])
          | AI0c.AI0c.EndsRc rc0 w =>
-             AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+             fold n' B wl
+               (acc ++ [AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))])
          | AI0c.AI0c.EndsAlt alts =>
-             AI0c.AI0c.PEndedAlt
-               (map
-                  (AI0c.AI0c.alt_map
-                     (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)))
-                  alts)
+             fold n' B wl
+               (acc ++
+                [AI0c.AI0c.PEndedAlt
+                   (map
+                      (AI0c.AI0c.alt_map
+                         (fun w : AI0c.AI0c.kWr K =>
+                          AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))) alts)])
+         | AI0c.AI0c.Branches b bs =>
+             if AI0c.AI0c.br_caps_ok L R K a (b :: bs)
+             then
+              fold n' B (AI0c.AI0c.br_items L R K fr a (b :: bs) ++ wl)
+                (acc ++ AI0c.AI0c.br_leaves L R K a (b :: bs))
+             else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
          | AI0c.AI0c.Hole _wc1 _wc2 w_h k =>
              let a_h := AI0c.AI0c.k_apply K a w_h in
-             fold n' B ((AI0c.AI0c.k_depth K a_h, k) :: fr) a_h
+             fold n' B (((AI0c.AI0c.k_depth K a_h, k) :: fr, a_h) :: wl) acc
          end
      end
    for
@@ -2978,7 +3001,7 @@ Definition kpass_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          (f : AI0c.AI0c.kF K),
   @AI0c.AI0c.kpass L R K cfg B f =
   (match AI0c.AI0c.k_a0 K cfg f with
-   | Some a => AI0c.AI0c.fold L R K (AI0c.AI0c.k_fuel K) B [] a
+   | Some a => AI0c.AI0c.fold L R K (AI0c.AI0c.k_fuel K) B [([], a)] []
    | None => AI0c.AI0c.POutside AI0c.AI0c.WPreamble
    end)
   := fun L R K cfg B f => eq_refl.
@@ -6930,10 +6953,10 @@ Definition Proofs_res_one_alt :
          (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
          (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo)
          (w : AI0c.AI0c.kWr K) (rc0 : bool) (w' : AI0c.AI0c.kWr K),
-         AI0c.AI0c.res L R K n B fr a (AI0c.AI0c.EndsAlt [AI0c.AI0c.AExact rc pdf err w]) =
-         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B fr a (AI0c.AI0c.Ends rc pdf err w)) /\
-         AI0c.AI0c.res L R K n B fr a (AI0c.AI0c.EndsAlt [AI0c.AI0c.ARc rc0 w']) =
-         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B fr a (AI0c.AI0c.EndsRc rc0 w'))
+         AI0c.AI0c.res L R K n B [] [] fr a (AI0c.AI0c.EndsAlt [AI0c.AI0c.AExact rc pdf err w]) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B [] [] fr a (AI0c.AI0c.Ends rc pdf err w)) /\
+         AI0c.AI0c.res L R K n B [] [] fr a (AI0c.AI0c.EndsAlt [AI0c.AI0c.ARc rc0 w']) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B [] [] fr a (AI0c.AI0c.EndsRc rc0 w'))
   := @AI0c.Proofs.res_one_alt.
 Definition Sentinels_out_rc_eq : forall (b : bool) (x : PS.Values.io),
   @AI0c.Sentinels.out_rc b x =
@@ -7194,45 +7217,51 @@ Definition res_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          (K : AI0c.AI0c.Kernel L R),
   @AI0c.AI0c.res L R K =
   (fix fold
-     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
-     (a : AI0c.AI0c.kA K) {struct n} : AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
-     match n with
-     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
-     | S n' =>
-         match AI0c.AI0c.k_popped K a with
-         | Some d =>
-             match fr with
-             | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
-             | (d', k) :: fr' =>
-                 if d =? d'
-                 then res n' B fr' a (k a)
-                 else AI0c.AI0c.POutside AI0c.AI0c.WHole
-             end
-         | None =>
-             if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
-             then AI0c.AI0c.POutside AI0c.AI0c.WHole
-             else
-              match AI0c.AI0c.k_cut K B a with
-              | AI0c.AI0c.CutSeg u =>
-                  match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
-                  | Some cs =>
-                      if AI0c.AI0c.K_cases <? length cs
-                      then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
-                      else
-                       match AI0c.AI0c.select L R K a u cs with
-                       | AI0c.AI0c.SelOk _ r => res n' B fr a r
-                       | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
-                       | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
-                       end
-                  | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+     (n : nat) (B : AI0c.AI0c.kBody K) (wl : list (AI0c.AI0c.Item L R K))
+     (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) {struct n} :
+       AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match wl with
+     | [] => AI0c.AI0c.pass_of_leaves acc
+     | (fr, a) :: wl' =>
+         match n with
+         | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+         | S n' =>
+             match AI0c.AI0c.k_popped K a with
+             | Some d =>
+                 match fr with
+                 | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 | (d', k) :: fr' =>
+                     if d =? d'
+                     then res n' B wl' acc fr' a (k a)
+                     else AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 end
+             | None =>
+                 if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
+                 then AI0c.AI0c.POutside AI0c.AI0c.WHole
+                 else
+                  match AI0c.AI0c.k_cut K B a with
+                  | AI0c.AI0c.CutSeg u =>
+                      match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
+                      | Some cs =>
+                          if AI0c.AI0c.K_cases <? length cs
+                          then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
+                          else
+                           match AI0c.AI0c.select L R K a u cs with
+                           | AI0c.AI0c.SelOk _ r => res n' B wl' acc fr a r
+                           | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
+                           | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+                           end
+                      | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+                      end
+                  | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
+                  | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
                   end
-              | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
-              | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
-              end
+             end
          end
      end
    with res
-     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (n : nat) (B : AI0c.AI0c.kBody K) (wl : list (AI0c.AI0c.Item L R K))
+     (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr : list (AI0c.AI0c.Frame L R K))
      (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct n} :
        AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
      match n with
@@ -7241,21 +7270,32 @@ Definition res_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
          match r with
          | AI0c.AI0c.Post w d =>
              if AI0c.AI0c.k_cap_ok K a (d a)
-             then fold n' B fr (AI0c.AI0c.k_apply K a w)
+             then fold n' B ((fr, AI0c.AI0c.k_apply K a w) :: wl) acc
              else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
          | AI0c.AI0c.Ends rc pdf err w =>
-             AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+             fold n' B wl
+               (acc ++
+                [AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))])
          | AI0c.AI0c.EndsRc rc0 w =>
-             AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+             fold n' B wl
+               (acc ++ [AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))])
          | AI0c.AI0c.EndsAlt alts =>
-             AI0c.AI0c.PEndedAlt
-               (map
-                  (AI0c.AI0c.alt_map
-                     (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)))
-                  alts)
+             fold n' B wl
+               (acc ++
+                [AI0c.AI0c.PEndedAlt
+                   (map
+                      (AI0c.AI0c.alt_map
+                         (fun w : AI0c.AI0c.kWr K =>
+                          AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))) alts)])
+         | AI0c.AI0c.Branches b bs =>
+             if AI0c.AI0c.br_caps_ok L R K a (b :: bs)
+             then
+              fold n' B (AI0c.AI0c.br_items L R K fr a (b :: bs) ++ wl)
+                (acc ++ AI0c.AI0c.br_leaves L R K a (b :: bs))
+             else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
          | AI0c.AI0c.Hole _wc1 _wc2 w_h k =>
              let a_h := AI0c.AI0c.k_apply K a w_h in
-             fold n' B ((AI0c.AI0c.k_depth K a_h, k) :: fr) a_h
+             fold n' B (((AI0c.AI0c.k_depth K a_h, k) :: fr, a_h) :: wl) acc
          end
      end
    for
@@ -7748,34 +7788,68 @@ Definition Proofs_main_trace_at :
          P c -> AI0c.AI0c.SegEnd L R K opens B0 u c0 c) ->
          forall (B : AI0c.AI0c.kBody K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat),
          (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
-         (forall (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+         (forall (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (c : AI0c.AI0c.conf R),
+         In (fr, a) wl ->
          G c ->
          AI0c.AI0c.k_gamma K a c ->
          AI0c.AI0c.AtBoundary L R c ->
          AI0c.Proofs.FramesExcl O L R K G fr c ->
-         AI0c.AI0c.fold L R K n B fr a = r ->
+         AI0c.AI0c.fold L R K n B wl acc = r ->
          forall c_s : AI0c.AI0c.conf R,
          AI0c.AI0c.Reach R c c_s ->
          P c_s ->
-         exists (n' : nat) (fr' : list (AI0c.AI0c.Frame L R K))
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list (AI0c.AI0c.Frame L R K))
          (a' : AI0c.AI0c.kA K),
-         AI0c.AI0c.k_gamma K a' c_s /\ AI0c.AI0c.fold L R K n' B fr' a' = r) /\
-         (forall (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
-         (c : AI0c.AI0c.conf R) (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
-         (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
-         (c0 : AI0c.AI0c.conf R),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr a r0 = r ->
+         (forall (fr1 : list (AI0c.AI0c.Frame L R K)) (a1 : AI0c.AI0c.kA K)
+         (c1 : AI0c.AI0c.conf R),
+         In (fr1, a1) wl ->
+         G c1 ->
+         AI0c.AI0c.k_gamma K a1 c1 ->
+         AI0c.AI0c.AtBoundary L R c1 ->
+         AI0c.Proofs.FramesExcl O L R K G fr1 c1 ->
+         forall c_s : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reach R c1 c_s ->
+         P c_s ->
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
+         (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (c0 c : AI0c.AI0c.conf R),
          G c ->
          AI0c.AI0c.k_gamma K a c ->
          AI0c.Proofs.FramesIncl O L R K G fr c ->
-         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c r0 ->
-         AI0c.AI0c.res L R K n B fr a r0 = r ->
+         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c
+         r0 ->
          forall x c_s : AI0c.AI0c.conf R,
          AI0c.AI0c.Reach R c x ->
          AI0c.AI0c.step R x = AI0c.AI0c.SNext c_s ->
          P c_s ->
-         exists (n' : nat) (fr' : list (AI0c.AI0c.Frame L R K))
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
          (a' : AI0c.AI0c.kA K),
-         AI0c.AI0c.k_gamma K a' c_s /\ AI0c.AI0c.fold L R K n' B fr' a' = r)
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r))
   := @AI0c.Proofs.main_trace_at.
 Definition Proofs_dec_trace :
          forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
@@ -7787,34 +7861,68 @@ Definition Proofs_dec_trace :
          AI0c.AI0c.Obligations E O W L R K ->
          forall (B : AI0c.AI0c.kBody K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat),
          (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
-         (forall (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
+         (forall (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (c : AI0c.AI0c.conf R),
+         In (fr, a) wl ->
          G c ->
          AI0c.AI0c.k_gamma K a c ->
          AI0c.AI0c.AtBoundary L R c ->
          AI0c.Proofs.FramesExcl O L R K G fr c ->
-         AI0c.AI0c.fold L R K n B fr a = r ->
+         AI0c.AI0c.fold L R K n B wl acc = r ->
          forall c_s : AI0c.AI0c.conf R,
          AI0c.AI0c.Reach R c c_s ->
          AI0c.AI0c.DecRet R c_s ->
-         exists (n' : nat) (fr' : list (AI0c.AI0c.Frame L R K))
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list (AI0c.AI0c.Frame L R K))
          (a' : AI0c.AI0c.kA K),
-         AI0c.AI0c.k_gamma K a' c_s /\ AI0c.AI0c.fold L R K n' B fr' a' = r) /\
-         (forall (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
-         (c : AI0c.AI0c.conf R) (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
-         (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
-         (c0 : AI0c.AI0c.conf R),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr a r0 = r ->
+         (forall (fr1 : list (AI0c.AI0c.Frame L R K)) (a1 : AI0c.AI0c.kA K)
+         (c1 : AI0c.AI0c.conf R),
+         In (fr1, a1) wl ->
+         G c1 ->
+         AI0c.AI0c.k_gamma K a1 c1 ->
+         AI0c.AI0c.AtBoundary L R c1 ->
+         AI0c.Proofs.FramesExcl O L R K G fr1 c1 ->
+         forall c_s : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reach R c1 c_s ->
+         AI0c.AI0c.DecRet R c_s ->
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
+         (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (c0 c : AI0c.AI0c.conf R),
          G c ->
          AI0c.AI0c.k_gamma K a c ->
          AI0c.Proofs.FramesIncl O L R K G fr c ->
-         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c r0 ->
-         AI0c.AI0c.res L R K n B fr a r0 = r ->
+         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c
+         r0 ->
          forall x c_s : AI0c.AI0c.conf R,
          AI0c.AI0c.Reach R c x ->
          AI0c.AI0c.step R x = AI0c.AI0c.SNext c_s ->
          AI0c.AI0c.DecRet R c_s ->
-         exists (n' : nat) (fr' : list (AI0c.AI0c.Frame L R K))
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
          (a' : AI0c.AI0c.kA K),
-         AI0c.AI0c.k_gamma K a' c_s /\ AI0c.AI0c.fold L R K n' B fr' a' = r)
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r))
   := @AI0c.Proofs.dec_trace.
 Definition Proofs_lpath_pre :
          forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
@@ -8077,10 +8185,11 @@ Definition Proofs_dec_no_frames :
          forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
          AI0c.AI0c.dec_segments_stmt L R K ->
          forall (B : AI0c.AI0c.kBody K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K))
-         (n : nat) (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
-         (c : AI0c.AI0c.conf R),
+         (n : nat) (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr : list (AI0c.AI0c.Frame L R K))
+         (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R),
          (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
-         AI0c.AI0c.fold L R K n B fr a = r ->
+         AI0c.AI0c.fold L R K n B ((fr, a) :: wl) acc = r ->
          AI0c.AI0c.k_gamma K a c -> AI0c.AI0c.DecRet R c -> fr = []
   := @AI0c.Proofs.dec_no_frames.
 Definition Proofs_lmain :
@@ -8100,11 +8209,12 @@ Definition Proofs_lmain :
          AI0c.Proofs.LPath L R lg n c x ->
          forall (code : Z) (st : PS.Values.state),
          AI0c.AI0c.step R x = AI0c.AI0c.SHalted code st ->
-         forall (n0 : nat) (a : AI0c.AI0c.kA K),
+         forall (n0 : nat) (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (a : AI0c.AI0c.kA K),
          Inv c ->
          AI0c.AI0c.k_gamma K a c ->
          AI0c.AI0c.AtBoundary L R c ->
-         AI0c.AI0c.fold L R K n0 B [] a = r ->
+         AI0c.AI0c.fold L R K n0 B (([], a) :: wl) acc = r ->
          AI0c.Proofs.EndsAs L R K r code (AI0c.AI0c.ob_pdf O st)
          (AI0c.AI0c.ob_err O st) (AI0c.AI0c.ob_files O st)
   := @AI0c.Proofs.lmain.
@@ -8489,8 +8599,10 @@ Definition Proofs_dec_fold_state :
          forall c : AI0c.AI0c.conf R,
          AI0c.AI0c.Reach R (AI0c.AI0c.start R (AI0c.AI0c.pass_io W d fs)) c ->
          AI0c.AI0c.DecRet R c ->
-         exists (n' : nat) (a' : AI0c.AI0c.kA K),
-         AI0c.AI0c.k_gamma K a' c /\ AI0c.AI0c.fold L R K n' B [] a' = r
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c /\ AI0c.AI0c.fold L R K n' B (([], a') :: wl') acc' = r
   := @AI0c.Proofs.dec_fold_state.
 
 (* Version 13, part 2b (review 12, R12C-1 = R12W-1, R12K-3; brief §2, the sentinels): what the
@@ -9707,3 +9819,657 @@ Definition Sentinels_parg_eq :
      AI0c.AI0c.arg_scan := None
    |})
   := eq_refl.
+
+(* Version 14, part 1 (review 13, R13K-1; brief §1): the BRANCHING class. Res's Branches over
+   Branch (BPost, BEnd) and br_ends; the worklist fold (Item, br_caps_ok, br_items, br_leaves,
+   pass_of_leaves); SoundRes's Branches case (BrHolds, BrCaps); main and main_trace over the
+   worklist (Goal, alts_of_leaves, fold_nil, res_branches_S, fold_head, acc_incl, br_caps_sound,
+   br_items_in, br_ends_in, br_leaves_in, fold_no_frames, kpass_exact_gen); the one-branch and
+   one-path cases (alts_of_one_alt, one_alt_leaves, fold_leaves_one_alt, res_one_alt_gen,
+   sound_one_branch, br_ends_map, br_caps_ends, br_items_ends, res_one_branch, select_in,
+   NoBranches, fold13, res13, kpass13, CacheNoBranches, fold_one_path, kpass_one_path,
+   decide_one_path). Generated by ~/.cache/lp-ai0c/v14/p1/gen/gen12.py (version 13's, unchanged)
+   from spec_new.txt; the eleven bindings above whose objects changed (Res_ind, SoundRes, fold,
+   res, kpass, res_one_alt, main_trace_at, dec_trace, dec_no_frames, lmain, dec_fold_state) were
+   reprinted by fixloop.py. *)
+Definition AI0c_Branch_ind :
+         forall (Wr A : Type) (P : AI0c.AI0c.Branch Wr A -> Prop),
+         (forall (w : Wr) (d : A -> AI0c.AI0c.Delta), P (AI0c.AI0c.BPost w d)) ->
+         (forall al : AI0c.AI0c.Alt Wr, P (AI0c.AI0c.BEnd al)) ->
+         forall b : AI0c.AI0c.Branch Wr A, P b
+  := @AI0c.AI0c.Branch_ind.
+Definition br_ends_eq :
+  @AI0c.AI0c.br_ends =
+  (fix br_ends (Wr A : Type) (bs : list (AI0c.AI0c.Branch Wr A)) {struct bs} :
+       list (AI0c.AI0c.Alt Wr) :=
+     match bs with
+     | [] => []
+     | AI0c.AI0c.BPost _wc1 _wc2 :: bs' => br_ends Wr A bs'
+     | AI0c.AI0c.BEnd al :: bs' => al :: br_ends Wr A bs'
+     end)
+  := eq_refl.
+Definition pass_of_leaves_eq : forall (Fx : Type) (ls : list (AI0c.AI0c.PassRes Fx)),
+  @AI0c.AI0c.pass_of_leaves Fx ls =
+  (match ls with
+   | [] => AI0c.AI0c.PEndedAlt (concat (map AI0c.AI0c.alts_of ls))
+   | [l] => l
+   | l :: _wc1 :: _wc2 => AI0c.AI0c.PEndedAlt (concat (map AI0c.AI0c.alts_of ls))
+   end)
+  := fun Fx ls => eq_refl.
+Definition Item_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.Item L R K =
+  ((list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K)%type)
+  := fun L R K => eq_refl.
+Definition br_caps_ok_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K)
+         (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))),
+  @AI0c.AI0c.br_caps_ok L R K a bs =
+  (forallb
+     (fun b : AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K) =>
+      match b with
+      | AI0c.AI0c.BPost _wc1 d => AI0c.AI0c.k_cap_ok K a (d a)
+      | AI0c.AI0c.BEnd _wc2 => true
+      end) bs)
+  := fun L R K a bs => eq_refl.
+Definition br_items_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.AI0c.br_items L R K =
+  (fix br_items
+     (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+     (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))) {struct bs} :
+       list (AI0c.AI0c.Item L R K) :=
+     match bs with
+     | [] => []
+     | AI0c.AI0c.BPost w _wc1 :: bs' => (fr, AI0c.AI0c.k_apply K a w) :: br_items fr a bs'
+     | AI0c.AI0c.BEnd _wc2 :: bs' => br_items fr a bs'
+     end)
+  := fun L R K => eq_refl.
+Definition br_leaves_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K)
+         (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))),
+  @AI0c.AI0c.br_leaves L R K a bs =
+  (match AI0c.AI0c.br_ends bs with
+   | [] => []
+   | al :: als =>
+       [AI0c.AI0c.PEndedAlt
+          (map
+             (AI0c.AI0c.alt_map
+                (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)))
+             (al :: als))]
+   end)
+  := fun L R K a bs => eq_refl.
+Definition BrHolds_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R) (endP : AI0c.AI0c.conf R -> Prop)
+         (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R)
+         (br : AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+  @AI0c.AI0c.BrHolds O L R K endP a c br =
+  (match br with
+   | AI0c.AI0c.BPost w d =>
+       exists c' : AI0c.AI0c.conf R,
+         AI0c.AI0c.Until R endP
+           (fun x : AI0c.AI0c.conf R =>
+            AI0c.AI0c.hist_ok L R x /\ AI0c.AI0c.caps_within R (d a) c x) c c' /\
+         AI0c.AI0c.hist_ok L R c' /\
+         AI0c.AI0c.caps_end R (d a) c c' /\ AI0c.AI0c.k_gamma K (AI0c.AI0c.k_apply K a w) c'
+   | AI0c.AI0c.BEnd al =>
+       exists (rc : Z) (st : PS.Values.state),
+         AI0c.AI0c.HaltsBefore R endP (fun _wc1 : AI0c.AI0c.conf R => True) c rc st /\
+         AI0c.AI0c.AltHolds L R K
+           (AI0c.AI0c.alt_map
+              (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)) al) rc
+           (AI0c.AI0c.ob_pdf O st) (AI0c.AI0c.ob_err O st) (AI0c.AI0c.ob_files O st)
+   end)
+  := fun O L R K endP a c br => eq_refl.
+Definition BrCaps_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R)
+         (br : AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+  @AI0c.AI0c.BrCaps L R K a c br =
+  (match br with
+   | AI0c.AI0c.BPost _wc1 d => AI0c.AI0c.caps_complete L (d a) /\ AI0c.AI0c.caps_fit L R (d a) c
+   | AI0c.AI0c.BEnd _wc2 => True
+   end)
+  := fun L R K a c br => eq_refl.
+Definition Proofs_Goal_eq : forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R)
+         (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (c : AI0c.AI0c.conf R),
+  @AI0c.Proofs.Goal O L R K r c =
+  (exists (rc : Z) (st : PS.Values.state),
+     AI0c.AI0c.HaltsBefore R (fun _wc1 : AI0c.AI0c.conf R => False)
+       (fun _wc2 : AI0c.AI0c.conf R => True) c rc st /\
+     AI0c.Proofs.EndsAs L R K r rc (AI0c.AI0c.ob_pdf O st) (AI0c.AI0c.ob_err O st)
+       (AI0c.AI0c.ob_files O st))
+  := fun O L R K r c => eq_refl.
+Definition Proofs_NoBranches_eq :
+  @AI0c.Proofs.NoBranches =
+  (fix NoBranches (Wr A : Type) (r : AI0c.AI0c.Res Wr A) {struct r} : Prop :=
+     match r with
+     | AI0c.AI0c.Post _wc1 _wc2 => True
+     | AI0c.AI0c.Ends _wc3 _wc4 _wc5 _wc6 => True
+     | AI0c.AI0c.EndsRc _wc7 _wc8 => True
+     | AI0c.AI0c.EndsAlt _wc9 => True
+     | AI0c.AI0c.Branches _wc10 _wc11 => False
+     | AI0c.AI0c.Hole _wc12 _wc13 _wc14 k => forall a : A, NoBranches Wr A (k a)
+     end)
+  := eq_refl.
+Definition Proofs_fold13_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.Proofs.fold13 L R K =
+  (fix fold13
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) {struct n} : AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match AI0c.AI0c.k_popped K a with
+         | Some d =>
+             match fr with
+             | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
+             | (d', k) :: fr' =>
+                 if d =? d'
+                 then res13 n' B fr' a (k a)
+                 else AI0c.AI0c.POutside AI0c.AI0c.WHole
+             end
+         | None =>
+             if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
+             then AI0c.AI0c.POutside AI0c.AI0c.WHole
+             else
+              match AI0c.AI0c.k_cut K B a with
+              | AI0c.AI0c.CutSeg u =>
+                  match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
+                  | Some cs =>
+                      if AI0c.AI0c.K_cases <? length cs
+                      then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
+                      else
+                       match AI0c.AI0c.select L R K a u cs with
+                       | AI0c.AI0c.SelOk _ r => res13 n' B fr a r
+                       | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
+                       | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+                       end
+                  | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+                  end
+              | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
+              | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
+              end
+         end
+     end
+   with res13
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct n} :
+       AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match r with
+         | AI0c.AI0c.Post w d =>
+             if AI0c.AI0c.k_cap_ok K a (d a)
+             then fold13 n' B fr (AI0c.AI0c.k_apply K a w)
+             else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
+         | AI0c.AI0c.Ends rc pdf err w =>
+             AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+         | AI0c.AI0c.EndsRc rc0 w =>
+             AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+         | AI0c.AI0c.EndsAlt alts =>
+             AI0c.AI0c.PEndedAlt
+               (map
+                  (AI0c.AI0c.alt_map
+                     (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)))
+                  alts)
+         | AI0c.AI0c.Branches _wc1 _wc2 => AI0c.AI0c.POutside AI0c.AI0c.WCapacity
+         | AI0c.AI0c.Hole _wc3 _wc4 w_h k =>
+             let a_h := AI0c.AI0c.k_apply K a w_h in
+             fold13 n' B ((AI0c.AI0c.k_depth K a_h, k) :: fr) a_h
+         end
+     end
+   for
+   fold13)
+  := fun L R K => eq_refl.
+Definition Proofs_res13_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.Proofs.res13 L R K =
+  (fix fold13
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) {struct n} : AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match AI0c.AI0c.k_popped K a with
+         | Some d =>
+             match fr with
+             | [] => AI0c.AI0c.POutside AI0c.AI0c.WHole
+             | (d', k) :: fr' =>
+                 if d =? d'
+                 then res13 n' B fr' a (k a)
+                 else AI0c.AI0c.POutside AI0c.AI0c.WHole
+             end
+         | None =>
+             if negb (AI0c.AI0c.nat_list_eqb (AI0c.AI0c.k_open K a) (map fst fr))
+             then AI0c.AI0c.POutside AI0c.AI0c.WHole
+             else
+              match AI0c.AI0c.k_cut K B a with
+              | AI0c.AI0c.CutSeg u =>
+                  match AI0c.AI0c.lookup L R K (AI0c.AI0c.sg_kind u) a with
+                  | Some cs =>
+                      if AI0c.AI0c.K_cases <? length cs
+                      then AI0c.AI0c.POutside AI0c.AI0c.WTooManyCases
+                      else
+                       match AI0c.AI0c.select L R K a u cs with
+                       | AI0c.AI0c.SelOk _ r => res13 n' B fr a r
+                       | AI0c.AI0c.SelNone _ => AI0c.AI0c.POutside AI0c.AI0c.WNoCase
+                       | AI0c.AI0c.SelUndecided _ => AI0c.AI0c.POutside AI0c.AI0c.WUndecided
+                       end
+                  | None => AI0c.AI0c.POutside AI0c.AI0c.WNoSummary
+                  end
+              | AI0c.AI0c.CutBodyEnd => AI0c.AI0c.POutside AI0c.AI0c.WNoEnd
+              | AI0c.AI0c.CutStuck => AI0c.AI0c.POutside AI0c.AI0c.WCut
+              end
+         end
+     end
+   with res13
+     (n : nat) (B : AI0c.AI0c.kBody K) (fr : list (AI0c.AI0c.Frame L R K)) 
+     (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) {struct n} :
+       AI0c.AI0c.PassRes (AI0c.AI0c.kF K) :=
+     match n with
+     | 0 => AI0c.AI0c.POutside AI0c.AI0c.WFuel
+     | S n' =>
+         match r with
+         | AI0c.AI0c.Post w d =>
+             if AI0c.AI0c.k_cap_ok K a (d a)
+             then fold13 n' B fr (AI0c.AI0c.k_apply K a w)
+             else AI0c.AI0c.POutside AI0c.AI0c.WCapacity
+         | AI0c.AI0c.Ends rc pdf err w =>
+             AI0c.AI0c.PEnded rc pdf err (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+         | AI0c.AI0c.EndsRc rc0 w =>
+             AI0c.AI0c.PEndedRc rc0 (AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w))
+         | AI0c.AI0c.EndsAlt alts =>
+             AI0c.AI0c.PEndedAlt
+               (map
+                  (AI0c.AI0c.alt_map
+                     (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)))
+                  alts)
+         | AI0c.AI0c.Branches _wc1 _wc2 => AI0c.AI0c.POutside AI0c.AI0c.WCapacity
+         | AI0c.AI0c.Hole _wc3 _wc4 w_h k =>
+             let a_h := AI0c.AI0c.k_apply K a w_h in
+             fold13 n' B ((AI0c.AI0c.k_depth K a_h, k) :: fr) a_h
+         end
+     end
+   for
+   res13)
+  := fun L R K => eq_refl.
+Definition Proofs_kpass13_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K)
+         (f : AI0c.AI0c.kF K),
+  @AI0c.Proofs.kpass13 L R K cfg B f =
+  (match AI0c.AI0c.k_a0 K cfg f with
+   | Some a => AI0c.Proofs.fold13 L R K (AI0c.AI0c.k_fuel K) B [] a
+   | None => AI0c.AI0c.POutside AI0c.AI0c.WPreamble
+   end)
+  := fun L R K cfg B f => eq_refl.
+Definition Proofs_CacheNoBranches_eq : forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+  @AI0c.Proofs.CacheNoBranches L R K =
+  (forall (key : AI0c.AI0c.Key (AI0c.AI0c.kSK K) (AI0c.AI0c.kAV K))
+     (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) 
+     (g : AI0c.AI0c.kG K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+   In (key, cs) (AI0c.AI0c.k_cache K) -> In (g, r) cs -> AI0c.Proofs.NoBranches r)
+  := fun L R K => eq_refl.
+Definition Proofs_alts_of_leaves :
+         forall (Fx : Type) (ls : list (AI0c.AI0c.PassRes Fx)),
+         AI0c.AI0c.alts_of (AI0c.AI0c.pass_of_leaves ls) = concat (map AI0c.AI0c.alts_of ls)
+  := @AI0c.Proofs.alts_of_leaves.
+Definition Proofs_fold_nil :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (n : nat) (B : AI0c.AI0c.kBody K)
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))),
+         AI0c.AI0c.fold L R K n B [] acc = AI0c.AI0c.pass_of_leaves acc
+  := @AI0c.Proofs.fold_nil.
+Definition Proofs_res_branches_S :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (n : nat) (B : AI0c.AI0c.kBody K)
+         (wl : list (AI0c.AI0c.Item L R K)) (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (b : AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+         (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))),
+         AI0c.AI0c.res L R K (S n) B wl acc fr a (AI0c.AI0c.Branches b bs) =
+         (if AI0c.AI0c.br_caps_ok L R K a (b :: bs)
+         then
+         AI0c.AI0c.fold L R K n B (AI0c.AI0c.br_items L R K fr a (b :: bs) ++ wl)
+         (acc ++ AI0c.AI0c.br_leaves L R K a (b :: bs))
+         else AI0c.AI0c.POutside AI0c.AI0c.WCapacity)
+  := @AI0c.Proofs.res_branches_S.
+Definition Proofs_fold_head :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (n : nat) (B : AI0c.AI0c.kBody K)
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)),
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         AI0c.AI0c.fold L R K (S n) B ((fr, a) :: wl) acc = r ->
+         exists
+         (fr1 : list (AI0c.AI0c.Frame L R K)) (r1 : AI0c.AI0c.Res
+         (AI0c.AI0c.kWr K)
+         (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr1 a r1 = r
+  := @AI0c.Proofs.fold_head.
+Definition Proofs_acc_incl :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (B : AI0c.AI0c.kBody K)
+         (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat),
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))),
+         AI0c.AI0c.fold L R K n B wl acc = r ->
+         forall (l : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (al : AI0c.AI0c.Alt (AI0c.AI0c.kF K)),
+         In l acc -> In al (AI0c.AI0c.alts_of l) -> In al (AI0c.AI0c.alts_of r)) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr a r0 = r ->
+         forall (l : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (al : AI0c.AI0c.Alt (AI0c.AI0c.kF K)),
+         In l acc -> In al (AI0c.AI0c.alts_of l) -> In al (AI0c.AI0c.alts_of r))
+  := @AI0c.Proofs.acc_incl.
+Definition Proofs_br_caps_sound :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R)
+         (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))),
+         AI0c.AI0c.br_caps_ok L R K a bs = true ->
+         AI0c.AI0c.k_gamma K a c -> Forall (AI0c.AI0c.BrCaps L R K a c) bs
+  := @AI0c.Proofs.br_caps_sound.
+Definition Proofs_br_items_in :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (fr : list (AI0c.AI0c.Frame L R K))
+         (a : AI0c.AI0c.kA K) (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)))
+         (w : AI0c.AI0c.kWr K) (d : AI0c.AI0c.kA K -> AI0c.AI0c.Delta),
+         In (AI0c.AI0c.BPost w d) bs ->
+         In (fr, AI0c.AI0c.k_apply K a w) (AI0c.AI0c.br_items L R K fr a bs)
+  := @AI0c.Proofs.br_items_in.
+Definition Proofs_br_ends_in :
+         forall (Wr A : Type) (bs : list (AI0c.AI0c.Branch Wr A)) (al : AI0c.AI0c.Alt Wr),
+         In (AI0c.AI0c.BEnd al) bs -> In al (AI0c.AI0c.br_ends bs)
+  := @AI0c.Proofs.br_ends_in.
+Definition Proofs_br_leaves_in :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K)
+         (bs : list (AI0c.AI0c.Branch (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)))
+         (al : AI0c.AI0c.Alt (AI0c.AI0c.kWr K)),
+         In (AI0c.AI0c.BEnd al) bs ->
+         exists l : AI0c.AI0c.PassRes (AI0c.AI0c.kF K),
+         In l (AI0c.AI0c.br_leaves L R K a bs) /\
+         In
+         (AI0c.AI0c.alt_map
+         (fun w : AI0c.AI0c.kWr K => AI0c.AI0c.k_files K (AI0c.AI0c.k_apply K a w)) al)
+         (AI0c.AI0c.alts_of l)
+  := @AI0c.Proofs.br_leaves_in.
+Definition Proofs_main :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (G : AI0c.AI0c.conf R -> Prop),
+         (forall c c1 : AI0c.AI0c.conf R, G c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> G c1) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         G c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) ->
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall (B : AI0c.AI0c.kBody K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat),
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         (forall (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (c : AI0c.AI0c.conf R),
+         In (fr, a) wl ->
+         G c ->
+         AI0c.AI0c.k_gamma K a c ->
+         AI0c.AI0c.AtBoundary L R c ->
+         AI0c.Proofs.FramesExcl O L R K G fr c ->
+         AI0c.AI0c.fold L R K n B wl acc = r -> AI0c.Proofs.Goal O L R K r c) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr a r0 = r ->
+         (forall (fr1 : list (AI0c.AI0c.Frame L R K)) (a1 : AI0c.AI0c.kA K)
+         (c1 : AI0c.AI0c.conf R),
+         In (fr1, a1) wl ->
+         G c1 ->
+         AI0c.AI0c.k_gamma K a1 c1 ->
+         AI0c.AI0c.AtBoundary L R c1 ->
+         AI0c.Proofs.FramesExcl O L R K G fr1 c1 -> AI0c.Proofs.Goal O L R K r c1) /\
+         (forall (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (c0 c : AI0c.AI0c.conf R),
+         G c ->
+         AI0c.AI0c.k_gamma K a c ->
+         AI0c.Proofs.FramesIncl O L R K G fr c ->
+         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c
+         r0 -> AI0c.Proofs.Goal O L R K r c))
+  := @AI0c.Proofs.main.
+Definition Proofs_main_trace :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (G : AI0c.AI0c.conf R -> Prop),
+         (forall c c1 : AI0c.AI0c.conf R, G c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> G c1) ->
+         (forall c c1 : AI0c.AI0c.conf R,
+         G c -> AI0c.AI0c.step R c = AI0c.AI0c.SNext c1 -> AI0c.AI0c.HeightStep L R c c1) ->
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall (B : AI0c.AI0c.kBody K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat),
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         (forall (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (c : AI0c.AI0c.conf R),
+         In (fr, a) wl ->
+         G c ->
+         AI0c.AI0c.k_gamma K a c ->
+         AI0c.AI0c.AtBoundary L R c ->
+         AI0c.Proofs.FramesExcl O L R K G fr c ->
+         AI0c.AI0c.fold L R K n B wl acc = r ->
+         forall c_s : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reach R c c_s ->
+         AI0c.AI0c.PageStart R c_s ->
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list (AI0c.AI0c.Frame L R K))
+         (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.res L R K n B wl acc fr a r0 = r ->
+         (forall (fr1 : list (AI0c.AI0c.Frame L R K)) (a1 : AI0c.AI0c.kA K)
+         (c1 : AI0c.AI0c.conf R),
+         In (fr1, a1) wl ->
+         G c1 ->
+         AI0c.AI0c.k_gamma K a1 c1 ->
+         AI0c.AI0c.AtBoundary L R c1 ->
+         AI0c.Proofs.FramesExcl O L R K G fr1 c1 ->
+         forall c_s : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reach R c1 c_s ->
+         AI0c.AI0c.PageStart R c_s ->
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
+         (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r) /\
+         (forall (B0 : AI0c.AI0c.kBody K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (c0 c : AI0c.AI0c.conf R),
+         G c ->
+         AI0c.AI0c.k_gamma K a c ->
+         AI0c.Proofs.FramesIncl O L R K G fr c ->
+         AI0c.AI0c.SoundRes O L R K (AI0c.AI0c.SegEnd L R K (map fst fr) B0 u c0) u a c
+         r0 ->
+         forall x c_s : AI0c.AI0c.conf R,
+         AI0c.AI0c.Reach R c x ->
+         AI0c.AI0c.step R x = AI0c.AI0c.SNext c_s ->
+         AI0c.AI0c.PageStart R c_s ->
+         exists
+         (n' : nat) (wl' : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc' : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr' :
+         list
+         (AI0c.AI0c.Frame L R K))
+         (a' : AI0c.AI0c.kA K),
+         AI0c.AI0c.k_gamma K a' c_s /\
+         AI0c.AI0c.fold L R K n' B ((fr', a') :: wl') acc' = r))
+  := @AI0c.Proofs.main_trace.
+Definition Proofs_fold_no_frames :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (B : AI0c.AI0c.kBody K)
+         (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K)) (n : nat)
+         (wl : list (list (AI0c.AI0c.Frame L R K) * AI0c.AI0c.kA K))
+         (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))) (fr : list (AI0c.AI0c.Frame L R K))
+         (a : AI0c.AI0c.kA K),
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         AI0c.AI0c.fold L R K n B ((fr, a) :: wl) acc = r ->
+         AI0c.AI0c.k_open K a = [] -> AI0c.AI0c.k_popped K a = None -> fr = []
+  := @AI0c.Proofs.fold_no_frames.
+Definition Proofs_kpass_exact_gen :
+         forall (E : AI0c.AI0c.Engine) (O : AI0c.AI0c.Observation)
+         (W : AI0c.AI0c.World) (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R),
+         AI0c.AI0c.Obligations E O W L R K ->
+         forall (d : AI0c.AI0c.Doc) (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K)
+         (f : AI0c.AI0c.kF K) (r : AI0c.AI0c.PassRes (AI0c.AI0c.kF K))
+         (fs : AI0c.AI0c.fsnap),
+         AI0c.AI0c.k_parse K d = Some (cfg, B) ->
+         AI0c.AI0c.kpass L R K cfg B f = r ->
+         (forall w : AI0c.AI0c.Why, r <> AI0c.AI0c.POutside w) ->
+         AI0c.AI0c.k_gamma_files K f fs ->
+         exists
+         (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo)
+         (fs' : AI0c.AI0c.fsnap),
+         AI0c.AI0c.Pass E O W d fs (AI0c.AI0c.PO rc pdf err fs') /\
+         AI0c.Proofs.EndsAs L R K r rc pdf err fs'
+  := @AI0c.Proofs.kpass_exact_gen.
+Definition Proofs_alts_of_one_alt :
+         forall (Fx : Type) (r : AI0c.AI0c.PassRes Fx),
+         AI0c.AI0c.alts_of (AI0c.AI0c.one_alt r) = AI0c.AI0c.alts_of r
+  := @AI0c.Proofs.alts_of_one_alt.
+Definition Proofs_one_alt_leaves :
+         forall (Fx : Type) (ls1 ls2 : list (AI0c.AI0c.PassRes Fx)),
+         map AI0c.AI0c.one_alt ls1 = map AI0c.AI0c.one_alt ls2 ->
+         AI0c.AI0c.one_alt (AI0c.AI0c.pass_of_leaves ls1) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.pass_of_leaves ls2)
+  := @AI0c.Proofs.one_alt_leaves.
+Definition Proofs_fold_leaves_one_alt :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (B : AI0c.AI0c.kBody K) (n : nat),
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc1 acc2 : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K))),
+         map AI0c.AI0c.one_alt acc1 = map AI0c.AI0c.one_alt acc2 ->
+         AI0c.AI0c.one_alt (AI0c.AI0c.fold L R K n B wl acc1) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.fold L R K n B wl acc2)) /\
+         (forall (wl : list (AI0c.AI0c.Item L R K))
+         (acc1 acc2 : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (r0 : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         map AI0c.AI0c.one_alt acc1 = map AI0c.AI0c.one_alt acc2 ->
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B wl acc1 fr a r0) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B wl acc2 fr a r0))
+  := @AI0c.Proofs.fold_leaves_one_alt.
+Definition Proofs_res_one_alt_gen :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (n : nat) (B : AI0c.AI0c.kBody K)
+         (wl : list (AI0c.AI0c.Item L R K)) (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (rc : Z) (pdf : bool) (err : option AI0c.AI0c.ErrInfo)
+         (w : AI0c.AI0c.kWr K) (rc0 : bool) (w' : AI0c.AI0c.kWr K),
+         AI0c.AI0c.one_alt
+         (AI0c.AI0c.res L R K n B wl acc fr a
+         (AI0c.AI0c.EndsAlt [AI0c.AI0c.AExact rc pdf err w])) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.Ends rc pdf err w)) /\
+         AI0c.AI0c.one_alt
+         (AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.EndsAlt [AI0c.AI0c.ARc rc0 w'])) =
+         AI0c.AI0c.one_alt (AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.EndsRc rc0 w'))
+  := @AI0c.Proofs.res_one_alt_gen.
+Definition Proofs_sound_one_branch :
+         forall (O : AI0c.AI0c.Observation) (L : AI0c.AI0c.Layout)
+         (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R)
+         (endP : AI0c.AI0c.conf R -> Prop) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (a : AI0c.AI0c.kA K) (c : AI0c.AI0c.conf R) (w : AI0c.AI0c.kWr K)
+         (d : AI0c.AI0c.kA K -> AI0c.AI0c.Delta) (al : AI0c.AI0c.Alt (AI0c.AI0c.kWr K))
+         (als : list (AI0c.AI0c.Alt (AI0c.AI0c.kWr K))),
+         (AI0c.AI0c.SoundRes O L R K endP u a c (AI0c.AI0c.Post w d) <->
+         AI0c.AI0c.SoundRes O L R K endP u a c (AI0c.AI0c.Branches (AI0c.AI0c.BPost w d) [])) /\
+         (AI0c.AI0c.SoundRes O L R K endP u a c (AI0c.AI0c.EndsAlt (al :: als)) <->
+         AI0c.AI0c.SoundRes O L R K endP u a c
+         (AI0c.AI0c.Branches (AI0c.AI0c.BEnd al) (map AI0c.AI0c.BEnd als)))
+  := @AI0c.Proofs.sound_one_branch.
+Definition Proofs_br_ends_map :
+         forall (Wr A : Type) (als : list (AI0c.AI0c.Alt Wr))
+         (bs : list (AI0c.AI0c.Branch Wr A)),
+         bs = map AI0c.AI0c.BEnd als -> AI0c.AI0c.br_ends bs = als
+  := @AI0c.Proofs.br_ends_map.
+Definition Proofs_br_caps_ends :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K)
+         (als : list (AI0c.AI0c.Alt (AI0c.AI0c.kWr K))),
+         AI0c.AI0c.br_caps_ok L R K a (map AI0c.AI0c.BEnd als) = true
+  := @AI0c.Proofs.br_caps_ends.
+Definition Proofs_br_items_ends :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (fr : list (AI0c.AI0c.Frame L R K))
+         (a : AI0c.AI0c.kA K) (als : list (AI0c.AI0c.Alt (AI0c.AI0c.kWr K))),
+         AI0c.AI0c.br_items L R K fr a (map AI0c.AI0c.BEnd als) = []
+  := @AI0c.Proofs.br_items_ends.
+Definition Proofs_res_one_branch :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (n : nat) (B : AI0c.AI0c.kBody K)
+         (wl : list (AI0c.AI0c.Item L R K)) (acc : list (AI0c.AI0c.PassRes (AI0c.AI0c.kF K)))
+         (fr : list (AI0c.AI0c.Frame L R K)) (a : AI0c.AI0c.kA K)
+         (w : AI0c.AI0c.kWr K) (d : AI0c.AI0c.kA K -> AI0c.AI0c.Delta)
+         (al : AI0c.AI0c.Alt (AI0c.AI0c.kWr K)) (als : list (AI0c.AI0c.Alt (AI0c.AI0c.kWr K))),
+         AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.Branches (AI0c.AI0c.BPost w d) []) =
+         AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.Post w d) /\
+         AI0c.AI0c.res L R K n B wl acc fr a
+         (AI0c.AI0c.Branches (AI0c.AI0c.BEnd al) (map AI0c.AI0c.BEnd als)) =
+         AI0c.AI0c.res L R K n B wl acc fr a (AI0c.AI0c.EndsAlt (al :: als))
+  := @AI0c.Proofs.res_one_branch.
+Definition Proofs_select_in :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable)
+         (K : AI0c.AI0c.Kernel L R) (a : AI0c.AI0c.kA K) (u : AI0c.AI0c.Seg (AI0c.AI0c.kSK K))
+         (cs : AI0c.AI0c.Summary (AI0c.AI0c.kG K) (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))
+         (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         AI0c.AI0c.select L R K a u cs =
+         AI0c.AI0c.SelOk (AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) r ->
+         exists g : AI0c.AI0c.kG K, In (g, r) cs
+  := @AI0c.Proofs.select_in.
+Definition Proofs_fold_one_path :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.Proofs.CacheNoBranches L R K ->
+         forall (B : AI0c.AI0c.kBody K) (n : nat),
+         (forall
+         (fr : list (nat * (AI0c.AI0c.kA K -> AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))))
+         (a : AI0c.AI0c.kA K),
+         Forall
+         (fun f : nat * (AI0c.AI0c.kA K -> AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) =>
+         forall a' : AI0c.AI0c.kA K, AI0c.Proofs.NoBranches (snd f a')) fr ->
+         AI0c.AI0c.fold L R K n B [(fr, a)] [] = AI0c.Proofs.fold13 L R K n B fr a) /\
+         (forall
+         (fr : list (nat * (AI0c.AI0c.kA K -> AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K))))
+         (a : AI0c.AI0c.kA K) (r : AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)),
+         Forall
+         (fun f : nat * (AI0c.AI0c.kA K -> AI0c.AI0c.Res (AI0c.AI0c.kWr K) (AI0c.AI0c.kA K)) =>
+         forall a' : AI0c.AI0c.kA K, AI0c.Proofs.NoBranches (snd f a')) fr ->
+         AI0c.Proofs.NoBranches r ->
+         AI0c.AI0c.res L R K n B [] [] fr a r = AI0c.Proofs.res13 L R K n B fr a r)
+  := @AI0c.Proofs.fold_one_path.
+Definition Proofs_kpass_one_path :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.Proofs.CacheNoBranches L R K ->
+         forall (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K) (f : AI0c.AI0c.kF K),
+         AI0c.AI0c.kpass L R K cfg B f = AI0c.Proofs.kpass13 L R K cfg B f
+  := @AI0c.Proofs.kpass_one_path.
+Definition Proofs_decide_one_path :
+         forall (L : AI0c.AI0c.Layout) (R : AI0c.AI0c.Resumable) (K : AI0c.AI0c.Kernel L R),
+         AI0c.Proofs.CacheNoBranches L R K ->
+         forall (cfg : AI0c.AI0c.kCfg K) (B : AI0c.AI0c.kBody K),
+         AI0c.AI0c.decide L R K cfg B =
+         AI0c.AI0c.protocol_loop (AI0c.Proofs.kpass13 L R K cfg B)
+         (AI0c.AI0c.k_init_files K cfg)
+  := @AI0c.Proofs.decide_one_path.

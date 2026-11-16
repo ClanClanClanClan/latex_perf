@@ -1,8 +1,8 @@
-(* AI-0c part 1, version 14, part 2a (version 13's but for the Resumable's dcall (None: no
-   decision call) and dout (no outcome) in place of twin (equality), DesignRequirements' dr_call,
-   and version 14's statements: Treatment with DecAfterBody at calls and CallsCovered, both from
-   nocall_after_body and nocall_calls_covered; twinD and doutD are empty, so pdfTeX_L is the toy's
-   own step, and toy_pass_meaning is version 14's pass_meaning). Version 13 (version 12's but for
+(* AI-0c part 1, version 15 (version 14's but for this header; version 14, part 2a, was version 13's but for
+   the Resumable's dcall (None: no decision call) and dout (no outcome) in place of twin (equality),
+   DesignRequirements' dr_call, and version 14's statements: Treatment with DecAfterBody at calls and
+   CallsCovered, both from nocall_after_body and nocall_calls_covered; twinD and doutD are empty, so pdfTeX_L
+   is the toy's own step, and toy_pass_meaning is version 14's pass_meaning). Version 13 (version 12's but for
    the Resumable's dret (None: the toy has no decision return) and twin's legality argument, the DesignRequirements' dr_dec, and the
    statements under pdfTeX_L: ObsAdmissible, Treatment (with DecAfterBody), LTwinsHalt, PASS and
    KILL of §10c at every legality, and toy_pass_meaning; version 12 was version 11's but for two

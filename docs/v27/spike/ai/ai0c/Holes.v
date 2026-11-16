@@ -1,6 +1,6 @@
-(* AI-0c part 1, version 14 (version 13's but for this sentence's last clause and the trace's
-   Resumable: dcall None and no dout outcome, in place of version 13's twin, so SegEnd's DecCall
-   disjunct never holds either; version 13: nothing here reads twin, the
+(* AI-0c part 1, version 15 (version 14's but for this header; version 14 was version 13's but for
+   the header and the trace's Resumable: dcall None and no dout outcome, in place of version 13's
+   twin, so SegEnd's DecCall disjunct never holds either; version 13: nothing here reads twin, the
    bounds or a decision return, and the trace's Resumable has dret None, so SegEnd's DecRet
    disjunct never holds; version 12's but for this header; as version 8 but for the twin
    sentence at l.62-64 since version 11 and, since version 10, the eliminators' flag):

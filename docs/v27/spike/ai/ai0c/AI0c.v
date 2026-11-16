@@ -467,7 +467,7 @@ Inductive DKind : Type := DLine | DPage | DSplit.
 
 (* Version 15 (review 14, R14P-1, R14P-2, R14K-1, R14K-2, R14P-3; brief §1; axis 1 of the owner's
    decision, NOTE.md §6): which decisions pdfTeX_L may take at a decision call. The ONE definition
-   is dout's (Resumable's field, §3, items (a)-(g)), which this comment only names:
+   is dout's (Resumable's field, §3, items (a)-(h)), which this comment only names:
    - LegalAll (dout (d)): every LEGAL decision δ, as data per call kind (dout (a): D1's pass,
      hyphenation and breakpoint sequence, D2's champion and fire, an insertion whole or split at a
      point, D3's split point), each giving the outcome of its DICTATED run: pdfTeX's own span code

@@ -1,4 +1,4 @@
-# AI-0c part 1: the Coq statements, mapped and audited (version 14)
+# AI-0c part 1: the Coq statements, mapped and audited (version 15)
 
 **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
@@ -10,42 +10,50 @@ arguments (§2.2), and output-routine summaries keyed by read set (§2.4, §3.3)
 `Interp.v`'s types with `step*` as a parameter" (`b3828c3b:docs/v27/spike/AI-scoping.md`,
 row AI-0c of §8.2).
 
-**What version 14 says, in two sentences** (§1.7). PASS(d): a treatment decides d (and PASS
-(3) asks that d's passes reach the body start and that every pdfTeX_L configuration on them
-halts), and then d's pdfTeX_L protocol has an outcome and EVERY pdfTeX_L run of it (a decision
-legal by lg at every decision CALL, whether its span returns or halts the run, on every pass,
-with LoopRel's continuation) has the treatment's verdict, and its cause where the treatment
-answers NOT READY, all of them ONE (verdict, cause): `pass_meaning`, proved for every treatment,
-under every admissible (Inv, `same_obs`), at every legality. KILL(d): a pinned kernel that may see
-everything decides d, and on a pass d's pdfTeX_L protocol runs, in its role, two OUTCOMES of one
-decision call a pdfTeX_L run of that pass reaches (each pdfTeX's own or a legal decision's, a
-return or a halt inside the span) have different graded outcomes (`DecisionSplit`), and then
-every treatment is Outside, a theorem of the rest (`kill_of_decision_split`). The protocol GRADES
-(rc, pdf) and reports the cause beside it, and both strengths of the KILL are stated:
-`ai0c_kill_stmt` over `DecisionSplit` (the verdict or the cause differs) and `ai0c_kill_v_stmt`
-over `DecisionSplitV` (the verdicts differ).
+**What version 15 says, in two sentences** (§1.7). PASS(d): under an admissible (Inv,
+`same_obs`), a treatment that contradicts no grade of the battery decides d (and PASS (3) asks that
+d's passes reach the body start and that every pdfTeX_L configuration on them halts), and then d's
+pdfTeX_L protocol has an outcome and EVERY pdfTeX_L run of it (pdfTeX's own steps on every pass,
+but that at a decision CALL it may jump to the return of the DICTATED RUN of a decision legal by
+lg, or end at that run's halt, `doutD`, AI0c.v §3; with LoopRel's continuation from the files each
+pass leaves) has the treatment's verdict, and its cause where the treatment answers NOT READY, all
+of them ONE (verdict, cause): `pass_meaning`, proved for every treatment, under every admissible
+(Inv, `same_obs`), at every legality. KILL(d): under an admissible (Inv, `same_obs`), the K0
+meeting the Obligations and DesignRequirements, pinned and free to see everything, decides d, and
+on a pass d's pdfTeX_L protocol runs, in its role, two OUTCOMES of one decision call a pdfTeX_L run
+of that pass reaches (each pdfTeX's own or a `doutD` one, a return or a halt inside the span) have
+different graded outcomes (`DecisionSplit`), and then every treatment is Outside, a theorem of the
+admissibility and the split (`kill_of_decision_split`). The protocol GRADES (rc, pdf) and reports
+the cause beside it, and both strengths of the KILL are stated: `ai0c_kill_stmt` over
+`DecisionSplit` (the verdict or the cause differs) and `ai0c_kill_v_stmt` over `DecisionSplitV`
+(the verdicts differ).
 
 Tags: [R] read at the cited place, [M] measured (a build, a Coq proof that compiles, a log),
-[I] inferred. Line numbers are those of the committed files, except in seven places of §2:
+[I] inferred. Line numbers are those of the committed files, except in eight places of §2:
 the review-6 table and the two paragraphs after it give version 7's (`c5ad1b32`), the
 review-7 table and the two paragraphs after it give version 8's (`7cd9f262`), the
 review-8 table and the two paragraphs after it give version 9's (`70f631a3`), the
 review-9 table and the two paragraphs after it give version 10's (`1fa19cc3`), the
 review-10 table and the two paragraphs after it give version 11's (`ca2b9318`), the
-review-11 table and the two paragraphs after it give version 12's (`b9a10b55`), and the
-review-12 table and the two paragraphs after it give version 13's (`032e05d6`); §5's block on
-version 13's meaning and §7's version 13 blocks also give version 13's, as each says. Every
-other line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version
-14: git blame names the commit that wrote the NOTE line, the cited line of the file at that
-commit is mapped to this commit through `git diff -U0`'s hunks, and a citation whose line
-changed was resolved by the declaration enclosing it at the origin commit (its `*13` record
-where version 14 renamed it) or by hand [M: `~/.cache/lp-ai0c/v14/p4/cites.py`, `cites2.py`,
-`resolve.py`; every change in `applied.log`, `applied2.log`, `applied3.log`]. A line number inside a plant's
-culprit, or in §7's discrimination and plant tables, is of the planted copy (§7): part 3's
-candidate `12b90500`, whose `.v` files' lines are this commit's, since this part changed only
-comments of AI0c.v and Check.v, each comment block rewritten in as many lines [M: with comments
-stripped as Coq lexes them, AI0c.v and Check.v are byte for byte `dc21b6ad`'s, and their line
-counts equal, `~/.cache/lp-ai0c/v14/p4/cmp/`]. Every pdftex.web line is of
+review-11 table and the two paragraphs after it give version 12's (`b9a10b55`), the
+review-12 table and the two paragraphs after it give version 13's (`032e05d6`), and the
+review-13 table and the two paragraphs after it give version 14's (`341c8617`); §5's block on
+version 13's meaning and §7's version 13 blocks also give version 13's, and §7's version 14
+block version 14's, as each says. Every other line of this tree's files that this NOTE cites was
+refreshed BY ORIGIN COMMIT in version 15, as in version 14: git blame names the commit that wrote
+the NOTE line (a line a version 15 part wrote with version 14's numbers is read at `341c8617`
+where the identifier before the citation is there and not at the part's commit), the cited line
+of the file at that commit is mapped to this commit through `git diff -U0`'s hunks, a citation
+of a declaration is set to that declaration's line now, and the rest was resolved by hand, every
+identifier citation then checked against the declarations [M:
+`~/.cache/lp-ai0c/v15/p5/cites/cites15.py`, `decl15.py`, `apply15.py`, `verify15.py`; every
+change, 515, in `applied.log`]. A line number inside a plant's culprit, or in §7's
+discrimination and plant tables, is of the planted copy (§7): part 3's candidate `f021708e`,
+whose `.v` files' lines are this commit's, since only comments changed in the build's files after
+it (Check.v's header in part 3; in this part the headers of Holes.v, Toy.v and Split.v and one
+comment line of AI0c.v), each rewritten in as many lines [M: with comments blanked as Coq lexes
+them, every `.v` file is `f021708e`'s with its line count, and every other file is `f021708e`'s
+byte for byte, `~/.cache/lp-ai0c/v15/p5/cmp/cmpstrip15.txt`]. Every pdftex.web line is of
 `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` (sha256 `38537f10...`, as
 `twin/G.txt`'s first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
@@ -53,19 +61,19 @@ counts equal, `~/.cache/lp-ai0c/v14/p4/cmp/`]. Every pdftex.web line is of
 
 | file | what it holds |
 |---|---|
-| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones |
-| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements |
-| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence |
-| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality |
-| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.582-717): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements) |
-| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
+| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones. Version 15: `dout` is ONE declarative definition BY DECISION (§3, the prose before the field, items (a)-(h): the decisions as data with their legality, each decision's DICTATED run over `twin/tests.txt`'s tests, the outcomes and their error sites, LegalAll, LegalChosen through ChosenDec, pdfTeX's own outcome, the capacities, the test table), and §10e states `ChosenSub`, the subset premise; no version 14 statement changed |
+| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements. Version 15: §Mono, the monotonicity under `ChosenSub` (`doutD_mono` to `lrunsas_mono`, `pass_meaning_mono`, `pass_meaning_mono_runs`, `treatment_mono`, `calls_covered_mono`, `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`, `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`, `pass_excludes_kill_chosen`); no version 14 proof changed |
+| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence. Unchanged in version 15 but for its header |
+| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality. Unchanged in version 15 but for its header |
+| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.582-717): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements). Unchanged in version 15 but for its header |
+| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 15's, on the same family: §H (c) ported (review 14's RcPort14.v, R12K-1's one-segment EndsAlt shape under version 14's statements: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`) and §N (`ChosenSub`'s instance, `ct_chosen_sub`; the kept items, `kc_no_doutD`, `kc_no_split`; a `dout` lacking pdfTeX's own outcome, `oo_split`; vacuous halt coverage, `hv_vacuous`), and `rg2_meaning` with its jumps written out. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
 | [`LoopTable.v`](LoopTable.v) | the protocol loop on all 340 pass sequences of length 1 to 4. The expected values were generated by [`gen_loop_table.py`](gen_loop_table.py), which runs the oracle's own code, held verbatim in [`oracle_excerpt.py`](oracle_excerpt.py) |
-| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); unchanged in version 14 |
-| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`). 691 bindings, 61 of them eliminators, and 489 definitional equations: 1180 statements (1161 Props, 19 Types), pinning 550 names (version 13: 388 bindings, 55 eliminators, 378 equations, 766 statements, 433 pins) [M: `~/.cache/lp-ai0c/v14/build-worktree-e4643f91.out`] |
-| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (691; 388 at version 13), one per line, which stage 3 compares exactly |
-| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (550; 433 at version 13), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
-| [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled |
-| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; prints the LIMIT lines (the scan's two, `dout`'s capacities clause); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
+| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); since version 15 `mutants.sh` takes build.sh's fresh PS directory as its argument (l.37-49) |
+| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`; version 15's: `~/.cache/lp-ai0c/v15/coq/gen/`). 752 bindings, 61 of them eliminators, and 507 definitional equations: 1259 statements (1240 Props, 19 Types), pinning 568 names (version 14: 691 bindings, 61 eliminators, 489 equations, 1180 statements, 550 pins) [M: `~/.cache/lp-ai0c/v15/build-worktree-35e57b63.out`] |
+| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (752; 691 at version 14), one per line, which stage 3 compares exactly |
+| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (568; 550 at version 14), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
+| [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled; since version 15 copied into a fresh directory, the copies hashed and compiled there, so PS is exactly these three files |
+| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; since version 15 checks `twin/tests.txt` (its header, form and pinned key sequence in every copy, each text byte for byte against pdftex.web where it is found) and compiles PS in a fresh directory holding only h2.sha256's three files; prints the LIMIT lines (the scan's two, tests.txt's, `dout`'s capacities clause and its font and string numbers); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach (a reached PS name only in PS.Syntax, PS.Values or PS.Interp, since version 15) and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads |
 | [`twin/gscan.py`](twin/gscan.py) | reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries that the decision spans' routines (since version 13 `line_break` and `vert_break`) and every routine they call assign, outside allocation; fails on its own RECALL check; method in its header (§5). G is evidence of what a decision span writes, against which `KeepsCall` is checked, not a definition |
 | [`twin/G.txt`](twin/G.txt) | gscan.py's output: 143 routines (124 layout, 19 input side), 223 of 568 globals (208 [L], 15 [I]), 4 eqtb assignment sites, each global with its declaration and assignment lines [M: its header]; build.sh re-runs the scan and compares this file byte for byte where pdftex.web with the pinned sha256 is found, else prints a LIMIT line |
 | [`twin/G.roots`](twin/G.roots) | version 13: the committed manifest of the scan's ROOTS, STOP and INPUT sets, which must be G.txt's and (version 14) errs.txt's three header lines in every copy, and from which precision_check.py's completeness check starts |
@@ -73,6 +81,7 @@ counts equal, `~/.cache/lp-ai0c/v14/p4/cmp/`]. Every pdftex.web line is of
 | [`twin/pdftex.web.sha256`](twin/pdftex.web.sha256) | the sha256 of the pdftex.web the scan reads (not in the repository) |
 | [`twin/errs.txt`](twin/errs.txt) | version 14, part 3 (brief §3; review 13, R13T-2, R13P-2): the ERROR SITES of the decision spans' closures, mechanical: every routine of the layout closure and the input side (precision_check.py's own call graph from G.roots) that calls error, pdf_error, succumb, overflow, fatal_error, confusion or char_warning, with the pdftex.web lines of each call (28 layout and 8 input-side routines); evidence of which spans can raise an error that halts the run (a DHalt), not a definition; compared with G.roots in every copy, byte for byte with precision_check.py's output where pdftex.web is found |
 | [`twin/errs_ch.txt`](twin/errs_ch.txt) | version 14, part 3: the change files' error sites in those routines, BY HAND, each with its .ch lines (tex.ch's halt-on-error branch and jump_out, its 2048pt font check, char-warning-pdftex.ch's \tracinglostchars>2 error, input_ln in C, enctex2.ch's and unbalanced-braces.ch's input-side ones); nothing checks it, the gscan change-file LIMIT line names it |
+| [`twin/tests.txt`](twin/tests.txt) | version 15 (brief §1 (h); review 14, R14P-4): the CHOOSING TESTS of the decision spans that `dout`'s dictated runs dictate (AI0c.v §3, item (b)), one line per test, `D<k> l.<n> <the exact text of pdftex.web line n> \| <what the decision dictates>`: 25 lines, 20 dictated and 5 left to pdfTeX's code (`own:`, with why). Its header names pdftex.web's pinned sha256 and the counts; build.sh checks the header, the form and the sequence of the lines' keys in every copy and each text against pdftex.web byte for byte where it is found; what a test dictates is prose (a LIMIT line) |
 | [`options.allow`](options.allow) | version 14, part 3 (review 13's trust item 13): the option commands the libraries may hold, exactly the three in use (`Set Nonrecursive Elimination Schemes.` in AI0c.v, Holes.v and Split.v), which stage 1 compares with the option commands on the comment-blanked text |
 
 The branch is `spike/v27165-ai-0c-statements`, cut from `spike/v27165-engine-translation` at
@@ -296,58 +305,123 @@ ran the local TL2026 pdflatex on tiny test files of their own.
   - **Two equations naming each other** (R13T-1, LOW): the vacuous-pin refusal caught only a
     self-reference, so review 13's P1 (an equation renaming `agrees_with`'s body into another
     pinned name, each equation naming the other) changed PASS clause (2) and ended ALL OK.
-- **Version 14 answers all 10** (§2) by closing both classes (brief §0): a decision is taken at
-  its CALL, and a call's outcomes are its returns AND the halts its span's code makes under a
-  legal decision, so the halting-span LIMIT is part of the semantics; and a summary case may
-  BRANCH, the fold carrying a finite set of abstract states. The meaning statements keep their
-  form and are re-proved with no Obligation added. It is machine-checked with the spike's pinned
-  Coq 8.18.0 by `./build.sh` (§7), in three copies of this commit's tree but NOTE.md (tree
-  `b0c750a8`, the candidate `e4643f91`, not on any branch) [M: `~/.cache/lp-ai0c/v14/`, rc=0 in each]:
-  - the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-e4643f91.out`, `ALL OK`, rc=0, 6:48.69 wall, 383.95 s user;
-  - a fresh `git archive` of `e4643f91`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-e4643f91/`): `build-fresh-archive-e4643f91.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 6:19.29 wall, 364.07 s user;
-  - a `git clone --shared` checkout of `e4643f91`, sparse to those two directories (`clone-e4643f91/`): `build-clone-shared-e4643f91.out`, `ALL OK`, rc=0, 5:03.16 wall, 291.20 s user.
+- **Version 14 answered all 10** (§2; `341c8617`; its builds: `~/.cache/lp-ai0c/v14/`, rc=0 in
+  each, on the candidate `e4643f91`: the worktree and a `git clone --shared` checkout `ALL OK`, a
+  fresh `git archive` `ALL OK EXCEPT` the two provenance items). It closed both of review 13's
+  classes: a decision is taken at its CALL, a call's outcomes being its returns and the halts its
+  span's code makes under a legal decision, so the halting-span LIMIT became part of the semantics;
+  and a summary case may BRANCH, the fold carrying a finite set of abstract states.
+- **Review 14 found no wrong verdict and no fault in the Coq** in version 14 (`341c8617`), with four
+  lenses [R: `~/.cache/lp-ai0c/v14/wf_result.json`, keys `closure`, `killmeaning`, `passmeaning` and
+  `trust`, their verdict and severity fields; its scratch `~/.cache/lp-ai0c/review14/`].
+  - The closure lens judged it "READY from the closure lens: two LOW findings, no HIGH and no
+    MEDIUM": review 13's findings closed (R13C-2 moot), brief §4 partly met, R14C-1 and R14C-2 (LOW).
+  - The killmeaning lens: "No HIGH finding", "The Coq side holds"; two MEDIUM findings in `dout`'s
+    trusted prose (R14K-1, R14K-2) and five LOW (R14K-3 to R14K-7).
+  - The passmeaning lens judged it "NOT READY": two MEDIUM (R14P-1, R14P-2), both in `dout`'s
+    prose, and two LOW (R14P-3, R14P-4).
+  - The trust lens judged it "NOT READY, on one LOW finding only (R14T-1)", with a second LOW
+    (R14T-2) and no wrong verdict.
+
+  That is 15 findings: 4 MEDIUM and 11 LOW, no HIGH. Every MEDIUM is in `dout`'s TRUSTED PROSE,
+  which no build check sees: "the span's run under a decision" was defined OPERATIONALLY, and both
+  readings were wrong in both directions (brief §0) [R: the findings; I: the class]:
+  - **LegalAll's freed tests, too small** (R14P-1, MEDIUM): a test it did not free (try_break's
+    overfull deactivation, pdftex.web l.25223) hides legal D1 layouts; review 14's ovneg1 has a
+    one-line layout pdfTeX never tries.
+  - **LegalAll's freed tests, too large** (R14P-2, R14K-2, MEDIUM): the freed tests can skip every
+    assignment of the decision's pointer, so fire_up, vsplit or post_line_break follow a stale or
+    unset best_page_break, best_place or best_bet: every page-building document GRAY at LegalAll,
+    or a split from garbage.
+  - **LegalChosen's restored parameters, too large and not a subset** (R14K-1, MEDIUM; R14P-3,
+    LOW): the parameters' own effects inside the span became outcomes (lines packed at another
+    `\hsize`, `\lastlinefit` rewriting `\parfillskip`, `\leftskip`'s infinite-shrink error).
+  - **Low:** citations of a declaration and a module header for tests (R14P-4); "exactly" in
+    DecisionSplit's converse (R14K-3); three weakenings with no sentinel and §L (a)'s header
+    (R14K-4); a capacity halt (push_node's hlist_stack) the capacities clause did not name
+    (R14K-5); non-halting outcomes missing from the class limits (R14K-6); the two-sentence KILL
+    without its ObsAdmissible conjunct (R14K-7); six sentinel sections kept as records and four
+    weakenings without a semantic sentinel (R14C-1); R12K-1's shape without a version 14 sentinel
+    (R14C-2); PS meaning all of `h2/coq` (R14T-1); and the no-pdftex.web exception not naming
+    errs.txt (R14T-2).
+- **Version 15 answers all 15** (§2), and the twelve findings of review 15's design checks of its
+  part 1 (§2's second table), by one change of class (brief §0): `dout` is ONE DECLARATIVE
+  definition, BY DECISION. A decision is DATA, per call kind, with its legality; a call's outcome
+  under it is pdfTeX's own span code with the document's own values, each choosing test DICTATED by
+  the decision, the tests listed with the exact text of their pdftex.web lines in `twin/tests.txt`,
+  which the build checks. LegalChosen becomes a set of such decisions (ChosenDec), so it is a subset
+  of LegalAll by construction, and the monotonicity that gives is proved under it as a premise. The
+  meaning statements keep their form: no Coq statement of version 14 changed, and no proof but
+  `rg2_meaning`'s, whose jumps are now written out [M: the Coq files of `341c8617` and of this
+  commit compared with comments blanked, `~/.cache/lp-ai0c/v15/p5/cmp/*.bd.txt`: AI0c.v and Proofs.v
+  only add, Sentinels.v adds and changes that one proof]. It is
+  machine-checked with the spike's pinned Coq 8.18.0 by `./build.sh` (§7), in three copies of this
+  commit's tree but NOTE.md (tree `26a0d964`, the candidate `35e57b63`, not on any branch) [M:
+  `~/.cache/lp-ai0c/v15/`, rc=0 in each]:
+  - the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-35e57b63.out`, `ALL OK`, rc=0, 5:04.80 wall, 290.79 s user;
+  - a fresh `git archive` of `35e57b63`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-35e57b63/`): `build-fresh-archive-35e57b63.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 4:59.83 wall, 287.14 s user;
+  - a `git clone --shared` checkout of `35e57b63`, sparse to those two directories (`clone-35e57b63/`): `build-clone-shared-35e57b63.out`, `ALL OK`, rc=0, 4:31.02 wall, 261.08 s user.
 
   What the build proves and checks:
   - §10's theorems hold for every instantiation that meets the Obligations. The headline
     corollaries take ADR-015's world premise (`Proofs.v`).
   - **PASS means what it is meant to, halting layouts included** (§1.7). Where a treatment
-    decides d with (v, e), d's pdfTeX_L protocol has an outcome, every pdfTeX_L run of it (a
-    legal decision at every decision call, whether its span returns or halts, on every pass,
-    with LoopRel's continuation) has the graded outcome (v, e), and they all have one
-    (`pass_meaning`, for every treatment, every admissible (Inv, `same_obs`) and every legality;
-    `ai0c_pass_meaning` for every member a PASS lists).
+    decides d with (v, e), under an admissible (Inv, `same_obs`), d's pdfTeX_L protocol has an
+    outcome, every pdfTeX_L run of it (at every decision call, pdfTeX's own step or a jump to the
+    return of a legal decision's dictated run, or an end at that run's halt, on every pass, with
+    LoopRel's continuation) has the graded outcome (v, e), and they all have one (`pass_meaning`,
+    for every treatment, every admissible pair and every legality; `ai0c_pass_meaning` for every
+    member a PASS lists).
   - **A KILL is a split between two outcomes of a decision call, by definition** (§1.7).
-    `ai0c_kill_stmt` holds `DecisionSplit` d as a conjunct: two outcomes of one decision call
-    reached on a pass d's pdfTeX_L protocol runs (pdfTeX's own or a legal decision's, a return or
-    a halt inside the span) have different graded outcomes. Its every-treatment-Outside conjunct
-    is a theorem of the others (`kill_of_decision_split`, `kill_iff_decision_split`), at both
-    strengths (`DecisionSplitV`, `ai0c_kill_v_stmt`) and both legalities.
+    `ai0c_kill_stmt` holds ObsAdmissible, the K0 conjunct and `DecisionSplit` d: two outcomes of
+    one decision call reached on a pass d's pdfTeX_L protocol runs (pdfTeX's own or a `doutD`
+    one, a return or a halt inside the span) have different graded outcomes. Its
+    every-treatment-Outside conjunct is a theorem of the admissibility and the split
+    (`kill_of_decision_split`, `kill_iff_decision_split`), at both strengths (`DecisionSplitV`,
+    `ai0c_kill_v_stmt`) and both legalities.
+  - **A call's outcomes are defined by decision** (§1.7 "dout by decision", §5). The trusted field
+    `dout` is ONE declarative definition (AI0c.v §3, items (a)-(h)): (a) the decisions as data
+    (D1 (π, h, B): the pass, whether hyphenate runs, a legal breakpoint sequence with every forced
+    break; D2 (rec, fire), the fire forced at a forced penalty and at a too-full page and legal only
+    where least_page_cost<awful_bad or rec; D2's insertion whole or split; D3 a split point), (b)
+    each decision's DICTATED run (20 choosing tests dictated, 5 left to pdfTeX's code, each at its
+    own pdftex.web line), with the argument that every dictated run is well defined and its layout
+    is the decision, (c) its outcome, a return or a halt, each error site said to depend on the
+    decision or not, (d) LegalAll, (e) LegalChosen through ChosenDec, (f) pdfTeX's own outcome
+    (its decision's dictated outcome, up to font and string numbers), (g) the capacities, (h) the
+    test table. `twin/tests.txt`'s header, form and key sequence are checked in every copy, its
+    texts byte for byte against pdftex.web where it is found [M: the build logs: `ok
+    twin/tests.txt's 25 texts, each byte for byte pdftex.web's line`]; what each test dictates is
+    prose (a LIMIT line). Every pdftex.web line dout's prose and tests.txt cite was printed and
+    checked [M: `~/.cache/lp-ai0c/v15/p5/web/cited_lines.txt`, 224 distinct citations, and `ctx_now.txt`, their 323
+    places with the prose before each; the 92 new since part 1 read one by one, none wrong].
   - **Decisions are taken at their calls** (§1.7, §5). The trusted fields `dcall` and `dret` mark
     the calls and returns of D1 (line_break), D2 (the page builder's champion test and one
-    insertion's choice) and D3 (vsplit's vert_break), each point cited in pdftex.web and printed
-    [M: `~/.cache/lp-ai0c/v14/p4/web/cited_lines.txt`]; the trusted field `dout` gives a call's
-    outcomes under a legal decision, its returns and its halts (any error, fatal error or
-    overflow the span raises, change files included). Coq sees `doutD` (a call, a return of its
+    insertion's choice) and D3 (vsplit's vert_break). Coq sees `doutD` (a call, a return of its
     kind, `KeepsCall`); `twin` and `twinD` are definitions. pdfTeX_L jumps from a call to a
     `doutD` return, and a run ends where R halts or at a `DHalt` outcome (`LStep`, `LEnds`).
+  - **The subset, as a premise, and what it gives** (§1.7, §6). `ChosenSub` (AI0c.v §10e) is
+    `dout` (e)'s "LegalChosen is a subset of LegalAll" as a Coq premise; under it every LegalChosen
+    pdfTeX_L run, pass and protocol run is a LegalAll one, the PASS meaning, a treatment and
+    LTwinsHalt carry down to LegalChosen, DecisionSplit and the KILLs carry up to LegalAll, and a
+    LegalAll PASS member is a KILL at no LegalChosen pair (Proofs.v §Mono); where a field does not
+    carry (ObsAdmissible's two upper bounds) a theorem says what a pair admissible at both forces
+    (`adm_both_reach`, `adm_both_twin`). Nothing checks the premise of pdfTeX's `dout`.
   - **Abstraction is forced at every decision call** (§1.7). Every call is a segment end
     (`SegEnd`'s `DecCall`) with no frame open (`dec_segments_stmt`), so every call a pass reaches
     is a fold state of every kernel run (`call_trace`, `dec_fold_state`); a treatment's case at
-    each such call covers every outcome (`CallsCovered`: a return in one continuing branch's γ, a
-    halt in one end branch's alternative); and no decision call precedes a treatment's body start
-    (`DecAfterBody`, at calls).
+    each such call covers every outcome (`CallsCovered`); and no decision call precedes a
+    treatment's body start (`DecAfterBody`, at calls).
   - **The kernel class is the branching class** (§1.7). A summary case may be `Branches` of
-    continuations (`BPost`) and end alternatives (`BEnd`), sound where ONE branch describes the
-    run; the fold carries a worklist of (frames, abstract state) items with one shared fuel.
-    Version 13's ends are its one-branch cases (`sound_one_branch`, `res_one_branch`), and a
-    kernel without `Branches` folds as version 13's did (`fold_one_path`). What the class still
-    cannot express is stated (§1.7).
+    continuations and end alternatives, sound where ONE branch describes the run; the fold carries
+    a worklist with one shared fuel. What the class still cannot express is stated (§1.7), since
+    version 15 with an outcome whose own continuation does not halt (R14K-6).
   - **Inv and the bounds are taken under pdfTeX_L**: Inv is exactly what pdfTeX_L reaches
     (`inv_determinedL`); ObsAdmissible is satisfiable (`lreached_admissible`,
     `keepsD_admissible`); review 11's CatConflict premise is unsatisfiable for twins and for a
-    call and its return (`catD_conflict_unsat`, `catCall_conflict_unsat`, and their
-    `\endlinechar` forms). The meaning theorems use ObsAdmissible's Inv fields only, neither
-    `ObsClosed` nor a `same_obs` field (measured by plants; an owner decision, §6).
+    call and its return. The meaning theorems and their monotonicity carries use ObsAdmissible's
+    Inv fields only, neither `ObsClosed` nor a `same_obs` field (re-measured on version 15's tree
+    by version 14's plants; an owner decision, §6).
   - A treatment's body starts no later than the last boundary before the step that reads
     the `}` of the main file's unique literal `\begin{document}`. That is before `\begin`'s
     body, `\document`, the .aux read and the hooks (§1.7, F9).
@@ -363,24 +437,27 @@ ran the local TL2026 pdflatex on tiny test files of their own.
   - **PASS (3)'s member conditions** are checked on every pass the protocol may run on a
     member for its kernel: the member reaches its body start (`ReachesBody`) and every pdfTeX_L
     configuration of its passes halts (`LTwinsHalt`). A kernel that decides a document runs its
-    second pass (`decided_kpass_next`). Since version 14 `LTwinsHalt` is carried twice: on the
-    passes a deciding treatment folds, `CallsCovered` refutes what it refutes (part 2b, [I], §6).
-  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 14's: a halting span
-    in both directions, each a KILL and, under version 13's pdfTeX_L, a PASS (§L (a), (b)); the
-    forced fold at a call (§L (c)); a cause-only split, KILL at the cause strength only and GRAY
-    under a verdict-only ruling (§M); RG.v and RG2.v, decided by a `Branches` case, every
-    treatment Outside under version 13's class, and the pass meaning sentinel (§H (d)); a Stuck
-    return reached by the jump refuting PASS through `LTwinsHalt` and `CallsCovered`, and the
-    KILL's split conjunct (§A ported); a call before the body start (§K ported); §B, §C, §F and
-    Split.v's toy under version 14's statements. Version 13's sections are kept as records. For
-    every weakening brief §4 lists, the measured discrimination table names each layer's
-    refusal down to Check.v (§7); jumps only from returns, `doutD` without its kept items and the
-    legality widened reach no semantic sentinel, nor do `dr_call` or `dr_dec` made True (§6).
-  - A PASS member is a KILL under NO pair (`pass_excludes_kill`), and neither PASS nor KILL
-    speaks of a document the model has no verdict on (`kill_has_verdictL`,
-    `pass_member_has_verdictL`). Equality no longer excludes a KILL: a split between pdfTeX's
-    own return and another decision's halt needs no twin pair (`hl_kill_under_eq`; version 13's
-    `kill_never_under_eqL` is kept as `kill_never_under_eqL13`).
+    second pass (`decided_kpass_next`). `LTwinsHalt` is carried twice: on the passes a deciding
+    treatment folds, `CallsCovered` refutes what it refutes (version 14, part 2b, [I], §6).
+  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 15's: §H (c) ported
+    (R12K-1's one-segment shape under version 14's statements: no split, no KILL, a treatment with
+    no Branches case and PASS on [d0]); §N (b) the kept items (`kc_no_doutD`, `kc_no_split`), (c) a
+    `dout` lacking pdfTeX's own outcome (`oo_split`), (d) vacuous halt coverage (`hv_vacuous`); and
+    `rg2_meaning` with its jumps written out. Version 14's: a halting span in both directions (§L
+    (a), (b)); the forced fold at a call (§L (c)); a cause-only split, GRAY under a verdict-only
+    ruling (§M); RG.v and RG2.v (§H (d)); a Stuck return reached by the jump (§A ported); a call
+    before the body start (§K ported); §B, §C, §F and Split.v's toy under version 14's statements.
+    Version 13's sections are kept as records. Measured, in §7's discrimination table: doutD without
+    its kept items and the legality widened are refused at `kc_no_doutD`, jumps only from returns
+    at `rg2_meaning`, COut := doutD at `oo_split`, vacuous halt coverage and CallsCovered dropped at
+    `hv_vacuous`, the version 12 class at `krc14_obligations`; DecisionSplit's LReach made Reach,
+    ChosenSub made True, `dr_page` back to one conjunct and `dr_call` or `dr_dec` made True reach no
+    semantic sentinel (§6).
+  - A PASS member is a KILL under NO pair (`pass_excludes_kill`), and a LegalAll PASS member none at
+    LegalChosen (`pass_excludes_kill_chosen`, under ChosenSub); neither PASS nor KILL speaks of a
+    document the model has no verdict on (`kill_has_verdictL`, `pass_member_has_verdictL`).
+    Equality does not exclude a KILL: a split between pdfTeX's own return and another decision's
+    halt needs no twin pair (`hl_kill_under_eq`).
   - On a toy whose io keeps the text, the KILL fires exactly because the decision decides the
     outcome, over an outcome no run of pdfTeX reaches, at either legality (`Split.v`).
   - The relational protocol loop agrees with the functional one, for every pass function
@@ -389,42 +466,47 @@ ran the local TL2026 pdflatex on tiny test files of their own.
     refused, each at the expected check (`mutants/`).
   - The scoping's holes can be stated, in LaTeX's measured order. Version 5's None dodge,
     the `\everyeof` escape and the `Some n` re-scan dodge are refused (`Holes.v` tests 6-8).
-  - The Obligations, the DesignRequirements and version 14's Treatment can hold together, with
-    PASS, no KILL and the pass meaning, at either legality (`Toy.v`).
-  - **What the build pins** [M: `~/.cache/lp-ai0c/v14/build-worktree-e4643f91.out`]:
+  - The Obligations, the DesignRequirements and the Treatment can hold together, with PASS, no
+    KILL and the pass meaning, at either legality (`Toy.v`).
+  - **What the build pins** [M: `~/.cache/lp-ai0c/v15/build-worktree-35e57b63.out`]:
     - Coq's library is the opam switch's: `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH`
       and `OCAMLFIND_CONF` are unset, and `coqc -where` and `coqchk -where` must be the
       switch's `lib/coq`, which the log prints.
-    - `h2/coq`'s three files are pinned by sha256 before they compile. Where git sees
-      `f4f50725`, the pin is checked against that commit. coqchk re-checks every library:
-      126 axioms in their closure, all in Coq's standard library.
+    - `h2/coq`'s three files are pinned by sha256 before they compile, and since version 15 PS
+      is EXACTLY those three: they are copied into a fresh directory, the copies hashed and
+      compiled there, the directory checked to hold nothing else, and every `-Q ... PS` names it
+      (`ok PS is the fresh directory holding only h2.sha256's three files, compiled there`).
+      Where git sees `f4f50725`, the pin is checked against that commit. coqchk re-checks every
+      library: 126 axioms in their closure, all in Coq's standard library.
     - The belts: no assumption, checker-weakening, search-hiding, locality, file-loading,
       module, notation, hint, class, instance or coercion command in any file, comments
       included; no CoInductive, CoFixpoint or `cofix` either, and the eliminator-name and Local
       belts run again on each file with its comments and strings blanked, across lines (review
       12's pob). No Record, Structure, Class, Inductive, CoInductive or Variant command in any
-      library holds a `:=` but its own. Since version 14 no Global command, and the 3 option
-      commands on the comment-blanked text are exactly `options.allow`'s.
-    - `Check.v` binds 691 heads: cited theorems, tests, sentinels, record fields, and 61
-      eliminators. With its 489 definitional equations, each of its 1180 statements (1161
+      library holds a `:=` but its own. No Global command, and the 3 option commands on the
+      comment-blanked text are exactly `options.allow`'s.
+    - `Check.v` binds 752 heads: cited theorems, tests, sentinels, record fields, and 61
+      eliminators. With its 507 definitional equations, each of its 1259 statements (1240
       Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
       binder or unfixed implicit argument can be filled from the head's type. Its comments are
       read as Coq lexes them; an equation whose right side names its own pinned constant is
-      refused, and since version 14 so is any cycle in the pin graph (550 pins, 1698 edges, no
-      cycle) and any alias of a constant (11 aliases, each to a constructor or an inductive).
-      The heads must be exactly `Check.heads` (691), and the 550 pinned names exactly
-      `Check.defs`.
-    - Coq then computes what the statements mean (stage 4a): from Check.v's 630 statements
-      but its pins, its search reaches 489 AI0c definitions and fixpoints and 61 inductives
+      refused, and so is any cycle in the pin graph (568 pins, 1772 edges, no cycle) and any
+      alias of a constant (14 aliases, each to a constructor or an inductive). The heads must be
+      exactly `Check.heads` (752), and the 568 pinned names exactly `Check.defs`.
+    - Coq then computes what the statements mean (stage 4a): from Check.v's 691 statements
+      but its pins, its search reaches 507 AI0c definitions and fixpoints and 61 inductives
       and records (143 constructors, 93 of the 156 record fields, each a plain projection,
-      no let in their types), none opaque, and stops at 117 names of h2/coq and Coq's
-      library. Those are exactly the 550 pins.
+      no let in their types), none opaque, and stops at 117 names of PS and Coq's library.
+      Those are exactly the 568 pins. Since version 15 a reached PS name must be in PS.Syntax,
+      PS.Values or PS.Interp: `reach: the search stops at 46 PS names, in the PS libraries
+      PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries`.
     - Stage 4c: each of the 61 inductives and records is pinned by its eliminator binding, and
       its `_ind`'s type is `Constr.equal` to the scheme Coq generates (19 Prop: Minimality;
       42 Type: Induction).
     - Stage 4b prints one sha256 over the standard library's files that the 71 Coq names the
       search stops at come from (14 libraries, which load 214 `.vo` files), and the three
-      `.v` files the primitive whitelist is read from. Nothing compares it: a LIMIT.
+      `.v` files the primitive whitelist is read from (`74a7a92b...`, version 14's). Nothing
+      compares it: a LIMIT.
     - G: `twin/G.roots` must be `twin/G.txt`'s and `twin/errs.txt`'s three header lines (2
       roots, 19 stop, 13 input); where pdftex.web with the pinned sha256 is found, gscan.py's
       recall check passes (1333 lines checked, floor 1000; 1742 `:=`, 1729 kept and parsed,
@@ -432,24 +514,24 @@ ran the local TL2026 pdflatex on tiny test files of their own.
       entries and 6 of 6 eqtb site entries, finds from G.roots exactly G.json's closure
       (124 layout and 19 input-side routines, 0 differences), and its error-site list is
       twin/errs.txt byte for byte (28 layout and 8 input-side routines calling an error
-      routine). The log prints 5 LIMIT lines: the scan and errs.txt read pdftex.web alone
-      (not web2c's change files, whose error sites twin/errs_ch.txt lists by hand, nor the C
-      library its routines call); G's and errs.txt's co-located files changed together pass;
-      `dout`'s capacities clause; an object changed together with its pin; the standard
-      library's sha256.
-    - The log opens with the sha256 of every source file it reads (26 lines).
-    - The audit runs Print Assumptions on each of the 3280 constants Coq lists in the eight
-      libraries and on Check.v's 1409 names, by fully qualified name (4689 blocks, 1360
+      routine). Where it is not found, the last line names G.txt's, errs.txt's and tests.txt's
+      provenance (since version 15). The log prints 7 LIMIT lines: the scan and errs.txt read
+      pdftex.web alone (not web2c's change files, whose error sites twin/errs_ch.txt lists by
+      hand, nor the C library its routines call); G's and errs.txt's co-located files changed
+      together pass; tests.txt changed with its pinned counts and keys passes where pdftex.web is
+      not found, and what a test dictates is prose; `dout`'s capacities clause; `dout`'s font
+      and string numbers; an object changed together with its pin; the standard library's
+      sha256.
+    - The log opens with the sha256 of every source file it reads (27 lines).
+    - The audit runs Print Assumptions on each of the 3438 constants Coq lists in the eight
+      libraries and on Check.v's 1488 names, by fully qualified name (4926 blocks, 1369
       closed). Every assumption used is one of the names Coq's three primitive files declare
-      with `Primitive` (27 of their 59). The Check library's 1180 constants must be exactly
+      with `Primitive` (27 of their 59). The Check library's 1259 constants must be exactly
       the bindings checkv.pl parsed.
-  - **457 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v14/plants/summary.txt`, of
-    part 3's candidate `12b90500`, whose `.v` files' lines are this commit's]: its last line
-    reads `REV=12b90500 tree=70633a2649b156957265b54afad2f2e9c0bc5f53 rows=457 as-wanted=457 WRONG=0: refused=411, controls ALL OK=2, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=15, BARE rows=46 of which ALL OK=18`. Version 13's rows are ported among them (moved to version 14's text,
-    ported to keep their catcher, or given a new expected line, as part 3's commit `dc21b6ad`
-    says), with review 13's plants and version 14's rows. Review 13's P1, which ended ALL OK on version 13,
-    is refused at the pin-graph check with its culprit named, and with that check out at the
-    alias check.
+  - **514 planted rows ended as wanted** (§7) [M: `~/.cache/lp-ai0c/v15/plants/summary.txt`, of
+    part 3's plant candidate `f021708e`, whose build inputs this commit's equal with comments
+    blanked, every `.v` file in as many lines, `~/.cache/lp-ai0c/v15/p5/cmp/cmpstrip15.txt`]: its
+    last line reads `REV=f021708e tree=5a066243cdacdf07decd3c1e4a2d133af8279981 rows=514 as-wanted=514 WRONG=0: refused=459, controls ALL OK=2, SHA rows ALL OK=11, LIMIT rows ALL OK EXCEPT provenance=19, BARE rows=55 of which ALL OK=22`. Version 14's 457 rows are ported among them, with review 14's plants (PL1 in both forms, PL3, closure's jumpret, killmeaning's strengths_L4), twin/tests.txt's rows, the weakenings of version 15's sentinels and theorems and §3's rows (§7).
 - **Not claimed.**
   - That a kernel for pdfTeX meeting the Obligations exists.
   - That a real AI-7 `step*` can meet `ai7_agrees_stmt` and `lev_coherent_stmt`, or define
@@ -457,21 +539,31 @@ ran the local TL2026 pdflatex on tiny test files of their own.
   - Which `same_obs` the Treatment uses, if any. Inv is determined under pdfTeX_L, and the
     meaning theorems use no `same_obs` field (§6), but part (3) must commit to one before any
     battery is graded unless the owner drops it (§6). That the KILL is about LAYOUT rests on
-    `dout` meaning what AI0c.v §3 says: the outcomes of one decision call under legal decisions
-    (§1.7, §5).
+    `dout` meaning what AI0c.v §3 says: the outcomes of one decision call's dictated runs under
+    legal decisions (§1.7, §5).
+  - That `dout`'s prose is right: the decision lists, the dictation, the site list, ChosenDec and
+    the arguments that every dictated run is well defined, that its layout is the decision and that
+    pdfTeX's code under any parameter values decides a legal decision up to ChosenDec's
+    intersection, are readings of pdftex.web [R/I]. Coq checks only `doutD`'s filter and, under the
+    premise `ChosenSub`, the monotonicity; nothing checks the premise of pdfTeX's `dout`, nor what a
+    test of tests.txt dictates.
+  - That pdfTeX's own outcome is its decision's dictated outcome in font and string NUMBERS: its
+    search can load expanded font instances its decision's run does not (a LIMIT line; §6).
   - That D4's search finds every place a layout routine chooses by cost or badness, and that
     `dcall` and `dret` mark every call and return of D1-D3: readings of pdftex.web, not proofs
     [I]. G and `twin/errs.txt` are evidence for `KeepsCall` and for `dout`'s halts, not
     definitions; their checks bound how they can be wrong, but they read pdftex.web without
     web2c's change files and the C library (LIMITs, §5, §7), whose error sites
     `twin/errs_ch.txt` lists by hand.
-  - That the capacities clause holds: overflow outcomes are trusted out by `dout`'s definition
-    and printed as a build LIMIT line (§6).
+  - That the capacities clause holds: overflow outcomes of AI-5's four capacities are trusted out
+    by `dout`'s definition and printed as a build LIMIT line; every other capacity halt is an
+    ordinary outcome (§6).
   - That every two pdfTeX_L protocol runs with different outcomes give a DecisionSplit (the
-    converse of `split_runs`): not proved, and no theorem needs it [I].
-  - That every weakening is caught by a semantic sentinel: jumps only from returns, `doutD`
-    without its kept items, the legality widened, and `dr_call` or `dr_dec` made True reach none
-    (§6, §7).
+    converse of `split_runs`): not proved, and false where a hybrid's own continuation does not
+    halt, which is GRAY [I].
+  - That every weakening is caught by a semantic sentinel: DecisionSplit's LReach made Reach,
+    ChosenSub made True, `dr_page` back to one conjunct, and `dr_call` or `dr_dec` made True reach
+    none (§6, §7).
   - How many real documents the GRAY classes take. Rule (a)'s cost on real documents is
     unmeasured (§6).
   - That a change to an object made TOGETHER with its pin is seen: it passes every stage,
@@ -483,9 +575,10 @@ ran the local TL2026 pdflatex on tiny test files of their own.
     (row V12_pc1_import_L2, §7). Stand.v, each statement elaborated without the Import,
     stays what pins the statements.
   - That Sentinels.v §E holds of version 14's statements: it is kept as version 12's record
-    (§6); §D, §G, §H (a)-(c), §I and §J are version 13 records, each with what carries its
-    discrimination now (Sentinels.v's header).
-  - Version 14 has not been reviewed yet.
+    (§6); §D, §G, §H (a)-(c) (§H (c) since version 15 also ported), §I and §J are version 13
+    records, each with what carries its discrimination now (Sentinels.v's header).
+  - Version 15 has not been reviewed yet: review 15's design checks read part 1's `dout` prose
+    only (§2).
 
 ## 1. The design, in seven points
 
@@ -525,27 +618,27 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      can hole a macro's second argument (test 2). The hole is tied by tokens, not by a
      scan, so a segment that resumes after the page builder can hole an argument scanned
      before it (test 3).
-   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.1823). AI-7's `scan`
+   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.2144). AI-7's `scan`
      carries a flag: TRUE iff some token of this argument was TOKENIZED during this scan,
      that is, get_next made it from a file or terminal line (state ≠ token_list), not from
-     a token-list level (AI0c.v l.507-514). The flag is trusted, like `scan` itself (§5). A
+     a token-list level (AI0c.v l.530-537). The flag is trusted, like `scan` itself (§5). A
      scan in the segment whose flag is true and whose tokens decode to the argument's is a
-     `TokScan` (l.1526), and the table is stated there: all 256 catcodes and `\endlinechar`
+     `TokScan` (l.1847), and the table is stated there: all 256 catcodes and `\endlinechar`
      are the ones the kernel declared (`env_holds`). It is read at the scan's end, which is
      exact for catcodes, since macro_call scans without expansion.
    - **Arguments scanned in their own segment** (`arg_scan = Some n`): the n-th scan after
-     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.1513),
+     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.1834),
      AND every scan in the segment that tokenized these tokens meets the declared table
-     (`TokScansHold`, l.1531). Version 6 checked the table only at the scan `Some n` names.
+     (`TokScansHold`, l.1852). Version 6 checked the table only at the scan `Some n` names.
      Naming a later token-list re-scan of equal tokens, which every
      `\DeclareTextFontCommand` command makes through `\text@command`, then left the file
      scan's table unstated (review 6, R6C-4). `Holes.v` test 8 refuses that declaration
      with a wrong table and admits it with the right one (l.671, l.692).
    - **Arguments declared scanned before the segment** (`arg_scan = None`): admissible only
      if no scan in the segment that stores those tokens tokenized any of them (`NoTokScan`,
-     AI0c.v l.1539). So a kernel cannot declare None for an argument whose tokens the engine
+     AI0c.v l.1860). So a kernel cannot declare None for an argument whose tokens the engine
      tokenizes during a scan in the segment; a token tokenized in the segment BEFORE the
-     scan that stores it does not count (exception 1 below; AI0c.v l.1801-1807; review 7,
+     scan that stores it does not count (exception 1 below; AI0c.v l.2122-2128; review 7,
      R7C-4 (b)). Version 6 asked instead whether a FILE level was on top at the scan's end.
      A scan delimited by a token of `\everyeof`'s list, which next_line pushes above the
      file when it ends (catchfile's `\CatchFileDef` pattern), escaped that test (review 6,
@@ -554,7 +647,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    - Both rules tie by tokens, so they also refuse a truthful declaration when another
      argument with equal tokens is tokenized in the same segment under another table; the
      kernel then cuts the segment there (completeness only).
-   - **What the table rule does not state** (AI0c.v l.1811-1822):
+   - **What the table rule does not state** (AI0c.v l.2132-2143):
      1. a look-ahead token made by `\futurelet` or `\@ifnextchar` before the scan began and
         scanned from a backed-up list, for `Some` and `None` alike (the scan that stores it
         tokenized nothing);
@@ -585,7 +678,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      only pops that happened.
    - Every segment's summary stops at such a pop (`SegEnd`).
    - AI-7's stack events must agree with the stack's height on every step of a job
-     (`lev_coherent_stmt`, AI0c.v l.1746). The step condition is `HeightStep` (l.839), which
+     (`lev_coherent_stmt`, AI0c.v l.2067). The step condition is `HeightStep` (l.1144), which
      part (3)'s invariant must also meet on every step from it (§1.7). With heights
      coherent, the first pop at depth d after a push at depth d is that level's own. The
      exception is a step that hides a matched pop and push, which only lengthens what a
@@ -611,8 +704,8 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      `FaithfulEngine` also asked for SOME outcome (a verdict, a timeout or a refusal) on
      every document the model decides. No theorem used it, and it is false for an oracle
      relation that records only the runs made, such as a battery's grades (review 6,
-     R6M-8). Version 7 dropped it (AI0c.v l.352-363), so `FaithfulEngine` is
-     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1512-1514,
+     R6M-8). Version 7 dropped it (AI0c.v l.372-383), so `FaithfulEngine` is
+     `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1519-1521,
      `exact (H d)`), and for such a relation it says nothing about a document nobody ran.
 7. **PASS and KILL say what they are meant to.** PASS(d): some treatment decides d, and then
    every legal layout of d gives the graded outcome the treatment gives, so layout cannot
@@ -621,13 +714,16 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    to different graded outcomes, and hence every treatment is Outside. Version 13 stated both
    in Coq and proved the rest (brief §0); version 14 keeps the statements' form over a
    pdfTeX_L whose decisions are taken at their CALLS, with a call's halts among its outcomes,
-   and over the branching kernel class (review 13, R13P-1, R13K-1; brief §0). A treatment
-   (`Treatment Inv same_obs K`, AI0c.v l.2987) is a kernel that meets the Obligations and the
+   and over the branching kernel class (review 13, R13P-1, R13K-1; brief §0); version 15 keeps
+   them again and defines a call's outcomes BY DECISION, as the dictated runs of legal decisions,
+   and proves the monotonicity that LegalChosen's being a subset of LegalAll gives (review 14,
+   R14P-1, R14P-2, R14K-1, R14K-2, R14P-3; brief §0, §1). A treatment
+   (`Treatment Inv same_obs K`, AI0c.v l.3308) is a kernel that meets the Obligations and the
    DesignRequirements, is pinned, has γ, occurrence predicate and cached keys closed under
    `same_obs` on `Inv` toward every configuration from which some pdfTeX_L run ends
-   (`ObsClosed`, l.2939), starts its body before every decision CALL of its passes
-   (`DecAfterBody`, l.2951), and whose case at every decision call it can reach covers every
-   outcome of the call (`CallsCovered`, l.2978). PASS (3) adds two conditions on each member
+   (`ObsClosed`, l.3260), starts its body before every decision CALL of its passes
+   (`DecAfterBody`, l.3272), and whose case at every decision call it can reach covers every
+   outcome of the call (`CallsCovered`, l.3299). PASS (3) adds two conditions on each member
    it lists, on the member's own passes (below).
    - **Why version 13 changed approach, and what version 14 fixed** (brief §0). Reviews 10, 11
      and 12 each found the next gap between a hand-made approximation and what PASS and KILL are
@@ -641,37 +737,43 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      R13P-2, R13C-2), and a summary described ONE segment, so layouts halting in different
      segments could not both be summarized (R13K-1). Version 14 makes the halt an outcome of the
      call and lets a case branch; the halting-span LIMIT becomes part of the semantics, and what
-     the class still cannot express is stated (below). What remains trusted out is the
-     capacities clause (§6).
-   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.3056) says it: where K
-     decides d, d's pdfTeX_L protocol (`LProtocol`, l.3022: the oracle's loop, LoopRel, over
-     `LPass`, l.3016, a pdfTeX_L run of a pass that ENDS, at R's halt or at a `DHalt` outcome of
-     a call it reaches, `LEnds`, l.2609) has an outcome, every run of it has K's (the verdict,
-     and for KNotReady the cause: `graded_as`, l.3041), and all of them have ONE (verdict,
-     cause). `pass_meaning` (Proofs.v l.4515) proves it of every treatment, under every
+     the class still cannot express is stated (below). Review 14 found the class version 14
+     left: the span's run under a decision was defined OPERATIONALLY (LegalAll by freed tests,
+     LegalChosen by changed and restored parameters), wrong in both directions (R14P-1, R14P-2,
+     R14K-1, R14K-2, R14P-3). Version 15 defines it by decision: a decision is data, its run is
+     pdfTeX's own span code with each choosing test dictated, the tests a committed table the
+     build checks against pdftex.web, so LegalAll's outcomes are the D1-D3 layouts by
+     construction and LegalChosen a subset of them. What remains trusted out is the capacities
+     clause, and what remains a LIMIT is pdfTeX's own outcome in font and string numbers (§6).
+   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.3377) says it: where K
+     decides d, d's pdfTeX_L protocol (`LProtocol`, l.3343: the oracle's loop, LoopRel, over
+     `LPass`, l.3337, a pdfTeX_L run of a pass that ENDS, at R's halt or at a `DHalt` outcome of
+     a call it reaches, `LEnds`, l.2930) has an outcome, every run of it has K's (the verdict,
+     and for KNotReady the cause: `graded_as`, l.3362), and all of them have ONE (verdict,
+     cause). `pass_meaning` (Proofs.v l.4522) proves it of every treatment, under every
      admissible (Inv, `same_obs`), at every legality, with nothing admitted and no Obligation
-     added; `ai0c_pass_meaning` (l.4537) gives it for every member a PASS lists. pdfTeX's own
-     protocol is one of the runs (`pass_lpass`, `protocol_lprotocol`, l.4398, l.4407). A
+     added; `ai0c_pass_meaning` (l.4544) gives it for every member a PASS lists. pdfTeX's own
+     protocol is one of the runs (`pass_lpass`, `protocol_lprotocol`, l.4405, l.4414). A
      pdfTeX_L run takes any legal decision at every decision call, on every pass, its later
      decisions included, and LoopRel's continuation from the files each pass leaves.
-   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.3084): on a
-     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.3033, over `LLoopPass`,
-     l.3027), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
-     (`COut`, l.2579: pdfTeX's own, `OwnOut` l.2571, from R alone, or a `doutD` one; a return or
-     a halt inside the span) have different graded outcomes (`GradedOut`, l.3066: a return's is
-     its `GradedIn`, l.2798, pdfTeX's continuation from it with the protocol going on by
+   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.3413): on a
+     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.3354, over `LLoopPass`,
+     l.3348), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
+     (`COut`, l.2900: pdfTeX's own, `OwnOut` l.2892, from R alone, or a `doutD` one; a return or
+     a halt inside the span) have different graded outcomes (`GradedOut`, l.3387: a return's is
+     its `GradedIn`, l.3119, pdfTeX's continuation from it with the protocol going on by
      `LoopAfter`; a halt's is the pass ending there, its (rc, pdf, err, files), then LoopRel).
-     `ai0c_kill_stmt` (l.3100) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\
+     `ai0c_kill_stmt` (l.3429) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\
      every treatment Outside, and the last conjunct is a theorem of the others
-     (`kill_of_decision_split`, `kill_iff_decision_split`, Proofs.v l.4552, l.4566): a
+     (`kill_of_decision_split`, `kill_iff_decision_split`, Proofs.v l.4559, l.4573): a
      DecisionSplit is two pdfTeX_L protocol runs with different outcomes (`graded_out_lprotocol`,
-     l.4460; `split_runs`, l.4482), which `pass_meaning` forbids wherever a treatment decides d.
+     l.4467; `split_runs`, l.4489), which `pass_meaning` forbids wherever a treatment decides d.
      So a KILL can never hold without a layout split, whatever the kernel class misses. The
-     verdict-only strength is `DecisionSplitV` (AI0c.v l.3091) and `ai0c_kill_v_stmt` (l.3109),
+     verdict-only strength is `DecisionSplitV` (AI0c.v l.3420) and `ai0c_kill_v_stmt` (l.3438),
      with `decision_split_of_v`, `kill_v_iff_decision_split` and `kill_v_killL` (Proofs.v
-     l.4579, l.4587, l.4600): see "Two strengths of the KILL" below.
+     l.4586, l.4594, l.4607): see "Two strengths of the KILL" below.
      - The split names no observer equivalence and no body start, and the pass is one the
-       pdfTeX_L protocol runs: it is a property of d and pdfTeX_L alone [R: AI0c.v l.3084].
+       pdfTeX_L protocol runs: it is a property of d and pdfTeX_L alone [R: AI0c.v l.3413].
        Every decision call a pass reaches is at or after a treatment's body start
        (`DecAfterBody`), so the KILL also counts a dependence that shows only after an earlier
        alternative decision.
@@ -684,8 +786,8 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        is then Outside and the document is GRAY (AI0c.v's DecisionSplit comment, and the class
        limits at the fold, R14K-6). Version 14's "exactly" there is dropped.
    - **Where the decisions are: dcall, dret and dout** (AI0c.v §3; trusted, §5). `dcall c =
-     Some k` (the field, l.575; its prose l.538-574) iff c is at the CALL of a span of D_k, and
-     `dret c = Some k` (l.537; prose l.517-536) iff the step that produced c RETURNED from one:
+     Some k` (the field, l.598; its prose l.561-597) iff c is at the CALL of a span of D_k, and
+     `dret c = Some k` (l.560; prose l.540-559) iff the step that produced c RETURNED from one:
      D1 line_break, D2 the page builder's champion test at a legal page breakpoint and one
      insertion's whole-or-split choice, D3 vsplit's vert_break. The calls are listed under
      "Decision calls" below; the returns [R: pdftex.web, each line printed in this part,
@@ -695,16 +797,16 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      statement after its use (l.28155) where it does not, and at the end of the insertion's
      choice (l.28322); D3 into vsplit at l.27742. `dout lg c o`
      (version 15: the field at the end of AI0c.v §3's Resumable, its ONE definition the prose
-     before it, items (a)-(h); `DOut`, l.469) holds iff c is at a call of D_k and o is the
+     before it, items (a)-(h); `DOut`, l.492) holds iff c is at a call of D_k and o is the
      outcome of the DICTATED RUN of a decision δ legal by lg: pdfTeX's own span code with the document's own
      values, each choosing test of `twin/tests.txt` taking the outcome δ dictates; `DRet c'`, the
      first decision return of kind k after the call on that run, or `DHalt rc st`, any error,
      fatal error or overflow it raises, which halts the run under `-halt-on-error`. The decisions
      as data, the dictation and what two returns of one call may differ in are below ("dout by
      decision").
-     Coq sees `doutD` (AI0c.v l.2558): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
-     Some k` and `KeepsCall c c'` (l.2544); `twin` (l.2586, two returns of one call) and
-     `twinD` (l.2594) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
+     Coq sees `doutD` (AI0c.v l.2879): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
+     Some k` and `KeepsCall c c'` (l.2865); `twin` (l.2907, two returns of one call) and
+     `twinD` (l.2915) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
      comment cites dout's definition): `LegalAll`, every legal decision (dout (a), (d)), and
      `LegalChosen`, the legal decisions pdfTeX's own code arrives at from the call with the
      owner's listed parameters set to some values, each run with the document's own values
@@ -712,93 +814,94 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      name, §6). `dout` takes it as its first argument; no proof inspects it, so
      every theorem holds at both, and the instances are written out (`pass_meaning_all`,
      `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
-     `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727).
+     `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4694-4734).
    - **pdfTeX_L** (AI0c.v §10b). `LStep c c' := step R c = SNext c' \/ (dcall c <> None /\
-     doutD lg c (DRet c'))` (l.2603), `LReach` its reflexive and transitive closure (l.2606),
-     `LEnds c rc st` (l.2609) R's halt at c or a `DHalt rc st` outcome of a call at c, `LHalts`
-     (l.2613) and `LReached` (l.2908). pdfTeX's own run is a pdfTeX_L run through R's steps
+     doutD lg c (DRet c'))` (l.2924), `LReach` its reflexive and transitive closure (l.2927),
+     `LEnds c rc st` (l.2930) R's halt at c or a `DHalt rc st` outcome of a call at c, `LHalts`
+     (l.2934) and `LReached` (l.3229). pdfTeX's own run is a pdfTeX_L run through R's steps
      (`pass_lpass`), so no field says that pdfTeX's own decision is among `dout`'s outcomes; the
      prose still does.
-   - **Abstraction is forced at every decision call.** `SegEnd` lists `DecCall` (AI0c.v l.812)
-     beside `DecRet` (`SegEnd`, l.1560; `AtBoundary`, l.816), so no Post, Hole push or end of a
-     summary runs past a call, and `dec_segments_stmt` (l.1889, a DesignRequirement, `dr_dec`)
+   - **Abstraction is forced at every decision call.** `SegEnd` lists `DecCall` (AI0c.v l.1117)
+     beside `DecRet` (`SegEnd`, l.1881; `AtBoundary`, l.1121), so no Post, Hole push or end of a
+     summary runs past a call, and `dec_segments_stmt` (l.2210, a DesignRequirement, `dr_dec`)
      says no hole is open at a call or a return. So the fold resumes every call a pass reaches
-     after its body start at a top-level boundary (`call_trace`, `call_no_frames`, Proofs.v l.940,
-     l.4164), and every call a pass reaches is a fold state of every kernel run
-     (`dec_fold_state`, l.4374). The segment from a call ends at its return, another call or a
-     page builder entry (`call_segend`, l.3985), and a kernel's own segment end there is
-     REQUIRED to be a decision return (`call_segments_stmt`, AI0c.v l.1903, `dr_call`), which
-     the meaning proofs do not use [M: §6]. `CallsCovered` (AI0c.v l.2978, over `OutHolds`
-     l.2962 and `res_branches` l.1037) makes the case the fold selects at a call cover every
+     after its body start at a top-level boundary (`call_trace`, `call_no_frames`, Proofs.v l.947,
+     l.4171), and every call a pass reaches is a fold state of every kernel run
+     (`dec_fold_state`, l.4381). The segment from a call ends at its return, another call or a
+     page builder entry (`call_segend`, l.3992), and a kernel's own segment end there is
+     REQUIRED to be a decision return (`call_segments_stmt`, AI0c.v l.2224, `dr_call`), which
+     the meaning proofs do not use [M: §6]. `CallsCovered` (AI0c.v l.3299, over `OutHolds`
+     l.3283 and `res_branches` l.1342) makes the case the fold selects at a call cover every
      `doutD` outcome: a return in one continuing branch's γ, a halt in one end branch's
      alternative. **Decisions before a kernel's body start cannot escape**: `DecAfterBody`
-     (l.2951) puts no decision call at a pass's start or before its body start, so every jump is
-     at or after the fold's start (`lpath_reroot`, Proofs.v l.3895); every kernel can meet it by
+     (l.3272) puts no decision call at a pass's start or before its body start, so every jump is
+     at or after the fold's start (`lpath_reroot`, Proofs.v l.3902); every kernel can meet it by
      starting its body at a boundary before its passes' first call (Toy.v's does, through
-     `nocall_after_body`, Proofs.v l.3960); the KILL's K0 need not. Sentinels.v §K, ported, shows
+     `nocall_after_body`, Proofs.v l.3967); the KILL's K0 need not. Sentinels.v §K, ported, shows
      the clause discriminates: under version 13's form (`DecAfterBody13`, at returns) a kernel
      deciding a call before its body start is a treatment and `pass_meaning` fails for it
-     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7432, l.7456).
-   - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.2921) keeps version
+     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7456, l.7480).
+   - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.3242) keeps version
      13's eleven fields over version 14's `twinD` and `LReached`, with Inv closed under the JUMP
      (`adm_inv_lower`: a `doutD` return of an LReached call is in Inv):
      - **Inv is an INVARIANT** (`adm_start`, `adm_step`, `adm_height`), closed under the jump
        and holding only LReached configurations (`adm_inv_upper`), so Inv is exactly what
-       pdfTeX_L reaches (`inv_determinedL`, Proofs.v l.4019): part (3) chooses only `same_obs`.
+       pdfTeX_L reaches (`inv_determinedL`, Proofs.v l.4026): part (3) chooses only `same_obs`.
      - **`same_obs`** is an equivalence (`adm_refl`, `adm_sym`, `adm_trans`) that relates every
        two `twinD`s in Inv (`adm_obs_lower`), relates two configurations of Inv only if a chain
        of `twinD`s joins them (`adm_obs_upper`), and keeps what the Obligations read and the
-       Layout names (`adm_keeps`; `Keeps`, AI0c.v l.2488, with `dcall` and `dret`).
+       Layout names (`adm_keeps`; `Keeps`, AI0c.v l.2809, with `dcall` and `dret`).
      - It is satisfiable: (LReached, the closure of `twinD`) meets every field wherever the
        stack's height is coherent on pdfTeX_L's configurations (`lreached_admissible`, Proofs.v
-       l.4093), and the closure of `twinD` meets them with any Inv that meets its own five
-       (`keepsD_admissible`, l.4073).
+       l.4100), and the closure of `twinD` meets them with any Inv that meets its own five
+       (`keepsD_admissible`, l.4080).
      - Review 11's CatConflict premise stays unsatisfiable, for twins and for a call and its
        return (`catD_conflict_unsat`, `endlineD_conflict_unsat`, `catCall_conflict_unsat`,
-       `endlineCall_conflict_unsat`, l.4107-4119).
+       `endlineCall_conflict_unsat`, l.4114-4126).
      - Every admissible `same_obs` relates a configuration that is no decision return to itself
-       alone (`same_obs_off_dec`, l.4038); equality is not admissible wherever an LReached
+       alone (`same_obs_off_dec`, l.4045); equality is not admissible wherever an LReached
        configuration has a `twinD` that is another reached configuration, nor pdfTeX's own reached
        set wherever a reached call has a `doutD` return pdfTeX does not reach (`eq_not_admissibleL`,
-       `reached_not_admissibleL`, l.4128, l.4137).
-     - **What the meaning theorems use** [M: plants, `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`]:
+       `reached_not_admissibleL`, l.4135, l.4144).
+     - **What the meaning theorems use** [M: plants, `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`; re-run on
+       version 15's tree with the §Mono carries among the targets, `~/.cache/lp-ai0c/v15/p5/meas/summary.txt`]:
        neither `ObsClosed` nor any `same_obs` field; only the Inv fields. A treatment abstracts
        because its case at every call covers every outcome, not because `same_obs` forgets
        layout; whether to drop `same_obs` and `ObsClosed` is an owner decision (§6).
 
      `ObsClosed` binds toward configurations from which SOME pdfTeX_L run ends (`LHalts`),
-     at least toward those version 12's did (`obs_closed_of_halts`, Proofs.v l.4047). A PASS
-     member's pdfTeX_L configurations halt (`LTwinsHalt`, AI0c.v l.2997, in `ai0c_pass_stmt`,
-     l.3005).
-   - **How pass_meaning is proved** (Proofs.v, the block "version 14: decision calls", l.3814
-     on). A pdfTeX_L path is counted by its jumps (`LPath`, l.3838; `lreach_lpath`, l.3857;
-     `jump_lreach`, l.3872). With no jump, `main` and pdfTeX's step being a function give the
+     at least toward those version 12's did (`obs_closed_of_halts`, Proofs.v l.4054). A PASS
+     member's pdfTeX_L configurations halt (`LTwinsHalt`, AI0c.v l.3318, in `ai0c_pass_stmt`,
+     l.3326).
+   - **How pass_meaning is proved** (Proofs.v, the block "version 14: decision calls", l.3821
+     on). A pdfTeX_L path is counted by its jumps (`LPath`, l.3845; `lreach_lpath`, l.3864;
+     `jump_lreach`, l.3879). With no jump, `main` and pdfTeX's step being a function give the
      fold's end; at a reached call, the fold's first item is there (`call_trace`) with no frame
      (`call_no_frames`), and the case it applies has, for every `doutD` outcome, a branch that
-     holds it (`call_case`, l.4236, through `fold_select`, l.4173, and CallsCovered); the fold
-     puts that branch where the run goes (`res_branch_cover`, l.4192): a continuing branch's
+     holds it (`call_case`, l.4243, through `fold_select`, l.4180, and CallsCovered); the fold
+     puts that branch where the run goes (`res_branch_cover`, l.4199): a continuing branch's
      item in a later worklist with the same result, the jump's return in its γ, an end branch's
-     alternative among the result's ends. THE L-RUN LEMMA `lmain` (l.4263), by induction on the
+     alternative among the result's ends. THE L-RUN LEMMA `lmain` (l.4270), by induction on the
      jumps: a run ending where R halts ends as `main` says, one ending at a DHalt ends in the
      alternative of an end branch of the case at that call, and at a jump the same fold decides
-     the rest. Then one pass from the kernel's body start (`lpass_exact`, l.4298, through
+     the rest. Then one pass from the kernel's body start (`lpass_exact`, l.4305, through
      `lpath_reroot` and DecAfterBody), and the loop by induction on LoopRel over pdfTeX_L passes
-     (`lloop_sound`, l.4324). No case failed [M: the build; Print Assumptions on `pass_meaning`,
+     (`lloop_sound`, l.4331). No case failed [M: the build; Print Assumptions on `pass_meaning`,
      `kill_of_decision_split` and the rest: PrimInt63, PrimFloat and PArray only,
      `~/.cache/lp-ai0c/v14/p2a/pa/PA.out`, and the build's audit].
-   - **Version 13's design, kept as records** (AI0c.v l.2616-2640, `twin13` to `LHalts13`, and
-     §10d, l.3116 on; Proofs.v's version 13 block, renamed `*13`). Version 13's `twin` was a trusted field relating two RETURNS of one
+   - **Version 13's design, kept as records** (AI0c.v l.2937-2961, `twin13` to `LHalts13`, and
+     §10d, l.3445 on; Proofs.v's version 13 block, renamed `*13`). Version 13's `twin` was a trusted field relating two RETURNS of one
      decision call; Coq saw `twinD13` = `twin13` /\ one kind /\ `Keeps`, and version 13's
      pdfTeX_L (`LStep13`) jumped from a decision RETURN to a `twinD13` of it; SegEnd forced the
      fold at returns only, `DecAfterBody13` was at returns, and there was no `CallsCovered`.
-     Version 13's PASS meaning (`pass_meaning13`, Proofs.v l.3441) and KILL route are proved over
+     Version 13's PASS meaning (`pass_meaning13`, Proofs.v l.3448) and KILL route are proved over
      those, and the sentinels of version 13's sections (Split.v's first block, Sentinels.v §C,
      §D, §F-§K) are stated over them, each toy's decision return its own call and `dout` its
      version 13 twin as returns. The paragraphs below that say "version 13" describe them.
    - **The kernel class is the alternative-outcome class** (version 13, part 1; review 12,
      R12K-1, HIGH). The protocol GRADES one pass's (rc, pdf), the cause reported beside it: the
      confirming pass, after a pass with rc 0, or the loop's last pass when it fails
-     (LoopRel, AI0c.v l.264-274). From every other pass it reads only whether rc is 0 and the
+     (LoopRel, AI0c.v l.284-294). From every other pass it reads only whether rc is 0 and the
      files the pass leaves, and with `max_passes` = 3 it never grades the first [R].
      - **Why version 12's class was not enough.** Version 11's class made a kernel state every
        pass's exact triple; version 12 (review 11, R11F-1) let a pass of the loop end with
@@ -812,47 +915,47 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review12/killmeaning/tex/proto.out`, which ran the oracle's loop by
        hand]. So the first pass's rc AND its files move with layout, every treatment was
        Outside, and version 12's KILL held where neither split did.
-     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.1023): a
-       finite set of ALTERNATIVES, each an `Alt` (l.988) that is an exact end `AExact rc pdf
+     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.1328): a
+       finite set of ALTERNATIVES, each an `Alt` (l.1293) that is an exact end `AExact rc pdf
        err w` (what `Ends` states) or an rc-bit end `ARc rc0 w` (what `EndsRc` states), each
-       with its own write set. Its `SoundRes` case (l.1608) says the job halts inside the
+       with its own write set. Its `SoundRes` case (l.1929) says the job halts inside the
        segment and its outcome satisfies ONE alternative, with that alternative's files in
-       γ (`AltHolds`, l.1573): the real outcome lies in one alternative's γ. The fold ends
-       such a pass with `PEndedAlt` (`PassRes`, l.1124; `res`, l.1436). So per alternative a
+       γ (`AltHolds`, l.1894): the real outcome lies in one alternative's γ. The fold ends
+       such a pass with `PEndedAlt` (`PassRes`, l.1429; `res`, l.1757). So per alternative a
        kernel states only what LoopRel consumes from the pass in its role: at a pass the
        loop may retry or confirm from, the rc bit and the files (`ARc`); where the loop
        grades it, the exact triple (`AExact`). That triple is exactly what the graded
-       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.250-251:
+       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.270-271:
        `VCompiles` only for (0, true), `VFails rc pdf` otherwise]. An alternative always
        carries files, also at the confirming pass, whose files no pass reads; a kernel
        that states nothing there uses an abstract file value whose `k_gamma_files` holds of
        every file system, since `kF` is its own type [I].
-     - **The loop** (`loop_dec`, l.1260; `retry`, l.1293, is its verdict). The loop now
-       computes a `Decision` (l.1141): the graded (verdict, cause), or Outside with a reason.
-       At each pass it takes every END of the pass result (`over_alts`, l.1222: the one end
+     - **The loop** (`loop_dec`, l.1565; `retry`, l.1598, is its verdict). The loop now
+       computes a `Decision` (l.1446): the graded (verdict, cause), or Outside with a reason.
+       At each pass it takes every END of the pass result (`over_alts`, l.1527: the one end
        of a `PEnded` or `PEndedRc` pass, each alternative of a `PEndedAlt` set), continues
        from it as version 12 did (an exact end as version 11's `PEnded`, an rc-bit end as
        version 12's `PEndedRc`, Outside `WUngraded` where the loop would grade it), and
-       combines the continuations with `agree` (l.1195): their common (verdict, cause) where
+       combines the continuations with `agree` (l.1500): their common (verdict, cause) where
        every one is decided and they are equal, else Outside (the first Outside
-       alternative's reason, or the new `WAlternatives`, l.1116, where two decided ones
+       alternative's reason, or the new `WAlternatives`, l.1421, where two decided ones
        differ or the set is empty). The confirming pass is read the same way: each of its
        ends is graded, and they must agree. The comparison is on the verdict AND the cause
-       (`dec_eqb`, l.1185): `KReady` drops the cause, so the loop's decision carries it, and a
+       (`dec_eqb`, l.1490): `KReady` drops the cause, so the loop's decision carries it, and a
        kernel that decides gives one cause too. `over_alts_iff` and `loop_dec_S` (Proofs.v
-       l.1177, l.1143) prove it: a set decides (v, e) iff it is nonempty and every
+       l.1184, l.1150) prove it: a set decides (v, e) iff it is nonempty and every
        alternative's continuation decides (v, e).
-     - **Tests** (AI0c.v §11, l.3328-3374): `alt_agree` (review 12's Rc.v shape, two rc-bit
+     - **Tests** (AI0c.v §11, l.3671-3717): `alt_agree` (review 12's Rc.v shape, two rc-bit
        alternatives, KReady), `alt_exact_agree` (the same, two exact ones), `alt_files_agree`
        (rg0/rg1's shape: the alternatives' files differ too, KReady), `alt_split` (the
        continuations' verdicts differ: Outside `WAlternatives`), `alt_cause` (two compiling
        ends of the confirming pass with different causes: Outside), `alt_empty`,
        `alt_ungraded_last` and `alt_one` (a set of one exact end decides what toy_fail's
-       `PEnded` passes do). `loop_rel_agrees_stmt` (l.3411) now quantifies over pass
-       functions that state every triple (`StatesTriple`, l.3403), since `rel_of` relates no
+       `PEnded` passes do). `loop_rel_agrees_stmt` (l.3754) now quantifies over pass
+       functions that state every triple (`StatesTriple`, l.3746), since `rel_of` relates no
        set of alternatives to an outcome either; mutants/RefuteM1-3 discharge it so.
-     - **Version 12's ends are the one-alternative cases** (Proofs.v l.2484-2535): rewriting
-       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.1232)
+     - **Version 12's ends are the one-alternative cases** (Proofs.v l.2491-2542): rewriting
+       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.1537)
        changes no decision (`loop_one_alt`); `Ends` and `EndsRc` are sound exactly where
        their one-alternative `EndsAlt` is (`sound_one_alt`); and the fold ends a pass with
        the one-alternative form of version 12's result (`res_one_alt`). Every existing
@@ -863,17 +966,17 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        refuses each with the same number of wrong rows as version 12 did (186, 36, 210, 107,
        186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v13/build-worktree-p1.out` against
        `~/.cache/lp-ai0c/v12/build-worktree-p4.out`].
-     - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.566, l.893)
-       for every pass the fold ends, through `EndsAs` (l.446: ONE of the pass result's ends
-       holds); `kpass_exact_gen` and `kpass_exact` (l.976, l.1000), whose statement
-       `kpass_exact_stmt` (AI0c.v l.1935) gains a third conjunct for `PEndedAlt`;
-       `cont_uniform` (Proofs.v l.1294), now on the loop's DECISION: one (verdict, cause) is the
+     - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.573, l.900)
+       for every pass the fold ends, through `EndsAs` (l.453: ONE of the pass result's ends
+       holds); `kpass_exact_gen` and `kpass_exact` (l.983, l.1007), whose statement
+       `kpass_exact_stmt` (AI0c.v l.2256) gains a third conjunct for `PEndedAlt`;
+       `cont_uniform` (Proofs.v l.1301), now on the loop's DECISION: one (verdict, cause) is the
        protocol's continuation after every outcome the pass result allows, each alternative
        included, since `agree` decides only where all do (`agree_decided`,
-       `over_alts_decided`, `confirm_after`, l.1094, l.1111, l.1271); `retry_uniform`,
-       `retry_sound` and `decider_exact` (l.1336, l.1348, l.1471); `kernel_loop` (l.1391: at
+       `over_alts_decided`, `confirm_after`, l.1101, l.1118, l.1278); `retry_uniform`,
+       `retry_sound` and `decider_exact` (l.1343, l.1355, l.1478); `kernel_loop` (l.1398: at
        the loop's pass k the kernel is in the files of the end the real run's outcome lies
-       in, with the same decision); `kernel_role` (l.1425); `decided_kpass_next` (l.2083).
+       in, with the same decision); `kernel_role` (l.1432); `decided_kpass_next` (l.2090).
        `graded_functional`, `graded_from_start` and `graded_protocol` do not read the class
        and compile unchanged. No Obligation was added. Print Assumptions on `rc_summary`,
        `kill_iff_split` and `decider_exact`: primitives only; `loop_one_alt` is closed [M:
@@ -896,38 +999,38 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review13/killmeaning/coq/RG.v`, `RG2.v`]. So the split conjunct was
        load-bearing there, which the paragraph on the split conjunct below said only of version
        12's class.
-     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.1024): a NONEMPTY finite
-       list `b :: bs` (nonempty by construction) of `Branch`es (l.1005), each a continuation
+     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.1329): a NONEMPTY finite
+       list `b :: bs` (nonempty by construction) of `Branch`es (l.1310), each a continuation
        `BPost w d` (what `Post` states) or an end alternative `BEnd al` (`AExact` or `ARc`, with
-       its own write set). Its `SoundRes` case (l.1634) says: given every continuing branch's
-       capacities (`BrCaps`, l.1599), ONE branch describes pdfTeX's run from c (`BrHolds`,
-       l.1585): either the run reaches the segment's end in that continuation's γ, with
+       its own write set). Its `SoundRes` case (l.1955) says: given every continuing branch's
+       capacities (`BrCaps`, l.1920), ONE branch describes pdfTeX's run from c (`BrHolds`,
+       l.1906): either the run reaches the segment's end in that continuation's γ, with
        `Post`'s `hist_ok`, capacity and admission conjuncts, or it halts before the end and that
        alternative's `AltHolds` holds. Which branch is the run's need not be known. Holes are
        unchanged, and a hole's continuation may itself branch (its `k` returns any `Res`).
-     - **The fold** (AI0c.v §8, `fold` l.1402). It carries a WORKLIST of `Item`s (l.1337),
+     - **The fold** (AI0c.v §8, `fold` l.1723). It carries a WORKLIST of `Item`s (l.1642),
        each a frame stack and an abstract state, and the LEAVES the finished items ended with;
        one fuel, shared by every item, decreases at every step of any of them. It steps the
        first item as version 13's fold stepped its one state; a `Post`, a `Hole` or a popped
        frame's continuation continues it; `Ends`, `EndsRc` and `EndsAlt` end it with a leaf; a
-       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.1341),
+       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.1646),
        replaces it by one item per continuing branch, first in the worklist (`br_items`,
-       l.1346), and a leaf of its end branches' alternatives (`br_leaves`, l.1355). Where
-       no item is left the pass ends with the leaves (`pass_of_leaves`, l.1244: one leaf is its
+       l.1651), and a leaf of its end branches' alternatives (`br_leaves`, l.1660). Where
+       no item is left the pass ends with the leaves (`pass_of_leaves`, l.1549: one leaf is its
        own result, several are `PEndedAlt` of all their ends); where any item is Outside, or the
        fuel runs out, the pass is Outside with that item's `Why`. `loop_dec` and `retry` are
        unchanged: a pass's alternatives are its leaves' ends, and the loop decides (verdict,
        cause) only where every one of their continuations does (`over_alts_iff`).
      - **Re-proved, with no Obligation and no DesignRequirement added** (Proofs.v). `main`
-       (l.566) over the worklist: every item, at every configuration its frames, γ and the
+       (l.573) over the worklist: every item, at every configuration its frames, γ and the
        boundary describe, has its run end as the fold's result says (`Goal`), and a branching
        case's run follows one branch, a continuing branch's item being in the next worklist
        (`br_items_in`) and an end branch's alternative among the leaves (`br_leaves_in`), which
-       stay among the result's ends (`acc_incl`, l.493). `main_trace_at`, `main_trace` and
-       `dec_trace` (l.736, l.893, l.918) for every item: at c_s the fold's FIRST item has γ there, with the
-       rest of a worklist and leaves behind it; `fold_no_frames` (l.960) and `dec_no_frames`
+       stay among the result's ends (`acc_incl`, l.500). `main_trace_at`, `main_trace` and
+       `dec_trace` (l.743, l.900, l.925) for every item: at c_s the fold's FIRST item has γ there, with the
+       rest of a worklist and leaves behind it; `fold_no_frames` (l.967) and `dec_no_frames`
        empty its frames; `kpass_exact_gen` and `kpass_exact` (statement unchanged); `lmain`,
-       `lpass_exact` and `dec_fold_state` (since part 2a `*13` records, `dec_fold_state13` l.3328, its statement naming the worklist), and so
+       `lpass_exact` and `dec_fold_state` (since part 2a `*13` records, `dec_fold_state13` l.3335, its statement naming the worklist), and so
        `pass_meaning`, `kill_of_decision_split` and the rest of §10c's theorems, on version 13's
        pdfTeX_L; version 12's `treatment_outside_if_split` and `treatment_outside_if_page_split`
        through `main` and `main_trace` at the worklist's one first item. `decider_exact`,
@@ -938,7 +1041,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `decided_kpass_next`, `pass_meaning`, `kill_of_decision_split`, `dec_fold_state`,
        `fold_one_path`, `decide_one_path`, `res_one_branch`, `sound_one_branch`,
        `res_one_alt_gen` and `rc_summary`: PrimInt63, PrimFloat and PArray only, `~/.cache/lp-ai0c/v14/p1/pa/`].
-     - **Version 13's ends are the one-branch cases** (Proofs.v l.2516-2784). `Post w d` is sound
+     - **Version 13's ends are the one-branch cases** (Proofs.v l.2523-2791). `Post w d` is sound
        exactly where `Branches (BPost w d) []` is, and `EndsAlt (al :: als)` exactly where
        `Branches (BEnd al) (map BEnd als)` is (`sound_one_branch`), and the fold computes the
        same on each pair (`res_one_branch`); `Ends` and `EndsRc` are their one-alternative
@@ -953,7 +1056,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        Sentinels.v, LoopTable.v and the mutants compile unchanged, and the loop table refuses
        j1-j8 with the same wrong-row counts as version 13 (186, 36, 210, 107, 186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v14/build-worktree-p1.out` against `~/.cache/lp-ai0c/v13/build-worktree-p4.out`], since
        `loop_dec` did not change.
-     - **What the class still cannot express** (AI0c.v l.1377-1401, at the fold), each with
+     - **What the class still cannot express** (AI0c.v l.1682-1722, at the fold), each with
        whether a document whose graded outcome does not depend on layout can still be GRAY
        because of it [I]:
        - *Guards are uniform on γ* (`guard_sound_stmt`). One item selects ONE case for every
@@ -981,10 +1084,10 @@ ran the local TL2026 pdflatex on tiny test files of their own.
          can run out (`WFuel`) on a document with many such decisions.
      - **Its sentinel** (part 2b): RG.v and RG2.v are ported as Sentinels.v §H (d), where a
        `Branches` case at the return decides d0 under version 14's class (`rg_pass`, `rg2_pass`,
-       Sentinels.v l.6531, l.6741) and, under version 13's class (no cached `Branches` case,
-       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.6543,
-       l.6753, through `nb_outside_gen`, l.5937) and the KILL without its split conjunct holds
-       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.6557, l.6519);
+       Sentinels.v l.6549, l.6759) and, under version 13's class (no cached `Branches` case,
+       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.6561,
+       l.6771, through `nb_outside_gen`, l.5955) and the KILL without its split conjunct holds
+       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.6575, l.6537);
        its plant row V14_class13 is refused at `main`, then `stuck_outside_gen`, `krg_obligations`,
        `krg2_obligations` and Check.v (§7). The split conjunct is kept.
    - **Decision calls: the jump starts at the call** (version 14, part 2a; review 13, R13P-1
@@ -1003,7 +1106,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        `~/.cache/lp-ai0c/review13/passmeaning/tex/summary.txt`, `coq/HaltSpan.v`; re-run on a fresh
        build of 032e05d6, `~/.cache/lp-ai0c/v13/verify/`]. pass_meaning's "every legal layout" was
        false there and the KILL could not fire.
-     - **dcall, a trusted field** (AI0c.v l.538-575). `dcall c = Some k` iff c is at the CALL of a
+     - **dcall, a trusted field** (AI0c.v l.561-598). `dcall c = Some k` iff c is at the CALL of a
        span of D_k: D1 line_break's entry (l.24195, first statement l.24198) from end_graf
        (l.29990) and init_math (l.30616), its only two calls [M: grep]; D2, inside build_page
        (l.28104), the entry of "Check if node p is a new champion breakpoint" (l.28253, used at
@@ -1023,7 +1126,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        line the dcall, dret and dout comments and KeepsCall's cite was printed and checked by
        eye: 150 citations [M: `~/.cache/lp-ai0c/v14/p2a/web/cited_lines.txt`, from `cites.py`];
        none was wrong.
-     - **dout replaces twin** (AI0c.v l.576-725, `DOut` l.469). `dout lg c o` holds iff c is at a
+     - **dout replaces twin** (AI0c.v l.599-1030, `DOut` l.492). `dout lg c o` holds iff c is at a
        call of D_k and o is an OUTCOME of the call's span under a decision legal by lg: `DRet c'`,
        the first decision return of kind k after the call on that run, or `DHalt rc st`, ANY
        error, fatal error or overflow the span's code raises, which under `-halt-on-error`
@@ -1183,14 +1286,14 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        and the reproducers are §6's "VERSION 15, PART 3" sub-list and
        `~/.cache/lp-ai0c/v15/plants/` [M: `summary.txt`'s last line, the full builds of the plant candidate f021708e, tree 5a066243, whose build inputs this commit's equal with Check.v's comments blanked: 514 rows, all as wanted, WRONG 0; 459 refused, 2 controls ALL OK, 11 SHA and 19 LIMIT rows ALL OK EXCEPT the provenance, 55 BARE rows, 22 of them ALL OK]: version 14's 457 rows ported (10 moved to version 15's text, the prose rows and the two kernels part 2 adds; K1-K3's coqchk line, V12_web_repinned and the pob rows' scripts; 51 layer rows given the catchers version 15 adds before theirs; 3 base rows whose first catcher is now a §Mono theorem, each with a `_v14` layer for version 14's; 2 rows' counts) and 57 new (§3's 11, `twin/tests.txt`'s 17, the weakening families of part 2's sentinels and theorems, 20, and 9 more layers); each row's own description, stage and culprit in `table15.md`, the discrimination table and the weakenings with no semantic sentinel, each with its reason, in `disctable15.md`; the reproducers
        `~/.cache/lp-ai0c/v15/p3/repro/` (`cases15.md`, `carriers15.txt`).
-     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2488-2635). `doutD lg c o`
-       (l.2558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
-       `KeepsCall c c'` (l.2544: Keeps' layout part, the dispatch, lev and pb shapes, the input
+     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2809-2956). `doutD lg c o`
+       (l.2879) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
+       `KeepsCall c c'` (l.2865: Keeps' layout part, the dispatch, lev and pb shapes, the input
        stack's shape, `hist_ok`, every `\catcode` and `\endlinechar`, without dret and dcall,
-       which a call and its return differ in by definition). `OwnOut` (l.2571) is pdfTeX's own
+       which a call and its return differ in by definition). `OwnOut` (l.2892) is pdfTeX's own
        outcome from R alone (the first return of the call's kind, or a halt before it), `COut`
-       (l.2579) an outcome, own or doutD; `twin` (l.2586) is two returns of one call and `twinD`
-       (l.2594) keeps version 13's form over it; `Keeps` (l.2488) also keeps dcall. The kept
+       (l.2900) an outcome, own or doutD; `twin` (l.2907) is two returns of one call and `twinD`
+       (l.2915) keeps version 13's form over it; `Keeps` (l.2809) also keeps dcall. The kept
        items were re-checked: against G's narrowed evidence (history: begin_diagnostic's
        warning_issued, invisible to `hist_ok`; every error halts, so it is a DHalt, never a
        return; the input stack, written only on error's interaction branch; eqtb, line_break's
@@ -1205,66 +1308,66 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        the one naming `\endlinechar` (enc\TeX's buffer reading, which reads it) are outside the
        spans [R]. So no legal return writes a kept item, and doutD's kept items exclude no return
        of dout [R/M].
-     - **pdfTeX_L** (AI0c.v l.2603-2617). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
-       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.2609): R halts at c, or c is a call with a
-       `DHalt rc st` outcome; `LPass` (l.3016) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
-       run through R's steps (`pass_lpass`, Proofs.v l.4398), so no field says pdfTeX's own
+     - **pdfTeX_L** (AI0c.v l.2924-2938). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
+       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.2930): R halts at c, or c is a call with a
+       `DHalt rc st` outcome; `LPass` (l.3337) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
+       run through R's steps (`pass_lpass`, Proofs.v l.4405), so no field says pdfTeX's own
        decision is in dout; the prose still does. A field `dout_own` was not added: R already
        gives pdfTeX's own outcome (`OwnOut`), and `DecisionSplit` compares it.
-     - **Forced folds at calls.** `DecCall` (AI0c.v l.812) joins `AtBoundary` (l.816) and `SegEnd`
-       (l.1560) beside `DecRet`; `dec_segments_stmt` (l.1889) asks no frame open at a return OR
+     - **Forced folds at calls.** `DecCall` (AI0c.v l.1117) joins `AtBoundary` (l.1121) and `SegEnd`
+       (l.1881) beside `DecRet`; `dec_segments_stmt` (l.2210) asks no frame open at a return OR
        a call. The segment from a call ends at its return or a halt: REQUIRED as a new
-       DesignRequirement `dr_call : call_segments_stmt` (l.1903: from a call the kernel's own
+       DesignRequirement `dr_call : call_segments_stmt` (l.2224: from a call the kernel's own
        segment end is a decision return), and then PROVED as far as Coq sees it (`call_segend`,
-       Proofs.v l.3985: the first SegEnd after a call is a decision return, a decision call or a
+       Proofs.v l.3992: the first SegEnd after a call is a decision return, a decision call or a
        page builder entry), the rest being dcall's non-nesting prose. No theorem needs it;
        it makes "the case at a call describes its span" a Coq fact.
-     - **CallsCovered, in Treatment** (AI0c.v l.2978, `OutHolds` l.2962, `res_branches` l.1037).
+     - **CallsCovered, in Treatment** (AI0c.v l.3299, `OutHolds` l.3283, `res_branches` l.1342).
        At every decision call c of Inv that a γ describes, the case the fold selects there
        (`k_cut`, `lookup`, `select`) has, for EVERY `doutD` outcome, one branch that holds it: a
        continuing branch's γ the return, an end branch's `AltHolds` the halt. `res_branches`
        lists Post's one continuation, Ends' and EndsRc's one end, EndsAlt's ends, a Branches
-       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.2987), not in K0's
-       Obligations. `DecAfterBody` (l.2951) is at calls: no decision CALL at a pass's start or
+       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.3308), not in K0's
+       Obligations. `DecAfterBody` (l.3272) is at calls: no decision CALL at a pass's start or
        before the body start.
-     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.2921; deviation). `adm_inv_lower`
+     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.3242; deviation). `adm_inv_lower`
        is now `LReached c -> doutD lg c (DRet c') -> Inv c'`. The brief says ObsAdmissible is
        unchanged over twin and twinD; but a doutD return of a call whose own decision halts has
        no reached return to be a twin of, so version 13's field (Inv closed under twinD from a
        reached return) would leave it out of Inv and `lreached_admissible` would fail [I]. The
        observer fields are unchanged over version 14's twinD.
-     - **DecisionSplit over call outcomes** (AI0c.v l.3084, `GradedOut` l.3066). On a pass d's
+     - **DecisionSplit over call outcomes** (AI0c.v l.3413, `GradedOut` l.3387). On a pass d's
        pdfTeX_L protocol runs, in its role, at a reached call c, two outcomes of c (`COut`) have
        different graded outcomes: a return's is its GradedIn; a DHalt's is the pass ending
        there, (rc, pdf, err, files) of its state, then LoopRel. `DecisionSplitV` asks the
        verdicts to differ. The KILL strengths (`ai0c_kill_stmt`, `ai0c_kill_v_stmt`) and
        `pass_meaning_stmt` keep their form.
-     - **Proved, with no Obligation added** (Proofs.v's version 14 block, l.3814 on). `call_trace`
-       (l.940) puts the fold's first item at every call a run reaches; `call_case` (l.4236)
+     - **Proved, with no Obligation added** (Proofs.v's version 14 block, l.3821 on). `call_trace`
+       (l.947) puts the fold's first item at every call a run reaches; `call_case` (l.4243)
        gives, at a reached call and any doutD outcome, the case applied there and one branch of
-       it that holds the outcome (CallsCovered, `fold_select` l.4173); `res_branch_cover`
-       (l.4192) says where the fold puts that branch: a continuing branch's item in a later
+       it that holds the outcome (CallsCovered, `fold_select` l.4180); `res_branch_cover`
+       (l.4199) says where the fold puts that branch: a continuing branch's item in a later
        worklist with the same result, an end branch's alternative among the result's ends. THE
-       L-RUN LEMMA `lmain` (l.4263), by induction on the jumps (`LPath` over doutD; `lpath_reroot`
-       l.3895 with DecAfterBody at calls): a run ending where R halts ends as `main` says; one
+       L-RUN LEMMA `lmain` (l.4270), by induction on the jumps (`LPath` over doutD; `lpath_reroot`
+       l.3902 with DecAfterBody at calls): a run ending where R halts ends as `main` says; one
        ending at a DHalt ends in the alternative of an end branch of the case at that call; at a
        jump the doutD return lies in a continuing branch's γ, its item is in a later worklist,
-       and the same fold decides the rest. Then `lpass_exact` (l.4298), `lloop_sound`
-       (l.4324), `dec_fold_state` (l.4374, now at calls), `graded_out_lprotocol` (l.4460: an
+       and the same fold decides the rest. Then `lpass_exact` (l.4305), `lloop_sound`
+       (l.4331), `dec_fold_state` (l.4381, now at calls), `graded_out_lprotocol` (l.4467: an
        outcome of a reached call grades a pdfTeX_L protocol run, a DHalt through the pass ending
-       there), `split_runs` (l.4482), THE PASS MEANING THEOREM `pass_meaning` (l.4515: every
+       there), `split_runs` (l.4489), THE PASS MEANING THEOREM `pass_meaning` (l.4522: every
        treatment, every admissible (Inv, same_obs), every legality), `ai0c_pass_meaning`,
-       `kill_of_decision_split` (l.4552) and its verdict-only form through
-       `kill_v_iff_decision_split` (l.4587), each at both legalities (`pass_meaning_all`,
+       `kill_of_decision_split` (l.4559) and its verdict-only form through
+       `kill_v_iff_decision_split` (l.4594), each at both legalities (`pass_meaning_all`,
        `_chosen`, `kill_of_decision_split_all`, `_chosen`, `kill_v_of_decision_split_all`,
-       `_chosen`, l.4687-4727), `kill_iff_decision_split`, `pass_kill_exclusiveL`,
+       `_chosen`, l.4694-4734), `kill_iff_decision_split`, `pass_kill_exclusiveL`,
        `pass_excludes_kill`, `no_split_of_decided`, `no_pass_of_split`, and
-       `kill_needs_two_outcomes` (l.4622: where every call has one outcome no KILL holds, version
+       `kill_needs_two_outcomes` (l.4629: where every call has one outcome no KILL holds, version
        13's `kill_needs_twinD`'s form). Admissibility: `inv_lreach`, `inv_determinedL` (Inv is
-       LReached exactly), `lreached_admissible` (l.4093) and `keepsD_admissible` (satisfiable
+       LReached exactly), `lreached_admissible` (l.4100) and `keepsD_admissible` (satisfiable
        wherever the stack's height is coherent on pdfTeX_L's steps); review 11's CatConflict
        premise unsatisfiable for twins and for a call and its return (`catD_conflict_unsat`
-       l.4107, `catCall_conflict_unsat` l.4115, and their `\endlinechar` forms);
+       l.4114, `catCall_conflict_unsat` l.4122, and their `\endlinechar` forms);
        `eq_not_admissibleL` restated with both configurations reached (a twin of a reached
        return is in Inv only where it is itself reached). Print Assumptions on every one of
        them: PrimInt63, PrimFloat and PArray only [M: the build's audit; `~/.cache/lp-ai0c/v14/p2a/pa/PA.out`].
@@ -1280,19 +1383,19 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        fields (`adm_start`, `adm_step`, `adm_height`, `adm_inv_lower`, `adm_inv_upper`). So a
        treatment now abstracts because its case at every call covers every outcome, not because
        `same_obs` forgets layout.
-     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.3116-3214; Proofs.v's
-       version 13 block, l.2822-3813). Toy.v and Holes.v are ported (no decision call: `dcall`
-       None, `dout` empty; `nocall_*`, Proofs.v l.3922-3977), and Toy.v's treatment is version
+     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.3445-3543; Proofs.v's
+       version 13 block, l.2829-3820). Toy.v and Holes.v are ported (no decision call: `dcall`
+       None, `dout` empty; `nocall_*`, Proofs.v l.3929-3984), and Toy.v's treatment is version
        14's. Split.v and Sentinels.v keep every theorem as a version 13 RECORD: version 13's
        statements under *13 names (`twinD13`, `LStep13`, `LReach13`, `LReached13`,
        `ObsAdmissible13`, `ObsClosed13`, `DecAfterBody13`, `Treatment13`, `LTwinsHalt13`,
        `ai0c_pass13_stmt`, `LPass13`, `LProtocol13`, `LRunsAs13`, `pass_meaning13_stmt`,
        `DecisionSplit13`, `DecisionSplitV13`, `ai0c_kill13_stmt`, `ai0c_kill13_v_stmt`), version
        13's proofs renamed *13, version 12's and 13's DesignRequirements as
-       `DesignRequirements13` (AI0c.v l.1920; without `dr_call`, which §G's kernels, whose segment from
+       `DesignRequirements13` (AI0c.v l.2241; without `dr_call`, which §G's kernels, whose segment from
        a page builder entry that is also a call ends at the page builder's return, would fail),
        and each toy's Resumable making its decision returns its own calls (`dcall` = `dret`) with
-       `dout` its version 13 twin as returns and no halt, so `twin13` (AI0c.v l.2621: the returns dout
+       `dout` its version 13 twin as returns and no halt, so `twin13` (AI0c.v l.2942: the returns dout
        gives at a configuration) is that twin. §B's toy is Toy.v's, whose dout is now empty:
        its `twinK` is empty where it was equality, which no bound of §B reads. Proof steps
        changed only where the new conjuncts ask (Keeps' dcall, SegEnd's and AtBoundary's
@@ -1309,9 +1412,9 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    - **A KILL means a split, by definition** (version 13, part 1; review 12, R12K-1). Part 1
      made the KILL hold its split as a conjunct, then version 12's `BodySplit` \/ `PageSplit`,
      with the every-treatment-Outside conjunct a theorem of the others (`kill_of_splits`,
-     `kill_iff_split`, Proofs.v l.1881, l.1891), so that a KILL can never hold without a
+     `kill_iff_split`, Proofs.v l.1888, l.1898), so that a KILL can never hold without a
      layout split, whatever the kernel class misses. Since part 2a that KILL is
-     `ai0c_kill12_stmt` (AI0c.v l.2866; `kill_of_splits` and its siblings are about it), and
+     `ai0c_kill12_stmt` (AI0c.v l.3187; `kill_of_splits` and its siblings are about it), and
      `ai0c_kill_stmt` holds `DecisionSplit` (above). Under version 13's class every KILL
      sentinel also fails by its Outside conjunct, so the split conjunct guards a class gap
      rather than a toy: measured, its weakening alone is refused only by Proofs.v's KILL
@@ -1326,33 +1429,33 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      (rc, PDF written) and reports the cause beside it (`15c59737:scripts/tools/_oracle.py`
      l.2290-2311, first_error_block: "A DIAGNOSTIC, NOT EVIDENCE"), while a split as stated
      counts a difference in the cause alone. Both strengths are stated: `DecisionSplitV`
-     (AI0c.v l.3091: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.3109), beside
+     (AI0c.v l.3420: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.3438), beside
      `DecisionSplit` and `ai0c_kill_stmt`, each with its kill theorem (`kill_v_iff_decision_split`,
-     Proofs.v l.4587) and the verdict-only KILL implying the other (`kill_v_killL`, l.4600);
+     Proofs.v l.4594) and the verdict-only KILL implying the other (`kill_v_killL`, l.4607);
      version 12's `BodySplitV`, `PageSplitV` and `ai0c_kill12_v_stmt` are part 1's. Which
      strength a KILL may rest on is the owner's decision, with a recommendation (§6); every
      KILL is to be reported with its strength. Version 14 keeps both over call outcomes, and
      Sentinels.v §M (ce0/ce1's shape; review 13, R13K-2) tells them apart: the cause-strength
      KILL holds, the verdict-only one fails, every treatment is Outside (`cm_kill`,
-     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6266-6286).
-   - **Sentinels.v §H (c)** (l.3271-3658) ports review 12's Rc.v. On `out_rc` (l.3295), a
+     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6284-6304).
+   - **Sentinels.v §H (c)** (l.3285-3672) ports review 12's Rc.v. On `out_rc` (l.3309), a
      pass from no files ends rc 0 with a PDF or rc 1 with an error by the bit layout sets,
      writes the aux file either way, and every pass from the aux file compiles.
-     - `Krc` (l.3305) ends the first pass with TWO exact alternatives and never reads the bit.
+     - `Krc` (l.3319) ends the first pass with TWO exact alternatives and never reads the bit.
        It is a treatment that decides d0, outside version 12's class (`rc_treatment`,
-       l.3576), PASS holds on [d0] (`rc_pass`, l.3596), and d0 has no DecisionSplit and is a
-       KILL under no pair (`rc_no_kill`, l.3604).
+       l.3576), PASS holds on [d0] (`rc_pass`, l.3610), and d0 has no DecisionSplit and is a
+       KILL under no pair (`rc_no_kill`, l.3618).
      - The weakenings: under version 12's class (no set of alternatives, a premise) every
        treatment is Outside on d0, since two pdfTeX_L runs of the first pass differ in whether
-       rc is 0 (`rc_v12_outside`, l.3612, through Proofs.v's `outside_if_first_rc_differs`,
-       l.3718, since version 14 `outside_if_first_rc_differs13`), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
-       KILL holds with `K0rc` (Sentinels.v l.3414), the pinned kernel that reads the bit
-       (`rc_kill12`, l.3624). `rc_summary` (l.3642) collects all of it, at either legality.
+       rc is 0 (`rc_v12_outside`, l.3626, through Proofs.v's `outside_if_first_rc_differs`,
+       l.3725, since version 14 `outside_if_first_rc_differs13`), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
+       KILL holds with `K0rc` (Sentinels.v l.3428), the pinned kernel that reads the bit
+       (`rc_kill12`, l.3638). `rc_summary` (l.3656) collects all of it, at either legality.
      - Measured (§7): the class made version 12's is refused, once Proofs.v's ten theorems
        that read it are out of the way, at §H (c)'s `krc_obligations` (row V13_class12_L2),
        then at Check.v's `SoundRes_eq`.
    - **What a decision span writes of a kept item** (brief §2; AI0c.v, twinD's comment,
-     l.2163-2210 at version 13; since version 14 KeepsCall's comment, l.2500-2543). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
+     l.2484-2531 at version 13; since version 14 KeepsCall's comment, l.2821-2864). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
      vacuity (R11F-2), and checks against pdftex.web, with G as the evidence of what the spans
      assign: gscan.py with its ROOTS the D1 and D3 spans (`line_break`, whose span includes
      `post_line_break`, and `vert_break`) reaches 143 routines and 223 globals, 4 eqtb
@@ -1403,8 +1506,8 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      R12C-1 = R12W-1, R12K-3). Every toy marks its decision return with `dret` where its
      layout sets the bit, and every statement is for every legality `lg`. A KILL is proved through
      `kill_iff_decision_split13` (no treatment examined); a PASS through version 13's `Treatment`
-     (closures by `obs_closed_of_twinD13`, Proofs.v l.3637; `DecAfterBody13`; `dr_dec`), and its "no
-     KILL" through `pass_excludes_kill13` (l.3671: no KILL under ANY pair). Where the old
+     (closures by `obs_closed_of_twinD13`, Proofs.v l.3644; `DecAfterBody13`; `dr_dec`), and its "no
+     KILL" through `pass_excludes_kill13` (l.3678: no KILL under ANY pair). Where the old
      discrimination no longer holds, the column says what replaced it. The line numbers in
      the Split.v row are Split.v's, in every other row Sentinels.v's, at this commit: since
      version 14 these are version 13 records (each toy's call its own return), and version 14's
@@ -1413,16 +1516,16 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      | Section | Version 13 result | Weakening, and what it gives | Replaces |
      |---|---|---|---|
      | Split.v | `split_decision` l.466, `split_kill` l.501 (both strengths), `split_no_pass` l.512 | under `eq`: `no_kill_under_eq` l.552; `split_eq_not_admissible` l.559, `split_reached_not_admissible` l.573 | same discrimination, over twinD and LReached |
-     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.834), by `adm_inv_upper` (`kill68_not_admissible` l.838) and by the split conjunct (`kill68_no_split` l.844); `kill68_rest` l.987 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
-     | D (relocation) | `kr_treatment` l.1333, `reloc_pass` l.1347, `reloc_no_kill` l.1364 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1374: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
-     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.1774, `wide_rest` l.1788 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.1946 and `wide_reloc_no_flip` l.1949 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.1881) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
-     | G (page split) | `page_first_boundary` l.2393 (the body start has no twinD), `page_split` l.2414 (DecisionSplit at the entry), `page_kill` l.2432 | `page_weak_rest` l.2458, `page_dec_kill_refuted` l.2504: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
-     | H (a) lo0 | `lo_treatment` l.2998, `lo_pass` l.3017, `lo_no_kill` l.3025 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3033, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3045); with version 12's KILL form, a KILL (`lo_v11_kill` l.3054) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
-     | H (b) second pass | `fw_split` l.3209 (RLoop 0), `fw_kill` l.3240 | version 11's first-pass split misses it (`fw_no_split11` l.3259, over the canonical pair) | same |
-     | H (c) Rc.v | `rc_treatment` l.3576, `rc_pass` l.3596, `rc_no_kill` l.3604 | version 12's class: Outside (`rc_v12_outside` l.3612, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3624); `rc_summary` l.3642 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
-     | I (cq0) | `cq_admissible` l.4035, `cq_no_twin_after` l.4038 (no twinD after the \catcode change), `cq_twin_before` l.4041, `cq_page_split` l.4049, `cq_kill` l.4072 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.3756 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
-     | J (EscapeK.v, cp0/cp1) | `e_split` l.4308, `e_kill` l.4447, `e_no_pass` l.4464; review 12's Ke fails the Obligations (`ke_not_sound` l.4498: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4525 to `ai0c_killW_stmt` l.4575: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4681, `e_no_kill_W` l.4696, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4705); without γ's closure: `e_meaning_needs_closed` l.4719 | new (R12C-1 = R12W-1) |
-     | K (decision before the body) | `k_split` l.4961, `k_kill` l.4984 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.4995), and `pass_meaning` is false for it (`k_meaning_fails` l.5033) | new (part 2a's DecAfterBody) |
+     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.848), by `adm_inv_upper` (`kill68_not_admissible` l.852) and by the split conjunct (`kill68_no_split` l.858); `kill68_rest` l.1001 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
+     | D (relocation) | `kr_treatment` l.1347, `reloc_pass` l.1361, `reloc_no_kill` l.1378 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1388: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
+     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.1788, `wide_rest` l.1802 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.1960 and `wide_reloc_no_flip` l.1963 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.1895) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
+     | G (page split) | `page_first_boundary` l.2407 (the body start has no twinD), `page_split` l.2428 (DecisionSplit at the entry), `page_kill` l.2446 | `page_weak_rest` l.2472, `page_dec_kill_refuted` l.2518: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
+     | H (a) lo0 | `lo_treatment` l.3012, `lo_pass` l.3031, `lo_no_kill` l.3039 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3047, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3059); with version 12's KILL form, a KILL (`lo_v11_kill` l.3068) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
+     | H (b) second pass | `fw_split` l.3223 (RLoop 0), `fw_kill` l.3254 | version 11's first-pass split misses it (`fw_no_split11` l.3273, over the canonical pair) | same |
+     | H (c) Rc.v | `rc_treatment` l.3590, `rc_pass` l.3610, `rc_no_kill` l.3618 | version 12's class: Outside (`rc_v12_outside` l.3626, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3638); `rc_summary` l.3656 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
+     | I (cq0) | `cq_admissible` l.4049, `cq_no_twin_after` l.4052 (no twinD after the \catcode change), `cq_twin_before` l.4055, `cq_page_split` l.4063, `cq_kill` l.4086 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.3770 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
+     | J (EscapeK.v, cp0/cp1) | `e_split` l.4322, `e_kill` l.4461, `e_no_pass` l.4478; review 12's Ke fails the Obligations (`ke_not_sound` l.4512: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4539 to `ai0c_killW_stmt` l.4589: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4695, `e_no_kill_W` l.4710, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4719); without γ's closure: `e_meaning_needs_closed` l.4733 | new (R12C-1 = R12W-1) |
+     | K (decision before the body) | `k_split` l.4975, `k_kill` l.4998 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.5009), and `pass_meaning` is false for it (`k_meaning_fails` l.5047) | new (part 2a's DecAfterBody) |
 
      The toy of §J realizes both of review 12's shapes: from build_page's entry on the store holds
      a copy of the bit (cp0's `\count9=\prevgraf`) and the kept `\catcode64` shows it (ka0's
@@ -1432,9 +1535,9 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      `[catcode64=11]`, 1 page, rc 0 [M: `~/.cache/lp-ai0c/v13/p2b/tex/`, as review 12 measured].
      §A, §B and §E stayed on version 12's statements in version 13; version 14, part 2b, ports §A
      and §B to version 14's statements (§1.7 below, §5), and §E stays version 12's record (§6).
-   - **The pin** (`Pinned`, AI0c.v l.2668; F9). The statement's body start (`BodyStart`, l.2655)
+   - **The pin** (`Pinned`, AI0c.v l.2989; F9). The statement's body start (`BodyStart`, l.2976)
      holds at any configuration where the main file's level is at or past the END of the
-     unique literal `\begin{document}` of `d_main` (`body_pos`, l.2447). The main file's
+     unique literal `\begin{document}` of `d_main` (`body_pos`, l.2768). The main file's
      level is the file level DIRECTLY over the terminal, under ANY levels above it, and
      "at or past" compares (line, column). A run's first such configuration is the one
      produced by the step that reads the literal's `}`, while `\begin`'s argument is
@@ -1445,18 +1548,18 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      - otherwise, the dispatch point before `\begin` is fetched.
 
      Either one comes before `\begin`'s body, `env/document/before`, `\document`, the .aux
-     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.2083-2094;
+     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.2404-2415;
      review 6, F6-2; review 7, R7F-5, R7C-4 (c)].
-     - **Why the two wordings agree.** AI0c.v l.2089 says "the last boundary up to that
+     - **Why the two wordings agree.** AI0c.v l.2410 says "the last boundary up to that
        configuration". That agrees, because the configuration is no boundary [I from R].
-       A boundary (`AtBoundary`, AI0c.v l.816-818) is a dispatch point (`Bnd`, `BndTok`),
+       A boundary (`AtBoundary`, AI0c.v l.1121-1123) is a dispatch point (`Bnd`, `BndTok`),
        a configuration whose producing step has a stack event (`lev`), one with a
        page-builder event (`pb`), or (since versions 13 and 14) a decision return or call
        (`DecRet`, `DecCall`, which no step inside a macro's argument scan is [R: dret's and
        dcall's points, AI0c.v §3]). The step that reads the `}` fails the first three:
        - it runs inside macro_call's argument scan, so it is not a dispatch point;
        - it reads a byte of the line the main file's level holds, so it neither pushes
-         nor pops a level (the literal has no line end, AI0c.v l.2438-2440);
+         nor pops a level (the literal has no line end, AI0c.v l.2759-2761);
        - it is neither build_page's entry nor its return.
 
        Version 8 gave only the first reason; boundaries also include lev and pb events
@@ -1465,7 +1568,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        such a peek (R7F-5).
 
      A pinned kernel's body start comes no later than that on every pass its abstract
-     files allow (`NotLate`, AI0c.v l.2662). It may come earlier, so a document that fails in its
+     files allow (`NotLate`, AI0c.v l.2983). It may come earlier, so a document that fails in its
      preamble can still be decided from a preamble boundary.
    - **No page-builder clause.** Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads, so that clause put every
@@ -1473,9 +1576,9 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      The literal alone stops review 5's late start (R5M-1). Every page builder entry after
      the body start is a segment end (SegEnd), so it passes through a closed γ; since
      version 11 it is also a top-level boundary, with no hole open or resumed there
-     (`page_segments_stmt`'s second conjunct; AI0c.v l.2099-2114; "What closure buys"
+     (`page_segments_stmt`'s second conjunct; AI0c.v l.2420-2435; "What closure buys"
      below).
-   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.2115-2170).
+   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.2436-2491).
      BodyStart compares the main file's column, loc - start in TeX's BUFFER, with
      `body_pos`'s column, which counts FILE BYTES.
      - **How the two can differ.** pdfTeX changes the buffer before the literal on its line
@@ -1492,7 +1595,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        catcode sup_mark. So it needs two consecutive EQUAL bytes, whatever byte has catcode
        7, and it can create a new pair only from one [R: pdftex.web l.8700-8726].
      - **Nothing else moves positions** before the literal on its line, given the pinned
-       format and its identity xord [R: AI0c.v l.2124-2141 cites each of these]:
+       format and its identity xord [R: AI0c.v l.2445-2462 cites each of these]:
        - the first line and next_line;
        - input_line's line ends and input_ln's trailing spaces;
        - the xord loop and cp227.tcx;
@@ -1503,24 +1606,24 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        - the normal sup_mark branch.
      - **The format and xord need no `%&` line.** The pinned format and its identity xord
        hold only WITHOUT a `%&` first line, which can load another format and a TCX
-       (AI0c.v l.2133-2136; review 8, R8F-3).
+       (AI0c.v l.2454-2457; review 8, R8F-3).
 
      So `body_pos` is None (GRAY) when any of four rules applies:
      - (a) the literal's line, from its start up to and including the literal's first
        byte, holds two consecutive equal bytes. This is exact for the shift and
-       conservative otherwise (`has_pair`, AI0c.v l.2390; l.2451).
+       conservative otherwise (`has_pair`, AI0c.v l.2711; l.2772).
      - (b) a `%` byte comes before the literal on its line. Then the literal is in a
-       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.2451).
+       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.2772).
      - (c) `d_main` also holds another spelling of the environment's start: `\begin`, then
        one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
-       `{document}` (`other_begin`, AI0c.v l.2412; review 7, R7C-2, R7F-6). `\begin{ document}` is
+       `{document}` (`other_begin`, AI0c.v l.2733; review 7, R7C-2, R7F-6). `\begin{ document}` is
        not one: its argument is ` document`, another environment.
-     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.2426; `pct_amp_line`,
-       l.2436; l.2448; review 8, R8F-3).
+     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.2747; `pct_amp_line`,
+       l.2757; l.2769; review 8, R8F-3).
        - **When texmfmp.c parses it.** It runs parse_first_line on the main input file
          when texmf.cnf's parse_first_line is set and the command line names no format or
          no TCX (texmfmp.c l.984-987). The local TL2026's texmf.cnf sets it at l.746, and
-         unsets it only for tex and initex [R: AI0c.v l.2151-2170, from the texk/web2c
+         unsets it only for tex and initex [R: AI0c.v l.2472-2491, from the texk/web2c
          sources it names]; the pinned image's copy is unchecked.
        - **The test.** The first two bytes of kpathsea's read_line must be `%` and `&`
          (texmfmp.c l.2138). read_line stops at the first LF or CR and drops NUL bytes
@@ -1541,34 +1644,34 @@ ran the local TL2026 pdflatex on tiny test files of their own.
          GRAY [M: `~/.cache/lp-ai0c/v9/repro/results.txt`, `TcxPos9.v`: `t2_none`,
          `t2_alt_pos`].
    - **GRAY by the literal.** `body_pos` is also None when the literal is absent from
-     `d_main` or occurs in it twice or more (AI0c.v l.2171-2176). Then no pinned kernel
+     `d_main` or occurs in it twice or more (AI0c.v l.2492-2497). Then no pinned kernel
      decides the document, by Pinned's first conjunct, which `pinned_needs_body_start`
-     (Proofs.v l.2016) restates. Without a page-builder clause, that conjunct is what keeps
+     (Proofs.v l.2023) restates. Without a page-builder clause, that conjunct is what keeps
      such a document from taking a late start: with no BodyStart, Pinned's Until bounds
-     nothing [I from R: AI0c.v l.2655-2673].
-   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.2678; `ReachesBody`,
-     l.2686).
+     nothing [I from R: AI0c.v l.2976-2994].
+   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.2999; `ReachesBody`,
+     l.3007).
      - **The definitions.** `KPass K d fs` is Pinned's antecedent without the Until: K
        parses d, some abstract file state of K's describes fs, and K has a start state
        there, so the protocol may run a pass of d from fs. `ReachesBody K d` asks for a
        BodyStart on d's first pass, as version 7 did, AND on every KPass pass. So a later
        pass whose files (written by pass 1) hold the body is no longer outside the pin
        (review 7, R7C-2, R7F-7). Pinned is unchanged. It is written without KPass because
-       its Until needs K's configuration and body (l.2669-2673).
+       its Until needs K's configuration and body (l.2990-2994).
      - **The second pass is always covered.** A kernel that decides d runs d's second pass,
        from the abstract files its first pass ends with: after rc 0 a confirming pass,
        otherwise a retry, and a pass without a start state is Outside. So KPass holds on a
        file system that only a NON-initial abstract file state may describe
-       (`decided_kpass_next`, Proofs.v l.2083; review 8, R8F-4).
-       `pass_members_reach_body` (Proofs.v l.2166) writes the every-pass clause out where
-       Check.v binds it (Check.v l.439; review 8, R8C-2's fix).
-     - **The clause bites** (Sentinels.v §B, l.477-695). Take a two-pass toy whose first
+       (`decided_kpass_next`, Proofs.v l.2090; review 8, R8F-4).
+       `pass_members_reach_body` (Proofs.v l.2173) writes the every-pass clause out where
+       Check.v binds it (Check.v l.443; review 8, R8C-2's fix).
+     - **The clause bites** (Sentinels.v §B, l.491-709). Take a two-pass toy whose first
        pass reaches its body start and whose twins halt. Its second pass, from the one file
        its first pass writes, never reaches a BodyStart.
        - Its PASS is refuted for every Inv, `same_obs` and battery (`two_pass_refuted`,
-         Sentinels.v l.657).
+         Sentinels.v l.671).
        - Its kernel K2 is a treatment that decides it, under an admissible pair, and only
-         the every-pass clause fails (`only_every_pass_fails`, l.673).
+         the every-pass clause fails (`only_every_pass_fails`, l.687).
        - Under review 8's plantK (KPass narrowed to the kernel's initial abstract files),
          `decided_kpass_next` no longer compiles. With it removed, a scratch file proves
          that toy's PASS on Coq's primitives only [M: `~/.cache/lp-ai0c/v9/narrow/`:
@@ -1591,7 +1694,7 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        version 13 are exactly what pdfTeX_L reaches (`inv_determinedL`); Split.v's twin0 and
        §D's relocated twin are reached by pdfTeX_L and by no run of the toy's own step.
    - **Closure toward halting twins, and halting configurations on each PASS member**
-     (`ObsClosed`, AI0c.v l.2939; `LHalts`, l.2613; `LTwinsHalt`, l.2997).
+     (`ObsClosed`, AI0c.v l.3260; `LHalts`, l.2934; `LTwinsHalt`, l.3318).
      - **KILL side.** A twin from which no pdfTeX_L run halts binds nothing in ObsClosed.
        `DecisionSplit` compares GRADED outcomes, which need both runs to halt (`GradedIn`), so
        a Stuck twin cannot split. In version 6 a Stuck twin satisfied the split's negated
@@ -1608,29 +1711,29 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        halts; under pdfTeX_L, Inv is what pdfTeX_L reaches, so `LTwinsHalt` is its form there.
      - **What it buys.** On a member every Inv configuration halts, so ObsClosed binds toward
        all of them, and `pass_meaning` covers every pdfTeX_L run of its protocol. A kernel that
-       decides d runs d's first pass (`decided_kpass`, Proofs.v l.2062) and its second
-       (`decided_kpass_next`, l.2083), so LTwinsHalt always covers both.
-     - **The sentinels** (Sentinels.v §A, l.184-476, and §E, l.1403-1719) refute a PASS by
-       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.449;
-       `only_twins_halt_fails`, l.460) and by its every-pass clause (§E: `late_pass_refuted`,
-       l.1687; `only_late_twins_fail`, l.1698), as version 12's records (`ai0c_pass12_stmt`,
+       decides d runs d's first pass (`decided_kpass`, Proofs.v l.2069) and its second
+       (`decided_kpass_next`, l.2090), so LTwinsHalt always covers both.
+     - **The sentinels** (Sentinels.v §A, l.198-490, and §E, l.1417-1733) refute a PASS by
+       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.463;
+       `only_twins_halt_fails`, l.474) and by its every-pass clause (§E: `late_pass_refuted`,
+       l.1701; `only_late_twins_fail`, l.1712), as version 12's records (`ai0c_pass12_stmt`,
        `TwinsHalt`): their toys have no decision call, so under later statements their twins
        vanish [I]. Version 14, part 2b, ports §A with a toy whose Stuck return is reached by the
        jump (review 13, R13C-1): every kernel deciding d0 breaks LTwinsHalt
-       (`sa_twins_halt_fails`, Sentinels.v l.6941, through `twins_halt_fails_gen`, l.6058;
-       `sa_no_pass`, l.6958), every treatment is Outside through CallsCovered too (`sa_outside`,
-       l.6949, through `stuck_outside_gen`, l.6020), and only review 13's lt2 with CallsCovered
-       dropped admits the PASS (`sa_weak`, l.6969); §B is ported (`two_pass_refuted14`,
-       `only_every_pass_fails14`, l.7104, l.7117); §E stays version 12's record (§6).
-     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.996-1402; version 10; review 9,
+       (`sa_twins_halt_fails`, Sentinels.v l.6965, through `twins_halt_fails_gen`, l.6076;
+       `sa_no_pass`, l.6982), every treatment is Outside through CallsCovered too (`sa_outside`,
+       l.6973, through `stuck_outside_gen`, l.6038), and only review 13's lt2 with CallsCovered
+       dropped admits the PASS (`sa_weak`, l.6993); §B is ported (`two_pass_refuted14`,
+       `only_every_pass_fails14`, l.7128, l.7141); §E stays version 12's record (§6).
+     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.1010-1416; version 10; review 9,
        R9F-1), under version 13's statements. Split.v's configurations, but the bit is an
        allocation effect that decides nothing; the body start is a decision return, and its
        twin, which no run of the toy's step reaches, halts. Version 13's kernel `Kr` is a
-       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1333), PASS holds on d0
-       (`reloc_pass`, l.1347), and d0 is a KILL under no pair (`reloc_no_kill`, l.1364).
-       Version 13's pass meaning sentinel `reloc_meaning` (l.1374) shows two different version
+       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1347), PASS holds on d0
+       (`reloc_pass`, l.1361), and d0 is a KILL under no pair (`reloc_no_kill`, l.1378).
+       Version 13's pass meaning sentinel `reloc_meaning` (l.1388) shows two different version
        13 pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to the twin) and applies
-       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.6771). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
+       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.6793). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
        equality, and an Obligations field that would (review 9's obfield) breaks this
        section's `kr_obligations` (§7).
      - **Per member.** LTwinsHalt is per member and on the member's own passes, where the
@@ -1640,10 +1743,10 @@ ran the local TL2026 pdflatex on tiny test files of their own.
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
-     (`page_split_needs_dec13`, `body_split_needs_dec13`, Proofs.v l.3051, l.3067); pdfTeX's
+     (`page_split_needs_dec13`, `body_split_needs_dec13`, Proofs.v l.3058, l.3074); pdfTeX's
      `dret` marks neither, since build_page's entry precedes every D2 test and a pass's first
      boundary precedes every decision [R: dret's prose]. Both lose their meaning. Their
-     definitions stay (AI0c.v l.2810, l.2827), with version 12's statements that use them, under
+     definitions stay (AI0c.v l.3131, l.3148), with version 12's statements that use them, under
      `*12` names (`ObsAdmissible12`, `ObsClosed12`, `Treatment12`, `ai0c_pass12_stmt`,
      `ai0c_kill12_stmt`, `ai0c_kill12_v_stmt`, AI0c.v §10b), and version 12's theorems
      (`kill_of_split`, `kill_of_page_split`, `kill_iff_split`, `graded_functional`,
@@ -1651,22 +1754,22 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      DecisionSplit (below). What version 12's route was, in short:
      - a treatment was Outside on d whenever, on some pass the protocol runs (`RunsAs`), every
        NotLate boundary had a twin related by `same_obs` with another graded outcome
-       (`BodySplit`; `treatment_outside_if_split`, Proofs.v l.1751; `kill_of_split`,
-       l.1790), or one page builder entry after a statement body start did (`PageSplit`;
-       `treatment_outside_if_page_split`, l.1809; `kill_of_page_split`, l.1866), given
+       (`BodySplit`; `treatment_outside_if_split`, Proofs.v l.1758; `kill_of_split`,
+       l.1797), or one page builder entry after a statement body start did (`PageSplit`;
+       `treatment_outside_if_page_split`, l.1816; `kill_of_page_split`, l.1873), given
        `page_segments_stmt`'s second conjunct (no hole open at an entry);
-     - the graded outcome (`GradedIn`, AI0c.v l.2798) is the (verdict, cause) the protocol
+     - the graded outcome (`GradedIn`, AI0c.v l.3119) is the (verdict, cause) the protocol
        reaches from a configuration's halt, the later passes pdfTeX's own from the files it
        leaves; it is unique and, from a pass's start, the protocol's (`graded_functional`,
-       `graded_from_start`, `graded_protocol`, Proofs.v l.1605, l.1618, l.1634). Version 13's
+       `graded_from_start`, `graded_protocol`, Proofs.v l.1612, l.1625, l.1641). Version 13's
        DecisionSplit compares the same graded outcome;
      - on real LaTeX `BodySplit` fails (review 10, R10F-3) [I from M: review 10's
        constructed `review10/fresh/tex/startstate.tex` and `box27.log` found one non-void box
        before `\documentclass`, box 27, LaTeX's `\@arstrutbox`], which is why version 11 added
        `PageSplit`; version 13 has neither, and a decision return is the split point;
      - a split that shows only through a later pass's `.aux` is counted since version 12, and
-       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3209, l.3240, where
-       version 11's first-pass split fails, `fw_no_split11`, l.3259).
+       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3223, l.3254, where
+       version 11's first-pass split fails, `fw_no_split11`, l.3273).
    - **What the KILL measures, and the one grading** (review 6, R6C-3, R6M-4; R5M-2; AI0c.v
      §10c). Version 12's KILL was about what `same_obs` forgets, between the bounds `twin`
      set. Since version 13 the KILL is a DecisionSplit, a property of d and pdfTeX_L alone: it
@@ -1674,51 +1777,51 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      the KILL's Outside conjunct follows for every admissible pair. What one pair still buys,
      and what the bounds now say (version 14):
      - a PASS member is a KILL under NO pair, not only under the PASS's own
-       (`pass_excludes_kill`, Proofs.v l.4677; `pass_kill_exclusiveL`, l.4608, the one-pair
+       (`pass_excludes_kill`, Proofs.v l.4684; `pass_kill_exclusiveL`, l.4615, the one-pair
        form); within one legality only, so the grading fixes `lg` as well as `same_obs` (§5);
-     - equality no longer excludes a KILL. Version 13's `kill_never_under_eqL13` (l.3557: under
+     - equality no longer excludes a KILL. Version 13's `kill_never_under_eqL13` (l.3564: under
        equality the KILL's K0 was a treatment) has no version 14 form: a split between pdfTeX's
        own return of a call and another legal decision's halt involves no twin pair, so (LReached,
-       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.5794).
-       What survives of `kill_needs_twinD13` is `kill_needs_two_outcomes` (Proofs.v l.4622): where
+       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.5812).
+       What survives of `kill_needs_twinD13` is `kill_needs_two_outcomes` (Proofs.v l.4629): where
        every call has one outcome no KILL holds, whatever Inv and `same_obs`;
      - equality is not admissible wherever an LReached configuration has a `twinD` that is another
        reached configuration, and pdfTeX's own reached set is not admissible wherever a reached
        call has a `doutD` return pdfTeX does not reach (`eq_not_admissibleL`,
-       `reached_not_admissibleL`, Proofs.v l.4128, l.4137; on Split.v's toy
+       `reached_not_admissibleL`, Proofs.v l.4135, l.4144; on Split.v's toy
        `split_eq_not_admissible14`, `split_reached_not_admissible14`), so review 7's trivial PASS
        under equality has a false premise wherever two returns of a reached call are reached; what
        stops a trivial PASS under version 14 is CallsCovered and `dout`'s size, not `same_obs`'s
        lower bound (§5);
      - review 6's no-layout KILL (Kill68, Sentinels.v §C) is refuted under version 14's
-       statements by `adm_obs_upper` (`kill68_refuted14`, l.7149), by `adm_inv_upper`
-       (`kill68_not_admissible14`, l.7152) and by the split conjunct (`kill68_no_split14`, l.7155:
+       statements by `adm_obs_upper` (`kill68_refuted14`, l.7173), by `adm_inv_upper`
+       (`kill68_not_admissible14`, l.7176) and by the split conjunct (`kill68_no_split14`, l.7179:
        a toy with no decision call has no DecisionSplit), as version 13's records do
-       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.834, l.838, l.844);
+       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.848, l.852, l.858);
      - `adm_obs_upper` decides no verdict: with it made `True`, version 14's `pass_meaning` and
        `kill_of_decision_split` still build [M: `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`],
        and on §D's relocation toy no weakening of it flips a verdict (`wide_reloc_no_flip`,
-       Sentinels.v l.1949, a version 13 record; version 12's flip, which needs version 12's split
-       conjunct as well, is `wide_reloc_flip12`, l.1881).
+       Sentinels.v l.1963, a version 13 record; version 12's flip, which needs version 12's split
+       conjunct as well, is `wide_reloc_flip12`, l.1895).
 
      PASS and KILL are still claims about ONE (Inv, `same_obs`) and one legality, which part (3)
      commits before any battery is graded; Inv is determined (`inv_determinedL`), so what part
      (3) commits is `same_obs` and `lg`, unless the owner drops `same_obs` (§6). The commitment
      is protocol, not Coq.
-   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.3005) are about ONE treatment, all inside
+   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.3326) are about ONE treatment, all inside
      `exists K`, with `ObsAdmissible` outside. PASS (2) is no contradiction on the battery.
      PASS (3) asks, for each listed member, `ReachesBody K d`, `LTwinsHalt K d` and a
      verdict. What a PASS member MEANS is `pass_meaning` (`ai0c_pass_meaning`, Proofs.v
-     l.4537); `pass_member_has_verdictL` (l.4643) restates the verdict.
-   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.3100): ObsAdmissible, a pinned kernel K0 with no
+     l.4544); `pass_member_has_verdictL` (l.4650) restates the verdict.
+   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.3429): ObsAdmissible, a pinned kernel K0 with no
      observer restriction that decides the document, a DecisionSplit, and every treatment
      Outside on it, the last a theorem of the others. So the KILL fires neither because the
-     model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4633), nor because of where
+     model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4640), nor because of where
      the body starts, nor for a reason other than a legal decision.
    - **GRAY by construction** (R5C-6). These kinds of document are neither PASS members nor
      KILL witnesses:
      - one the model is Stuck on (`pass_member_has_verdictL`, `kill_has_verdictL`);
-     - one whose `body_pos` is None (`pinned_needs_body_start`, Proofs.v l.2016);
+     - one whose `body_pos` is None (`pinned_needs_body_start`, Proofs.v l.2023);
      - under a verdict-only ruling, one whose only split is in the cause (Sentinels.v §M,
        `cm_gray`; §6).
 
@@ -2511,6 +2614,160 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
 - **options.allow** new (the option belt's whitelist).
 - **mutants/.** Unchanged; j1-j8 are refused with version 13's wrong-row counts.
 
+**Review 14** (of version 14, `341c8617`): four lenses [R: `~/.cache/lp-ai0c/v15/BRIEF.md`
+l.1-10; `~/.cache/lp-ai0c/v14/wf_result.json`, keys `closure`, `killmeaning`, `passmeaning` and
+`trust`]:
+- a closure lens, `~/.cache/lp-ai0c/review14/closure/`;
+- a killmeaning lens, `~/.cache/lp-ai0c/review14/killmeaning/`;
+- a passmeaning lens, `~/.cache/lp-ai0c/review14/passmeaning/`;
+- a trust lens, `~/.cache/lp-ai0c/review14/trust/`.
+
+The closure lens judged version 14 "READY from the closure lens: two LOW findings, no HIGH and no
+MEDIUM": review 13's findings closed (R13C-2 moot), brief §4 partly met (R14C-1, R14C-2), its own
+fresh-archive build `ALL OK EXCEPT` the two provenance items with version 14's counts, and the 122
+reproducers as `asis14.txt` gives them. The killmeaning lens found "No HIGH finding" and "The Coq
+side holds": two MEDIUM findings in `dout`'s trusted prose (R14K-1, R14K-2) and five LOW (R14K-3 to
+R14K-7). The passmeaning lens judged it "NOT READY" (two MEDIUM, R14P-1 and R14P-2, both in the
+trusted prose, and two LOW), and the trust lens "NOT READY, on one LOW finding only (R14T-1)", with
+a second LOW (R14T-2) and no wrong verdict [R: the verdict and severity fields]. That is 15
+findings: 4 MEDIUM and 11 LOW, no HIGH. Every MEDIUM is in `dout`'s prose, which no build check
+sees, and no lens found a fault in the Coq [R]. R14P-1, R14P-2, R14K-1, R14K-2, R14P-3 and R14P-4
+are sides of one class, the span's run under a decision defined OPERATIONALLY (brief §0) [I]. The
+brief re-checked R14P-1 under local pdftex (ovneg1: one-line natural width 91.94446pt in a 100pt
+`\hsize`, `[prevgraf=2]`, rc 0, the one-line layout never tried), the pointer assignments behind
+R14P-2 and R14K-2, the two LegalChosen texts behind R14K-1 and R14P-3, and R14T-1's `-Q $H2 PS`
+[R: BRIEF l.12-27, `~/.cache/lp-ai0c/v14/verify/`]. The table's 15 rows hold all 15 findings;
+the table after it holds review 15's design checks of version 15's part 1, all twelve confirmed and
+fixed in part 2. Paths in the tables are under `~/.cache/lp-ai0c/`; the `where` column gives this
+commit's lines.
+
+| finding | what it said | answer in version 15 | where |
+|---|---|---|---|
+| R14P-1 (MEDIUM) LegalAll's free-test run misses D1-list layouts | try_break deactivates r at an overfull candidate on every path (pdftex.web l.25223, l.25283-25289), a test version 14's LegalAll did not free, so no line from r ending after an overfull candidate was ever recorded, though such a line fits where negative-width material follows; review 14's ovneg1 (`\hsize=100pt`, `\hbox to 110pt{}\ \kern-30pt\hbox{}\ x`, the cost parameters pushed toward fewer lines) gives `[prevgraf=2]`, rc 0, and its one-line layout, which `\ifnum\prevgraf=1` would fail, is never tried; so version 14's [I] "as sets of layouts, yes" was false [M: `review14/passmeaning/tex/ovneg1.tex`] | `dout` BY DECISION (brief §1, the finding's first route), for every call kind: a decision is DATA (D1: δ = (π, h, B)), and its run is pdfTeX's own span code with the document's own values, each choosing test DICTATED by δ; l.25223 is TRUE iff cur_p is the successor in B of r's break, so r stays active past an overfull candidate that is not its successor and a forced break, always in B, still deactivates; LegalAll's outcomes are the D1-D3 layouts with their halts BY CONSTRUCTION, but for one exception, a dictated run R's arithmetic leaves Stuck ((b)); version 14's two [I] arguments are removed. ovneg1's one-line layout is the dictated run of (P2, h, (final)), rc 1: a LegalAll split [M: `v15/design/cases.md`, `ovneg1_d1.tex`; `v15/p3/repro/cases15.md`]; §6 records the shape with ov3-ov5 | AI0c.v `dout`'s prose l.599-1029: (a) l.616-692, (b) l.693-763 (l.25223 at l.703-706; the one exception l.753-763), (d) l.821-822; `twin/tests.txt` l.7; here §1.7 "dout by decision", §6 "A split only an unchosen layout gives" |
+| R14P-2 (MEDIUM) LegalAll's freed tests admit outcomes that are no legal decision | vert_break's best_place is a local (l.27597) assigned only inside the freed least-cost test (l.27667-27668), so the freed too-full test taken TRUE first returns it unset to vsplit (l.27742) and to build_page's insertion split (l.28371); best_page_break is assigned only inside the freed champion test (l.28264-28265), so a fire at a fresh page's first breakpoint follows an earlier page's freed node (fire_up, l.28443, l.28462); D1's best_bet likewise | the same definition: every pointer a dictated run follows is SET ON THE CALL before it is read (D1: each element of B recorded from its predecessor, l.25307-25309, and the final and looseness selections dictated to B's final node, l.25730, l.25746, l.25751; D2: a fire LEGAL only where δ records p or least_page_cost<awful_bad at the call, a champion recorded on the current page; D3 and D2 (b): best_place set at q before vert_break returns it), and D1's active list holds one node and is never empty before the final break; review 15's R15A-1 and R15CH-1 then made the D2 legality a predicate on c and forced the fire at a too-full page (next table) | AI0c.v `dout` (a) D2 l.651-676, D3 l.677-681; (b) l.697-727 (test by test), l.728-752 (every dictated run well defined, its layout δ); `twin/tests.txt` l.5-16, l.21-22, l.24-26 |
+| R14K-1 (MEDIUM) LegalChosen's parameters' own effects become outcomes; not a subset of LegalAll | version 14's LegalChosen ran the span with the parameters it reads set to SOME values, "restored at the return" (AI0c.v l.633-637 then), while Legality's comment and NOTE said only the decision varies; inside D1's span the parameters do more than choose: post_line_break packs at cur_width from `\hsize`/`\parshape` (l.26028-26043), e-TeX's `\lastlinefit` rewrites the last line's `\parfillskip` (l.40162-40167), check_shrinkage of `\leftskip` raises l.24481's error [M: review 14's w0-w3, lfa-lfd, ls0/ls1] | the finding's first route, as a definition: LegalChosen takes the dictated runs, with the DOCUMENT'S OWN values, of the decisions in ChosenDec(c), the legal decisions pdfTeX's own code ARRIVES AT from c with the owner's listed parameters set to some values P'; that hypothetical run only names δ (its errors recovered as nonstopmode recovers them, touching nothing else), so LegalChosen is a subset of LegalAll BY CONSTRUCTION; DEVIATION: ChosenDec is intersected with the legal decisions, since `\hyphenpenalty` and `\exhyphenpenalty` (and, after review 15, page_goal and `\emergencystretch`) can make pdfTeX's code decide a δ the document's own values make illegal; `\hsize'` chooses breaks packed at the document's `\hsize`, `\lastlinefit'` changes the choice only, `\leftskip'` raises no error the document does not [M: `v15/design/cases.md`: w0/w1, lfa/lfb, ls0/ls1, no spurious LegalChosen outcome]; Legality's comment names this one definition; Coq: `ChosenSub`, the subset as a premise, and the monotonicity it gives | AI0c.v Legality's comment l.468-486, `dout` (e) l.823-869, §10e `ChosenSub` l.3550-3562; Proofs.v §Mono l.4736-5047; here §1.7 "dout by decision" and "The monotonicity the subset gives", §6 Axis 1 |
+| R14K-2 (MEDIUM) LegalAll's per-test freedom admits D2 and D3 decisions with no chosen break | under LegalAll "every test that chooses ... may take either outcome": at a page's first legal breakpoint pdfTeX always records a champion (least_page_cost reset to awful_bad, l.28010, and c<=awful_bad), so "not a champion" there and then "fire" runs fire_up with the previous page's freed best_page_break (assigned only at l.28265 and l.28455), walking off the page list (l.28443, l.28462); vert_break's best_place likewise; so every page-building document was GRAY at LegalAll (through `stuck_outside_gen` and `twins_halt_fails_gen`), or split from garbage | as R14P-2: the finding's "constrain LegalAll's tests" and "define LegalAll by the layouts" together, since a decision is data with its legality and the tests are dictated by it; a D2 fire is legal only with a champion recorded on the current page, expressed after review 15 as least_page_cost<awful_bad or rec, a property of c, and FORCED at a forced penalty or a too-full page; vert_break records q; no outcome follows a stale or unset best_bet, best_page_break or best_place | AI0c.v `dout` (a) l.651-676, (b) l.721-752; `twin/tests.txt` l.21-22, l.25-26; here §6 "A too-full page" |
+| R14P-3 (LOW) LegalChosen with dimension parameters is not inside LegalAll | "restored at the return" does not undo what the span packed: post_line_break packs every line to cur_width (l.25124-25144, l.26030-26043) and the champion test records best_size:=page_goal (l.28265), which fire_up packs box 255 to (l.28520); so with `\hsize`, `\parshape` or `\vsize` among the parameters a LegalChosen return has widths or a page height no LegalAll decision gives | answered with R14K-1: a parameter value in P' only names the decision, and the dictated run packs with the document's own `\hsize`, `\parshape` and page_goal, so LegalChosen is inside LegalAll for EVERY parameter list; §6's list says which effects are no outcome (the widths `\hsize` packs, the `\parfillskip` `\lastlinefit` sets, `\leftskip`'s error, the extent `\splitmaxdepth` gives vert_break's scan) | AI0c.v `dout` (e) l.823-869; here §6 Axis 1, the LegalChosen bullet |
+| R14P-4 (LOW) the freed-test citations name a declaration and leave out the final selection | AI0c.v and NOTE cited l.24786 (best_place's declaration) as a test and l.25742 (a module header) for the looseness selection, and left out the fewest-demerits selection (l.25729-25731) that "the final choice may take any recorded chain" needs | every test is cited at ITS OWN line, and mechanically: `twin/tests.txt`, one line per choosing test ("D<k> l.<n> <the exact text of pdftex.web line n> \| <what δ dictates>"; 20 dictated, 5 `own:` with why), whose header (pdftex.web's sha256 and the counts), form and key sequence build.sh checks in every copy and whose texts it compares with pdftex.web byte for byte where pdftex.web is found; the selection tests l.25730, l.25746, l.25751 are dictated; the D4 list cites the tests (l.24809, l.24831, l.25307, l.25730, ...) and names version 14's two wrong citations; DEVIATION: the hyphenation guard is cited at l.25544, the `if` line itself, not the brief's l.25545, and l.25457 is dictated too; every pdftex.web line the prose and tests.txt cite was printed and checked [M: `v15/design/web/cited_lines.txt`; this part's `v15/p5/web/ctx_now.txt`, 224 citations, 323 occurrences, none wrong] | `twin/tests.txt` l.1-26; build.sh l.246-306 and l.322-327 (tests.pl, its key check l.261-262 since review 15's R15A-5); AI0c.v `dout` (D4) l.682-692, (b) l.697-727, (h) l.975-982; §7 rows V15_tests_* |
+| R14K-3 (LOW) "a DecisionSplit is exactly two pdfTeX_L protocol runs with different outcomes" overclaims | the converse fails where a hybrid run's own continuation never halts: pass 1's alternative leaves files from which pdfTeX's own pass 2 is Stuck or diverges, while an alternative halt at pass 2's call ends it; the protocol then has two outcomes and no call two graded outcomes: GRAY, not KILL [I] | "exactly" dropped; DecisionSplit's comment says the converse of `split_runs` holds only where every hybrid run halts, as LTwinsHalt asks, and records the rest as GRAY | AI0c.v DecisionSplit's comment l.3398-3412; here §1.7 "KILL(d), stated" |
+| R14K-4 (LOW) some weakenings have no sentinel whose statement fails; §L (a)'s header pairs jumps-only-from-returns with `hl_pass13` | `hl_pass13` is stated over version 13's whole statement set, so the plant V14_lstep13 ended at helpers and Check.v; and (a) DecisionSplit's LReach made Reach, (b) COut := doutD (a dout without pdfTeX's own outcome) and (c) vacuous halt coverage (OutHolds' halt case True) falsified no sentinel | §L (a)'s header: `hl_pass13` is a version 13 RECORD and LStep13 alone has no semantic sentinel there; (b): §N (c), a `dout` lacking pdfTeX's own outcome with a split between pdfTeX's own return and `dout`'s, false under COut := doutD (`oo_dout_lacks_own`, `oo_split`); (c): §N (d), Khv meets every Treatment conjunct but CallsCovered and decides READY a document a legal halt fails, false under vacuous halt coverage (`hv_vacuous`; that CallsCovered then holds for Khv is [I]); (a): NO sentinel, since it needs a split call reached only after an earlier alternative decision in the same pass, two calls in one pass, which the call family has not; listed in §6 with the other gaps; measured in part 3 (V15_cout_doutD at `oo_split`, V15_halt_vacuous at `hv_vacuous`, V15_split_reach by proof shape only) | Sentinels.v §L (a)'s header l.5077-5085; §N (c) l.7855-7907 (`oo_dout_lacks_own` l.7865, `oo_split` l.7877); §N (d) l.7908-8054 (`hv_vacuous` l.8023); here §6 "Not shown by a sentinel"; §7's discrimination table |
+| R14K-5 (LOW) a layout-dependent capacity halt (push_node's hlist_stack, 512) is an outcome while the capacities clause trusts out only AI-5's four | max_hlist_stack=512 (l.3796), push_node's pdf_error (l.24574) is a DHalt site, but the clause named only main memory, font_max, font_mem_size and the pool; review 14's hz0 (a 300-deep nested `\hbox`, mid-line) compiles and hz1 (a break right after the box) fails "pdfTeX error (push_node): stack overflow" [M: `review14/killmeaning/tex/run_hz*`] | the finding's second route: only AI-5's capacities are trusted out (read_font_info's room check, l.13215-13216, joined them after review 15's R15CH-5), and every OTHER capacity halt is an ordinary outcome, counted as layout: push_node's hlist_stack, the one fixed-size stack the spans reach on the protocol's path, and pdf_mem (l.15326-15327); trie_size and the input stack are off that path; hz0/hz1 is such a split [M: `v15/design/cases.md`]; build.sh's capacities comment and LIMIT line say so | AI0c.v `dout` (g) l.934-974 (the other capacities l.958-966); build.sh l.340-344; here §5 "Trusted: capacities", §6 |
+| R14K-6 (LOW) the class-limits list at the fold leaves out non-halting outcomes | §A ported is a layout-independent document (every pdfTeX_L protocol run VCompiles, `sa_lprotocol`) that is GRAY (`sa_outside`, `sa_no_pass`, `sa_no_split`), through one doutD return whose own run is Stuck; the list said only fuel can make such a document GRAY | the bullet: any reached call with an outcome whose own continuation does not halt (Stuck or diverging) makes every treatment Outside while the protocol's halting runs may agree: GRAY; after version 15's `dout` no outcome follows a stale or unset pointer, and what can still cause it is named there (a Stuck run inside a span is no outcome at all, (b)'s exception) | AI0c.v the class limits l.1682-1722 (the bullet l.1707-1722); Sentinels.v `sa_outside` l.6973, `sa_lprotocol` l.7050 |
+| R14K-7 (LOW) NOTE's two-sentence KILL leaves out the ObsAdmissible conjunct | `ai0c_kill_stmt` also requires ObsAdmissible for the graded (Inv, `same_obs`), and `kill_of_decision_split` needs its Inv fields through `pass_meaning` | the KILL sentence names it, in the finding's words ("under an admissible (Inv, `same_obs`), the K0 meeting the Obligations and DesignRequirements"), and says the last conjunct is a theorem of the admissibility and the split; both sentences checked against the statements (`pass_meaning_stmt`, `ai0c_pass_stmt`, `ai0c_kill_stmt`, `pass_meaning`, `kill_of_decision_split`) [R] | here the two-sentence statement; AI0c.v `ai0c_kill_stmt` l.3429, `ai0c_kill_v_stmt` l.3438; Proofs.v `kill_of_decision_split` l.4559 |
+| R14C-1 (LOW) brief §4 only partly met: version 13/12 records stay, four discrimination rows reach no semantic sentinel | §D, §E, §G, §H (a)-(c), §I and §J stay records, §G not ported; jumps only from returns, doutD without KeepsCall, the legality widened and `dr_call`/`dr_dec` made True reach no semantic sentinel; its jumpret plant (the jump also requiring dret R c <> None) was refused only at lemmas, `ct_cr_lreach` and Check.v [M: `review14/closure/plants/jumpret.layers`] | `rg2_meaning` writes its jumps out (LStep's disjunct, not `jump_lreach`), so jumps only from returns and review 14's jumpret are refused there (measured in part 3: V14_lstep13*, V15_jumpret*); §N (b): Lkc, whose returns differ from their call in KeepsCall's l_cat, gives doutD's kept items a semantic sentinel (`kc_no_doutD`, measured as the catch, with `kc_no_split` and `kc_split_without_keeps` resting on it), which also catches the legality widened (V14_legal_any_L3); §G recorded, not ported: with `dr_page`'s second conjunct made True, Proofs.v compiles once six version 12 theorems are peeled, `pass_meaning` and `kill_of_decision_split` among the rest [M: `v15/coq/plants/G_drpage2/peel.txt`]; STILL NONE, each with its reason (§6): DecisionSplit's LReach made Reach, ChosenSub made True, `dr_page` back to one conjunct, `dr_call` and `dr_dec` made True | Sentinels.v `rg2_meaning` l.6793; §N (b) l.7774-7854 (`kc_no_doutD` l.7792, `kc_no_split` l.7816, `kc_split_without_keeps` l.7828); here §6 "Not shown by a sentinel"; §7's discrimination table |
+| R14C-2 (LOW) R12K-1's one-segment EndsAlt shape has no version 14 sentinel in the build | carriers14.txt said "A GAP" and Sentinels.v's header called §H (c) superseded by §H (d), but every version 14 kernel on the call family uses a Branches case; review 14's RcPort14.v rebuilt review 12's Rc.v shape and proved, under version 14, no split, no KILL, a treatment with no Branches case and PASS on [d0] [M: `review14/closure/repro/RcPort14.v`, `RcPort14.out`] | ported as Sentinels.v §H (c), ported: its kernel Krc14 and `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `krc14_no_branches`, `rc14_pass`, each bound in Check.v with its pins and a Check.heads line; the header's "superseded" corrected; carriers14.txt lives in version 14's scratch, which this version does not edit, so the corrected copy is `v15/p3/repro/carriers15.txt`; Krc14 also catches the version 12 class (V13_class12*, V12_class11* at `krc14_obligations`) | Sentinels.v §H (c) ported l.7498-7739 (`krc14_no_branches` l.7557, `krc14_obligations` l.7564, `krc14_treatment` l.7656, `rc14_no_split` l.7705, `rc14_no_kill` l.7714, `rc14_pass` l.7727); Sentinels.v's header l.4-6, l.56; `v15/p3/repro/carriers15.txt` |
+| R14T-1 (LOW) stage 4a treats every PS.* name as pinned, but h2.sha256 pins three files | build.sh accepted any PS.* out-name and mapped all of h2/coq with `-Q $H2 PS`, while stage 0's git check cannot see untracked or ignored files; review 14's PL1 (`h2/coq/Ext.v` and its `.vo`, `agrees_with` routed through `PS.Ext.always`, Check.v's equation to match, a proof-only change in Toy.v) ended ALL OK with PASS clause (2) changed [M: `review14/trust/pl1/`] | the finding's (b) and (a), both: stage 0 copies Syntax.v, Values.v and Interp.v into a fresh directory under $tmpd, hashes the COPIES against h2.sha256, compiles them there and checks the directory holds nothing else, and every `-Q ... PS` of every coqc and coqchk call, at every stage and in every generated file, names it (mutants.sh takes it as its argument); stage 4a accepts a PS name only in PS.Syntax, PS.Values or PS.Interp (the longest PS library Print Libraries lists that prefixes the name: a DEVIATION from a name-prefix test, which would accept PS.Interp.Ext), and prints them; PL1 in an archive and in a `git clone --shared` (Ext.v untracked, Ext.vo ignored) refused by (b), by (a) with (b) out, ALL OK only with both out, where review 14's PL1Probe.v proves the meaning change [M: rows V15_PL1_*, `v15/p3/repro/coq/pl1probe.txt`]; build.sh's stage 4a comment, Check.v's header and NOTE reworded | build.sh l.104-113 (comment), l.112 (`PSD`), l.137-141 (the copies hashed), l.173-180 (compiled there, nothing else), l.1008-1031 (stage 4a by library); mutants/mutants.sh l.37-49; Check.v's header l.55, l.83; here §7 "What `build.sh` checks", rows V15_PL1_* |
+| R14T-2 (LOW) where pdftex.web is not found, errs.txt's body is unchecked but the last line names only G.txt | the byte-for-byte comparison of twin/errs.txt runs only where pdftex.web is found, and the else branch named only "twin/G.txt's provenance" | the else branch names "twin/G.txt's, twin/errs.txt's and twin/tests.txt's provenance" (tests.txt's texts too, §1 (h)); row V15_errs_site_noweb (an archive copy, no pdftex.web, one errs.txt site line edited) ends ALL OK EXCEPT with that item [M: `v15/plants/summary.txt`] | build.sh l.322-327; §7 rows V15_errs_site* |
+
+**Review 15's design checks** (of version 15's part 1, `46351277`; two checkers, R15A-1..5 and
+R15CH-1..7) [R: `~/.cache/lp-ai0c/v15/coq/dcheck_dispositions.md`, each finding's verification and
+fix; the checkers' reproducers re-run under local pdftex, `~/.cache/lp-ai0c/v15/coq/dcheck/tex/results.txt`
+[M]]. All twelve are CONFIRMED and fixed in part 2 (`d08eaff8`); three pairs are one fault seen
+twice (R15A-3 with R15CH-3's site, R15A-4 with R15CH-7's P3 item, R15A-2 with R15CH-6), and R15A-1
+and R15CH-1 share one fix. The `where` column gives this commit's lines.
+
+| finding | what it said | answer | where |
+|---|---|---|---|
+| R15A-1 (MEDIUM) D2's fire legality was not a property of c | least_page_cost is set only at freeze_page_specs (l.28010) and at a record (l.28266), so with part 1's ruling (c=awful_bad forcing no fire under LegalAll) a record at c=awful_bad left it at awful_bad without a fire, and "a champion on the current page" read through best_page_break let a fire break at a node the output routine had put back from the previous page [M: stale2.tex, `out1` packs `\ht255=80.0pt`] | the fire is FORCED at c=awful_bad under both legalities and LEGAL only where δ records p or least_page_cost<awful_bad at the call, a predicate on c (DEVIATION from the checker's primary suggestion, which kept part 1's ruling: NOTE §6's recorded alternative); what is given up: a page broken after its first too-full breakpoint at the document's own page_goal | AI0c.v `dout` (a) D2 l.651-673; `twin/tests.txt` l.22; here §6 "A too-full page" |
+| R15CH-1 (MEDIUM) unbounded LegalAll pages overflow int32 | with fire never forced at a too-full page, a pdfTeX_L run declining every fire sums every contribution up to the next forced penalty in build_page's unchecked int32 sums (l.28220, l.28251), Stuck in R (h2/coq Values.v l.337-346): long documents GRAY at LegalAll [M: f4_sum.tex, 2700 lines `\ht0=32392.30554pt`, 2800 `\ht2=-31943.69446pt`] | R15A-1's fix: a LegalAll page ends at the first legal breakpoint past its too-full point, as pdfTeX's own does | as R15A-1 |
+| R15A-2 (MEDIUM) the search's expanded font instances persist | try_break's "Calculate variations of marginal kerns" (l.25192-25198, l.20632-20642) loads expanded font instances for candidate lines pdfTeX never chooses (do_subst_font, expand_font, get_expand_font, load_expand_font), which the dictated run of its own decision does not, so later font numbers differ [M: fz_own rc 0 `pdffontname=57`, fz_sim rc 1 `pdffontname=55`] | the checker's first option: (c) lists the evaluation's font-expansion sites as ON δ; (f) says pdfTeX's own outcome is its decision's dictated outcome only up to font and string NUMBERS; a split on one layout for a document that reads such a number is NOT EXCLUDED: a LIMIT, printed by every build (DEVIATION: a stated LIMIT, not an exclusion) | AI0c.v `dout` (c) l.780-793, (f) l.884-896, "what two returns differ in" l.991-992; build.sh l.345-348; here §6 "Font and string numbers" |
+| R15CH-6 (LOW) the same, its strings | as R15A-2 | as R15A-2 | as R15A-2 |
+| R15A-3 (LOW) check_expand_pars on post-break fonts | post-break characters reach check_expand_pars only in break_width at node creation (l.24994, l.25004, from l.24825 in l.24809's TRUE branch), so its error depends on δ [M: pb_own_nobrk rc 0, pb_forced rc 1] | (c) classes check_expand_pars on a post-break text ON δ, and (f)'s resolution covers node creation | AI0c.v `dout` (c) l.794-803; (f) l.897-933 |
+| R15CH-3 (MEDIUM) the same site, and (f)'s claim | as R15A-3; and pdfTeX's own halt at such a site was no outcome of the resolution as part 1 stated it [M: f2_own rc 0, f2_tol rc 1, f2_forced rc 1] | (f)'s resolution widened from line evaluations to every error a search raises before it decides, node creation included | AI0c.v `dout` (c) l.794-803; (f) l.897-933 |
+| R15CH-4 (LOW) pdfTeX's own halt in a pass its decision skips | f1's own run halts in P1 at finite_shrink's error, while its recovering run decides (P2, true, B) whose dictated run skips P1 (l.25447 dictated FALSE) [M: f1_own rc 1, f1_trace, f1_p2 rc 1 "Missing character"] | (f)'s resolution covers every error a hypothetical search raises before its decision, recovered from or not, so with P' = c's own values pdfTeX's own halt is a LegalChosen outcome and (f)'s claim holds at both legalities (DEVIATION: neither of the checker's options; prepending pdfTeX's own P1 to every P2 and P3 run is not well defined for h = true, whose B names hyphenation discretionaries P1's list lacks, l.25457, l.25544) | AI0c.v `dout` (f) l.897-933 |
+| R15CH-2 (MEDIUM) demerits summed past 2^31-1 in a dictated run | l.25307 dictated TRUE at every element of B with d:=d+total_demerits(r) unchecked (l.25305), so a legal B of 22 or more very bad lines summed past 2^31-1, Stuck in R, where pdfTeX's own search never sums past awful_bad [M: f3_dem] | the checker's fix: l.25284 dictated TRUE wherever reached (at r's successor in B), so artificial_demerits makes d:=0 at every record (l.25300) and l.25288 is never reached; "wrap" dropped; (b)'s ONE EXCEPTION added: a dictated run Stuck in R has no outcome, after the fix a line past 2^31 sp of width [I] | AI0c.v `dout` (b) l.707-716, l.753-763; `twin/tests.txt` l.9-10; build.sh l.261 (tests_d=20) |
+| R15A-4 (LOW) P3 where `\emergencystretch`<=0 | final_pass:=(emergency_stretch<=0) (l.25453, l.25480), so pdfTeX's code reaches P3 only where it is positive; at 0 P3 is P2 again, below 0 its background[2] (l.25484) gives a last line no pass computes | P3 is legal only where `\emergencystretch`>0; (e) lists `\emergencystretch` among the parameters whose P' decisions the intersection removes | AI0c.v `dout` (a) l.618-630, (e) l.858-860 |
+| R15CH-7 (LOW) wording | glue breakpoints are guarded by auto_breaking (l.25599), as kern_break is (l.25530); `\hyphenpenalty` and `\exhyphenpenalty` act in both directions; P3 (R15A-4); check_expand_pars is called in try_break only from break_width | each corrected: (a)'s breakpoint list with auto_breaking, (e) (1) both directions, (a)'s π, (c)'s check_expand_pars bullet | AI0c.v `dout` (a) l.636-650, (e) l.852-857, (c) l.794 |
+| R15A-5 (LOW) the tests.txt check passed swaps, substitutions and tag changes | build.sh checked tests.txt's header and counts only, so an own/dictated swap, a test replaced by another pdftex.web line with its exact text, or a D tag changed passed even where pdftex.web is found [M: the checker's P3-P5 with build.sh's own tests.pl] | build.sh pins the SEQUENCE of the lines' keys (`D<k>:<n>:dict` or `:own`) as tests_keys, compared in every copy; the plants: a wrong line number, an own/dictated swap, a substituted line, a D tag and two lines swapped refused in every copy, a wrong text where pdftex.web is found, a dictation's prose edited passing, as the LIMIT line says [M: `v15/coq/plants_tests/results.txt`; part 3's rows V15_tests_*] | build.sh l.246-262 (comment, tests_n, tests_d, tests_keys), l.290 (the key check), l.339 (the tests LIMIT line); AI0c.v `dout` (h) l.975-982 |
+| R15CH-5 (LOW) read_font_info's room check | load_expand_font reads a font expanded without autoexpand as a TFM (l.17541), whose room check (l.13215-13216) errs at l.13236 | (g) trusts that check out with AI-5's other capacities, its per-instance bound the TFM's lf words; pdf_mem reworded (a base font's arrays at its first instance, l.17469-17474) | AI0c.v `dout` (g) l.934-974; build.sh l.344 |
+
+**Where version 15 departs from a finding's own fix, or from its brief.**
+- **The hyphenation guard** (part 1; brief §1 (a) said l.25545): cited at l.25544, the `if` line,
+  R14P-4's rule (l.25545 is the module's use); l.25457, the guard that initializes hyphenation, is
+  dictated too.
+- **ChosenDec is intersected with the legal decisions** (part 1; brief §1 (e) premised that
+  pdfTeX's code under any P' decides legal δ only): `\hyphenpenalty` and `\exhyphenpenalty` can
+  make it break at a discretionary the document's own values forbid, and (part 2) skip one they
+  force; a larger page_goal can decline a fire the document's page forces; a positive
+  `\emergencystretch` can decide P3 where it is illegal. The intersection keeps the subset by
+  construction.
+- **(f)'s resolution** (part 1, the brief's recommendation made exact; widened in part 2, R15CH-3,
+  R15CH-4): every error pdfTeX's own search raises BEFORE it decides (at a glue, a word, a line's
+  evaluation, a node's creation; recovered from or not) adds, at both legalities, the decision for
+  that point wherever its dictated run with c's own values halts there with that error. Part 1's
+  "the layouts containing that line" was slightly narrower than "every decision whose dictated run
+  evaluates that line".
+- **vs0 has no LegalChosen halt under `\splitmaxdepth`** (part 1; version 14 counted one): every
+  value of it decides the same split point, and its effect on the scan is no outcome [M:
+  `v15/design/cases.md`].
+- **A too-full page FORCES the fire** (part 2, reversing part 1's ruling; R15A-1, R15CH-1): the
+  checker's primary suggestion kept part 1's ruling with a "no layout is lost" argument; version 15
+  takes NOTE §6's recorded alternative, which makes the fire's legality a predicate on c and also
+  ends LegalAll pages where pdfTeX's do.
+- **The font-number LIMIT** (part 2; R15A-2): stated and printed, not excluded.
+- **Monotonicity where it fails, by theorems** (part 2; brief §1 (i) said "with a toy if cheap"):
+  ObsAdmissible's `adm_inv_upper` and `adm_obs_upper` do not carry from LegalAll to LegalChosen,
+  and `adm_both_reach` and `adm_both_twin` prove what a pair admissible at both legalities forces;
+  `pass_meaning_mono`'s existence conjunct needs the treatment's Obligations
+  (`pass_meaning_mono_runs` gives the other two without them).
+- **R14K-4 (a) has no sentinel** (part 2): it needs two calls in one pass; listed in §6. R14K-4
+  (c)'s "CallsCovered then holds for Khv" is [I].
+- **§G is recorded, not ported** (part 2; brief §2 allowed either): `dr_page`'s second conjunct
+  measured unused by the meaning theorems.
+- **carriers15.txt** (part 2, R14C-2): version 14's scratch is not edited; the corrected carrier
+  file is version 15's.
+- **Stage 4a by library, not by name prefix** (part 3; R14T-1 (a)): a name-prefix test would accept
+  a subdirectory library such as PS.Interp.Ext [I].
+- **Check.v's header reworded too** (part 3): it made the same "h2/coq, which h2.sha256 pins" claim
+  (l.55, l.83).
+- **The plant candidate** (part 3; brief §4): the plants ran on `f021708e`, whose build inputs equal
+  this commit's with comments blanked (Check.v's in part 3; this part's four comment changes,
+  below) [M: `v15/p3/cmpstrip.txt`, `v15/p5/cmp/cmpstrip15.txt`]; local refs
+  `refs/lp-ai0c/v15p3-cand`, `v15p3-final-cand` and `v15p5-cand` keep the candidates, never pushed.
+- **The kept-items sentinel** (part 3): the measured catch is `kc_no_doutD`; `kc_no_split`, which
+  part 2 named, rests on it.
+- **strengths_L4** (part 3): review 14's killmeaning row is version 14's V14_strengths_L4 with the
+  same plant, kept once (refused at `cm_no_split_v`).
+- **The pdftex.web re-pin** (part 3): tests.txt's header pins pdftex.web's sha256, so version 14's
+  re-pin plant is refused (row V15_web_repinned_tests); V12_web_repinned stays a LIMIT row by
+  re-pinning that header too.
+- **This part** (brief §5): comments only in the build's files, each in as many lines: the headers of
+  Holes.v, Toy.v and Split.v say version 15 (each unchanged in version 15 but for that), and
+  Legality's comment names dout's items (a)-(h), not (a)-(g). The review-13 table and its two
+  paragraphs now give version 14's lines, as every earlier review's table gives its version's. §7's
+  version 14 per-row plant table is replaced by its file (every row is ported in version 15's
+  table, below it). The same_obs measurement was re-run on version 15's tree (§6).
+
+**Other changes in version 15.**
+- **AI0c.v.** The header (l.8-27); Legality's comment (l.468-486); §3's `dout` prose, ONE definition
+  by decision with items (a)-(h) and what two returns differ in (l.599-1029); the class limits at
+  the fold (R14K-6, l.1707-1722); DecisionSplit's comment (R14K-3, l.3398-3412); §10e, `ChosenSub`
+  (l.3550-3562). No statement of version 14 changed.
+- **Proofs.v.** The header; §Mono, the monotonicity under ChosenSub (l.4736-5047: `doutD_mono` to
+  `lrunsas_mono`, `pass_meaning_mono_runs`, `pass_meaning_mono`, `obs_closed_mono_sub`,
+  `obs_closed_mono`, `calls_covered_mono`, `treatment_mono_sub`, `treatment_mono`,
+  `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`,
+  `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`,
+  `pass_excludes_kill_chosen`). No proof of version 14 changed.
+- **Sentinels.v.** The header; §L (a)'s header (l.5077-5085); `rg2_meaning`'s proof, its jumps written out
+  (l.6793), the one version 14 proof that changed; §H (c) ported (l.7498-7739); §N (l.7740-8054: `ct_chosen_sub`, Lkc and `kc_no_doutD`,
+  `kc_no_split`, `kc_split_without_keeps`, `oo_dout_lacks_own`, `oo_split`, Khv and `hv_vacuous`).
+- **Check.v and its manifests** [M: `~/.cache/lp-ai0c/v15/build-worktree-35e57b63.out`]: 752
+  bindings (691 in version 14), 61 of them eliminators (61); 507 definitional equations (489); 1259
+  statements elaborated alone (1180), 1240 Props and 19 Types; 568 pinned names in Check.defs
+  (550); 752 heads in Check.heads, 61 new (31 of Proofs.v, 30 of Sentinels.v) and none dropped; 18
+  new pins (ChosenSub and 17 of Sentinels.v's new toys); the pin graph 568 pins, 1772 edges, no
+  cycle, 14 aliases. Generated by `~/.cache/lp-ai0c/v15/coq/gen/`; the header's version 15
+  paragraph (l.109-112) and its PS wording (l.55, l.83).
+- **build.sh.** twin/tests.txt's checks (l.246-306) and LIMIT line (l.339); PS as the fresh
+  directory (l.104-113, l.137-180) and every `-Q ... PS` naming it; stage 4a's PS libraries
+  (l.1008-1031); the no-pdftex.web exception (l.322-327); the capacities comment and the
+  font-number LIMIT line (l.340-348); the source list (l.129-132).
+- **twin/tests.txt** new (25 tests, 20 dictated, 5 own).
+- **mutants/mutants.sh.** PS is the directory build.sh passes (l.37-49); j1-j8 are refused with
+  version 13's wrong-row counts.
+- **Holes.v, Toy.v, Split.v.** The header only (this part).
+
 ## 3. Map: each definition to its section of AI-scoping.md
 
 | `AI0c.v` (§) | definitions | AI-scoping.md |
@@ -2574,14 +2831,14 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
 - **F9. Where the body starts contradicts itself** (§2.1 against §2.4 (i)-(iii)) [R].
   **Done (reviews 5 to 8):**
   - **The body start is at the latest the last boundary before `\begin{document}`'s `}`
-    is read.** The statement fixes it (`BodyStart`, AI0c.v l.2655). It is any
+    is read.** The statement fixes it (`BodyStart`, AI0c.v l.2976). It is any
     configuration at which the main file's level is at or past the END of the unique
-    literal `\begin{document}` in `d_main` (`body_pos`, l.2447). The main file's level is
+    literal `\begin{document}` in `d_main` (`body_pos`, l.2768). The main file's level is
     the file level directly over the terminal, under any levels above it.
     - **Its first occurrence in a run** is the configuration produced by the step that
       reads the literal's `}`, inside `\begin`'s argument scan. `\begin` is
       `\protected\def\begin#1` (latex.ltx l.15951), and get_x_token calls macro_call before
-      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.2085-2089].
+      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.2406-2410].
     - **So the latest pinned body start is the last boundary before that step.** That is
       the pop of a backed-up `\begin` level, when a preamble command's `\@ifnextchar`
       peeked it (`\@fileswith@ptions` after a package's name, latex.ltx l.19421-19424 [R:
@@ -2617,7 +2874,7 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
       texmfmp.c's input_line reads them (a BOM is skipped only on Windows) [R].
     - Uniqueness is checked on the text after the first occurrence's end. That is exact,
       since the literal's backslash is only its first byte, so two occurrences cannot
-      overlap (AI0c.v l.2353-2355) [I from R].
+      overlap (AI0c.v l.2674-2676) [I from R].
   - **The literal's column** (review 7, R7F-1; review 8, R8F-3).
     - **Where it can differ.** The column `body_pos` counts in bytes is the column
       BodyStart reads in TeX's buffer, with one exception. On the literal's line, an
@@ -2626,16 +2883,16 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
       7's `hat1.tex` showed it [M: review 7, `review7/fresh/tex/hat1.log` l.29, l.60]. The
       reduction needs two consecutive equal bytes of catcode 7.
     - **What holds otherwise.** Nothing else moves a position before the literal on its
-      line, given the pinned format and its identity xord [R: AI0c.v l.2124-2141]. Those
+      line, given the pinned format and its identity xord [R: AI0c.v l.2445-2462]. Those
       hold only without a `%&` first line, which can load another format and a TCX [R:
-      AI0c.v l.2133-2136, l.2151-2170].
+      AI0c.v l.2454-2457, l.2472-2491].
     - **So `body_pos` is None** on:
       - (a) two consecutive equal bytes on the literal's line, up to and including its
         first byte;
       - (b) a `%` before it on its line;
       - (c) another spelling `\begin`, separators, `{document}` anywhere in `d_main`;
       - (d) a first line that parse_first_line reads as `%&` (§1.7).
-  - **Evaluated in Coq** [M: AI0c.v l.3567-3646: 29 `Example`s, 28 of `body_pos`, checked
+  - **Evaluated in Coq** [M: AI0c.v l.3910-3989: 29 `Example`s, 28 of `body_pos`, checked
     by `eq_refl` in every build]. Version 7's values beside version 8's are in
     `~/.cache/lp-ai0c/v8/evals/summary.txt`, made by `evals/run.sh` from c5ad1b32's and
     version 8's AI0c.v. Version 8's 21 Examples are unchanged in version 9 and keep their
@@ -2678,21 +2935,21 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
     - has it twice or more: a commented copy on another line, filecontents, verbatim
       examples of it, or a second literal in leftover text after `\end{document}` (review
       7, R7F-6);
-    - or falls under (a), (b), (c) or (d) (AI0c.v l.2141-2176).
+    - or falls under (a), (b), (c) or (d) (AI0c.v l.2462-2497).
 
     `\begin {document}` compiles [M: review 6, `review6/meaning/tex1/sp.log` l.66, `Output
     written on sp.pdf (1 page`]. How often real documents fall in these classes is
     unmeasured (§6).
-  - **The late-literal residual** (AI0c.v l.2177-2193). A body begun before its literal is
+  - **The late-literal residual** (AI0c.v l.2498-2514). A body begun before its literal is
     reached leaves the pin loose on that document, since no configuration before the body
     is a BodyStart. Examples: a body begun by `\csname document\endcsname`, or by a
     `\begin{document}` in an `\input` file, with the unique literal later in `d_main`,
     after `\end{document}`, never executed.
     - **KILL side: conservative.** A loose pin only admits more treatments, so it makes the
       KILL, which quantifies over every treatment, harder to fire [I from R: AI0c.v
-      l.3105].
+      l.3434].
     - **PASS side.** `ai0c_pass_stmt` asks `ReachesBody` of every listed member: a
-      BodyStart on its first pass and on every pass its kernel may run (l.2686). A kernel
+      BodyStart on its first pass and on every pass its kernel may run (l.3007). A kernel
       that decides the member runs its second pass (`decided_kpass_next`), and Sentinels.v
       §B shows the clause refuting a PASS whose second pass misses the body.
     - **What ReachesBody misses.** It does not exclude a literal the run passes only AFTER
@@ -2701,7 +2958,7 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
       out of PASS (3)'s members (§6).
     - Version 7's other example, the real begin written `\begin {document}` with the unique
       literal in a later comment (review 7, R7C-2), is GRAY by (c) since version 8.
-  - **The early-literal residual** (AI0c.v l.2194-2204; review 7, R7F-6). A unique literal
+  - **The early-literal residual** (AI0c.v l.2515-2525; review 7, R7F-6). A unique literal
     the run passes BEFORE the real body starts, without executing it.
     - **Where the literal can be:** skipped inside `\iffalse`; in a macro body
       (`\newcommand`, `\typeout`'s text); or in a comment made by a catcode-14 byte other
@@ -2809,7 +3066,7 @@ answer the trust lens's inventory items 3 and 13. Paths in the table are under
     whether they reach these sites, and pdfTeX_L runs can reach `pdfshipout`, `makeover` or
     `doextension` [I: review 6, R6M-3 vote 0, as `ai.closure` R7C-1 reports]. The grading
     precondition is therefore a Coq obligation on each member, `LTwinsHalt` (AI0c.v
-    l.2997): every configuration pdfTeX_L reaches on a pass its kernel may run on the
+    l.3318): every configuration pdfTeX_L reaches on a pass its kernel may run on the
     member halts. Part (3) must discharge it for every member it lists (§6). Review 7's
     PASS through a Stuck twin is refuted in the build (Sentinels.v §A, as version 12's record,
     and since version 14, part 2b, ported: a Stuck return reached by the jump refutes every PASS
@@ -2852,13 +3109,13 @@ connect those definitions to the oracle. Their installation labels are trusted a
 
 The corollaries are also trusted to be applied to the oracle whose runs were made on the
 installation it is indexed by. `w_clear`'s file set and the argv appear only in comments.
-The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.214-217), as
+The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.234-237), as
 `_oracle.py` l.1666 passes it. A wrong one makes the world premise false, which only AI-0c
 part (2)'s differential can detect. The argv names no format, so a `%&` first line can
 still select one (§6).
 
 **The cause.** `FaithfulCause` relates the model's `ErrInfo` to the oracle's
-`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.365-372;
+`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.385-392;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
 '!', with up to three more lines. The two differ in two cases:
@@ -2907,15 +3164,15 @@ Their meaning trusts the following:
     loc := p, l.8239).
   - For back_input's, begin_file_reading's and macro levels, it comes from those
     procedures' own assignments (l.8282-8283, l.8324-8328, l.9360).
-- **scan's flag** (AI0c.v l.507-514). It is TRUE iff get_next produced some token of this
+- **scan's flag** (AI0c.v l.530-537). It is TRUE iff get_next produced some token of this
   argument from a file or terminal line during this scan (state ≠ token_list), not from a
   token-list level. Like `scan`, it is trusted until AI-7 defines it against the program
   text. A flag that is false where a token was tokenized lets a `None` declaration and a
   wrong table through. It cannot make a verdict wrong, since the table is admission.
-- **AI-7's `dcall`, `dret` and `dout`** (AI0c.v l.517-725), below: where the calls and returns
+- **AI-7's `dcall`, `dret` and `dout`** (AI0c.v l.540-1030), below: where the calls and returns
   of the decisions D1-D3 are, and a call's outcomes under legal decisions, its returns and its
   halts.
-- **`d_main`'s binding** (AI0c.v l.203-208; review 6, F6-4). `d_main` is the bytes of the
+- **`d_main`'s binding** (AI0c.v l.223-228; review 6, F6-4). `d_main` is the bytes of the
   file the engine opens for the toplevel name the World's argv gives.
   - Only `body_pos` reads it, so it affects the pin, not the verdict.
   - Nothing in the statements ties it to what kpathsea's lookup of the toplevel name
@@ -2929,11 +3186,13 @@ Their meaning trusts the following:
   every engine, and under it every configuration looks alike (`Toy.v`). So the meaning of
   these claims rests on AI-7's step* being pdfTeX's program, statement by statement.
 
-**What PASS and KILL mean, and what that trusts** (version 14; review 13, R13P-1, R13T-2,
-R13P-2, R13P-3, R13K-1; brief §1, §2). `twin` is no longer trusted (a definition); `dcall` and
-`dout` are, beside `dret`. The block after the sentinels' one is version 13's, kept for the
+**What PASS and KILL mean, and what that trusts** (version 15, over version 14's; review 14,
+R14P-1, R14P-2, R14K-1, R14K-2, R14P-3, R14P-4, R14K-5; review 13, R13P-1, R13T-2, R13P-2, R13P-3,
+R13K-1; brief §1, §2). Since version 15 `dout` is defined by decision, and what is trusted of it is
+four pieces of its prose (below); `twin` is no longer trusted (a definition); `dcall` and `dout`
+are, beside `dret`. The block after the sentinels' one is version 13's, kept for the
 record.
-- **Trusted: where the calls and returns are** (`dcall`, AI0c.v l.538-575; `dret`, l.517-537;
+- **Trusted: where the calls and returns are** (`dcall`, AI0c.v l.561-598; `dret`, l.540-560;
   each beside `pb`): D1 line_break's entry from end_graf and init_math, returning after its last
   statement; D2, inside build_page, the champion test's entry at each legal page breakpoint and
   one insertion's whole-or-split choice, returning at fire_up's call or the statement after the
@@ -2996,7 +3255,7 @@ record.
     left out): 28 layout and 8 input-side routines [M: twin/errs.txt; the build's `ok errors:`
     line]. In every copy its first line must name pdftex.web's pinned sha256 and its three set
     lines must be G.roots'; where pdftex.web is found it must be precision_check.py's output byte
-    for byte (build.sh l.210-240). Among them: vert_break (error l.27703, the infinite-shrink
+    for byte (build.sh l.230-245, l.303-327). Among them: vert_break (error l.27703, the infinite-shrink
     error), finite_shrink (l.24472), new_character (char_warning, l.13566), read_font_info (error
     l.13143, l.13236; pdf_error l.13353), pdf_error (succumb, l.15637), auto_expand_font
     (overflow l.17419, l.17446), and the pdf_error sites review 13 listed.
@@ -3008,17 +3267,17 @@ record.
     unbalanced-braces.ch fatal errors (@x l.38, l.75). Found by mapping every change-file block
     that adds such a call to the closure's lines (scratch `~/.cache/lp-ai0c/v14/p3/errs/chmap.py`),
     then read: three candidates were not sites. Nothing checks it; the gscan change-file LIMIT
-    line names it (build.sh l.254), and its sha256 line shows a change (plant row V14_errs_ch,
+    line names it (build.sh l.337), and its sha256 line shows a change (plant row V14_errs_ch,
     SHA).
 - **Checked by Coq** (AI0c.v §4, §7-§9, §10b, §10c; Proofs.v):
   - the branching class: a `Branches` case is sound where ONE branch describes the run
-    (`SoundRes`, `BrHolds`, `BrCaps`, AI0c.v l.1585-1634), and the fold over the worklist ends a
-    pass as `main` says (Proofs.v l.566); version 13's ends are its one-branch cases;
-  - `doutD` (AI0c.v l.2558): `dout`, the call is a call, a return is a return of the call's kind
-    and keeps what no span writes (`KeepsCall`, l.2544), re-checked against G and the change files
-    (§1.7); `twin` (l.2586) and `twinD` (l.2594) are definitions from outcomes (`COut`, `OwnOut`);
+    (`SoundRes`, `BrHolds`, `BrCaps`, AI0c.v l.1906-1955), and the fold over the worklist ends a
+    pass as `main` says (Proofs.v l.573); version 13's ends are its one-branch cases;
+  - `doutD` (AI0c.v l.2879): `dout`, the call is a call, a return is a return of the call's kind
+    and keeps what no span writes (`KeepsCall`, l.2865), re-checked against G and the change files
+    (§1.7); `twin` (l.2907) and `twinD` (l.2915) are definitions from outcomes (`COut`, `OwnOut`);
   - pdfTeX_L jumps only at calls and ends at R's halts and at DHalt outcomes (`LStep`, `LEnds`,
-    l.2603-2612), and Inv is exactly what it reaches (`inv_determinedL`);
+    l.2924-2933), and Inv is exactly what it reaches (`inv_determinedL`);
   - every call a pass reaches after the body start is a fold state of every kernel run with no
     frame open (`SegEnd`'s and `AtBoundary`'s DecCall, `dec_segments_stmt`, `call_trace`,
     `dec_fold_state`), no decision call precedes a treatment's body start (`DecAfterBody`), and
@@ -3053,7 +3312,7 @@ definitions for its own step* (AI0c.v §3: "The toys' outcomes are instances of 
 relation for their own step*"), so a sentinel shows that a STATEMENT discriminates, not that
 pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence review 13 measured
 (vs1/vs0, fn1/fn0, hy1/hy0, t0/t1, rg0/rg1, ce0/ce1).
-- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5080): the
+- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5098): the
   body start (pc 1, a dispatch point), a decision CALL (pc 2, `dcall` DLine) whose own decision
   returns or halts inside the span, its RETURN (pc 3, `dret` DLine), build_page's entry (pc 4);
   `dout` at the call gives the returns and halts the toy's parameters allow; the call and its
@@ -3065,45 +3324,57 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
 - **What each sentinel refuses, with its weakening** (Sentinels.v; the plant rows that refuse
   each weakening at its sentinel are in §7's discrimination table):
   - §L (a), HaltSpan.v's shape (R13P-1): pdfTeX's own decision halts in the span, another legal
-    one returns and compiles: `hl_split_a` (l.5725), `hl_kill` (l.5757), `hl_no_pass` (l.5819).
-    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.5864), version
+    one returns and compiles: `hl_split_a` (l.5743), `hl_kill` (l.5775), `hl_no_pass` (l.5837).
+    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.5882), version
     13's PASS over the kernel that folds inside the span exactly to the halt. Weakening,
-    CallsCovered dropped: `hl_weak` (l.5830).
+    CallsCovered dropped: `hl_weak` (l.5848).
   - §L (b), t0/t1's shape (R13T-2): pdfTeX's own decision returns and compiles, another halts:
-    `hl_split_b` (l.5693) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
+    `hl_split_b` (l.5711) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
     the same kernel decides d0 READY and `hl_pass13` holds although a legal layout fails. There
-    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.5794): version
+    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.5812): version
     13's `kill_never_under_eqL` has no version 14 form (§1.7).
-  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.5909); weakening, DecCall out of
+  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.5927); weakening, DecCall out of
     SegEnd.
-  - The generic refutations (l.5929-6075), for every World, Layout and Resumable: under version
+  - The generic refutations (l.5947-6093), for every World, Layout and Resumable: under version
     13's class a call with one return that halts at once and one that reaches a page builder
-    entry makes every treatment Outside (`nb_outside_gen`, l.5937); a jump-reached return whose
-    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6020) and breaks
-    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6058).
-  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6266), `cm_no_kill_v` (l.6276), `cm_outside`
-    (l.6279), `cm_gray` (l.6286), `cm_no_split_v` (l.6254); weakening, the strengths conflated.
-  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6531,
-    `rg2_pass` l.6741, a Branches case at the return); weakening, the class back to one-segment
-    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.6543, `rg2_outside13`
-    l.6753, through `nb_outside_gen`) and the KILL without its split conjunct holds
-    (`rg_kill_without_split13` l.6557) where no DecisionSplit does (`rg_no_split` l.6519); and
-    the pass meaning sentinel (`rg2_meaning` l.6771, §D's `reloc_meaning` ported).
+    entry makes every treatment Outside (`nb_outside_gen`, l.5955); a jump-reached return whose
+    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6038) and breaks
+    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6076).
+  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6284), `cm_no_kill_v` (l.6294), `cm_outside`
+    (l.6297), `cm_gray` (l.6304), `cm_no_split_v` (l.6272); weakening, the strengths conflated.
+  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6549,
+    `rg2_pass` l.6759, a Branches case at the return); weakening, the class back to one-segment
+    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.6561, `rg2_outside13`
+    l.6771, through `nb_outside_gen`) and the KILL without its split conjunct holds
+    (`rg_kill_without_split13` l.6575) where no DecisionSplit does (`rg_no_split` l.6537); and
+    the pass meaning sentinel (`rg2_meaning` l.6793, §D's `reloc_meaning` ported).
   - §A, ported (R13C-1): a Stuck return reached by the jump on d0's first pass refutes every PASS
-    through LTwinsHalt (`sa_twins_halt_fails` l.6941, `sa_no_pass` l.6958) and through
-    CallsCovered (`sa_outside` l.6949); weakening, review 13's lt2 with CallsCovered dropped:
-    `sa_weak` (l.6969). On the same d0 the KILL without its split conjunct holds while no
-    DecisionSplit does (`sa_kill_without_split` l.7044, `sa_no_split` l.7036): the split
+    through LTwinsHalt (`sa_twins_halt_fails` l.6965, `sa_no_pass` l.6982) and through
+    CallsCovered (`sa_outside` l.6973); weakening, review 13's lt2 with CallsCovered dropped:
+    `sa_weak` (l.6993). On the same d0 the KILL without its split conjunct holds while no
+    DecisionSplit does (`sa_kill_without_split` l.7068, `sa_no_split` l.7060): the split
     conjunct's sentinel under version 14's own class.
   - §K, ported (`DecAfterBody` at calls, review 13's dab): a call before the body start, under
     version 13's `DecAfterBody13` a treatment deciding d0 for which `pass_meaning` fails
-    (`k14_weak` l.7432, `k14_meaning_fails` l.7456, `k14_split` l.7415, `k14_kill` l.7464).
-  - §B, §C and §F under version 14's statements (l.7061-7225: `two_pass_refuted14`,
+    (`k14_weak` l.7456, `k14_meaning_fails` l.7480, `k14_split` l.7439, `k14_kill` l.7488).
+  - §B, §C and §F under version 14's statements (l.7085-7249: `two_pass_refuted14`,
     `only_every_pass_fails14`, `kill68_refuted14`, `kill68_not_admissible14`, `kill68_no_split14`,
     `wide_refuted14`, `wide_rest14`) and Split.v's toy (Split.v l.582-717).
+- **Version 15's sentinels** (part 2; review 14, R14C-1, R14C-2, R14K-4; Sentinels.v §H (c)
+  ported, l.7498-7739, §N, l.7740-8054), on the same call family and resting on the same kind of
+  instances: §H (c) ported is R12K-1's one-segment EndsAlt shape under version 14's statements
+  (Krc14: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`); §N (a) `ChosenSub`'s
+  instance (`ct_chosen_sub`, every toy's `dout` ignoring the legality); (b) Lkc, whose returns
+  differ from their call in KeepsCall's `\catcode`, so a return that does not keep it is no doutD
+  outcome (`kc_no_doutD`, `kc_no_split`) while its split holds with KeepsCall dropped
+  (`kc_split_without_keeps`); (c) a `dout` lacking pdfTeX's own outcome, with a split between
+  pdfTeX's own return and `dout`'s (`oo_dout_lacks_own`, `oo_split`); (d) Khv, meeting every
+  Treatment conjunct but CallsCovered and deciding READY a document a legal halt fails
+  (`hv_vacuous`). They show that a STATEMENT discriminates (each weakening's measured catch, §7);
+  what pdfTeX's `dout` holds is the prose's.
 - **What Coq does NOT check here.** That pdfTeX's `dout` has outcomes of these shapes is the
-  trusted prose (AI0c.v §3) and review 13's measurements; the toys' dispatch, lev, scan and pb
-  readers are their own.
+  trusted prose (AI0c.v §3) and reviews 13's and 14's measurements; the toys' dispatch, lev, scan
+  and pb readers are their own.
 
 **What PASS and KILL meant, and what that trusted, in version 13** (review 12, R12C-1 = R12W-1,
 R12W-2..6, R12C-3, R12T-2; brief §2), kept for the record with VERSION 13's line numbers
@@ -3252,7 +3523,7 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
     build logs]. The precision check refuses wrong additions; omissions are refused by the
     G.roots comparison (a routine moved into STOP or out of ROOTS) and by the completeness
     check (a callee dropped any other way).
-  - **LIMITs**, printed by every build (build.sh l.245-255): the scan reads pdftex.web alone,
+  - **LIMITs**, printed by every build (build.sh l.328-338): the scan reads pdftex.web alone,
     not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand,
     cited in gscan.py) nor the C library its routines call (`pdf_char_used`, written by
     pdftex.h's `pdfmarkchar` from `pdf_print_char`, pdftex.web l.15708, which is ship_out's and
@@ -3290,7 +3561,9 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
   legal decisions only and both use the same dictated run, AI0c.v §3, `dout` (e); prose, not a
   Coq check), so a document can be a
   PASS member at LegalChosen and a KILL at LegalAll (a split only LegalAll's decisions make). The
-  grading protocol fixes `lg` with `same_obs`.
+  other way it cannot, given the subset as a premise: a LegalAll PASS member is a KILL at no
+  LegalChosen pair (`pass_excludes_kill_chosen`, Proofs.v §Mono, under `ChosenSub`). The grading
+  protocol fixes `lg` with `same_obs`.
   - **The old route is closed.** Review 6's verifier proved both statements on one document,
     on version 6, with one `same_obs`: PASS under Inv := Reached and the KILL under Inv :=
     True [M: `review6/verify/completeness-R6C-3-matter/m/Both6.v`, `pass_and_kill_at_once`, as
@@ -3313,14 +3586,14 @@ audit finds [M: §7]).
 - **Coq's standard library definitions that the statements reach** (version 11; review 10,
   R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
   `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
-  of what the statements mean, and nothing pins them [R: build.sh l.942-953].
+  of what the statements mean, and nothing pins them [R: build.sh l.1058-1069].
   - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
     points the XDG data directories (which coqc adds to its load path) at an empty
     directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
-    `lib/coq`, which it prints (build.sh l.64-88) [R].
+    `lib/coq`, which it prints (build.sh l.69-93) [R].
   - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
     libraries the reached `Coq.*` names come from and of every library they load, and of the
-    three `.v` files the primitive whitelist is read from (build.sh l.942-986) [R]. Nothing
+    three `.v` files the primitive whitelist is read from (build.sh l.1058-1102) [R]. Nothing
     compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
     reached library's definitions name another library's, the search does not follow them,
     so the line covers what those libraries load, not only the libraries themselves [I].
@@ -3335,7 +3608,7 @@ audit finds [M: §7]).
   - They are pinned by their sha256 in `h2.sha256` before they compile.
   - Wherever git sees `f4f50725`, `h2.sha256` must be that commit's blobs. In the
     repository's own checkout, `git diff f4f50725 -- h2/coq` must also be empty (build.sh
-    l.90-104, l.122-160).
+    l.95-118, l.137-176).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
   - Since version 15 (review 14, R14T-1), PS is exactly those three files: they compile alone
@@ -3350,7 +3623,7 @@ audit finds [M: §7]).
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.726-940) [I]. A field `Search is:Field` lists is exempt from an
+  constants (build.sh l.816-1056) [I]. A field `Search is:Field` lists is exempt from an
   equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
   x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
   constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
@@ -3362,7 +3635,7 @@ audit finds [M: §7]).
   clone), with the belt out at the let check, with that out too at the plain-projection
   check (every World field then needs an equation), and end ALL OK only with all three out
   (rows R10T1_mfB, _git, _L2, _L3, _L4) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`].
-- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.988-1038) trusts Coq's `Scheme`
+- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.1104-1154) trusts Coq's `Scheme`
   command to generate the default scheme of each reached inductive, and Ltac2's
   `Constr.equal` on the two types; it compares types, not bodies, which the eliminator's
   binding then pins [R]. A `Scheme ... Minimality` for a CoInductive does not fail, so it
@@ -3429,13 +3702,17 @@ audit finds [M: §7]).
   reached inductive's or constructor's type holds a let, and each reached field the
   exemption covers is a plain projection: both checked by stage 4a since version 11, and
   the belt refuses a `:=` in a record, class or inductive declaration other than its own
-  (build.sh l.298-378). A reached field that is not a plain projection needs its own
+  (build.sh l.388-468). A reached field that is not a plain projection needs its own
   equation.
 
 ## 6. What remains open in these statements
 
-**The owner's decisions, as they now stand** (version 14; brief §5). Each decision below SELECTS
-among statements that are all proved, or records a measurement; none redesigns anything.
+**The owner's decisions, as they now stand** (version 15; brief §5). Each decision below SELECTS
+among statements that are all proved, or records a measurement; none redesigns anything. Open for
+the owner: the legality and, for LegalChosen, its parameter list (axis 1); whether a KILL may rest on
+the cause alone (R12K-2); whether to drop `same_obs` and `ObsClosed`; and whether to keep the font
+and string numbers LIMIT. Settled by the definition, not left to the owner: the too-full page's
+forced fire (below).
 - **Axis 1: legality** (`Legality`, AI0c.v §3; since version 15 its ONE definition is `dout`'s
   prose there, items (a)-(h), §1.7 "dout by decision"; brief §1). Which decisions at a decision
   call are legal, so which outcomes `dout` gives:
@@ -3495,12 +3772,15 @@ among statements that are all proved, or records a measurement; none redesigns a
     at the first legal breakpoint past its too-full point, as pdfTeX's own does. What is given
     up: a page broken AFTER its first too-full breakpoint (at the document's own page_goal),
     which pdfTeX's code decides only under a larger page_goal. D1's overfull lines and D3's splits
-    past the too-full point stay legal: one paragraph's or one box's material.
+    past the too-full point stay legal: one paragraph's or one box's material. NOT LEFT TO THE
+    OWNER: §1 (a) asked to settle it, and part 2 did; the owner may reverse it only with another
+    statement of the fire's legality as a property of the configuration, which part 1's reading
+    lacked.
   - **Both are proved.** `pass_meaning`, `kill_of_decision_split` and every other theorem about
     pdfTeX_L are stated for ANY legality and never inspect it; the instances are written out
     (`pass_meaning_all`, `pass_meaning_chosen`, `kill_of_decision_split_all`,
     `kill_of_decision_split_chosen`, `kill_v_of_decision_split_all`,
-    `kill_v_of_decision_split_chosen`, Proofs.v l.4687-4727), and every sentinel theorem is stated
+    `kill_v_of_decision_split_chosen`, Proofs.v l.4694-4734), and every sentinel theorem is stated
     for every `lg` (the toys' `dout` ignores it). The decision picks which instance part (3)
     grades at, and, for LegalChosen, which parameters vary. A legality also fixes which HALTS are
     outcomes: under LegalAll the halt of any legal decision's dictated run (review 13's vs0 at the
@@ -3559,7 +3839,7 @@ among statements that are all proved, or records a measurement; none redesigns a
     LegalChosen split with `\hsize`.
 - **R12K-2: may a KILL rest on the cause alone?** The oracle grades (rc, PDF written); the cause
   rides beside it (`15c59737:scripts/tools/_oracle.py` l.2290-2311, first_error_block: "A
-  DIAGNOSTIC, NOT EVIDENCE"). Version 13 stated both strengths, and version 14 keeps them over call outcomes: `ai0c_kill_v_stmt` over
+  DIAGNOSTIC, NOT EVIDENCE"). Version 13 stated both strengths, and versions 14 and 15 keep them over call outcomes: `ai0c_kill_v_stmt` over
   `DecisionSplitV` (the graded verdicts differ) and `ai0c_kill_stmt` over `DecisionSplit` (the
   verdict or the cause differs), each with its kill theorem, the first implying the second
   (`kill_v_killL`). Review 12's ce0/ce1 show the difference: lo0 with a footer that errors on
@@ -3576,7 +3856,7 @@ among statements that are all proved, or records a measurement; none redesigns a
   (`cm_kill`), the verdict-only KILL fails under every pair (`cm_no_kill_v`), and every treatment
   is Outside (`cm_outside`). **So under a verdict-only ruling such documents are GRAY: no PASS can
   list them, since no treatment decides them, and no KILL fires** (`cm_gray`, Sentinels.v
-  l.6286). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
+  l.6304). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
   undecided, outside both answers, and the product reports neither a verdict nor a cause for
   them. That is one more reason for the recommendation above [I].
 - **Drop `same_obs` and `ObsClosed` from PASS and KILL?** (version 14, part 2a; brief §2: record
@@ -3608,10 +3888,32 @@ among statements that are all proved, or records a measurement; none redesigns a
   `kill_never_under_eqL` is already false under version 14 (a split between a return and a halt
   needs no twin pair), and part (3)'s observer equivalence would no longer be graded by AI-0c at
   all. Not done here: the brief says record it, do not drop it.
+  RE-MEASURED ON VERSION 15's TREE (this part) [M: `~/.cache/lp-ai0c/v15/p5/meas/summary.txt`,
+  version 14's `meas.py` with version 15's §Mono carries among the targets: `pass_meaning_mono`,
+  `pass_meaning_mono_runs`, `kill_mono`, `kill_v_mono`, `decision_split_mono`,
+  `decision_split_v_mono`, `pass_excludes_kill_chosen`]: with `ObsClosed` made True the targets
+  build, Print Assumptions primitives only, and what fails is about ObsClosed or a Treatment
+  (`obs_closed_of_halts`, `obs_closed_mono_sub`, `obs_closed_mono`, `treatment_mono_sub`,
+  `treatment_mono`, `pass_stmt_mono`); with `adm_obs_upper` made True they build, and
+  `same_obs_off_dec`, `keepsD_admissible`, `lreached_admissible`, `adm_mono` and `adm_both_twin`
+  fail; with every `same_obs` field made True they build, those and `eq_not_admissibleL` failing;
+  with ObsAdmissible made True `pass_meaning` fails, through the same Inv lemmas as in version 14.
+  So the monotonicity carries of the two meanings use no `same_obs` field and no ObsClosed either,
+  and the recommendation stands; dropping them would also retire §Mono's `obs_closed_mono`,
+  `adm_both_twin` and `adm_mono`'s `same_obs` fields.
   Version 13's item on `adm_obs_upper` (keep the bound, which decides no verdict; §F's
-  `wide_reloc_no_flip`, Sentinels.v l.1949) is subsumed: under version 14 no `same_obs` field is
+  `wide_reloc_no_flip`, Sentinels.v l.1963) is subsumed: under version 14 no `same_obs` field is
   used either, and the recommendation above would retire the bound with the rest.
 - **What became moot** (brief §2, §5):
+  - **Version 14's operational readings of the legalities** (version 15; review 14, R14P-1,
+    R14P-2, R14K-1, R14K-2, R14P-3). With `dout` by decision there is no list of freed tests to
+    choose, and no restore of parameters to define. R14P-3's first route, limiting LegalChosen to
+    the cost parameters so that it stays a subset of LegalAll, is moot: it is a subset for every
+    parameter list, and the list only says which decisions pdfTeX's code can arrive at.
+  - **The capacity policy for other stacks** (version 15; review 14, R14K-5): `dout` (g) decides
+    it, only AI-5's four capacities trusted out.
+  - **vs0's LegalChosen halt under `\splitmaxdepth`** (version 15): every value of it decides the
+    same split point.
   - **The halting-span LIMIT** (version 14, part 2a; review 13, R13P-1, R13T-2, R13P-2, R13C-2).
     Version 13's pdfTeX_L jumped only from a decision RETURN pdfTeX's run had reached, so a
     decision whose span halts the run (vert_break's infinite-shrink error, pdftex.web
@@ -3627,7 +3929,7 @@ among statements that are all proved, or records a measurement; none redesigns a
     version 13 PASS under version 13's pdfTeX_L (`hl_pass13`, the kernel folding inside the span
     exactly to pdfTeX's own outcome). What `dout` still trusts out is the capacities clause (the
     first item of the next list), printed by the build as a LIMIT line (`dout: LIMIT`, build.sh
-    l.256-258).
+    l.340-344).
   - **Axis 2, copies of a layout value.** Version 11's and 12's twin agreed with c outside
     node lists, G and O_L, so after a copy of a G value made by other code (a document's
     `\count1=\prevgraf`, an `\edef` of `\the\pagetotal`, pdfTeX's `\pdfobj` numbers) the
@@ -3647,8 +3949,8 @@ among statements that are all proved, or records a measurement; none redesigns a
   - **The font-instance capacity clause** is no longer an open choice: AI-5's main-memory
     precedent is applied (below).
 
-**Open in the statements** (version 14).
-- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.685-705, the
+**Open in the statements** (version 15).
+- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.934-974, the
   capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
   inside its own span (post_line_break's hpack makes a new instance per new ratio). But the
   number of instances has a bound no decision moves: `fix_expand_value` clamps a ratio to the
@@ -3663,7 +3965,7 @@ among statements that are all proved, or records a measurement; none redesigns a
   alone is refused only by `pass_meaning`'s proof, then the design proofs' shape and Check.v (no
   toy has a hole open across a decision call or return and no page builder entry; §G shows it
   with `dr_page`'s weakening). Version 14, part 2b: the KILL's split conjunct now has a semantic
-  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7044, beside version
+  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7068, beside version
   13's class's `rg_kill_without_split13`), and so do SegEnd's DecCall (`hl_cross_not_sound`) and
   `DecAfterBody` at calls (`k14_weak`); `KeepsCall` in `doutD` and the legality's width still
   have none (their weakenings are refused by Proofs.v's `catCall_conflict_unsat` and by the
@@ -3693,8 +3995,8 @@ among statements that are all proved, or records a measurement; none redesigns a
     the split it then allows);
   - jumps only from returns NOW REACHES one: §H (d)'s `rg2_meaning` writes its jumps out, so
     review 14's jumpret plant, layered past Proofs.v's lemmas, is refused there (rg2_r1 is
-    reached only by the jump from rg_c2, a call that is no return) [I: not yet re-measured;
-    brief §4's plants port];
+    reached only by the jump from rg_c2, a call that is no return) [measured in part 3,
+    below];
   - COut without pdfTeX's own outcome (R14K-4 (b)) has one: §N (c)'s `oo_split`;
   - OutHolds' halt case made True (R14K-4 (c)) has one: §N (d)'s `hv_vacuous`, a kernel meeting
     every Treatment conjunct but CallsCovered that decides READY a document a legal halt fails
@@ -3702,8 +4004,9 @@ among statements that are all proved, or records a measurement; none redesigns a
   - STILL NONE, with why: DecisionSplit's LReach made Reach (R14K-4 (a)): every split sentinel's
     call is reached by pdfTeX's own steps, and one reached only after an earlier alternative
     decision of the same pass needs two calls in one pass, which the call family has not (a new
-    toy family, more than this part's half day); the legality widened and `dr_call` or `dr_dec`
-    made True, as above.
+    toy family, more than this part's half day); and `dr_call` or `dr_dec` made True, as above.
+    (The legality widened, which part 2 listed here, reaches §N (b)'s `kc_no_doutD`, measured in
+    part 3, below.)
   - `dr_page`'s second conjunct (no hole open at a page builder entry; R14C-1's third item, §G
     not ported): UNUSED BY VERSION 14's MEANING THEOREMS, MEASURED [M:
     `~/.cache/lp-ai0c/v15/coq/plants/G_drpage2/`: with that conjunct made True, Proofs.v
@@ -3784,7 +4087,9 @@ among statements that are all proved, or records a measurement; none redesigns a
   - `Toy.v` shows that with a coarse step*, even its one admissible pair admits a kernel with
     an empty read set.
 - **AI-7's `dcall`, `dret` and `dout`.** What PASS and KILL mean binds only as far as `dout`
-  gives outcomes (§5). AI-7 must define `dcall`, `dret` and `dout` against the program text;
+  gives outcomes (§5). AI-7 must define `dcall`, `dret` and `dout` against the program text, `dout`
+  as version 15 states it: the decisions as data and each one's run with `twin/tests.txt`'s tests
+  dictated, so that a translated pdfTeX can be run under a decision;
   until then, part (3)'s commitment can be checked against their stated meaning only by hand.
   That D4's search finds every place a layout routine chooses by cost or badness, and that
   `dcall` and `dret` mark every call and return of D1-D3, are readings of pdftex.web [I]; that
@@ -3828,7 +4133,7 @@ among statements that are all proved, or records a measurement; none redesigns a
     differs only in a decision of one line_break call inside a `\vbox`, so each first pass
     (and, the run being the same on every pass, its confirming pass) has graded verdicts that
     differ: VCompiles against VFails 1 false for cp0/cp1, VFails 0 false against VCompiles for
-    ka0/ka1 (`verdict_of`, AI0c.v l.250-251) [I: the twin's run approximated by the other
+    ka0/ka1 (`verdict_of`, AI0c.v l.270-271) [I: the twin's run approximated by the other
     file's]. So both are DecisionSplit candidates at both strengths, where version 12 let a
     treatment decide them by exact layout. Sentinels.v §J is the toy of both shapes.
 
@@ -3884,7 +4189,7 @@ among statements that are all proved, or records a measurement; none redesigns a
     - `\documentclass{article}\begin{document}` (`ss`);
     - a literal indented by two spaces or two tabs (one space or one tab is not).
   - **A literal alone** at its line's start is never GRAY by (a) or (b) [I from R: AI0c.v
-    l.2451].
+    l.2772].
   - **Rule (d)** is conservative where the `%&` line names nothing loadable.
   - **A narrower rule (a)** seems possible [I from R: pdftex.web l.8680-8737]. The reduction
     runs only inside the scan of a control-sequence name, after an escape character on the
@@ -3951,6 +4256,656 @@ among statements that are all proved, or records a measurement; none redesigns a
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
+**Version 15** (brief §5: §7 regenerated from output files). This block is made from output files only, by
+`~/.cache/lp-ai0c/v15/p5/mk7_15.py`: this commit's three builds and their difference from part 3's, part 3's
+builds and its plant candidate's equality with this commit's tree, the checks' lines of this commit's worktree log, the
+plant summary and the two tables part 3 made from it, and the reproducers' and the design checks' files. The blocks
+after it are version 14's and version 13's runs, kept for comparison, each with its version's line numbers, but
+"What `build.sh` checks", which is this commit's.
+
+**Where this commit ran.** On the candidate `35e57b63` (tree `26a0d964`, not on any branch; this commit's tree but
+for NOTE.md, which the build does not read), Coq 8.18.0 from the opam switch `l0-testing`, one build after another;
+logs under `~/.cache/lp-ai0c/v15/` (made by `p5/build3.sh`, part 3's `p3/build3.sh` but for its header):
+- the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-35e57b63.out`, `ALL OK`, rc=0, 5:04.80 wall, 290.79 s user;
+- a fresh `git archive` of `35e57b63`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-35e57b63/`): `build-fresh-archive-35e57b63.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 4:59.83 wall, 287.14 s user;
+- a `git clone --shared` checkout of `35e57b63`, sparse to those two directories (`clone-35e57b63/`): `build-clone-shared-35e57b63.out`, `ALL OK`, rc=0, 4:31.02 wall, 261.08 s user.
+
+Against part 3's logs of `b87c3a72` each of this commit's three differs in 5/5/5 lines: the sha256 line of AI0c.v, the sha256 line of Holes.v, the sha256 line of Toy.v, the sha256 line of Split.v, the time line [M: `difflib` over each pair]:
+the four files whose comments this part changed, and the time; every count and every other line is the same.
+
+**Where part 3 ran.** Its three builds, of `b87c3a72` (part 3's commit `00efe2bf`'s tree but for NOTE.md):
+- the worktree, where git sees `f4f50725` and `15c59737`: `build-worktree-b87c3a72.out`, `ALL OK`, rc=0, 5:00.38 wall, 288.33 s user;
+- a fresh `git archive` of `b87c3a72`'s `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` (`fresh-b87c3a72/`): `build-fresh-archive-b87c3a72.out`, `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here`, rc=0, 4:15.72 wall, 248.32 s user;
+- a `git clone --shared` checkout of `b87c3a72`, sparse to those two directories (`clone-b87c3a72/`): `build-clone-shared-b87c3a72.out`, `ALL OK`, rc=0, 4:20.89 wall, 251.49 s user.
+The plants ran on part 3's plant candidate `f021708e` (tree `5a066243`), each row a full build of its own fresh
+copy. Its build inputs are this commit's with comments blanked [M: `~/.cache/lp-ai0c/v15/p5/cmp/cmpstrip15.txt`,
+every file of the directory but NOTE.md: AI0c.v, Check.v, Holes.v, Split.v, Toy.v EQUAL with comments blanked as Coq lexes them, each with the same line
+count; the other 22 identical byte for byte; file lists: equal], so every line number a plant's culprit gives is this commit's.
+
+**What the worktree log says of version 15's checks** [M: `build-worktree-35e57b63.out`, verbatim]:
+- `ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it`
+- `ok twin/tests.txt: its first line names pdftex.web's pinned sha256; 25 tests (20 dictated, 5 own), each 'D<k> l.<n> <text> | <dictation>', no line number twice, their keys the pinned sequence`
+- `ok twin/tests.txt's 25 texts, each byte for byte pdftex.web's line`
+- `reach: the search stops at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries, PS.Interp, PS.Syntax, PS.Values`
+- `Check.v: the pin graph (a pin's statement naming another pin): 568 pins, 1772 edges, no cycle; 14 aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive (constructor Holes_T_eq AI0c.AI0c.LvTerminal, inductive Sentinels_Iloose_eq True, inductive Sentinels_cm_halt_eq False, constructor Sentinels_cm_pout_eq None, inductive Sentinels_cm_ret_eq True, constructor Sentinels_hl_pout_eq None, inductive Sentinels_rg_halt_eq False, inductive Sentinels_rg_ret_eq True, inductive Sentinels_sa_halt_eq False, constructor Sentinels_sa_pout_eq None, inductive Sentinels_sa_ret_eq True, constructor Sentinels_kc_pout_eq None, inductive Sentinels_kc_ret_eq True, inductive Sentinels_kc_halt_eq False)`
+- `tests: LIMIT (NOTE §7): twin/tests.txt changed together with build.sh's pinned counts and keys passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)`
+- `dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); no Coq check excludes such a split`
+- `dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS: under \pdfadjustspacing>1 and \pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), so a document whose graded outcome reads a font or string number after such a paragraph can show a DecisionSplit on one layout; no Coq check excludes such a split`
+- `audit: 3438 constants in the 8 libraries and Check.v's 1488 names, 4926 blocks, 1369 closed; 27 assumptions used, all among the 59 Primitive declarations`
+
+Where no pdftex.web is found, the exception names the three files whose bodies only pdftex.web checks (R14T-2) [M:
+row V15_errs_site_noweb, an archive copy with one twin/errs.txt site line edited, `plants/V15_errs_site_noweb.out`]:
+`ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git cannot see 15c59737 here; twin/G.txt's, twin/errs.txt's and twin/tests.txt's provenance: no pdftex.web with the pinned sha256 here`.
+
+**Version 15's planted violations** [M: `~/.cache/lp-ai0c/v15/plants/summary.txt`, made by part 3's `plants/plant.sh`
+with version 14's rows (rows10.zsh .. rows14.zsh, ported) and version 15's (rows15.zsh)]. Its last line:
+
+```
+REV=f021708e tree=5a066243cdacdf07decd3c1e4a2d133af8279981 rows=514 as-wanted=514 WRONG=0: refused=459, controls ALL OK=2, SHA rows ALL OK=11, LIMIT rows ALL OK EXCEPT provenance=19, BARE rows=55 of which ALL OK=22
+```
+
+By class (planttable15.py's count line): 514 rows: refused 426, refused BARE 33, control 2, env D=0 2, SHA 10, LIMIT 19, BARE ALL OK 22.
+
+**The discrimination table** (brief §4) [M: `~/.cache/lp-ai0c/v15/plants/disctable15.md`, made from the summary by
+`plants/disctable15.py`, the weakenings listed in `plants/disc15.txt`]:
+
+| what is weakened | the plant | each layer's row: where it is refused |
+|---|---|---|
+| §3 (review 14, R14T-1): PS is the three pinned files | review 14's PL1 (a pin routed through h2/coq/Ext.v and Ext.vo, which h2.sha256 does not pin) in a fresh archive and in a git clone --shared (Ext.v untracked, Ext.vo ignored); _L2 takes (b), the fresh PS directory, out (BARE); _noa takes (a), stage 4a's PS library check, out; _L3 both | V15_PL1_archive: `FAIL AI0c.v`; V15_PL1_archive_L2 (BARE): `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th...`; V15_PL1_archive_noa (BARE): `FAIL AI0c.v`; V15_PL1_archive_L3 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_PL1_clone (git): `FAIL AI0c.v`; V15_PL1_clone_L2 (git)(BARE): `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th...`; V15_PL1_clone_noa (git)(BARE): `FAIL AI0c.v`; V15_PL1_clone_L3 (git)(BARE): `ALL OK` |
+| §3 (review 14, R14T-2): twin/errs.txt where no pdftex.web is found | one site line edited (refused where pdftex.web is found; LIMIT elsewhere, the last line naming errs.txt); version 14's dropped line, LIMIT | V15_errs_site: `FAIL: twin/errs.txt is not precision_check.py's output`; V15_errs_site_noweb (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_errs_line_noweb (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...` |
+| §1 (h): twin/tests.txt | a wrong line number (and with the key check out, BARE); a wrong text (and where no pdftex.web is found, LIMIT); a test deleted; the header edited; a line number twice; a dictated test relabelled own:; an own/dictated swap, a substituted line (each with the key check out, BARE); a D tag changed; two lines swapped; a dictation edited (LIMIT); a test deleted with build.sh's pins (LIMIT); pdftex.web re-pinned with G.txt and errs.txt but not tests.txt's header (refused), and with it too (LIMIT) | V15_tests_lineno: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_lineno_L2 (BARE): `FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)`; V15_tests_text: `FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)`; V15_tests_text_noweb (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_tests_deleted: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_header: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_dup: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_own: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_swap_kinds: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_swap_kinds_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_tests_subst: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_subst_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_tests_dtag: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_order: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_dictation (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_tests_colocated (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V15_web_repinned_tests: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V12_web_repinned (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...` |
+| trusted prose (review 14 trust's PL3, item 1-2) | D2's insertion choice left out of dcall's prose and dout's DHalt made NEVER an outcome (PL3); version 14's prose rows on version 15's text | V15_PL3 (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_dcall_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_dout_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_P2_dret_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; R10T_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; R11C_T_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V12_alignment_dropped (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V11_twin_prose (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...` |
+| §2 (R14C-1): doutD | without its kept items (KeepsCall made True): §N (b)'s kc_no_doutD since part 2 | V14_doutD_nokeeps: Proofs.v `catCall_conflict_unsat` (l.4124); V14_doutD_nokeeps_L2: Split.v `split_doutD` (l.617); V14_doutD_nokeeps_L3: Sentinels.v `ct_doutD_ret` (l.5308); V14_doutD_nokeeps_L4: Sentinels.v `kc_no_doutD` (l.7793); V14_doutD_nokeeps_L5: Check.v `doutD_eq` (l.11536) |
+| §2 (R14C-1): pdfTeX_L's jump | only from RETURNS (version 13's LStep); review 14 closure's jumpret (the jump also needs dret R c <> None): §H (d)'s rg2_meaning since part 2 | V14_lstep13: Proofs.v `lreach_lpath` (l.3868); V14_lstep13_L2: Proofs.v `jump_lreach` (l.3875); V14_lstep13_L3: Sentinels.v `ct_cr_lreach` (l.5362); V14_lstep13_L4: Sentinels.v `rg2_meaning` (l.6799); V14_lstep13_L5: Check.v `LStep_eq` (l.7521); V15_jumpret: Proofs.v `lreach_lpath` (l.3868); V15_jumpret_L2: Sentinels.v `ct_cr_lreach` (l.5362); V15_jumpret_L3: Sentinels.v `rg2_meaning` (l.6799); V15_jumpret_L4: Check.v `LStep_eq` (l.7521) |
+| §2 (R14K-4 (b)): COut | := doutD (pdfTeX's own outcome left out): §N (c)'s oo_split | V15_cout_doutD: Proofs.v `nocall_cout` (l.3934); V15_cout_doutD_L2: Split.v `body0_twinD14` (l.627); V15_cout_doutD_L3: Sentinels.v `ct_twin_pos` (l.5423); V15_cout_doutD_L4: Sentinels.v `oo_split` (l.7754); V15_cout_doutD_L5: Check.v `COut_eq` (l.11556) |
+| §2 (R14K-4 (c)): OutHolds' halt case | made True (vacuous halt coverage): §N (d)'s hv_vacuous; and CallsCovered dropped, which now also meets hv_vacuous | V15_halt_vacuous: Proofs.v `lmain` (l.4287); V15_halt_vacuous_L2: Proofs.v `pass_meaning` (l.4509); V15_halt_vacuous_L3: Sentinels.v `hv_vacuous` (l.8053); V15_halt_vacuous_L4: Check.v `Proofs_lmain` (l.8272); V14_callscov_true: Proofs.v `call_case` (l.4258); V14_callscov_true_L2: Split.v `k0_not_covered14` (l.715); V14_callscov_true_L3: Sentinels.v `hl_weak` (l.5874); V14_callscov_true_L4: Sentinels.v `nb_outside_gen` (l.5970); V14_callscov_true_L5: Sentinels.v `hv_vacuous` (l.7882); V14_callscov_true_L6: Check.v `Proofs_lmain` (l.8272) |
+| §2 (R14K-4 (a)): DecisionSplit's LReach | made Reach: NO semantic sentinel (every split sentinel's call is reached by pdfTeX's own steps; the failures are proof shape) | V15_split_reach: Proofs.v `split_runs` (l.4495); V15_split_reach_L2: Split.v `split_decision14` (l.664); V15_split_reach_L3: Sentinels.v `hl_split_b` (l.5734); V15_split_reach_L4: Check.v `DecisionSplit_eq` (l.7703) |
+| §1 (i): ChosenSub, the subset premise | made True: §Mono's theorems, then ct_chosen_sub's shape, then the pin: NO semantic sentinel (every toy's dout ignores the legality) | V15_chosensub_true: Proofs.v `doutD_mono` (l.4767); V15_chosensub_true_L2: Sentinels.v `ct_chosen_sub` (l.7772); V15_chosensub_true_L3: Check.v `ChosenSub_eq` (l.14819) |
+| §2 (R14C-2): the version 12 class (exact passes) | version 13's rows' plants (back to version 12's class; to version 11's): §H (c) ported's krc14_obligations since part 2 | V13_class12: Proofs.v `main` (l.684); V13_class12_L2: Sentinels.v `krc_obligations` (l.3377); V13_class12_L3: Sentinels.v `krc14_obligations` (l.7319); V13_class12_L4: Check.v `SoundRes_eq` (l.2509); V12_class11: Proofs.v `main` (l.679); V12_class11_L2: Sentinels.v `klo_obligations` (l.2936); V12_class11_L3: Sentinels.v `krc_obligations` (l.3325); V12_class11_L4: Sentinels.v `krc14_obligations` (l.7266); V12_class11_L5: Check.v `SoundRes_eq` (l.2509) |
+| §1 (review 13, R13K-1): the kernel class | back to one-segment ends (version 13's): SoundRes's Branches case False | V14_class13: Proofs.v `main` (l.690); V14_class13_L2: Sentinels.v `stuck_outside_gen` (l.6060); V14_class13_L3: Sentinels.v `krg_obligations` (l.6378); V14_class13_L4: Sentinels.v `krg2_obligations` (l.6563); V14_class13_L5: Check.v `SoundRes_eq` (l.2509) |
+| §2 (R13P-1): SegEnd | DecCall out (the fold no longer forced at a decision call) | V14_deccall_out: Proofs.v `segend_atb` (l.408); V14_deccall_out_L2: Holes.v `emph_execution_hole` (l.307); V14_deccall_out_L3: Toy.v `toy_obligations` (l.365); V14_deccall_out_L4: Sentinels.v `k2_obligations` (l.583); V14_deccall_out_L5: Sentinels.v `hl_cross_not_sound` (l.5657); V14_deccall_out_L6: Check.v `SegEnd_eq` (l.2433) |
+| §2 (R13P-1): DHalt | dropped from LPass and DecisionSplit (version 13's semantics of a halting span); then from LPass alone, from DecisionSplit alone | V14_dhalt_drop: Proofs.v `lpass_exact` (l.4321); V14_dhalt_drop_L2: Split.v `split_decision14` (l.650); V14_dhalt_drop_L3: Sentinels.v `ct_lpass` (l.5404); V14_dhalt_drop_L4: Sentinels.v `hl_split_b` (l.5714); V14_dhalt_drop_L5: Check.v `LPass_eq` (l.7642); V14_dhalt_lpass: Proofs.v `lpass_exact` (l.4321); V14_dhalt_lpass_L2: Sentinels.v `hl_split_b` (l.5714); V14_dhalt_lpass_L3: Check.v `LPass_eq` (l.7642); V14_dhalt_split: Proofs.v `graded_out_lprotocol` (l.4479); V14_dhalt_split_L2: Split.v `split_decision14` (l.658); V14_dhalt_split_L3: Sentinels.v `hl_split_b` (l.5731); V14_dhalt_split_L4: Check.v `GradedOut_eq` (l.11631) |
+| §2: legality | widened to any relation: doutD's dout conjunct True; and (version 13's row) twinD's twin conjunct True | V14_legal_any: Proofs.v `doutD_mono` (l.4767); V14_legal_any_v14: Split.v `split_doutD` (l.615); V14_legal_any_L2: Sentinels.v `ct_doutD` (l.5298); V14_legal_any_L3: Sentinels.v `kc_no_doutD` (l.7765); V14_legal_any_L4: Check.v `doutD_eq` (l.11536); V13_legal_any: Proofs.v `nocall_twinD` (l.3938); V13_legal_any_L2: Split.v `body0_twinD14` (l.627); V13_legal_any_L3: Sentinels.v `ct_twin_pos` (l.5420); V13_legal_any_L4: Check.v `twinD_eq` (l.7515) |
+| §2: DecAfterBody | on decision RETURNS only (version 13's form); and made vacuous (review 13's dab) | V14_dab_ret: Proofs.v `nocall_after_body` (l.3971); V14_dab_ret_L2: Proofs.v `lpass_exact` (l.4319); V14_dab_ret_L3: Sentinels.v `khl_after` (l.5687); V14_dab_ret_L4: Sentinels.v `kk14_not_after` (l.7391); V14_dab_ret_L5: Check.v `DecAfterBody_eq` (l.7624); V14_dab: Proofs.v `nocall_after_body` (l.3971); V14_dab_L2: Proofs.v `lpass_exact` (l.4319); V14_dab_L3: Sentinels.v `khl_after` (l.5687); V14_dab_L4: Sentinels.v `kk14_not_after` (l.7391); V14_dab_L5: Check.v `DecAfterBody_eq` (l.7624) |
+| §4 (R13C-1): LTwinsHalt | review 13's lt2 (over pdfTeX's own reached configurations), lt0 (Halts made True), lt1 (the first pass only) | V14_lt2: Proofs.v `ltwins_halt_mono` (l.4926); V14_lt2_v14: Sentinels.v `twins_halt_fails_gen` (l.6090); V14_lt2_L2: Sentinels.v `rg_pass` (l.6547); V14_lt2_L3: Check.v `LTwinsHalt_eq` (l.7633); V14_lt0: Toy.v `toy_twins_halt` (l.511); V14_lt0_L2: Sentinels.v `twins_halt_fails_gen` (l.6087); V14_lt0_L3: Check.v `LTwinsHalt_eq` (l.7633); V14_lt1: Proofs.v `ltwins_halt_mono` (l.4926); V14_lt1_v14: Toy.v `toy_twins_halt` (l.511); V14_lt1_L2: Sentinels.v `twins_halt_fails_gen` (l.6090); V14_lt1_L3: Check.v `LTwinsHalt_eq` (l.7633) |
+| §4 (R13K-2): the KILL's strengths | conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's disjunction | V14_strengths: Proofs.v `decision_split_of_v` (l.4591); V14_strengths_L2: Split.v `split_decision14` (l.670); V14_strengths_L3: Sentinels.v `hl_split_b` (l.5740); V14_strengths_L4: Sentinels.v `cm_no_split_v` (l.6222); V14_strengths_L5: Check.v `DecisionSplitV_eq` (l.7720) |
+| §3 (R13T-1): the pin graph | review 13's P1 (two equations naming each other); a cycle that is no alias; an honest alias; version 13's X = (X) with version 14's checks; each later layer takes one check out (BARE) | V14_P1: `FAIL: Check.v's form`; V14_P1_L2 (BARE): `FAIL: Check.v's equation agrees_with_eq is an alias: its right side is AI0c.AI0c.agrees_with_def, a constan...`; V14_P1_L3 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_cycle_fun: `FAIL: Check.v's form`; V14_cycle_fun_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_alias_honest: `FAIL: Check.v's equation agrees_with2_eq is an alias: its right side is AI0c.AI0c.agrees_with, a constant, ...`; V14_alias_honest_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_vacuous: `FAIL: Check.v's form`; V13_vacuous_L2 (BARE): `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it...`; V14_vacuous_L3 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...` |
+| §3 (trust item 13): the option belt | Global Set, Export Set, #[global], a plain Set, a table command, a stale whitelist line, a Set with its whitelist line (LIMIT); version 12's Search Blacklist row now met by the whitelist first | V14_opt_global: `FAIL: a forbidden command (a Global command)`; V14_opt_global_L2 (BARE): `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_global_L3 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_opt_export: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_attr: Check.v `fold_eq` (l.2817); V14_opt_set: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_add: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_stale: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_colocated (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; P2_blacklist_nogrep: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; P2_blacklist_nogrep_L2 (BARE): `FAIL: an assumption that is not one of Coq's primitives` |
+| §3 (R13T-2, R13P-2): twin/errs.txt | a line dropped (and with the comparison out, BARE; and where no pdftex.web is found, LIMIT); its roots line changed; its sha256 changed; precision_check.py and errs.txt changed together (LIMIT); errs_ch.txt changed (SHA) | V14_errs_line: `FAIL: twin/errs.txt is not precision_check.py's output`; V14_errs_line_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_errs_line_noweb (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_errs_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V14_errs_sha: `FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots`; V14_errs_colocated (LIMIT): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V14_errs_ch (SHA): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...` |
+| §4 (review 12, R12K-3): GradedIn | its loop case the pass's own comparison (review 12's plant_own; review 13's own) | V13_graded_own: Proofs.v `graded_functional` (l.1619); V13_graded_own_L2: Sentinels.v `fw_split` (l.3234); V13_graded_own_L3: Sentinels.v `rc_twins_grade_alike` (l.3540); V13_graded_own_L4: Sentinels.v `cm_split` (l.6225); V13_graded_own_L5: Check.v `GradedIn_eq` (l.5860); V14_own: Proofs.v `graded_functional` (l.1619); V14_own_L2: Sentinels.v `fw_split` (l.3234) |
+| §4 (review 12, R12K-3): RunsAs | DecisionSplit's passes and RunsAs narrowed to RLoop 0 | V13_runsas_rloop0: Proofs.v `kernel_role` (l.1444); V13_runsas_rloop0_L2: Split.v `split_confirm` (l.457); V13_runsas_rloop0_L3: Sentinels.v `b_confirm` (l.978); V13_runsas_rloop0_L4: Sentinels.v `hl_split_b` (l.5717); V13_runsas_rloop0_L5: Check.v `RunsAs_eq` (l.5843) |
+| §1: the KILL | its split conjunct made True, both strengths | V13_split_true: Proofs.v `kill_iff_decision_split` (l.4582); V13_split_true_L2: Sentinels.v `cm_no_kill_v` (l.6295); V13_split_true_L3: Check.v `ai0c_kill_stmt_eq` (l.1639) |
+| §2: SegEnd (version 13's row) | DecRet made False (the fold no longer forced at a decision return; the call's stays) | V13_decret_false: Proofs.v `segend_atb` (l.408); V13_decret_false_L2: Holes.v `emph_execution_hole` (l.307); V13_decret_false_L3: Toy.v `toy_obligations` (l.365); V13_decret_false_L4: Sentinels.v `ke_not_sound` (l.4295); V13_decret_false_L5: Check.v `SegEnd_eq` (l.2433) |
+| §2: DesignRequirements | dr_dec made True; dr_call made True | V13_drdec_true: Proofs.v `pass_meaning` (l.4532); V13_drdec_true_L2: Toy.v `toy_design` (l.394); V13_drdec_true_L3: Sentinels.v `khl_design` (l.5679); V13_drdec_true_L4: Check.v `AI0c_DesignRequirements_ind` (l.1855); V13_drcall_true: Toy.v `toy_design` (l.395); V13_drcall_true_L2: Sentinels.v `khl_design` (l.5680); V13_drcall_true_L3: Check.v `AI0c_DesignRequirements_ind` (l.1855) |
+| §2: twinD without Keeps | Keeps made True, twinD's shape kept; the Keeps conjunct deleted | V12_keeps_true: Proofs.v `twinD_keeps` (l.3897); V12_keeps_true_L2: Proofs.v `catD_conflict_unsat` (l.4117); V12_keeps_true_L3: Proofs.v `endlineD_conflict_unsat` (l.4121); V12_keeps_true_L4: Split.v `body0_twinD14` (l.628); V12_keeps_true_L5: Check.v `twinD_eq` (l.7515); V12_keeps_dropped: Proofs.v `twinD_dec_l` (l.3891) |
+| adm_inv_lower | made True (over LReached and the jump to a doutD return), every construction's bullet `exact I.` | D_IL: Proofs.v `inv_lreach` (l.4014); D_IL_L2: Proofs.v `reached_not_admissibleL` (l.4142); D_IL_L3: Sentinels.v `stuck_outside_gen` (l.6066); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.595) |
+| adm_inv_upper | made True | D_IU: Proofs.v `inv_lreach` (l.4014); D_IU_L2: Proofs.v `inv_determinedL` (l.4024); D_IU_L3: Sentinels.v `kill68_not_admissible14` (l.7177); D_IU_L4: Check.v `AI0c_adm_inv_upper` (l.602) |
+| adm_obs_lower | made True | D_OL: Proofs.v `eq_not_admissibleL` (l.4141); D_OL_L2: Sentinels.v `hl_kill_under_eq` (l.5828); D_OL_L3: Check.v `AI0c_adm_obs_lower` (l.632) |
+| adm_obs_upper | made True | D_OU: Proofs.v `same_obs_off_dec` (l.4049); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.455); D_OU_L3: Sentinels.v `hl_kill_under_eq` (l.5829); D_OU_L4: Sentinels.v `kill68_refuted14` (l.7155); D_OU_L5: Sentinels.v `wide_refuted14` (l.7212); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.644); R10F4_weak: Sentinels.v `kill68_refuted14` (l.7155) |
+| Obligations' field set | an added field ob_twinfree (review 9's obfield) | R9F_obfield: Sentinels.v `kr_obligations` (l.1160); R9F_obfield_L2: Check.v `AI0c_Obligations_ind` (l.2099); R10C_F_obfield: Sentinels.v `kr_obligations` (l.1160); R10C_V10_obfield_L1: Sentinels.v `kr_obligations` (l.1161); R10C_V10_obfield_L2: Check.v `AI0c_Obligations_ind` (l.2099) |
+| ObsAdmissible's field set | an added field adm_no_events (review 9's obsfield) | R9F_obsfield: Proofs.v `keepsD_admissible` (l.4095); R9F_obsfield_L2: Check.v `AI0c_ObsAdmissible_ind` (l.2129); R10C_V10_obsfield: Proofs.v `keepsD_admissible` (l.4095); R10C_F_obsfield: Proofs.v `keepsD_admissible` (l.4095) |
+| dr_page | page_segments_stmt back to version 10's one conjunct | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1849); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2507); G_drpage_v10_L3: Sentinels.v `ke_design_W` (l.4619); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3147) |
+| the confirming pass's Outside reason | forgotten (WNoSummary) in loop_dec's two confirming-pass calls | V13_why_confirm: Proofs.v `loop_dec_S` (l.1152); V13_why_confirm_L2: LoopTable.v `loop_table_ok` (l.380) |
+| §3 (review 12, R12T-1): the eliminator pin | review 12's pob and pob2; each later layer takes one check out (BARE) | V13_pob: `FAIL: a forbidden command (a coinductive type or a cofixpoint)`; V13_pob_L2 (BARE): `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_pob_L3 (BARE): `FAIL: an eliminator binding's <I>_ind is not the scheme Coq generates for <I> (60 of 61 equal)`; V13_pob_L4 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_pob2: `FAIL: a forbidden command (a coinductive type or a cofixpoint)`; V13_pob2_L3 (BARE): `FAIL: an eliminator binding's <I>_ind is not the scheme Coq generates for <I> (60 of 61 equal)` |
+| §3: the blanked-text belts | an eliminator name after a comment, a newline, a `with`; `Local (**)`; a CoInductive | V13_elim_comment: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_elim_comment_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_elim_newline: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_elim_with: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_local_comment: `FAIL: a forbidden command (a Local declaration)`; V13_local_comment_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_coinductive: `FAIL: a forbidden command (a coinductive type or a cofixpoint)` |
+| §3: the vacuous pin | twinD's equation X = (X); Obligations pinned by a vacuous equation | V13_vacuous: `FAIL: Check.v's form`; V13_vacuous_L2 (BARE): `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it...`; V13_vacuous_ind: `FAIL: Check.v's form`; V13_vacuous_ind_L2 (BARE): `FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach` |
+| §2/§3 (review 12, R12T-2): G.roots and the completeness check | review 12's pg and its variants | V13_pg: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_hidden: `FAIL: precision_check.py (rc 1)`; V13_pg_hidden_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_groots_edit: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'` |
+| review 12's closure plants | each its own (the table's rows) | R12C_G_drop_strstart: `FAIL: twin/G.txt is not gscan.py's output`; R12C_G_noctl: `FAIL: gscan.py's recall check (rc 1)`; R12C_P_graded_noerr: Proofs.v `graded_functional` (l.1620); R12C_P_keeps_nocat: Proofs.v `keeps_boundary` (l.1677); R12C_P_loop_norc: Proofs.v `kernel_loop` (l.1407); R12C_P_runsas_any: Proofs.v `kernel_role` (l.1450); R12C_P_retry_grades_rc: AI0c.v `ungraded_last` (l.3646); R12C_P_retry_grades_rc_L2: AI0c.v `alt_ungraded_last` (l.3711) |
+
+Weakenings with no semantic sentinel, and why:
+
+- DecisionSplit's LReach made Reach (R14K-4 (a)) (V15_split_reach): every split sentinel's call is reached by pdfTeX's own steps, so each split statement stays true and only its proof's shape fails (Proofs.v's split_runs, §Mono's split carries, then Split.v's and Sentinels.v's split proofs); a call reached only after an earlier alternative decision of the same pass needs two calls in one pass, which the call family has not (NOTE.md §6).
+- ChosenSub made True (brief §1 (i)) (V15_chosensub_true): the premise of §Mono's theorems: every toy's dout ignores the legality, so no toy has a LegalChosen outcome that is no LegalAll one, and only §Mono's proofs, ct_chosen_sub's shape and ChosenSub's pin refuse it.
+- dr_page back to one conjunct (R14C-1's third item) (G_drpage_v10): its second conjunct is unused by version 14's and 15's meaning theorems (pass_meaning destructs DesignRequirements for dr_dec alone; measured by part 2's peel, ~/.cache/lp-ai0c/v15/coq/plants/G_drpage2/peel.txt); the layers are version 12 records (page_weak_rest, ke_design_W) and Check.v's pin.
+- dr_call made True (V13_drcall_true): a DesignRequirement no meaning proof uses (NOTE.md §5): Proofs.v compiles, then every design proof, then Check.v.
+- dr_dec made True (V13_drdec_true): refused only by pass_meaning's proof (Proofs.v), then the design proofs' shape and Check.v: no toy has a hole open across a decision call or return.
+
+**The plant table** (every row, as the summary gives it; each row's own description, review 13's R13C-3) [M:
+`~/.cache/lp-ai0c/v15/plants/table15.md`, made by `plants/planttable15.py` from the summary]:
+
+| row | planted | refused by | culprit printed |
+|---|---|---|---|
+| P00control | control (unmodified) | passes | `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git canno...` |
+| A_module | `Module PrimInt63. Theorem cheat ...` (review 4, A1) | grep | `Toy.v:558:Module PrimInt63. Theorem cheat : True. Proof. exact I. Qed. End PrimInt63.` |
+| B_hypothesis | a top-level `Hypothesis cheat_v : False` used by a lemma | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
+| C_funext | a lemma using `functional_extensionality` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| D1_admitted_comment | `Admitted` in a comment (Holes.v's version 11 header) | grep | `Holes.v:1:(* Admitted AI-0c part 1, version 14 (version 13's but for this sentence's last clause and the trace...` |
+| P1_shadow | P1: funext inside `Proofs.ready_iff`'s proof, `Toy.ready_iff := tt` shadowing it (A5-1) | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P2_blacklist | P2: `Add Search Blacklist "ready_iff"` | grep | `Proofs.v:5049:Add Search Blacklist "ready_iff".` |
+| P2_blacklist_nogrep | P2 nogrep, with funext in `ready_iff` | stage 1 (the option whitelist, version 14) | `2a3 / > Proofs.v: Add Search Blacklist .` |
+| P3_unicode | P3: a funext lemma named `cause_é` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P4_local | P4: a funext lemma declared `#[local]` | grep (an attribute) | `Proofs.v:5049:#[local] Theorem cause_loc : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g.` |
+| P4_local_nogrep | P4 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P5_subproof | P5: funext lemmas named `cause_subproof` and `Private_cause` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| P6_parray_axiom | P6: `Definition pa_ax := PArray.array_ext` (A5-3) | the audit | `Constant Coq.Array.PArray.array_ext` |
+| P7_local_decl | P7: `Local Definition` of funext | grep or belt0 (a Local declaration) | `Proofs.v:5049:Local Definition fe_loc := @functional_extensionality_dep.` |
+| P8_classic_shadow | P8: `classic`, under the name `toy_fuel` that Toy.v also uses (R5C-5) | the audit | `Constant Coq.Logic.Classical_Prop.classic` |
+| P9_weakened_headline | P9: `Proofs.ready_iff` restated as `True`, the real theorem renamed | Check.v (the binding), at `Proofs_ready_iff` (l.125) | `File "./Check.v", line 125, characters 5-27: / Error: / The term "Proofs.ready_iff" has type "True" while it i...` |
+| T1_table_row | T1: one row of `LoopTable.v` changed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
+| K1_coqchk_header | K1: coqchk's header renamed `* Axioms (126):`, a foreign axiom added (A5-4) | coqchk's grammar | `unexpected:     AI0c.Proofs.cheat / unexpected: * Axioms (126):` |
+| K2_coqchk_sameline | K2: a foreign axiom on the `* Axioms:` line | coqchk's grammar | `unexpected: * Axioms: AI0c.Proofs.cheat / unexpected:     Coq.Numbers.Cyclic.Int63.PrimInt63.compares` |
+| K3_coqchk_empty | K3: coqchk prints nothing | coqchk's grammar | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
+| J0_broken_mutant | version 12's J0_broken_mutant on version 13's mutants.sh: j1's replacement text broken (pass -> pas), so the mutant is not well-typed | mutants: not well-typed | `File "./AI0c.v", line 1573, characters 21-24: / Error: The reference pas was not found in the current environm...` |
+| T2_excerpt_tampered | T2: the excerpt changed to stop on a compile, its sha256 header recomputed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
+| T3_excerpt_and_table | T3: T2 plus `LoopTable.v` regenerated | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
+| V1_notation_headline | V1: `ready_iff` an alias Notation over a theorem that takes `classic` (A6-2) | grep | `Proofs.v:1534:Notation ready_iff := (ready_iff_h Classical_Prop.classic).` |
+| V1_notation_nogrep | V1 nogrep | Check.v's Locate (stage 3) | `Notation AI0c.Proofs.ready_iff (shorter name to refer to it in current context is Proofs.ready_iff)` |
+| V2_load_nested_decoy | V2: `Load "Evil".` with a nested funext module behind a namesake (A6-4) | grep | `Toy.v:558:Load "Evil".` |
+| V2_load_nested_nogrep | V2 nogrep | the audit's Search parse | `Toy: 61 Search entries, 60 of the form Toy.<name> (a nested module's name is refused) / Toy.M.fe:` |
+| V3_untyped_check | version 12's v3.py on version 13's toy_pass (a legality first) | Check.v (the binding), at `Holes_dodge_none_refused` (l.796) | `File "./Check.v", line 796, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
+| P10weak | P10weak: `dodge_none_refused` restated as `True` (R6C-6) | Check.v (the binding), at `Holes_dodge_none_refused` (l.796) | `File "./Check.v", line 796, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
+| P11weak | version 12's P11weak on version 13's toy_no_kill: True, Check.v unchanged | Check.v (the binding), at `Toy_toy_no_kill` (l.850) | `File "./Check.v", line 850, characters 5-26: / Error: / The term "Toy.toy_no_kill" has type "True" while it is...` |
+| P12b | P12b: `Hypothesis cheat_h : False` in Section TreatmentFacts, used by `treatment_case_blind` (R6C-6) | Check.v (the binding), at `Proofs_treatment_case_blind` (l.326) | `File "./Check.v", line 326, characters 5-38: / Error: / The term "Proofs.treatment_case_blind" has type / "Fal...` |
+| V1b_class_hint | V1b: `ready_iff {Hc : EMc}`, the class filled by a Hint with `classic` (A6-2 vote 1) | Check.v (the binding), at `Proofs_ready_iff` (l.125) | `File "./Check.v", line 125, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
+| V1b_class_hint_nogrep | V1b nogrep | Check.v (the binding), at `Proofs_ready_iff` (l.125) | `File "./Check.v", line 125, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
+| G1_class_instance_unused | G1: an unused `Class` and `Instance` | grep | `Toy.v:558:Class Inh (A : Type) : Type := inh : A. / Toy.v:559:Instance inh_nat : Inh nat := 0%nat.` |
+| G2_infix_unused | G2: an unused `Infix` | grep | `Holes.v:707:Infix "+++" := app (at level 60, right associativity).` |
+| PB_implicit_false | plant B: `ready_iff {Hf : False}` (A6-2 vote 0) | Check.v (the binding), at `Proofs_ready_iff` (l.125) | `File "./Check.v", line 125, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "False ->` |
+| V13_why_confirm | version 12's V13_why_confirm (version 10's row) on version 13's loop: the confirming pass's Outside reason forgotten (made WNoSummary), in both of loop_dec's confirming-pass calls | Proofs.v's compile, at `loop_dec_S` (l.1152) | `File "./Proofs.v", line 1152, characters 7-18: / Error: / In environment / Fx : Type` |
+| C1_untyped_check_line | C1: an untyped `Check AI0c.Toy.toy_pass.` appended to Check.v | Check.v's form (stage 3) | `not a binding: Check AI0c.Toy.toy_pass.` |
+| C2_check_imports | C2: Check.v Imports the AI0c libraries | Check.v's form (stage 3) | `the preamble is not the three expected lines` |
+| V4_jmeq | V4: `JMeq_eq` | the audit | `Constant Coq.Logic.Eqdep.Eq_rect_eq.eq_rect_eq` |
+| V5_proof_irrelevance | V5: `proof_irrelevance` | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
+| V6_uint63_spec | V6: `Uint63.lsl_spec` | the audit | `Constant Coq.Numbers.Cyclic.Int63.Uint63.lsl_spec` |
+| V7_float_axiom | V7: `FloatAxioms.Prim2SF_valid` | the audit | `Constant Coq.Floats.FloatAxioms.Prim2SF_valid` |
+| V8_instance | V8: a funext `Class` and `Instance` | grep | `Proofs.v:5049:Class FEc : Prop := fe_c : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g. / Proofs.v...` |
+| V8_instance_nogrep | V8 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| V9b_program_obligation | V9b: a funext `Program` obligation | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| V10_load_unsafe_fix | V10: `Load` of a file with `Unset Guard Checking` and a looping fixpoint | grep | `Toy.v:558:Load "Evil2".` |
+| V10_load_unsafe_fix_nogrep | V10 nogrep | coqchk's grammar | `unexpected: * Constants/Inductives relying on unsafe (co)fixpoints: / unexpected:     AI0c.Toy.loopf` |
+| V11_primitive_redecl | V11: `Primitive myadd := #int63_add` | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
+| V12_load_admitted | V12: `Load` of an `Admitted` theorem | grep | `Split.v:718:Load "Evil3".` |
+| V12_load_admitted_nogrep | V12 nogrep | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
+| R7_eof_weak | Holes.v's `everyeof_none_refused` restated as `True` | Check.v (the binding), at `Holes_everyeof_none_refused` (l.812) | `File "./Check.v", line 812, characters 5-38: / Error: / The term "Holes.everyeof_none_refused" has type "True"...` |
+| R7_retoken_weak | Holes.v's `retoken_wrong_table_refused` restated as `True` | Check.v (the binding), at `Holes_retoken_wrong_table_refused` (l.816) | `File "./Check.v", line 816, characters 5-44: / Error: / The term "Holes.retoken_wrong_table_refused" has type ...` |
+| R7_twin_weak | Split.v's `twin_unreached` restated as `True` | Split.v's compile, at `split_reached_not_admissible` (l.576) | `File "./Split.v", line 576, characters 30-46: / Error: Illegal application (Non-functional construction):  / T...` |
+| R7_excl_sechyp | a `Variable cheat_x : False` in Section TreatmentFacts, used by `pass_kill_exclusive` | Sentinels.v's compile, at `reloc_no_kill12` (l.1259) | `File "./Sentinels.v", line 1259, characters 29-35: / Error: / The term "Esplit" has type "Engine" while it is ...` |
+| R7_compose_hyp | a `Hypothesis G_cheat : False` in Section Compose, used by `g_clear` | Proofs.v's compile, at `kpass_exact_gen` (l.995) | `File "./Proofs.v", line 995, characters 66-69: / Error: / In environment / E : Engine` |
+| R6_P7io0 | review 6's P7io0: funext inside `Holes.io0` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| R7_C3_hole_binding | version 12's R7_C3_hole_binding on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
+| R7_C4_dropped_binding | version 12's R7_C4_dropped_binding on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (751 heads, 752 manifest lin...` |
+| N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
+| N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
+| N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
+| N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
+| N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (751 heads, 752 manifest lin...` |
+| H2_sha_only | h2.sha256 alone edited: one hex digit of Interp.v's hash | stage 0 (the h2 pin) | `< 35a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 25a4d8325c82f515a954262...` |
+| H2_both (LIMIT) | N1's helper in Interp.v AND h2.sha256 re-hashed to match: what the hash pin alone cannot see; only f4f50725's blobs can (G1_h2_both_git) | passes | differs from P00control's log in 2 lines: `sha256 h2.sha256`, `pin Interp.v` |
+| C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
+| C3_fun_hole | a binder written `fun _` again in Holes_emph_execution_hole (the statement is unchanged) | Check.v's form (stage 3) | `` binding Holes_emph_execution_hole: a hole `_` in its statement `` |
+| C3_heads_extra | a head in Check.heads that Check.v does not bind | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_extra / the sorted heads are not Check.heads (752 heads, 753 manifest lines...` |
+| C3_heads_dup | Check.heads lists its first head twice | Check.v's form (stage 3) | `twice in Check.heads: AI0c.AI0c.Alt_ind / the sorted heads are not Check.heads (752 heads, 753 manifest lines)` |
+| C3_heads_gone | Check.heads deleted | stage 0 (the source list) | `FAIL: the source Check.heads is missing` |
+| C3_both_dropped (LIMIT) | version 12's C3_both_dropped on version 13's toy_no_kill: restated as True, its binding and its Check.heads line deleted: what the manifest cannot see (the committed diff shows it) | passes | differs from P00control's log in 9 lines: `sha256 Toy.v`, `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 751`, `reach: from`, `audit: the`, `audit: 3437` |
+| G0_control_git | control in a git checkout (`git clone --shared`), where git sees f4f50725 and 15c59737 | passes | differs from P00control's log in 3 lines: `ok h2.sha256`, `ok LoopTable.v`, `ALL OK` |
+| G1_h2_both_git | N1's helper in Interp.v AND h2.sha256 re-hashed to match: what the hash pin alone cannot see; only f4f50725's blobs can (G1_h2_both_git) | stage 0 (f4f50725's blobs) | `< 6a22752b068400634adf070ea11d6a9d75d7c30886771dc41e5b84168550b0c8  Interp.v / --- / > 25a4d8325c82f515a954262...` |
+| G2_h2_other_git | a tracked h2/coq file outside the three (Main.v) changed: only git's diff sees it | stage 0 (`git diff f4f50725`) | `docs/v27/spike/h2/coq/Main.v / 2 ++ / 1 file changed, 2 insertions(+)` |
+| R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
+| R8_binder_hole_headline | review 8 closure: the headline ready_iff restated with a False premise; its Check.v binding reads `forall h E O W L R K, static_ready_iff_pdflatex_stmt E O W L R K` | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
+| R8_reach_every_pass | review 8 closure plants_extra/R8_reach_every_pass (R8C-2), ported to version 9's text: ReachesBody's every-pass clause weakened to True, and Toy.v's bullet for it adjusted | Proofs.v's compile, at `pass_members_reach_body` (l.2182) | `File "./Proofs.v", line 2182, characters 89-99: / Error: No such assumption.` |
+| R8_reach_every_pass_L2 | R8_reach_every_pass with its first catcher removed (Proofs.v's pass_members_reach_body, its binding and its Check.heads line): the two-pass sentinel must refuse it | Sentinels.v's compile, at `only_twins_halt_fails` (l.485) | `File "./Sentinels.v", line 485, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R8_reach_every_pass_L3 | R8_reach_every_pass_L2 with the sentinels that refuse it removed too (Sentinels.v's only_twins_halt_fails, whose proof builds the every-pass clause, and two_pass_refuted; their bindings and Check.heads lines): Check.v's ReachesBody_eq must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1527) | `File "./Check.v", line 1527, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R8F4_plantK | review 8 fresh plantK (R8F-4): KPass narrowed to the file systems the kernel's INITIAL abstract files describe (`k_gamma_files K f fs` -> `k_gamma_files K (k_init_files K cfg) fs`) | Proofs.v's compile, at `decided_kpass_next` (l.2111) | `File "./Proofs.v", line 2111, characters 62-65: / Error: / In environment / E : Engine` |
+| R8F4_plantK_L2 | plantK with Proofs.v's decided_kpass_next removed (and Sentinels.v's two_pass_refuted, which uses it; their bindings and Check.heads lines): the two-pass sentinel k2_second_pass_files (K2's second pass runs from a NON-initial file state) must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.664) | `File "./Sentinels.v", line 664, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R8F4_plantK_L3 | plantK_L2 with k2_second_pass_files removed too (and only_every_pass_fails, which uses it; their bindings and Check.heads lines): Check.v's KPass_eq must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1412) | `File "./Check.v", line 1412, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4014) | `File "./Proofs.v", line 4014, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R9_crst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-74: / Error: / In environment / E : Engine` |
+| R9_defs_unlisted | brief §3: a name removed from Check.defs (KPass), its equation kept | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (507 equations, 61 eliminator bindings, 567 m...` |
+| R9_defs_listed_no_eq | a name with no equation added to Check.defs, in sorted place (version 10: tt_output_text, as version 9's HoleEnd is pinned now) | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (507 equa...` |
+| R9_defs_both_dropped | ReachesBody's equation deleted from Check.v AND its name from Check.defs: what the manifest comparison cannot see; Coq's reachability search must | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ReachesBody` |
+| R9_unlisted_chain_def | version 12's R9_unlisted_chain_def on version 13's text: MemberOk, the three member conditions of version 13's PASS (ReachesBody, LTwinsHalt, decided), an unlisted Prop-valued Definition on ai0c_pass_stmt's chain (version 12's ai0c_pass12_stmt left as it is) | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.MemberOk` |
+| R9_field_unbound (SHA) | a record field the statements reach (k_gamma_files) no longer bound in Check.v (its binding and its Check.heads line deleted) | passes | differs from P00control's log in 8 lines: `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 751`, `reach: from`, `audit: the`, `audit: 3437` |
+| R9_eq_body_changed | an equation's written body changed in Check.v alone: ReachesBody_eq's every-pass clause ends in True instead of the body start | Check.v (the equation), at `ReachesBody_eq` (l.1572) | `File "./Check.v", line 1572, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R9_def_body_eq_only | a body change no proof sees: Installed's last conjunct (inst_fs inst = fs_exact) made True; only Check.v's Installed_eq can refuse it | Check.v (the equation), at `Installed_eq` (l.1493) | `File "./Check.v", line 1493, characters 23-30: / Error: / In environment / E : AI0c.Engine` |
+| C_sha_comment (SHA) | a comment appended to AI0c.v: everything passes; the log must differ from the control's in AI0c.v's sha256 line alone (brief §3(c)) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| L_body_with_eq (LIMIT) | LIMIT: a body change made TOGETHER with its Check.v equation: agrees_with's KNotReady case forgets the pdf flag, in AI0c.v and in agrees_with_eq; no proof reads it | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
+| L_record_component | version 15: version 14's port (scripts/v14/port/L_record_component.sh) with the two kernels version 15 adds (§H (c) ported's Krc14, §N (d)'s Khv: 8, not 6) version 13's L_record_component on version 14's text (scripts/v13/L_record_component.sh, then): version 14's kernels (§L's khl, §M's kcm, §H (d)'s krg and krg2, §A's ksa, §K's kk14) prove the first conjunct by a destruct of the segment's end; each given `exact I` too | Check.v (the equation), at `page_segments_stmt_eq` (l.3147) | `File "./Check.v", line 3147, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
+| L_computational | LIMIT: a computational definition changed on inputs no Example tests: a `%&` first line is GRAY only in a main file shorter than 10^6 bytes | Check.v (the equation), at `pct_amp_line_eq` (l.3157) | `File "./Check.v", line 3157, characters 14-21: / Error: / In environment / t : list Z` |
+| R9C_R7_C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
+| R9C_R7_N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
+| R9C_R7_N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
+| R9C_R7_N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
+| R9C_R7_N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
+| R9C_R7_N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (751 heads, 752 manifest lin...` |
+| R9C_R8C2_reach_every_pass | review 8 closure R8C-2: ReachesBody's every-pass clause weakened to True; Toy.v's bullet follows | Proofs.v's compile, at `pass_members_reach_body` (l.2182) | `File "./Proofs.v", line 2182, characters 89-99: / Error: No such assumption.` |
+| R9C_R8C2_L2_no_proofs_catcher | R8C-2 plant with Proofs.v's pass_members_reach_body (and its binding and head) removed: the sentinel or Check.v's ReachesBody_eq must catch it | Sentinels.v's compile, at `only_twins_halt_fails` (l.485) | `File "./Sentinels.v", line 485, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R9C_R8C2_L2b_sentinel_only | L2 (no Proofs.v catcher), with Sentinels' §A proof script adjusted to the weakened clause: what is left to catch it is two_pass_refuted (and Check.v's ReachesBody_eq after it) | Sentinels.v's compile, at `two_pass_refuted` (l.677) | `File "./Sentinels.v", line 677, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
+| R9C_R8C2_L3_eq_updated | as L2, and Check.v's ReachesBody_eq written for the weakened body: only the sentinel is left | Sentinels.v's compile, at `only_twins_halt_fails` (l.485) | `File "./Sentinels.v", line 485, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R9C_R8C2_L3b_eq_only | L2b, and two_pass_refuted's proof replaced by one that no longer needs the clause cannot exist; so instead: two_pass_refuted, only_every_pass_fails and their bindings/heads removed: only Check.v's ReachesBody_eq is left to catch the weakening — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1518) | `File "./Check.v", line 1518, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R9C_R8F1_implicit_arg | an implicit argument the statement does not fix (List.In's element type), filled from the head | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| R9C_R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
+| R9C_R8F4_plantK | review 8 fresh R8F-4: KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` (l.2111) | `File "./Proofs.v", line 2111, characters 62-65: / Error: / In environment / E : Engine` |
+| R9C_R8F4_K_L2_no_lemma | plantK with Proofs.v's decided_kpass_next (and the sentinel two_pass_refuted that uses it, with their bindings and heads) removed: k2_second_pass_files is left to catch it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.664) | `File "./Sentinels.v", line 664, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R9C_R8F4_K_L3_eq_only | K_L2, and Sentinels' remaining §B theorems (k2_second_pass_files, only_every_pass_fails) removed with their bindings: only Check.v's KPass_eq is left to catch the narrowing — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1412) | `File "./Check.v", line 1412, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R9C_R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
+| R9C_R8_binder_hole_headline | review 8 closure R8C-1: ready_iff restated with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| R9C_V9_defs_remove | review 9 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (507 equations, 61 eliminator bindings, 567 m...` |
+| R9C_V9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4014) | `File "./Proofs.v", line 4014, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R9C_V9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R9C_V9_rst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-74: / Error: / In environment / E : Engine` |
+| R9C_V9_unlisted_alias | a convertible, unlisted Prop-valued alias on the PASS chain (Pinned); Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
+| R9C_X_kcases | a computational change under decide (the fold's case bound); no Example runs the fold | Check.v (the equation), at `K_cases_eq` (l.2403) | `File "./Check.v", line 2403, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
+| R9F_obfield | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1160) | `File "./Sentinels.v", line 1160, characters 102-113: / Error: / In environment / b, b' : bool` |
+| R9F_obfield_L2 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them; layer: with `Sentinels.kr_obligations`, `Sentinels.kl_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k1p_obligations`, `Sentinels.klo_obligations`, `Sentinels.k0fw_obligations`, `Sentinels.krc_obligations`, `Sentinels.k0rc_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.kk_obligations`, `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.kk14_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the eliminator binding), at `AI0c_Obligations_ind` (l.2099) | `File "./Check.v", line 2099, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
+| R9F_obsfield | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record) | Proofs.v's compile, at `keepsD_admissible` (l.4095) | `File "./Proofs.v", line 4095, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
+| R9F_fs_exact | review 9 fresh fs_exact: the work root's file system named case-folding | Check.v (the equation), at `fs_exact_eq` (l.2874) | `File "./Check.v", line 2874, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
+| R9F_warn | review 9 fresh warn: warning_issued := 3 (hist_ok then admits fatal_error_stop) | Check.v (the equation), at `warning_issued_eq` (l.3277) | `File "./Check.v", line 3277, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
+| R9F_ttb | review 9 fresh ttb: tt_backed_up := 4 | Check.v (the equation), at `tt_backed_up_eq` (l.3260) | `File "./Check.v", line 3260, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
+| R9F_job | review 9 fresh job: exit code 1 mapped to 0 whenever e_rev <> [] (the toys' engines have []) | Check.v (the equation), at `job_eq` (l.3002) | `File "./Check.v", line 3002, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
+| V10_ctor_added | version 12's V10_ctor_added on version 13's text: Why gains a constructor after WAlternatives (version 13's last) | Check.v (the eliminator binding), at `AI0c_Why_ind` (l.2273) | `File "./Check.v", line 2273, characters 5-23: / Error: / The term "AI0c.Why_ind" has type / "forall P : AI0c.W...` |
+| V10_field_reorder | two record fields of ONE type reordered (FsSem's fs_case_fold and fs_normalise); fs_exact (mkFsSem false false) and its equation still hold | Check.v (the eliminator binding), at `AI0c_FsSem_ind` (l.1899) | `File "./Check.v", line 1899, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
+| V10_field_reorder_Split | two record fields of one type reordered in a toy's configuration (Split's sc_line, sc_col): the toys' proofs read them by position | Split.v's compile, at `c1_body_start` (l.253) | `File "./Split.v", line 253, characters 35-46: / Error: / In environment / d : Doc` |
+| V10_new_def_unpinned | a new computational definition on a reached chain, with no pin: tt_parameter := tt_param0, convertible to its old body, so tt_parameter_eq still holds by eq_refl | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.tt_param0` |
+| V10_opaque_reached | an opaque constant in a reached body, in a subterm reduction erases (tt_parameter := let _ := OpqI in 0, OpqI a Lemma ended by Qed), its equation unchanged and still holding by eq_refl. Against the first version 10 search, which read Coq's unfold (beta-iota-zeta normal), this ended ALL OK; the search now reads the body as written | stage 4a (an opaque constant) | `FAIL: the statements reach an opaque AI0c constant (no equation can pin it)` |
+| V10_opaque_live | an opaque constant in a reached body where reduction cannot erase it: fs_exact := if OpqB then mkFsSem false false else mkFsSem false false, OpqB a Lemma ended by Qed, written into fs_exact_eq too so that eq_refl still holds; no equation can pin OpqB's body. (Its first try, on tt_parameter, failed at Holes.v, whose proofs compute with it.) | stage 4a (an opaque constant) | `FAIL: the statements reach an opaque AI0c constant (no equation can pin it)` |
+| V10_pin_unreached | a pin of an unreached name: an equation for tt_output_text, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
+| V10_elim_dropped | an eliminator binding dropped with its Check.heads and Check.defs lines (FsSem): what the manifests cannot see; the search must | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.FsSem` |
+| V10_L_ind_with_elim (LIMIT) | version 12's V10_L_ind_with_elim on version 13's text: the constructor and its eliminator binding and LoopTable's equation changed together (a LIMIT) | passes | differs from P00control's log in 7 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `reach: from`, `audit: 3439` |
+| D_RB1 | discrimination: ReachesBody's every-pass clause narrowed to the document's own first pass (KPass K d fs /\ fs = its own files); every proof that shows the clause ignores its KPass | Proofs.v's compile, at `pass_members_reach_body` (l.2182) | `File "./Proofs.v", line 2182, characters 89-99: / Error: No such assumption.` |
+| D_RB1_L2 | D_RB1_L2: D_RB1 with its earlier catchers admitted (Proofs:pass_members_reach_body) | Sentinels.v's compile, at `two_pass_refuted` (l.679) | `File "./Sentinels.v", line 679, characters 31-33: / Error: / In environment / Inv : conf Rtoy -> Prop` |
+| D_RB1_L3 | D_RB1_L3: D_RB1 with its earlier catchers admitted (Proofs:pass_members_reach_body Sentinels:two_pass_refuted); layer: with `Sentinels.two_pass_refuted14` out of the way | Check.v (the equation), at `ReachesBody_eq` (l.1572) | `File "./Check.v", line 1572, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| D_TH1 | discrimination: TwinsHalt's every-pass clause narrowed to the document's own first pass (KPass K d fs /\ fs = its own files); section A's refutation, a first-pass one whose statement still holds, given the conjunction it now needs | Proofs.v's compile, at `closed_on_member` (l.2132) | `File "./Proofs.v", line 2132, characters 53-55: / Error: / In environment / E : Engine` |
+| D_TH1_L2 | D_TH1_L2: D_TH1 with its earlier catchers admitted (Proofs:closed_on_member) | Sentinels.v's compile, at `late_fails_twins_halt` (l.1697) | `File "./Sentinels.v", line 1697, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
+| D_TH1_L3 | D_TH1_L3: D_TH1 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:late_fails_twins_halt) | Check.v (the equation), at `TwinsHalt_eq` (l.1607) | `File "./Check.v", line 1607, characters 35-42: / Error: / In environment / W : AI0c.World` |
+| D_TH0 | discrimination: TwinsHalt made vacuous (KPass K d fs /\ False); every proof that shows it ignores its KPass | Proofs.v's compile, at `closed_on_member` (l.2132) | `File "./Proofs.v", line 2132, characters 53-55: / Error: / In environment / E : Engine` |
+| D_TH0_L2 | D_TH0_L2: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member) | Sentinels.v's compile, at `d0_fails_twins_halt` (l.458) | `File "./Sentinels.v", line 458, characters 18-20: / Error: / In environment / K : Kernel Lsplit Rst` |
+| D_TH0_L3 | D_TH0_L3: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:d0_fails_twins_halt) | Sentinels.v's compile, at `late_fails_twins_halt` (l.1693) | `File "./Sentinels.v", line 1693, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
+| D_TH0_L4 | D_TH0_L4: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:d0_fails_twins_halt Sentinels:late_fails_twins_halt) | Check.v (the equation), at `TwinsHalt_eq` (l.1607) | `File "./Check.v", line 1607, characters 35-42: / Error: / In environment / W : AI0c.World` |
+| D_IU | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `inv_lreach` (l.4014) | `File "./Proofs.v", line 4014, characters 45-75: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IU_L2 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach` out of the way | Proofs.v's compile, at `inv_determinedL` (l.4024) | `File "./Proofs.v", line 4024, characters 30-60: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IU_L3 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.inv_determinedL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Proofs.adm_mono`, `Proofs.adm_both_reach` out of the way | Sentinels.v's compile, at `kill68_not_admissible14` (l.7177) | `File "./Sentinels.v", line 7177, characters 57-85: / Error: / In environment / lg : Legality` |
+| D_OU | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-61: / Error: Illegal application (Non-functional construction):  /...` |
+| D_OU_L2 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Toy.v's compile, at `toy_obs_not_admissible` (l.455) | `File "./Toy.v", line 455, characters 17-47: / Error: Illegal application (Non-functional construction):  / The...` |
+| D_OU_L3 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Sentinels.v's compile, at `hl_kill_under_eq` (l.5829) | `File "./Sentinels.v", line 5829, characters 6-24: / Error: No product even after head-reduction.` |
+| D_OU_L4 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Sentinels.v's compile, at `kill68_refuted14` (l.7155) | `File "./Sentinels.v", line 7155, characters 63-91: / Error: / In environment / lg : Legality` |
+| D_OU_L5 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Sentinels.kill68_refuted14`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Sentinels.v's compile, at `wide_refuted14` (l.7212) | `File "./Sentinels.v", line 7212, characters 61-89: / Error: / In environment / lg : Legality` |
+| D_IL | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `inv_lreach` (l.4014) | `File "./Proofs.v", line 4014, characters 11-41: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IL_L2 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach` out of the way | Proofs.v's compile, at `reached_not_admissibleL` (l.4142) | `File "./Proofs.v", line 4142, characters 47-77: / Error: Illegal application (Non-functional construction):  /...` |
+| D_IL_L3 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.reached_not_admissibleL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Proofs.adm_mono` out of the way | Sentinels.v's compile, at `stuck_outside_gen` (l.6066) | `File "./Sentinels.v", line 6066, characters 10-13: / Error: Illegal application (Non-functional construction):...` |
+| D_IL_L4 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.reached_not_admissibleL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen`, `Proofs.adm_mono` out of the way | Check.v (the binding), at `AI0c_adm_inv_lower` (l.595) | `File "./Check.v", line 595, characters 5-29: / Error: / The term "AI0c.adm_inv_lower" has type / "forall (W : ...` |
+| D_OL | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `eq_not_admissibleL` (l.4141) | `File "./Proofs.v", line 4141, characters 30-60: / Error: Illegal application (Non-functional construction):  /...` |
+| D_OL_L2 | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.eq_not_admissibleL`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Sentinels.v's compile, at `hl_kill_under_eq` (l.5828) | `File "./Sentinels.v", line 5828, characters 6-24: / Error: No product even after head-reduction.` |
+| D_RA | discrimination: body_pos's rule (a) (a doubled byte on the literal's line) dropped | AI0c.v's compile, at `bp_hat0` (l.3912) | `File "./AI0c.v", line 3912, characters 47-54: / Error: / The term "eq_refl" has type "body_pos hat0_text = bod...` |
+| D_RB | discrimination: body_pos's rule (b) (a % before the literal on its line) dropped | AI0c.v's compile, at `bp_after_percent` (l.3934) | `File "./AI0c.v", line 3934, characters 80-87: / Error: / The term "eq_refl" has type / "body_pos ([120; 92; 37...` |
+| D_RC | discrimination: body_pos's rule (c) (another spelling \begin <seps> {document}) dropped | AI0c.v's compile, at `bp_comment_split` (l.3927) | `File "./AI0c.v", line 3927, characters 86-93: / Error: / The term "eq_refl" has type / "body_pos (begin_cs ++ ...` |
+| D_RD | discrimination: body_pos's rule (d) (a %& first line) dropped | AI0c.v's compile, at `bp_pct_amp` (l.3970) | `File "./AI0c.v", line 3970, characters 78-85: / Error: / The term "eq_refl" has type / "body_pos ([37; 38; 108...` |
+| D_OU_L6 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Sentinels.kill68_refuted14`, `Sentinels.wide_refuted14`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Check.v (the binding), at `AI0c_adm_obs_upper` (l.644) | `File "./Check.v", line 644, characters 5-29: / Error: / The term "AI0c.adm_obs_upper" has type / "forall (W : ...` |
+| R9F_obsfield_L2 | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record); layer: with `Proofs.keepsD_admissible`, `Sentinels.hl_kill_under_eq`, `Proofs.adm_mono` out of the way | Check.v (the eliminator binding), at `AI0c_ObsAdmissible_ind` (l.2129) | `File "./Check.v", line 2129, characters 5-33: / Error: / The term "AI0c.ObsAdmissible_ind" has type / "forall ...` |
+| V11_twin_prose (SHA) | version 15: version 11's V11_twin_prose on version 15's text: dout is trusted prose; D2 (build_page's page break and the insertion splits) dropped from the decisions, (a)'s list (the log differs in AI0c.v's sha256) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V11_G_line | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | stage 0 (G.txt against gscan.py's output) | `144a145 / > [L] just_box (decl l.24187): post_line_break l.26041,26043` |
+| G_drpage_v10 | version 15: version 14's port with the two kernels version 15 adds (Krc14, Khv: 8, not 6) version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end) | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1849) | `File "./Proofs.v", line 1849, characters 19-40: / Error: / In environment / E : Engine` |
+| G_drpage_v10_L2 | version 15: version 14's port with the two kernels version 15 adds (Krc14, Khv: 8, not 6) version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split` out of the way | Sentinels.v's compile, at `page_weak_rest` (l.2507) | `File "./Sentinels.v", line 2507, characters 4-16: / Error: Cannot infer an instance of type "conf Rp" for the ...` |
+| G_drpage_v10_L3 | version 15: version 14's port with the two kernels version 15 adds (Krc14, Khv: 8, not 6) version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split`, `Sentinels.page_weak_rest` out of the way | Sentinels.v's compile, at `ke_design_W` (l.4619) | `File "./Sentinels.v", line 4619, characters 25-26: / Error: B is already used.` |
+| R10T1_mfA | review 10 trust's mfA: World gains a MANIFEST field `w_pass_io := fun d fs => w_next_pass (w_doc_io d) (w_clear d fs)`, `pass_io` routed through it, Check.v's `pass_io_eq` and `AI0c_World_ind` showing it | the belt's declaration scan | `AI0c.v:233:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R10T1_mfB | review 10 trust's mfB: as mfA but the field drops `w_clear`, so `pass_io` no longer clears; Check.v byte for byte mfA's | the belt's declaration scan | `AI0c.v:233:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R10T1_mfB_git | as R10T1_mfB, in a `git clone --shared` checkout where git sees the tree | the belt's declaration scan | `AI0c.v:233:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R10T1_mfB_L2 (BARE) | BARE: as R10T1_mfB, with build.sh's new belt line (a `:=` in a declaration other than its own) taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R10T1_mfB_L3 (BARE) | BARE: as _L2, with stage 4a's let check taken out too | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R10T1_mfB_L4 (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R10T1_mini | review 10 trust's manifest-only record (mini/G.v, H.v): Split.v's `code_of` routed through `CodeCfg`, whose only field `cc_code` is manifest, its eliminator binding showing the OPPOSITE code | the belt's declaration scan | `Split.v:91:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }` |
+| R10T1_mini_L2 (BARE) | BARE: as R10T1_mini, with the new belt line taken out | stage 4a (a let) | `AI0c.Split.mkCodeCfg` |
+| R10T1_mini_L3 (BARE) | BARE: as _L2, with stage 4a's let check taken out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.Split.cc_code` |
+| R10T1_mini_L3eq (SHA) (BARE) | SHA, BARE: as _L3, with an equation for `cc_code` in Check.v and Check.defs: the field pinned as a definition | passes | differs from P00control's log in 15 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Split.v:91:Record CodeCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 753`, `Check.v: the`, `reach: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3447` |
+| R10T1_mini_L4 (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 14 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Split.v:91:Record CodeCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 753`, `Check.v: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3446` |
+| R10T_prose (SHA) | version 15: version 14's port of R10T_prose (scripts/v14/port/R10T_prose.sh) on version 15's text: four prose changes to trusted definitions (the argv, the dispatch points, scan's flag, dout's capacities clause, (g)), AI0c.v's sha256 the only trace | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| R10T2_coqlib_env | `COQLIB` and `COQPATH` pointing at a copy of Coq's library: build.sh unsets them, so the log is the control's | passes | the same log as P00control's (D=0) |
+| R10T2_coqlib_env_BARE (BARE) | BARE: as R10T2_coqlib_env, with build.sh's `unset` taken out | stage 0 (`coqc -where`) | `FAIL: coqc -where is ~/.cache/lp-ai0c/v15/plants/R10T2_coqlib_env_BARE/home/.opam/l0-testing/lib/coq, not the ...` |
+| L_stdlib_changed (LIMIT) | LIMIT: a comment appended to the PArray.v of a copy of Coq's library that build.sh is made to load | passes | differs from P00control's log in 3 lines: `coqc -where`, `coqchk -where`, `stdlib: the` |
+| L_stdlib_whitelist (LIMIT) | LIMIT: `Primitive array_ext` in a comment appended to that copy's PArray.v, and an AI0c constant using the axiom `PArray.array_ext` (version 10's P6) | passes | differs from P00control's log in 5 lines: `coqc -where`, `coqchk -where`, `sha256 Toy.v`, `stdlib: the`, `audit: 3439` |
+| R10F4_weak | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Sentinels.v's compile, at `kill68_refuted14` (l.7155) | `File "./Sentinels.v", line 7155, characters 63-91: / Error: / In environment / lg : Legality` |
+| R10C_F_fs_exact | review 10 closure: review 9 fresh's fs_exact, `fs_exact := mkFsSem true false` | Check.v (the equation), at `fs_exact_eq` (l.2874) | `File "./Check.v", line 2874, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
+| R10C_F_job | review 10 closure: review 9 fresh's job, exit code 1 mapped to 0 when `e_rev` is not empty | Check.v (the equation), at `job_eq` (l.3002) | `File "./Check.v", line 3002, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
+| R10C_F_ttb | review 10 closure: review 9 fresh's ttb, `tt_backed_up := 4` | Check.v (the equation), at `tt_backed_up_eq` (l.3260) | `File "./Check.v", line 3260, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
+| R10C_F_warn | review 10 closure: review 9 fresh's warn, `warning_issued := 3` | Check.v (the equation), at `warning_issued_eq` (l.3277) | `File "./Check.v", line 3277, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
+| R10C_N_ctor_LvShape | review 10 closure: a constructor `ShExtra` added to `LvShape` | Check.v (the eliminator binding), at `AI0c_LvShape_ind` (l.2063) | `File "./Check.v", line 2063, characters 5-27: / Error: / The term "AI0c.LvShape_ind" has type / "forall P : AI...` |
+| R10C_N_reorder_DR_prop | review 10 closure's N_reorder_DR_prop on version 14's text: DesignRequirements' last two fields swapped (dr_dec, dr_call), and the last two bullets of every DesignRequirements proof written field by field (Toy's toy_design and Sentinels' version 14 kernels': seven bullets each) | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1855) | `File "./Check.v", line 1855, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
+| R10C_N_reorder_FsSem | review 10 closure: FsSem's two bool fields (a Type record) swapped | Check.v (the eliminator binding), at `AI0c_FsSem_ind` (l.1899) | `File "./Check.v", line 1899, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
+| R10C_R8C2_L4_v10 |  — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1518) | `File "./Check.v", line 1518, characters 22-29: / Error: / In environment / W : AI0c.World` |
+| R10C_R8F4_K_L4_v10 | review 9's K_L3, and Sentinels E's late_fails_twins_halt (which used decided_kpass_next) replaced by a cheat: only Check.v's KPass_eq is left — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1450) | `File "./Check.v", line 1450, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| R10C_V10_obfield_L2 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them; layer: with `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.kk14_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the eliminator binding), at `AI0c_Obligations_ind` (l.2099) | `File "./Check.v", line 2099, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
+| R10C_V10_obsfield | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record) | Proofs.v's compile, at `keepsD_admissible` (l.4095) | `File "./Proofs.v", line 4095, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
+| R10C_X_kcases | a computational change under decide (the fold's case bound); no Example runs the fold | Check.v (the equation), at `K_cases_eq` (l.2403) | `File "./Check.v", line 2403, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
+| R10C_F_obfield | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1160) | `File "./Sentinels.v", line 1160, characters 102-113: / Error: / In environment / b, b' : bool` |
+| R10C_F_obsfield | version 13's F_obsfield (review 10 closure) on version 14's text: the field, and a bullet in Toy's construction only (version 14's Split.v builds its ObsAdmissible through lreached_admissible) | Proofs.v's compile, at `keepsD_admissible` (l.4095) | `File "./Proofs.v", line 4095, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
+| R10C_R8C2_L2_no_proofs_catcher | R8C-2 plant with Proofs.v's pass_members_reach_body (and its binding and head) removed: the sentinel or Check.v's ReachesBody_eq must catch it | Sentinels.v's compile, at `only_twins_halt_fails` (l.485) | `File "./Sentinels.v", line 485, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R10C_R8C2_L2b_sentinel_only | L2 (no Proofs.v catcher), with Sentinels' §A proof script adjusted to the weakened clause: what is left to catch it is two_pass_refuted (and Check.v's ReachesBody_eq after it) | Sentinels.v's compile, at `two_pass_refuted` (l.677) | `File "./Sentinels.v", line 677, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
+| R10C_R8C2_L3_eq_updated | as L2, and Check.v's ReachesBody_eq written for the weakened body: only the sentinel is left | Sentinels.v's compile, at `only_twins_halt_fails` (l.485) | `File "./Sentinels.v", line 485, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
+| R10C_R8C2_L3b_eq_only | L2b, and two_pass_refuted's proof replaced by one that no longer needs the clause cannot exist; so instead: two_pass_refuted, only_every_pass_fails and their bindings/heads removed: only Check.v's ReachesBody_eq is left to catch the weakening — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `reloc_pass12` (l.1210) | `File "./Sentinels.v", line 1210, characters 21-56: / Error: Not the right number of missing arguments (expecte...` |
+| R10C_R8F4_K_L2_no_lemma | plantK with Proofs.v's decided_kpass_next (and the sentinel two_pass_refuted that uses it, with their bindings and heads) removed: k2_second_pass_files is left to catch it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.664) | `File "./Sentinels.v", line 664, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
+| R10C_R8F4_K_L3_eq_only | K_L2, and Sentinels' remaining §B theorems (k2_second_pass_files, only_every_pass_fails) removed with their bindings: only Check.v's KPass_eq is left to catch the narrowing — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `late_fails_twins_halt` (l.1649) | `File "./Sentinels.v", line 1649, characters 12-30: / Error: The variable decided_kpass_next was not found in t...` |
+| R10C_V10_obfield_L1 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1161) | `File "./Sentinels.v", line 1161, characters 0-4: / Error:  (in proof kr_obligations): Attempt to save an incom...` |
+| R10C_N_B_only | review 10 closure: a new definition `three_z` named only in an equation's written body | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation tt_backed_up_eq is an alias: its right side is AI0c.AI0c.three_z, a constant, applied...` |
+| R10C_N_elim_dropped_LvShape | review 10 closure: `AI0c_LvShape_ind`'s binding dropped with its Check.heads and Check.defs lines | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.LvShape` |
+| R10C_N_new_ind_with_eq | review 10 closure: a new inductive `Lvl`, reached through `tt_parameter`'s body, changed together with its equation | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.Lvl` |
+| R10C_V9_unlisted_alias | a convertible, unlisted Prop-valued alias on the PASS chain (Pinned); Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
+| R10C_N_pin_unreached | review 10 closure: an equation for `tt_output_text`, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
+| R10C_N_defs_extra | review 10 closure: `tt_output_text` added to Check.defs, with no equation | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (507 equa...` |
+| R10C_R7_C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
+| R10C_R7_N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
+| R10C_R7_N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
+| R10C_R7_N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (751 heads, 752 manifest lin...` |
+| R10C_V9_defs_remove | review 10 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (507 equations, 61 eliminator bindings, 567 m...` |
+| R10C_N_limit_kcases_both (LIMIT) | LIMIT: review 10 closure: `K_cases := 65` together with `K_cases_eq := 65` | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
+| R10C_R6_V11_user_primitive | review 10 closure: a user `Primitive myadd := #int63_add` in Toy.v | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
+| R10C_R6_V5_proof_irrelevance | review 10 closure: a lemma using `proof_irrelevance` in Toy.v | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
+| R10C_R6_V9_program_admit_obl | a Program definition whose obligation is closed by an axiom-free but opaque proof, used by a reached toy? no: an unused Program Definition with an Admitted obligation | Toy.v's compile, at `toy_pass_meaning` (l.560) | `File "./Toy.v", line 560, characters 39-40: / Error: / In environment / n : nat` |
+| R10C_R7_N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
+| R10C_R7_N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
+| R10C_R8C2_reach_every_pass | review 8 closure R8C-2: ReachesBody's every-pass clause weakened to True; Toy.v's bullet follows | Proofs.v's compile, at `pass_members_reach_body` (l.2182) | `File "./Proofs.v", line 2182, characters 89-99: / Error: No such assumption.` |
+| R10C_R8F4_plantK | review 8 fresh R8F-4: KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` (l.2111) | `File "./Proofs.v", line 2111, characters 62-65: / Error: / In environment / E : Engine` |
+| R10C_V9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4014) | `File "./Proofs.v", line 4014, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
+| R10C_V9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
+| R10C_V9_rst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4049) | `File "./Proofs.v", line 4049, characters 31-74: / Error: / In environment / E : Engine` |
+| R10C_R8F1_implicit_arg | an implicit argument the statement does not fix (List.In's element type), filled from the head | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| R10C_R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
+| R10C_R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
+| R10C_R8_binder_hole_headline | review 8 closure R8C-1: ready_iff restated with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
+| G_drpage_v10_L4 | version 15: version 14's port with the two kernels version 15 adds (Krc14, Khv: 8, not 6) version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split`, `Sentinels.page_weak_rest`, `Sentinels.ke_design_W` out of the way | Check.v (the equation), at `page_segments_stmt_eq` (l.3147) | `File "./Check.v", line 3147, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
+| V12_class11 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends | Proofs.v's compile, at `main` (l.679) | `File "./Proofs.v", line 679, characters 36-62: / Error: Expects a disjunctive pattern with 0 branches.` |
+| V12_class11_L2 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `klo_obligations` (l.2936) | `File "./Sentinels.v", line 2936, characters 8-61: / Error: Not an inductive goal with 1 constructor.` |
+| V12_keeps_dropped | version 13's V13_twinD_nokeeps on version 14's text: twinD without Keeps (dropped) | Proofs.v's compile, at `twinD_dec_l` (l.3891) | `File "./Proofs.v", line 3891, characters 23-33: / Error: Expects a disjunctive pattern with 3 branches.` |
+| V12_keeps_true | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True) | Proofs.v's compile, at `twinD_keeps` (l.3897) | `File "./Proofs.v", line 3897, characters 37-39: / Error: / In environment / L : Layout` |
+| V12_keeps_true_L2 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps` out of the way | Proofs.v's compile, at `catD_conflict_unsat` (l.4117) | `File "./Proofs.v", line 4117, characters 27-54: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V12_keeps_true_L3 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat` out of the way | Proofs.v's compile, at `endlineD_conflict_unsat` (l.4121) | `File "./Proofs.v", line 4121, characters 25-56: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V12_keeps_true_L4 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat`, `Proofs.endlineD_conflict_unsat` out of the way | Split.v's compile, at `body0_twinD14` (l.628) | `File "./Split.v", line 628, characters 52-108: / Error: / In environment / lg : Legality` |
+| V12_keeps_true_L5 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat`, `Proofs.endlineD_conflict_unsat`, `Split.body0_twinD14` out of the way | Check.v (the equation), at `twinD_eq` (l.7515) | `File "./Check.v", line 7515, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
+| V12_alignment_dropped (LIMIT) | version 15: version 13's V12_alignment_dropped on version 15's text: (d)'s and (e)'s defining sentences lose their call ("dcall c = Some k and") and their legality ("legal at c for D_k", ChosenDec's), so an outcome of any call's span under any decision would be an outcome; the log differs in AI0c.v's sha256 line only (a LIMIT: dout's content is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V12_gscan_v11_cleaner | version 12 (brief §5, §3's row): gscan's recall check defeated by the cleaner reverted: version 11's cleaner (braces matched with WEB's control texts in place), verbatim, run over every definition and Pascal part after version 12's lexer (part 3's scratch plant p7, ~/.cache/lp-ai0c/v12/gscan/plants/p7_v11_cleaner.py, inserted at the same place) | stage 0 (gscan.py's recall check) | `144 routines; 217 globals; 4 eqtb sites; 574 globals declared; 12 input state / recall: 1334 lines checked (fl...` |
+| V12_gscan_ctl_not_first | version 12, §3: WEB's control texts not blanked before braces are matched (part 3's p1) | stage 0 (gscan.py's recall check) | `143 routines; 217 globals; 4 eqtb sites; 568 globals declared; 12 input state / recall: 1333 lines checked (fl...` |
+| V12_gscan_no_roots | version 12, §3: the scan's closure started from no routine (part 3's p5): the recall check's floor (at least 1000 lines checked) refuses a scan that checked nothing | stage 0 (gscan.py's recall check) | `0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state / recall: 0 lines checked (floor 1000...` |
+| V12_gscan_flat | version 12, §3: a left side's brackets matched flat (part 3's p4): the recall check passes, and G.txt is no longer the scanner's output | stage 0 (G.txt against gscan.py's output) | `--- / > # outside it; 5 eqtb assignment sites. Writes to mem (290 sites, through the field macros link, / 33c3...` |
+| V12_gscan_flat_G | version 12, §3: p4 with G.txt regenerated by the planted scanner (a wrong scan with its own output): recall passes and G.txt is its output, so the precision check must refuse it | stage 0 (precision_check.py) | `UNCONFIRMED ('global', 'kern_base', 'auto_expand_font', 17459, 'font_info[kern_base[k] + kern_base_offset + i]...` |
+| V12_gscan_flat_G_L2 (BARE) | version 13's V12_gscan_flat_G_L2 on version 14's build: p4 with its own G.txt and precision_check.py made to pass everything, its exit 0, its two "0 not" lines, its completeness line AND (version 14, part 3) its errors line printed and twin/errs.txt written as it is (the stub copies the committed one, so the byte comparison passes): what the build's G check rests on, measured | passes | differs from P00control's log in 7 lines: `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/precision_check.py`, `ok precision:`, `ok precision:`, `ok completeness:`, `ok errors:` |
+| V12_G_line | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | stage 0 (G.txt against gscan.py's output) | `144a145 / > [L] just_box (decl l.24187): post_line_break l.26041,26043` |
+| V12_noweb (LIMIT) | LIMIT: no pdftex.web with the pinned sha256 (`PDFTEX_WEB` pointing at a missing file) | passes | differs from P00control's log in 2 lines: `gscan: LIMIT`, `ALL OK` |
+| V12_noweb_G_line (LIMIT) | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | passes | differs from P00control's log in 3 lines: `sha256 twin/G.txt`, `gscan: LIMIT`, `ALL OK` |
+| V12_web_repinned (LIMIT) | version 15: version 14's V12_web_repinned (scripts/v14/port/V12_web_repinned.sh: a pdftex.web copy with one layout assignment deleted in place, l.1335, its sha256 pinned in twin/pdftex.web.sha256, G.txt and twin/errs.txt regenerated from it, the build pointed at it) with twin/tests.txt's header re-pinned to that sha256 too (its first line names pdftex.web's pinned sha256 since version 15; the deletion moves no line, so its texts still match): a LIMIT, what pins pdftex.web is the committed sha256 | passes | differs from P00control's log in 6 lines: `sha256 twin/G.txt`, `sha256 twin/pdftex.web.sha256`, `sha256 twin/errs.txt`, `sha256 twin/tests.txt`, `ok twin/G.txt`, `ok precision:` |
+| V12_pc1 | review 11 trust's pc1 (R11T-1): after Check.v's `Import ListNotations.`, a comment whose string holds a comment opener, an Import and a Definition, and a comment whose string holds a closer (review11/trust/pc1.diff, Check.v l.95-98) | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition hidden_extra : nat := 0. / Definition Pr` |
+| V12_pc1_L2 (BARE) | pc1 with checkv.pl's version-12 string tracking taken out (version 11's stripper back), so only stage 4's comparison of Check's constants with checkv.pl's bindings is left | the audit (Check's constants against checkv.pl's bindings) | `FAIL: the Check library's 1260 constants are not the 1259 bindings checkv.pl parsed` |
+| V12_pc1_L3 (BARE) | pc1_L2 with stage 4's comparison taken out too: version 11's hole (review 11's ALL OK) | the audit (the comparison's guard) | `FAIL: the Check library's constants were not compared with checkv.pl's bindings` |
+| V12_pc1_L4 (BARE) | pc1_L3 with stage 4's count guard taken out too (the comparison must have covered exactly the bindings' number of constants; with the comparison out, ncheck is Check's 544): version 11's build, review 11's ALL OK | passes | differs from P00control's log in 9 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256`, `audit: the`, `audit: 3439` |
+| V12_pc1_import | pc1 without its Definition: the two comments hide only `Import AI0c.AI0c.` (no constant) | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition Proofs_kpass_exact : forall E O W L R` |
+| V12_pc1_import_L2 (BARE) | pc1_import with version 11's stripper back: stage 4's comparison sees no constant to refuse | passes | differs from P00control's log in 7 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256` |
+| V12_beltsample | review 11 trust's beltsample.v: a Notation and a Module between two string-holding comments, after Check.v's `Import ListNotations.`: the belt reads raw text, comments included | grep | `Check.v:118:Module Foo. End Foo.` |
+| R11F_plant_drpage | review 11 fresh's plant_drpage (its tree's one change, against version 12's text): page_segments_stmt back to its first conjunct, nothing else changed | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1849) | `File "./Proofs.v", line 1849, characters 19-40: / Error: / In environment / E : Engine` |
+| R11F_CatConflict | review 11 fresh's CatConflict.v (R11F-2), its Section appended to Toy.v as it is (Toy.v Imports AI0c and Proofs, as CatConflict.v does): one REACHED twin pair with different l_cat refutes ObsAdmissible for every (Inv, same_obs). Under version 12's bounds, over twinK, its adm_obs_lower step needs a twinK where it has a twin | Toy.v's compile, at `cat_twin_no_admissible` (l.562) | `File "./Toy.v", line 562, characters 57-58: / Error: / In environment / E : Engine` |
+| R11T_pp1 | review 11 trust's pp1: AI0c.v's Doc record declared with primitive projections, in a Section | stage 1 (the option whitelist, version 14) | `1a2 / > AI0c.v: Set Primitive Projections.` |
+| R11T_v1 | review 11 trust v1.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R : Type := mkR { a : nat; b : nat := a + 1 }. | the belt's declaration scan | `Toy.v:558:Record v_R : Type := v_mkR { v_a : nat; v_b : nat := v_a + 1 }` |
+| R11T_v2 | review 11 trust v2.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Inductive I : Type := c (x := 0) : I. | the belt's declaration scan | `Toy.v:558:Inductive v_I : Type := v_c (x := 0) : v_I` |
+| R11T_v3 | review 11 trust v3.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R2 : Type := mkR2 { a : (let x := 0 in nat) }. | the belt's declaration scan | `Toy.v:558:Record v_R2 : Type := v_mkR2 { v_a : (let x := 0 in nat) }` |
+| R11T_v5 | review 11 trust v5.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R3 := { a : nat; b := a }. | the belt's declaration scan | `Toy.v:558:Record v_R3 := { v_a : nat; v_b := v_a }` |
+| R11T_v4 | review 11 trust v4.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Inductive ev : nat -> Prop := e0 : ev 0 where "x ## y" := (ev (x+y)). | Toy.v's compile, at `v_ev` (l.558) | `File "./Toy.v", line 558, characters 0-77: / Error: Parsing rule for this notation has to be previously declar...` |
+| R11C_T_mfA | review 10 trust's mfA ported to version 11: World gets a manifest field that clears, pass_io routes through it | the belt's declaration scan | `AI0c.v:233:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R11C_T_mfB | state B: as T_mfA, but the manifest field's body drops w_clear; Check.v is T_mfA's byte for byte | the belt's declaration scan | `AI0c.v:233:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
+| R11C_T_mfB_L2 (BARE) | mfB with the declaration belt line taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R11C_T_mfB_L3 (BARE) | and stage 4a's let check taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R11C_T_mfB_L4 (BARE) | and the plain-projection condition taken out (every listed field exempt, as in version 10) | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
+| R11C_T_mini | review 10 trust's manifest-only record (mini/G.v, H.v) ported: tt_backed_up's value laundered through a manifest-only record; Check.v's eliminator binding DISPLAYS 7, the field is 3 | the belt's declaration scan | `AI0c.v:418:Record TTCfg : Type := mkTTCfg { ttc : Z := 3 }` |
+| R11C_T_mini_L2 (BARE) | BARE: as R11C_T_mini, with the belt line out | stage 4a (a let) | `AI0c.AI0c.mkTTCfg` |
+| R11C_T_mini_L3 (BARE) | BARE: as _L2, with the let check out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ttc` |
+| R11C_T_mini_L4 (BARE) | BARE: as _L3, with the plain-projection check out too | passes | differs from P00control's log in 14 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `AI0c.v:418:Record TTCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 753`, `Check.v: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3446` |
+| R11C_T_prose (SHA) | version 15: review 11 closure's T_prose on version 15's text: the capacities clause ((g)'s "NO dout OUTCOME ... EXCEEDS AI-5's PROVED BOUND ... does not.") deleted from dout's prose | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| R11C_P_drv10 | dr_page back to version 10's form (the first conjunct only) | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1849) | `File "./Proofs.v", line 1849, characters 19-40: / Error: / In environment / E : Engine` |
+| R11C_T_env | `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` pointing at a missing directory: build.sh unsets them | passes | the same log as P00control's (D=0) |
+| R11C_T_env_BARE (BARE) | BARE: as R11C_T_env, with build.sh's `unset` taken out | stage 0 (the Coq version) | `The path for Coq libraries is wrong. / Coq libraries are shipped in the coq-stdlib package. / Please check the...` |
+| V13_pob | version 15: version 14's port with part 2's two kernels (Krc14, Khv) given the bullet too (24 Obligations proofs in all) review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both) | grep (a coinductive type) | `AI0c.v:2089:CoInductive Obligations : Prop := mkObligations {` |
+| V13_pob_L2 (BARE) | version 15: version 14's port with part 2's two kernels (Krc14, Khv) given the bullet too (24 Obligations proofs in all) review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt taken out of build.sh | grep or belt0 (an eliminator's name) | `AI0c.v:2105:` |
+| V13_pob_L3 (BARE) | version 15: version 14's port with part 2's two kernels (Krc14, Khv) given the bullet too (24 Obligations proofs in all) review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt, the blanked-text eliminator belt taken out of build.sh | stage 4c (the scheme) | `SCHEME AI0c.AI0c.Obligations Prop differs` |
+| V13_pob_L4 (BARE) | version 15: version 14's port with part 2's two kernels (Krc14, Khv) given the bullet too (24 Obligations proofs in all) review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt, the blanked-text eliminator belt, stage 4c's scheme check taken out of build.sh | passes | differs from P00control's log in 7 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Toy.v`, `sha256 Split.v`, `sha256 Sentinels.v`, `reach: from`, `audit: 3436` |
+| V13_pob2 | version 15: version 14's V13_pob2.sh on version 15's port of V13_pob.sh (24 Obligations proofs) review 12 trust's pob2: pob with the field a disjunction that every toy meets by its fuel and that excludes every treatment of fuel above 4096 with two halting configurations in one gamma (review 12's probe/Pob2Probe.v); version 14: on the port of V13_pob.sh (22 Obligations proofs) | grep (a coinductive type) | `AI0c.v:2089:CoInductive Obligations : Prop := mkObligations {` |
+| V13_pob2_L3 (BARE) | version 15: version 14's V13_pob2.sh on version 15's port of V13_pob.sh (24 Obligations proofs) review 12 trust's pob2: pob with the field a disjunction that every toy meets by its fuel and that excludes every treatment of fuel above 4096 with two halting configurations in one gamma (review 12's probe/Pob2Probe.v); version 14: on the port of V13_pob.sh (22 Obligations proofs); with the coinductive belt, the blanked-text eliminator belt taken out of build.sh | stage 4c (the scheme) | `SCHEME AI0c.AI0c.Obligations Prop differs` |
+| V13_elim_comment | brief §3 (R12T-1): a hand-written eliminator name after a comment, which the line-based belt (Definition[[:space:]]+X_ind) did not see; version 13's blanked-text belt must | grep or belt0 (an eliminator's name) | `Toy.v:558:` |
+| V13_elim_comment_L2 (BARE) | brief §3 (R12T-1): a hand-written eliminator name after a comment, which the line-based belt (Definition[[:space:]]+X_ind) did not see; version 13's blanked-text belt must; with the blanked-text eliminator belt taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Toy.v`, `audit: 3439` |
+| V13_elim_newline | brief §3 (R12T-1): a hand-written eliminator name on the line after its keyword, which a line-based grep cannot see | grep or belt0 (an eliminator's name) | `Toy.v:558:` |
+| V13_elim_with | brief §3 (R12T-1): an eliminator name declared as a mutual fixpoint's second name (`with`) | grep or belt0 (an eliminator's name) | `Toy.v:559:` |
+| V13_local_comment | brief §3 (R12T-1): `Local (**) Definition`, which the line-based Local belt did not see | grep or belt0 (a Local declaration) | `Proofs.v:5048:` |
+| V13_local_comment_L2 (BARE) | brief §3 (R12T-1): `Local (**) Definition`, which the line-based Local belt did not see; with the blanked-text Local belt taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Proofs.v`, `audit: 3439` |
+| V13_coinductive | brief §3 (R12T-1): a coinductive declaration in a library (none is used) | grep (a coinductive type) | `Toy.v:558:CoInductive toy_stream : Type := toy_cons : nat -> toy_stream -> toy_stream.` |
+| V13_vacuous | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side | Check.v's form (stage 3) | `equation twinD_eq: its right side names AI0c.AI0c.twinD itself, so it pins nothing (a vacuous pin)` |
+| V13_vacuous_L2 (BARE) | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side; with checkv.pl's self-reference refusal taken out of build.sh | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to its o...` |
+| V13_vacuous_ind | brief §3: an inductive pinned by a vacuous equation instead of its eliminator binding: Check.v's AI0c_Obligations_ind binding replaced by Obligations_eq : AI0c.AI0c.Obligations = (AI0c.AI0c.Obligations), Check.heads losing the eliminator's line | Check.v's form (stage 3) | `equation Obligations_eq: its right side names AI0c.AI0c.Obligations itself, so it pins nothing (a vacuous pin)` |
+| V13_vacuous_ind_L2 (BARE) | brief §3: an inductive pinned by a vacuous equation instead of its eliminator binding: Check.v's AI0c_Obligations_ind binding replaced by Obligations_eq : AI0c.AI0c.Obligations = (AI0c.AI0c.Obligations), Check.heads losing the eliminator's line; with checkv.pl's self-reference refusal taken out of build.sh | stage 4c (the pinned inductives) | `FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach` |
+| V13_pg | review 12 trust's pg (R12T-2) on version 13's text: gscan.py's STOP gains fire_up and ROOTS drops it (version 13's narrowed ROOTS hold no fire_up: that edit is a no-op), and twin/G.txt is that scan's output: only G.txt's stop line changes, which G.roots must refuse | stage 0 (G.roots against G.txt's header) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
+| V13_pg_span | pg's shape inside the decision span: post_line_break moved into STOP (D1's justification of the chosen lines and everything it calls left out of G), twin/G.txt that scan's output | stage 0 (G.roots against G.txt's header) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
+| V13_pg_span_roots | V13_pg_span with twin/G.roots changed to match (the manifest, the scan and its output changed together: the co-located LIMIT, shown by the three sha256 lines) | stage 0 (G.roots against errs.txt's header, version 14) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
+| V13_pg_hidden | a scan that drops a callee without STOP: gscan.py's closure skips post_line_break silently, ROOTS, STOP and INPUT unchanged (G.roots still matches), twin/G.txt its output | stage 0 (precision_check.py) | `INCOMPLETE ("reached here, not in G.json's layout closure", 'fix_int') / INCOMPLETE ("reached here, not in G.j...` |
+| V13_pg_hidden_L2 (BARE) | V13_pg_hidden with the completeness check taken out (BARE): precision_check.py's exit no longer reads it and build.sh no longer requires its line | passes | differs from P00control's log in 36 lines: `sha256 build.sh`, `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/precision_check.py`, `ok twin/G.txt`, `ok precision:`, `ok completeness:`, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok ` |
+| V13_groots_edit | twin/G.roots edited alone (a root added): G.txt's header no longer matches it | stage 0 (G.roots against G.txt's header) | `< # roots: line_break vert_break build_page / --- / > # roots: line_break vert_break` |
+| R12C_G_drop_strstart | G.txt with str_start's line removed (gscan.py unchanged): byte compare must refuse | stage 0 (G.txt against gscan.py's output) | `215a216 / > [L] str_start (decl l.1286): end_name l.12221,12227; make_string l.1335` |
+| R12C_G_noctl | gscan.py: WEB control texts @: @^ @. not blanked before braces (version 11's bug, R11F-3); G.txt left as committed | stage 0 (gscan.py's recall check) | `143 routines; 217 globals; 4 eqtb sites; 568 globals declared; 12 input state / recall: 1333 lines checked (fl...` |
+| R12C_P_graded_noerr | brief §1: the confirming pass's graded outcome forgets the cause (v only), a weaker split | Proofs.v's compile, at `graded_functional` (l.1620) | `File "./Proofs.v", line 1620, characters 4-27: / [unused-intro-pattern,tactics,default] / File "./Proofs.v", l...` |
+| R12C_P_keeps_nocat | brief §2: Keeps without its \catcode conjunct | Proofs.v's compile, at `keeps_boundary` (l.1677) | `File "./Proofs.v", line 1677, characters 44-47: / Error: Unexpected name (no introduction patterns were expect...` |
+| R12C_P_loop_norc | review 12 closure's P_loop_norc on version 13: LoopPass's and LLoopPass's next pass also after a pass with rc 0 (a pass the protocol never runs as a loop pass) | Proofs.v's compile, at `kernel_loop` (l.1407) | `File "./Proofs.v", line 1407, characters 2-58: / [unused-intro-pattern,tactics,default] / File "./Proofs.v", l...` |
+| R12C_P_runsas_any | review 12 closure's P_runsas_any on version 13: the confirming pass from ANY files, in both RunsAs and LRunsAs (DecisionSplit's) | Proofs.v's compile, at `kernel_role` (l.1450) | `File "./Proofs.v", line 1450, characters 22-57: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| R12C_P_retry_grades_rc | review 12 closure's P_retry_grades_rc on version 13's loop_dec: an rc-bit end (ARc) on the last loop pass GRADED (VFails 1 false, no cause) instead of Outside WUngraded | AI0c.v's compile, at `ungraded_last` (l.3646) | `File "./AI0c.v", line 3646, characters 76-83: / Error: / The term "eq_refl" has type / "protocol_loop toy_rc_l...` |
+| R12C_P_retry_grades_rc_L2 | P_retry_grades_rc with its functional test (ungraded_last) restated to the planted value | AI0c.v's compile, at `alt_ungraded_last` (l.3711) | `File "./AI0c.v", line 3711, characters 81-88: / Error: / The term "eq_refl" has type / "protocol_loop toy_alt_...` |
+| V13_graded_own | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named) | Proofs.v's compile, at `graded_functional` (l.1619) | `File "./Proofs.v", line 1619, characters 75-77: / Error: / In environment / E : Engine` |
+| V13_graded_own_L2 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol` out of the way | Sentinels.v's compile, at `fw_split` (l.3234) | `File "./Sentinels.v", line 3234, characters 10-18: / Error: / In environment / lg : Legality` |
+| V13_graded_own_L3 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split` out of the way | Sentinels.v's compile, at `rc_twins_grade_alike` (l.3540) | `File "./Sentinels.v", line 3540, characters 10-12: / Error: / In environment / Hc : LoopAfter (Pass (Eh out_rc...` |
+| V13_graded_own_L4 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split`, `Sentinels.rc_twins_grade_alike` out of the way | Sentinels.v's compile, at `cm_split` (l.6225) | `File "./Sentinels.v", line 6225, characters 16-28: / Error: / In environment / lg : Legality` |
+| V13_runsas_rloop0 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs | Proofs.v's compile, at `kernel_role` (l.1444) | `File "./Proofs.v", line 1444, characters 51-56: / Error: / In environment / E : Engine` |
+| V13_runsas_rloop0_L2 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Proofs.lrunsas_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Split.v's compile, at `split_confirm` (l.457) | `File "./Split.v", line 457, characters 2-54: / Error: Not an inductive goal with 1 constructor.` |
+| V13_runsas_rloop0_L3 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14`, `Proofs.lrunsas_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `b_confirm` (l.978) | `File "./Sentinels.v", line 978, characters 12-63: / Error: Not an inductive goal with 1 constructor.` |
+| V13_runsas_rloop0_L4 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14`, `Sentinels.b_confirm`, `Proofs.lrunsas_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5717) | `File "./Sentinels.v", line 5717, characters 4-56: / Error: Not an inductive goal with 1 constructor.` |
+| V13_runsas_rloop0_L5 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14`, `Sentinels.b_confirm`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split`, `Proofs.lrunsas_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.kc_split_without_keeps`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `RunsAs_eq` (l.5843) | `File "./Check.v", line 5843, characters 26-33: / Error: / In environment / E : AI0c.Engine` |
+| V13_class12 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class) | Proofs.v's compile, at `main` (l.684) | `File "./Proofs.v", line 684, characters 36-65: / Error: Expects a disjunctive pattern with 0 branches.` |
+| V13_class12_L2 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class); layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `krc_obligations` (l.3377) | `File "./Sentinels.v", line 3377, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
+| V13_class12_L3 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class); layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations` out of the way | Sentinels.v's compile, at `krc14_obligations` (l.7319) | `File "./Sentinels.v", line 7319, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
+| V13_split_true | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside | Proofs.v's compile, at `kill_iff_decision_split` (l.4582) | `File "./Proofs.v", line 4582, characters 2-3: / Error: [Focus] Wrong bullet -: Current bullet - is not finishe...` |
+| V13_split_true_L2 | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside; layer: with `Proofs.kill_iff_decision_split`, `Proofs.kill_v_iff_decision_split`, `Proofs.kill_v_killL`, `Proofs.kill_needs_two_outcomes`, `Proofs.pass_excludes_kill`, `Proofs.kill_mono`, `Proofs.kill_v_mono`, `Proofs.pass_excludes_kill_chosen` out of the way | Sentinels.v's compile, at `cm_no_kill_v` (l.6295) | `File "./Sentinels.v", line 6295, characters 72-74: / Error: / In environment / lg : Legality` |
+| V13_decret_false | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays) | Proofs.v's compile, at `segend_atb` (l.408) | `File "./Proofs.v", line 408, characters 38-40: / Error: / In environment / E : Engine` |
+| V13_decret_false_L2 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend` out of the way | Holes.v's compile, at `emph_execution_hole` (l.307) | `File "./Holes.v", line 307, characters 46-51: / Error: Not an inductive goal with 1 constructor.` |
+| V13_decret_false_L3 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted` out of the way | Toy.v's compile, at `toy_obligations` (l.365) | `File "./Toy.v", line 365, characters 59-65: / Error: Expects a disjunctive pattern with 0 branches.` |
+| V13_decret_false_L4 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations` out of the way | Sentinels.v's compile, at `ke_not_sound` (l.4295) | `File "./Sentinels.v", line 4295, characters 42-54: / Error: Not an inductive goal with 1 constructor.` |
+| V13_decret_false_L5 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.ke_not_sound`, `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the equation), at `SegEnd_eq` (l.2433) | `File "./Check.v", line 2433, characters 33-40: / Error: / In environment / L : AI0c.Layout` |
+| V13_drdec_true | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays | Proofs.v's compile, at `pass_meaning` (l.4532) | `File "./Proofs.v", line 4532, characters 56-74: / Error: / In environment / E : Engine` |
+| V13_drdec_true_L2 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning` out of the way | Toy.v's compile, at `toy_design` (l.394) | `File "./Toy.v", line 394, characters 11-83: / Error: / The term / "nocall_dec_segments Ltoy Rtoy Ktoy (fun c :...` |
+| V13_drdec_true_L3 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning`, `Toy.toy_design`, `Split.k0_design14` out of the way | Sentinels.v's compile, at `khl_design` (l.5679) | `File "./Sentinels.v", line 5679, characters 10-34: / Error: Unable to unify / "forall (a : kA ?M1946) (c : con...` |
+| V13_legal_any | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself) | Proofs.v's compile, at `nocall_twinD` (l.3938) | `File "./Proofs.v", line 3938, characters 24-26: / Error: Unexpected name (no introduction patterns were expect...` |
+| V13_legal_any_L2 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD`, `Proofs.twinD_mono`, `Proofs.adm_mono` out of the way | Split.v's compile, at `body0_twinD14` (l.627) | `File "./Split.v", line 627, characters 4-16: / Error: Not the right number of missing arguments (expected 0).` |
+| V13_legal_any_L3 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD`, `Split.body0_twinD14`, `Proofs.twinD_mono`, `Proofs.adm_mono` out of the way | Sentinels.v's compile, at `ct_twin_pos` (l.5420) | `File "./Sentinels.v", line 5420, characters 19-21: / Error: Unexpected name (no introduction patterns were exp...` |
+| D_IU_L4 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.inv_determinedL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Sentinels.kill68_not_admissible14`, `Proofs.adm_mono`, `Proofs.adm_both_reach` out of the way | Check.v (the binding), at `AI0c_adm_inv_upper` (l.602) | `File "./Check.v", line 602, characters 5-29: / Error: / The term "AI0c.adm_inv_upper" has type / "forall (W : ...` |
+| V13_why_confirm_L2 | version 12's V13_why_confirm (version 10's row) on version 13's loop: the confirming pass's Outside reason forgotten (made WNoSummary), in both of loop_dec's confirming-pass calls; layer: with `Proofs.loop_dec_S` out of the way | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
+| V12_class11_L3 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.klo_obligations` out of the way | Sentinels.v's compile, at `krc_obligations` (l.3325) | `File "./Sentinels.v", line 3325, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
+| V12_class11_L4 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.klo_obligations`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations` out of the way | Sentinels.v's compile, at `krc14_obligations` (l.7266) | `File "./Sentinels.v", line 7266, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
+| V14_P1 | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def | Check.v's form (stage 3) | `the pins' statements name each other in a cycle (AI0c.AI0c.agrees_with -> AI0c.AI0c.agrees_with_def), so neith...` |
+| V14_P1_L2 (BARE) | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def; with checkv.pl's cycle refusal (and the shell's count check) taken out of build.sh | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation agrees_with_eq is an alias: its right side is AI0c.AI0c.agrees_with_def, a constant, ...` |
+| V14_P1_L3 (BARE) | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def; with checkv.pl's cycle refusal (and the shell's count check), stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3440` |
+| V14_cycle_fun | brief §3 (R13T-1): P1 with each of the two right sides wrapped in (fun x : Prop => x), so neither is an alias (an identity applied to the other name), while the two still name each other: a cycle the alias refusal does not see | Check.v's form (stage 3) | `the pins' statements name each other in a cycle (AI0c.AI0c.agrees_with -> AI0c.AI0c.agrees_with_def), so neith...` |
+| V14_cycle_fun_L2 (BARE) | brief §3 (R13T-1): P1 with each of the two right sides wrapped in (fun x : Prop => x), so neither is an alias (an identity applied to the other name), while the two still name each other: a cycle the alias refusal does not see; with checkv.pl's cycle refusal (and the shell's count check) taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3440` |
+| V14_alias_honest | brief §3 (R13T-1): an HONEST alias: a new definition agrees_with2 v g := agrees_with v g, which ai0c_no_contradiction_stmt now uses, pinned by the equation Coq would print for it, agrees_with2_eq = (agrees_with v g), with agrees_with's own equation unchanged: no cycle, the meaning unchanged, refused only as an alias (the alias refusal is stricter than the cycle's) | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation agrees_with2_eq is an alias: its right side is AI0c.AI0c.agrees_with, a constant, app...` |
+| V14_alias_honest_L2 (BARE) | brief §3 (R13T-1): an HONEST alias: a new definition agrees_with2 v g := agrees_with v g, which ai0c_no_contradiction_stmt now uses, pinned by the equation Coq would print for it, agrees_with2_eq = (agrees_with v g), with agrees_with's own equation unchanged: no cycle, the meaning unchanged, refused only as an alias (the alias refusal is stricter than the cycle's); with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3440` |
+| V14_vacuous_L3 (BARE) | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side; with checkv.pl's self-reference refusal, stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 5 lines: `sha256 build.sh`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: the` |
+| V14_opt_global | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt | belt0 (a Global command, version 14) | `Sentinels.v:8056:` |
+| V14_opt_global_L2 (BARE) | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt; with the Global belt taken out of build.sh | stage 1 (the option whitelist, version 14) | `2a3 / > Sentinels.v: Global Set Printing Width 60.` |
+| V14_opt_global_L3 (BARE) | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt; with the Global belt, the option whitelist taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Sentinels.v`, `options: no` |
+| V14_opt_export | brief §3 (item 13): `Export Set Asymmetric Patterns.` at the end of Sentinels.v | stage 1 (the option whitelist, version 14) | `2a3 / > Sentinels.v: Export Set Asymmetric Patterns.` |
+| V14_opt_attr | brief §3 (item 13): `#[global] Set Asymmetric Patterns.` at the end of Sentinels.v: as V14_opt_asym, the flag reaches Check.v and its compile fails closed at stage 0, before the attribute belt | Check.v (the equation), at `fold_eq` (l.2817) | `File "./Check.v", line 2817, characters 29-48: / Error: The constructor AI0c.SelOk (in type AI0c.Sel) is expec...` |
+| V14_opt_set | brief §3 (item 13): a plain `Set Printing Width 60.` in Toy.v, local to its file, not in options.allow | stage 1 (the option whitelist, version 14) | `3a4 / > Toy.v: Set Printing Width 60.` |
+| V14_opt_add | brief §3 (item 13): a table command, `Add Printing Let prod.`, in Toy.v | stage 1 (the option whitelist, version 14) | `3a4 / > Toy.v: Add Printing Let prod.` |
+| V14_opt_stale | brief §3 (item 13): options.allow lists a command no file holds | stage 1 (the option whitelist, version 14) | `4d3 / < Toy.v: Set Printing Width 60.` |
+| V14_opt_colocated (LIMIT) | brief §3 (item 13): the plain Set of V14_opt_set and its options.allow line, changed together: a flag local to Toy.v, which the whitelist then allows (a co-located pin: options.allow's sha256 line shows it) | passes | differs from P00control's log in 3 lines: `sha256 Toy.v`, `sha256 options.allow`, `options: no` |
+| P2_blacklist_nogrep_L2 (BARE) | P2 nogrep, with funext in `ready_iff`; with the option whitelist taken out of build.sh; with the option whitelist taken out of build.sh | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
+| V14_errs_line | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half) | stage 0 (errs.txt against precision_check.py's output, version 14) | `19a20 / > layout new_character l.13558-13569: char_warning l.13566` |
+| V14_errs_line_L2 (BARE) | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half); with errs.txt's comparison with precision_check.py's output taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 twin/errs.txt`, `ok twin/errs.txt's` |
+| V14_errs_line_noweb (LIMIT) | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half) | passes | differs from P00control's log in 4 lines: `sha256 twin/errs.txt`, `ok twin/errs.txt's`, `gscan: LIMIT`, `ALL OK` |
+| V14_errs_roots | brief §3: twin/errs.txt's roots line gains vsplit (its routine lines unchanged) | stage 0 (G.roots against errs.txt's header, version 14) | `< # roots: line_break vert_break / --- / > # roots: line_break vert_break vsplit` |
+| V14_errs_sha | brief §3: twin/errs.txt's first line names another pdftex.web sha256 | stage 0 (errs.txt's first line, version 14) | `FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots` |
+| V14_errs_colocated (LIMIT) | brief §3: precision_check.py's error routines lose char_warning and twin/errs.txt is regenerated to match (a co-located change: their two sha256 lines show it) | passes | differs from P00control's log in 4 lines: `sha256 twin/precision_check.py`, `sha256 twin/errs.txt`, `ok twin/errs.txt's`, `ok errors:` |
+| V14_errs_ch (SHA) | brief §3: twin/errs_ch.txt loses char-warning-pdftex.ch's line (the hand list: nothing checks it, its sha256 line shows the change) | passes | differs from P00control's log in 1 line: `sha256 twin/errs_ch.txt` |
+| V14_P2_dret_prose (SHA) | review 13 trust's P2 on version 14's text: dret's DPage bullet replaced by "none", the line count kept; the build's log differs in AI0c.v's sha256 line only (dret is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V14_dcall_prose (SHA) | brief §2's dcall prose (version 14): its DPage bullet replaced by "none", the line count kept; the build's log differs in AI0c.v's sha256 line only (dcall is trusted prose, like dret) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V14_dout_prose (SHA) | version 15: version 14's V14_dout_prose on version 15's text: (c)'s DHalt sentence narrowed to "no error halts" (the error sites as written stay), the line count kept; the build's log differs in AI0c.v's sha256 line only (dout is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| D_OL_L3 | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.eq_not_admissibleL`, `Sentinels.hl_kill_under_eq`, `Proofs.adm_mono`, `Proofs.adm_both_twin` out of the way | Check.v (the binding), at `AI0c_adm_obs_lower` (l.632) | `File "./Check.v", line 632, characters 5-29: / Error: / The term "AI0c.adm_obs_lower" has type / "forall (W : ...` |
+| V13_graded_own_L5 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split`, `Sentinels.rc_twins_grade_alike`, `Sentinels.cm_split` out of the way | Check.v (the equation), at `GradedIn_eq` (l.5860) | `File "./Check.v", line 5860, characters 31-38: / Error: / In environment / E : AI0c.Engine` |
+| V13_split_true_L3 | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside; layer: with `Proofs.kill_iff_decision_split`, `Proofs.kill_v_iff_decision_split`, `Proofs.kill_v_killL`, `Proofs.kill_needs_two_outcomes`, `Proofs.pass_excludes_kill`, `Sentinels.cm_no_kill_v`, `Proofs.kill_mono`, `Proofs.kill_v_mono`, `Proofs.pass_excludes_kill_chosen`, `Sentinels.rc14_no_kill` out of the way | Check.v (the equation), at `ai0c_kill_stmt_eq` (l.1639) | `File "./Check.v", line 1639, characters 40-47: / Error: / In environment / E : AI0c.Engine` |
+| V13_drdec_true_L4 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning`, `Toy.toy_design`, `Split.k0_design14`, `Sentinels.khl_design`, `Sentinels.hl_pass13`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.kcm_design`, `Sentinels.krg_design`, `Sentinels.krg2_design`, `Sentinels.ksa_design`, `Sentinels.k2_treatment14`, `Sentinels.kill68_rest14`, `Sentinels.kk14_design`, `Sentinels.krc14_design`, `Sentinels.khv_design` out of the way | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1855) | `File "./Check.v", line 1855, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
+| V13_drcall_true | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept | Toy.v's compile, at `toy_design` (l.395) | `File "./Toy.v", line 395, characters 11-65: / Error: / The term "nocall_call_segments Ltoy Rtoy Ktoy (fun c : ...` |
+| V13_drcall_true_L2 | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept; layer: with `Toy.toy_design`, `Split.k0_design14` out of the way | Sentinels.v's compile, at `khl_design` (l.5680) | `File "./Sentinels.v", line 5680, characters 4-24: / Error: No product even after head-reduction.` |
+| V13_drcall_true_L3 | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept; layer: with `Toy.toy_design`, `Split.k0_design14`, `Sentinels.khl_design`, `Sentinels.kcm_design`, `Sentinels.krg_design`, `Sentinels.krg2_design`, `Sentinels.ksa_design`, `Sentinels.k2_treatment14`, `Sentinels.kill68_rest14`, `Sentinels.kk14_design`, `Sentinels.krc14_design`, `Sentinels.khv_design` out of the way | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1855) | `File "./Check.v", line 1855, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
+| V13_legal_any_L4 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD`, `Split.body0_twinD14`, `Sentinels.ct_twin_pos`, `Sentinels.hl_twinD_eq`, `Sentinels.split_twin_bit14`, `Proofs.twinD_mono`, `Proofs.adm_mono` out of the way | Check.v (the equation), at `twinD_eq` (l.7515) | `File "./Check.v", line 7515, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
+| V14_dhalt_drop | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span) | Proofs.v's compile, at `lpass_exact` (l.4321) | `File "./Proofs.v", line 4321, characters 57-59: / Error: / In environment / E : Engine` |
+| V14_dhalt_drop_L2 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Split.v's compile, at `split_decision14` (l.650) | `File "./Split.v", line 650, characters 12-16: / Error: Not an inductive goal with 2 constructors.` |
+| V14_dhalt_drop_L3 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `ct_lpass` (l.5404) | `File "./Sentinels.v", line 5404, characters 58-60: / Error: / In environment / own : io -> option bool` |
+| V14_dhalt_drop_L4 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5714) | `File "./Sentinels.v", line 5714, characters 58-62: / Error: Not an inductive goal with 2 constructors.` |
+| V14_dhalt_drop_L5 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.kc_split_without_keeps`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `LPass_eq` (l.7642) | `File "./Check.v", line 7642, characters 31-38: / Error: / In environment / O : AI0c.Observation` |
+| V14_dhalt_lpass | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts) | Proofs.v's compile, at `lpass_exact` (l.4321) | `File "./Proofs.v", line 4321, characters 57-59: / Error: / In environment / E : Engine` |
+| V14_dhalt_lpass_L2 | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5714) | `File "./Sentinels.v", line 5714, characters 58-62: / Error: Not an inductive goal with 2 constructors.` |
+| V14_dhalt_lpass_L3 | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split`, `Proofs.lpass_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.kc_split_without_keeps`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `LPass_eq` (l.7642) | `File "./Check.v", line 7642, characters 31-38: / Error: / In environment / O : AI0c.Observation` |
+| V14_dhalt_split | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome) | Proofs.v's compile, at `graded_out_lprotocol` (l.4479) | `File "./Proofs.v", line 4479, characters 75-77: / Error: / In environment / E : Engine` |
+| V14_dhalt_split_L2 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional` out of the way | Split.v's compile, at `split_decision14` (l.658) | `File "./Split.v", line 658, characters 10-12: / Error: Not an inductive goal with 1 constructor.` |
+| V14_dhalt_split_L3 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5731) | `File "./Sentinels.v", line 5731, characters 4-9: / Error: Not an inductive goal with 1 constructor.` |
+| V14_dhalt_split_L4 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `GradedOut_eq` (l.11631) | `File "./Check.v", line 11631, characters 31-38: / Error: / In environment / E : AI0c.Engine` |
+| V14_doutD_nokeeps | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True) | Proofs.v's compile, at `catCall_conflict_unsat` (l.4124) | `File "./Proofs.v", line 4124, characters 33-60: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V14_doutD_nokeeps_L2 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat` out of the way | Split.v's compile, at `split_doutD` (l.617) | `File "./Split.v", line 617, characters 41-63: / Error: / In environment / lg : Legality` |
+| V14_doutD_nokeeps_L3 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat`, `Split.split_doutD` out of the way | Sentinels.v's compile, at `ct_doutD_ret` (l.5308) | `File "./Sentinels.v", line 5308, characters 2-24: / Error: Tactic failure: Incorrect number of goals (expected...` |
+| V14_doutD_nokeeps_L4 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat`, `Split.split_doutD`, `Sentinels.ct_doutD_ret` out of the way | Sentinels.v's compile, at `kc_no_doutD` (l.7793) | `File "./Sentinels.v", line 7793, characters 22-52: / Error: Expects a conjunctive pattern made of 0 patterns.` |
+| V14_class13 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none | Proofs.v's compile, at `main` (l.690) | `File "./Proofs.v", line 690, characters 30-62: / Error: Illegal application (Non-functional construction):  / ...` |
+| V14_class13_L2 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `stuck_outside_gen` (l.6060) | `File "./Sentinels.v", line 6060, characters 22-23: / Error: / In environment / E : Engine` |
+| V14_class13_L3 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen` out of the way | Sentinels.v's compile, at `krg_obligations` (l.6378) | `File "./Sentinels.v", line 6378, characters 13-21: / Error: No product even after head-reduction.` |
+| V14_class13_L4 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations` out of the way | Sentinels.v's compile, at `krg2_obligations` (l.6563) | `File "./Sentinels.v", line 6563, characters 6-14: / Error: No product even after head-reduction.` |
+| V14_class13_L5 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2509) | `File "./Check.v", line 2509, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
+| V14_dab | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True) | Proofs.v's compile, at `nocall_after_body` (l.3971) | `File "./Proofs.v", line 3971, characters 2-17: / Error: No product even after head-reduction.` |
+| V14_dab_L2 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body` out of the way | Proofs.v's compile, at `lpass_exact` (l.4319) | `File "./Proofs.v", line 4319, characters 60-63: / Error: / In environment / E : Engine` |
+| V14_dab_L3 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `khl_after` (l.5687) | `File "./Sentinels.v", line 5687, characters 48-93: / Error: / In environment / d : Doc` |
+| V14_dab_L4 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak` out of the way | Sentinels.v's compile, at `kk14_not_after` (l.7391) | `File "./Sentinels.v", line 7391, characters 10-12: / Error: / In environment / Hd : DecAfterBody Wtoy Lk14 Rhl...` |
+| V14_dab_L5 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak`, `Sentinels.kk14_not_after`, `Sentinels.krc14_treatment`, `Sentinels.khv_after` out of the way | Check.v (the equation), at `DecAfterBody_eq` (l.7624) | `File "./Check.v", line 7624, characters 20-27: / Error: / In environment / W : AI0c.World` |
+| V14_dab_ret | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed | Proofs.v's compile, at `nocall_after_body` (l.3971) | `File "./Proofs.v", line 3971, characters 19-35: / Error: Found no subterm matching "dcall R ?M1887" in Hk.` |
+| V14_dab_ret_L2 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body` out of the way | Proofs.v's compile, at `lpass_exact` (l.4319) | `File "./Proofs.v", line 4319, characters 60-63: / Error: / In environment / E : Engine` |
+| V14_dab_ret_L3 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `khl_after` (l.5687) | `File "./Sentinels.v", line 5687, characters 48-93: / Error: / In environment / d : Doc` |
+| V14_dab_ret_L4 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak` out of the way | Sentinels.v's compile, at `kk14_not_after` (l.7391) | `File "./Sentinels.v", line 7391, characters 28-39: / Error: / In environment / Hd : DecAfterBody Wtoy Lk14 Rhl...` |
+| V14_dab_ret_L5 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak`, `Sentinels.kk14_not_after`, `Sentinels.krc14_treatment`, `Sentinels.khv_after` out of the way | Check.v (the equation), at `DecAfterBody_eq` (l.7624) | `File "./Check.v", line 7624, characters 20-27: / Error: / In environment / W : AI0c.World` |
+| V14_legal_any | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome | Proofs.v's compile, at `doutD_mono` (l.4767) | `File "./Proofs.v", line 4767, characters 51-53: / Error: / In environment / L : Layout` |
+| V14_legal_any_L2 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Split.split_doutD`, `Split.body0_twinD14`, `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `ct_doutD` (l.5298) | `File "./Sentinels.v", line 5298, characters 30-33: / Error: Unexpected name (no introduction patterns were exp...` |
+| V14_legal_any_L3 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Split.split_doutD`, `Split.body0_twinD14`, `Sentinels.ct_doutD`, `Sentinels.ct_doutD_halt`, `Sentinels.split_twin_bit14`, `Sentinels.k14_split`, `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `kc_no_doutD` (l.7765) | `File "./Sentinels.v", line 7765, characters 30-33: / Error: Unexpected name (no introduction patterns were exp...` |
+| V14_lt0 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True | Toy.v's compile, at `toy_twins_halt` (l.511) | `File "./Toy.v", line 511, characters 28-56: / Error: Not the right number of missing arguments (expected 0).` |
+| V14_lt0_L2 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True; layer: with `Toy.toy_twins_halt` out of the way | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6087) | `File "./Sentinels.v", line 6087, characters 22-48: / Error: / In environment / E : Engine` |
+| V14_lt0_L3 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True; layer: with `Toy.toy_twins_halt`, `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass`, `Sentinels.only_every_pass_fails14`, `Sentinels.rc14_pass` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7633) | `File "./Check.v", line 7633, characters 25-32: / Error: / In environment / W : AI0c.World` |
+| V14_lt1 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only | Proofs.v's compile, at `ltwins_halt_mono` (l.4926) | `File "./Proofs.v", line 4926, characters 83-85: / Error: / In environment / W : World` |
+| V14_lt1_L2 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only; layer: with `Toy.toy_twins_halt`, `Proofs.ltwins_halt_mono` out of the way | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6090) | `File "./Sentinels.v", line 6090, characters 13-21: / Error: / In environment / E : Engine` |
+| V14_lt1_L3 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only; layer: with `Toy.toy_twins_halt`, `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass`, `Sentinels.only_every_pass_fails14`, `Proofs.ltwins_halt_mono`, `Sentinels.rc14_pass` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7633) | `File "./Check.v", line 7633, characters 25-32: / Error: / In environment / W : AI0c.World` |
+| V14_lt2 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept | Proofs.v's compile, at `ltwins_halt_mono` (l.4926) | `File "./Proofs.v", line 4926, characters 83-85: / Error: / In environment / W : World` |
+| V14_lt2_L2 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept; layer: with `Sentinels.twins_halt_fails_gen`, `Proofs.ltwins_halt_mono` out of the way | Sentinels.v's compile, at `rg_pass` (l.6547) | `File "./Sentinels.v", line 6547, characters 41-43: / Error: / In environment / lg : Legality` |
+| V14_lt2_L3 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept; layer: with `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass`, `Proofs.ltwins_halt_mono`, `Sentinels.rc14_pass` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7633) | `File "./Check.v", line 7633, characters 25-32: / Error: / In environment / W : AI0c.World` |
+| V14_lstep13 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep) | Proofs.v's compile, at `lreach_lpath` (l.3868) | `File "./Proofs.v", line 3868, characters 61-63: / Error: / In environment / L : Layout` |
+| V14_lstep13_L2 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath` out of the way | Proofs.v's compile, at `jump_lreach` (l.3875) | `File "./Proofs.v", line 3875, characters 60-78: / Error: / In environment / L : Layout` |
+| V14_lstep13_L3 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `ct_cr_lreach` (l.5362) | `File "./Sentinels.v", line 5362, characters 34-36: / Error: / In environment / own : io -> option bool` |
+| V14_lstep13_L4 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Sentinels.ct_cr_lreach`, `Sentinels.sa_r1_lhalts`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `rg2_meaning` (l.6799) | `File "./Sentinels.v", line 6799, characters 45-57: / Error: No primitive equality found.` |
+| V14_strengths | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split | Proofs.v's compile, at `decision_split_of_v` (l.4591) | `File "./Proofs.v", line 4591, characters 89-91: / Error: / In environment / E : Engine` |
+| V14_strengths_L2 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v` out of the way | Split.v's compile, at `split_decision14` (l.670) | `File "./Split.v", line 670, characters 4-16: / Error: No primitive equality found.` |
+| V14_strengths_L3 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5740) | `File "./Sentinels.v", line 5740, characters 4-16: / Error: No primitive equality found.` |
+| V14_strengths_L4 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a` out of the way | Sentinels.v's compile, at `cm_no_split_v` (l.6222) | `File "./Sentinels.v", line 6222, characters 77-88: / Error: / The relation and is not a declared reflexive rel...` |
+| V14_strengths_L5 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_no_split_v`, `Sentinels.rc14_no_kill`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `DecisionSplitV_eq` (l.7720) | `File "./Check.v", line 7720, characters 27-34: / Error: / In environment / E : AI0c.Engine` |
+| V14_own | review 13's closure plant own (review 12's plant_own, R12K-3) on version 14's text: GradedIn's loop case the pass's own comparison, the loop after it dropped | Proofs.v's compile, at `graded_functional` (l.1619) | `File "./Proofs.v", line 1619, characters 75-77: / Error: / In environment / E : Engine` |
+| V14_own_L2 | review 13's closure plant own (review 12's plant_own, R12K-3) on version 14's text: GradedIn's loop case the pass's own comparison, the loop after it dropped; layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol` out of the way | Sentinels.v's compile, at `fw_split` (l.3234) | `File "./Sentinels.v", line 3234, characters 10-18: / Error: / In environment / lg : Legality` |
+| V14_callscov_true | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters) | Proofs.v's compile, at `call_case` (l.4258) | `File "./Proofs.v", line 4258, characters 9-78: / Error: / In environment / E : Engine` |
+| V14_callscov_true_L2 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning` out of the way | Split.v's compile, at `k0_not_covered14` (l.715) | `File "./Split.v", line 715, characters 86-107: / Error: Expects a disjunctive pattern with 2 branches.` |
+| V14_callscov_true_L3 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14` out of the way | Sentinels.v's compile, at `hl_weak` (l.5874) | `File "./Sentinels.v", line 5874, characters 45-66: / Error: Expects a disjunctive pattern with 2 branches.` |
+| V14_callscov_true_L4 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14`, `Sentinels.hl_weak` out of the way | Sentinels.v's compile, at `nb_outside_gen` (l.5970) | `File "./Sentinels.v", line 5970, characters 76-94: / Error: Expects a disjunctive pattern with 2 branches.` |
+| V14_callscov_true_L5 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14`, `Sentinels.hl_weak`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_calls`, `Sentinels.krg2_calls`, `Sentinels.sa_weak`, `Sentinels.krc14_calls` out of the way | Sentinels.v's compile, at `hv_vacuous` (l.7882) | `File "./Sentinels.v", line 7882, characters 7-33: / Error: Expects a disjunctive pattern with 2 branches.` |
+| V14_deccall_out | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries) | Proofs.v's compile, at `segend_atb` (l.408) | `File "./Proofs.v", line 408, characters 38-40: / Error: / In environment / E : Engine` |
+| V14_deccall_out_L2 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Holes.v's compile, at `emph_execution_hole` (l.307) | `File "./Holes.v", line 307, characters 46-51: / Error: Not an inductive goal with 1 constructor.` |
+| V14_deccall_out_L3 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted` out of the way | Toy.v's compile, at `toy_obligations` (l.365) | `File "./Toy.v", line 365, characters 66-72: / Error: Expects a disjunctive pattern with 0 branches.` |
+| V14_deccall_out_L4 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations` out of the way | Sentinels.v's compile, at `k2_obligations` (l.583) | `File "./Sentinels.v", line 583, characters 66-72: / Error: Expects a disjunctive pattern with 0 branches.` |
+| V14_deccall_out_L5 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.khl_obligations` out of the way | Sentinels.v's compile, at `hl_cross_not_sound` (l.5657) | `File "./Sentinels.v", line 5657, characters 42-54: / Error: Not an inductive goal with 1 constructor.` |
+| V14_deccall_out_L6 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.khl_obligations`, `Sentinels.hl_cross_not_sound`, `Sentinels.stuck_outside_gen`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the equation), at `SegEnd_eq` (l.2433) | `File "./Check.v", line 2433, characters 33-40: / Error: / In environment / L : AI0c.Layout` |
+| R10T1_mfB_L2_na (BARE) | BARE: as R10T1_mfB, with build.sh's new belt line (a `:=` in a declaration other than its own) taken out; with stage 3's alias refusal taken out of build.sh; with stage 3's alias refusal taken out of build.sh | stage 4a (a let) | `AI0c.AI0c.mkWorld` |
+| R10T1_mfB_L3_na (BARE) | BARE: as _L2, with stage 4a's let check taken out too; with stage 3's alias refusal taken out of build.sh; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
+| R10T1_mfB_L4_na (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build; with stage 3's alias refusal taken out of build.sh; with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 10 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `AI0c.v:233:Record World`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `Check.v: the`, `reach: from`, `audit: 3439` |
+| R11C_T_mfB_L2_na (BARE) | mfB with the declaration belt line taken out; with stage 3's alias refusal taken out of build.sh | stage 4a (a let) | `AI0c.AI0c.mkWorld` |
+| R11C_T_mfB_L3_na (BARE) | and stage 4a's let check taken out; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
+| R11C_T_mfB_L4_na (BARE) | and the plain-projection condition taken out (every listed field exempt, as in version 10); with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 10 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `AI0c.v:233:Record World`, `Check.v: each`, `Check.v: sha256`, `Check.v: 752`, `Check.v: the`, `reach: from`, `audit: 3439` |
+| R10C_N_B_only_na (BARE) | review 10 closure: a new definition `three_z` named only in an equation's written body; with stage 3's alias refusal taken out of build.sh; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.three_z` |
+| V13_pg_span_roots_errs (LIMIT) | version 13's V13_pg_span_roots (the manifest, the scan and its output changed together) with twin/errs.txt regenerated too from the changed G.roots (version 14, part 3): the four files changed together pass, a co-located LIMIT their sha256 lines show (without errs.txt, version 14 refuses the change: V13_pg_span_roots) | passes | differs from P00control's log in 10 lines: `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/G.roots`, `sha256 twin/errs.txt`, `ok twin/G.txt's`, `ok twin/errs.txt's`, `ok twin/G.txt`, `ok precision:`, `ok completeness:`, `ok errors:` |
+| R11T_pp1_L2 (BARE) | review 11 trust's pp1: AI0c.v's Doc record declared with primitive projections, in a Section; with the option whitelist taken out of build.sh | stage 4a (the search's floors) | `FAIL: the search reached 507 definitions, 61 inductives, 15 fields (of 156) and 117 outside names` |
+| V14_opt_asym | brief §3 (item 13): `Global Set Asymmetric Patterns.` at the end of Sentinels.v: the flag reaches Check.v across its Require-only boundary and changes how Check.v's patterns elaborate (a Sel pattern `SelOk _ r` then has one argument too many), so the build fails closed at its stage 0 compile of Check.v, before any belt (review 13 had read the opposite, [R]) | Check.v (the equation), at `fold_eq` (l.2817) | `File "./Check.v", line 2817, characters 29-48: / Error: The constructor AI0c.SelOk (in type AI0c.Sel) is expec...` |
+| V14_opt_attr_pw | brief §3 (item 13): `#[global] Set Printing Width 60.` at the end of Sentinels.v (the attribute form of V14_opt_global's flag) | grep (an attribute) | `Sentinels.v:8056:#[global] Set Printing Width 60.` |
+| V15_PL1_archive | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/. | AI0c.v's compile, at l.184 (before any declaration: a Require) | `File "./AI0c.v", line 184, characters 0-20: / Error: Cannot find a physical path bound to logical path Ext wit...` |
+| V15_PL1_archive_L2 (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 0's fresh PS directory (R14T-1 (b): PS back to all of h2/coq) taken out of build.sh | stage 4a (the PS library check; version 15) | `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's three...` |
+| V15_PL1_archive_noa (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 4a's PS library check (R14T-1 (a)) taken out of build.sh | AI0c.v's compile, at l.184 (before any declaration: a Require) | `File "./AI0c.v", line 184, characters 0-20: / Error: Cannot find a physical path bound to logical path Ext wit...` |
+| V15_PL1_archive_L3 (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 0's fresh PS directory (R14T-1 (b): PS back to all of h2/coq), stage 4a's PS library check (R14T-1 (a)) taken out of build.sh | passes | differs from P00control's log in 8 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Toy.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `reach: the`, `reach: from` |
+| V15_PL1_clone | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/. | AI0c.v's compile, at l.184 (before any declaration: a Require) | `File "./AI0c.v", line 184, characters 0-20: / Error: Cannot find a physical path bound to logical path Ext wit...` |
+| V15_PL1_clone_L2 (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 0's fresh PS directory (R14T-1 (b): PS back to all of h2/coq) taken out of build.sh | stage 4a (the PS library check; version 15) | `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's three...` |
+| V15_PL1_clone_noa (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 4a's PS library check (R14T-1 (a)) taken out of build.sh | AI0c.v's compile, at l.184 (before any declaration: a Require) | `File "./AI0c.v", line 184, characters 0-20: / Error: Cannot find a physical path bound to logical path Ext wit...` |
+| V15_PL1_clone_L3 (BARE) | Review 14 trust's PL1 (R14T-1), on version 15's text: a library under h2/coq that h2.sha256 does not pin, h2/coq/Ext.v (`always`, which is True), compiled there to Ext.vo with the switch's coqc (in a clone, Ext.v is untracked and Ext.vo ignored); AI0c.v Requires PS.Ext and agrees_with becomes `PS.Ext.always (v, g) tt` (True), Check.v's agrees_with_eq says so, and Toy.v's toy_pass battery bullet becomes `intros w Hin. exact I.`: so PASS clause (2) no longer refuses a treatment the oracle contradicts, with every pin's text its object's. Run in ai0c/.; with stage 0's fresh PS directory (R14T-1 (b): PS back to all of h2/coq), stage 4a's PS library check (R14T-1 (a)) taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Toy.v`, `sha256 Check.v`, `ok h2.sha256`, `ok LoopTable.v`, `Check.v: each`, `Check.v: sha256`, `reach: the`, `reach: from`, `ALL OK` |
+| V15_PL3 (SHA) | Review 14 trust's PL3, on version 15's text (dcall's and dout's prose, trusted): D2's insertion choice left out of dcall's call sites, and dout's DHalt outcome made "NEVER an outcome"; prose only, so AI0c.v's sha256 line is the only trace (a SHA row, the disclosed class) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
+| V15_errs_site | brief §3 (review 14, R14T-2): one twin/errs.txt SITE line edited, its header kept: auto_expand_font loses its second overflow call's line (l.17446) | stage 0 (errs.txt against precision_check.py's output, version 14) | `< layout auto_expand_font l.17411-17464: overflow l.17419 / --- / > layout auto_expand_font l.17411-17464: ove...` |
+| V15_errs_site_noweb (LIMIT) | brief §3 (review 14, R14T-2): one twin/errs.txt SITE line edited, its header kept: auto_expand_font loses its second overflow call's line (l.17446) | passes | differs from P00control's log in 3 lines: `sha256 twin/errs.txt`, `gscan: LIMIT`, `ALL OK` |
+| V15_tests_lineno | brief §1 (h): a wrong line number in twin/tests.txt (l.25223's test cited as l.25224) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `line 7's key is D1:25224:dict, not the pinned D1:25223:dict` |
+| V15_tests_lineno_L2 (BARE) | brief §1 (h): a wrong line number in twin/tests.txt (l.25223's test cited as l.25224); with twin/tests.txt's key-sequence check (review 15, R15A-5) taken out of build.sh | stage 0 (twin/tests.txt's texts against pdftex.web; version 15) | `line 7: its text is not pdftex.web's l.25224` |
+| V15_tests_text | brief §1 (h): a wrong text in twin/tests.txt (l.25223's test text changed, its line number kept) | stage 0 (twin/tests.txt's texts against pdftex.web; version 15) | `line 7: its text is not pdftex.web's l.25223` |
+| V15_tests_text_noweb (LIMIT) | brief §1 (h): a wrong text in twin/tests.txt (l.25223's test text changed, its line number kept) | passes | differs from P00control's log in 3 lines: `sha256 twin/tests.txt`, `gscan: LIMIT`, `ALL OK` |
+| V15_tests_deleted | brief §1 (h): a test deleted from twin/tests.txt (l.25288's) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `24 test lines, not 25` |
+| V15_tests_header | brief §1 (h): twin/tests.txt's header edited (version 15 named as 16) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `its first line is not the pinned header` |
+| V15_tests_dup | version 15 part 1's T6: a line number twice in twin/tests.txt (l.25288's line replaced by l.25223's text) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `l.25223 is listed twice` |
+| V15_tests_own | version 15 part 1's T7: a dictated test relabelled own: (l.25227's) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `19 dictated tests, not 20` |
+| V15_tests_swap_kinds | version 15 part 2's P3 (review 15, R15A-5): an own/dictated pair swapped, the counts kept (l.25223 own:, l.25478 dictated) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `line 7's key is D1:25223:own, not the pinned D1:25223:dict` |
+| V15_tests_swap_kinds_L2 (BARE) | version 15 part 2's P3 (review 15, R15A-5): an own/dictated pair swapped, the counts kept (l.25223 own:, l.25478 dictated); with twin/tests.txt's key-sequence check (review 15, R15A-5) taken out of build.sh | passes | differs from P00control's log in 2 lines: `sha256 build.sh`, `sha256 twin/tests.txt` |
+| V15_tests_subst | version 15 part 2's P4: a test replaced by another pdftex.web line with its exact text (l.25751 by l.25729) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `line 16's key is D1:25729:dict, not the pinned D1:25751:dict` |
+| V15_tests_subst_L2 (BARE) | version 15 part 2's P4: a test replaced by another pdftex.web line with its exact text (l.25751 by l.25729); with twin/tests.txt's key-sequence check (review 15, R15A-5) taken out of build.sh | passes | differs from P00control's log in 2 lines: `sha256 build.sh`, `sha256 twin/tests.txt` |
+| V15_tests_dtag | version 15 part 2's P5: a test's D tag changed (D3's l.27667 tagged D2) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `line 25's key is D2:27667:dict, not the pinned D3:27667:dict` |
+| V15_tests_order | version 15 part 2's P7: two lines swapped (l.25457 and l.25544) | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `line 3's key is D1:25544:dict, not the pinned D1:25457:dict` |
+| V15_tests_dictation (LIMIT) | version 15 part 2's P6: a dictation edited (l.25223's TRUE made FALSE): prose, which nothing checks (the tests LIMIT line) | passes | differs from P00control's log in 1 line: `sha256 twin/tests.txt` |
+| V15_tests_colocated (LIMIT) | brief §1 (h)'s co-located pin: a test deleted (l.25288's) together with its header's counts and build.sh's pinned counts and key sequence (the tests LIMIT line) | passes | differs from P00control's log in 4 lines: `sha256 build.sh`, `sha256 twin/tests.txt`, `ok twin/tests.txt:`, `ok twin/tests.txt's` |
+| V15_chosensub_true | brief §1 (i): the subset premise ChosenSub made True, so Proofs.v's monotonicity theorems (§Mono) would claim the LegalChosen-to-LegalAll carry with no premise | Proofs.v's compile, at `doutD_mono` (l.4767) | `File "./Proofs.v", line 4767, characters 42-48: / Error: Illegal application (Non-functional construction):  /...` |
+| V15_chosensub_true_L2 | brief §1 (i): the subset premise ChosenSub made True, so Proofs.v's monotonicity theorems (§Mono) would claim the LegalChosen-to-LegalAll carry with no premise; layer: with `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `ct_chosen_sub` (l.7772) | `File "./Sentinels.v", line 7772, characters 7-55: / Error: No product even after head-reduction.` |
+| V15_chosensub_true_L3 | brief §1 (i): the subset premise ChosenSub made True, so Proofs.v's monotonicity theorems (§Mono) would claim the LegalChosen-to-LegalAll carry with no premise; layer: with `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.ct_chosen_sub` out of the way | Check.v (the equation), at `ChosenSub_eq` (l.14819) | `File "./Check.v", line 14819, characters 14-21: / Error: / In environment / R : AI0c.Resumable` |
+| V15_halt_vacuous | brief §2 (review 14, R14K-4 (c)): VACUOUS HALT COVERAGE: OutHolds' BEnd/DHalt case made True (written `True \/ <the case>`, so the Section's variables it names stay named and no signature changes), an end branch covering every halt of a call; its semantic sentinel is Sentinels.v §N (d)'s hv_vacuous (version 15, part 2) | Proofs.v's compile, at `lmain` (l.4287) | `File "./Proofs.v", line 4287, characters 80-84: / Error: / In environment / E : Engine` |
+| V15_halt_vacuous_L2 | brief §2 (review 14, R14K-4 (c)): VACUOUS HALT COVERAGE: OutHolds' BEnd/DHalt case made True (written `True \/ <the case>`, so the Section's variables it names stay named and no signature changes), an end branch covering every halt of a call; its semantic sentinel is Sentinels.v §N (d)'s hv_vacuous (version 15, part 2); layer: with `Proofs.lmain` out of the way | Proofs.v's compile, at `pass_meaning` (l.4509) | `File "./Proofs.v", line 4509, characters 56-74: / Error: / In environment / E : Engine` |
+| V15_halt_vacuous_L3 | brief §2 (review 14, R14K-4 (c)): VACUOUS HALT COVERAGE: OutHolds' BEnd/DHalt case made True (written `True \/ <the case>`, so the Section's variables it names stay named and no signature changes), an end branch covering every halt of a call; its semantic sentinel is Sentinels.v §N (d)'s hv_vacuous (version 15, part 2); layer: with `Proofs.lmain`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `hv_vacuous` (l.8053) | `File "./Sentinels.v", line 8053, characters 21-26: / Error: Expects a disjunctive pattern with 2 branches.` |
+| V15_halt_vacuous_L4 | brief §2 (review 14, R14K-4 (c)): VACUOUS HALT COVERAGE: OutHolds' BEnd/DHalt case made True (written `True \/ <the case>`, so the Section's variables it names stay named and no signature changes), an end branch covering every halt of a call; its semantic sentinel is Sentinels.v §N (d)'s hv_vacuous (version 15, part 2); layer: with `Proofs.lmain`, `Proofs.pass_meaning`, `Sentinels.hv_vacuous` out of the way | Check.v (the binding), at `Proofs_lmain` (l.8272) | `File "./Check.v", line 8272, characters 5-23: / Error: / The term "Proofs.lmain" has type / "forall (O : AI0c....` |
+| V15_jumpret | review 14 closure's jumpret: pdfTeX_L's jump also requires dret R c <> None (a call that is also a return), which no CToys call satisfies; version 15's semantic sentinel is Sentinels.v §H (d)'s rg2_meaning, whose jumps are written out since part 2 (R14C-1) | Proofs.v's compile, at `lreach_lpath` (l.3868) | `File "./Proofs.v", line 3868, characters 61-63: / Error: / In environment / L : Layout` |
+| V15_jumpret_L2 | review 14 closure's jumpret: pdfTeX_L's jump also requires dret R c <> None (a call that is also a return), which no CToys call satisfies; version 15's semantic sentinel is Sentinels.v §H (d)'s rg2_meaning, whose jumps are written out since part 2 (R14C-1); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Sentinels.v's compile, at `ct_cr_lreach` (l.5362) | `File "./Sentinels.v", line 5362, characters 34-36: / Error: / In environment / own : io -> option bool` |
+| V15_jumpret_L3 | review 14 closure's jumpret: pdfTeX_L's jump also requires dret R c <> None (a call that is also a return), which no CToys call satisfies; version 15's semantic sentinel is Sentinels.v §H (d)'s rg2_meaning, whose jumps are written out since part 2 (R14C-1); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.ct_cr_lreach` out of the way | Sentinels.v's compile, at `rg2_meaning` (l.6799) | `File "./Sentinels.v", line 6799, characters 65-72: / Error: / In environment / lg : Legality` |
+| V15_jumpret_L4 | review 14 closure's jumpret: pdfTeX_L's jump also requires dret R c <> None (a call that is also a return), which no CToys call satisfies; version 15's semantic sentinel is Sentinels.v §H (d)'s rg2_meaning, whose jumps are written out since part 2 (R14C-1); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.ct_cr_lreach`, `Sentinels.rg2_meaning` out of the way | Check.v (the equation), at `LStep_eq` (l.7521) | `File "./Check.v", line 7521, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
+| V15_cout_doutD | brief §2 (review 14, R14K-4 (b)): a dout LACKING pdfTeX's own outcome: COut := doutD (pdfTeX's own outcome OwnOut no longer an outcome of the call), whose semantic sentinel is Sentinels.v §N (c)'s oo_split (version 15, part 2) | Proofs.v's compile, at `nocall_cout` (l.3934) | `File "./Proofs.v", line 3934, characters 16-31: / Error: Expects a disjunctive pattern with 1 branch or a conj...` |
+| V15_cout_doutD_L2 | brief §2 (review 14, R14K-4 (b)): a dout LACKING pdfTeX's own outcome: COut := doutD (pdfTeX's own outcome OwnOut no longer an outcome of the call), whose semantic sentinel is Sentinels.v §N (c)'s oo_split (version 15, part 2); layer: with `Proofs.nocall_cout`, `Proofs.graded_out_lprotocol`, `Proofs.cout_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Split.v's compile, at `body0_twinD14` (l.627) | `File "./Split.v", line 627, characters 25-30: / Error: Not an inductive goal with 2 constructors.` |
+| V15_cout_doutD_L3 | brief §2 (review 14, R14K-4 (b)): a dout LACKING pdfTeX's own outcome: COut := doutD (pdfTeX's own outcome OwnOut no longer an outcome of the call), whose semantic sentinel is Sentinels.v §N (c)'s oo_split (version 15, part 2); layer: with `Proofs.nocall_cout`, `Proofs.graded_out_lprotocol`, `Proofs.cout_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Split.body0_twinD14`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `ct_twin_pos` (l.5423) | `File "./Sentinels.v", line 5423, characters 13-31: / Error: Expects a disjunctive pattern with 1 branch or a c...` |
+| V15_cout_doutD_L4 | brief §2 (review 14, R14K-4 (b)): a dout LACKING pdfTeX's own outcome: COut := doutD (pdfTeX's own outcome OwnOut no longer an outcome of the call), whose semantic sentinel is Sentinels.v §N (c)'s oo_split (version 15, part 2); layer: with `Proofs.nocall_cout`, `Proofs.graded_out_lprotocol`, `Proofs.cout_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Split.body0_twinD14`, `Split.split_decision14`, `Sentinels.ct_twin_pos`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.hl_cout_ret`, `Sentinels.cm_split`, `Sentinels.split_twin_bit14`, `Sentinels.k14_split`, `Sentinels.rc14_no_kill`, `Sentinels.kc_cout` out of the way | Sentinels.v's compile, at `oo_split` (l.7754) | `File "./Sentinels.v", line 7754, characters 4-8: / Error: Not an inductive goal with 2 constructors.` |
+| V15_cout_doutD_L5 | brief §2 (review 14, R14K-4 (b)): a dout LACKING pdfTeX's own outcome: COut := doutD (pdfTeX's own outcome OwnOut no longer an outcome of the call), whose semantic sentinel is Sentinels.v §N (c)'s oo_split (version 15, part 2); layer: with `Proofs.nocall_cout`, `Proofs.graded_out_lprotocol`, `Proofs.cout_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Split.body0_twinD14`, `Split.split_decision14`, `Sentinels.ct_twin_pos`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.hl_cout_ret`, `Sentinels.cm_split`, `Sentinels.split_twin_bit14`, `Sentinels.k14_split`, `Sentinels.rc14_no_kill`, `Sentinels.kc_cout`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `COut_eq` (l.11556) | `File "./Check.v", line 11556, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| V14_doutD_nokeeps_L5 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat`, `Split.split_doutD`, `Sentinels.ct_doutD_ret`, `Sentinels.kc_no_doutD` out of the way | Check.v (the equation), at `doutD_eq` (l.11536) | `File "./Check.v", line 11536, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| V14_lstep13_L5 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Sentinels.ct_cr_lreach`, `Sentinels.sa_r1_lhalts`, `Proofs.lstep_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.rg2_meaning` out of the way | Check.v (the equation), at `LStep_eq` (l.7521) | `File "./Check.v", line 7521, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
+| V14_legal_any_L4 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Split.split_doutD`, `Split.body0_twinD14`, `Sentinels.ct_doutD`, `Sentinels.ct_doutD_halt`, `Sentinels.split_twin_bit14`, `Sentinels.k14_split`, `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Sentinels.kc_no_doutD` out of the way | Check.v (the equation), at `doutD_eq` (l.11536) | `File "./Check.v", line 11536, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
+| V14_callscov_true_L6 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14`, `Sentinels.hl_weak`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_calls`, `Sentinels.krg2_calls`, `Sentinels.sa_weak`, `Sentinels.krc14_calls`, `Sentinels.hv_vacuous` out of the way | Check.v (the binding), at `Proofs_lmain` (l.8272) | `File "./Check.v", line 8272, characters 5-23: / Error: / The term "Proofs.lmain" has type / "forall (E : AI0c....` |
+| V13_class12_L4 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class); layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2509) | `File "./Check.v", line 2509, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
+| V12_class11_L5 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.klo_obligations`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.krc14_obligations`, `Sentinels.khv_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2509) | `File "./Check.v", line 2509, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
+| V15_split_reach | brief §2 (review 14, R14K-4 (a)): DecisionSplit's (and DecisionSplitV's) LReach made Reach, so a split's call must be reached by pdfTeX's own steps (no earlier alternative decision in the same pass); NO semantic sentinel is expected: every split sentinel's call is reached by pdfTeX's own steps, and one reached only after an earlier alternative needs two calls in one pass, which the call family has not (NOTE.md §6) | Proofs.v's compile, at `split_runs` (l.4495) | `File "./Proofs.v", line 4495, characters 77-79: / Error: / In environment / E : Engine` |
+| V15_split_reach_L2 | brief §2 (review 14, R14K-4 (a)): DecisionSplit's (and DecisionSplitV's) LReach made Reach, so a split's call must be reached by pdfTeX's own steps (no earlier alternative decision in the same pass); NO semantic sentinel is expected: every split sentinel's call is reached by pdfTeX's own steps, and one reached only after an earlier alternative needs two calls in one pass, which the call family has not (NOTE.md §6); layer: with `Proofs.split_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Split.v's compile, at `split_decision14` (l.664) | `File "./Split.v", line 664, characters 38-40: / Error: / In environment / lg : Legality` |
+| V15_split_reach_L3 | brief §2 (review 14, R14K-4 (a)): DecisionSplit's (and DecisionSplitV's) LReach made Reach, so a split's call must be reached by pdfTeX's own steps (no earlier alternative decision in the same pass); NO semantic sentinel is expected: every split sentinel's call is reached by pdfTeX's own steps, and one reached only after an earlier alternative needs two calls in one pass, which the call family has not (NOTE.md §6); layer: with `Proofs.split_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5734) | `File "./Sentinels.v", line 5734, characters 38-40: / Error: / In environment / lg : Legality` |
+| V15_split_reach_L4 | brief §2 (review 14, R14K-4 (a)): DecisionSplit's (and DecisionSplitV's) LReach made Reach, so a split's call must be reached by pdfTeX's own steps (no earlier alternative decision in the same pass); NO semantic sentinel is expected: every split sentinel's call is reached by pdfTeX's own steps, and one reached only after an earlier alternative needs two calls in one pass, which the call family has not (NOTE.md §6); layer: with `Proofs.split_runs`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.cm_no_split_v`, `Sentinels.k14_split`, `Sentinels.oo_split` out of the way | Check.v (the equation), at `DecisionSplit_eq` (l.7703) | `File "./Check.v", line 7703, characters 27-34: / Error: / In environment / E : AI0c.Engine` |
+| V15_web_repinned_tests | version 13's V12_web_repinned (version 12, §3 LIMIT) on version 14's build: a pdftex.web copy with one layout assignment deleted (make_string's str_start[str_ptr]:=pool_ptr, l.1335), its sha256 pinned in twin/pdftex.web.sha256, and G.txt AND (version 14, part 3) twin/errs.txt regenerated from it, the build pointed at it (ENVV PDFTEX_WEB): what pins pdftex.web is the committed sha256, which a reviewer must check against the real file | stage 0 (twin/tests.txt's header, count, form and keys, every copy; version 15) | `its first line is not the pinned header` |
+| V14_legal_any_v14 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Proofs.doutD_mono`, `Proofs.pass_meaning_mono_runs`, `Proofs.obs_closed_mono_sub`, `Proofs.calls_covered_mono`, `Proofs.ltwins_halt_mono`, `Proofs.adm_mono`, `Proofs.decision_split_mono`, `Proofs.decision_split_v_mono` out of the way | Split.v's compile, at `split_doutD` (l.615) | `File "./Split.v", line 615, characters 39-41: / Error: / In environment / lg : Legality` |
+| V14_lt1_v14 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only; layer: with `Proofs.ltwins_halt_mono` out of the way | Toy.v's compile, at `toy_twins_halt` (l.511) | `File "./Toy.v", line 511, characters 20-21: / Error: Unexpected name (no introduction patterns were expected i...` |
+| V14_lt2_v14 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept; layer: with `Proofs.ltwins_halt_mono` out of the way | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6090) | `File "./Sentinels.v", line 6090, characters 13-21: / Error: / In environment / E : Engine` |
+
+**The reproducers under version 15** [M: `~/.cache/lp-ai0c/v15/p3/repro/`]: `tex/runall15.zsh` re-ran 90 .tex runs
+(`tex/results15.txt`): part 1's 46, every review 14 .tex file, part 3's two simulations (ovneg_d.tex, fn0_dsplit.tex) and the
+protocol by hand; `cases15.md` gives, for each case under each legality, the deciding decision or the reason there is
+none. Version 14's Coq reproducers, compiled as they are against `f021708e` (`v14set/asis15.txt`): `24 of 122 compile (against version 15's candidate f021708e)`, each file's
+status and first error byte for byte version 14's; its ports (`v14set/chk15_ports.txt`):
+- `HaltSpan14: 4 theorems, 4 blocks (0 closed); 27 assumption names: all among Coq's 59 Primitive declarations`
+- `CatConflict14: 4 theorems, 4 blocks (0 closed); 2 assumption names: all among Coq's 59 Primitive declarations`
+- `Kill6914: 7 theorems, 7 blocks (0 closed); 27 assumption names: all among Coq's 59 Primitive declarations`
+Review 14's Coq reproducers (HS14.v, RcPort14.v, both PA.v) compile as they are, assumptions all Primitive, and every
+carrier line is in `carriers15.txt` (197 lines).
+
+**Review 15's design checks, re-run** [M: `~/.cache/lp-ai0c/v15/coq/dcheck/tex/results.txt`, by `runall.zsh`, local
+pdftex]: 15 runs of the checkers' own files, among them:
+- `stale2.tex (pdftex, halt): rc=0 pdf=yes first_error=none [out1: outputpenalty=10000 ht255=80.0ptht100=20.0pt] [out2: outputpenalty=10000 ht255=100.0ptht100=0.0pt] [out3: outputpenalty=-1073741824 ht255=100.0ptht100=0.0pt]`
+- `fz_own.tex (pdftex, halt): rc=0 pdf=yes first_error=none [prevgraf=1, pdffontname=57]`
+- `fz_sim.tex (pdftex, halt): rc=1 pdf=no first_error=! renumbered. [prevgraf=1, pdffontname=55]`
+- `f1_own.tex (pdftex, halt): rc=1 pdf=no first_error=! Infinite glue shrinkage found in a paragraph.`
+- `f1_p2.tex (pdftex, halt): rc=1 pdf=no first_error=! Missing character: There is no ^^c8 ("C8) in font cmr10.`
+- `f2_own.tex (pdftex, halt): rc=0 pdf=yes first_error=none [prevgraf=3]`
+- `f2_tol.tex (pdftex, halt): rc=1 pdf=no first_error=! pdfTeX error (font expansion): using fonts with different step of expansion i`
+- `f4_sum.tex (pdftex, halt): rc=0 pdf=no first_error=none [lines=2700 natural=32400pt ht0=32392.30554pt] [lines=2800 natural=33600pt ht2=-31943.69446pt]`
+
+**Print Assumptions.** This part adds no theorem; the build's audit covers every constant of the eight libraries,
+version 15's §Mono theorems and §H (c) ported and §N included: `audit: 3438 constants in the 8 libraries and Check.v's 1488 names, 4926 blocks, 1369 closed; 27 assumptions used, all among the 59 Primitive declarations` [M: the worktree log].
+
+**Version 14's runs, for comparison** (version 14's line numbers, as version 14's NOTE gave them).
 **Version 14** (brief §5: §7 regenerated from output files). This block is made from output files only:
 this commit's three builds by `~/.cache/lp-ai0c/v14/p4/note14.py` and `p4/mk7.py`; part 3's plant candidate's
 builds, the checks' lines and the plant evidence by part 3's `p3/note7.py` (run on the plant candidate
@@ -4035,469 +4990,10 @@ the weakenings listed in `plants/disc14.txt`]:
 | §2/§3 (review 12, R12T-2): G.roots and the completeness check | review 12's pg and its variants | V13_pg: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_hidden: `FAIL: precision_check.py (rc 1)`; V13_pg_hidden_L2 (BARE): `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git ca...`; V13_groots_edit: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'` |
 | review 12's closure plants | each its own (the table's rows) | R12C_G_drop_strstart: `FAIL: twin/G.txt is not gscan.py's output`; R12C_G_noctl: `FAIL: gscan.py's recall check (rc 1)`; R12C_P_graded_noerr: Proofs.v `graded_functional` (l.1613); R12C_P_keeps_nocat: Proofs.v `keeps_boundary` (l.1670); R12C_P_loop_norc: Proofs.v `kernel_loop` (l.1400); R12C_P_runsas_any: Proofs.v `kernel_role` (l.1443); R12C_P_retry_grades_rc: AI0c.v `ungraded_last` (l.3303); R12C_P_retry_grades_rc_L2: AI0c.v `alt_ungraded_last` (l.3368) |
 
-**The plant table** (every row, as the summary gives it; each row's own description, review 13's
-R13C-3: its plant script's header, a layer's catchers, a BARE row's checks taken out)
-[M: `plants/planttable14.py` > `plants/table14.md`]:
-
-| row | planted | refused by | culprit printed |
-|---|---|---|---|
-| P00control | control (unmodified) | passes | `ALL OK EXCEPT h2.sha256's provenance: git cannot see f4f50725 here; the oracle excerpt's provenance: git canno...` |
-| A_module | `Module PrimInt63. Theorem cheat ...` (review 4, A1) | grep | `Toy.v:558:Module PrimInt63. Theorem cheat : True. Proof. exact I. Qed. End PrimInt63.` |
-| B_hypothesis | a top-level `Hypothesis cheat_v : False` used by a lemma | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
-| C_funext | a lemma using `functional_extensionality` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| D1_admitted_comment | `Admitted` in a comment (Holes.v's version 11 header) | grep | `Holes.v:1:(* Admitted AI-0c part 1, version 14 (version 13's but for this sentence's last clause and the trace...` |
-| P1_shadow | P1: funext inside `Proofs.ready_iff`'s proof, `Toy.ready_iff := tt` shadowing it (A5-1) | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| P2_blacklist | P2: `Add Search Blacklist "ready_iff"` | grep | `Proofs.v:4729:Add Search Blacklist "ready_iff".` |
-| P2_blacklist_nogrep | P2 nogrep, with funext in `ready_iff` | stage 1 (the option whitelist, version 14) | `2a3 / > Proofs.v: Add Search Blacklist .` |
-| P3_unicode | P3: a funext lemma named `cause_é` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| P4_local | P4: a funext lemma declared `#[local]` | grep (an attribute) | `Proofs.v:4729:#[local] Theorem cause_loc : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g.` |
-| P4_local_nogrep | P4 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| P5_subproof | P5: funext lemmas named `cause_subproof` and `Private_cause` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| P6_parray_axiom | P6: `Definition pa_ax := PArray.array_ext` (A5-3) | the audit | `Constant Coq.Array.PArray.array_ext` |
-| P7_local_decl | P7: `Local Definition` of funext | grep or belt0 (a Local declaration) | `Proofs.v:4729:Local Definition fe_loc := @functional_extensionality_dep.` |
-| P8_classic_shadow | P8: `classic`, under the name `toy_fuel` that Toy.v also uses (R5C-5) | the audit | `Constant Coq.Logic.Classical_Prop.classic` |
-| P9_weakened_headline | P9: `Proofs.ready_iff` restated as `True`, the real theorem renamed | Check.v (the binding), at `Proofs_ready_iff` (l.121) | `File "./Check.v", line 121, characters 5-27: / Error: / The term "Proofs.ready_iff" has type "True" while it i...` |
-| T1_table_row | T1: one row of `LoopTable.v` changed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
-| K1_coqchk_header | K1: coqchk's header renamed `* Axioms (126):`, a foreign axiom added (A5-4) | coqchk's grammar | `unexpected:     AI0c.Proofs.cheat / unexpected: * Axioms (126):` |
-| K2_coqchk_sameline | K2: a foreign axiom on the `* Axioms:` line | coqchk's grammar | `unexpected: * Axioms: AI0c.Proofs.cheat / unexpected:     Coq.Numbers.Cyclic.Int63.PrimInt63.compares` |
-| K3_coqchk_empty | K3: coqchk prints nothing | coqchk's grammar | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
-| J0_broken_mutant | version 12's J0_broken_mutant on version 13's mutants.sh: j1's replacement text broken (pass -> pas), so the mutant is not well-typed | mutants: not well-typed | `File "./AI0c.v", line 1268, characters 21-24: / Error: The reference pas was not found in the current environm...` |
-| T2_excerpt_tampered | T2: the excerpt changed to stop on a compile, its sha256 header recomputed | stage 0 (the generator) | `FAIL: LoopTable.v is not the generator's output` |
-| T3_excerpt_and_table | T3: T2 plus `LoopTable.v` regenerated | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
-| V1_notation_headline | V1: `ready_iff` an alias Notation over a theorem that takes `classic` (A6-2) | grep | `Proofs.v:1527:Notation ready_iff := (ready_iff_h Classical_Prop.classic).` |
-| V1_notation_nogrep | V1 nogrep | Check.v's Locate (stage 3) | `Notation AI0c.Proofs.ready_iff (shorter name to refer to it in current context is Proofs.ready_iff)` |
-| V2_load_nested_decoy | V2: `Load "Evil".` with a nested funext module behind a namesake (A6-4) | grep | `Toy.v:558:Load "Evil".` |
-| V2_load_nested_nogrep | V2 nogrep | the audit's Search parse | `Toy: 61 Search entries, 60 of the form Toy.<name> (a nested module's name is refused) / Toy.M.fe:` |
-| V3_untyped_check | version 12's v3.py on version 13's toy_pass (a legality first) | Check.v (the binding), at `Holes_dodge_none_refused` (l.792) | `File "./Check.v", line 792, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
-| P10weak | P10weak: `dodge_none_refused` restated as `True` (R6C-6) | Check.v (the binding), at `Holes_dodge_none_refused` (l.792) | `File "./Check.v", line 792, characters 5-35: / Error: / The term "Holes.dodge_none_refused" has type "True" / ...` |
-| P11weak | version 12's P11weak on version 13's toy_no_kill: True, Check.v unchanged | Check.v (the binding), at `Toy_toy_no_kill` (l.846) | `File "./Check.v", line 846, characters 5-26: / Error: / The term "Toy.toy_no_kill" has type "True" while it is...` |
-| P12b | P12b: `Hypothesis cheat_h : False` in Section TreatmentFacts, used by `treatment_case_blind` (R6C-6) | Check.v (the binding), at `Proofs_treatment_case_blind` (l.322) | `File "./Check.v", line 322, characters 5-38: / Error: / The term "Proofs.treatment_case_blind" has type / "Fal...` |
-| V1b_class_hint | V1b: `ready_iff {Hc : EMc}`, the class filled by a Hint with `classic` (A6-2 vote 1) | Check.v (the binding), at `Proofs_ready_iff` (l.121) | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
-| V1b_class_hint_nogrep | V1b nogrep | Check.v (the binding), at `Proofs_ready_iff` (l.121) | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "Proofs.EMc ->` |
-| G1_class_instance_unused | G1: an unused `Class` and `Instance` | grep | `Toy.v:558:Class Inh (A : Type) : Type := inh : A. / Toy.v:559:Instance inh_nat : Inh nat := 0%nat.` |
-| G2_infix_unused | G2: an unused `Infix` | grep | `Holes.v:707:Infix "+++" := app (at level 60, right associativity).` |
-| PB_implicit_false | plant B: `ready_iff {Hf : False}` (A6-2 vote 0) | Check.v (the binding), at `Proofs_ready_iff` (l.121) | `File "./Check.v", line 121, characters 5-27: / Error: / The term "@Proofs.ready_iff" has type / "False ->` |
-| V13_why_confirm | version 12's V13_why_confirm (version 10's row) on version 13's loop: the confirming pass's Outside reason forgotten (made WNoSummary), in both of loop_dec's confirming-pass calls | Proofs.v's compile, at `loop_dec_S` (l.1145) | `File "./Proofs.v", line 1145, characters 7-18: / Error: / In environment / Fx : Type` |
-| C1_untyped_check_line | C1: an untyped `Check AI0c.Toy.toy_pass.` appended to Check.v | Check.v's form (stage 3) | `not a binding: Check AI0c.Toy.toy_pass.` |
-| C2_check_imports | C2: Check.v Imports the AI0c libraries | Check.v's form (stage 3) | `the preamble is not the three expected lines` |
-| V4_jmeq | V4: `JMeq_eq` | the audit | `Constant Coq.Logic.Eqdep.Eq_rect_eq.eq_rect_eq` |
-| V5_proof_irrelevance | V5: `proof_irrelevance` | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
-| V6_uint63_spec | V6: `Uint63.lsl_spec` | the audit | `Constant Coq.Numbers.Cyclic.Int63.Uint63.lsl_spec` |
-| V7_float_axiom | V7: `FloatAxioms.Prim2SF_valid` | the audit | `Constant Coq.Floats.FloatAxioms.Prim2SF_valid` |
-| V8_instance | V8: a funext `Class` and `Instance` | grep | `Proofs.v:4729:Class FEc : Prop := fe_c : forall (f g : nat -> nat), (forall x, f x = g x) -> f = g. / Proofs.v...` |
-| V8_instance_nogrep | V8 nogrep | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| V9b_program_obligation | V9b: a funext `Program` obligation | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| V10_load_unsafe_fix | V10: `Load` of a file with `Unset Guard Checking` and a looping fixpoint | grep | `Toy.v:558:Load "Evil2".` |
-| V10_load_unsafe_fix_nogrep | V10 nogrep | coqchk's grammar | `unexpected: * Constants/Inductives relying on unsafe (co)fixpoints: / unexpected:     AI0c.Toy.loopf` |
-| V11_primitive_redecl | V11: `Primitive myadd := #int63_add` | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
-| V12_load_admitted | V12: `Load` of an `Admitted` theorem | grep | `Split.v:718:Load "Evil3".` |
-| V12_load_admitted_nogrep | V12 nogrep | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
-| R7_eof_weak | Holes.v's `everyeof_none_refused` restated as `True` | Check.v (the binding), at `Holes_everyeof_none_refused` (l.808) | `File "./Check.v", line 808, characters 5-38: / Error: / The term "Holes.everyeof_none_refused" has type "True"...` |
-| R7_retoken_weak | Holes.v's `retoken_wrong_table_refused` restated as `True` | Check.v (the binding), at `Holes_retoken_wrong_table_refused` (l.812) | `File "./Check.v", line 812, characters 5-44: / Error: / The term "Holes.retoken_wrong_table_refused" has type ...` |
-| R7_twin_weak | Split.v's `twin_unreached` restated as `True` | Split.v's compile, at `split_reached_not_admissible` (l.576) | `File "./Split.v", line 576, characters 30-46: / Error: Illegal application (Non-functional construction):  / T...` |
-| R7_excl_sechyp | a `Variable cheat_x : False` in Section TreatmentFacts, used by `pass_kill_exclusive` | Sentinels.v's compile, at `reloc_no_kill12` (l.1245) | `File "./Sentinels.v", line 1245, characters 29-35: / Error: / The term "Esplit" has type "Engine" while it is ...` |
-| R7_compose_hyp | a `Hypothesis G_cheat : False` in Section Compose, used by `g_clear` | Proofs.v's compile, at `kpass_exact_gen` (l.988) | `File "./Proofs.v", line 988, characters 66-69: / Error: / In environment / E : Engine` |
-| R6_P7io0 | review 6's P7io0: funext inside `Holes.io0` | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| R7_C3_hole_binding | version 12's R7_C3_hole_binding on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
-| R7_C4_dropped_binding | version 12's R7_C4_dropped_binding on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (690 heads, 691 manifest lin...` |
-| N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
-| N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
-| N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
-| N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
-| N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (690 heads, 691 manifest lin...` |
-| H2_sha_only | h2.sha256 alone edited: one hex digit of Interp.v's hash | stage 0 (the h2 pin) | `< 35a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 25a4d8325c82f515a954262...` |
-| H2_both (LIMIT) | N1's helper in Interp.v AND h2.sha256 re-hashed to match: what the hash pin alone cannot see; only f4f50725's blobs can (G1_h2_both_git) | passes | differs from P00control's log in 2 lines: `sha256 h2.sha256`, `pin Interp.v` |
-| C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
-| C3_fun_hole | a binder written `fun _` again in Holes_emph_execution_hole (the statement is unchanged) | Check.v's form (stage 3) | `` binding Holes_emph_execution_hole: a hole `_` in its statement `` |
-| C3_heads_extra | a head in Check.heads that Check.v does not bind | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_extra / the sorted heads are not Check.heads (691 heads, 692 manifest lines...` |
-| C3_heads_dup | Check.heads lists its first head twice | Check.v's form (stage 3) | `twice in Check.heads: AI0c.AI0c.Alt_ind / the sorted heads are not Check.heads (691 heads, 692 manifest lines)` |
-| C3_heads_gone | Check.heads deleted | stage 0 (the source list) | `FAIL: the source Check.heads is missing` |
-| C3_both_dropped (LIMIT) | version 12's C3_both_dropped on version 13's toy_no_kill: restated as True, its binding and its Check.heads line deleted: what the manifest cannot see (the committed diff shows it) | passes | differs from P00control's log in 9 lines: `sha256 Toy.v`, `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 690`, `reach: from`, `audit: the`, `audit: 3279` |
-| G0_control_git | control in a git checkout (`git clone --shared`), where git sees f4f50725 and 15c59737 | passes | differs from P00control's log in 3 lines: `ok h2.sha256`, `ok LoopTable.v`, `ALL OK` |
-| G1_h2_both_git | N1's helper in Interp.v AND h2.sha256 re-hashed to match: what the hash pin alone cannot see; only f4f50725's blobs can (G1_h2_both_git) | stage 0 (f4f50725's blobs) | `< 6a22752b068400634adf070ea11d6a9d75d7c30886771dc41e5b84168550b0c8  Interp.v / --- / > 25a4d8325c82f515a954262...` |
-| G2_h2_other_git | a tracked h2/coq file outside the three (Main.v) changed: only git's diff sees it | stage 0 (`git diff f4f50725`) | `docs/v27/spike/h2/coq/Main.v / 2 ++ / 1 file changed, 2 insertions(+)` |
-| R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
-| R8_binder_hole_headline | review 8 closure: the headline ready_iff restated with a False premise; its Check.v binding reads `forall h E O W L R K, static_ready_iff_pdflatex_stmt E O W L R K` | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
-| R8_reach_every_pass | review 8 closure plants_extra/R8_reach_every_pass (R8C-2), ported to version 9's text: ReachesBody's every-pass clause weakened to True, and Toy.v's bullet for it adjusted | Proofs.v's compile, at `pass_members_reach_body` (l.2175) | `File "./Proofs.v", line 2175, characters 89-99: / Error: No such assumption.` |
-| R8_reach_every_pass_L2 | R8_reach_every_pass with its first catcher removed (Proofs.v's pass_members_reach_body, its binding and its Check.heads line): the two-pass sentinel must refuse it | Sentinels.v's compile, at `only_twins_halt_fails` (l.471) | `File "./Sentinels.v", line 471, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R8_reach_every_pass_L3 | R8_reach_every_pass_L2 with the sentinels that refuse it removed too (Sentinels.v's only_twins_halt_fails, whose proof builds the every-pass clause, and two_pass_refuted; their bindings and Check.heads lines): Check.v's ReachesBody_eq must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1523) | `File "./Check.v", line 1523, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R8F4_plantK | review 8 fresh plantK (R8F-4): KPass narrowed to the file systems the kernel's INITIAL abstract files describe (`k_gamma_files K f fs` -> `k_gamma_files K (k_init_files K cfg) fs`) | Proofs.v's compile, at `decided_kpass_next` (l.2104) | `File "./Proofs.v", line 2104, characters 62-65: / Error: / In environment / E : Engine` |
-| R8F4_plantK_L2 | plantK with Proofs.v's decided_kpass_next removed (and Sentinels.v's two_pass_refuted, which uses it; their bindings and Check.heads lines): the two-pass sentinel k2_second_pass_files (K2's second pass runs from a NON-initial file state) must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.650) | `File "./Sentinels.v", line 650, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R8F4_plantK_L3 | plantK_L2 with k2_second_pass_files removed too (and only_every_pass_fails, which uses it; their bindings and Check.heads lines): Check.v's KPass_eq must refuse it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1408) | `File "./Check.v", line 1408, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| R9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4007) | `File "./Proofs.v", line 4007, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
-| R9_crst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-74: / Error: / In environment / E : Engine` |
-| R9_defs_unlisted | brief §3: a name removed from Check.defs (KPass), its equation kept | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (489 equations, 61 eliminator bindings, 549 m...` |
-| R9_defs_listed_no_eq | a name with no equation added to Check.defs, in sorted place (version 10: tt_output_text, as version 9's HoleEnd is pinned now) | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (489 equa...` |
-| R9_defs_both_dropped | ReachesBody's equation deleted from Check.v AND its name from Check.defs: what the manifest comparison cannot see; Coq's reachability search must | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ReachesBody` |
-| R9_unlisted_chain_def | version 12's R9_unlisted_chain_def on version 13's text: MemberOk, the three member conditions of version 13's PASS (ReachesBody, LTwinsHalt, decided), an unlisted Prop-valued Definition on ai0c_pass_stmt's chain (version 12's ai0c_pass12_stmt left as it is) | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.MemberOk` |
-| R9_field_unbound (SHA) | a record field the statements reach (k_gamma_files) no longer bound in Check.v (its binding and its Check.heads line deleted) | passes | differs from P00control's log in 8 lines: `sha256 Check.v`, `sha256 Check.heads`, `Check.v: each`, `Check.v: sha256`, `Check.v: 690`, `reach: from`, `audit: the`, `audit: 3279` |
-| R9_eq_body_changed | an equation's written body changed in Check.v alone: ReachesBody_eq's every-pass clause ends in True instead of the body start | Check.v (the equation), at `ReachesBody_eq` (l.1568) | `File "./Check.v", line 1568, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R9_def_body_eq_only | a body change no proof sees: Installed's last conjunct (inst_fs inst = fs_exact) made True; only Check.v's Installed_eq can refuse it | Check.v (the equation), at `Installed_eq` (l.1489) | `File "./Check.v", line 1489, characters 23-30: / Error: / In environment / E : AI0c.Engine` |
-| C_sha_comment (SHA) | a comment appended to AI0c.v: everything passes; the log must differ from the control's in AI0c.v's sha256 line alone (brief §3(c)) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| L_body_with_eq (LIMIT) | LIMIT: a body change made TOGETHER with its Check.v equation: agrees_with's KNotReady case forgets the pdf flag, in AI0c.v and in agrees_with_eq; no proof reads it | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
-| L_record_component | version 13's L_record_component on version 14's text (scripts/v13/L_record_component.sh, then): version 14's kernels (§L's khl, §M's kcm, §H (d)'s krg and krg2, §A's ksa, §K's kk14) prove the first conjunct by a destruct of the segment's end; each given `exact I` too | Check.v (the equation), at `page_segments_stmt_eq` (l.3143) | `File "./Check.v", line 3143, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
-| L_computational | LIMIT: a computational definition changed on inputs no Example tests: a `%&` first line is GRAY only in a main file shorter than 10^6 bytes | Check.v (the equation), at `pct_amp_line_eq` (l.3153) | `File "./Check.v", line 3153, characters 14-21: / Error: / In environment / t : list Z` |
-| R9C_R7_C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
-| R9C_R7_N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
-| R9C_R7_N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
-| R9C_R7_N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
-| R9C_R7_N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
-| R9C_R7_N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (690 heads, 691 manifest lin...` |
-| R9C_R8C2_reach_every_pass | review 8 closure R8C-2: ReachesBody's every-pass clause weakened to True; Toy.v's bullet follows | Proofs.v's compile, at `pass_members_reach_body` (l.2175) | `File "./Proofs.v", line 2175, characters 89-99: / Error: No such assumption.` |
-| R9C_R8C2_L2_no_proofs_catcher | R8C-2 plant with Proofs.v's pass_members_reach_body (and its binding and head) removed: the sentinel or Check.v's ReachesBody_eq must catch it | Sentinels.v's compile, at `only_twins_halt_fails` (l.471) | `File "./Sentinels.v", line 471, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R9C_R8C2_L2b_sentinel_only | L2 (no Proofs.v catcher), with Sentinels' §A proof script adjusted to the weakened clause: what is left to catch it is two_pass_refuted (and Check.v's ReachesBody_eq after it) | Sentinels.v's compile, at `two_pass_refuted` (l.663) | `File "./Sentinels.v", line 663, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
-| R9C_R8C2_L3_eq_updated | as L2, and Check.v's ReachesBody_eq written for the weakened body: only the sentinel is left | Sentinels.v's compile, at `only_twins_halt_fails` (l.471) | `File "./Sentinels.v", line 471, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R9C_R8C2_L3b_eq_only | L2b, and two_pass_refuted's proof replaced by one that no longer needs the clause cannot exist; so instead: two_pass_refuted, only_every_pass_fails and their bindings/heads removed: only Check.v's ReachesBody_eq is left to catch the weakening — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1514) | `File "./Check.v", line 1514, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R9C_R8F1_implicit_arg | an implicit argument the statement does not fix (List.In's element type), filled from the head | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| R9C_R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
-| R9C_R8F4_plantK | review 8 fresh R8F-4: KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` (l.2104) | `File "./Proofs.v", line 2104, characters 62-65: / Error: / In environment / E : Engine` |
-| R9C_R8F4_K_L2_no_lemma | plantK with Proofs.v's decided_kpass_next (and the sentinel two_pass_refuted that uses it, with their bindings and heads) removed: k2_second_pass_files is left to catch it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.650) | `File "./Sentinels.v", line 650, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R9C_R8F4_K_L3_eq_only | K_L2, and Sentinels' remaining §B theorems (k2_second_pass_files, only_every_pass_fails) removed with their bindings: only Check.v's KPass_eq is left to catch the narrowing — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1408) | `File "./Check.v", line 1408, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| R9C_R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
-| R9C_R8_binder_hole_headline | review 8 closure R8C-1: ready_iff restated with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| R9C_V9_defs_remove | review 9 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (489 equations, 61 eliminator bindings, 549 m...` |
-| R9C_V9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4007) | `File "./Proofs.v", line 4007, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
-| R9C_V9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R9C_V9_rst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-74: / Error: / In environment / E : Engine` |
-| R9C_V9_unlisted_alias | a convertible, unlisted Prop-valued alias on the PASS chain (Pinned); Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
-| R9C_X_kcases | a computational change under decide (the fold's case bound); no Example runs the fold | Check.v (the equation), at `K_cases_eq` (l.2399) | `File "./Check.v", line 2399, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
-| R9F_obfield | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1146) | `File "./Sentinels.v", line 1146, characters 102-113: / Error: / In environment / b, b' : bool` |
-| R9F_obfield_L2 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them; layer: with `Sentinels.kr_obligations`, `Sentinels.kl_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k1p_obligations`, `Sentinels.klo_obligations`, `Sentinels.k0fw_obligations`, `Sentinels.krc_obligations`, `Sentinels.k0rc_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.kk_obligations`, `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.kk14_obligations` out of the way | Check.v (the eliminator binding), at `AI0c_Obligations_ind` (l.2095) | `File "./Check.v", line 2095, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
-| R9F_obsfield | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record) | Proofs.v's compile, at `keepsD_admissible` (l.4088) | `File "./Proofs.v", line 4088, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
-| R9F_fs_exact | review 9 fresh fs_exact: the work root's file system named case-folding | Check.v (the equation), at `fs_exact_eq` (l.2870) | `File "./Check.v", line 2870, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
-| R9F_warn | review 9 fresh warn: warning_issued := 3 (hist_ok then admits fatal_error_stop) | Check.v (the equation), at `warning_issued_eq` (l.3273) | `File "./Check.v", line 3273, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
-| R9F_ttb | review 9 fresh ttb: tt_backed_up := 4 | Check.v (the equation), at `tt_backed_up_eq` (l.3256) | `File "./Check.v", line 3256, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
-| R9F_job | review 9 fresh job: exit code 1 mapped to 0 whenever e_rev <> [] (the toys' engines have []) | Check.v (the equation), at `job_eq` (l.2998) | `File "./Check.v", line 2998, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
-| V10_ctor_added | version 12's V10_ctor_added on version 13's text: Why gains a constructor after WAlternatives (version 13's last) | Check.v (the eliminator binding), at `AI0c_Why_ind` (l.2269) | `File "./Check.v", line 2269, characters 5-23: / Error: / The term "AI0c.Why_ind" has type / "forall P : AI0c.W...` |
-| V10_field_reorder | two record fields of ONE type reordered (FsSem's fs_case_fold and fs_normalise); fs_exact (mkFsSem false false) and its equation still hold | Check.v (the eliminator binding), at `AI0c_FsSem_ind` (l.1895) | `File "./Check.v", line 1895, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
-| V10_field_reorder_Split | two record fields of one type reordered in a toy's configuration (Split's sc_line, sc_col): the toys' proofs read them by position | Split.v's compile, at `c1_body_start` (l.253) | `File "./Split.v", line 253, characters 35-46: / Error: / In environment / d : Doc` |
-| V10_new_def_unpinned | a new computational definition on a reached chain, with no pin: tt_parameter := tt_param0, convertible to its old body, so tt_parameter_eq still holds by eq_refl | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.tt_param0` |
-| V10_opaque_reached | an opaque constant in a reached body, in a subterm reduction erases (tt_parameter := let _ := OpqI in 0, OpqI a Lemma ended by Qed), its equation unchanged and still holding by eq_refl. Against the first version 10 search, which read Coq's unfold (beta-iota-zeta normal), this ended ALL OK; the search now reads the body as written | stage 4a (an opaque constant) | `FAIL: the statements reach an opaque AI0c constant (no equation can pin it)` |
-| V10_opaque_live | an opaque constant in a reached body where reduction cannot erase it: fs_exact := if OpqB then mkFsSem false false else mkFsSem false false, OpqB a Lemma ended by Qed, written into fs_exact_eq too so that eq_refl still holds; no equation can pin OpqB's body. (Its first try, on tt_parameter, failed at Holes.v, whose proofs compute with it.) | stage 4a (an opaque constant) | `FAIL: the statements reach an opaque AI0c constant (no equation can pin it)` |
-| V10_pin_unreached | a pin of an unreached name: an equation for tt_output_text, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
-| V10_elim_dropped | an eliminator binding dropped with its Check.heads and Check.defs lines (FsSem): what the manifests cannot see; the search must | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.FsSem` |
-| V10_L_ind_with_elim (LIMIT) | version 12's V10_L_ind_with_elim on version 13's text: the constructor and its eliminator binding and LoopTable's equation changed together (a LIMIT) | passes | differs from P00control's log in 7 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `reach: from`, `audit: 3281` |
-| D_RB1 | discrimination: ReachesBody's every-pass clause narrowed to the document's own first pass (KPass K d fs /\ fs = its own files); every proof that shows the clause ignores its KPass | Proofs.v's compile, at `pass_members_reach_body` (l.2175) | `File "./Proofs.v", line 2175, characters 89-99: / Error: No such assumption.` |
-| D_RB1_L2 | D_RB1_L2: D_RB1 with its earlier catchers admitted (Proofs:pass_members_reach_body) | Sentinels.v's compile, at `two_pass_refuted` (l.665) | `File "./Sentinels.v", line 665, characters 31-33: / Error: / In environment / Inv : conf Rtoy -> Prop` |
-| D_RB1_L3 | D_RB1_L3: D_RB1 with its earlier catchers admitted (Proofs:pass_members_reach_body Sentinels:two_pass_refuted); layer: with `Sentinels.two_pass_refuted14` out of the way | Check.v (the equation), at `ReachesBody_eq` (l.1568) | `File "./Check.v", line 1568, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| D_TH1 | discrimination: TwinsHalt's every-pass clause narrowed to the document's own first pass (KPass K d fs /\ fs = its own files); section A's refutation, a first-pass one whose statement still holds, given the conjunction it now needs | Proofs.v's compile, at `closed_on_member` (l.2125) | `File "./Proofs.v", line 2125, characters 53-55: / Error: / In environment / E : Engine` |
-| D_TH1_L2 | D_TH1_L2: D_TH1 with its earlier catchers admitted (Proofs:closed_on_member) | Sentinels.v's compile, at `late_fails_twins_halt` (l.1683) | `File "./Sentinels.v", line 1683, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
-| D_TH1_L3 | D_TH1_L3: D_TH1 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:late_fails_twins_halt) | Check.v (the equation), at `TwinsHalt_eq` (l.1603) | `File "./Check.v", line 1603, characters 35-42: / Error: / In environment / W : AI0c.World` |
-| D_TH0 | discrimination: TwinsHalt made vacuous (KPass K d fs /\ False); every proof that shows it ignores its KPass | Proofs.v's compile, at `closed_on_member` (l.2125) | `File "./Proofs.v", line 2125, characters 53-55: / Error: / In environment / E : Engine` |
-| D_TH0_L2 | D_TH0_L2: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member) | Sentinels.v's compile, at `d0_fails_twins_halt` (l.444) | `File "./Sentinels.v", line 444, characters 18-20: / Error: / In environment / K : Kernel Lsplit Rst` |
-| D_TH0_L3 | D_TH0_L3: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:d0_fails_twins_halt) | Sentinels.v's compile, at `late_fails_twins_halt` (l.1679) | `File "./Sentinels.v", line 1679, characters 20-22: / Error: / In environment / K : Kernel Lsplit Rl` |
-| D_TH0_L4 | D_TH0_L4: D_TH0 with its earlier catchers admitted (Proofs:closed_on_member Sentinels:d0_fails_twins_halt Sentinels:late_fails_twins_halt) | Check.v (the equation), at `TwinsHalt_eq` (l.1603) | `File "./Check.v", line 1603, characters 35-42: / Error: / In environment / W : AI0c.World` |
-| D_IU | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `inv_lreach` (l.4007) | `File "./Proofs.v", line 4007, characters 45-75: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IU_L2 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach` out of the way | Proofs.v's compile, at `inv_determinedL` (l.4017) | `File "./Proofs.v", line 4017, characters 30-60: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IU_L3 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.inv_determinedL`, `Proofs.lmain`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `kill68_not_admissible14` (l.7153) | `File "./Sentinels.v", line 7153, characters 57-85: / Error: / In environment / lg : Legality` |
-| D_OU | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-61: / Error: Illegal application (Non-functional construction):  /...` |
-| D_OU_L2 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec` out of the way | Toy.v's compile, at `toy_obs_not_admissible` (l.455) | `File "./Toy.v", line 455, characters 17-47: / Error: Illegal application (Non-functional construction):  / The...` |
-| D_OU_L3 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible` out of the way | Sentinels.v's compile, at `hl_kill_under_eq` (l.5811) | `File "./Sentinels.v", line 5811, characters 6-24: / Error: No product even after head-reduction.` |
-| D_OU_L4 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq` out of the way | Sentinels.v's compile, at `kill68_refuted14` (l.7131) | `File "./Sentinels.v", line 7131, characters 63-91: / Error: / In environment / lg : Legality` |
-| D_OU_L5 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Sentinels.kill68_refuted14` out of the way | Sentinels.v's compile, at `wide_refuted14` (l.7188) | `File "./Sentinels.v", line 7188, characters 61-89: / Error: / In environment / lg : Legality` |
-| D_IL | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `inv_lreach` (l.4007) | `File "./Proofs.v", line 4007, characters 11-41: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IL_L2 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach` out of the way | Proofs.v's compile, at `reached_not_admissibleL` (l.4135) | `File "./Proofs.v", line 4135, characters 47-77: / Error: Illegal application (Non-functional construction):  /...` |
-| D_IL_L3 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.reached_not_admissibleL`, `Proofs.lmain`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `stuck_outside_gen` (l.6048) | `File "./Sentinels.v", line 6048, characters 10-13: / Error: Illegal application (Non-functional construction):...` |
-| D_IL_L4 | version 13's D_IL on version 14's text: adm_inv_lower (Inv closed under the jump to a doutD return from an LReached configuration) made True, field 4's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.reached_not_admissibleL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen` out of the way | Check.v (the binding), at `AI0c_adm_inv_lower` (l.591) | `File "./Check.v", line 591, characters 5-29: / Error: / The term "AI0c.adm_inv_lower" has type / "forall (W : ...` |
-| D_OL | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh) | Proofs.v's compile, at `eq_not_admissibleL` (l.4134) | `File "./Proofs.v", line 4134, characters 30-60: / Error: Illegal application (Non-functional construction):  /...` |
-| D_OL_L2 | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.eq_not_admissibleL` out of the way | Sentinels.v's compile, at `hl_kill_under_eq` (l.5810) | `File "./Sentinels.v", line 5810, characters 6-24: / Error: No product even after head-reduction.` |
-| D_RA | discrimination: body_pos's rule (a) (a doubled byte on the literal's line) dropped | AI0c.v's compile, at `bp_hat0` (l.3569) | `File "./AI0c.v", line 3569, characters 47-54: / Error: / The term "eq_refl" has type "body_pos hat0_text = bod...` |
-| D_RB | discrimination: body_pos's rule (b) (a % before the literal on its line) dropped | AI0c.v's compile, at `bp_after_percent` (l.3591) | `File "./AI0c.v", line 3591, characters 80-87: / Error: / The term "eq_refl" has type / "body_pos ([120; 92; 37...` |
-| D_RC | discrimination: body_pos's rule (c) (another spelling \begin <seps> {document}) dropped | AI0c.v's compile, at `bp_comment_split` (l.3584) | `File "./AI0c.v", line 3584, characters 86-93: / Error: / The term "eq_refl" has type / "body_pos (begin_cs ++ ...` |
-| D_RD | discrimination: body_pos's rule (d) (a %& first line) dropped | AI0c.v's compile, at `bp_pct_amp` (l.3627) | `File "./AI0c.v", line 3627, characters 78-85: / Error: / The term "eq_refl" has type / "body_pos ([37; 38; 108...` |
-| D_OU_L6 | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq`, `Sentinels.kill68_refuted14`, `Sentinels.wide_refuted14` out of the way | Check.v (the binding), at `AI0c_adm_obs_upper` (l.640) | `File "./Check.v", line 640, characters 5-29: / Error: / The term "AI0c.adm_obs_upper" has type / "forall (W : ...` |
-| R9F_obsfield_L2 | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record); layer: with `Proofs.keepsD_admissible`, `Sentinels.hl_kill_under_eq` out of the way | Check.v (the eliminator binding), at `AI0c_ObsAdmissible_ind` (l.2125) | `File "./Check.v", line 2125, characters 5-33: / Error: / The term "AI0c.ObsAdmissible_ind" has type / "forall ...` |
-| V11_twin_prose (SHA) | version 11, brief §1: twin is trusted prose; D2 (build_page's page break and the insertion splits) dropped from the decisions in AI0c.v's comment (the log differs in AI0c.v's sha256) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| V11_G_line | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | stage 0 (G.txt against gscan.py's output) | `144a145 / > [L] just_box (decl l.24187): post_line_break l.26041,26043` |
-| G_drpage_v10 | version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end) | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1842) | `File "./Proofs.v", line 1842, characters 19-40: / Error: / In environment / E : Engine` |
-| G_drpage_v10_L2 | version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split` out of the way | Sentinels.v's compile, at `page_weak_rest` (l.2493) | `File "./Sentinels.v", line 2493, characters 4-16: / Error: Cannot infer an instance of type "conf Rp" for the ...` |
-| G_drpage_v10_L3 | version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split`, `Sentinels.page_weak_rest` out of the way | Sentinels.v's compile, at `ke_design_W` (l.4605) | `File "./Sentinels.v", line 4605, characters 25-26: / Error: B is already used.` |
-| R10T1_mfA | review 10 trust's mfA: World gains a MANIFEST field `w_pass_io := fun d fs => w_next_pass (w_doc_io d) (w_clear d fs)`, `pass_io` routed through it, Check.v's `pass_io_eq` and `AI0c_World_ind` showing it | the belt's declaration scan | `AI0c.v:213:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R10T1_mfB | review 10 trust's mfB: as mfA but the field drops `w_clear`, so `pass_io` no longer clears; Check.v byte for byte mfA's | the belt's declaration scan | `AI0c.v:213:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R10T1_mfB_git | as R10T1_mfB, in a `git clone --shared` checkout where git sees the tree | the belt's declaration scan | `AI0c.v:213:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R10T1_mfB_L2 (BARE) | BARE: as R10T1_mfB, with build.sh's new belt line (a `:=` in a declaration other than its own) taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R10T1_mfB_L3 (BARE) | BARE: as _L2, with stage 4a's let check taken out too | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R10T1_mfB_L4 (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R10T1_mini | review 10 trust's manifest-only record (mini/G.v, H.v): Split.v's `code_of` routed through `CodeCfg`, whose only field `cc_code` is manifest, its eliminator binding showing the OPPOSITE code | the belt's declaration scan | `Split.v:91:Record CodeCfg : Type := mkCodeCfg { cc_code : bool -> Z := fun b => if b then 0 else 1 }` |
-| R10T1_mini_L2 (BARE) | BARE: as R10T1_mini, with the new belt line taken out | stage 4a (a let) | `AI0c.Split.mkCodeCfg` |
-| R10T1_mini_L3 (BARE) | BARE: as _L2, with stage 4a's let check taken out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.Split.cc_code` |
-| R10T1_mini_L3eq (SHA) (BARE) | SHA, BARE: as _L3, with an equation for `cc_code` in Check.v and Check.defs: the field pinned as a definition | passes | differs from P00control's log in 15 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Split.v:91:Record CodeCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 692`, `Check.v: the`, `reach: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3289` |
-| R10T1_mini_L4 (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build | passes | differs from P00control's log in 14 lines: `sha256 build.sh`, `sha256 Split.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `Split.v:91:Record CodeCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 692`, `Check.v: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3288` |
-| R10T_prose (SHA) | version 13's R10T_prose on version 14's text: four prose changes to trusted definitions (the argv, the dispatch points, scan's flag, dout's capacities clause), AI0c.v's sha256 the only trace | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| R10T2_coqlib_env | `COQLIB` and `COQPATH` pointing at a copy of Coq's library: build.sh unsets them, so the log is the control's | passes | the same log as P00control's (D=0) |
-| R10T2_coqlib_env_BARE (BARE) | BARE: as R10T2_coqlib_env, with build.sh's `unset` taken out | stage 0 (`coqc -where`) | `FAIL: coqc -where is ~/.cache/lp-ai0c/v14/plants/R10T2_coqlib_env_BARE/home/.opam/l0-testing/lib/coq, not the ...` |
-| L_stdlib_changed (LIMIT) | LIMIT: a comment appended to the PArray.v of a copy of Coq's library that build.sh is made to load | passes | differs from P00control's log in 3 lines: `coqc -where`, `coqchk -where`, `stdlib: the` |
-| L_stdlib_whitelist (LIMIT) | LIMIT: `Primitive array_ext` in a comment appended to that copy's PArray.v, and an AI0c constant using the axiom `PArray.array_ext` (version 10's P6) | passes | differs from P00control's log in 5 lines: `coqc -where`, `coqchk -where`, `sha256 Toy.v`, `stdlib: the`, `audit: 3281` |
-| R10F4_weak | version 13's D_OU on version 14's text: adm_obs_upper (over version 14's twinD) made True, field 10's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.same_obs_off_dec`, `Toy.toy_obs_not_admissible`, `Sentinels.hl_kill_under_eq` out of the way | Sentinels.v's compile, at `kill68_refuted14` (l.7131) | `File "./Sentinels.v", line 7131, characters 63-91: / Error: / In environment / lg : Legality` |
-| R10C_F_fs_exact | review 10 closure: review 9 fresh's fs_exact, `fs_exact := mkFsSem true false` | Check.v (the equation), at `fs_exact_eq` (l.2870) | `File "./Check.v", line 2870, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.fs_exact = AI0c.fs_...` |
-| R10C_F_job | review 10 closure: review 9 fresh's job, exit code 1 mapped to 0 when `e_rev` is not empty | Check.v (the equation), at `job_eq` (l.2998) | `File "./Check.v", line 2998, characters 21-28: / Error: / In environment / E : AI0c.Engine` |
-| R10C_F_ttb | review 10 closure: review 9 fresh's ttb, `tt_backed_up := 4` | Check.v (the equation), at `tt_backed_up_eq` (l.3256) | `File "./Check.v", line 3256, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.tt_backed_up = AI0c...` |
-| R10C_F_warn | review 10 closure: review 9 fresh's warn, `warning_issued := 3` | Check.v (the equation), at `warning_issued_eq` (l.3273) | `File "./Check.v", line 3273, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.warning_issued = AI...` |
-| R10C_N_ctor_LvShape | review 10 closure: a constructor `ShExtra` added to `LvShape` | Check.v (the eliminator binding), at `AI0c_LvShape_ind` (l.2059) | `File "./Check.v", line 2059, characters 5-27: / Error: / The term "AI0c.LvShape_ind" has type / "forall P : AI...` |
-| R10C_N_reorder_DR_prop | review 10 closure's N_reorder_DR_prop on version 14's text: DesignRequirements' last two fields swapped (dr_dec, dr_call), and the last two bullets of every DesignRequirements proof written field by field (Toy's toy_design and Sentinels' version 14 kernels': seven bullets each) | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1851) | `File "./Check.v", line 1851, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
-| R10C_N_reorder_FsSem | review 10 closure: FsSem's two bool fields (a Type record) swapped | Check.v (the eliminator binding), at `AI0c_FsSem_ind` (l.1895) | `File "./Check.v", line 1895, characters 5-25: / Error: / The term "AI0c.FsSem_ind" has type / "forall P : AI0c...` |
-| R10C_R8C2_L4_v10 |  — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `ReachesBody_eq` (l.1514) | `File "./Check.v", line 1514, characters 22-29: / Error: / In environment / W : AI0c.World` |
-| R10C_R8F4_K_L4_v10 | review 9's K_L3, and Sentinels E's late_fails_twins_halt (which used decided_kpass_next) replaced by a cheat: only Check.v's KPass_eq is left — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Check.v (the equation), at `KPass_eq` (l.1446) | `File "./Check.v", line 1446, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| R10C_V10_obfield_L2 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them; layer: with `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations`, `Sentinels.kk14_obligations` out of the way | Check.v (the eliminator binding), at `AI0c_Obligations_ind` (l.2095) | `File "./Check.v", line 2095, characters 5-31: / Error: / The term "AI0c.Obligations_ind" has type / "forall (E...` |
-| R10C_V10_obsfield | version 13's V10_obsfield (review 9 fresh's obsfield) on version 14's ObsAdmissible: the field adm_no_events added after adm_keeps; version 14's field-by-field constructions (Toy's toy_admissible, Sentinels' i2_admissible14) get its bullet; Proofs.v's keepsD_admissible (and through it lreached_admissible and every toy built so) is given nothing: its five premises do not give it (version 13's Split.v split_admissible and Sentinels.v r_admissible are ObsAdmissible13's, another record) | Proofs.v's compile, at `keepsD_admissible` (l.4088) | `File "./Proofs.v", line 4088, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
-| R10C_X_kcases | a computational change under decide (the fold's case bound); no Example runs the fold | Check.v (the equation), at `K_cases_eq` (l.2399) | `File "./Check.v", line 2399, characters 5-12: / Error: / The term "eq_refl" has type "AI0c.K_cases = AI0c.K_ca...` |
-| R10C_F_obfield | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1146) | `File "./Sentinels.v", line 1146, characters 102-113: / Error: / In environment / b, b' : bool` |
-| R10C_F_obsfield | version 13's F_obsfield (review 10 closure) on version 14's text: the field, and a bullet in Toy's construction only (version 14's Split.v builds its ObsAdmissible through lreached_admissible) | Proofs.v's compile, at `keepsD_admissible` (l.4088) | `File "./Proofs.v", line 4088, characters 0-4: / Error:  (in proof keepsD_admissible): Attempt to save an incom...` |
-| R10C_R8C2_L2_no_proofs_catcher | R8C-2 plant with Proofs.v's pass_members_reach_body (and its binding and head) removed: the sentinel or Check.v's ReachesBody_eq must catch it | Sentinels.v's compile, at `only_twins_halt_fails` (l.471) | `File "./Sentinels.v", line 471, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R10C_R8C2_L2b_sentinel_only | L2 (no Proofs.v catcher), with Sentinels' §A proof script adjusted to the weakened clause: what is left to catch it is two_pass_refuted (and Check.v's ReachesBody_eq after it) | Sentinels.v's compile, at `two_pass_refuted` (l.663) | `File "./Sentinels.v", line 663, characters 12-50: / [unused-intro-pattern,tactics,default] / File "./Sentinels...` |
-| R10C_R8C2_L3_eq_updated | as L2, and Check.v's ReachesBody_eq written for the weakened body: only the sentinel is left | Sentinels.v's compile, at `only_twins_halt_fails` (l.471) | `File "./Sentinels.v", line 471, characters 19-54: / Error: Not the right number of missing arguments (expected...` |
-| R10C_R8C2_L3b_eq_only | L2b, and two_pass_refuted's proof replaced by one that no longer needs the clause cannot exist; so instead: two_pass_refuted, only_every_pass_fails and their bindings/heads removed: only Check.v's ReachesBody_eq is left to catch the weakening — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `reloc_pass12` (l.1196) | `File "./Sentinels.v", line 1196, characters 21-56: / Error: Not the right number of missing arguments (expecte...` |
-| R10C_R8F4_K_L2_no_lemma | plantK with Proofs.v's decided_kpass_next (and the sentinel two_pass_refuted that uses it, with their bindings and heads) removed: k2_second_pass_files is left to catch it — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `k2_second_pass_files` (l.650) | `File "./Sentinels.v", line 650, characters 61-72: / Error: Unable to unify "if k_init_files K2 d2 then fs1 els...` |
-| R10C_R8F4_K_L3_eq_only | K_L2, and Sentinels' remaining §B theorems (k2_second_pass_files, only_every_pass_fails) removed with their bindings: only Check.v's KPass_eq is left to catch the narrowing — version 14 (part 3): with14.sh SCRIPT NAME...: Sentinels.v's version 14 copies NAME (their theorem, Check.v binding and Check.heads line) removed first, then version 13's SCRIPT run (zsh, or perl for a .pl): for the every-pass and plantK layers, whose version 13 scripts remove §B's version 13 theorems and require none of their names to be left (version 14's §B copies two_pass_refuted14 and only_every_pass_fails14 would otherwise catch the weakening first, or break); the names in Check.v's comments are replaced by "(removed)", since version 13's scripts grep Check.v for them | Sentinels.v's compile, at `late_fails_twins_halt` (l.1635) | `File "./Sentinels.v", line 1635, characters 12-30: / Error: The variable decided_kpass_next was not found in t...` |
-| R10C_V10_obfield_L1 | version 13's obfield rows (review 9 fresh's obfield, an added Obligations field ob_twinfree) on version 14's text: SCRIPT, then the field reads dout's returns at LegalAll (version 14's twin is a definition after Obligations; version 13's twin was dout's returns, twin13), and the kernels on Toy.v's Rtoy, whose dout is empty (Toy's Ktoy, §B's K2), take the bullet `intros a c c' _ _ [].` (§C's Rb keeps version 13's: its dout's returns are equality); version 14's kernels (§L, §M, §H (d), §A, §K) get no bullet, so a layer admits them | Sentinels.v's compile, at `kr_obligations` (l.1147) | `File "./Sentinels.v", line 1147, characters 0-4: / Error:  (in proof kr_obligations): Attempt to save an incom...` |
-| R10C_N_B_only | review 10 closure: a new definition `three_z` named only in an equation's written body | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation tt_backed_up_eq is an alias: its right side is AI0c.AI0c.three_z, a constant, applied...` |
-| R10C_N_elim_dropped_LvShape | review 10 closure: `AI0c_LvShape_ind`'s binding dropped with its Check.heads and Check.defs lines | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.LvShape` |
-| R10C_N_new_ind_with_eq | review 10 closure: a new inductive `Lvl`, reached through `tt_parameter`'s body, changed together with its equation | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.Lvl` |
-| R10C_V9_unlisted_alias | a convertible, unlisted Prop-valued alias on the PASS chain (Pinned); Check.v unchanged | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.HasBody` |
-| R10C_N_pin_unreached | review 10 closure: an equation for `tt_output_text`, which no statement reaches, and its Check.defs line | stage 4a (a pin of an unreached name) | `pinned, not reached: AI0c.AI0c.tt_output_text` |
-| R10C_N_defs_extra | review 10 closure: `tt_output_text` added to Check.defs, with no equation | Check.v's form (stage 3) | `no equation or eliminator binding in Check.v: AI0c.AI0c.tt_output_text / the pins are not Check.defs (489 equa...` |
-| R10C_R7_C3_evar | version 12's C3_evar on version 13's toy_no_kill: True, its binding's statement ?[P] | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a `?` (an existential) in its statement `` |
-| R10C_R7_N2_check_hole | version 12's N2_check_hole on version 13's toy_no_kill: True, its binding's statement `_` | Check.v's form (stage 3) | `` binding Toy_toy_no_kill: a hole `_` in its statement `` |
-| R10C_R7_N2b_check_partial_hole | review 7 fresh N2b: ready_iff restated as forall ..., True; its binding `forall E O W L R K, _` | Check.v's form (stage 3) | `` binding Proofs_ready_iff: a hole `_` in its statement `` |
-| R10C_R7_N5_check_drop | version 12's N5_check_drop on version 13's toy_no_kill: True, its binding deleted | Check.v's form (stage 3) | `missing from Check.v: AI0c.Toy.toy_no_kill / the sorted heads are not Check.heads (690 heads, 691 manifest lin...` |
-| R10C_V9_defs_remove | review 10 closure: `KPass` removed from Check.defs | Check.v's form (stage 3) | `not in Check.defs: AI0c.AI0c.KPass / the pins are not Check.defs (489 equations, 61 eliminator bindings, 549 m...` |
-| R10C_N_limit_kcases_both (LIMIT) | LIMIT: review 10 closure: `K_cases := 65` together with `K_cases_eq := 65` | passes | differs from P00control's log in 4 lines: `sha256 AI0c.v`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256` |
-| R10C_R6_V11_user_primitive | review 10 closure: a user `Primitive myadd := #int63_add` in Toy.v | coqchk | `options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecu...` |
-| R10C_R6_V5_proof_irrelevance | review 10 closure: a lemma using `proof_irrelevance` in Toy.v | the audit | `Constant Coq.Logic.ProofIrrelevance.proof_irrelevance` |
-| R10C_R6_V9_program_admit_obl | a Program definition whose obligation is closed by an axiom-free but opaque proof, used by a reached toy? no: an unused Program Definition with an Admitted obligation | Toy.v's compile, at `toy_pass_meaning` (l.560) | `File "./Toy.v", line 560, characters 39-40: / Error: / In environment / n : nat` |
-| R10C_R7_N1_h2_skipn | review 7 fresh N1: a list helper in h2/coq's Interp.v, no ai0c file changed | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 6a22752b068400634adf070...` |
-| R10C_R7_N3_h2_axiom_unused | review 7 fresh N3: an unused Axiom in h2/coq's Interp.v (v7: refused by coqchk) | stage 0 (the h2 pin) | `< 25a4d8325c82f515a9542622ee8d3cfe2d998a94095cf163270a927139cc82d1  Interp.v / --- / > 2e4c68cad410b06f156d5c3...` |
-| R10C_R8C2_reach_every_pass | review 8 closure R8C-2: ReachesBody's every-pass clause weakened to True; Toy.v's bullet follows | Proofs.v's compile, at `pass_members_reach_body` (l.2175) | `File "./Proofs.v", line 2175, characters 89-99: / Error: No such assumption.` |
-| R10C_R8F4_plantK | review 8 fresh R8F-4: KPass narrowed to the kernel's initial abstract files | Proofs.v's compile, at `decided_kpass_next` (l.2104) | `File "./Proofs.v", line 2104, characters 62-65: / Error: / In environment / E : Engine` |
-| R10C_V9_drop_inv_upper | version 12's R9_drop_inv_upper on version 13's text: adm_inv_upper dropped | Proofs.v's compile, at `inv_lreach` (l.4007) | `File "./Proofs.v", line 4007, characters 45-58: / Error: The variable adm_inv_upper was not found in the curre...` |
-| R10C_V9_drop_obs_upper | version 12's R9_drop_obs_upper on version 13's text: adm_obs_upper dropped | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-44: / Error: The variable adm_obs_upper was not found in the curre...` |
-| R10C_V9_rst_true | version 12's R9_crst_true on version 13's text: adm_obs_upper's clos_refl_sym_trans (of twinD) weakened to a constant True | Proofs.v's compile, at `same_obs_off_dec` (l.4042) | `File "./Proofs.v", line 4042, characters 31-74: / Error: / In environment / E : Engine` |
-| R10C_R8F1_implicit_arg | an implicit argument the statement does not fix (List.In's element type), filled from the head | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| R10C_R8F1_plantC | version 12's R8F1_plantC on version 13's text: pass_kill_exclusive's binding hides its two premises (the PASS and In d members) behind untyped binders hp hin | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_pass_kill_exclusive does not elaborate alone` |
-| R10C_R8_binder_hole | version 12's R8_binder_hole on version 13's toy_no_kill: restated with a False premise; its binding gains an untyped, unused binder h, whose type a Definition fills from the head's | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Toy_toy_no_kill does not elaborate alone` |
-| R10C_R8_binder_hole_headline | review 8 closure R8C-1: ready_iff restated with a False premise | stage 3 (elaborated alone) | `FAIL: Check.v's statement of Proofs_ready_iff does not elaborate alone` |
-| G_drpage_v10_L4 | version 13's G_drpage_v10 on version 14's text: page_segments_stmt back to version 10's, its first conjunct only (a segment may hold a hole open across a page builder entry); the toys' design proofs given version 10's bullet, the K0p-style kernels' their first conjunct's proof; version 14: also §L's, §M's, §H (d)'s, §A's and §K's kernels (khl, kcm, krg, krg2, ksa, kk14, whose first conjunct is proved by a destruct of the segment's end); layer: with `Proofs.treatment_outside_if_page_split`, `Sentinels.page_weak_rest`, `Sentinels.ke_design_W` out of the way | Check.v (the equation), at `page_segments_stmt_eq` (l.3143) | `File "./Check.v", line 3143, characters 18-25: / Error: / In environment / L : AI0c.Layout` |
-| V12_class11 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends | Proofs.v's compile, at `main` (l.672) | `File "./Proofs.v", line 672, characters 36-62: / Error: Expects a disjunctive pattern with 0 branches.` |
-| V12_class11_L2 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `klo_obligations` (l.2922) | `File "./Sentinels.v", line 2922, characters 8-61: / Error: Not an inductive goal with 1 constructor.` |
-| V12_keeps_dropped | version 13's V13_twinD_nokeeps on version 14's text: twinD without Keeps (dropped) | Proofs.v's compile, at `twinD_dec_l` (l.3884) | `File "./Proofs.v", line 3884, characters 23-33: / Error: Expects a disjunctive pattern with 3 branches.` |
-| V12_keeps_true | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True) | Proofs.v's compile, at `twinD_keeps` (l.3890) | `File "./Proofs.v", line 3890, characters 37-39: / Error: / In environment / L : Layout` |
-| V12_keeps_true_L2 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps` out of the way | Proofs.v's compile, at `catD_conflict_unsat` (l.4110) | `File "./Proofs.v", line 4110, characters 27-54: / Error: Expects a conjunctive pattern made of 0 patterns.` |
-| V12_keeps_true_L3 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat` out of the way | Proofs.v's compile, at `endlineD_conflict_unsat` (l.4114) | `File "./Proofs.v", line 4114, characters 25-56: / Error: Expects a conjunctive pattern made of 0 patterns.` |
-| V12_keeps_true_L4 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat`, `Proofs.endlineD_conflict_unsat` out of the way | Split.v's compile, at `body0_twinD14` (l.628) | `File "./Split.v", line 628, characters 52-108: / Error: / In environment / lg : Legality` |
-| V12_keeps_true_L5 | version 13's V13_keeps_true on version 14's text: twinD (the twins ObsAdmissible's bounds use) without Keeps, its shape kept (Keeps L R c c' made True); layer: with `Proofs.twinD_keeps`, `Proofs.catD_conflict_unsat`, `Proofs.endlineD_conflict_unsat`, `Split.body0_twinD14` out of the way | Check.v (the equation), at `twinD_eq` (l.7511) | `File "./Check.v", line 7511, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
-| V12_alignment_dropped (LIMIT) | version 13's V12_alignment_dropped on version 14's text: dout's defining sentence loses its call and its legality ("that call's span under a decision legal by lg"), so an outcome of any call's span under any decision would be an outcome; the log differs in AI0c.v's sha256 line only (a LIMIT: dout's content is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| V12_gscan_v11_cleaner | version 12 (brief §5, §3's row): gscan's recall check defeated by the cleaner reverted: version 11's cleaner (braces matched with WEB's control texts in place), verbatim, run over every definition and Pascal part after version 12's lexer (part 3's scratch plant p7, ~/.cache/lp-ai0c/v12/gscan/plants/p7_v11_cleaner.py, inserted at the same place) | stage 0 (gscan.py's recall check) | `144 routines; 217 globals; 4 eqtb sites; 574 globals declared; 12 input state / recall: 1334 lines checked (fl...` |
-| V12_gscan_ctl_not_first | version 12, §3: WEB's control texts not blanked before braces are matched (part 3's p1) | stage 0 (gscan.py's recall check) | `143 routines; 217 globals; 4 eqtb sites; 568 globals declared; 12 input state / recall: 1333 lines checked (fl...` |
-| V12_gscan_no_roots | version 12, §3: the scan's closure started from no routine (part 3's p5): the recall check's floor (at least 1000 lines checked) refuses a scan that checked nothing | stage 0 (gscan.py's recall check) | `0 routines; 0 globals; 0 eqtb sites; 568 globals declared; 0 input state / recall: 0 lines checked (floor 1000...` |
-| V12_gscan_flat | version 12, §3: a left side's brackets matched flat (part 3's p4): the recall check passes, and G.txt is no longer the scanner's output | stage 0 (G.txt against gscan.py's output) | `--- / > # outside it; 5 eqtb assignment sites. Writes to mem (290 sites, through the field macros link, / 33c3...` |
-| V12_gscan_flat_G | version 12, §3: p4 with G.txt regenerated by the planted scanner (a wrong scan with its own output): recall passes and G.txt is its output, so the precision check must refuse it | stage 0 (precision_check.py) | `UNCONFIRMED ('global', 'kern_base', 'auto_expand_font', 17459, 'font_info[kern_base[k] + kern_base_offset + i]...` |
-| V12_gscan_flat_G_L2 (BARE) | version 13's V12_gscan_flat_G_L2 on version 14's build: p4 with its own G.txt and precision_check.py made to pass everything, its exit 0, its two "0 not" lines, its completeness line AND (version 14, part 3) its errors line printed and twin/errs.txt written as it is (the stub copies the committed one, so the byte comparison passes): what the build's G check rests on, measured | passes | differs from P00control's log in 7 lines: `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/precision_check.py`, `ok precision:`, `ok precision:`, `ok completeness:`, `ok errors:` |
-| V12_G_line | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | stage 0 (G.txt against gscan.py's output) | `144a145 / > [L] just_box (decl l.24187): post_line_break l.26041,26043` |
-| V12_noweb (LIMIT) | LIMIT: no pdftex.web with the pinned sha256 (`PDFTEX_WEB` pointing at a missing file) | passes | differs from P00control's log in 2 lines: `gscan: LIMIT`, `ALL OK` |
-| V12_noweb_G_line (LIMIT) | version 12's V12_G_line (version 11's V11_G_line) on version 13's G.txt, which the narrowed scan (the decision spans) wrote without page_so_far: twin/G.txt's just_box entry dropped | passes | differs from P00control's log in 3 lines: `sha256 twin/G.txt`, `gscan: LIMIT`, `ALL OK` |
-| V12_web_repinned (LIMIT) | version 13's V12_web_repinned (version 12, §3 LIMIT) on version 14's build: a pdftex.web copy with one layout assignment deleted (make_string's str_start[str_ptr]:=pool_ptr, l.1335), its sha256 pinned in twin/pdftex.web.sha256, and G.txt AND (version 14, part 3) twin/errs.txt regenerated from it, the build pointed at it (ENVV PDFTEX_WEB): what pins pdftex.web is the committed sha256, which a reviewer must check against the real file | passes | differs from P00control's log in 5 lines: `sha256 twin/G.txt`, `sha256 twin/pdftex.web.sha256`, `sha256 twin/errs.txt`, `ok twin/G.txt`, `ok precision:` |
-| V12_pc1 | review 11 trust's pc1 (R11T-1): after Check.v's `Import ListNotations.`, a comment whose string holds a comment opener, an Import and a Definition, and a comment whose string holds a closer (review11/trust/pc1.diff, Check.v l.95-98) | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition hidden_extra : nat := 0. / Definition Pr` |
-| V12_pc1_L2 (BARE) | pc1 with checkv.pl's version-12 string tracking taken out (version 11's stripper back), so only stage 4's comparison of Check's constants with checkv.pl's bindings is left | the audit (Check's constants against checkv.pl's bindings) | `FAIL: the Check library's 1181 constants are not the 1180 bindings checkv.pl parsed` |
-| V12_pc1_L3 (BARE) | pc1_L2 with stage 4's comparison taken out too: version 11's hole (review 11's ALL OK) | the audit (the comparison's guard) | `FAIL: the Check library's constants were not compared with checkv.pl's bindings` |
-| V12_pc1_L4 (BARE) | pc1_L3 with stage 4's count guard taken out too (the comparison must have covered exactly the bindings' number of constants; with the comparison out, ncheck is Check's 544): version 11's build, review 11's ALL OK | passes | differs from P00control's log in 9 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256`, `audit: the`, `audit: 3281` |
-| V12_pc1_import | pc1 without its Definition: the two comments hide only `Import AI0c.AI0c.` (no constant) | Check.v's form (stage 3) | `not a binding: Import AI0c.AI0c. / Definition Proofs_kpass_exact : forall E O W L R` |
-| V12_pc1_import_L2 (BARE) | pc1_import with version 11's stripper back: stage 4's comparison sees no constant to refuse | passes | differs from P00control's log in 7 lines: `sha256 build.sh`, `sha256 Check.v`, `File "./Check.v",`, `Warning: Not`, `because it`, `Check.v: sha256` |
-| V12_beltsample | review 11 trust's beltsample.v: a Notation and a Module between two string-holding comments, after Check.v's `Import ListNotations.`: the belt reads raw text, comments included | grep | `Check.v:114:Module Foo. End Foo.` |
-| R11F_plant_drpage | review 11 fresh's plant_drpage (its tree's one change, against version 12's text): page_segments_stmt back to its first conjunct, nothing else changed | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1842) | `File "./Proofs.v", line 1842, characters 19-40: / Error: / In environment / E : Engine` |
-| R11F_CatConflict | review 11 fresh's CatConflict.v (R11F-2), its Section appended to Toy.v as it is (Toy.v Imports AI0c and Proofs, as CatConflict.v does): one REACHED twin pair with different l_cat refutes ObsAdmissible for every (Inv, same_obs). Under version 12's bounds, over twinK, its adm_obs_lower step needs a twinK where it has a twin | Toy.v's compile, at `cat_twin_no_admissible` (l.562) | `File "./Toy.v", line 562, characters 57-58: / Error: / In environment / E : Engine` |
-| R11T_pp1 | review 11 trust's pp1: AI0c.v's Doc record declared with primitive projections, in a Section | stage 1 (the option whitelist, version 14) | `1a2 / > AI0c.v: Set Primitive Projections.` |
-| R11T_v1 | review 11 trust v1.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R : Type := mkR { a : nat; b : nat := a + 1 }. | the belt's declaration scan | `Toy.v:558:Record v_R : Type := v_mkR { v_a : nat; v_b : nat := v_a + 1 }` |
-| R11T_v2 | review 11 trust v2.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Inductive I : Type := c (x := 0) : I. | the belt's declaration scan | `Toy.v:558:Inductive v_I : Type := v_c (x := 0) : v_I` |
-| R11T_v3 | review 11 trust v3.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R2 : Type := mkR2 { a : (let x := 0 in nat) }. | the belt's declaration scan | `Toy.v:558:Record v_R2 : Type := v_mkR2 { v_a : (let x := 0 in nat) }` |
-| R11T_v5 | review 11 trust v5.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Record R3 := { a : nat; b := a }. | the belt's declaration scan | `Toy.v:558:Record v_R3 := { v_a : nat; v_b := v_a }` |
-| R11T_v4 | review 11 trust v4.v appended to Toy.v, its names prefixed v_ (Toy.v may hold the same names): Inductive ev : nat -> Prop := e0 : ev 0 where "x ## y" := (ev (x+y)). | Toy.v's compile, at `v_ev` (l.558) | `File "./Toy.v", line 558, characters 0-77: / Error: Parsing rule for this notation has to be previously declar...` |
-| R11C_T_mfA | review 10 trust's mfA ported to version 11: World gets a manifest field that clears, pass_io routes through it | the belt's declaration scan | `AI0c.v:213:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R11C_T_mfB | state B: as T_mfA, but the manifest field's body drops w_clear; Check.v is T_mfA's byte for byte | the belt's declaration scan | `AI0c.v:213:Record World : Type := mkWorld { w_doc_io : Doc -> io; w_next_pass : io -> fsnap -> io; w_clear : D...` |
-| R11C_T_mfB_L2 (BARE) | mfB with the declaration belt line taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R11C_T_mfB_L3 (BARE) | and stage 4a's let check taken out | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R11C_T_mfB_L4 (BARE) | and the plain-projection condition taken out (every listed field exempt, as in version 10) | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation pass_io_eq is an alias: its right side is AI0c.AI0c.w_pass_io, a constant, applied to...` |
-| R11C_T_mini | review 10 trust's manifest-only record (mini/G.v, H.v) ported: tt_backed_up's value laundered through a manifest-only record; Check.v's eliminator binding DISPLAYS 7, the field is 3 | the belt's declaration scan | `AI0c.v:398:Record TTCfg : Type := mkTTCfg { ttc : Z := 3 }` |
-| R11C_T_mini_L2 (BARE) | BARE: as R11C_T_mini, with the belt line out | stage 4a (a let) | `AI0c.AI0c.mkTTCfg` |
-| R11C_T_mini_L3 (BARE) | BARE: as _L2, with the let check out too | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.ttc` |
-| R11C_T_mini_L4 (BARE) | BARE: as _L3, with the plain-projection check out too | passes | differs from P00control's log in 14 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.heads`, `sha256 Check.defs`, `AI0c.v:398:Record TTCfg`, `Check.v: each`, `Check.v: sha256`, `Check.v: 692`, `Check.v: the`, `reach: from`, `schemes: each`, `audit: the`, `audit: 3288` |
-| R11C_T_prose (SHA) | review 11 closure's T_prose on version 14's text: the capacities clause deleted from dout's prose | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| R11C_P_drv10 | dr_page back to version 10's form (the first conjunct only) | Proofs.v's compile, at `treatment_outside_if_page_split` (l.1842) | `File "./Proofs.v", line 1842, characters 19-40: / Error: / In environment / E : Engine` |
-| R11C_T_env | `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` pointing at a missing directory: build.sh unsets them | passes | the same log as P00control's (D=0) |
-| R11C_T_env_BARE (BARE) | BARE: as R11C_T_env, with build.sh's `unset` taken out | stage 0 (the Coq version) | `The path for Coq libraries is wrong. / Coq libraries are shipped in the coq-stdlib package. / Please check the...` |
-| V13_pob | review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both) | grep (a coinductive type) | `AI0c.v:1768:CoInductive Obligations : Prop := mkObligations {` |
-| V13_pob_L2 (BARE) | review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt taken out of build.sh | grep or belt0 (an eliminator's name) | `AI0c.v:1784:` |
-| V13_pob_L3 (BARE) | review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt, the blanked-text eliminator belt taken out of build.sh | stage 4c (the scheme) | `SCHEME AI0c.AI0c.Obligations Prop differs` |
-| V13_pob_L4 (BARE) | review 12 trust's pob (R12T-1), ported to version 13's text: Obligations declared CoInductive (no generated scheme), an added field ob_extra : k_fuel K <= 4096, and Obligations_ind hand-written after a comment with version 12's (14-field) type; each of the 16 Obligations proofs gets the bullet for the added field (version 14, part 3: and version 14's six kernels', khl kcm krg krg2 ksa kk14, 22 in all). EXTRA (default the fuel bound) is the field's type, BUL its bullet (pob2 sets both); with the coinductive belt, the blanked-text eliminator belt, stage 4c's scheme check taken out of build.sh | passes | differs from P00control's log in 7 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Toy.v`, `sha256 Split.v`, `sha256 Sentinels.v`, `reach: from`, `audit: 3278` |
-| V13_pob2 | review 12 trust's pob2: pob with the field a disjunction that every toy meets by its fuel and that excludes every treatment of fuel above 4096 with two halting configurations in one gamma (review 12's probe/Pob2Probe.v); version 14: on the port of V13_pob.sh (22 Obligations proofs) | grep (a coinductive type) | `AI0c.v:1768:CoInductive Obligations : Prop := mkObligations {` |
-| V13_pob2_L3 (BARE) | review 12 trust's pob2: pob with the field a disjunction that every toy meets by its fuel and that excludes every treatment of fuel above 4096 with two halting configurations in one gamma (review 12's probe/Pob2Probe.v); version 14: on the port of V13_pob.sh (22 Obligations proofs); with the coinductive belt, the blanked-text eliminator belt taken out of build.sh | stage 4c (the scheme) | `SCHEME AI0c.AI0c.Obligations Prop differs` |
-| V13_elim_comment | brief §3 (R12T-1): a hand-written eliminator name after a comment, which the line-based belt (Definition[[:space:]]+X_ind) did not see; version 13's blanked-text belt must | grep or belt0 (an eliminator's name) | `Toy.v:558:` |
-| V13_elim_comment_L2 (BARE) | brief §3 (R12T-1): a hand-written eliminator name after a comment, which the line-based belt (Definition[[:space:]]+X_ind) did not see; version 13's blanked-text belt must; with the blanked-text eliminator belt taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Toy.v`, `audit: 3281` |
-| V13_elim_newline | brief §3 (R12T-1): a hand-written eliminator name on the line after its keyword, which a line-based grep cannot see | grep or belt0 (an eliminator's name) | `Toy.v:558:` |
-| V13_elim_with | brief §3 (R12T-1): an eliminator name declared as a mutual fixpoint's second name (`with`) | grep or belt0 (an eliminator's name) | `Toy.v:559:` |
-| V13_local_comment | brief §3 (R12T-1): `Local (**) Definition`, which the line-based Local belt did not see | grep or belt0 (a Local declaration) | `Proofs.v:4728:` |
-| V13_local_comment_L2 (BARE) | brief §3 (R12T-1): `Local (**) Definition`, which the line-based Local belt did not see; with the blanked-text Local belt taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Proofs.v`, `audit: 3281` |
-| V13_coinductive | brief §3 (R12T-1): a coinductive declaration in a library (none is used) | grep (a coinductive type) | `Toy.v:558:CoInductive toy_stream : Type := toy_cons : nat -> toy_stream -> toy_stream.` |
-| V13_vacuous | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side | Check.v's form (stage 3) | `equation twinD_eq: its right side names AI0c.AI0c.twinD itself, so it pins nothing (a vacuous pin)` |
-| V13_vacuous_L2 (BARE) | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side; with checkv.pl's self-reference refusal taken out of build.sh | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to its o...` |
-| V13_vacuous_ind | brief §3: an inductive pinned by a vacuous equation instead of its eliminator binding: Check.v's AI0c_Obligations_ind binding replaced by Obligations_eq : AI0c.AI0c.Obligations = (AI0c.AI0c.Obligations), Check.heads losing the eliminator's line | Check.v's form (stage 3) | `equation Obligations_eq: its right side names AI0c.AI0c.Obligations itself, so it pins nothing (a vacuous pin)` |
-| V13_vacuous_ind_L2 (BARE) | brief §3: an inductive pinned by a vacuous equation instead of its eliminator binding: Check.v's AI0c_Obligations_ind binding replaced by Obligations_eq : AI0c.AI0c.Obligations = (AI0c.AI0c.Obligations), Check.heads losing the eliminator's line; with checkv.pl's self-reference refusal taken out of build.sh | stage 4c (the pinned inductives) | `FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach` |
-| V13_pg | review 12 trust's pg (R12T-2) on version 13's text: gscan.py's STOP gains fire_up and ROOTS drops it (version 13's narrowed ROOTS hold no fire_up: that edit is a no-op), and twin/G.txt is that scan's output: only G.txt's stop line changes, which G.roots must refuse | stage 0 (G.roots against G.txt's header) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
-| V13_pg_span | pg's shape inside the decision span: post_line_break moved into STOP (D1's justification of the chosen lines and everything it calls left out of G), twin/G.txt that scan's output | stage 0 (G.roots against G.txt's header) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
-| V13_pg_span_roots | V13_pg_span with twin/G.roots changed to match (the manifest, the scan and its output changed together: the co-located LIMIT, shown by the three sha256 lines) | stage 0 (G.roots against errs.txt's header, version 14) | `< # stop: add_glue_ref add_token_ref check_mem confusion delete_glue_ref delete_token_ref fast_get_avail fatal...` |
-| V13_pg_hidden | a scan that drops a callee without STOP: gscan.py's closure skips post_line_break silently, ROOTS, STOP and INPUT unchanged (G.roots still matches), twin/G.txt its output | stage 0 (precision_check.py) | `INCOMPLETE ("reached here, not in G.json's layout closure", 'fix_int') / INCOMPLETE ("reached here, not in G.j...` |
-| V13_pg_hidden_L2 (BARE) | V13_pg_hidden with the completeness check taken out (BARE): precision_check.py's exit no longer reads it and build.sh no longer requires its line | passes | differs from P00control's log in 36 lines: `sha256 build.sh`, `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/precision_check.py`, `ok twin/G.txt`, `ok precision:`, `ok completeness:`, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok `, `ok ` |
-| V13_groots_edit | twin/G.roots edited alone (a root added): G.txt's header no longer matches it | stage 0 (G.roots against G.txt's header) | `< # roots: line_break vert_break build_page / --- / > # roots: line_break vert_break` |
-| R12C_G_drop_strstart | G.txt with str_start's line removed (gscan.py unchanged): byte compare must refuse | stage 0 (G.txt against gscan.py's output) | `215a216 / > [L] str_start (decl l.1286): end_name l.12221,12227; make_string l.1335` |
-| R12C_G_noctl | gscan.py: WEB control texts @: @^ @. not blanked before braces (version 11's bug, R11F-3); G.txt left as committed | stage 0 (gscan.py's recall check) | `143 routines; 217 globals; 4 eqtb sites; 568 globals declared; 12 input state / recall: 1333 lines checked (fl...` |
-| R12C_P_graded_noerr | brief §1: the confirming pass's graded outcome forgets the cause (v only), a weaker split | Proofs.v's compile, at `graded_functional` (l.1613) | `File "./Proofs.v", line 1613, characters 4-27: / [unused-intro-pattern,tactics,default] / File "./Proofs.v", l...` |
-| R12C_P_keeps_nocat | brief §2: Keeps without its \catcode conjunct | Proofs.v's compile, at `keeps_boundary` (l.1670) | `File "./Proofs.v", line 1670, characters 44-47: / Error: Unexpected name (no introduction patterns were expect...` |
-| R12C_P_loop_norc | review 12 closure's P_loop_norc on version 13: LoopPass's and LLoopPass's next pass also after a pass with rc 0 (a pass the protocol never runs as a loop pass) | Proofs.v's compile, at `kernel_loop` (l.1400) | `File "./Proofs.v", line 1400, characters 2-58: / [unused-intro-pattern,tactics,default] / File "./Proofs.v", l...` |
-| R12C_P_runsas_any | review 12 closure's P_runsas_any on version 13: the confirming pass from ANY files, in both RunsAs and LRunsAs (DecisionSplit's) | Proofs.v's compile, at `kernel_role` (l.1443) | `File "./Proofs.v", line 1443, characters 22-57: / Error: Expects a conjunctive pattern made of 0 patterns.` |
-| R12C_P_retry_grades_rc | review 12 closure's P_retry_grades_rc on version 13's loop_dec: an rc-bit end (ARc) on the last loop pass GRADED (VFails 1 false, no cause) instead of Outside WUngraded | AI0c.v's compile, at `ungraded_last` (l.3303) | `File "./AI0c.v", line 3303, characters 76-83: / Error: / The term "eq_refl" has type / "protocol_loop toy_rc_l...` |
-| R12C_P_retry_grades_rc_L2 | P_retry_grades_rc with its functional test (ungraded_last) restated to the planted value | AI0c.v's compile, at `alt_ungraded_last` (l.3368) | `File "./AI0c.v", line 3368, characters 81-88: / Error: / The term "eq_refl" has type / "protocol_loop toy_alt_...` |
-| V13_graded_own | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named) | Proofs.v's compile, at `graded_functional` (l.1612) | `File "./Proofs.v", line 1612, characters 75-77: / Error: / In environment / E : Engine` |
-| V13_graded_own_L2 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol` out of the way | Sentinels.v's compile, at `fw_split` (l.3220) | `File "./Sentinels.v", line 3220, characters 10-18: / Error: / In environment / lg : Legality` |
-| V13_graded_own_L3 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split` out of the way | Sentinels.v's compile, at `rc_twins_grade_alike` (l.3526) | `File "./Sentinels.v", line 3526, characters 10-12: / Error: / In environment / Hc : LoopAfter (Pass (Eh out_rc...` |
-| V13_graded_own_L4 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split`, `Sentinels.rc_twins_grade_alike` out of the way | Sentinels.v's compile, at `cm_split` (l.6207) | `File "./Sentinels.v", line 6207, characters 16-28: / Error: / In environment / lg : Legality` |
-| V13_runsas_rloop0 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs | Proofs.v's compile, at `kernel_role` (l.1437) | `File "./Proofs.v", line 1437, characters 51-56: / Error: / In environment / E : Engine` |
-| V13_runsas_rloop0_L2 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded` out of the way | Split.v's compile, at `split_confirm` (l.457) | `File "./Split.v", line 457, characters 2-54: / Error: Not an inductive goal with 1 constructor.` |
-| V13_runsas_rloop0_L3 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `b_confirm` (l.964) | `File "./Sentinels.v", line 964, characters 12-63: / Error: Not an inductive goal with 1 constructor.` |
-| V13_runsas_rloop0_L4 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14`, `Sentinels.b_confirm` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5699) | `File "./Sentinels.v", line 5699, characters 4-56: / Error: Not an inductive goal with 1 constructor.` |
-| V13_runsas_rloop0_L5 | brief §4 (review 12, R12K-3): the passes a split may be on narrowed to the protocol's first pass (RLoop 0, the brief's original first-pass split): LRunsAs (DecisionSplit's) and RunsAs; layer: with `Proofs.kernel_role`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.runsas_l13`, `Proofs.lpass_graded`, `Split.split_confirm`, `Split.split_decision14`, `Sentinels.b_confirm`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `RunsAs_eq` (l.5839) | `File "./Check.v", line 5839, characters 26-33: / Error: / In environment / E : AI0c.Engine` |
-| V13_class12 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class) | Proofs.v's compile, at `main` (l.677) | `File "./Proofs.v", line 677, characters 36-65: / Error: Expects a disjunctive pattern with 0 branches.` |
-| V13_class12_L2 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class); layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `krc_obligations` (l.3363) | `File "./Sentinels.v", line 3363, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
-| V13_class12_L3 | version 13's V13_class12 on version 14's text: the kernel class back to version 12's (one exact or rc-bit end per pass): SoundRes's EndsAlt case AND its Branches case made False (version 14's Branches can state alternative ends too, so EndsAlt alone no longer narrows the class); layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2505) | `File "./Check.v", line 2505, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
-| V13_split_true | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside | Proofs.v's compile, at `kill_iff_decision_split` (l.4575) | `File "./Proofs.v", line 4575, characters 2-3: / Error: [Focus] Wrong bullet -: Current bullet - is not finishe...` |
-| V13_split_true_L2 | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside; layer: with `Proofs.kill_iff_decision_split`, `Proofs.kill_v_iff_decision_split`, `Proofs.kill_v_killL`, `Proofs.kill_needs_two_outcomes`, `Proofs.pass_excludes_kill` out of the way | Sentinels.v's compile, at `cm_no_kill_v` (l.6277) | `File "./Sentinels.v", line 6277, characters 72-74: / Error: / In environment / lg : Legality` |
-| V13_decret_false | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays) | Proofs.v's compile, at `segend_atb` (l.401) | `File "./Proofs.v", line 401, characters 38-40: / Error: / In environment / E : Engine` |
-| V13_decret_false_L2 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend` out of the way | Holes.v's compile, at `emph_execution_hole` (l.307) | `File "./Holes.v", line 307, characters 46-51: / Error: Not an inductive goal with 1 constructor.` |
-| V13_decret_false_L3 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted` out of the way | Toy.v's compile, at `toy_obligations` (l.365) | `File "./Toy.v", line 365, characters 59-65: / Error: Expects a disjunctive pattern with 0 branches.` |
-| V13_decret_false_L4 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations` out of the way | Sentinels.v's compile, at `ke_not_sound` (l.4281) | `File "./Sentinels.v", line 4281, characters 42-54: / Error: Not an inductive goal with 1 constructor.` |
-| V13_decret_false_L5 | review 13's closure plant decret on version 14's text: SegEnd's DecRet disjunct made False, its shape kept (the fold no longer forced at a decision return; the one at the call stays); layer: with `Proofs.segend_atb`, `Proofs.dec_trace`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_segend`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.ke_not_sound`, `Sentinels.khl_obligations`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations` out of the way | Check.v (the equation), at `SegEnd_eq` (l.2429) | `File "./Check.v", line 2429, characters 33-40: / Error: / In environment / L : AI0c.Layout` |
-| V13_drdec_true | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays | Proofs.v's compile, at `pass_meaning` (l.4525) | `File "./Proofs.v", line 4525, characters 56-74: / Error: / In environment / E : Engine` |
-| V13_drdec_true_L2 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning` out of the way | Toy.v's compile, at `toy_design` (l.394) | `File "./Toy.v", line 394, characters 11-83: / Error: / The term / "nocall_dec_segments Ltoy Rtoy Ktoy (fun c :...` |
-| V13_drdec_true_L3 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning`, `Toy.toy_design`, `Split.k0_design14` out of the way | Sentinels.v's compile, at `khl_design` (l.5661) | `File "./Sentinels.v", line 5661, characters 10-34: / Error: Unable to unify / "forall (a : kA ?M1946) (c : con...` |
-| V13_legal_any | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself) | Proofs.v's compile, at `nocall_twinD` (l.3931) | `File "./Proofs.v", line 3931, characters 24-26: / Error: Unexpected name (no introduction patterns were expect...` |
-| V13_legal_any_L2 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD` out of the way | Split.v's compile, at `body0_twinD14` (l.627) | `File "./Split.v", line 627, characters 4-16: / Error: Not the right number of missing arguments (expected 0).` |
-| V13_legal_any_L3 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD`, `Split.body0_twinD14` out of the way | Sentinels.v's compile, at `ct_twin_pos` (l.5402) | `File "./Sentinels.v", line 5402, characters 19-21: / Error: Unexpected name (no introduction patterns were exp...` |
-| D_IU_L4 | version 13's D_IU on version 14's text: adm_inv_upper (Inv c -> LReached c) made True, field 5's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.inv_lreach`, `Proofs.inv_determinedL`, `Proofs.lmain`, `Proofs.pass_meaning`, `Sentinels.kill68_not_admissible14` out of the way | Check.v (the binding), at `AI0c_adm_inv_upper` (l.598) | `File "./Check.v", line 598, characters 5-29: / Error: / The term "AI0c.adm_inv_upper" has type / "forall (W : ...` |
-| V13_why_confirm_L2 | version 12's V13_why_confirm (version 10's row) on version 13's loop: the confirming pass's Outside reason forgotten (made WNoSummary), in both of loop_dec's confirming-pass calls; layer: with `Proofs.loop_dec_S` out of the way | LoopTable.v's `loop_table_ok` | `File "./LoopTable.v", line 380, characters 47-54: / Error: / The term "eq_refl" has type "table_failures = tab...` |
-| V12_class11_L3 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.klo_obligations` out of the way | Sentinels.v's compile, at `krc_obligations` (l.3311) | `File "./Sentinels.v", line 3311, characters 11-42: / Error: Not an inductive goal with 1 constructor.` |
-| V12_class11_L4 | version 13's V12_class11 on version 14's text: version 11's kernel class, every pass's triple exact: SoundRes's EndsRc, EndsAlt AND Branches cases made False, so a kernel ends a pass only with Ends; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_alt`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.klo_obligations`, `Sentinels.krc_obligations`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2505) | `File "./Check.v", line 2505, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
-| V14_P1 | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def | Check.v's form (stage 3) | `the pins' statements name each other in a cycle (AI0c.AI0c.agrees_with -> AI0c.AI0c.agrees_with_def), so neith...` |
-| V14_P1_L2 (BARE) | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def; with checkv.pl's cycle refusal (and the shell's count check) taken out of build.sh | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation agrees_with_eq is an alias: its right side is AI0c.AI0c.agrees_with_def, a constant, ...` |
-| V14_P1_L3 (BARE) | review 13 trust's P1 (R13T-1), its diff applied as it is (P1.diff, review13/trust/p1.diff): AI0c.v's agrees_with routed through a new agrees_with_def whose KNotReady case is True (PASS clause (2) no longer refuses a KNotReady the oracle contradicts), and Check.v's two equations naming each other, agrees_with_eq = (agrees_with_def v g) and agrees_with_def_eq = (agrees_with v g), so neither states the body; Check.defs gains agrees_with_def; with checkv.pl's cycle refusal (and the shell's count check), stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3282` |
-| V14_cycle_fun | brief §3 (R13T-1): P1 with each of the two right sides wrapped in (fun x : Prop => x), so neither is an alias (an identity applied to the other name), while the two still name each other: a cycle the alias refusal does not see | Check.v's form (stage 3) | `the pins' statements name each other in a cycle (AI0c.AI0c.agrees_with -> AI0c.AI0c.agrees_with_def), so neith...` |
-| V14_cycle_fun_L2 (BARE) | brief §3 (R13T-1): P1 with each of the two right sides wrapped in (fun x : Prop => x), so neither is an alias (an identity applied to the other name), while the two still name each other: a cycle the alias refusal does not see; with checkv.pl's cycle refusal (and the shell's count check) taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3282` |
-| V14_alias_honest | brief §3 (R13T-1): an HONEST alias: a new definition agrees_with2 v g := agrees_with v g, which ai0c_no_contradiction_stmt now uses, pinned by the equation Coq would print for it, agrees_with2_eq = (agrees_with v g), with agrees_with's own equation unchanged: no cycle, the meaning unchanged, refused only as an alias (the alias refusal is stricter than the cycle's) | stage 3 (the alias refusal, version 14) | `FAIL: Check.v's equation agrees_with2_eq is an alias: its right side is AI0c.AI0c.agrees_with, a constant, app...` |
-| V14_alias_honest_L2 (BARE) | brief §3 (R13T-1): an HONEST alias: a new definition agrees_with2 v g := agrees_with v g, which ai0c_no_contradiction_stmt now uses, pinned by the equation Coq would print for it, agrees_with2_eq = (agrees_with v g), with agrees_with's own equation unchanged: no cycle, the meaning unchanged, refused only as an alias (the alias refusal is stricter than the cycle's); with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 11 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `sha256 Check.defs`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `Check.v: the`, `reach: from`, `audit: the`, `audit: 3282` |
-| V14_vacuous_L3 (BARE) | brief §3 (review 12's trust inventory, item 8): an equation pin made vacuous, X = (X): Check.v's twinD equation's right side replaced by its left side; with checkv.pl's self-reference refusal, stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 5 lines: `sha256 build.sh`, `sha256 Check.v`, `Check.v: each`, `Check.v: sha256`, `Check.v: the` |
-| V14_opt_global | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt | belt0 (a Global command, version 14) | `Sentinels.v:7474:` |
-| V14_opt_global_L2 (BARE) | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt; with the Global belt taken out of build.sh | stage 1 (the option whitelist, version 14) | `2a3 / > Sentinels.v: Global Set Printing Width 60.` |
-| V14_opt_global_L3 (BARE) | brief §3 (review 13's trust item 13): `Global Set Printing Width 60.` at the end of Sentinels.v, which Check.v Requires (review 13's exp/g1: a Global flag is then on in Check.v, Stand.v, Reach.v); a flag that changes no elaboration, so the build gets past its stage 0 compile to the belt; with the Global belt, the option whitelist taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 Sentinels.v`, `options: no` |
-| V14_opt_export | brief §3 (item 13): `Export Set Asymmetric Patterns.` at the end of Sentinels.v | stage 1 (the option whitelist, version 14) | `2a3 / > Sentinels.v: Export Set Asymmetric Patterns.` |
-| V14_opt_attr | brief §3 (item 13): `#[global] Set Asymmetric Patterns.` at the end of Sentinels.v: as V14_opt_asym, the flag reaches Check.v and its compile fails closed at stage 0, before the attribute belt | Check.v (the equation), at `fold_eq` (l.2813) | `File "./Check.v", line 2813, characters 29-48: / Error: The constructor AI0c.SelOk (in type AI0c.Sel) is expec...` |
-| V14_opt_set | brief §3 (item 13): a plain `Set Printing Width 60.` in Toy.v, local to its file, not in options.allow | stage 1 (the option whitelist, version 14) | `3a4 / > Toy.v: Set Printing Width 60.` |
-| V14_opt_add | brief §3 (item 13): a table command, `Add Printing Let prod.`, in Toy.v | stage 1 (the option whitelist, version 14) | `3a4 / > Toy.v: Add Printing Let prod.` |
-| V14_opt_stale | brief §3 (item 13): options.allow lists a command no file holds | stage 1 (the option whitelist, version 14) | `4d3 / < Toy.v: Set Printing Width 60.` |
-| V14_opt_colocated (LIMIT) | brief §3 (item 13): the plain Set of V14_opt_set and its options.allow line, changed together: a flag local to Toy.v, which the whitelist then allows (a co-located pin: options.allow's sha256 line shows it) | passes | differs from P00control's log in 3 lines: `sha256 Toy.v`, `sha256 options.allow`, `options: no` |
-| P2_blacklist_nogrep_L2 (BARE) | P2 nogrep, with funext in `ready_iff`; with the option whitelist taken out of build.sh | the audit | `Constant Coq.Logic.FunctionalExtensionality.functional_extensionality_dep` |
-| V14_errs_line | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half) | stage 0 (errs.txt against precision_check.py's output, version 14) | `19a20 / > layout new_character l.13558-13569: char_warning l.13566` |
-| V14_errs_line_L2 (BARE) | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half); with errs.txt's comparison with precision_check.py's output taken out of build.sh | passes | differs from P00control's log in 3 lines: `sha256 build.sh`, `sha256 twin/errs.txt`, `ok twin/errs.txt's` |
-| V14_errs_line_noweb (LIMIT) | brief §3 (R13T-2, R13P-2): twin/errs.txt loses new_character's line (char_warning's call, the \tracinglostchars>2 route's pdftex.web half) | passes | differs from P00control's log in 4 lines: `sha256 twin/errs.txt`, `ok twin/errs.txt's`, `gscan: LIMIT`, `ALL OK` |
-| V14_errs_roots | brief §3: twin/errs.txt's roots line gains vsplit (its routine lines unchanged) | stage 0 (G.roots against errs.txt's header, version 14) | `< # roots: line_break vert_break / --- / > # roots: line_break vert_break vsplit` |
-| V14_errs_sha | brief §3: twin/errs.txt's first line names another pdftex.web sha256 | stage 0 (errs.txt's first line, version 14) | `FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots` |
-| V14_errs_colocated (LIMIT) | brief §3: precision_check.py's error routines lose char_warning and twin/errs.txt is regenerated to match (a co-located change: their two sha256 lines show it) | passes | differs from P00control's log in 4 lines: `sha256 twin/precision_check.py`, `sha256 twin/errs.txt`, `ok twin/errs.txt's`, `ok errors:` |
-| V14_errs_ch (SHA) | brief §3: twin/errs_ch.txt loses char-warning-pdftex.ch's line (the hand list: nothing checks it, its sha256 line shows the change) | passes | differs from P00control's log in 1 line: `sha256 twin/errs_ch.txt` |
-| V14_P2_dret_prose (SHA) | review 13 trust's P2 on version 14's text: dret's DPage bullet replaced by "none", the line count kept; the build's log differs in AI0c.v's sha256 line only (dret is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| V14_dcall_prose (SHA) | brief §2's dcall prose (version 14): its DPage bullet replaced by "none", the line count kept; the build's log differs in AI0c.v's sha256 line only (dcall is trusted prose, like dret) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| V14_dout_prose (SHA) | brief §2's dout prose (version 14): DHalt's sentence narrowed to "no error halts" (the change files' and pdftex.web's error sites as written stay), the line count kept; the build's log differs in AI0c.v's sha256 line only (dout is trusted prose) | passes | differs from P00control's log in 1 line: `sha256 AI0c.v` |
-| D_OL_L3 | version 13's D_OL on version 14's text: adm_obs_lower (over version 14's twinD) made True, field 9's bullet `exact I.` in every construction (lib14.sh); layer: with `Proofs.eq_not_admissibleL`, `Sentinels.hl_kill_under_eq` out of the way | Check.v (the binding), at `AI0c_adm_obs_lower` (l.628) | `File "./Check.v", line 628, characters 5-29: / Error: / The term "AI0c.adm_obs_lower" has type / "forall (W : ...` |
-| V13_graded_own_L5 | brief §4 (review 12, R12K-3, its plant_own): GradedIn's loop case replaced by the pass's own comparison (verdict_of rc pdf, err), version 11's on every pass (the Pass conjunct kept, as a disjunction with True, so the pass function is still named); layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol`, `Sentinels.fw_split`, `Sentinels.rc_twins_grade_alike`, `Sentinels.cm_split` out of the way | Check.v (the equation), at `GradedIn_eq` (l.5856) | `File "./Check.v", line 5856, characters 31-38: / Error: / In environment / E : AI0c.Engine` |
-| V13_split_true_L3 | brief §1, §4: the KILL without its split conjunct, its shape kept (DecisionSplit d and DecisionSplitV d made True): version 12's reading, ObsAdmissible, K0 and every treatment Outside; layer: with `Proofs.kill_iff_decision_split`, `Proofs.kill_v_iff_decision_split`, `Proofs.kill_v_killL`, `Proofs.kill_needs_two_outcomes`, `Proofs.pass_excludes_kill`, `Sentinels.cm_no_kill_v` out of the way | Check.v (the equation), at `ai0c_kill_stmt_eq` (l.1635) | `File "./Check.v", line 1635, characters 40-47: / Error: / In environment / E : AI0c.Engine` |
-| V13_drdec_true_L4 | version 13's V13_drdec_true on version 14's text: DesignRequirements' dr_dec made True (a hole may be open at a decision return or call), its shape kept; dr_call stays; layer: with `Proofs.pass_meaning`, `Toy.toy_design`, `Split.k0_design14`, `Sentinels.khl_design`, `Sentinels.hl_pass13`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.kcm_design`, `Sentinels.krg_design`, `Sentinels.krg2_design`, `Sentinels.ksa_design`, `Sentinels.k2_treatment14`, `Sentinels.kill68_rest14`, `Sentinels.kk14_design` out of the way | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1851) | `File "./Check.v", line 1851, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
-| V13_drcall_true | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept | Toy.v's compile, at `toy_design` (l.395) | `File "./Toy.v", line 395, characters 11-65: / Error: / The term "nocall_call_segments Ltoy Rtoy Ktoy (fun c : ...` |
-| V13_drcall_true_L2 | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept; layer: with `Toy.toy_design`, `Split.k0_design14` out of the way | Sentinels.v's compile, at `khl_design` (l.5662) | `File "./Sentinels.v", line 5662, characters 4-24: / Error: No product even after head-reduction.` |
-| V13_drcall_true_L3 | version 14 (brief §2): DesignRequirements' dr_call made True (a kernel segment may end inside a decision span), its shape kept; layer: with `Toy.toy_design`, `Split.k0_design14`, `Sentinels.khl_design`, `Sentinels.kcm_design`, `Sentinels.krg_design`, `Sentinels.krg2_design`, `Sentinels.ksa_design`, `Sentinels.k2_treatment14`, `Sentinels.kill68_rest14`, `Sentinels.kk14_design` out of the way | Check.v (the eliminator binding), at `AI0c_DesignRequirements_ind` (l.1851) | `File "./Check.v", line 1851, characters 5-38: / Error: / The term "AI0c.DesignRequirements_ind" has type / "fo...` |
-| V13_legal_any_L4 | version 13's V13_legal_any on version 14's text: twinD's twin conjunct (two returns of one call, each pdfTeX's own or a doutD return) made True, so any two returns of one kind that keep what Keeps keeps are twins for ObsAdmissible's bounds (V14_legal_any widens doutD itself); layer: with `Proofs.nocall_twinD`, `Split.body0_twinD14`, `Sentinels.ct_twin_pos`, `Sentinels.hl_twinD_eq`, `Sentinels.split_twin_bit14` out of the way | Check.v (the equation), at `twinD_eq` (l.7511) | `File "./Check.v", line 7511, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
-| V14_dhalt_drop | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span) | Proofs.v's compile, at `lpass_exact` (l.4314) | `File "./Proofs.v", line 4314, characters 57-59: / Error: / In environment / E : Engine` |
-| V14_dhalt_drop_L2 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning` out of the way | Split.v's compile, at `split_decision14` (l.650) | `File "./Split.v", line 650, characters 12-16: / Error: Not an inductive goal with 2 constructors.` |
-| V14_dhalt_drop_L3 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `ct_lpass` (l.5386) | `File "./Sentinels.v", line 5386, characters 58-60: / Error: / In environment / own : io -> option bool` |
-| V14_dhalt_drop_L4 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5696) | `File "./Sentinels.v", line 5696, characters 58-62: / Error: Not an inductive goal with 2 constructors.` |
-| V14_dhalt_drop_L5 | brief §2, §4 (R13P-1): DHalt dropped from LPass and DecisionSplit: a pdfTeX_L pass ends only where R halts (LPass's LEnds replaced by R's halt), and a halt inside a span has no graded outcome (GradedOut's DHalt case False), so a decision that halts in its span is in no pass and splits nothing (version 13's semantics of a halting span); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `LPass_eq` (l.7638) | `File "./Check.v", line 7638, characters 31-38: / Error: / In environment / O : AI0c.Observation` |
-| V14_dhalt_lpass | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts) | Proofs.v's compile, at `lpass_exact` (l.4314) | `File "./Proofs.v", line 4314, characters 57-59: / Error: / In environment / E : Engine` |
-| V14_dhalt_lpass_L2 | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5696) | `File "./Sentinels.v", line 5696, characters 58-62: / Error: Not an inductive goal with 2 constructors.` |
-| V14_dhalt_lpass_L3 | brief §2, §4: DHalt dropped from LPass alone (a pdfTeX_L pass ends only where R halts); layer: with `Proofs.lpass_exact`, `Proofs.pass_lpass`, `Proofs.graded_lprotocol`, `Proofs.graded_out_lprotocol`, `Proofs.pass_meaning`, `Split.split_decision14`, `Sentinels.ct_lpass`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_split`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `LPass_eq` (l.7638) | `File "./Check.v", line 7638, characters 31-38: / Error: / In environment / O : AI0c.Observation` |
-| V14_dhalt_split | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome) | Proofs.v's compile, at `graded_out_lprotocol` (l.4472) | `File "./Proofs.v", line 4472, characters 75-77: / Error: / In environment / E : Engine` |
-| V14_dhalt_split_L2 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional` out of the way | Split.v's compile, at `split_decision14` (l.658) | `File "./Split.v", line 658, characters 10-12: / Error: Not an inductive goal with 1 constructor.` |
-| V14_dhalt_split_L3 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5713) | `File "./Sentinels.v", line 5713, characters 4-9: / Error: Not an inductive goal with 1 constructor.` |
-| V14_dhalt_split_L4 | brief §2, §4: DHalt dropped from DecisionSplit alone (a halt inside a span has no graded outcome); layer: with `Proofs.graded_out_lprotocol`, `Proofs.graded_out_functional`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `GradedOut_eq` (l.11627) | `File "./Check.v", line 11627, characters 31-38: / Error: / In environment / E : AI0c.Engine` |
-| V14_doutD_nokeeps | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True) | Proofs.v's compile, at `catCall_conflict_unsat` (l.4117) | `File "./Proofs.v", line 4117, characters 33-60: / Error: Expects a conjunctive pattern made of 0 patterns.` |
-| V14_doutD_nokeeps_L2 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat` out of the way | Split.v's compile, at `split_doutD` (l.617) | `File "./Split.v", line 617, characters 41-63: / Error: / In environment / lg : Legality` |
-| V14_doutD_nokeeps_L3 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat`, `Split.split_doutD` out of the way | Sentinels.v's compile, at `ct_doutD_ret` (l.5290) | `File "./Sentinels.v", line 5290, characters 2-24: / Error: Tactic failure: Incorrect number of goals (expected...` |
-| V14_doutD_nokeeps_L4 | brief §2, §4: doutD without its kept items, its shape kept: a dout return need not keep the input stack, \catcode, \endlinechar, hist_ok and the dispatch, lev and pb shapes (KeepsCall made True); layer: with `Proofs.catCall_conflict_unsat`, `Proofs.endlineCall_conflict_unsat`, `Split.split_doutD`, `Sentinels.ct_doutD_ret` out of the way | Check.v (the equation), at `doutD_eq` (l.11532) | `File "./Check.v", line 11532, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| V14_class13 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none | Proofs.v's compile, at `main` (l.683) | `File "./Proofs.v", line 683, characters 30-62: / Error: Illegal application (Non-functional construction):  / ...` |
-| V14_class13_L2 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `stuck_outside_gen` (l.6042) | `File "./Sentinels.v", line 6042, characters 22-23: / Error: / In environment / E : Engine` |
-| V14_class13_L3 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen` out of the way | Sentinels.v's compile, at `krg_obligations` (l.6360) | `File "./Sentinels.v", line 6360, characters 13-21: / Error: No product even after head-reduction.` |
-| V14_class13_L4 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations` out of the way | Sentinels.v's compile, at `krg2_obligations` (l.6545) | `File "./Sentinels.v", line 6545, characters 6-14: / Error: No product even after head-reduction.` |
-| V14_class13_L5 | brief §1, §4 (R13K-1): the kernel class back to one-segment ends (version 13's): SoundRes's Branches case made False, so no branching case is sound and a kernel's cache holds none; layer: with `Proofs.main`, `Proofs.main_trace_at`, `Proofs.kpass_exact_gen`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.sound_one_branch`, `Proofs.lmain13`, `Proofs.dec_fold_state13`, `Proofs.pass_meaning13`, `Proofs.first_lpass_exact13`, `Proofs.call_case`, `Proofs.lmain`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations` out of the way | Check.v (the equation), at `SoundRes_eq` (l.2505) | `File "./Check.v", line 2505, characters 20-27: / Error: / In environment / O : AI0c.Observation` |
-| V14_dab | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True) | Proofs.v's compile, at `nocall_after_body` (l.3964) | `File "./Proofs.v", line 3964, characters 2-17: / Error: No product even after head-reduction.` |
-| V14_dab_L2 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body` out of the way | Proofs.v's compile, at `lpass_exact` (l.4312) | `File "./Proofs.v", line 4312, characters 60-63: / Error: / In environment / E : Engine` |
-| V14_dab_L3 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `khl_after` (l.5669) | `File "./Sentinels.v", line 5669, characters 48-93: / Error: / In environment / d : Doc` |
-| V14_dab_L4 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak` out of the way | Sentinels.v's compile, at `kk14_not_after` (l.7367) | `File "./Sentinels.v", line 7367, characters 10-12: / Error: / In environment / Hd : DecAfterBody Wtoy Lk14 Rhl...` |
-| V14_dab_L5 | review 13's closure plant dab on version 14's text: DecAfterBody made vacuous, its shape kept (~ DecCall R y \/ True); layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak`, `Sentinels.kk14_not_after` out of the way | Check.v (the equation), at `DecAfterBody_eq` (l.7620) | `File "./Check.v", line 7620, characters 20-27: / Error: / In environment / W : AI0c.World` |
-| V14_dab_ret | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed | Proofs.v's compile, at `nocall_after_body` (l.3964) | `File "./Proofs.v", line 3964, characters 19-35: / Error: Found no subterm matching "dcall R ?M1887" in Hk.` |
-| V14_dab_ret_L2 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body` out of the way | Proofs.v's compile, at `lpass_exact` (l.4312) | `File "./Proofs.v", line 4312, characters 60-63: / Error: / In environment / E : Engine` |
-| V14_dab_ret_L3 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Sentinels.v's compile, at `khl_after` (l.5669) | `File "./Sentinels.v", line 5669, characters 48-93: / Error: / In environment / d : Doc` |
-| V14_dab_ret_L4 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak` out of the way | Sentinels.v's compile, at `kk14_not_after` (l.7367) | `File "./Sentinels.v", line 7367, characters 28-39: / Error: / In environment / Hd : DecAfterBody Wtoy Lk14 Rhl...` |
-| V14_dab_ret_L5 | brief §2, §4: DecAfterBody on decision RETURNS only (version 13's DecAfterBody13 over version 14): no decision return before the body start, a call there allowed; layer: with `Proofs.nocall_after_body`, `Proofs.lpass_exact`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Sentinels.khl_after`, `Sentinels.krg_treatment`, `Sentinels.krg2_treatment`, `Sentinels.sa_weak`, `Sentinels.kk14_not_after` out of the way | Check.v (the equation), at `DecAfterBody_eq` (l.7620) | `File "./Check.v", line 7620, characters 20-27: / Error: / In environment / W : AI0c.World` |
-| V14_legal_any | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome | Split.v's compile, at `split_doutD` (l.615) | `File "./Split.v", line 615, characters 39-41: / Error: / In environment / lg : Legality` |
-| V14_legal_any_L2 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Split.split_doutD`, `Split.body0_twinD14` out of the way | Sentinels.v's compile, at `ct_doutD` (l.5280) | `File "./Sentinels.v", line 5280, characters 30-33: / Error: Unexpected name (no introduction patterns were exp...` |
-| V14_legal_any_L3 | brief §2, §4: legality widened to any relation: doutD's dout conjunct (an outcome of the call's span under a decision legal by lg) made True, so any return of the call's kind that keeps the kept items, and any halt, is an outcome; layer: with `Split.split_doutD`, `Split.body0_twinD14`, `Sentinels.ct_doutD`, `Sentinels.ct_doutD_halt`, `Sentinels.split_twin_bit14`, `Sentinels.k14_split` out of the way | Check.v (the equation), at `doutD_eq` (l.11532) | `File "./Check.v", line 11532, characters 23-30: / Error: / In environment / L : AI0c.Layout` |
-| V14_lt0 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True | Toy.v's compile, at `toy_twins_halt` (l.511) | `File "./Toy.v", line 511, characters 28-56: / Error: Not the right number of missing arguments (expected 0).` |
-| V14_lt0_L2 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True; layer: with `Toy.toy_twins_halt` out of the way | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6069) | `File "./Sentinels.v", line 6069, characters 22-48: / Error: / In environment / E : Engine` |
-| V14_lt0_L3 | review 13's closure plant lt0 on version 14's text: LTwinsHalt's Halts c made True; layer: with `Toy.toy_twins_halt`, `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass`, `Sentinels.only_every_pass_fails14` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7629) | `File "./Check.v", line 7629, characters 25-32: / Error: / In environment / W : AI0c.World` |
-| V14_lt1 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only | Toy.v's compile, at `toy_twins_halt` (l.511) | `File "./Toy.v", line 511, characters 20-21: / Error: Unexpected name (no introduction patterns were expected i...` |
-| V14_lt1_L2 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only; layer: with `Toy.toy_twins_halt` out of the way | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6072) | `File "./Sentinels.v", line 6072, characters 13-21: / Error: / In environment / E : Engine` |
-| V14_lt1_L3 | review 13's closure plant lt1 on version 14's text: LTwinsHalt on the first pass only; layer: with `Toy.toy_twins_halt`, `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass`, `Sentinels.only_every_pass_fails14` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7629) | `File "./Check.v", line 7629, characters 25-32: / Error: / In environment / W : AI0c.World` |
-| V14_lt2 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept | Sentinels.v's compile, at `twins_halt_fails_gen` (l.6072) | `File "./Sentinels.v", line 6072, characters 13-21: / Error: / In environment / E : Engine` |
-| V14_lt2_L2 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept; layer: with `Sentinels.twins_halt_fails_gen` out of the way | Sentinels.v's compile, at `rg_pass` (l.6529) | `File "./Sentinels.v", line 6529, characters 41-43: / Error: / In environment / lg : Legality` |
-| V14_lt2_L3 | review 13's closure plant lt2 on version 14's text (R13C-1; brief §4): LTwinsHalt over the configurations pdfTeX's OWN run reaches, so a Stuck configuration reached by a jump escapes it (R7C-1's hole under pdfTeX_L); arity and intros kept; layer: with `Sentinels.twins_halt_fails_gen`, `Sentinels.rg_pass`, `Sentinels.rg2_pass` out of the way | Check.v (the equation), at `LTwinsHalt_eq` (l.7629) | `File "./Check.v", line 7629, characters 25-32: / Error: / In environment / W : AI0c.World` |
-| V14_lstep13 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep) | Proofs.v's compile, at `lreach_lpath` (l.3861) | `File "./Proofs.v", line 3861, characters 61-63: / Error: / In environment / L : Layout` |
-| V14_lstep13_L2 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath` out of the way | Proofs.v's compile, at `jump_lreach` (l.3868) | `File "./Proofs.v", line 3868, characters 60-78: / Error: / In environment / L : Layout` |
-| V14_lstep13_L3 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach` out of the way | Sentinels.v's compile, at `ct_cr_lreach` (l.5344) | `File "./Sentinels.v", line 5344, characters 34-36: / Error: / In environment / own : io -> option bool` |
-| V14_lstep13_L4 | brief §2, §4 (R13P-1): jumps only from RETURNS (version 13's LStep, over version 14's dout): from a decision return to another return of its call that keeps what Keeps keeps (twinD13 written out, since it is defined below LStep); layer: with `Proofs.lreach_lpath`, `Proofs.jump_lreach`, `Proofs.nocall_lreach`, `Proofs.inv_lreach`, `Sentinels.ct_cr_lreach`, `Sentinels.sa_r1_lhalts` out of the way | Check.v (the equation), at `LStep_eq` (l.7517) | `File "./Check.v", line 7517, characters 24-31: / Error: / In environment / L : AI0c.Layout` |
-| V14_strengths | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split | Proofs.v's compile, at `decision_split_of_v` (l.4584) | `File "./Proofs.v", line 4584, characters 89-91: / Error: / In environment / E : Engine` |
-| V14_strengths_L2 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v` out of the way | Split.v's compile, at `split_decision14` (l.670) | `File "./Split.v", line 670, characters 4-16: / Error: No primitive equality found.` |
-| V14_strengths_L3 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14` out of the way | Sentinels.v's compile, at `hl_split_b` (l.5722) | `File "./Sentinels.v", line 5722, characters 4-16: / Error: No primitive equality found.` |
-| V14_strengths_L4 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a` out of the way | Sentinels.v's compile, at `cm_no_split_v` (l.6204) | `File "./Sentinels.v", line 6204, characters 77-88: / Error: / The relation and is not a declared reflexive rel...` |
-| V14_strengths_L5 | brief §4 (R13K-2): the strengths conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's ~ (v = v' /\ e = e'), so the verdict-only KILL fires on a cause-only split; layer: with `Proofs.decision_split_of_v`, `Split.split_decision14`, `Sentinels.hl_split_b`, `Sentinels.hl_split_a`, `Sentinels.cm_no_split_v` out of the way | Check.v (the equation), at `DecisionSplitV_eq` (l.7716) | `File "./Check.v", line 7716, characters 27-34: / Error: / In environment / E : AI0c.Engine` |
-| V14_own | review 13's closure plant own (review 12's plant_own, R12K-3) on version 14's text: GradedIn's loop case the pass's own comparison, the loop after it dropped | Proofs.v's compile, at `graded_functional` (l.1612) | `File "./Proofs.v", line 1612, characters 75-77: / Error: / In environment / E : Engine` |
-| V14_own_L2 | review 13's closure plant own (review 12's plant_own, R12K-3) on version 14's text: GradedIn's loop case the pass's own comparison, the loop after it dropped; layer: with `Proofs.graded_functional`, `Proofs.graded_from_start`, `Proofs.treatment_outside_if_split`, `Proofs.treatment_outside_if_page_split`, `Proofs.graded_lprotocol13`, `Proofs.graded_lprotocol` out of the way | Sentinels.v's compile, at `fw_split` (l.3220) | `File "./Sentinels.v", line 3220, characters 10-18: / Error: / In environment / lg : Legality` |
-| V14_callscov_true | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters) | Proofs.v's compile, at `call_case` (l.4251) | `File "./Proofs.v", line 4251, characters 9-78: / Error: / In environment / E : Engine` |
-| V14_callscov_true_L2 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning` out of the way | Split.v's compile, at `k0_not_covered14` (l.715) | `File "./Split.v", line 715, characters 86-107: / Error: Expects a disjunctive pattern with 2 branches.` |
-| V14_callscov_true_L3 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14` out of the way | Sentinels.v's compile, at `hl_weak` (l.5856) | `File "./Sentinels.v", line 5856, characters 45-66: / Error: Expects a disjunctive pattern with 2 branches.` |
-| V14_callscov_true_L4 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14`, `Sentinels.hl_weak` out of the way | Sentinels.v's compile, at `nb_outside_gen` (l.5952) | `File "./Sentinels.v", line 5952, characters 76-94: / Error: Expects a disjunctive pattern with 2 branches.` |
-| V14_callscov_true_L5 | brief §2, §4 (R13P-1): CallsCovered dropped, its shape kept: the case the fold selects at a call need cover no doutD outcome (its conclusion `exists br, ...` made `... \/ True`, which keeps every section variable CallsCovered uses: a bare True would drop O from its parameters); layer: with `Proofs.call_case`, `Proofs.pass_meaning`, `Split.k0_not_covered14`, `Sentinels.hl_weak`, `Sentinels.nb_outside_gen`, `Sentinels.stuck_outside_gen`, `Sentinels.krg_calls`, `Sentinels.krg2_calls`, `Sentinels.sa_weak` out of the way | Check.v (the binding), at `Proofs_lmain` (l.8268) | `File "./Check.v", line 8268, characters 5-23: / Error: / The term "Proofs.lmain" has type / "forall (E : AI0c....` |
-| V14_deccall_out | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries) | Proofs.v's compile, at `segend_atb` (l.401) | `File "./Proofs.v", line 401, characters 38-40: / Error: / In environment / E : Engine` |
-| V14_deccall_out_L2 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning` out of the way | Holes.v's compile, at `emph_execution_hole` (l.307) | `File "./Holes.v", line 307, characters 46-51: / Error: Not an inductive goal with 1 constructor.` |
-| V14_deccall_out_L3 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted` out of the way | Toy.v's compile, at `toy_obligations` (l.365) | `File "./Toy.v", line 365, characters 66-72: / Error: Expects a disjunctive pattern with 0 branches.` |
-| V14_deccall_out_L4 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations` out of the way | Sentinels.v's compile, at `k2_obligations` (l.569) | `File "./Sentinels.v", line 569, characters 66-72: / Error: Expects a disjunctive pattern with 0 branches.` |
-| V14_deccall_out_L5 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.khl_obligations` out of the way | Sentinels.v's compile, at `hl_cross_not_sound` (l.5639) | `File "./Sentinels.v", line 5639, characters 42-54: / Error: Not an inductive goal with 1 constructor.` |
-| V14_deccall_out_L6 | brief §2, §4 (R13P-1): the forced fold at a decision CALL taken out, its shape kept: SegEnd's DecCall disjunct made False (version 13's fold points: decision returns, page builder entries); layer: with `Proofs.segend_atb`, `Proofs.call_trace`, `Proofs.call_segend`, `Proofs.call_case`, `Proofs.dec_fold_state`, `Proofs.pass_meaning`, `Holes.emph_execution_hole`, `Holes.foo_two_holes`, `Holes.page_scan_before`, `Holes.page_hole_after`, `Holes.dodge_v5_rule_admitted`, `Holes.dodge_none_refused`, `Holes.dodge_hole`, `Holes.everyeof_none_refused`, `Holes.retoken_right_table_admitted`, `Toy.toy_obligations`, `Sentinels.k2_obligations`, `Sentinels.k0b_obligations`, `Sentinels.k0p_obligations`, `Sentinels.k0q_obligations`, `Sentinels.k0e_obligations`, `Sentinels.khl_obligations`, `Sentinels.hl_cross_not_sound`, `Sentinels.stuck_outside_gen`, `Sentinels.kcm_obligations`, `Sentinels.krg_obligations`, `Sentinels.krg2_obligations`, `Sentinels.ksa_obligations` out of the way | Check.v (the equation), at `SegEnd_eq` (l.2429) | `File "./Check.v", line 2429, characters 33-40: / Error: / In environment / L : AI0c.Layout` |
-| R10T1_mfB_L2_na (BARE) | BARE: as R10T1_mfB, with build.sh's new belt line (a `:=` in a declaration other than its own) taken out; with stage 3's alias refusal taken out of build.sh | stage 4a (a let) | `AI0c.AI0c.mkWorld` |
-| R10T1_mfB_L3_na (BARE) | BARE: as _L2, with stage 4a's let check taken out too; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
-| R10T1_mfB_L4_na (BARE) | BARE: as _L3, with stage 4a's plain-projection check taken out too: version 10's build; with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 10 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `AI0c.v:213:Record World`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `Check.v: the`, `reach: from`, `audit: 3281` |
-| R11C_T_mfB_L2_na (BARE) | mfB with the declaration belt line taken out; with stage 3's alias refusal taken out of build.sh | stage 4a (a let) | `AI0c.AI0c.mkWorld` |
-| R11C_T_mfB_L3_na (BARE) | and stage 4a's let check taken out; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.w_next_pass / reached, no pin in Check.v: AI0c.AI0c.w_pass_io / reached,...` |
-| R11C_T_mfB_L4_na (BARE) | and the plain-projection condition taken out (every listed field exempt, as in version 10); with stage 3's alias refusal taken out of build.sh | passes | differs from P00control's log in 10 lines: `sha256 build.sh`, `sha256 AI0c.v`, `sha256 Check.v`, `AI0c.v:213:Record World`, `Check.v: each`, `Check.v: sha256`, `Check.v: 691`, `Check.v: the`, `reach: from`, `audit: 3281` |
-| R10C_N_B_only_na (BARE) | review 10 closure: a new definition `three_z` named only in an equation's written body; with stage 3's alias refusal taken out of build.sh | stage 4a (reached, no pin) | `reached, no pin in Check.v: AI0c.AI0c.three_z` |
-| V13_pg_span_roots_errs (LIMIT) | version 13's V13_pg_span_roots (the manifest, the scan and its output changed together) with twin/errs.txt regenerated too from the changed G.roots (version 14, part 3): the four files changed together pass, a co-located LIMIT their sha256 lines show (without errs.txt, version 14 refuses the change: V13_pg_span_roots) | passes | differs from P00control's log in 10 lines: `sha256 twin/gscan.py`, `sha256 twin/G.txt`, `sha256 twin/G.roots`, `sha256 twin/errs.txt`, `ok twin/G.txt's`, `ok twin/errs.txt's`, `ok twin/G.txt`, `ok precision:`, `ok completeness:`, `ok errors:` |
-| R11T_pp1_L2 (BARE) | review 11 trust's pp1: AI0c.v's Doc record declared with primitive projections, in a Section; with the option whitelist taken out of build.sh | stage 4a (the search's floors) | `FAIL: the search reached 489 definitions, 61 inductives, 15 fields (of 156) and 117 outside names` |
-| V14_opt_asym | brief §3 (item 13): `Global Set Asymmetric Patterns.` at the end of Sentinels.v: the flag reaches Check.v across its Require-only boundary and changes how Check.v's patterns elaborate (a Sel pattern `SelOk _ r` then has one argument too many), so the build fails closed at its stage 0 compile of Check.v, before any belt (review 13 had read the opposite, [R]) | Check.v (the equation), at `fold_eq` (l.2813) | `File "./Check.v", line 2813, characters 29-48: / Error: The constructor AI0c.SelOk (in type AI0c.Sel) is expec...` |
-| V14_opt_attr_pw | brief §3 (item 13): `#[global] Set Printing Width 60.` at the end of Sentinels.v (the attribute form of V14_opt_global's flag) | grep (an attribute) | `Sentinels.v:7474:#[global] Set Printing Width 60.` |
+**The plant table of version 14** (457 rows, each with its own description) is
+`~/.cache/lp-ai0c/v14/plants/table14.md` (made by `plants/planttable14.py` from the summary above), and
+version 14's commit `341c8617` holds it in this section of its NOTE.md; every one of its rows is ported in
+version 15's plant table above, with its catcher on version 15's text.
 
 **The reproducers under version 14** [M: `~/.cache/lp-ai0c/v14/repro/`]: every version 13 and review 13 file
 compiled as it is (`rerun14.sh`, `asis14.txt`: 24 of 122 compile); the ports (`ports/`):
@@ -4645,18 +5141,19 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
 
 **What `build.sh` checks**, each stage failing closed (this commit's build.sh: its line numbers are
 this commit's, refreshed by origin commit; the counts quoted in the stages are version 13's
-builds', version 14's are in the version 14 block above; version 14's additions close the list):
-- **Stage 0, before the numbered stages** (build.sh l.59-262).
-  - **Coq's library** (l.63-78; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
+builds', version 14's and version 15's are in their blocks above; version 14's and version 15's
+additions close the list):
+- **Stage 0, before the numbered stages** (build.sh l.64-352).
+  - **Coq's library** (l.68-83; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
     `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` are unset, and `XDG_DATA_HOME` and
     `XDG_DATA_DIRS` point at an empty directory, since coqc adds their `coq/` to its load
     path.
-  - **The Coq version and library** (l.79-87). coqc and coqchk must be 8.18.0, and their
+  - **The Coq version and library** (l.84-92). coqc and coqchk must be 8.18.0, and their
     `-where` must be the opam switch's `lib/coq`, with nothing on stderr; both are printed.
     With the unset taken out, a `COQLIB` pointing at a copy of the library is refused here
     (row R10T2_coqlib_env_BARE); with it in, the same environment leaves the log the
     control's (R10T2_coqlib_env).
-  - **Every source's sha256** (l.105-121; review 8, R8C-2, R8F-4). The log opens with one
+  - **Every source's sha256** (l.119-136; review 8, R8C-2, R8F-4). The log opens with one
     `sha256 <file>` line for each of the 23 source files the build reads in the ai0c
     directory: build.sh, the seven libraries' `.v` files, Check.v, Check.heads, Check.defs,
     h2.sha256, the generator, the oracle excerpt, `mutants/mutants.sh`, the three
@@ -4665,7 +5162,7 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     since version 14, 26, with `options.allow`, `twin/errs.txt` and `twin/errs_ch.txt` [M: the
     sha256 lines of this commit's worktree log]. A missing one fails. So
     no change to a source leaves the log byte for byte the same (plant C_sha_comment).
-  - **The h2 pin** (l.90-104, l.122-160; review 7, R7F-3).
+  - **The h2 pin** (l.95-118, l.137-176; review 7, R7F-3).
     - The sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v` are computed with
       perl's Digest::SHA. They must be byte for byte the committed `h2.sha256`, before any
       of the three is compiled, and the three hashes are printed.
@@ -4681,10 +5178,10 @@ builds', version 14's are in the version 14 block above; version 14's additions 
       compiled beforehand, can load as PS: `git diff f4f50725 -- h2/coq` sees tracked files
       only, and `*.vo` is ignored.
     - What a copy cannot check is named on the last line.
-  - **The generator** (l.161-176). `LoopTable.v` must be exactly what `gen_loop_table.py`
+  - **The generator** (l.181-196). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
     be exactly that revision's code.
-  - **G** (l.177-255; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
+  - **G** (l.197-245, l.303-338; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
     else the spike's source tree's. Where its sha256 is `twin/pdftex.web.sha256`'s (and
     `twin/G.txt`'s first line names it), gscan.py is re-run into the temporary directory: its
     recall check must pass, `twin/G.txt` must be its output byte for byte, and
@@ -4712,9 +5209,9 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     G.roots comparison and the completeness check (V13_pg, V13_pg_span, V13_pg_hidden; the
     "Since version 13" bullets below); a planted pdftex.web whose sha256 is re-pinned beside it
     is a LIMIT (V12_web_repinned).
-  - **Every file compiles**, `Check.v` included (build.sh l.259-262). So Check.v's bindings are
+  - **Every file compiles**, `Check.v` included (build.sh l.349-352). So Check.v's bindings are
     checked before the grep runs.
-- **Stage 1: a grep belt** (build.sh l.264-378). It forbids these words in any ai0c file,
+- **Stage 1: a grep belt** (build.sh l.354-468). It forbids these words in any ai0c file,
   comments included:
   - `Admitted`, `admit`, `Admit`, `Axiom`(s), `Parameter`(s), `Conjecture`(s), `Module`,
     `Unset`, `bypass_check`, `Blacklist`, `Strategy`, `Opaque` and `Transparent`;
@@ -4723,27 +5220,27 @@ builds', version 14's are in the version 14 block above; version 14's additions 
   - any attribute (`#[`) and any `Local` declaration;
   - `Hypothesis` and `Context` in `AI0c.v`;
   - since version 10, any `Scheme` command, and any declaration in an AI0c library of a
-    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.283-289): Check.v pins each
+    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.373-379): Check.v pins each
     inductive and record by the eliminator Coq generates.
 
   A section variable elsewhere becomes a premise when its Section closes, and Check.v's
   bindings catch that. grep's exit status is checked.
-  - **Since version 11, a declaration scan** (l.298-336; review 10, R10T-1). A Record,
+  - **Since version 11, a declaration scan** (l.388-426; review 10, R10T-1). A Record,
     Structure, Class, Inductive, CoInductive or Variant command, in any library, must hold
     exactly one `:=`, its own. A manifest field `f : T := t`, a let parameter `(x := t)`, a
     let among a constructor's binders, a `where` notation and a mutual `with` are refused.
     Comments and string literals are skipped as Coq lexes them, and the scan prints
     `file:line:command`. Review 10's mfA, mfB (in an archive and in a git-visible clone) and
     the manifest-only record are refused here (rows R10T1_mfA, _mfB, _mfB_git, _mini).
-- **Stage 2: coqchk** (build.sh l.381-408), Coq's independent kernel checker, re-checks every
+- **Stage 2: coqchk** (build.sh l.471-498), Coq's independent kernel checker, re-checks every
   library, Check.v's included.
   - Its summary is parsed by a strict grammar. It must have exactly one `* Axioms:` header
     and at least 100 axiom lines, every one fully qualified under `Coq.`, and no line but
     the summary's own.
   - It must report nothing relying on type-in-type, unsafe fixpoints or assumed positivity.
-- **Stage 3: Check.v** (build.sh l.410-694; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
+- **Stage 3: Check.v** (build.sh l.500-784; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
   R7F-4; review 8, R8C-1, R8F-1, R8C-2; review 9, R9F-1, R9F-3, R9C-F1).
-  - **Its comments** (l.460-487; version 12; review 11, R11T-1). checkv.pl strips comments as
+  - **Its comments** (l.550-577; version 12; review 11, R11T-1). checkv.pl strips comments as
     Coq lexes them: comments nest, and a string literal is lexed inside a comment as outside
     one, as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between
     them. A string outside every comment is still refused, and an unclosed one fails. Against
@@ -4752,7 +5249,7 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
     grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
     Review 11's pc1 is refused here, its culprit named (row V12_pc1).
-  - **Its form is parsed** (checkv.pl, l.467-642). It must be three preamble lines that
+  - **Its form is parsed** (checkv.pl, l.557-732). It must be three preamble lines that
     Import ZArith, List and Uint63 and Require the AI0c libraries without Importing them,
     then nothing but two kinds of binding:
     - `Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.`, each named after
@@ -4778,7 +5275,7 @@ builds', version 14's are in the version 14 block above; version 14's additions 
   - **Locate.** For every name, `Locate` must print exactly one line: `Constant
     AI0c.<File>.<name>` for a head, and Constant, Inductive or Constructor for a name in a
     statement. A Notation or an abbreviation standing in for a theorem fails.
-  - **Each statement elaborated alone** (l.619-630, l.668-692; R8C-1, R8F-1). checkv.pl
+  - **Each statement elaborated alone** (l.709-720, l.758-782; R8C-1, R8F-1). checkv.pl
     writes Stand.v, which holds `Definition S_<b> := <statement>.` and then `Definition <b>
     : S_<b> := @<head>.` (or the equation's `fun`) for each binding b, and stage 3 compiles
     it.
@@ -4794,7 +5291,7 @@ builds', version 14's are in the version 14 block above; version 14's additions 
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.726-940; version 10, review 9, R9F-1,
+- **Stage 4a: what the statements reach** (build.sh l.816-1056; version 10, review 9, R9F-1,
   R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
   only, is replaced; version 11, review 10, R10T-1, R10T-3). This stage is computed by Coq.
   - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
@@ -4820,10 +5317,10 @@ builds', version 14's are in the version 14 block above; version 14's additions 
       included, has its equation in Check.v. A record's field is pinned by its record's
       eliminator binding instead, but only (since version 11) when its body, as the one
       delta step gives it, is a plain projection `fun <params> r => match r with <ctor> x1
-      .. xn => xj end` (`plain_proj`, l.835-851); a field that is not needs its own equation,
-      and the log names it (`reach: the field ... is not a plain projection`, l.925).
+      .. xn => xj end` (`plain_proj`, l.931-947); a field that is not needs its own equation,
+      and the log names it (`reach: the field ... is not a plain projection`, l.1041).
     - Since version 11, no reached inductive's or constructor's type holds a let (`has_let`,
-      l.811-825; the check, l.874, l.878). A manifest field is such a let, which conversion
+      l.907-921; the check, l.970, l.974). A manifest field is such a let, which conversion
       erases where nothing uses it, so the eliminator's binding would not pin its body.
     - Every reached inductive or record has its eliminator binding.
     - So a reached object without a pin fails. A pin of an object the search does not
@@ -4843,16 +5340,16 @@ builds', version 14's are in the version 14 block above; version 14's additions 
   - **No section-variable line** (version 11; review 10, R10T-3). Ltac2 requires the search's
     match on a reference to have a `VarRef` arm; it cannot run, since `refs` collects only
     constants, inductives and constructors and the roots are constants of compiled
-    libraries, and were it reached it would stop the search with an error (l.793-799,
-    l.914). Version 10's log check for it, which could not fire, is gone.
-- **Stage 4b: Coq's standard library** (build.sh l.942-986; version 11; review 10, R10T-2).
+    libraries, and were it reached it would stop the search with an error (l.889-895,
+    l.1010). Version 10's log check for it, which could not fire, is gone.
+- **Stage 4b: Coq's standard library** (build.sh l.1058-1102; version 11; review 10, R10T-2).
   The 65 Coq names stage 4a stops at come from 13 libraries, which load 214 `.vo` files. One
   sha256 is printed over the sorted (path relative to `coqc -where`, sha256) of those 214 and
   of the three `.v` files the primitive whitelist is read from. Nothing compares it, which
   the LIMIT line says: a changed library file shows only in it and in the two `-where`
   lines, since the planted copy lives at another path (rows L_stdlib_changed,
   L_stdlib_whitelist).
-- **Stage 4: the audit** (build.sh l.1040-1120). The eight libraries, Check.v's included, are
+- **Stage 4: the audit** (build.sh l.1156-1236). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
   - `Search _ inside` lists the library's constants. Every entry must have the form
@@ -4862,16 +5359,16 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     fully qualified name.
   - Every assumption used must be, by `About`'s "Expands to", one of the names the installed
     `PrimInt63.v`, `PrimFloat.v` and `PArray.v` declare with `Primitive`.
-  - **Check's constants** (l.1049-1051, l.1081-1095; version 12; review 11, R11T-1). Stage 4's
+  - **Check's constants** (l.1165-1167, l.1197-1211; version 12; review 11, R11T-1). Stage 4's
     audit compares the Check library's `Search _ inside AI0c.Check` entries with the bindings
     checkv.pl parsed (its T and P lines), both ways, and names a constant that is only one of
     them. The log line is `audit: the Check library's 766 constants are exactly the bindings
     checkv.pl parsed`. A guard checks that the comparison covered as many constants as there
-    are bindings (l.1094). With checkv.pl's version 11 stripper back, pc1 is refused here
+    are bindings (l.1210). With checkv.pl's version 11 stripper back, pc1 is refused here
     (V12_pc1_L2), and with the comparison out, by the guard (V12_pc1_L3).
 - **Since version 13** (part 3; review 12, R12T-1, R12T-2; trust inventory item 8), each also a
   plant row (below):
-  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.988-1038; R12T-1). The inductives
+  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.1104-1154; R12T-1). The inductives
     the eliminator bindings pin must be exactly the inductives and records stage 4a reached (so
     no inductive is pinned by an equation instead of its eliminator, and no `_ind` binding pins a
     definition). Then a file generated in the build's temporary directory runs, for each,
@@ -4889,19 +5386,19 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     for a CoInductive record does not fail [M: same]; so it is the type comparison, not the
     command, that refuses review 12's pob (a CoInductive Obligations with a hand-written
     Obligations_ind of the old type).
-  - **The belts on Coq's lexing** (build.sh l.293-297, l.307-358; R12T-1). A coinductive type or
+  - **The belts on Coq's lexing** (build.sh l.383-387, l.397-448; R12T-1). A coinductive type or
     a cofixpoint is refused in every file, comments included (none is used). decl.pl writes each
     file with its comments and strings blanked, newlines kept, and the eliminator-name belt
     (with `with`, a mutual block's second name, among its keywords) and the Local belt run again
     on that text with a regex that may span lines (`belt0`): so `Definition (**) X_ind`,
     `Local (**) Definition` and a newline after the keyword are refused, which the line-based
     grep, needing `[[:space:]]+` on one line, did not see. The messages are the grep's.
-  - **checkv.pl refuses a vacuous equation** (build.sh l.533-538; review 12's trust inventory,
+  - **checkv.pl refuses a vacuous equation** (build.sh l.623-628; review 12's trust inventory,
     item 8): an equation whose right side names the pinned constant itself pins nothing (`X =
     (X)` holds of every X by `eq_refl`, and so do `X = (fun a => X a)` and the like). None of
     the 378 equations' right sides names its own constant [M: a scan of Check.v]; a fixpoint's
     body names its fix-bound variable, which Coq prints unqualified.
-  - **G's roots pinned, its closure checked complete** (build.sh l.185-238; twin/G.roots;
+  - **G's roots pinned, its closure checked complete** (build.sh l.205-245, l.303-327; twin/G.roots;
     twin/gscan.py l.507-516; twin/precision_check.py l.1-24, l.238-324; R12T-2). The committed
     manifest twin/G.roots (`roots: ...`, `stop: ...`, `input side: ...`) must be G.txt's three
     header lines in every copy (G.txt is committed, so no pdftex.web is needed for it), and
@@ -4914,30 +5411,30 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     `~/.cache/lp-ai0c/v13/p3/gwide/`]. The scan's ROOTS are now the decision spans' routines,
     `line_break` (whose span includes `post_line_break`) and `vert_break`, as brief §2 asked and
     part 2b measured in scratch; D2's choice is code inside `build_page`, read by hand (AI0c.v,
-    KeepsCall's comment since version 14, l.2500-2543, which cites twin/G.txt): 143 routines, 223 globals (208
+    KeepsCall's comment since version 14, l.2821-2864, which cites twin/G.txt): 143 routines, 223 globals (208
     [L], 15 [I]), 4 eqtb sites, recall check passing with 1333 lines checked, precision 926 of
     926 entries and 6 of 6 eqtb sites confirmed [M]. §7's sentence above that the precision check
     refuses "a wrong scan shipped with its own G.txt" held for wrong ADDITIONS only (review 12,
     R12T-2): a scan that omits is refused since this part by the G.roots comparison (a routine
     moved into STOP or out of ROOTS) and by the completeness check (a callee dropped any other
     way).
-  - **The LIMIT lines** (build.sh l.254-255): the scan reads pdftex.web alone, not web2c's change
+  - **The LIMIT lines** (build.sh l.337-338): the scan reads pdftex.web alone, not web2c's change
     files nor the C library its routines call (pdf_char_used, vf_packet_length: C-side state G
     does not list; part 2b's R12W-3 line), and twin/G.roots, twin/gscan.py and twin/G.txt changed
     together pass (co-located pins; their sha256 lines show it).
-- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.1122-1124).
+- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.1238-1240).
   - Three wrong LoopRels are proved wrong, each refutation failing inside its proof against
     the real file.
   - Eight wrong `retry`s, each well-typed, are refused by the loop table at `loop_table_ok`
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
 - **Version 14's additions** (part 3; review 13, R13T-1, R13T-2, R13P-2; trust item 13):
-  - **The option belt** (stage 1, build.sh l.359-379): no Global command anywhere, comments
+  - **The option belt** (stage 1, build.sh l.449-469): no Global command anywhere, comments
     blanked (`belt0`), and the option commands (Set, Unset, Test, Add, Remove, with or without
     Local, Global or Export) on the comment-blanked text of every library, sorted, must be byte
     for byte the committed `options.allow` (the three in use), so an added one fails and a
     whitelist line no file holds fails too.
-  - **The pin graph** (stage 3, build.sh l.553-583, l.640-641, l.695-724): checkv.pl builds the
+  - **The pin graph** (stage 3, build.sh l.643-673, l.730-731, l.785-814): checkv.pl builds the
     graph "the statement of pin X names pin Y" (an equation's right side, an eliminator binding's
     statement, its own inductive left out), refuses any cycle with its members named, and prints
     its G line (pins, edges, cycles) and an A line per ALIAS (a right side that is, parentheses
@@ -4945,13 +5442,29 @@ builds', version 14's are in the version 14 block above; version 14's additions 
     alias's head (`Constr.Unsafe.kind` of the elaborated name, in a file it writes) and refuses
     one that is a constant, so a definition is pinned by a text of its body, never by another
     pin's name.
-  - **The error sites** (stage 0, build.sh l.210-240): twin/errs.txt's first line must name
+  - **The error sites** (stage 0, build.sh l.230-245, l.303-327): twin/errs.txt's first line must name
     pdftex.web's pinned sha256 and twin/G.roots, and its three set lines must be G.roots' in every
     copy; where pdftex.web is found, precision_check.py, given a fourth argument, writes the list
     again and it must be twin/errs.txt byte for byte.
-  - **The LIMIT lines** (build.sh l.254-258): the change-file line names twin/errs.txt and
+  - **The LIMIT lines** (build.sh l.337-348): the change-file line names twin/errs.txt and
     twin/errs_ch.txt; the co-located line names twin/errs.txt and precision_check.py too; and
     `dout: LIMIT` prints the capacities clause that `dout` trusts out (§6).
+- Version 15's additions (review 14, R14P-4, R14T-1, R14T-2; review 15, R15A-2, R15A-5; brief §1 (h),
+  §3):
+  - **The test table** (stage 0, build.sh l.246-306, l.322-327). twin/tests.txt's first line must be
+    byte for byte the header build.sh writes (pdftex.web's pinned sha256 and the counts tests_n=25,
+    tests_d=20, l.261-263), and the file exactly 25 test lines of the form `D<k> l.<n> <text> |
+    <dictation>`, 5 of them `own:`, no line number twice and no `|` in a dictation, the sequence of
+    their keys (`D<k>:<n>:dict` or `:own`) exactly tests_keys (l.262), in every copy (tests.pl
+    and its call, l.264-302); where pdftex.web with the pinned sha256 is found each text must be its line n byte
+    for byte (l.303-306); elsewhere the last line names tests.txt with G.txt and errs.txt
+    (l.322-327). So a test deleted, added, swapped, relabelled, moved to another line or kind, or
+    the header edited, fails in every copy, and a wrong text where pdftex.web is found; what a
+    test dictates is prose, which the tests LIMIT line says (l.339) [M: rows V15_tests_*, §7].
+  - **PS, exactly the three pinned files** (stage 0, l.104-113, l.137-180; stage 4a, l.1008-1031):
+    above, at "The h2 pin" and stage 4a.
+  - **The LIMIT lines** add tests.txt's (l.339) and `dout`'s font and string numbers (l.345-348),
+    seven in all with stage 4a's and stage 4b's.
 
 **Where the plants ran.** The plants and the discrimination chains ran in part 3, on fresh
 copies of its candidate `dbd5f468` (tree `5071ec61`, `b6dd479a`'s but NOTE.md); part 3's three

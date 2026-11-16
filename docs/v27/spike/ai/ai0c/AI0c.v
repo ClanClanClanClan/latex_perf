@@ -23,8 +23,9 @@
    ObsClosed or same_obs (measured, NOTE.md §6). Version 13's halting-span LIMIT is gone: a
    decision that halts inside its span is a DHalt outcome. Version 13's statements are kept as
    *13 records (§10d; version 12's DesignRequirements as DesignRequirements13) for Split.v and
-   Sentinels.v, whose toys make each call its own return (dcall = dret) until the next part ports
-   them.
+   Sentinels.v, whose version 13 toys make each call its own return (dcall = dret); part 2b adds
+   the version 14 sentinels and ports (Sentinels.v §L-§M, §H (d), §A and §K ported; Split.v's
+   version 14 block).
    VERSION 14, PART 1 (review 13, R13K-1; NOTE.md §1.7; brief §1): the kernel class is the
    BRANCHING class. A summary case may branch (Res's Branches, §7): a nonempty finite list of
    branches, each a continuation (BPost w d, what Post states) or an end alternative (BEnd al,
@@ -2900,7 +2901,8 @@ Definition ai0c_kill12_v_stmt (d : Doc) : Prop :=
    alternative; so the fold decides every outcome of a call it reaches, and pass_meaning no
    longer needs γ's closure toward twins (Proofs.v; what it uses is measured, NOTE.md §6).
    Version 13's statements are kept below (§10d) under *13 names for the toys and sentinels
-   that part 2b ported to version 13 and the next part ports to version 14. *)
+   that version 13's part 2b ported to version 13 and that version 14's part 2b does not port
+   (Sentinels.v's header lists them). *)
 
 (* Some document's pass reaches c under pdfTeX_L, from any file system. *)
 Definition LReached (c : conf R) : Prop :=
@@ -3114,8 +3116,8 @@ Definition ai0c_kill_v_stmt (d : Doc) : Prop :=
 (* ======================================================================== §10d version 13 *)
 
 (* VERSION 13's statements (review 12; brief §0, §2 of version 13), kept under *13 names for the
-   toys and sentinels part 2b ported to version 13 (Split.v, Sentinels.v §C, §D, §F-§K) until the
-   next part ports them to version 14, as version 12's are kept under *12 names (§10b). Over
+   toys and sentinels part 2b ported to version 13 (Split.v, Sentinels.v §C, §D, §F-§K), kept
+   beside version 14's part 2b ports, as version 12's are kept under *12 names (§10b). Over
    twinD13 (§10b: twin13 is the returns dout gives at a configuration, which those toys make
    dcall = dret and their version 13 twin), pdfTeX_L13 (LStep13: R's step or the jump to a twinD13
    at a decision return), DecAfterBody13 at returns, and no CallsCovered: version 13's PASS rests

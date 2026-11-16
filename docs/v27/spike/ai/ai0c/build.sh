@@ -8,7 +8,8 @@
 #   Toy.v        every Obligation, DesignRequirement and the Treatment hold together (version
 #                14's: no decision call, so CallsCovered and DecAfterBody at calls hold)
 #   Split.v      the KILL fires where what the observer equivalence forgets decides (since
-#                version 14, part 2a, as version 13 records: AI0c.v §10d's *13 statements)
+#                version 14, part 2a, as version 13 records: AI0c.v §10d's *13 statements; since
+#                part 2b also under version 14's statements, its call being its return)
 #   Sentinels.v  the member conditions and the upper bounds refute what they were added
 #                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
 #                the body start, Kill68's no-layout KILL (version 9); a PASS with a
@@ -25,8 +26,12 @@
 #                and E on version 12's statements (AI0c.v §10b's *12 names). Each weakening's
 #                catcher is measured (NOTE.md §7, from ~/.cache/lp-ai0c/v13/plants/summary.txt)
 #                (version 13); since version 14, part 2a, every version 13 section as version
-#                13 records (*13 statements, each toy's decision returns its own calls), until
-#                the next part ports them to version 14's decision calls
+#                13 records (*13 statements, each toy's decision returns its own calls); since
+#                part 2b the sentinels of version 14's classes on a toy family with distinct
+#                calls and returns: L (a halting span, both directions; the forced fold at a
+#                call), M (a cause-only split), H (d) (RG.v, RG2.v; the pass meaning sentinel),
+#                A ported (a Stuck return; the split conjunct), K ported (a call before the body),
+#                and B, C, F under version 14's statements
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every

@@ -1,9 +1,13 @@
-(* AI-0c part 1, version 14, part 2a: VERSION 13 RECORDS. Every statement here is version 13's,
+(* AI-0c part 1, version 14, part 2b: the toy is also stated under VERSION 14's statements (the
+   block at the end of this file: split_decision14, split_kill14, split_no_pass14, the lower
+   bounds split_eq_not_admissible14 and split_reached_not_admissible14, no_kill_under_eq14, and
+   k0_not_covered14 in place of version 13's k0_treatment_eq), its call being its return.
+   Version 14, part 2a: VERSION 13 RECORDS. Every statement here is version 13's,
    under its *13 name (AI0c.v §10d; twinD13, LReached13, DecisionSplit13, Treatment13,
    DesignRequirements13), and the toy's Resumable makes its decision return its own call
    (dcall = dret, the version 13 jump being from a return) with dout its version 13 twin
-   (bit_twin) as returns and no halt (twin13 = bit_twin); the next part ports it to version 14's
-   calls. Nothing else changed but the proof steps the new conjuncts ask (Keeps' dcall).
+   (bit_twin) as returns and no halt (twin13 = bit_twin); part 2b states it under version 14 as
+   well (above). Nothing else changed but the proof steps the new conjuncts ask (Keeps' dcall).
    Version 13 (part 2b; review 12, brief §2): the toy under pdfTeX_L. The body start
    (pc 1) is the toy's decision return (dret DLine), so twin0 is a twinD13 of body0, the other
    decision of the same call; Isplit is what pdfTeX_L reaches (LReached13), obs_split is twinD13 there
@@ -573,4 +577,141 @@ Proof.
   - exists d0, (io_fs (w_doc_io Wtoy d0)). apply rt_step. left. reflexivity.
   - exact (body0_twinD lg).
   - intros [d [fs H]]. exact (twin_unreached _ H).
+Qed.
+
+(* ------------------------------------------------------------ version 14 *)
+
+(* VERSION 14, PART 2B (brief §4): THE TOY UNDER VERSION 14's STATEMENTS, ported to dcall/dout. The
+   toy's decision span is EMPTY: its call is its return (dcall = dret = DLine at the body start,
+   pc 1), and dout gives the bit_twin configurations as the call's returns, body0 itself included;
+   pdfTeX's own outcome of the call is the halt that follows it (OwnOut's DHalt: no decision
+   return comes after the call). So version 14's pdfTeX_L jumps from body0 to twin0 (the other
+   decision), and:
+   - d0's graded outcome depends on the decision at the call, on the confirming pass, at both
+     strengths (split_decision14: pdfTeX's own halt VCompiles against twin0's return VFails 1
+     true), so the KILL fires at either legality through kill_v_iff_decision_split (split_kill14,
+     with K0 meeting version 14's DesignRequirements, k0_design14), and no PASS lists d0
+     (split_no_pass14), under EVERY pair;
+   - the lower bounds bind under version 14's pdfTeX_L: equality is not admissible whatever Inv
+     (split_eq_not_admissible14, through eq_not_admissibleL: body0 and twin0 are both reached,
+     twin0 by the jump), nor pdfTeX's own Reached whatever same_obs (split_reached_not_admissible14),
+     so no KILL holds under equality (no_kill_under_eq14);
+   - what replaced version 13's k0_treatment_eq: K0 is no version 14 treatment whatever the pair,
+     since its case at the call ends and covers no return (k0_not_covered14, CallsCovered).
+   The version 13 records above are kept; Sentinels.v §L-§M carry the version 14 sentinels whose
+   calls and returns are distinct configurations. *)
+
+Lemma split_keepscall : forall c c', bit_twin c c' -> KeepsCall Lsplit Rsplit c c'.
+Proof.
+  intros c c' (H1 & H2 & H3 & H4). unfold KeepsCall. cbn. rewrite H1.
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|].
+  split; [split; intros _; exists 0; split; reflexivity || (unfold warning_issued; lia)|].
+  split; reflexivity.
+Qed.
+
+Lemma split_doutD : forall lg c c', sc_pc c = 1%nat -> bit_twin c c' -> doutD Lsplit Rsplit lg c (DRet c').
+Proof.
+  intros lg c c' Hpc Ht. split; [exact Ht|]. exists DLine.
+  destruct c as [pc b l co x]. cbn in Hpc. subst pc.
+  split; [reflexivity|]. split; [|exact (split_keepscall _ _ Ht)].
+  destruct Ht as (H1 & _). destruct c' as [pc' b' l' co' x']. cbn in H1 |- *. subst pc'. reflexivity.
+Qed.
+
+Lemma body0_doutD : forall lg, doutD Lsplit Rsplit lg body0 (DRet twin0).
+Proof. intros lg. apply split_doutD; [reflexivity|repeat split]. Qed.
+
+Lemma body0_twinD14 : forall lg, twinD Lsplit Rsplit lg body0 twin0.
+Proof.
+  intros lg. split.
+  - exists body0. split; right; apply split_doutD; try reflexivity; repeat split.
+  - split; [exists DLine; split; reflexivity|exact (split_twin_keeps lg body0 twin0 (proj1 (body0_doutD lg)))].
+Qed.
+
+Lemma split_admissible14 : forall lg,
+  ObsAdmissible Wtoy Lsplit Rsplit lg (LReached Wtoy Lsplit Rsplit lg) (clos_refl_sym_trans SC (twinD Lsplit Rsplit lg)).
+Proof. intros lg. apply lreached_admissible. intros c c1 _ Hs. exact (split_height c c1 Hs). Qed.
+
+Lemma body0_lreached : forall lg, LReached Wtoy Lsplit Rsplit lg body0.
+Proof. intros lg. exists d0, (io_fs (w_doc_io Wtoy d0)). apply rt_step. left. reflexivity. Qed.
+
+Lemma twin0_lreached : forall lg, LReached Wtoy Lsplit Rsplit lg twin0.
+Proof.
+  intros lg. exists d0, (io_fs (w_doc_io Wtoy d0)).
+  eapply rt_trans; [apply rt_step; left; reflexivity|exact (jump_lreach Lsplit Rsplit lg _ _ (body0_doutD lg))].
+Qed.
+
+Theorem split_decision14 : forall lg,
+  DecisionSplit Esplit Osplit Wtoy Lsplit Rsplit lg d0 /\ DecisionSplitV Esplit Osplit Wtoy Lsplit Rsplit lg d0.
+Proof.
+  intros lg.
+  assert (Hp : LPass Osplit Wtoy Lsplit Rsplit lg d0 [] (PO 0 true None [])).
+  { exists body0, 0, (halt_st x0). split; [apply rt_step; left; reflexivity|].
+    split; [left; reflexivity|reflexivity]. }
+  assert (Hr : LRunsAs Osplit Wtoy Lsplit Rsplit lg d0 RConfirm []).
+  { exists 0%nat, (io_fs (w_doc_io Wtoy d0)), true, None. split; [apply llp_first|exact Hp]. }
+  assert (Hl : LReach Lsplit Rsplit lg (start Rsplit (pass_io Wtoy d0 [])) body0)
+    by (apply rt_step; left; reflexivity).
+  assert (Ho : COut Lsplit Rsplit lg body0 (DHalt 0 (halt_st x0))).
+  { left. exists DLine. split; [reflexivity|]. apply hb_now; [exact I|reflexivity]. }
+  assert (Ho' : COut Lsplit Rsplit lg body0 (DRet twin0)) by (right; exact (body0_doutD lg)).
+  assert (G1 : GradedOut Esplit Osplit Wtoy Rsplit d0 RConfirm (DHalt 0 (halt_st x0)) VCompiles None)
+    by (split; reflexivity).
+  assert (G2 : GradedOut Esplit Osplit Wtoy Rsplit d0 RConfirm (DRet twin0) (VFails 1 true) None).
+  { exists 1, (halt_st x0). split; [apply hb_now; [exact I|reflexivity]|]. split; reflexivity. }
+  split.
+  - exists RConfirm, [], body0, (DHalt 0 (halt_st x0)), (DRet twin0).
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 true), None. split; [exact G1|]. split; [exact G2|].
+    intros [H _]. discriminate.
+  - exists RConfirm, [], body0, (DHalt 0 (halt_st x0)), (DRet twin0).
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 true), None. split; [exact G1|]. split; [exact G2|].
+    discriminate.
+Qed.
+
+Lemma k0_design14 : DesignRequirements Wtoy Lsplit Rsplit K0.
+Proof. destruct k0_design. constructor; try assumption. intros B u c c' _ []. Qed.
+
+Theorem split_kill14 : forall lg,
+  ai0c_kill_v_stmt Esplit Osplit Wtoy Lsplit Rsplit lg (LReached Wtoy Lsplit Rsplit lg)
+    (clos_refl_sym_trans SC (twinD Lsplit Rsplit lg)) d0.
+Proof.
+  intros lg. apply kill_v_iff_decision_split. split; [exact (split_admissible14 lg)|].
+  split; [|exact (proj2 (split_decision14 lg))].
+  exists K0. split; [exact k0_obligations|]. split; [exact k0_design14|].
+  split; [exact k0_pinned|]. rewrite k0_decides. reflexivity.
+Qed.
+
+Theorem split_no_pass14 : forall lg Inv same_obs battery members, In d0 members ->
+  ~ ai0c_pass_stmt Esplit Osplit Wtoy Lsplit Rsplit lg Inv same_obs battery members.
+Proof.
+  intros lg Inv same_obs battery members Hin.
+  exact (no_pass_of_split _ _ _ _ _ lg Inv same_obs battery members d0 Hin (proj1 (split_decision14 lg))).
+Qed.
+
+Theorem split_eq_not_admissible14 : forall lg Inv, ~ ObsAdmissible Wtoy Lsplit Rsplit lg Inv (@eq SC).
+Proof.
+  intros lg. exact (eq_not_admissibleL Wtoy Lsplit Rsplit lg body0 twin0 (body0_lreached lg)
+                      (twin0_lreached lg) (body0_twinD14 lg) ltac:(discriminate)).
+Qed.
+
+Theorem split_reached_not_admissible14 : forall lg same_obs,
+  ~ ObsAdmissible Wtoy Lsplit Rsplit lg (Reached Wtoy Rsplit) same_obs.
+Proof.
+  intros lg. apply (reached_not_admissibleL Wtoy Lsplit Rsplit lg body0 twin0 (body0_lreached lg) (body0_doutD lg)).
+  intros [d [fs H]]. exact (twin_unreached _ H).
+Qed.
+
+Theorem no_kill_under_eq14 : forall lg Inv,
+  ~ ai0c_kill_stmt Esplit Osplit Wtoy Lsplit Rsplit lg Inv (@eq SC) d0.
+Proof. intros lg Inv [Ha _]. exact (split_eq_not_admissible14 lg Inv Ha). Qed.
+
+Theorem k0_not_covered14 : forall lg, ~ CallsCovered Osplit Lsplit Rsplit lg (LReached Wtoy Lsplit Rsplit lg) K0.
+Proof.
+  intros lg Hcc.
+  destruct (Hcc tt true body0 (mkSeg tt []) [(true, Ends 0 true None tt); (false, Ends 1 true None tt)]
+              (Ends 0 true None tt) (DRet twin0) (body0_lreached lg) (conj eq_refl eq_refl)
+              (ex_intro _ DLine eq_refl) eq_refl eq_refl eq_refl (body0_doutD lg)) as (br & [<-|[]] & Hout).
+  exact Hout.
 Qed.

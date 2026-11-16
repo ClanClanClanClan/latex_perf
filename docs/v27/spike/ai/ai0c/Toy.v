@@ -548,7 +548,7 @@ Qed.
 (* Version 13: the PASS MEANING holds on the toy (Proofs.v, pass_meaning): where the toy kernel
    decides d, every pdfTeX_L run of d's protocol has its outcome, at either legality. Here
    pdfTeX_L is the toy's own step, so this shows pass_meaning_stmt satisfiable, not that it
-   discriminates (Sentinels.v's version-13 sections, which the next part ports, do that). *)
+   discriminates (Sentinels.v's version 14 sections, §L, §M, §H (d), §A and §K ported, do that). *)
 Theorem toy_pass_meaning : forall lg d, pass_meaning_stmt Otoy Wtoy Ltoy Rtoy lg Ktoy d.
 Proof.
   intros lg d.

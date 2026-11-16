@@ -1,5 +1,9 @@
-(* AI-0c part 1, version 13 (version 12's but for the Resumable's dret (None: the toy has no
-   decision return) and twin's legality argument, the DesignRequirements' dr_dec, and the
+(* AI-0c part 1, version 14, part 2a (version 13's but for the Resumable's dcall (None: no
+   decision call) and dout (no outcome) in place of twin (equality), DesignRequirements' dr_call,
+   and version 14's statements: Treatment with DecAfterBody at calls and CallsCovered, both from
+   nocall_after_body and nocall_calls_covered; twinD and doutD are empty, so pdfTeX_L is the toy's
+   own step, and toy_pass_meaning is version 14's pass_meaning). Version 13 (version 12's but for
+   the Resumable's dret (None: the toy has no decision return) and twin's legality argument, the DesignRequirements' dr_dec, and the
    statements under pdfTeX_L: ObsAdmissible, Treatment (with DecAfterBody), LTwinsHalt, PASS and
    KILL of §10c at every legality, and toy_pass_meaning; version 12 was version 11's but for two
    bullets of toy_admissible and of
@@ -77,8 +81,8 @@ Definition Rdeep : Resumable :=
   mkRes dconf dstore (fun x => (x, O)) dstep
         (fun c => if Nat.eqb (snd c) 0 then None else Some None)
         (fun _ => None) (fun _ => None) (fun _ => None)
-        (fun _ => None)
-        (fun _ => (fun c c' => c = c')).                  (* twin: no node lists, so equality *)
+        (fun _ => None) (fun _ => None)                   (* no decision return, no call *)
+        (fun _ _ _ => False).                             (* dout: no call, so no outcome *)
 
 Lemma dstep_eq : forall c, step Rdeep c = dstep c.
 Proof. reflexivity. Qed.
@@ -358,7 +362,7 @@ Proof.
     destruct pre as [|e pre].
     + injection Hcs as _ <- _. cbn. destruct c as [x n].
       exists (toy_halt_state x). split; [|split; [reflexivity|split; [reflexivity|exact I]]].
-      apply toy_halts_from. intros c' [Hs|[Hp|[[d [Hd _]]|[k Hk]]]]; [exact Hs|discriminate|exact Hd|discriminate].
+      apply toy_halts_from. intros c' [Hs|[Hp|[[d [Hd _]]|[[k Hk]|[k Hk]]]]]; [exact Hs|discriminate|exact Hd|discriminate|discriminate].
     + exfalso. inversion Hpre as [|e' l' He _]; subst. apply He. exact I.
   - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
   - intros g a u b B Hg c _ _ _. injection Hg as <-. split; intros _; [reflexivity|exact I].
@@ -387,7 +391,8 @@ Proof.
   - intros a c _ cid cv [].
   - split; [intros B u c c' Hp; discriminate|intros a c _ Hp; discriminate].
   - intros d fs. reflexivity.
-  - exact (nodec_dec_segments Ltoy Rtoy Ktoy (fun _ => eq_refl)).
+  - exact (nocall_dec_segments Ltoy Rtoy Ktoy (fun _ => eq_refl) (fun _ => eq_refl)).
+  - exact (nocall_call_segments Ltoy Rtoy Ktoy (fun _ => eq_refl)).
 Qed.
 
 (* The toy's body starts at the first configuration after the job's start, which is the
@@ -414,8 +419,9 @@ Definition obs_toy (c c' : conf Rtoy) : Prop := snd c = O <-> snd c' = O.
 (* Equality on the reached configurations is admissible here, and admits this kernel: the
    step* is too coarse for "without concrete layout" to mean anything (NOTE.md §5). Version 13:
    the toy has no decision return (dret is None), so twinD is empty and pdfTeX_L is the toy's
-   own step (Proofs.v, nodec_twinD, nodec_lreach): the bounds under pdfTeX_L hold for equality
-   on the reached configurations, at either legality. *)
+   own step; version 14: nor a decision call (dcall is None), so dout has no outcome (Proofs.v,
+   nocall_twinD, nocall_doutD, nocall_lreach): the bounds under pdfTeX_L hold for equality on the
+   reached configurations, at either legality. *)
 Lemma toy_admissible : forall lg, ObsAdmissible Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)).
 Proof.
   intros lg. constructor.
@@ -423,12 +429,12 @@ Proof.
   - intros c c1 [d [fs Hr]] Hs. exists d, fs. exact (reach_snoc _ _ _ _ Hr Hs).
   - intros c c1 _ Hs. apply (deep_height Etoy Ltoy 2%nat); [|exact Hs].
     intros st. eexists. split; reflexivity.
-  - intros c c' _ Ht. exfalso. exact (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
+  - intros c c' _ Ht. exfalso. exact (nocall_doutD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
   - intros c [d [fs Hr]]. exists d, fs. exact (reach_lreach Ltoy Rtoy lg _ _ Hr).
   - intros c; reflexivity.
   - intros c c' H; symmetry; exact H.
   - intros c1 c2 c3 H1 H2; congruence.
-  - intros c c' _ _ Ht. exfalso. exact (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
+  - intros c c' _ _ Ht. exfalso. exact (nocall_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ Ht).
   - intros c c' _ _ <-. apply rst_refl.
   - intros c c' <-. apply keeps_refl.
 Qed.
@@ -445,19 +451,21 @@ Proof.
   assert (Hs : obs_toy (start Rtoy (pass_io Wtoy dA [])) (start Rtoy (pass_io Wtoy dB []))).
   { unfold obs_toy. cbn. tauto. }
   pose proof (rst_eq _ _ (fun c c' (h : twinD Ltoy Rtoy lg c c') =>
-                            False_ind _ (nodec_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ h)) _ _
+                            False_ind _ (nocall_twinD Ltoy Rtoy lg (fun _ => eq_refl) _ _ h)) _ _
                 (adm_obs_upper _ _ _ _ _ _ Ha _ _ HA HB Hs)) as E.
   cbn in E. injection E as E. discriminate E.
 Qed.
 
 (* Version 13: DecAfterBody holds, the toy having no decision return (Proofs.v,
-   nodec_after_body). *)
+   nodec_after_body); version 14: at calls, and CallsCovered, the toy having no decision call
+   (nocall_after_body, nocall_calls_covered). *)
 Theorem toy_treatment : forall lg, Treatment Etoy Otoy Wtoy Ltoy Rtoy lg Itoy (@eq (conf Rtoy)) Ktoy.
 Proof.
   intros lg.
   split; [exact toy_obligations|]. split; [exact toy_design|]. split; [exact toy_pinned|].
   split; [intros a c c' _ _ _ _ _; exact I|]. split; [intros B u c c' _ _ _ _ H; exact H|].
-  split; [|exact (nodec_after_body Wtoy Ltoy Rtoy Ktoy (fun _ => eq_refl))].
+  split; [|split; [exact (nocall_after_body Wtoy Ltoy Rtoy Ktoy (fun _ => eq_refl))|
+                   exact (nocall_calls_covered Otoy Ltoy Rtoy lg Itoy Ktoy (fun _ => eq_refl))]].
   intros key cs Hin c c' _ _ _ _ _. destruct Hin as [Heq|[]]. injection Heq as <- <-.
   unfold KeyHolds. constructor.
 Qed.

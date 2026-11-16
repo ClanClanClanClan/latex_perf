@@ -1,4 +1,6 @@
-(* AI-0c part 1, version 13 (version 12's but for this sentence: nothing here reads twin, the
+(* AI-0c part 1, version 14 (version 13's but for this sentence's last clause and the trace's
+   Resumable: dcall None and no dout outcome, in place of version 13's twin, so SegEnd's DecCall
+   disjunct never holds either; version 13: nothing here reads twin, the
    bounds or a decision return, and the trace's Resumable has dret None, so SegEnd's DecRet
    disjunct never holds; version 12's but for this header; as version 8 but for the twin
    sentence at l.62-64 since version 11 and, since version 10, the eliminators' flag):
@@ -111,8 +113,8 @@ Definition Rtr : Resumable :=
         (fun n => if Nat.ltb (S n) (List.length tr) then SNext (S n) else SHalted 0 (st_at n))
         (fun _ => None) (fun n => tc_lev (at_ n)) (fun n => tc_scan (at_ n))
         (fun n => tc_pb (at_ n))
-        (fun _ => None)
-        (fun _ => (fun n n' => n = n')).                  (* twin: a trace has no node lists *)
+        (fun _ => None) (fun _ => None)
+        (fun _ _ _ => False).                             (* dout: a trace has no decision call *)
 
 Definition Ltr : Layout :=
   mkLayout (fun st => Some (tc_stack (at_ (Z.to_nat (fsp st))))) ltok ltoklist
@@ -224,9 +226,9 @@ Qed.
 Ltac hist := exists 0; split; [reflexivity|unfold warning_issued; lia].
 (* ~ SegEnd at a configuration that is not one of the segment's ends *)
 Ltac not_end := let H := fresh in let dd := fresh in let Hin := fresh in
-  intro H; unfold SegEnd in H; destruct H as [H|[H|[[dd [Hin _]]|[dd H]]]];
+  intro H; unfold SegEnd in H; destruct H as [H|[H|[[dd [Hin _]]|[[dd H]|[dd H]]]]];
   [ vm_compute in H; discriminate | vm_compute in H; discriminate | destruct Hin
-  | vm_compute in H; discriminate ].
+  | vm_compute in H; discriminate | vm_compute in H; discriminate ].
 Ltac qtac := split; [hist | not_end].
 Ltac notpush := let p := fresh in let r := fresh in let d := fresh in let ts := fresh in
   let H := fresh in intros (p & r & d & ts & H & _); vm_compute in H; discriminate H.
@@ -658,9 +660,10 @@ Definition env_wrong : TokEnv := mkTokEnv (repeat 12 256) 99.
 Definition arg_xw (s : option nat) : Arg := mkArg [KChar 11 120] env_wrong s.
 
 Ltac s_not_end := let H := fresh in let dd := fresh in let Hin := fresh in
-  intro H; destruct H as [H|[H|[[dd [Hin _]]|[dd H]]]];
+  intro H; destruct H as [H|[H|[[dd [Hin _]]|[[dd H]|[dd H]]]]];
   [ vm_compute in H; discriminate H | vm_compute in H; discriminate H
-  | vm_compute in Hin; destruct Hin | vm_compute in H; discriminate H ].
+  | vm_compute in Hin; destruct Hin | vm_compute in H; discriminate H
+  | vm_compute in H; discriminate H ].
 
 (* Some 1 names \baz's token-list re-scan; with a wrong table it is REFUSED, since the
    file scan at 2 tokenized x under the engine's table, not this one (version 6 admitted

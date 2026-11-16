@@ -5,8 +5,10 @@
 #   AI0c.v       the statements and the named protocol tests
 #   Proofs.v     §10's theorems proved from the Obligations; the loop agreement; treatments
 #   Holes.v      the scoping's holes, stated, in LaTeX's measured order
-#   Toy.v        every Obligation, DesignRequirement and the Treatment hold together
-#   Split.v      the KILL fires where what the observer equivalence forgets decides
+#   Toy.v        every Obligation, DesignRequirement and the Treatment hold together (version
+#                14's: no decision call, so CallsCovered and DecAfterBody at calls hold)
+#   Split.v      the KILL fires where what the observer equivalence forgets decides (since
+#                version 14, part 2a, as version 13 records: AI0c.v §10d's *13 statements)
 #   Sentinels.v  the member conditions and the upper bounds refute what they were added
 #                to refute: review 7's Stuck-twin PASS, a PASS whose second pass misses
 #                the body start, Kill68's no-layout KILL (version 9); a PASS with a
@@ -22,7 +24,9 @@
 #                decision before the body start, a KILL that DecAfterBody keeps (K); A, B
 #                and E on version 12's statements (AI0c.v §10b's *12 names). Each weakening's
 #                catcher is measured (NOTE.md §7, from ~/.cache/lp-ai0c/v13/plants/summary.txt)
-#                (version 13)
+#                (version 13); since version 14, part 2a, every version 13 section as version
+#                13 records (*13 statements, each toy's decision returns its own calls), until
+#                the next part ports them to version 14's decision calls
 #   LoopTable.v  the loop on all 340 pass sequences, expected values from _oracle.py
 #   Check.v      every cited theorem bound to its full statement, by its fully qualified name;
 #                every definition the statements reach by a definitional equation, and every
@@ -217,6 +221,9 @@ fi
 # vf_packet_length), whose state G does not list
 echo "gscan: LIMIT (NOTE §7): the scan reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
 echo "gscan: LIMIT (NOTE §7): twin/G.roots, twin/gscan.py and twin/G.txt changed together pass (co-located pins; their sha256 lines show it)"
+# Version 14, part 2a (brief §2): the capacities clause of Resumable's dout (AI0c.v §3) is trusted,
+# not checked: an outcome of a decision span that overflows where pdfTeX's own does not.
+echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.17408); no Coq check excludes such a split"
 for f in $FILES Check; do
   coqc -Q $H2 PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"

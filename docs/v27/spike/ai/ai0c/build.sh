@@ -998,7 +998,10 @@ echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pi
 #    Libraries lists, after the statements' libraries are Required, that is a prefix of it), and
 #    the PS libraries the search stops in are printed: version 14's comment said "h2/coq (PS,
 #    which h2.sha256 pins)", but PS was all of h2/coq and any PS.* name passed, so a pin routed
-#    through an unpinned h2/coq library (review 14's PL1, Ext.v) ended ALL OK. Every AI0c
+#    through an unpinned h2/coq library (review 14's PL1, Ext.v) ended ALL OK. Since version 16,
+#    part 3 (review 15, R15T-1), every library Coq loads with the statements' libraries must be
+#    AI0c's FILES or Check, those three PS libraries, or Coq's own from <coqc -where>/theories
+#    (the check after the PS one below). Every AI0c
 #    definition or fixpoint it reaches, computational or Prop-valued, the toys' included, but a record's
 #    field that is a PLAIN PROJECTION (below), must have its equation in Check.v, and every
 #    inductive or record its eliminator binding: so a reached object WITHOUT A PIN fails.
@@ -1197,6 +1200,43 @@ fi
 (( ${#psout} >= 1 )) || { echo "FAIL: the search stops at no PS name"; exit 1; }
 pslu=(${(ou)pslib}); psls=(${(o)psl})
 echo "reach: the search stops at ${#psout} PS names, in the PS libraries ${(j:, :)pslu}; Coq loads ${#psls} PS libraries, ${(j:, :)psls}"
+# Version 16, part 3 (brief §7; review 15, R15T-1): EVERY LIBRARY Coq loads with the statements'
+#    libraries (PSLib.v's Print Libraries above) must be AI0c's FILES or Check, h2.sha256's three
+#    under PS (PS.Syntax, PS.Values, PS.Interp), or a Coq.* library whose file, by Locate Library in
+#    that same context, is a .vo under <coqc -where>/theories; and each of the eleven must be among
+#    them. Stage 1's belts, decl.pl and the option scan read SRCS alone, so a library outside them
+#    in the AI0c namespace (review 15's T3b: ai0c/Ext.v, compiled beforehand and Required by
+#    Sentinels.v, carrying a Global option and a #[global] Hint into Check.v unseen) or in PS (stage
+#    0's fresh directory already holds only the three) is refused here. The list and its count are
+#    printed.
+allf=(${(f)"$(print -r -- "$pl" | tail -n +2)"})
+alll=(${(f)"$(print -r -- "$pl" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
+(( ${#alll} == ${#allf} && ${#alll} >= 1 )) || { echo "FAIL: Print Libraries listed ${#alll} libraries in ${#allf} lines"; exit 1; }
+libok=(${FILES/#/AI0c.} AI0c.Check PS.Syntax PS.Values PS.Interp)
+libbad=(); libcoq=()
+for l in $alll; do
+  if (( ${libok[(Ie)$l]} )); then :
+  elif [[ $l == Coq.* ]]; then libcoq+=($l)
+  else libbad+=($l); fi
+done
+if (( ${#libbad} )); then
+  print -l -- $libbad
+  echo "FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.Values, PS.Interp or one of Coq's"; exit 1
+fi
+for l in $libok; do (( ${alll[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loads with the statements'"; exit 1; }; done
+(( ${#libcoq} >= 1 )) || { echo "FAIL: Coq loads none of its own libraries with the statements'"; exit 1; }
+{ print -r -- "From AI0c Require ${FILES[*]} Check."; for l in $libcoq; do print -r -- "Locate Library $l."; done } > $tmpd/LibAll.v
+la=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
+export LIBCOQ=${(F)libcoq}
+lvo=(${(f)"$(print -r -- "$la" | perl -0ne 'my @l = split /\n/, $ENV{LIBCOQ};
+  my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
+    $1 eq $l[$i] or do { print "unexpected: $1 for $l[$i]\n"; exit }; print "$2\n"; $i++ }
+  /\G\s*\z/gc or print "unexpected: ", substr($_, pos($_) // 0, 70), "\n"; print "n $i\n"')"})
+[[ ${lvo[-1]} == "n ${#libcoq}" && -z ${(M)lvo:#unexpected: *} ]] || { print -l -- ${(M)lvo:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${lvo[-1]#n } files for ${#libcoq} of Coq's libraries"; exit 1; }
+for v in ${lvo[1,-2]}; do [[ $v == $cw/theories/*.vo && -f $v ]] || { echo "FAIL: a Coq library is loaded with the statements' from $v, not a .vo under $cw/theories"; exit 1; }; done
+libown=(${alll:*libok})
+echo "libraries: Coq loads ${#alll} libraries with the statements' libraries, ${#libown} of them AI0c's and PS's (${(j:, :)libown}) and ${#libcoq} Coq's, each from a .vo under coqc -where's theories; no other"
+echo "libraries: Coq's ${#libcoq}: ${(j: :)libcoq}"
 fld=(${(f)"$(print -r -- "$ro" | grep -E '^[A-Za-z0-9_]+\.[^ :]+:( |$)' | sed 's/:.*//' | sed 's/^/AI0c./' | sort -u)"})
 # a field is exempt from an equation only if Search lists it AND its body is a plain projection
 prj=(${(f)"$(rsel '[AB] proj')"}); pfld=(${fld:*prj})

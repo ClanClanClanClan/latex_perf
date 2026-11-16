@@ -17124,3 +17124,84 @@ Definition Sentinels_tc_split :
          AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Ekc AI0c.Sentinels.Oh AI0c.Toy.Wtoy AI0c.Split.Lsplit
          AI0c.Sentinels.Rtc lg AI0c.Split.d0
   := @AI0c.Sentinels.tc_split.
+(* Version 16, part 3 (brief §9, CapErr widened to every overflow): Sentinels.v §O (d), a split
+   whose failing outcome is the save stack's overflow (save_msg, Osave, prefixb, infixb and their
+   lemmas, save_not_caperr, osave_nocap, save_split); by ~/.cache/lp-ai0c/v16/p3/gen/ (spec_new.txt,
+   append.py). *)
+Definition Sentinels_save_msg_eq :
+  @AI0c.Sentinels.save_msg =
+  ({|
+     AI0c.AI0c.er_msg :=
+       [33%Z; 32%Z] ++
+       AI0c.AI0c.cap_text ++
+       [115%Z; 97%Z; 118%Z; 101%Z; 32%Z; 115%Z; 105%Z; 122%Z; 101%Z] ++
+       [61%Z; 56%Z; 48%Z; 48%Z; 48%Z; 48%Z; 93%Z; 46%Z];
+     AI0c.AI0c.er_context := [];
+     AI0c.AI0c.er_line := None
+   |})
+  := eq_refl.
+Definition Sentinels_Osave_eq :
+  @AI0c.Sentinels.Osave =
+  ({|
+     AI0c.AI0c.ob_pdf := fun st : PS.Values.state => (PS.Values.fp st =? 1)%Z;
+     AI0c.AI0c.ob_err :=
+       fun st : PS.Values.state =>
+       if (PS.Values.hp st =? 0)%Z then None else Some AI0c.Sentinels.save_msg;
+     AI0c.AI0c.ob_files := fun st : PS.Values.state => PS.Values.io_fs (PS.Values.st_io st)
+   |})
+  := eq_refl.
+Definition Sentinels_prefixb_eq :
+  @AI0c.Sentinels.prefixb =
+  (fix prefixb (x m : list Z) {struct x} : bool :=
+     match x with
+     | [] => true
+     | a :: x' =>
+         match m with
+         | [] => false
+         | b :: m' => ((a =? b)%Z && prefixb x' m')%bool
+         end
+     end)
+  := eq_refl.
+Definition Sentinels_infixb_eq :
+  @AI0c.Sentinels.infixb =
+  (fix infixb (x m : list Z) {struct m} : bool :=
+     (AI0c.Sentinels.prefixb x m
+      || match m with
+         | [] => false
+         | _wc1 :: m' => infixb x m'
+         end)%bool)
+  := eq_refl.
+Definition Sentinels_prefixb_app :
+         forall x r : list Z, AI0c.Sentinels.prefixb x (x ++ r) = true
+  := @AI0c.Sentinels.prefixb_app.
+Definition Sentinels_infixb_unfold :
+         forall x m : list Z,
+         AI0c.Sentinels.infixb x m =
+         (AI0c.Sentinels.prefixb x m
+         || match m with
+         | [] => false
+         | _wc1 :: m' => AI0c.Sentinels.infixb x m'
+         end)%bool
+  := @AI0c.Sentinels.infixb_unfold.
+Definition Sentinels_infixb_app :
+         forall pre x r : list Z, AI0c.Sentinels.infixb x (pre ++ x ++ r) = true
+  := @AI0c.Sentinels.infixb_app.
+Definition Sentinels_nl_subst_no10 :
+         forall (nl : option Z) (p : list Z),
+         existsb (Z.eqb 10) (AI0c.AI0c.nl_subst nl p) = false ->
+         AI0c.AI0c.nl_subst nl p = p
+  := @AI0c.Sentinels.nl_subst_no10.
+Definition Sentinels_save_not_caperr :
+         ~ AI0c.AI0c.CapErr AI0c.Sentinels.save_msg
+  := @AI0c.Sentinels.save_not_caperr.
+Definition Sentinels_osave_nocap :
+         forall st : PS.Values.state,
+         ~ AI0c.AI0c.CapErrO (AI0c.AI0c.ob_err AI0c.Sentinels.Osave st)
+  := @AI0c.Sentinels.osave_nocap.
+Definition Sentinels_save_split :
+         forall lg : AI0c.AI0c.Legality,
+         AI0c.AI0c.DecisionSplit AI0c.Sentinels.Ehl AI0c.Sentinels.Osave AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg AI0c.Split.d1 /\
+         AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Ehl AI0c.Sentinels.Osave AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         AI0c.Sentinels.Rhl lg AI0c.Split.d1
+  := @AI0c.Sentinels.save_split.

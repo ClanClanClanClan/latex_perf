@@ -552,6 +552,8 @@ AI0c.Sentinels.hl_twinD_eq
 AI0c.Sentinels.hl_weak
 AI0c.Sentinels.hv_vacuous
 AI0c.Sentinels.i2_admissible14
+AI0c.Sentinels.infixb_app
+AI0c.Sentinels.infixb_unfold
 AI0c.Sentinels.k0s_treatment
 AI0c.Sentinels.k14_body
 AI0c.Sentinels.k14_height
@@ -663,6 +665,7 @@ AI0c.Sentinels.lo_v11_kill
 AI0c.Sentinels.lo_v11_no_pass
 AI0c.Sentinels.lo_v11_outside
 AI0c.Sentinels.nb_outside_gen
+AI0c.Sentinels.nl_subst_no10
 AI0c.Sentinels.oh_nocap
 AI0c.Sentinels.only_every_pass_fails
 AI0c.Sentinels.only_every_pass_fails14
@@ -671,12 +674,14 @@ AI0c.Sentinels.only_twins_halt_fails
 AI0c.Sentinels.oo_dout_lacks_own
 AI0c.Sentinels.oo_reach_c2
 AI0c.Sentinels.oo_split
+AI0c.Sentinels.osave_nocap
 AI0c.Sentinels.page_admissible
 AI0c.Sentinels.page_dec_kill_refuted
 AI0c.Sentinels.page_first_boundary
 AI0c.Sentinels.page_kill
 AI0c.Sentinels.page_split
 AI0c.Sentinels.page_weak_rest
+AI0c.Sentinels.prefixb_app
 AI0c.Sentinels.r_nontrivial_twin12
 AI0c.Sentinels.rc14_loop_aux
 AI0c.Sentinels.rc14_lpass
@@ -733,6 +738,8 @@ AI0c.Sentinels.sa_r1_stuck
 AI0c.Sentinels.sa_reach_c2
 AI0c.Sentinels.sa_twins_halt_fails
 AI0c.Sentinels.sa_weak
+AI0c.Sentinels.save_not_caperr
+AI0c.Sentinels.save_split
 AI0c.Sentinels.split_twin_bit14
 AI0c.Sentinels.split_twin_io14
 AI0c.Sentinels.split_twin_nontrivial

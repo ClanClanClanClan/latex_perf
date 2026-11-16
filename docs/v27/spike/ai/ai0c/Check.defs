@@ -433,6 +433,7 @@ AI0c.Sentinels.ObsAdmissible11
 AI0c.Sentinels.Ocap
 AI0c.Sentinels.Ocap2
 AI0c.Sentinels.Oh
+AI0c.Sentinels.Osave
 AI0c.Sentinels.PageSplit11
 AI0c.Sentinels.Rb
 AI0c.Sentinels.Rc
@@ -519,6 +520,7 @@ AI0c.Sentinels.hl_pout
 AI0c.Sentinels.hl_ret
 AI0c.Sentinels.hst
 AI0c.Sentinels.hstep
+AI0c.Sentinels.infixb
 AI0c.Sentinels.k14_parse
 AI0c.Sentinels.kc_cont
 AI0c.Sentinels.kc_halt
@@ -542,6 +544,7 @@ AI0c.Sentinels.out_rc
 AI0c.Sentinels.parg
 AI0c.Sentinels.pg_twin
 AI0c.Sentinels.pos2
+AI0c.Sentinels.prefixb
 AI0c.Sentinels.pstep
 AI0c.Sentinels.q0
 AI0c.Sentinels.q0'
@@ -571,6 +574,7 @@ AI0c.Sentinels.sa_pout
 AI0c.Sentinels.sa_r1
 AI0c.Sentinels.sa_ret
 AI0c.Sentinels.same_obs_b
+AI0c.Sentinels.save_msg
 AI0c.Sentinels.ststep
 AI0c.Sentinels.t1
 AI0c.Sentinels.tc_dout

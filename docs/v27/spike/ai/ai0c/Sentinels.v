@@ -5,7 +5,8 @@
    cap_gray; part 1); §O (b), the overflow on the split pass whose files a later pass fails on
    differently, refused by NoCapOut and not by part 1's conjunct (cap2_pair, cap2_own_cap,
    cap2_no_split, cap2_no_kill); §O (c), the message lines measured under a \newlinechar and under
-   file_line_error_style are CapErr's (cap_nl_caperr, cap_nle_caperr, cap_fle_caperr); §P (a), each
+   file_line_error_style are CapErr's (cap_nl_caperr, cap_nle_caperr, cap_fle_caperr); §O (d), part 3,
+   a split on the save stack's overflow, which is not CapErr (save_not_caperr, save_split); §P (a), each
    of KeepsCall's kept items in turn (ks_, ke_, kh_, kd_, kv_, kp_no_split, each with its
    _split_without_keeps); §P (b), two calls of one kind in one pass: a split only a pdfTeX_L run
    reaches (tc_split; tc_no_split_reach), and OwnOut's first return (tc_own_first, tc_twin_same_pc,
@@ -8414,6 +8415,123 @@ Proof.
   exists None, [46; 47; 109; 101; 109; 46; 116; 101; 120; 58; 53; 58; 32]. left.
   exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46].
   split; [left; reflexivity|reflexivity].
+Qed.
+
+(* ---------------------------------------------------------------- §O (d): a stack's overflow *)
+
+(* §O (d) (version 16, part 3; brief §9, "CapErr widened to every overflow"): A SPLIT WHOSE FAILING
+   OUTCOME IS A NON-CUMULATIVE CAPACITY'S OVERFLOW IS A SPLIT. §L's toy hl (Rhl, Ehl) under Osave,
+   an Observation that gives every failing halt the first error save_msg, the save stack's overflow
+   message line ("! TeX capacity exceeded, sorry [save size=80000].", overflow at pdftex.web l.7100
+   with print_err's "! " and error's ".", AI0c.v §1's er_msg [R]; twin/caps.txt lists l.7100 as out:
+   the spans save nothing, so the save stack is in every run of a call alike, counted as layout).
+   save_msg is NOT CapErr (save_not_caperr: its bytes hold no 10, so no new-line substitution
+   matters (nl_subst_no10), and none of CapErr's fixed strings is an infix of them (infixb, decided
+   by computation; infixb_app)); so Osave's outcomes are NoCapOut (osave_nocap) and hl_split_a's
+   pair is a DecisionSplit and a DecisionSplitV under Osave (save_split), as under Oh, whose KILL
+   follows by kill_v_iff_decision_split under an admissible pair and a kernel as hl_kill's.
+   WEAKENING: CapErr widened to every overflow (any name after cap_text) makes save_msg CapErr, so
+   save_not_caperr's statement is false and save_split's conjunct fails: the widening would exclude
+   a split that rests on a stack's overflow, which is layout (GRAY where a KILL is owed; never a
+   wrong KILL) [M: ~/.cache/lp-ai0c/v16/plants/, V16_caperr_wide]. *)
+Definition save_msg : ErrInfo :=  (* "! TeX capacity exceeded, sorry [save size=80000]." *)
+  mkErr ([33; 32] ++ cap_text ++ [115; 97; 118; 101; 32; 115; 105; 122; 101] ++
+         [61; 56; 48; 48; 48; 48; 93; 46]) [] None.
+
+Definition Osave : Observation :=
+  mkObs (fun st => fp st =? 1)
+        (fun st => if hp st =? 0 then None else Some save_msg)
+        (fun st => io_fs (st_io st)).
+
+Fixpoint prefixb (x m : list Z) : bool :=
+  match x, m with
+  | [], _ => true
+  | a :: x', b :: m' => (a =? b) && prefixb x' m'
+  | _ :: _, [] => false
+  end.
+
+Fixpoint infixb (x m : list Z) {struct m} : bool :=
+  prefixb x m || match m with [] => false | _ :: m' => infixb x m' end.
+
+Lemma prefixb_app : forall x r, prefixb x (x ++ r) = true.
+Proof.
+  induction x as [|a x IH]; intros r; [destruct r; reflexivity|].
+  cbn. rewrite Z.eqb_refl, IH. reflexivity.
+Qed.
+
+Lemma infixb_unfold : forall x m,
+  infixb x m = prefixb x m || match m with [] => false | _ :: m' => infixb x m' end.
+Proof. intros x m. destruct m; reflexivity. Qed.
+
+Lemma infixb_app : forall pre x r, infixb x (pre ++ x ++ r) = true.
+Proof.
+  induction pre as [|a pre IH]; intros x r.
+  - cbn [app]. rewrite infixb_unfold, prefixb_app. reflexivity.
+  - cbn [app]. rewrite infixb_unfold, IH. apply orb_true_r.
+Qed.
+
+Lemma nl_subst_no10 : forall nl p, existsb (Z.eqb 10) (nl_subst nl p) = false -> nl_subst nl p = p.
+Proof.
+  intros [c|] p H; [|reflexivity]. cbn in *. induction p as [|a p IH]; [reflexivity|].
+  cbn in H |- *. destruct (a =? c).
+  - discriminate H.
+  - apply orb_false_elim in H as [_ H]. rewrite (IH H). reflexivity.
+Qed.
+
+Theorem save_not_caperr : ~ CapErr save_msg.
+Proof.
+  assert (Hm : existsb (Z.eqb 10) (er_msg save_msg) = false) by reflexivity.
+  intros (nl & pre & [(nm & rest & Hin & Heq)|(mid & Heq)]).
+  - rewrite Heq, !existsb_app in Hm. apply orb_false_elim in Hm as [_ Hm].
+    apply orb_false_elim in Hm as [Hm _]. rewrite (nl_subst_no10 _ _ Hm) in Heq.
+    pose proof (infixb_app pre (cap_text ++ nm ++ [61]) rest) as Hb. rewrite <- Heq in Hb.
+    unfold cap_names in Hin. cbn [In] in Hin.
+    destruct Hin as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; vm_compute in Hb; discriminate Hb.
+  - assert (Heq' : er_msg save_msg =
+                   (pre ++ nl_subst nl cap_room_text ++ mid) ++ nl_subst nl cap_room_suffix ++ []).
+    { rewrite Heq, app_nil_r, <- !app_assoc. reflexivity. }
+    rewrite Heq', !existsb_app in Hm. apply orb_false_elim in Hm as [_ Hm].
+    apply orb_false_elim in Hm as [Hm _]. rewrite (nl_subst_no10 _ _ Hm) in Heq'.
+    pose proof (infixb_app (pre ++ nl_subst nl cap_room_text ++ mid) cap_room_suffix []) as Hb.
+    rewrite <- Heq' in Hb. vm_compute in Hb. discriminate Hb.
+Qed.
+
+Lemma osave_nocap : forall st, ~ CapErrO (ob_err Osave st).
+Proof.
+  intros st. cbn. destruct (hp st =? 0); [exact caperro_none|exact save_not_caperr].
+Qed.
+
+Theorem save_split : forall lg,
+  DecisionSplit Ehl Osave Wtoy Lsplit Rhl lg d1 /\ DecisionSplitV Ehl Osave Wtoy Lsplit Rhl lg d1.
+Proof.
+  intros lg.
+  assert (Hj : doutD Lsplit Rhl lg hl_c2a (DRet hl_c3a)).
+  { apply (ct_doutD_ret hl_own hl_hout hl_cont hl_pout hl_ret hl_halt). reflexivity. }
+  assert (Hp : LPass Osave Wtoy Lsplit Rhl lg d1 [] (PO 0 true None [])).
+  { exists hl_c3a, 0, (hst 0 true [] x1). split; [|split; [left; reflexivity|reflexivity]].
+    eapply rt_trans; [exact (reach_lreach Lsplit Rhl lg _ _ hl_reach_c2a)|].
+    exact (jump_lreach Lsplit Rhl lg _ _ Hj). }
+  assert (Hr : LRunsAs Osave Wtoy Lsplit Rhl lg d1 RConfirm []).
+  { exists 0%nat, (io_fs (w_doc_io Wtoy d1)), true, None. split; [apply llp_first|exact Hp]. }
+  assert (Hl : LReach Lsplit Rhl lg (start Rhl (pass_io Wtoy d1 [])) hl_c2a)
+    by exact (reach_lreach Lsplit Rhl lg _ _ hl_reach_c2a).
+  assert (Ho : COut Lsplit Rhl lg hl_c2a (DHalt 1 (hst 1 false [] x1))).
+  { left. exists DLine. split; [reflexivity|]. apply hb_now; [exact I|reflexivity]. }
+  assert (Ho' : COut Lsplit Rhl lg hl_c2a (DRet hl_c3a)) by (right; exact Hj).
+  assert (G1 : GradedOut Ehl Osave Wtoy Rhl d1 RConfirm (DHalt 1 (hst 1 false [] x1))
+                 (VFails 1 false) (Some save_msg)).
+  { split; reflexivity. }
+  assert (G2 : GradedOut Ehl Osave Wtoy Rhl d1 RConfirm (DRet hl_c3a) VCompiles None).
+  { exists 0, (hst 0 true [] x1). split; [apply hb_now; [exact I|reflexivity]|split; reflexivity]. }
+  split.
+  - exists RConfirm, [], hl_c2a, (DHalt 1 (hst 1 false [] x1)), (DRet hl_c3a).
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists (VFails 1 false), (Some save_msg), VCompiles, None. split; [exact G1|]. split; [exact G2|].
+    split; [intros [H _]; discriminate|]. split; apply nocap_of_obs; exact osave_nocap.
+  - exists RConfirm, [], hl_c2a, (DHalt 1 (hst 1 false [] x1)), (DRet hl_c3a).
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists (VFails 1 false), (Some save_msg), VCompiles, None. split; [exact G1|]. split; [exact G2|].
+    split; [discriminate|]. split; apply nocap_of_obs; exact osave_nocap.
 Qed.
 
 (* ======================================================================= P. version 16, part 2 *)

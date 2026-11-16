@@ -1331,6 +1331,33 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        proves the sentinel's statement false under it and fails against this tree (§6's
        "VERSION 16, PART 2" sub-list). Check.v: 808 heads, 619 pins, reach exact [M: the
        worktree build's log].
+     - **Version 16, part 3: which libraries load; the plants as full builds; CapErr widened; the
+       reproducers** (review 15, R15T-1, R15T-2; brief §7, §8's mechanical check, §9). (1) R15T-1:
+       stage 4a's LOAD CHECK (build.sh, after PSLib.v's Print Libraries): every library Coq loads
+       with the statements' libraries must be one of FILES or Check under AI0c, PS.Syntax,
+       PS.Values or PS.Interp, or a Coq.* library that Locate Library, in that same context, finds
+       as a .vo under `coqc -where`/theories, and each of the eleven must load; the log prints the
+       count and the list (272: the eleven and 261 of Coq's, the baseline measured first, review
+       15's PL.v giving the same [M: `~/.cache/lp-ai0c/v16/p3/libs/baseline.txt`,
+       `~/.cache/lp-ai0c/v16/p3/repro/r15coq/results_coq16.txt`]). Review 15's T3b (ai0c/Ext.v
+       compiled beforehand, Required by Sentinels.v) is refused there in a fresh archive and in a
+       git clone, and ends ALL OK only with the check taken out (BARE); its T3 (Required by AI0c.v)
+       is refused there too, before stage 5; version 15's PL1 rows with both PS checks out are now
+       refused there (PS.Ext loads). §5's sentence on the Global command is reworded: the belts
+       read SRCS, the load check covers the rest. (2) Brief §8: parts 1 and 2's errs-citation check
+       is measured by plant rows (a citation of pop_node's l.24583 deleted, refused, and ALL OK
+       with the check out; errs_ch.txt's char-warning block's citation deleted, refused), and
+       `twin/caps.txt` by eleven (a name changed, a site line changed, the Coq string changed, an
+       out line deleted, alone and with their co-located pins, where pdftex.web is found and where
+       it is not). (3) Brief §9's "CapErr widened to every overflow": Sentinels.v §O (d), the save
+       stack's overflow message (`save_msg`, twin/caps.txt's `out l.7100`) is NOT CapErr
+       (`save_not_caperr`, decided by computation through `infixb` and `nl_subst_no10`), so §L's
+       pair under an Observation whose failing halts carry it is a DecisionSplit and a
+       DecisionSplitV (`save_split`); widened, CapErr would exclude that layout split, and the
+       widening is refused at `save_not_caperr`, whose statement a probe proves false under the
+       plant [M: `~/.cache/lp-ai0c/v16/plants-quick/probes/results16_all.txt`]. Check.v: 815 heads,
+       623 pins, reach exact [M: the worktree build's log]. (4) The plants, the reproducers and
+       the probes: §6's "VERSION 16, PART 3" sub-list.
      - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.2809-2956). `doutD lg c o`
        (l.2879) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
        `KeepsCall c c'` (l.2865: Keeps' layout part, the dispatch, lev and pb shapes, the input
@@ -3760,9 +3787,22 @@ audit finds [M: §7]).
   definition only an equation's written body names (review 10 closure's N_B_only) before stage
   4a's second search [M: rows R10T1_mfB_L2..L4, R11C_T_mfB_L2..L4 and R10C_N_B_only, with their
   `_na` layers, §7].
-- That the libraries hold no Global command and no option command (Set, Unset, Test, Add,
-  Remove, with or without Local, Global or Export) but options.allow's (version 14, part 3; review
-  13's trust item 13), on the comment-blanked text (stage 1). The flags DO reach the requiring
+- That the files stage 1's belts read, SRCS (FILES' .v files, Check.v and mutants/*.v), hold no
+  Global command and no option command (Set, Unset, Test, Add, Remove, with or without Local,
+  Global or Export) but options.allow's (version 14, part 3; review 13's trust item 13), on the
+  comment-blanked text (stage 1). The belts, decl.pl and the option scan read SRCS ALONE; since
+  version 16, part 3 (review 15, R15T-1) the rest is covered by stage 4a's LOAD CHECK: every library
+  Coq loads with the statements' libraries must be one of FILES or Check under AI0c, PS.Syntax,
+  PS.Values or PS.Interp, or a Coq.* library that Locate Library, in that same context, finds as a
+  .vo under `coqc -where`/theories, and each of the eleven must load; the build prints the list and
+  its count (272: those eleven and 261 of Coq's [M: ~/.cache/lp-ai0c/v16/p3/build-try2.out; the
+  baseline measured first, ~/.cache/lp-ai0c/v16/p3/libs/baseline.txt]). So a library outside SRCS
+  in the AI0c namespace, which no belt reads (review 15's T3b: ai0c/Ext.v compiled beforehand and
+  Required by Sentinels.v, carrying `Global Set Printing Width 77.` and a `#[global] Hint` into
+  Check.v while the log still printed "options: no Global command"), is refused at stage 4a in a
+  fresh archive and in a git clone [M: rows V16_T3b_archive, V16_T3b_clone, with their BARE
+  layers, §7]. What the load check does not cover: a Coq.* library's own content (Coq's, trusted;
+  stage 4b's sha256 covers the reached ones' closure). The flags DO reach the requiring
   files: `Global Set Asymmetric Patterns.` (or `#[global] Set`) at the end of Sentinels.v makes
   Check.v's compile fail at stage 0, before any belt, `fold_eq`'s Sel pattern `SelOk _ r` then
   taking one argument too many [M: rows V14_opt_asym, V14_opt_attr; review 13 had read that this
@@ -4278,6 +4318,55 @@ forced fire (below); since version 16 (review 15, R15K-1; brief §1 (b)) the cap
     and `tc_twin_same_pc`'s statements false under the plant: R15K-3 answered.
   The summary, each row with its own description, its catchers in order and its probe:
   `~/.cache/lp-ai0c/v16/coq/plants/summary.txt` (14 rows, 14 as wanted).
+  VERSION 16, PART 3 (review 15, R15T-1, R15T-2; brief §7, §8, §9), MEASURED by FULL BUILDS of the
+  plant candidate 68a2c5ff (tree 46783bf1; this commit's build inputs, NOTE.md aside)
+  [M: `~/.cache/lp-ai0c/v16/plants/summary.txt`, 599 rows, all as wanted, WRONG 0: 538 refused, 2 controls ALL OK, 10 SHA and 22 LIMIT rows ALL OK EXCEPT the provenance, 62 BARE rows, 26 of them ALL OK]:
+  - version 15's 514 rows ported: 14 moved to version 16's text (Holes.v's header in D1_admitted_comment; the capacities clause's re-wrap in R11C_T_prose; DecisionSplitV's NoCapOut line in the five V14_strengths rows; nokeys's guard, caps.pl holding the same printf, in three tests.txt BARE layers; caps.txt's header in V12_web_repinned; the V15_split_reach script's header), 23 layer rows given the catchers version 16 adds before theirs (Proofs.v's `nocap_graded`, §O's and §O (b)'s pairs and splits, §O (d)'s `save_split`, §P's sentinels; the quick pass and `chainfix16.py`, `~/.cache/lp-ai0c/v16/plants-quick/`), two base rows whose first catcher is now §P (a)'s `kh_no_split` (R9F_warn, R10C_F_warn: warning_issued := 3), each with a `_v15` layer for its version 15 catcher, R11C_T_prose now refused at the errs-citation check (its _L2 the trusted prose's hole), version 15's PL1 _L3 rows now at the load check, five rows' counts (Check's 1376 bindings, the search's 561 definitions and 62 inductives); and 85 new rows;
+  - brief §7: review 15's T3b in a fresh archive and in a git clone (refused at the load check;
+    ALL OK only with it out, BARE), its T3 (refused at the load check; with it out, at stage 5's
+    mutants as review 15 measured), and version 15's PL1 rows' new layer (_L3 refused at the load
+    check, _L4 the hole); a file with Check.v's preamble still reads `Printing Width` 77 in T3b's
+    tree and 78 in this one [M: `~/.cache/lp-ai0c/v16/p3/repro/r15coq/results_coq16.txt`];
+  - brief §8: the errs-citation check (a site's citation deleted, refused, and ALL OK with the check
+    out; an errs_ch.txt block's citation deleted, refused) and `twin/caps.txt` (11 rows: a name
+    changed and a site line changed, refused in every copy; a site line changed with build.sh's
+    keys, the Coq string changed with caps.txt, the three co-located places changed together, an
+    out line deleted with the counts and keys, each refused where pdftex.web is found, and, where
+    it is not, at Check.v's pin (the Coq string with caps.txt) or a LIMIT row, the caps LIMIT
+    line's co-located pins);
+  - the Coq weakenings of parts 1-3 as full builds, each family's first layer, the first in each
+    later file, its semantic sentinel(s) and Check.v's pin (`genlay16.py` from the coqc-only chains
+    on this part's base, `~/.cache/lp-ai0c/v16/plants-quick/chains/`): the conjunct dropped
+    (`cap_no_split`, `cap2_no_split`), part 1's last-pass form (`cap2_no_split`), part 1's CapErr,
+    the anchored prefix, no substitution (§O (c)), CapErr WIDENED to every overflow (§O (d)'s
+    `save_not_caperr`), each kept item (§P (a), `kc_no_doutD`), OwnOut's first return
+    (`tc_cout_ret`, `tc_own_first`), LReach made Reach (`tc_split`: version 15's V15_split_reach,
+    which had none, now has a semantic sentinel and leaves the no-sentinel list). Each probe
+    proves its sentinel's statement false under the plant's last layer, with no plant axiom, and
+    fails against this tree (15 probes, part 2's 14 re-run on this part's base and this part's
+    `P_caperr_wide`) [M: `~/.cache/lp-ai0c/v16/plants-quick/probes/results16_all.txt`];
+  - the per-row table (each row's own description, stage and culprit) `table16.md`, the
+    discrimination table and the weakenings with no semantic sentinel, each with its reason,
+    `disctable16.md` (both in `~/.cache/lp-ai0c/v16/plants/`).
+  - REPRODUCERS [M: `~/.cache/lp-ai0c/v16/p3/repro/`: `cases16.md`, `carriers16.txt`]: version
+    15's .tex set re-run byte for byte (255 lines); review 15's killmeaning mem/ (own4370 and ao70
+    and the overflowing variants: a KILL in version 15, GRAY now, NoCapOut refusing OwnOut's
+    overflowing continuation), passmeaning's ce_own/ce_nonode and part 1's variants (a genuine
+    layout split, a KILL at both legalities), the design checks' files (fz_own/fz_sim: a KILL
+    through a font number, the disclosed LIMIT, which NoCapOut does not refuse), each with the
+    deciding decision or why none at each legality; version 14's 122 Coq reproducers' statuses
+    and first errors byte for byte version 15's; HaltSpan14.v, review 14's HS14.v and
+    RcPort14.v fail at version 16's NoCapOut conjunct and are ported (HaltSpan16.v, HS16.v,
+    RcPort16.v: compile, Print Assumptions primitives only), the rest compile as they are.
+  - THREE BUILDS of the candidate 68a2c5ff, whose build inputs this commit's are (every tracked file of
+    ai0c and h2 but NOTE.md; checked file by file before the worktree build): the worktree ALL OK,
+    a fresh git archive ALL OK EXCEPT the two provenance items, a git clone --shared ALL OK, each rc
+    0; each log's 28 sha256 lines are the candidate's files; the worktree's and the clone's logs
+    differ only in their rc line, the archive's also in the two provenance lines; 815 heads, 623
+    pins, 561 equations, reach exact, 272 libraries loaded (the eleven and 261 of Coq's), the
+    audit's 3677 constants with 27 assumptions, all Primitive [M:
+    `~/.cache/lp-ai0c/v16/build-worktree-68a2c5ff.out`, `build-fresh-archive-68a2c5ff.out`,
+    `build-clone-shared-68a2c5ff.out`; `~/.cache/lp-ai0c/v16/p3/three.zsh`].
 - **LTwinsHalt in version 14: carried twice, so lt2 alone is caught by CallsCovered** (version
   14, part 2b; review 13, R13C-1; brief §4, a DEVIATION). The brief asked for §A ported with "under
   review 13's lt2 weakening PASS holds". Under version 14 that is false, and Coq shows why: on

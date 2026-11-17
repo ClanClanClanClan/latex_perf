@@ -1,4 +1,5 @@
-(* AI-0c part 1, version 16 (version 15's but for this header and split_decision14's proof, NoCapOut by nocap_of_obs;
+(* AI-0c part 1, version 17 (version 16's but for this header and Rsplit's dstuck field, fun _ _ => False;
+   version 16 was version 15's but for its header and split_decision14's proof, NoCapOut by nocap_of_obs;
    version 15 was version 14's but for the header). Version 14, part 2b: the toy is also stated under VERSION 14's
    statements (at the end: split_decision14, split_kill14, split_no_pass14, the lower bounds split_eq_not_admissible14 and
    split_reached_not_admissible14, no_kill_under_eq14, and k0_not_covered14 for k0_treatment_eq), its call being its return.
@@ -143,7 +144,8 @@ Definition Rsplit : Resumable :=
         (fun _ => None) (fun _ => None) (fun _ => None)
         (fun c => match sc_pc c with 1%nat => Some DLine | _ => None end)
         (fun c => match sc_pc c with 1%nat => Some DLine | _ => None end)
-        (fun _ c o => match o with DRet c' => bit_twin c c' | DHalt _ _ => False end).
+        (fun _ c o => match o with DRet c' => bit_twin c c' | DHalt _ _ => False end)
+        (fun _ _ => False).
 
 Definition Lsplit : Layout :=
   mkLayout (fun st => Some [LvFile 0 (hp st) (fp st) 0; LvTerminal])

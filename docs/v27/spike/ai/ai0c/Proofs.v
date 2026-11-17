@@ -1,7 +1,11 @@
-(* AI-0c part 1, version 16 (review 15, R15K-1; review 16, R16S-1): the capacity conjunct's lemmas,
-   before split_runs (caperro_none, nl_subst_length, caperr_length, caperro_short, laterpass_pass,
-   looprel_laterpass, loopafter_laterpass, nocap_graded, nocap_of_obs); split_runs, decision_split_of_v
-   and kill_needs_two_outcomes carry the new conjunct. Version 15, part 2: THE MONOTONICITY under
+(* AI-0c part 1, version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so
+   version 16's laterpass_pass, looprel_laterpass and loopafter_laterpass are dropped with LaterPass
+   and nocap_graded is restated for the confirming role (nocap_graded_confirm); the PASS's dstuck
+   member condition: kpass_first and no_pass_of_dstuck, and ltwins_halt_mono carries LTwinsHalt's
+   dstuck conjunct under ChosenSub's second half. Version 16 (review 15, R15K-1; review 16, R16S-1):
+   the capacity conjunct's lemmas, before split_runs (caperro_none, nl_subst_length, caperr_length,
+   caperro_short, nocap_of_obs); split_runs, decision_split_of_v and kill_needs_two_outcomes carry
+   the new conjunct. Version 15, part 2: THE MONOTONICITY under
    ChosenSub (§Mono, at the end): LegalChosen's pdfTeX_L runs, passes and protocol runs are LegalAll's,
    so the PASS meaning, a Treatment, LTwinsHalt and the nine ObsAdmissible fields that bound nothing
    from above carry down, the splits and KILLs up. Nothing admitted, no Obligation added.
@@ -4507,79 +4511,27 @@ Qed.
 Lemma caperro_short : forall m ctx l, (length m < 39)%nat -> ~ CapErrO (Some (mkErr m ctx l)).
 Proof. intros m ctx l Hl H. pose proof (caperr_length _ H) as H'. cbn in H'. lia. Qed.
 
-(* Version 16, part 2 (review 16, R16S-1 HIGH): NoCapOut (AI0c.v §10c). Every pass LaterPass lists
-   is a pass of P; every first error a graded outcome carries is a graded pass's (so NoCapOut
-   implies part 1's conjunct, ~ CapErrO e); and under an Observation no halting state of which
-   holds a CapErr first error, every outcome is NoCapOut. *)
-Lemma laterpass_pass {St : Type} (P : St -> PassOut St -> Prop) :
-  forall k po po', LaterPass P k po po' -> exists s, P s po'.
+(* Version 16, part 2 (review 16, R16S-1 HIGH); version 17 (review 16, R16K-1): NoCapOut (AI0c.v
+   §10c) reads the split pass alone. In the CONFIRMING role the graded first error is the split
+   pass's, so NoCapOut implies part 1's conjunct there (nocap_graded_confirm); in a loop role it does
+   not, the graded first error being a later pass's, which NoCapOut no longer reads (version 16's
+   nocap_graded, over every role, was that over-wide exclusion; Sentinels.v §O (e)). Under an
+   Observation no halting state of which holds a CapErr first error, every outcome is NoCapOut. *)
+Theorem nocap_graded_confirm : forall E O W R d o v e, NoCapOut O R o ->
+  GradedOut E O W R d RConfirm o v e -> ~ CapErrO e.
 Proof.
-  intros k po po' H. induction H as [k rc pdf err s' po _ _ Hp|k rc pdf err s' po1 po _ _ _ _ IH|k pdf err s' po Hp].
-  - exists s'. exact Hp.
-  - exact IH.
-  - exists s'. exact Hp.
+  intros E O W R d o v e Hn G. destruct o as [c'|rc st]; cbn in G.
+  - destruct G as (rc & st & Hh & _ & ->).
+    apply (Hn (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))). exists rc, st. auto.
+  - destruct G as [_ ->]. apply (Hn (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))). reflexivity.
 Qed.
 
-Lemma looprel_laterpass {St : Type} (P : St -> PassOut St -> Prop) :
-  forall k s v e, LoopRel P k s v e ->
-    exists po, P s po /\ (po_err po = e \/ exists po', LaterPass P k po po' /\ po_err po' = e).
+Theorem nocap_of_obs : forall O R, (forall st, ~ CapErrO (ob_err O st)) ->
+  forall o, NoCapOut O R o.
 Proof.
-  intros k s v e H.
-  induction H as [k s rc pdf err s' Hp Hrc Hk|k s rc pdf err s' v e Hp Hrc Hk _ IH
-                 |k s pdf err s' rc2 pdf2 err2 s'' Hp Hp2].
-  - exists (PO rc pdf err s'). split; [exact Hp|left; reflexivity].
-  - exists (PO rc pdf err s'). split; [exact Hp|right].
-    destruct IH as (po1 & Hp1 & [He|(po' & Hl & He)]).
-    + exists po1. split; [apply lap_next; assumption|exact He].
-    + exists po'. split; [eapply lap_after; eassumption|exact He].
-  - exists (PO 0 pdf err s'). split; [exact Hp|right].
-    exists (PO rc2 pdf2 err2 s''). split; [apply lap_confirm; exact Hp2|reflexivity].
-Qed.
-
-Lemma loopafter_laterpass {St : Type} (P : St -> PassOut St -> Prop) :
-  forall k po v e, LoopAfter P k po v e ->
-    po_err po = e \/ exists po', LaterPass P k po po' /\ po_err po' = e.
-Proof.
-  intros k po v e H. destruct H as [rc pdf err s' Hrc Hk|rc pdf err s' v e Hrc Hk Hl
-                                   |pdf err s' rc2 pdf2 err2 s'' Hp2].
-  - left. reflexivity.
-  - right. destruct (looprel_laterpass P _ _ _ _ Hl) as (po1 & Hp1 & [He|(po' & Hl' & He)]).
-    + exists po1. split; [apply lap_next; assumption|exact He].
-    + exists po'. split; [eapply lap_after; eassumption|exact He].
-  - right. exists (PO rc2 pdf2 err2 s''). split; [apply lap_confirm; exact Hp2|reflexivity].
-Qed.
-
-Theorem nocap_graded : forall E O W R d ro o v e, NoCapOut E O W R d ro o ->
-  GradedOut E O W R d ro o v e -> ~ CapErrO e.
-Proof.
-  intros E O W R d ro o v e Hn G.
-  assert (Hsp : forall po0, SplitPass O R o po0 ->
-            (match ro with
-             | RLoop k => LoopAfter (Pass E O W d) k po0 v e
-             | RConfirm => v = verdict_of (match po0 with PO rc _ _ _ => rc end)
-                                          (match po0 with PO _ pdf _ _ => pdf end) /\ e = po_err po0
-             end) -> ~ CapErrO e).
-  { intros po0 Hs Hm. destruct ro as [k|].
-    - destruct (loopafter_laterpass _ _ _ _ _ Hm) as [He|(po' & Hl & He)]; rewrite <- He; apply Hn.
-      + left. exact Hs.
-      + right. exists k, po0. auto.
-    - destruct Hm as [_ ->]. apply Hn. left. exact Hs. }
-  destruct o as [c'|rc st]; cbn in G.
-  - destruct G as (rc & st & Hh & Hm). apply (Hsp (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))).
-    + exists rc, st. auto.
-    + destruct ro; exact Hm.
-  - apply (Hsp (PO rc (ob_pdf O st) (ob_err O st) (ob_files O st))); [reflexivity|].
-    destruct ro; exact G.
-Qed.
-
-Theorem nocap_of_obs : forall E O W R, (forall st, ~ CapErrO (ob_err O st)) ->
-  forall d ro o, NoCapOut E O W R d ro o.
-Proof.
-  intros E O W R Hobs d ro o po [Hs|(k & po0 & _ & _ & Hl)].
-  - destruct o as [c'|rc st]; cbn in Hs.
-    + destruct Hs as (rc & st & _ & ->). exact (Hobs st).
-    + subst po. exact (Hobs st).
-  - destruct (laterpass_pass _ _ _ _ Hl) as (s & fuel & code & st & _ & ->). exact (Hobs st).
+  intros O R Hobs o po Hs. destruct o as [c'|rc st]; cbn in Hs.
+  - destruct Hs as (rc & st & _ & ->). exact (Hobs st).
+  - subst po. exact (Hobs st).
 Qed.
 
 (* A DecisionSplit is two pdfTeX_L protocol runs with different outcomes. *)
@@ -4776,6 +4728,19 @@ Proof.
   exact (no_split_of_decided K d Ha HT Hd Hs).
 Qed.
 
+(* VERSION 17 (review 16, R16P-1 MEDIUM; brief §2 (b), option 2): A dstuck CALL REFUSES THE PASS. A
+   member's first pass, from its own files, is a pass of the treatment's (decided_kpass), so a
+   call a pdfTeX_L run of it reaches where a legal layout that is not absurd has no outcome (dstuck,
+   AI0c.v §3) breaks LTwinsHalt there: no PASS lists the document. No Obligation was added. *)
+Theorem no_pass_of_dstuck : forall battery members d c, In d members ->
+  LReach L R lg (start R (pass_io W d (io_fs (w_doc_io W d)))) c -> dstuck R lg c ->
+  ~ ai0c_pass_stmt E O W L R lg Inv same_obs battery members.
+Proof.
+  intros battery members d c Hin Hl Hd [_ [K [[Hob _] [_ Hm]]]].
+  rewrite Forall_forall in Hm. destruct (Hm d Hin) as [_ [Ht Ho]].
+  exact (proj2 (Ht _ (decided_kpass E O W L R K Hob d Ho) c Hl) Hd).
+Qed.
+
 End Meaning.
 
 (* A PASS member at one legality and pair is a KILL at no pair of that legality. *)
@@ -4862,7 +4827,7 @@ Variables (L : Layout) (R : Resumable).
 Hypothesis Hsub : ChosenSub R.
 
 Lemma doutD_mono : forall c o, doutD L R LegalChosen c o -> doutD L R LegalAll c o.
-Proof. intros c o [Hd Hr]. split; [exact (Hsub c o Hd)|exact Hr]. Qed.
+Proof. intros c o [Hd Hr]. split; [exact (proj1 Hsub c o Hd)|exact Hr]. Qed.
 
 Lemma cout_mono : forall c o, COut L R LegalChosen c o -> COut L R LegalAll c o.
 Proof. intros c o [H|H]; [left; exact H|right; exact (doutD_mono c o H)]. Qed.
@@ -5018,10 +4983,13 @@ Proof.
   intros E O W L R Inv so K Hsub. apply (treatment_mono_sub E O W L R Inv Inv so so K Hsub); auto.
 Qed.
 
+(* Version 17: LTwinsHalt's dstuck conjunct carries down by ChosenSub's second half (a call where a
+   LegalChosen layout that is not absurd has no outcome is such a LegalAll call). *)
 Theorem ltwins_halt_mono : forall W L R (K : Kernel L R) d, ChosenSub R ->
   LTwinsHalt W L R LegalAll K d -> LTwinsHalt W L R LegalChosen K d.
 Proof.
-  intros W L R K d Hsub Ht fs Hk c Hl. exact (Ht fs Hk c (lreach_mono L R Hsub _ _ Hl)).
+  intros W L R K d Hsub Ht fs Hk c Hl. destruct (Ht fs Hk c (lreach_mono L R Hsub _ _ Hl)) as [Hh Hd].
+  split; [exact Hh|]. intros Hd'. exact (Hd (proj2 Hsub c Hd')).
 Qed.
 
 (* OBSADMISSIBLE, FIELD BY FIELD: the fields that bound Inv and same_obs from BELOW, and those that

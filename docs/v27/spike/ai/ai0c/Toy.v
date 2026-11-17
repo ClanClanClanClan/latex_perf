@@ -1,4 +1,6 @@
-(* AI-0c part 1, version 16 (version 15's, and so version 14's, but for this header; version 14, part 2a, was version 13's but for
+(* AI-0c part 1, version 17 (version 16's but for this header, Rtoy's dstuck field, fun _ _ => False, and
+   toy_twins_halt's dstuck conjunct, which that field makes trivial; version 16 was version 15's, and so
+   version 14's, but for its header; version 14, part 2a, was version 13's but for
    the Resumable's dcall (None: no decision call) and dout (no outcome) in place of twin (equality),
    DesignRequirements' dr_call, and version 14's statements: Treatment with DecAfterBody at calls and
    CallsCovered, both from nocall_after_body and nocall_calls_covered; twinD and doutD are empty, so pdfTeX_L
@@ -82,7 +84,8 @@ Definition Rdeep : Resumable :=
         (fun c => if Nat.eqb (snd c) 0 then None else Some None)
         (fun _ => None) (fun _ => None) (fun _ => None)
         (fun _ => None) (fun _ => None)                   (* no decision return, no call *)
-        (fun _ _ _ => False).                             (* dout: no call, so no outcome *)
+        (fun _ _ _ => False)
+        (fun _ _ => False).                             (* dout: no call, so no outcome *)
 
 Lemma dstep_eq : forall c, step Rdeep c = dstep c.
 Proof. reflexivity. Qed.
@@ -505,10 +508,10 @@ Proof.
 Qed.
 
 (* Every configuration of the toy halts, so every document's pdfTeX_L configurations halt
-   (version 13's LTwinsHalt). *)
+   (version 13's LTwinsHalt); the toy has no dstuck call (version 17). *)
 Theorem toy_twins_halt : forall lg d, LTwinsHalt Wtoy Ltoy Rtoy lg Ktoy d.
 Proof.
-  intros lg d fs _ [x n] _. exists 0, (toy_halt_state x).
+  intros lg d fs _ [x n] _. split; [|intros []]. exists 0, (toy_halt_state x).
   apply toy_halts_from. intros _ [].
 Qed.
 

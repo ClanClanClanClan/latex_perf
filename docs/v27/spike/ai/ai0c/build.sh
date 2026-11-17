@@ -259,6 +259,9 @@ echo "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(gr
 # lines (`<file> l.N` or `<file> l.A-B`), so that the change files' sites are classified too.
 cat > $tmpd/errcite.pl <<'PERL'
 use strict; use warnings;
+# Version 17 (brief §2 (b)): Resumable's dstuck field follows dout, so the prose ends at the dout
+# field's line `  dout : Legality -> conf -> DOut conf -> Prop;` (dstuck's own comment, after it, is
+# not dout's prose and counts for nothing here).
 # errcite.pl <AI0c.v> <errs.txt> <errs_ch.txt>: every site line of errs.txt's layout rows is cited
 # in dout's prose (Resumable's comment from "DECISION OUTCOMES, BY DECISION" to the dout field), as
 # l.N or inside a cited range l.A-B; a citation of a change file's or pdftex.am's line is not
@@ -266,7 +269,7 @@ use strict; use warnings;
 # `<its file> l.A-B` with A inside its @x..@z lines
 my ($v, $e, $ech) = @ARGV;
 open my $h, '<:raw', $v or exit 2; local $/; my $s = <$h>; close $h;
-my $a = index($s, '(* DECISION OUTCOMES, BY DECISION'); my $b = index($s, "  dout : Legality -> conf -> DOut conf -> Prop }.");
+my $a = index($s, '(* DECISION OUTCOMES, BY DECISION'); my $b = index($s, "  dout : Legality -> conf -> DOut conf -> Prop;\n");
 ($a >= 0 && $b > $a && index($s, '(* DECISION OUTCOMES, BY DECISION', $a + 1) < 0) or do { print "dout's prose not found once\n"; exit 1 };
 my $p = substr($s, $a, $b - $a);
 my (@one, @rng);
@@ -499,9 +502,11 @@ echo "caps: LIMIT (NOTE §7): twin/caps.txt changed together with build.sh's pin
 # Version 16 (brief §1 (b); review 15, R15K-1): the clause is trusted for the PASS alone; the KILL
 # side is checked in Coq, DecisionSplit and DecisionSplitV refusing any pair whose first errors
 # include a cumulative capacity's (AI0c.v's CapErr, its bytes checked against twin/caps.txt above);
-# version 16, part 2 (review 16, R16S-1): on EVERY pass of either graded continuation (NoCapOut),
-# not on the last pass's first error alone.
-echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair either of whose graded continuations has a pass whose first error is a cumulative capacity's (NoCapOut, CapErr), in either direction"
+# version 16, part 2 (review 16, R16S-1): on the split pass, not on the last pass's first error
+# alone; version 17 (review 16, R16K-1): on the split pass ONLY (version 16 read every later pass
+# too), a later pass being pdfTeX's own fresh run, whose overflow is the layout's or one of the
+# numbering, transcript, name and pool LIMIT's channels.
+echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair either of whose split passes has a first error that is a cumulative capacity's (NoCapOut, CapErr), in either direction; a later pass's overflow is not excluded (version 17), and one that the numbering, transcript, name or pool channels cause rests on this LIMIT"
 # Version 15, part 2 (review 15, R15A-2): pdfTeX's own search loads expanded font instances for
 # candidate lines it never chooses (try_break, l.25197-25198), which the dictated run of its own
 # decision does not load, so a later font's or string's number differs (AI0c.v §3, dout (f)).
@@ -513,7 +518,7 @@ echo "dout: LIMIT (NOTE §6): the capacities clause (AI0c.v §3, dout) trusts OU
 # copy_expand_params, l.17465-17499, which rebinds the hit instance to that font's \lpcode,
 # \rpcode and \efcode, ~/.cache/lp-ai0c/v16/coq/verify/share/), and their strings fill the pool,
 # which print_char's and show_token_list's silent bounds read (l.1643, l.15782-15786).
-echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS, the TRANSCRIPT, the instances' NAMES and the POOL's silent bounds: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), which a later base font of the same name and size finds by name and rebinds (tfm_lookup, l.17500-17525; copy_expand_params, l.17465-17499), changing a later paragraph's breaks, and whose strings bring the pool nearer the bound at which print_char and show_token_list drop characters silently (l.1643, l.15782-15786); and under \\tracingparagraphs>0 it writes feasible breaks the dictated run does not, so a document whose graded outcome reads a font or string number, its own log, a later paragraph in a second expanded base font of the instance's name and size, or a string built near a full pool, after such a paragraph, can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these"
+echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS, the TRANSCRIPT, the instances' NAMES and the POOL's silent bounds: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), which a later base font of the same name and size finds by name and rebinds (tfm_lookup, l.17500-17525; copy_expand_params, l.17465-17499), changing a later paragraph's breaks, and whose strings bring the pool nearer the bound at which print_char and show_token_list drop characters silently (l.1643, l.15782-15786); and under \\tracingparagraphs>0 it writes feasible breaks the dictated run does not, so a document whose graded outcome reads a font or string number, its own log, a later paragraph in a second expanded base font of the instance's name and size, or a string built near a full pool, after such a paragraph, can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these, nor (version 17: NoCapOut reads the split pass alone) a later pass's capacity overflow that one of them causes"
 for f in $FILES Check; do
   coqc -Q $PSD PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"

@@ -19,7 +19,6 @@ AI0c.AI0c.Kernel_ind
 AI0c.AI0c.Key_ind
 AI0c.AI0c.LLoopPass13_ind
 AI0c.AI0c.LLoopPass_ind
-AI0c.AI0c.LaterPass_ind
 AI0c.AI0c.Layout_ind
 AI0c.AI0c.Legality_ind
 AI0c.AI0c.LevelEvent_ind
@@ -289,7 +288,6 @@ AI0c.Proofs.kill_v_of_splits
 AI0c.Proofs.kpass_exact
 AI0c.Proofs.kpass_exact_gen
 AI0c.Proofs.kpass_one_path
-AI0c.Proofs.laterpass_pass
 AI0c.Proofs.lends_mono
 AI0c.Proofs.lhalts_mono
 AI0c.Proofs.lloop_sound
@@ -302,10 +300,8 @@ AI0c.Proofs.lmain13
 AI0c.Proofs.loop_dec_S
 AI0c.Proofs.loop_one_alt
 AI0c.Proofs.loop_rel_agrees
-AI0c.Proofs.loopafter_laterpass
 AI0c.Proofs.loopafter_mono
 AI0c.Proofs.looprel_after
-AI0c.Proofs.looprel_laterpass
 AI0c.Proofs.looprel_mono
 AI0c.Proofs.lpass_exact
 AI0c.Proofs.lpass_exact13
@@ -335,6 +331,7 @@ AI0c.Proofs.main
 AI0c.Proofs.main_trace
 AI0c.Proofs.main_trace_at
 AI0c.Proofs.nl_subst_length
+AI0c.Proofs.no_pass_of_dstuck
 AI0c.Proofs.no_pass_of_split
 AI0c.Proofs.no_pass_of_split13
 AI0c.Proofs.no_split_of_decided
@@ -349,7 +346,7 @@ AI0c.Proofs.nocall_lends
 AI0c.Proofs.nocall_lhalts
 AI0c.Proofs.nocall_lreach
 AI0c.Proofs.nocall_twinD
-AI0c.Proofs.nocap_graded
+AI0c.Proofs.nocap_graded_confirm
 AI0c.Proofs.nocap_of_obs
 AI0c.Proofs.nodec_after_body13
 AI0c.Proofs.nodec_dec_segments13
@@ -447,6 +444,7 @@ AI0c.Sentinels.cap2_no_split
 AI0c.Sentinels.cap2_own_cap
 AI0c.Sentinels.cap2_pair
 AI0c.Sentinels.cap2_reach_c2
+AI0c.Sentinels.cap_cout_halt
 AI0c.Sentinels.cap_fle_caperr
 AI0c.Sentinels.cap_graded_nocap
 AI0c.Sentinels.cap_gray
@@ -457,6 +455,7 @@ AI0c.Sentinels.cap_nl_caperr
 AI0c.Sentinels.cap_nle_caperr
 AI0c.Sentinels.cap_no_kill
 AI0c.Sentinels.cap_no_split
+AI0c.Sentinels.cap_nocap_cout
 AI0c.Sentinels.cap_pair_a
 AI0c.Sentinels.cap_pair_b
 AI0c.Sentinels.cat_conflict11
@@ -515,6 +514,7 @@ AI0c.Sentinels.ct_lev
 AI0c.Sentinels.ct_lpass
 AI0c.Sentinels.ct_lreach13
 AI0c.Sentinels.ct_lreach_cr
+AI0c.Sentinels.ct_no_dstuck
 AI0c.Sentinels.ct_no_twinD13
 AI0c.Sentinels.ct_pinned_gen
 AI0c.Sentinels.ct_reach_call
@@ -523,6 +523,11 @@ AI0c.Sentinels.ct_rst_pos
 AI0c.Sentinels.ct_start_not_body
 AI0c.Sentinels.ct_twin_pos
 AI0c.Sentinels.d0_fails_twins_halt
+AI0c.Sentinels.dst_at_call
+AI0c.Sentinels.dst_no_pass
+AI0c.Sentinels.dst_reach
+AI0c.Sentinels.dst_reaches_body
+AI0c.Sentinels.dst_weak
 AI0c.Sentinels.e_admissible
 AI0c.Sentinels.e_kill
 AI0c.Sentinels.e_meaning_fails_W
@@ -621,6 +626,10 @@ AI0c.Sentinels.kk14_design
 AI0c.Sentinels.kk14_not_after
 AI0c.Sentinels.kk14_obligations
 AI0c.Sentinels.kk14_pinned
+AI0c.Sentinels.klp_decides
+AI0c.Sentinels.klp_design
+AI0c.Sentinels.klp_obligations
+AI0c.Sentinels.klp_pinned
 AI0c.Sentinels.kp_no_split
 AI0c.Sentinels.kp_split_without_keeps
 AI0c.Sentinels.kr_treatment
@@ -633,6 +642,7 @@ AI0c.Sentinels.krc14_pinned
 AI0c.Sentinels.krc14_treatment
 AI0c.Sentinels.krg2_calls
 AI0c.Sentinels.krg2_decides
+AI0c.Sentinels.krg2_decides_ds
 AI0c.Sentinels.krg2_design
 AI0c.Sentinels.krg2_obligations
 AI0c.Sentinels.krg2_treatment
@@ -664,6 +674,12 @@ AI0c.Sentinels.lo_treatment
 AI0c.Sentinels.lo_v11_kill
 AI0c.Sentinels.lo_v11_no_pass
 AI0c.Sentinels.lo_v11_outside
+AI0c.Sentinels.lp_ai7
+AI0c.Sentinels.lp_graded
+AI0c.Sentinels.lp_kill
+AI0c.Sentinels.lp_reach_c2
+AI0c.Sentinels.lp_split
+AI0c.Sentinels.lp_split_pass_clean
 AI0c.Sentinels.nb_outside_gen
 AI0c.Sentinels.nl_subst_no10
 AI0c.Sentinels.oh_nocap
@@ -681,6 +697,7 @@ AI0c.Sentinels.page_first_boundary
 AI0c.Sentinels.page_kill
 AI0c.Sentinels.page_split
 AI0c.Sentinels.page_weak_rest
+AI0c.Sentinels.pos_ds
 AI0c.Sentinels.prefixb_app
 AI0c.Sentinels.r_nontrivial_twin12
 AI0c.Sentinels.rc14_loop_aux

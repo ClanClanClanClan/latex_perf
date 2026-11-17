@@ -1,4 +1,5 @@
-(* AI-0c part 1, version 16 (version 15's, and so version 14's, but for this header; version 14 was
+(* AI-0c part 1, version 17 (version 16's but for this header and the trace's Resumable's dstuck field,
+   fun _ _ => False; version 16 was version 15's, and so version 14's, but for its header; version 14 was
    version 13's but for the header and the trace's Resumable: dcall None and no dout outcome, in
    place of version 13's twin, so SegEnd's DecCall disjunct never holds either; version 13: nothing
    here reads twin, the bounds or a decision return, and the trace's Resumable has dret None, so
@@ -114,7 +115,8 @@ Definition Rtr : Resumable :=
         (fun _ => None) (fun n => tc_lev (at_ n)) (fun n => tc_scan (at_ n))
         (fun n => tc_pb (at_ n))
         (fun _ => None) (fun _ => None)
-        (fun _ _ _ => False).                             (* dout: a trace has no decision call *)
+        (fun _ _ _ => False)
+        (fun _ _ => False).                             (* dout: a trace has no decision call *)
 
 Definition Ltr : Layout :=
   mkLayout (fun st => Some (tc_stack (at_ (Z.to_nat (fsp st))))) ltok ltoklist

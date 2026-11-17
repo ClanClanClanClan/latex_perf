@@ -389,6 +389,7 @@ AI0c.Sentinels.Eoo
 AI0c.Sentinels.Erc
 AI0c.Sentinels.Erg
 AI0c.Sentinels.Erg2
+AI0c.Sentinels.Erty
 AI0c.Sentinels.Esa
 AI0c.Sentinels.Est
 AI0c.Sentinels.I2
@@ -417,6 +418,7 @@ AI0c.Sentinels.Krc
 AI0c.Sentinels.Krc14
 AI0c.Sentinels.Krg
 AI0c.Sentinels.Krg2
+AI0c.Sentinels.Krty
 AI0c.Sentinels.Ksa
 AI0c.Sentinels.L2
 AI0c.Sentinels.Le
@@ -455,6 +457,7 @@ AI0c.Sentinels.Rr
 AI0c.Sentinels.Rrc
 AI0c.Sentinels.Rrg
 AI0c.Sentinels.Rrg2
+AI0c.Sentinels.Rrty
 AI0c.Sentinels.Rsa
 AI0c.Sentinels.Rst
 AI0c.Sentinels.Rtc
@@ -550,6 +553,8 @@ AI0c.Sentinels.obs_wide
 AI0c.Sentinels.olpA
 AI0c.Sentinels.olpB
 AI0c.Sentinels.oo_ret
+AI0c.Sentinels.orty_A
+AI0c.Sentinels.orty_B
 AI0c.Sentinels.out_fw
 AI0c.Sentinels.out_lo
 AI0c.Sentinels.out_rc
@@ -576,7 +581,17 @@ AI0c.Sentinels.rg_hout
 AI0c.Sentinels.rg_own
 AI0c.Sentinels.rg_pout
 AI0c.Sentinels.rg_ret
+AI0c.Sentinels.room_fle_msg
+AI0c.Sentinels.room_msg
+AI0c.Sentinels.room_nldot_msg
+AI0c.Sentinels.room_nlo_msg
 AI0c.Sentinels.rstep
+AI0c.Sentinels.rty_cont
+AI0c.Sentinels.rty_halt
+AI0c.Sentinels.rty_hout
+AI0c.Sentinels.rty_own
+AI0c.Sentinels.rty_pout
+AI0c.Sentinels.rty_ret
 AI0c.Sentinels.sa_c2
 AI0c.Sentinels.sa_cont
 AI0c.Sentinels.sa_halt

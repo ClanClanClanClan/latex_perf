@@ -5,6 +5,17 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 17, PART 2 (review 17's design checks, R17SP-1..4, R17S-1..3; review 16's R16C-1 =
+   R16K-2, R16C-2, R16P-2, R16P-3; brief §4), prose only here: dout (f)'s transcript names
+   \tracingstats>1's ship_out report beside \tracingparagraphs (R17SP-1); dout (g), §1 and the
+   pdf_mem sentence say "on the split pass" (R17SP-3, R17SP-4); SplitPass's comment drops object
+   numbers, which no search allocates (R17SP-4); dout (b), dstuck's comment and §8's class limits
+   DISCLOSE that the absurd-layout rule stops at the span: a layout an enclosing \vbox sums past
+   2^31 sp after the call's return leaves the document GRAY at both legalities (R17S-1 MEDIUM, a
+   LIMIT, the owner's item); dstuck's and dout (b)'s bounds made exact (R17S-3); (c)'s
+   check_expand_pars bullet cites break_width's replace-text checks (R16P-3); (e)'s widening keeps
+   the numbering LIMIT and the residual aside (R16C-2). Sentinels.v §O (c) gains the room error's
+   measured lines and §O (f) a retry pass's overflow, a KILL (R16C-1 = R16K-2, R17SP-2).
    VERSION 17, PART 1 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut (§10c) reads the
    SPLIT PASS alone (GradedPass and LaterPass dropped): a later pass is pdfTeX's own fresh run, whose
    overflow is the layout's or one of the disclosed numbering, transcript, name and pool LIMIT
@@ -353,8 +364,10 @@ Record Observation : Type := mkObs {
    only the document's own commands fill (twin/caps.txt): an ordinary outcome, counted as layout.
    DecisionSplit and DecisionSplitV (§10c) refuse a pair of outcomes either of whose SPLIT PASSES
    has a first error that is CapErr (NoCapOut; version 16, part 2, review 16's R16S-1: part 1 tested
-   only the LAST pass's first error), so no KILL rests on a cumulative capacity the search's state
-   can reach, in either direction: such a document is GRAY, as AI-5's clause already makes it never
+   only the LAST pass's first error), so no KILL rests on a cumulative capacity's overflow ON THE
+   SPLIT PASS, where the search's state can reach it, in either direction (version 17, part 2:
+   review 17's R17SP-4, the qualification): such a document is GRAY, as AI-5's clause already makes
+   it never
    READY (Sentinels.v §O, cap_gray; §O (b), cap2_no_split). VERSION 17 (review 16, R16K-1): ON THE
    SPLIT PASS ONLY. A later pass is pdfTeX's own fresh run from the files the split pass left: the
    search's state reaches it only through what those files carry, dout (f)'s (ii) channels
@@ -926,18 +939,19 @@ Record Resumable : Type := mkRes {
      post_line_break's hpack sums again on B's lines (B = the final break alone, on a paragraph
      wider than 32768pt in all), lines pdfTeX's own search never evaluates, since it deactivates a
      node at its first overfull candidate (l.25223); D2 (b)'s whole, height(r):=height(r)+height(p)
-     (l.28318), which pdfTeX's own takes only where h<=delta and height(p)+height(r)<=dimen(n)
-     (l.28317), so that one class's insertions past 32768pt on one page wrap (review 15's three
-     16000pt \inserts with \count=1000 and \dimen=\maxdimen), with page_goal:=page_goal-h there at
-     count(n)<=1000; D2 (b)'s split at a q past pdfTeX's own stop,
+     (l.28318), which pdfTeX's own takes only where (h<=0 or h<=delta) and
+     height(p)+height(r)<=dimen(n) (l.28317), so that one class's insertions past 32768pt on one
+     page wrap (review 15's three 16000pt \inserts with \count=1000 and \dimen=\maxdimen), with
+     page_goal:=page_goal-h there at |count(n)|<=1000; D2 (b)'s split at a q past pdfTeX's own stop,
      height(r):=height(r)+best_height_plus_depth (l.28372), and D3's and D2 (b)'s scans' heights up
      to q (l.27641, l.27669, l.27709). Such a layout is ABSURD (dstuck's definition: some natural
      size of it at least 2^31 sp), material no pdfTeX run packs into one line, box or page: it KEEPS
      "no outcome", since pdfTeX's own run on that material never makes the sum and no verdict of a
      pdfTeX run depends on the dropped layout [I]. A paragraph of total natural width past 32768pt is
-     the case: its one-line layout has no outcome, and the document is unaffected [M:
-     ~/.cache/lp-ai0c/v17/design/tex/longpar/: rc 0, 286 lines; the same 4000 words in one \hbox,
-     wd -32071.87793pt, C wrapping].
+     the case: its one-line layout has no outcome, and IN THE MAIN VERTICAL LIST the document is
+     unaffected [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/: rc 0, 286 lines; the same 4000 words in
+     one \hbox, wd -32071.87793pt, C wrapping]; INSIDE A BOX it can be GRAY, the rule stopping at
+     the span (the last sentence of this exception; version 17, part 2: review 17's R17S-1).
      (ii) AN INTERMEDIATE COMPUTATION ON REALISTIC MATERIAL, which can leave the range while every
      line, box and page of the layout stays inside it: D2 (b)'s split's count-scaled room
      w:=x_over_n(w,count(n))*1000 (l.28368), computed before vert_break whatever q is, so that where
@@ -947,7 +961,7 @@ Record Resumable : Type := mkRes {
      cs_split, \dimen=10pt, "split252 to -30896.0", C wrapping, then rc 1 "! split insertion.";
      cs_split1000 "to 10.0"; the bound, ~/.cache/lp-ai0c/v17/design/tex/csb/: with 690pt of room,
      "to -32678.86804" at \count=21 and "to 10.0" at \count=22]; x_over_n(best_height_plus_depth,
-     1000)*count(n) (l.28375) for count(n)>1000; vert_break's cur_height:=cur_height+prev_dp-d at
+     1000)*count(n) (l.28375) for |count(n)|>1000; vert_break's cur_height:=cur_height+prev_dp-d at
      every node (l.27633-27636) for a negative \splitmaxdepth or depth(p), past pdfTeX's own stop;
      post_line_break's hpack expansion ratio, divide_scaled(x,font_stretch,3) (l.21153) on a line of
      B with almost no font stretch; and parameter sums no document's values make overflow. Version
@@ -964,7 +978,23 @@ Record Resumable : Type := mkRes {
      terms are l.28318's page_goal-h, class (ii) once count-scaled heights above 1000 have lowered
      page_goal past -2^31, and height(r)+height(p), class (i). Version 15's [I] that a line's width
      sums were the only source is dropped. A layout a return's continuation overflows on is the
-     fold's GRAY class (§8's class limits), not this one.
+     fold's GRAY class (§8's class limits), not this one, EVEN WHERE IT IS ABSURD: the rule above
+     stops at the span (version 17, part 2: review 17's R17S-1 MEDIUM, DISCLOSED, a LIMIT): a layout
+     whose lines are each in range but whose enclosing \vbox, packed after the last call's return
+     (vpackage's sums, pdftex.web l.21317, l.21323-21324, from package, l.29861), sums past 2^31 sp
+     leaves pdfTeX's own continuation Stuck at an LReached configuration, so LTwinsHalt fails (and
+     where one call's return alone makes the box absurd, every treatment is Outside: Sentinels.v,
+     stuck_outside_gen): no PASS at either legality, GRAY unless a KILL rests on other outcomes,
+     although the material is what pdfTeX's own run packs into that box and only that layout
+     inflates it [M: one \vbox of 3000 words at \baselineskip=12pt,
+     ~/.cache/lp-ai0c/v17/coq/dcheck/vbox/: pdfTeX's own 215 lines, 2574.94444pt; one word a line,
+     \hsize=0pt standing for B = every legal breakpoint, 3000 lines, -29541.05556pt, C wrapping;
+     review 17's ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/: framed.sty's \MakeFramed box with 1800
+     words, 4 pages under pdfTeX's own layout, -31929.84921pt under B and under \hsize=0pt alone, a
+     dimen dout (e)'s list holds, so at LegalChosen too]. Not made "no outcome": the fold's
+     soundness makes every configuration a continuing branch describes halt (Proofs.v, main;
+     stuck_outside_gen), so admitting a non-halting continuation is a change to what a treatment
+     proves, not a trusted field [R]; the owner's item (NOTE.md §6; build.sh's dstuck LIMIT line).
      (c) THE OUTCOMES of the dictated run of δ: DRet c', c' the configuration at the span's return,
      the first decision return of kind k after the call (dret c' = Some k: after line_break's last
      statement, l.24204; at fire_up(p)'s call, l.28274, or the statement after the champion test,
@@ -1014,7 +1044,11 @@ Record Resumable : Type := mkRes {
        list, the pre-break texts and the replace texts (l.25557, l.25586, l.25637, l.25647,
        l.25670, l.25680), which every dictated run meets, and on a POST-BREAK text's fonts only
        where try_break creates a break node at that discretionary (break_width, l.24994,
-       l.25004, in l.24809's TRUE branch, l.24825): ON δ for a font met only in a post-break
+       l.25004, in l.24809's TRUE branch, l.24825; and there the replace text's fonts are
+       checked again, "Subtract the width of node v from break_width", l.24961, l.24971, the
+       same fonts against the same state as the main loop's l.25670 and l.25680 right after
+       try_break returns, so no error class these bullets lack; version 17, part 2: review 16's
+       R16P-3): ON δ for a font met only in a post-break
        text, through whether that discretionary is in B (review 15, R15A-3, R15CH-3 [M:
        dcheck's pb_own_nobrk.tex rc 0, pb_forced.tex, its break forced, rc 1 "using fonts with
        different step of expansion"]); and since the first font checked fixes the step and the
@@ -1107,7 +1141,9 @@ Record Resumable : Type := mkRes {
      recovered from, ChosenDec(c) also holds every legal δ whose dictated run, with c's own values,
      HALTS WITH THAT ERROR, CapErr's aside ((f)'s resolution: LegalAll's added outcomes, by the same
      definition); with P' = c's own values, pdfTeX's own halt is therefore a LegalChosen outcome
-     whatever the list holds, \hyphenpenalty or not (review 15's ce_own). The ACTUAL outcome is
+     whatever the list holds, \hyphenpenalty or not (review 15's ce_own), the numbering LIMIT and
+     the resolution's one residual aside ((f)'s ONE RESIDUAL; NOTE.md §6 (2); version 17, part 2:
+     review 16's R16C-2). The ACTUAL outcome is
      the dictated run of δ, (b), with the DOCUMENT'S OWN values. So LEGALCHOSEN IS A SUBSET OF
      LEGALALL BY CONSTRUCTION: ChosenDec(c) holds legal decisions only, and dout LegalChosen uses
      LegalAll's dictated runs. Where the intersection with the legal decisions removes nothing
@@ -1163,7 +1199,11 @@ Record Resumable : Type := mkRes {
        test (l.3222) read it for the rest of the run; and line_break frees them only in "Clean up
        the memory" (l.24203), after post_line_break (l.24201-24202), leaving the free list's layout
        (rover's ring) behind. var_used and dyn_used are statistics, read by \tracingstats's report
-       in the log alone. [M: review 15's own4370.tex and tol200_4370.tex, re-run in
+       in the log alone; that report, at every ship_out under \tracingstats>1 (pdftex.web
+       l.15024-15037, used in pdf_ship_out at l.19149), also prints "still untouched: "
+       hi_mem_min-lo_mem_max-1 (l.15036-15037), which the search's lo_mem_max lowers: a TRANSCRIPT
+       difference, below (version 17, part 2: review 17's R17SP-1). [M: review 15's own4370.tex and
+       tol200_4370.tex, re-run in
        ~/.cache/lp-ai0c/v16/design/repro/results.txt: the same layout (review 15's box dumps), 12718
        break nodes against 3580; rc 1 at "! TeX capacity exceeded, sorry [main memory size=5000000]."
        inside line_break, no PDF, against rc 0; ao70 against al70: rc 1 at the same overflow in a
@@ -1209,11 +1249,21 @@ Record Resumable : Type := mkRes {
        unconditionally (R16S-3).
      - THE TRANSCRIPT. The search's \tracingparagraphs lines go to the log (and, with
        \tracingonline>0, the terminal): pdfTeX's own search records every feasible break, the
-       dictated run B's alone. No later code of pdfTeX's reads them, but a DOCUMENT CAN, by \openin
-       of its own .log while the run writes it [M: ~/.cache/lp-ai0c/v16/design/tex/logread/
-       results.txt: one layout (the page's content stream byte for byte equal) under \tolerance
-       10000 and 200, 39957 against 1799 log lines read back, rc 1 against rc 0 through an
-       \errmessage on the count]. Neither run's history differs: begin_diagnostic's
+       dictated run B's alone. And, WHATEVER \tracingparagraphs IS, under \tracingstats>1 every
+       ship_out's memory report prints hi_mem_min-lo_mem_max-1 (l.15036-15037, from l.19149), which
+       the search's growth of lo_mem_max lowers (version 17, part 2: review 17's R17SP-1: version
+       16 named the \tracingparagraphs lines alone) [M: review 17's
+       ~/.cache/lp-ai0c/v17/dcheck/pass/tstats/, its pass 1 re-run in
+       ~/.cache/lp-ai0c/v17/coq/dcheck/tstats/: \tracingparagraphs=0, \tracingstats=2, one layout
+       (the PDFs byte for byte equal) under \tolerance 10000 and 200, "still untouched: 4549632"
+       against "4551632", the logs otherwise equal but for the end-of-job statistics; read back
+       and written to a file, review 17's next pass overflows main memory under the one and
+       compiles under the other, VFails 1 no against VCompiles]. No later code of pdfTeX's reads
+       them, but a DOCUMENT CAN, by \openin of its own .log while the run writes it [M:
+       ~/.cache/lp-ai0c/v16/design/tex/logread/ results.txt: one layout (the page's content stream
+       byte for byte equal) under \tolerance 10000 and 200, 39957 against 1799 log lines read back,
+       rc 1 against rc 0 through an \errmessage on the count]. Neither run's history differs:
+       begin_diagnostic's
        history:=warning_issued (l.6214) is in both.
      - NOTHING ELSE READ AFTER THE RETURN [R/I, by hand over readers.txt], the instances' names and
        the pool's silent bounds above aside (version 16, part 2: review 16, R16S-3, R16S-5, which
@@ -1353,12 +1403,15 @@ Record Resumable : Type := mkRes {
      condition v0 + peak <= limit]: so such capacity splits, an overflow DHalt under one decision
      where pdfTeX's own does not overflow, are trusted OUT of the PASS side by this definition
      (build.sh's LIMIT line; NOTE.md §6). THE KILL SIDE IS CHECKED IN COQ since version 16, in both
-     directions: DecisionSplit and DecisionSplitV refuse any pair of outcomes either of whose graded
-     continuations has a pass whose first error is a cumulative capacity's (NoCapOut, CapErr, §1;
-     §10c; on every pass since version 16's part 2, review 16's R16S-1), the converse of this clause
-     (pdfTeX's own outcome overflowing where a decision's does not, review 15's own4370 and ao70)
-     included, so no KILL rests on a capacity in either direction and such a document is GRAY
-     (Sentinels.v §O). Applied to font expansion, the precedent has a
+     directions: DecisionSplit and DecisionSplitV refuse any pair of outcomes either of whose SPLIT
+     PASSES has a first error that is a cumulative capacity's (NoCapOut, CapErr, §1; §10c; version
+     16's part 2 read every pass of the graded continuation, review 16's R16S-1; the split pass
+     alone since version 17, review 16's R16K-1, and this sentence since its part 2, review 17's
+     R17SP-3), the converse of this clause (pdfTeX's own outcome overflowing where a decision's
+     does not, review 15's own4370 and ao70) included, so no KILL rests on a capacity's overflow ON
+     THE SPLIT PASS in either direction and such a document is GRAY (Sentinels.v §O); a later
+     pass's overflow is the layout's or a LIMIT channel's ((f)(i); §O (e), §O (f)). Applied to font
+     expansion, the precedent has a
      bound no decision moves [R: pdftex.web]: fix_expand_value clamps a ratio to the font's
      stretch and shrink limits, in multiples of its step (l.17548-17576), and get_expand_font
      makes an instance only for a ratio not yet loaded (l.17578-17595), so an expandable font f
@@ -1376,7 +1429,9 @@ Record Resumable : Type := mkRes {
      through init_font_base, l.17268, which copy_expand_params calls for a BASE font's lp, rp and ef
      arrays at its FIRST expanded instance, l.17469-17474, the later instances sharing them,
      l.17479-17480), growable but capped: a PASS must cover its halts, but being cumulative (the
-     search's instances consume it, (f)) it is CapErr's, so no KILL rests on one. The other capacities twin/errs.txt lists in the spans'
+     search's instances consume it, (f)) it is CapErr's, so no KILL rests on one on the split pass
+     (a later pass's is the layout's or a LIMIT channel's, (f)(i)). The other capacities
+     twin/errs.txt lists in the spans'
      closures are off the protocol's path: trie_size (first_fit's overflow, l.27287, through
      init_trie, run only under INITEX while the patterns are not packed, l.26143) and the input
      stack and buffer (begin_file_reading's overflows, l.8320-8324; term_input's fatal_error,
@@ -1449,8 +1504,9 @@ Record Resumable : Type := mkRes {
      product out of range, a division by zero, or any other step R does not take), WHILE THE LAYOUT
      δ NAMES AT c IS NOT ABSURD: no line, box, page or insertion box that δ makes at c (for D1 each
      line of B, from its \leftskip to its \rightskip; for D2 (a) the current page; for D2 (b) the
-     current page with all its insertions counted in its height, and box n, with what δ puts in
-     them; for D3 and D2 (b)'s split the part split off at q) has a natural size (its width, or its height plus depth), a stretch or a shrink total,
+     current page with all its insertions' NATURAL heights (not count-scaled) counted in its
+     height, and box n, with what δ puts in them; for D3 and D2 (b)'s split the part split off at
+     q) has a natural size (its width, or its height plus depth), a stretch or a shrink total,
      or such a sum over an initial part of its list in list order, whose absolute value is 2^31 sp
      or more. THE RULE (brief §0): a layout dropped for its OWN absurdity keeps dout (b)'s "no
      outcome", since no pdfTeX run packs such material and no verdict of one can depend on it [I];
@@ -1477,7 +1533,7 @@ Record Resumable : Type := mkRes {
        ~/.cache/lp-ai0c/v17/design/tex/cs/: cs_whole rc 0 whole, cs_split "to -30896.0" at \count=1];
        and vert_break's h-cur_height and cur_height-h (l.27678-27680) on a w so scaled near -2^31
        (an overfull room of about 32.768pt·count(n));
-     - D2 (b)'s split, x_over_n(best_height_plus_depth,1000)*count(n) (l.28375) for count(n)>1000,
+     - D2 (b)'s split, x_over_n(best_height_plus_depth,1000)*count(n) (l.28375) for |count(n)|>1000,
        Stuck iff floor(best_height_plus_depth/1000)·count(n)>=2^31 (count(n)>=46812 for 700pt), and
        page_goal-best_height_plus_depth (l.28376) and D2 (b)'s whole page_goal-h (l.28318) once
        count-scaled heights above 1000 have lowered page_goal past -2^31;
@@ -1487,7 +1543,9 @@ Record Resumable : Type := mkRes {
      - post_line_break's hpack(q,cur_width,cal_expand_ratio) (l.26040-26041, under
        \pdfadjustspacing>0) on a line of B: divide_scaled(x,font_stretch,3) and
        divide_scaled(x,font_shrink,3) (l.21153, l.21216) multiply the quotient by 10 three times
-       (l.15844-15846), Stuck iff |x|/font_stretch (or font_shrink)>=2147484, a line whose
+       (l.15844-15846) and rounds (l.15848-15851), Stuck iff round(1000·|x|/m)>=2^31 for m the
+       font_stretch (or font_shrink), about |x|/m>=2147483.65 (version 17, part 2: review 17's
+       R17S-3 (b); part 1 said "iff |x|/m>=2147484", inexact at the boundary), a line whose
        expandable characters stretch by at most about 10 sp on a 345pt excess;
      - parameter sums the dictated layout makes and pdfTeX's own need not, Stuck only with
        parameter values no document uses: the line numbers prev_graf+1 plus B's length (l.25068,
@@ -1500,21 +1558,28 @@ Record Resumable : Type := mkRes {
      shortfall and its adjustments (l.25179, l.25193, l.25199-25213, l.25269-25270), \lastlinefit's
      width(q)+active_short-active_glue (l.40166), hpack's sums and excess on B's lines (l.21050-21123,
      l.21136, l.21244-21257) and append_to_vlist's (l.21432); D2 (b)'s whole height(r)+height(p) and,
-     at count(n)<=1000, page_goal-h (l.28318); its split's dimen(n)-height(r) (l.28370),
-     height(r)+best_height_plus_depth (l.28372), and at count(n)<=1000 l.28375-28376; vert_break's
+     at |count(n)|<=1000, page_goal-h (l.28318); its split's dimen(n)-height(r) (l.28370),
+     height(r)+best_height_plus_depth (l.28372), and at |count(n)|<=1000 l.28375-28376; vert_break's
      height sums to q (l.27641, l.27669, l.27689-27691, l.27709, l.36034). Neither class: what
      pdfTeX's own run of the call computes from the same operands (background, l.24482-24486; the
      line widths, l.25128-25144; delta and h, l.28313-28316, and l.28317's test; w's subtraction,
      l.28367, whose terms l.28313 subtracts first; D2 (a)'s champion test, l.28255-28298, its
      operands c's alone), and what is bounded by construction (hyphenation's and the trie's indices,
      counters, single characters' protrusion and expansion amounts, badness, l.2482-2493, and the
-     demerits, which a dictated run never computes, l.25227 and l.25284 dictated, d:=0 at l.25300). A PARAGRAPH WHOSE TOTAL NATURAL WIDTH
-     PASSES 32768pt IS UNAFFECTED: its one-line layout (B the final break alone) is Stuck at D1's
+     demerits, which a dictated run never computes, l.25227 and l.25284 dictated, d:=0 at l.25300). IN
+     THE MAIN VERTICAL LIST, where the page builder's forced too-full fire bounds every page ((a)),
+     A PARAGRAPH WHOSE TOTAL NATURAL WIDTH PASSES 32768pt IS UNAFFECTED: its one-line layout (B the
+     final break alone) is Stuck at D1's
      class (i) sums, its one line past 2^31 sp, so it is absurd and not dstuck; every other D1
      Stuck site needs \pdfadjustspacing>0 with an almost unstretchable line, or an absurd
      parameter [R]; pdfTeX's own run compiles [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/: 4000
      words of 24.75003pt, rc 0 in 286 lines, and the same words in one \hbox, wd -32071.87793pt,
-     C wrapping]. TRUSTED, like dout: AI-7 defines it against the program text; Coq sees only that
+     C wrapping]. INSIDE A \vbox it is not unaffected: an every-breakpoint layout of the same
+     material can make the box absurd downstream of the call, where this field does not reach
+     (dout (b)'s last sentence; §8's class limits; review 17's R17S-1: in a \vbox the same 4000
+     words are 286 lines, 3426.94444pt, under pdfTeX's own layout and -17541.05556pt, C wrapping,
+     under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). TRUSTED, like dout:
+     AI-7 defines it against the program text; Coq sees only that
      the PASS refuses it (LTwinsHalt) and that LegalChosen's dstuck calls are LegalAll's (ChosenSub).
      The toys' dstuck is their own: every toy but the call family's has none (fun _ _ => False),
      and the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document whose text holds
@@ -2207,11 +2272,26 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      pointer (R14P-2, R14K-2), no demerits are summed in a dictated run (R15CH-2) and no
      LegalAll page grows past pdfTeX's own bound (R15A-1, R15CH-1), so what can still cause it
      is a layout under which the run AFTER a return reaches a configuration R does not step: an
-     int32 overflow computed on that layout downstream (a box or a page sum of material no
-     pdfTeX run packs together, or an insertion class's count-scaled sum, which pdfTeX's own run
-     can make too: dout (b), version 16, part 2, review 16's R16R-3), a construct the model leaves
-     Stuck that only that layout reaches, or a loop that ends only for some layouts (an output
-     routine re-contributing material for some page breaks).
+     int32 overflow computed on that layout downstream (a box or a page sum of the layout's lines,
+     or an insertion class's count-scaled sum, which pdfTeX's own run can make too: dout (b),
+     version 16, part 2, review 16's R16R-3), a construct the model leaves Stuck that only that
+     layout reaches, or a loop that ends only for some layouts (an output routine re-contributing
+     material for some page breaks). Version 17's part 1 called the box sum's material one "no
+     pdfTeX run packs together": WRONG (review 17's R17S-1 MEDIUM): in an enclosing \vbox (framed,
+     shaded and leftbar's \MakeFramed, mdframed, a breakable tcolorbox, beamer's allowframebreaks)
+     the material is pdfTeX's own, packed into that box by pdfTeX's own run too, and only the layout
+     inflates the box past 2^31 sp, at about 2731 lines at a 12pt \baselineskip (to the
+     every-breakpoint layout, between 1200 and 1800 words of LaTeX article prose in one framed box,
+     between 800 and 1000 under \linespread{2} [M: review 17's ~/.cache/lp-ai0c/v17/dcheck/stuck/
+     vbox/results: fr_allbp_1200 22134.94444pt, fr_allbp_1800 -31929.84921pt, fr_hs0_ls2_800
+     29766.15079pt, fr_hs0_ls2_1000 -27897.05556pt; ~/.cache/lp-ai0c/v17/coq/dcheck/vbox/: one
+     paragraph of 3000 words, -29541.05556pt]). Such a document has no PASS at either legality
+     (\hsize=0pt alone, a listed
+     dimen, gives the same box: LegalChosen too), the rule of dstuck's class (i) notwithstanding:
+     it stops at the span, since the fold's soundness makes every configuration a continuing
+     branch describes halt (Proofs.v, main) and admitting a non-halting one would change what a
+     treatment proves. DISCLOSED, a LIMIT, the owner's item (build.sh's dstuck LIMIT line; NOTE.md
+     §6).
    - A DICTATED RUN STUCK INSIDE ITS SPAN (version 17; review 16, R16P-1 MEDIUM): it is no outcome at
      all (dout (b)'s exception). Version 16 said that where pdfTeX's own run was Stuck there too,
      LTwinsHalt failed and the document was GRAY, and left the other case unsaid: where pdfTeX's own
@@ -2220,13 +2300,15 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      the document still decided. Version 17 classes the run by its layout (Resumable's dstuck): if
      the layout is ABSURD, some line, box, page or insertion box of it past 2^31 sp (class (i), e.g.
      the one-line layout of a paragraph wider than 32768pt in all), it keeps no outcome and the
-     document is UNAFFECTED [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/]; otherwise (class (ii): a
+     document is UNAFFECTED where nothing downstream packs that layout's lines past 2^31 sp, as in
+     the main vertical list [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/] (inside a \vbox it can be
+     GRAY through the continuation: the bullet above, R17S-1); otherwise (class (ii): a
      count-scaled room or height, a negative \splitmaxdepth's per-node term, an expansion ratio on
      an almost unstretchable line, a parameter sum) the call is dstuck, LTwinsHalt refuses it, and
      no PASS lists the document: GRAY unless a KILL rests on the outcomes that exist (a sound KILL:
      dstuck's comment). GRAY because of it: YES, by design, for class (ii) (Sentinels.v §Q,
-     dst_no_pass); NO for class (i), by the rule that a layout no pdfTeX run packs decides no
-     verdict [I].
+     dst_no_pass); NO for class (i) inside the span, by the rule that a layout no pdfTeX run packs
+     decides no verdict [I], the continuation's case aside (the bullet above).
    - A CUMULATIVE CAPACITY'S OVERFLOW ON THE SPLIT PASS (version 16; review 15, R15K-1): a
      DecisionSplit one of whose outcomes has a split pass whose first error is CapErr's (AI0c.v §1;
      version 16's part 2, review 16's R16S-1, read the split pass where part 1 read the graded, last
@@ -3941,9 +4023,14 @@ Definition GradedOut (d : Doc) (ro : PassRole) (o : DOut (conf R)) (v : Verdict)
    overflow is the layout's [M: review 16's ~/.cache/lp-ai0c/review16/killmeaning/tex/lp_results.txt,
    re-run in ~/.cache/lp-ai0c/v17/design/cases.md: layout B's pass 1 rc 0 writes \markpage{2} and
    only its confirming pass, pdfTeX's own from those files, overflows main memory; layout A is
-   VCompiles] (Sentinels.v §O (e), lp_kill). The files carry search state into a later pass only
-   through the disclosed LIMIT channels, the numbering of fonts, strings and objects, the
-   transcript, the instances' names and the pool (dout (f), NOTE.md §6): an overflow on a later pass
+   VCompiles] (Sentinels.v §O (e), lp_kill; a RETRY pass's, §O (f), rty_kill, version 17, part 2,
+   review 17's R17SP-2). The files carry search state into a later pass only through the
+   disclosed LIMIT channels, the numbering of fonts and strings, the transcript, the instances'
+   names and the pool (dout (f), NOTE.md §6; version 17's part 1 also named objects, which no
+   search allocates: no pdf_create_obj or obj_ptr in the instance routines, pdftex.web
+   l.17390-17630, or in line_break, l.24400-26100, and pdf_init_font, l.16120-16167, makes a
+   font's object only at its first use at ship_out, an autoexpand instance sharing its base's;
+   review 17's R17SP-4): an overflow on a later pass
    that one of those channels causes is NOT excluded, as their other manifestations were not, and
    rests on that LIMIT. *)
 Definition SplitPass (o : DOut (conf R)) (po : PassOut fsnap) : Prop :=
@@ -3990,7 +4077,9 @@ Definition NoCapOut (o : DOut (conf R)) : Prop :=
    their disclosed LIMIT; so its overflow is the layout's, as any other later-pass failure is, and
    version 16's every-pass reading (GradedPass, LaterPass) excluded genuine layout KILLs with no
    soundness reason (review 16's lp_own/lp_fire; Sentinels.v §O (e), lp_kill, which that reading
-   refuses). In a loop role NoCapOut therefore no longer implies part 1's conjunct on the graded
+   refuses; §O (f), rty_kill, its twin on a RETRY pass, refuses a reading over the split pass and
+   the retry passes: version 17, part 2, review 17's R17SP-2). In a loop role NoCapOut therefore no
+   longer implies part 1's conjunct on the graded
    first error, which is a later pass's (version 16's nocap_graded is restated for the confirming
    role, where the split pass is the graded pass: Proofs.v, nocap_graded_confirm). A document
    whose only splits carry such an error on their split pass is GRAY (Sentinels.v §O; §O (b),

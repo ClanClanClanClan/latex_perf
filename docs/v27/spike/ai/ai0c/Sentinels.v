@@ -1,5 +1,12 @@
 (* AI-0c part 1, version 17: SENTINELS (reviews 8-16). What each section PROVES is said
    below, and no more is claimed here.
+   VERSION 17, PART 2 (review 16, R16C-1 = R16K-2; review 17's design checks, R17SP-2; brief §4):
+   §O (c) gains read_font_info's room error, measured under print_nl's "! ", -file-line-error's
+   prefix, \newlinechar=`o and \newlinechar=`. (room_caperr, room_fle_caperr, room_nlo_caperr,
+   room_nldot_caperr), so CapErr's room disjunct dropped, anchored or unsubstituted is refused by a
+   theorem; §O (f), after §O (e): a RETRY pass's overflow, the layout's, and a KILL (rty_split,
+   rty_kill, with Krty), which a NoCapOut over the split pass and every retry pass refuses at
+   rty_split_pass_clean.
    VERSION 17 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut on the split pass alone, so
    §O's cap_no_split is proved through cap_cout_halt and cap_nocap_cout (every halt carries cap_msg,
    the NoCapOut outcomes are the call's one return) and §O (b)'s cap2 sentinel still gives no KILL;
@@ -8485,6 +8492,82 @@ Proof.
   split; [left; reflexivity|reflexivity].
 Qed.
 
+(* §O (c), VERSION 17, PART 2 (review 16, R16C-1 = R16K-2 LOW; brief §4): READ_FONT_INFO's ROOM ERROR
+   IS CapErr's, BY ITS MEASURED BYTES. Until version 17 every §O line was a main-memory or a stack
+   overflow, so CapErr's second disjunct ("Font <anything> not loaded: Not enough room left.",
+   AI0c.v §1) had no semantic sentinel: dropped, it was refused only by proof shapes and Check.v's
+   CapErr_eq pin (review 16's caproom and plant_room). The lines below are the transcripts' bytes
+   [M: ~/.cache/lp-ai0c/v17/coq/room/, room.tex (review 16's v16/design/tex/caps/room.tex: \font at
+   distinct sizes until font_max), each run with -interaction=nonstopmode -halt-on-error, rc 1, the
+   message line extracted by room/gen/msgbytes.py]: start_font_error_message's print_err("Font ")
+   (pdftex.web l.13124), the font identifier, "=", the name and " at <size>pt" (l.13124-13128), then
+   l.13230's " not loaded: Not enough room left" and error's "." (l.2029):
+   - room_msg: as printed under print_nl's "! " (r_room);
+   - room_fle_msg: under -file-line-error, print_file_line's "./main.tex:5: " (r_room_fle);
+   - room_nlo_msg: under \newlinechar=`o, a byte of "Font " and of the suffix, each "o" printed as a
+     line break (r_room_nlo);
+   - room_nldot_msg: under \newlinechar=`., the size's "." and error's "." printed as line breaks,
+     the line ending in 10 (r_room_nldot).
+   WEAKENINGS, each refused at these theorems [M: coqc-only plants, ~/.cache/lp-ai0c/v17/coq/plants/,
+   each with a probe proving the planted statement false]: the room disjunct dropped (all four
+   false); its prefix fixed to print_nl's "! " (room_fle_caperr false); its fixed bytes compared
+   without print_char's substitution (room_nlo_caperr and room_nldot_caperr false). *)
+Definition room_msg : ErrInfo :=     (* "! Font \f8951=cmr10 at 0.13658pt not loaded: Not enough room left." *)
+  mkErr [33; 32; 70; 111; 110; 116; 32; 92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97;
+         116; 32; 48; 46; 49; 51; 54; 53; 56; 112; 116; 32; 110; 111; 116; 32; 108; 111; 97; 100;
+         101; 100; 58; 32; 78; 111; 116; 32; 101; 110; 111; 117; 103; 104; 32; 114; 111; 111; 109;
+         32; 108; 101; 102; 116; 46] [] None.
+
+Definition room_fle_msg : ErrInfo := (* "./main.tex:5: Font \f8951=cmr10 at 0.13658pt not loaded: Not enough room left." *)
+  mkErr [46; 47; 109; 97; 105; 110; 46; 116; 101; 120; 58; 53; 58; 32; 70; 111; 110; 116; 32; 92;
+         102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97; 116; 32; 48; 46; 49; 51; 54; 53;
+         56; 112; 116; 32; 110; 111; 116; 32; 108; 111; 97; 100; 101; 100; 58; 32; 78; 111; 116;
+         32; 101; 110; 111; 117; 103; 104; 32; 114; 111; 111; 109; 32; 108; 101; 102; 116; 46] [] None.
+
+Definition room_nlo_msg : ErrInfo := (* the same under \newlinechar=`o: every "o" printed as a line break *)
+  mkErr [33; 32; 70; 10; 110; 116; 32; 92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97;
+         116; 32; 48; 46; 49; 51; 54; 53; 56; 112; 116; 32; 110; 10; 116; 32; 108; 10; 97; 100; 101;
+         100; 58; 32; 78; 10; 116; 32; 101; 110; 10; 117; 103; 104; 32; 114; 10; 10; 109; 32; 108;
+         101; 102; 116; 46] [] None.
+
+Definition room_nldot_msg : ErrInfo := (* the same under \newlinechar=`.: the size's "." and error's "." line breaks *)
+  mkErr [33; 32; 70; 111; 110; 116; 32; 92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97;
+         116; 32; 48; 10; 49; 51; 54; 53; 56; 112; 116; 32; 110; 111; 116; 32; 108; 111; 97; 100;
+         101; 100; 58; 32; 78; 111; 116; 32; 101; 110; 111; 117; 103; 104; 32; 114; 111; 111; 109;
+         32; 108; 101; 102; 116; 10] [] None.
+
+Theorem room_caperr : CapErr room_msg.
+Proof.
+  exists None, [33; 32]. right.
+  exists [92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97; 116; 32; 48; 46; 49; 51; 54;
+          53; 56; 112; 116].
+  reflexivity.
+Qed.
+
+Theorem room_fle_caperr : CapErr room_fle_msg.
+Proof.
+  exists None, [46; 47; 109; 97; 105; 110; 46; 116; 101; 120; 58; 53; 58; 32]. right.
+  exists [92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97; 116; 32; 48; 46; 49; 51; 54;
+          53; 56; 112; 116].
+  reflexivity.
+Qed.
+
+Theorem room_nlo_caperr : CapErr room_nlo_msg.
+Proof.
+  exists (Some 111), [33; 32]. right.
+  exists [92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97; 116; 32; 48; 46; 49; 51; 54;
+          53; 56; 112; 116].
+  reflexivity.
+Qed.
+
+Theorem room_nldot_caperr : CapErr room_nldot_msg.
+Proof.
+  exists (Some 46), [33; 32]. right.
+  exists [92; 102; 56; 57; 53; 49; 61; 99; 109; 114; 49; 48; 32; 97; 116; 32; 48; 10; 49; 51; 54;
+          53; 56; 112; 116].
+  reflexivity.
+Qed.
+
 (* ---------------------------------------------------------------- §O (d): a stack's overflow *)
 
 (* §O (d) (version 16, part 3; brief §9, "CapErr widened to every overflow"): A SPLIT WHOSE FAILING
@@ -8815,6 +8898,228 @@ Proof.
   - apply kill_v_iff_decision_split. split; [exact Ha|]. split; [exists Klp|exact (proj2 (lp_split lg))].
     split; [exact klp_obligations|]. split; [exact klp_design|]. split; [exact klp_pinned|].
     rewrite klp_decides. reflexivity.
+Qed.
+
+(* ---------------------------------------------------------------- §O (f): a retry pass's overflow *)
+
+(* §O (f) (version 17, part 2; review 17's design checks, R17SP-2 LOW): A RETRY PASS's OVERFLOW IS THE
+   LAYOUT's, AND A KILL. §O (e)'s later pass is the CONFIRMING pass; this is its twin on a RETRY pass,
+   the loop's next pass after a failing split pass (la_retry, lr_retry), so that a NoCapOut reading the
+   split pass and every retry pass after it (version 16's LaterPass without lap_confirm) is refused by
+   a semantic sentinel, not only by Check.v's DecisionSplit_eq pin (review 17's
+   ~/.cache/lp-ai0c/v17/dcheck/pass/plant_retry_only.py, which compiled through LoopTable.v). Rc's toy
+   family under Ocap2. On d0's first pass (no files) pdfTeX's own decision returns with the bit set and
+   dout also gives the bit clear; both continuations FAIL on pass 1 with rc 1 and err2, a one-byte
+   error that is not CapErr's (caperro_short), leaving fsA (bit set) or fsB (bit clear); the loop
+   retries: a pass from fsA compiles (and so does the confirming pass), and a pass from fsB, pdfTeX's
+   own fresh run, halts at once at the call with a main-memory overflow (hp 1, cap_msg), on passes 2
+   and 3. Graded in the loop's pass 0 the two outcomes are VCompiles and VFails 1 false with cap_msg
+   (rty_graded); BOTH SPLIT PASSES end rc 1 with err2 (rty_split_pass_clean), so both are NoCapOut,
+   and the pair is a DecisionSplit and a DecisionSplitV on d0 (rty_split); with Krty, a pinned kernel
+   that reads the pass's input files and follows pdfTeX's own decision (its guards (t, b) read "the
+   files' tag is t" as b: at the call, the span's halt with cap_msg leaving fsB where the tag is 2,
+   else Post to the return; at the return, the failing halt with err2 leaving fsA where the tag is 0,
+   else the compiling halt leaving fsA; krty_obligations, krty_design, krty_pinned, krty_decides:
+   READY), the KILL holds at both strengths under (LReached, closure of twinD) at every legality
+   (rty_kill). Its pdfTeX shape: a document whose first pass fails without a capacity overflow under
+   either layout, writing a file that differs by layout, which the next pass, pdfTeX's own fresh run,
+   reads and overflows on under one of them [I: §O (e)'s lp_own/lp_fire with a non-capacity error on
+   pass 1; not run]. WEAKENING, NoCapOut over the split pass and every retry pass after it: the
+   bit-clear outcome's second pass has cap_msg as its first error, so rty_split_pass_clean's
+   statement is false for orty_B, and rty_split and rty_kill are false [M: the plant V17_retry_only,
+   ~/.cache/lp-ai0c/v17/coq/plants/, refused at rty_split_pass_clean, its probe proving the planted
+   statement false]. Part 1's last-pass form refuses it too (the graded error is cap_msg), and so
+   does version 16's every-pass form (its LaterPass lists the retry pass) [R]. *)
+
+Definition rty_own (x : io) : option bool := if c2_tag x =? 2 then None else Some true.
+Definition rty_hout (x : io) : Z * state := (1, hst 1 false fsB x).
+Definition rty_cont (b : bool) (x : io) : option (Z * state) :=
+  Some (if c2_tag x =? 0 then (1, hst 2 false (if b then fsA else fsB) x) else (0, hst 0 true fsA x)).
+Definition rty_pout (_ : bool) (_ : io) : option (Z * state) := None.
+Definition rty_ret (x : io) (_ : bool) : Prop := c2_tag x = 0.
+Definition rty_halt (_ : io) (_ : Z) (_ : state) : Prop := False.
+
+Definition Rrty : Resumable := Rc rty_own rty_hout rty_cont rty_pout rty_ret rty_halt.
+Definition Erty : Engine := Ec (ct_fin rty_own rty_hout rty_cont rty_pout).
+
+Definition orty_A : DOut SC := DRet (mkSC 3 true 1 17 x0).
+Definition orty_B : DOut SC := DRet (mkSC 3 false 1 17 x0).
+
+Theorem rty_graded :
+  GradedOut Erty Ocap2 Wtoy Rrty d0 (RLoop 0) orty_A VCompiles None /\
+  GradedOut Erty Ocap2 Wtoy Rrty d0 (RLoop 0) orty_B (VFails 1 false) (Some cap_msg).
+Proof.
+  split.
+  - exists 1, (hst 2 false fsA x0). split; [apply hb_now; [exact I|reflexivity]|].
+    eapply la_retry; [discriminate|unfold max_passes; lia|].
+    change VCompiles with (verdict_of 0 true). eapply lr_confirm.
+    + exists 3%nat, 0, (hst 0 true fsA (pass_io Wtoy d0 fsA)). split; reflexivity.
+    + exists 3%nat, 0, (hst 0 true fsA (pass_io Wtoy d0 fsA)). split; reflexivity.
+  - exists 1, (hst 2 false fsB x0). split; [apply hb_now; [exact I|reflexivity]|].
+    eapply la_retry; [discriminate|unfold max_passes; lia|].
+    eapply lr_retry;
+      [exists 3%nat, 1, (hst 1 false fsB (pass_io Wtoy d0 fsB)); split; reflexivity
+      |discriminate|unfold max_passes; lia|].
+    eapply lr_fail_last;
+      [exists 3%nat, 1, (hst 1 false fsB (pass_io Wtoy d0 fsB)); split; reflexivity
+      |discriminate|reflexivity].
+Qed.
+
+Theorem rty_split_pass_clean : forall o, o = orty_A \/ o = orty_B -> NoCapOut Ocap2 Rrty o.
+Proof.
+  intros o [->| ->] po (rc & st & Hh & ->);
+    inversion Hh as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs _ _]; subst; cbn in Hs;
+    try discriminate; injection Hs as <- <-; apply caperro_short; cbn; lia.
+Qed.
+
+Lemma rty_reach_c2 : Reach Rrty (start Rrty x0) (mkSC 2 false 1 17 x0).
+Proof. exact (ct_reach_call rty_own rty_hout rty_cont rty_pout rty_ret rty_halt d0 _ 1 17 pos_d0). Qed.
+
+Lemma rty_ai7 : ai7_agrees_stmt Erty Rrty.
+Proof. apply (ct_ai7 rty_own rty_hout rty_cont rty_pout rty_ret rty_halt). intros x b _ Hc. discriminate Hc. Qed.
+
+Theorem rty_split : forall lg,
+  DecisionSplit Erty Ocap2 Wtoy Lsplit Rrty lg d0 /\ DecisionSplitV Erty Ocap2 Wtoy Lsplit Rrty lg d0.
+Proof.
+  intros lg.
+  assert (Hr : LRunsAs Ocap2 Wtoy Lsplit Rrty lg d0 (RLoop 0) (io_fs (w_doc_io Wtoy d0))) by apply llp_first.
+  assert (Hl : LReach Lsplit Rrty lg (start Rrty (pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0))))
+                 (mkSC 2 false 1 17 x0))
+    by exact (reach_lreach Lsplit Rrty lg _ _ rty_reach_c2).
+  assert (Ho : COut Lsplit Rrty lg (mkSC 2 false 1 17 x0) orty_A).
+  { left. exists DLine. split; [reflexivity|]. apply until_one; [exact I|reflexivity|reflexivity]. }
+  assert (Ho' : COut Lsplit Rrty lg (mkSC 2 false 1 17 x0) orty_B).
+  { right. apply (ct_doutD_ret rty_own rty_hout rty_cont rty_pout rty_ret rty_halt). reflexivity. }
+  destruct rty_graded as [G1 G2].
+  pose proof (rty_split_pass_clean orty_A (or_introl eq_refl)) as Hk.
+  pose proof (rty_split_pass_clean orty_B (or_intror eq_refl)) as Hk'.
+  split.
+  - exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), orty_A, orty_B.
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 false), (Some cap_msg).
+    split; [exact G1|]. split; [exact G2|]. split; [intros [H _]; discriminate|].
+    split; [exact Hk|exact Hk'].
+  - exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), orty_A, orty_B.
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 false), (Some cap_msg).
+    split; [exact G1|]. split; [exact G2|]. split; [discriminate|].
+    split; [exact Hk|exact Hk'].
+Qed.
+
+Definition Krty : Kernel Lsplit Rrty :=
+  mkKernel Lsplit Rrty (nat * Z) Z (nat * option Z) nat (option (Z * bool)) unit Doc unit unit
+    kparse (fun _ => 0) (fun _ f => Some (1%nat, f))
+    (fun a w => (fst w, match snd w with None => snd a | Some t => t end)) (fun a => snd a)
+    (fun _ a => CutSeg (mkSeg (fst a) []))
+    [(mkKey 1%nat [], [(None, Post (2%nat, None) (fun _ => []))]);
+     (mkKey 2%nat [], [(Some (2, true), Ends 1 false (Some cap_msg) (2%nat, Some 2));
+                       (Some (2, false), Post (3%nat, None) (fun _ => []))]);
+     (mkKey 3%nat [], [(Some (0, true), Ends 1 false (Some err2) (3%nat, Some 1));
+                       (Some (0, false), Ends 0 true None (3%nat, Some 1))])]
+    (fun _ _ => true) Nat.eqb
+    (fun g a _ => match g with None => Some true | Some (t, b) => Some (Bool.eqb b (snd a =? t)) end)
+    (fun _ dl => match dl with [] => true | _ :: _ => false end)
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun a c => sc_pc c = fst a /\ c2_tag (sc_io c) = snd a /\ (sc_pc c = 3%nat -> sc_bit c = true))
+    (fun f fs => lp_tagf fs = f) (fun _ _ _ => True)
+    (fun g c _ => match g with None => True | Some (t, b) => (c2_tag (sc_io c) =? t) = b end)
+    (fun _ u c => sg_args u = [] /\ sc_pc c = sg_kind u)
+    (fun _ _ _ _ => False)
+    (fun d _ c => BodyStart Lsplit Rrty d c)
+    (fun d => mkInst (e_rev Erty) (io_char_signed (w_doc_io Wtoy d))
+                     (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
+    (fun _ _ => None).
+
+Lemma krty_decides : decide_doc Lsplit Rrty Krty d0 = KReady.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma krty_obligations : Obligations Erty Ocap2 Wtoy Lsplit Rrty Krty.
+Proof.
+  constructor.
+  - exact (ct_fuel _ _ _ _).
+  - exact rty_ai7.
+  - exact (ct_lev _ _ _ _ _ _).
+  - intros key cs Hin. destruct Hin as [Heq|[Heq|[Heq|[]]]]; injection Heq as <- <-;
+      intros B u c [ph t] r Hsk _ (Hpc & Htag & Hbit) _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]];
+      apply Nat.eqb_eq in Hsk; cbn in Hsk, Hpc, Htag, Hbit; rewrite <- Hsk in Hocc;
+      destruct c as [pc bit l co x]; cbn in Hocc, Hpc, Htag, Hbit; subst pc; subst ph.
+    + destruct pre as [|e1 pre]; cbn in Hcs; [|destruct pre; discriminate].
+      injection Hcs as <- <- _. cbn. intros _ _.
+      exists (mkSC 2 false l co x). split; [|split; [apply ct_hist|split]].
+      * apply until_one; [split; [apply ct_hist|intros g' pk en []]|reflexivity|].
+        right; right; right; right. exists DLine. reflexivity.
+      * intros g' pk en [].
+      * cbn. split; [reflexivity|]. split; [exact Htag|]. intros H; discriminate.
+    + destruct pre as [|e1 [|e2 pre]]; cbn in Hcs.
+      * injection Hcs as <- <- _. cbn in Hgm. cbn.
+        exists (hst 1 false fsB x). split; [|split; [reflexivity|split; reflexivity]].
+        apply hb_now; [exact I|]. cbn. unfold rty_own. rewrite Hgm. reflexivity.
+      * injection Hcs as <- <- <- _. cbn in Hgm. cbn. intros _ _.
+        exists (mkSC 3 true l co x). split; [|split; [apply ct_hist|split]].
+        -- apply until_one; [split; [apply ct_hist|intros g' pk en []]|cbn; unfold rty_own; rewrite Hgm; reflexivity|].
+           right; right; right; left. exists DLine. reflexivity.
+        -- intros g' pk en [].
+        -- cbn. split; [reflexivity|]. split; [exact Htag|]. intros _; reflexivity.
+      * destruct pre; discriminate.
+    + destruct pre as [|e1 [|e2 pre]]; cbn in Hcs.
+      * injection Hcs as <- <- _. cbn in Hgm. cbn. rewrite (Hbit eq_refl).
+        exists (hst 2 false fsA x). split; [|split; [reflexivity|split; reflexivity]].
+        apply hb_now; [exact I|]. cbn. unfold rty_cont. rewrite Hgm. reflexivity.
+      * injection Hcs as <- <- <- _. cbn in Hgm. cbn. rewrite (Hbit eq_refl).
+        exists (hst 0 true fsA x). split; [|split; [reflexivity|split; reflexivity]].
+        apply hb_now; [exact I|]. cbn. unfold rty_cont. rewrite Hgm. reflexivity.
+      * destruct pre; discriminate.
+  - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros g [ph t] [sk args] bb B Hge [pc bit l co x] (Hpc & Htag & _) _ [_ Hocc].
+    cbn in Hpc, Htag, Hocc. destruct g as [[t0 b0]|]; injection Hge as <-; cbn.
+    + rewrite Htag. destruct b0, (t =? t0); cbn; split; intros H; congruence.
+    + split; intros _; [reflexivity|exact I].
+  - intros B [ph t] c (Hpc & _) _. cbn. split; [reflexivity|exact Hpc].
+  - intros a c _. split; [intros d H; discriminate|intros d []].
+  - intros B u c c' [].
+  - intros a c _. eexists. split; reflexivity.
+  - intros a dl c Hcap _. destruct dl; [|discriminate].
+    split; [intros g lim []|intros g pk en []].
+  - intros d cfg B f fs a Hp Hgf Ha0. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    injection Ha0 as <-. exists (mkSC 1 false bl bc (pass_io Wtoy d fs)). split.
+    + exact (ct_a0_until _ _ _ _ _ _ d fs bl bc E).
+    + split; [left; exists 0, bl, bc, 0, [], None; split; reflexivity|].
+      split; [apply ct_hist|]. cbn. split; [reflexivity|]. split; [exact Hgf|]. intros H; discriminate.
+  - intros d cfg B _. reflexivity.
+  - intros d cfg B H. destruct (kparse_some _ _ _ H) as [-> _]. repeat split.
+Qed.
+
+Lemma krty_design : DesignRequirements Wtoy Lsplit Rrty Krty.
+Proof.
+  constructor.
+  - intros av l s1 s2 _. split; intros _; exact I.
+  - intros B [k args] c a _ _ [Hargs _] i arg Hn. cbn in Hargs, Hn. subst args.
+    destruct i; discriminate.
+  - intros a c _ cid cv [].
+  - split.
+    + intros B u c c' _. split; [intros []|]. intros H.
+      destruct c' as [[|[|[|[|[|pc]]]]] b l co x]; cbn in H; discriminate.
+    + intros a c _ _. split; reflexivity.
+  - intros d fs. reflexivity.
+  - apply dec_segments_of_closed13; intros; split; reflexivity.
+  - intros B u c c' _ [].
+Qed.
+
+Lemma krty_pinned : Pinned Wtoy Lsplit Rrty Krty.
+Proof. intros d cfg B f fs a c Hp _ _ H. exact (ct_kparse_pinned _ _ _ _ _ _ d cfg B fs c Hp H). Qed.
+
+Theorem rty_kill : forall lg,
+  ai0c_kill_stmt Erty Ocap2 Wtoy Lsplit Rrty lg (LReached Wtoy Lsplit Rrty lg) (clos_refl_sym_trans SC (twinD Lsplit Rrty lg)) d0 /\
+  ai0c_kill_v_stmt Erty Ocap2 Wtoy Lsplit Rrty lg (LReached Wtoy Lsplit Rrty lg) (clos_refl_sym_trans SC (twinD Lsplit Rrty lg)) d0.
+Proof.
+  intros lg. pose proof (ct_admissible rty_own rty_hout rty_cont rty_pout rty_ret rty_halt lg) as Ha.
+  split.
+  - apply kill_iff_decision_split. split; [exact Ha|]. split; [exists Krty|exact (proj1 (rty_split lg))].
+    split; [exact krty_obligations|]. split; [exact krty_design|]. split; [exact krty_pinned|].
+    rewrite krty_decides. reflexivity.
+  - apply kill_v_iff_decision_split. split; [exact Ha|]. split; [exists Krty|exact (proj2 (rty_split lg))].
+    split; [exact krty_obligations|]. split; [exact krty_design|]. split; [exact krty_pinned|].
+    rewrite krty_decides. reflexivity.
 Qed.
 
 (* ======================================================================= P. version 16, part 2 *)

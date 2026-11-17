@@ -864,7 +864,8 @@ ran the local TL2026 pdflatex on tiny test files of their own.
      pdfTeX_L run takes any legal decision at every decision call, on every pass, its later
      decisions included, and LoopRel's continuation from the files each pass leaves.
    - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.3846; since
-     version 16 its last conjunct `NoCapOut d ro o /\ NoCapOut d ro o'`, AI0c.v l.3814, below): on a
+     version 16 its last conjunct a capacity exclusion, since version 17 `NoCapOut o /\ NoCapOut o'`
+     on the split pass alone, AI0c.v l.4087 and l.4043 at version 17's part 2, below): on a
      pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.3746, over `LLoopPass`,
      l.3740), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
      (`COut`, l.3292: pdfTeX's own, `OwnOut` l.3284, from R alone, or a `doutD` one; a return or
@@ -893,16 +894,51 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        runs end, no DecisionSplit holds although the protocol has two outcomes; every treatment
        is then Outside and the document is GRAY (AI0c.v's DecisionSplit comment, and the class
        limits at the fold, R14K-6). Version 14's "exactly" there is dropped.
-     - **No split on a cumulative capacity** (version 16; review 15, R15K-1; review 16, R16S-1).
-       `NoCapOut d ro o` (AI0c.v l.3814): no pass of o's graded continuation (`GradedPass`, l.3810:
-       the split pass, `SplitPass`, l.3803, ending where o's run halts, and in a loop role every pass
-       `LaterPass`, l.456, lists after it) has a first error (`po_err`, l.453) that is `CapErr`'s
-       (l.393), whichever run of each pass is taken. Both outcomes must meet it, so no KILL rests on a
-       capacity in either direction: pdfTeX's own search overflowing where its decision's dictated run
-       does not (review 15's own4370), or a decision overflowing where pdfTeX's own does not. It implies
-       part 1's `~ CapErrO e /\ ~ CapErrO e'` on the graded errors (`nocap_graded`, Proofs.v l.4552)
-       and is decided on the toys by `nocap_of_obs` (l.4575). A document whose only splits carry such
-       an error is GRAY (Sentinels.v §O's `cap_gray`; §O (b)'s `cap2_no_split`, the two-pass case).
+     - **No split on a cumulative capacity's overflow on the SPLIT PASS** (version 16; review 15,
+       R15K-1; review 16, R16S-1; version 17: review 16, R16K-1, R16C-1 = R16K-2, and review 17's
+       design checks, R17SP-2, R17SP-3; line numbers at version 17's part 2). `NoCapOut O R o`
+       (AI0c.v l.4043): the SPLIT PASS of o (`SplitPass`, l.4036: the pass that ends where o's run
+       halts, its halt's own state for a `DHalt`, and for a `DRet` the halt pdfTeX's own run from
+       the return reaches, as `GradedOut` reads it) has no first error (`po_err`, l.481) that is
+       `CapErr`'s (l.423), whichever halting run of it is taken. Both outcomes must meet it, so no
+       KILL rests on such an overflow on the split pass in either direction: pdfTeX's own search
+       overflowing where its decision's dictated run does not (review 15's own4370), or a decision
+       overflowing where pdfTeX's own does not. ON THE SPLIT PASS ONLY since version 17 (review 16,
+       R16K-1 MEDIUM): version 16's `GradedPass` and `LaterPass` read every pass the protocol runs
+       after it too, which made genuine layout KILLs GRAY with no soundness reason, since a later
+       pass is pdfTeX's own fresh run, a new process that reads only the files the split pass left,
+       which carry the search's state only through `dout` (f)'s (ii) channels, the numbering,
+       transcript, name and pool LIMIT (§6); a later pass's overflow is the layout's or one of those
+       channels'. In the CONFIRMING role, where the split pass is the graded pass, `NoCapOut`
+       implies part 1's `~ CapErrO e` on the graded error (`nocap_graded_confirm`, Proofs.v l.4520);
+       in a loop role it does not, by design (version 16's `nocap_graded`, over every role, was the
+       over-wide exclusion). It is decided on the toys by `nocap_of_obs` (l.4529). A document whose
+       only splits carry such an error on their split pass is GRAY (Sentinels.v §O's `cap_gray`,
+       l.8295; §O (b)'s `cap2_no_split`, l.8422: the overflow on the split pass, carried to later
+       passes by its files, still no KILL, R16S-1 closed). THE SENTINELS OF THE READING, each refusing
+       a weakening at a semantic statement [M: version 17's coqc-only plants, each with a probe
+       proving the planted statement false, `~/.cache/lp-ai0c/v17/design/plants/summary.txt` and
+       `~/.cache/lp-ai0c/v17/coq/plants/summary.txt`]:
+       - §O (e)'s `lp_kill` (l.8889), review 16's LP.v ported: a KILL whose layout B's CONFIRMING
+         pass, pdfTeX's own from the files its rc 0 pass 1 wrote, overflows main memory; version
+         16's every-pass reading is refused at `lp_split_pass_clean` (l.8742; plant V17_every_pass);
+       - §O (f)'s `rty_kill` (l.9111), version 17 part 2's twin on a RETRY pass (review 17's
+         R17SP-2): both split passes fail rc 1 with a one-byte error, the retry pass from layout B's
+         files overflows main memory, from A's it compiles; a reading over the split pass and every
+         retry pass after it (`LaterPass` without `lap_confirm`), which compiled through LoopTable.v
+         and was refused only at Check.v's `DecisionSplit_eq` pin, is refused at
+         `rty_split_pass_clean` (l.8968; plant V17_retry_only); its kernel `Krty` (l.9009) reads the
+         pass's input files with guards (t, b), "the files' tag is t" read as b;
+       - §O (c)'s measured lines: the main-memory overflow under a `\newlinechar` and under
+         file_line_error_style (version 16, part 2), and since version 17's part 2 read_font_info's
+         ROOM ERROR (review 16, R16C-1 = R16K-2: CapErr's second disjunct had no semantic sentinel)
+         under print_nl's "! ", -file-line-error's "./main.tex:5: ", `\newlinechar=`o` (a byte of
+         "Font " and of the suffix) and `\newlinechar=`.` (`room_caperr`, `room_fle_caperr`,
+         `room_nlo_caperr`, `room_nldot_caperr`, l.8539-8563) [M: `~/.cache/lp-ai0c/v17/coq/room/`,
+         rc 1 each]: the room disjunct dropped is refused at `room_caperr`, its prefix fixed to "! "
+         at `room_fle_caperr`, its bytes compared without substitution at `room_nlo_caperr` (plants
+         V17_room_drop, V17_room_anchored, V17_room_nosubst), where version 16 refused all three only
+         by proof shapes and Check.v's `CapErr_eq` pin.
    - **Where the decisions are: dcall, dret and dout** (AI0c.v §3; trusted, §5). `dcall c =
      Some k` (the field, l.752; its prose l.715-751) iff c is at the CALL of a span of D_k, and
      `dret c = Some k` (l.714; prose l.694-713) iff the step that produced c RETURNED from one:
@@ -1932,6 +1968,26 @@ ran the local TL2026 pdflatex on tiny test files of their own.
        kernel decides it; it is not global. A layout-dependent loop in one document forbids no
        other document's PASS. It is F21's grading precondition as a Coq obligation on each
        member, now over every legal layout (§4 F21, §6).
+     - **Version 17: no PASS at a call where a legal layout that is not absurd has no outcome**
+       (review 16, R16P-1 MEDIUM; brief §2; line numbers at version 17's part 2). `LTwinsHalt`
+       (AI0c.v l.3928) asks, of every configuration pdfTeX_L reaches on a member's passes,
+       `Halts c /\ ~ dstuck R lg c`. `dstuck` (Resumable's field, l.1587; its prose l.1500-1586,
+       trusted, §5) holds at a decision call where some legal decision's dictated run is Stuck in R
+       while the layout it names is NOT ABSURD (class (ii): a count-scaled room, a negative
+       `\splitmaxdepth`'s per-node term, an expansion ratio on an almost unstretchable line, a
+       parameter sum); an ABSURD layout, one line, box, page or insertion box of it past 2^31 sp
+       (class (i)), keeps `dout` (b)'s "no outcome". A reached dstuck call has no PASS
+       (`no_pass_of_dstuck`, Proofs.v l.4735), and `ChosenSub`'s second half (AI0c.v l.4240)
+       carries the conjunct to LegalChosen (`ltwins_halt_mono`, Proofs.v l.4988). §Q's
+       `dst_no_pass` (Sentinels.v l.9648) is its sentinel, `dst_weak` (l.9676) showing every
+       other PASS conjunct to hold, so the conjunct dropped is refused there (plant
+       V17_ltwins_nodstuck). A KILL resting on the outcomes that exist stays sound: a
+       DecisionSplit is two pdfTeX_L protocol runs that end with different outcomes (`split_runs`,
+       Proofs.v l.4538). THE RULE STOPS AT THE SPAN (version 17, part 2; review 17's R17S-1 MEDIUM,
+       disclosed): a layout made absurd DOWNSTREAM of the call, its lines in range but the `\vbox`
+       enclosing them past 2^31 sp, leaves pdfTeX's own continuation Stuck at an LReached
+       configuration, so the Halts clause fails and the document is GRAY at both legalities (§6,
+       "An absurd box downstream of the call"; build.sh's `dstuck: LIMIT` line).
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
@@ -3557,17 +3613,29 @@ record.
   conjunct, checked in Coq, and through the transcript read back, added to the LIMIT; `dout` (f),
   §6. Part 2 (review 16): on EVERY pass of each graded continuation (`NoCapOut`, R16S-1), with
   `CapErr` up to the prefix and the new-line character (R16S-2, R16S-4); the instances' NAMES and
-  the pool's silent bounds added to the LIMIT (R16S-3, R16S-5).]
-- **Checked by Coq since version 16: the capacity exclusion; trusted: what CapErr reads** (AI0c.v
-  §1 `CapErr`, `nl_subst`, `po_err`, `LaterPass`; §10c `SplitPass`, `GradedPass`, `NoCapOut`;
-  Proofs.v `nocap_graded`, `nocap_of_obs`; Sentinels.v §O, §O (b), §O (c); version 16, part 2,
-  review 16's R16S-1, R16S-2, R16S-4). CHECKED: no `DecisionSplit` or `DecisionSplitV`, so no
-  KILL, rests on a pair either of whose graded continuations has a pass (the split pass, or any
-  pass `LaterPass` lists after it, whichever run of each is taken) whose first error is
-  `CapErr`'s; the measured message lines under a `\newlinechar` and under
-  file_line_error_style are `CapErr`'s (§O (c)); and on the toys, part 1's last-pass conjunct
-  would leave §O (b)'s two-pass split a KILL (`cap2_pair`) where `NoCapOut` refuses it
-  (`cap2_no_split`). TRUSTED: that `er_msg` is the message line its comment says, from print_err's
+  the pool's silent bounds added to the LIMIT (R16S-3, R16S-5).] [VERSION 17 (review 16, R16K-1,
+  R16P-1): on the SPLIT PASS alone, a later pass's overflow being the layout's or a LIMIT
+  channel's; and `dstuck` added beside `dout`, below. Part 2 (review 17's design checks): the
+  transcript's trigger widened to `\tracingstats>1`'s ship_out report (R17SP-1).]
+- **Checked by Coq since version 16: the capacity exclusion, since version 17 on the split pass
+  alone; trusted: what CapErr reads** (AI0c.v §1 `CapErr`, `nl_subst`, `po_err`; §10c `SplitPass`,
+  `NoCapOut`; Proofs.v `nocap_graded_confirm`, `nocap_of_obs`; Sentinels.v §O, §O (b), §O (c),
+  §O (e), §O (f); version 16, part 2, review 16's R16S-1, R16S-2, R16S-4; version 17, review 16's
+  R16K-1, R16C-1 = R16K-2, review 17's R17SP-2). CHECKED: no `DecisionSplit` or `DecisionSplitV`,
+  so no KILL, rests on a pair either of whose SPLIT PASSES (whichever halting run of each is
+  taken) has a first error that is `CapErr`'s; the measured message lines are `CapErr`'s, a
+  main-memory overflow under a `\newlinechar` and under file_line_error_style and, since version
+  17's part 2, read_font_info's room error under print_nl's "! ", -file-line-error's prefix,
+  `\newlinechar=`o` and `\newlinechar=`.` (§O (c)), so CapErr's room disjunct dropped, anchored
+  or unsubstituted is refused by a theorem, not by a pin alone; on the toys, part 1's last-pass
+  conjunct would leave §O (b)'s two-pass split a KILL (`cap2_pair`) where `NoCapOut` refuses it
+  (`cap2_no_split`); and a later pass's overflow is NOT excluded: §O (e)'s `lp_kill` (a
+  confirming pass's) and §O (f)'s `rty_kill` (a retry pass's) are KILLs, refused by version 16's
+  every-pass reading and by a split-and-retry reading respectively, each at its sentinel. What a
+  later pass's overflow rests on is the LIMIT (`dout` (f)'s channels: numbers, the transcript
+  read back, names, the pool), TRUSTED to be the only routes the search's state takes into a
+  fresh process [R: `dout` (f)'s search; review 17's design checks, the clock, object numbers,
+  timestamps and the .log read back each checked, `\tracingstats>1` added to the transcript]. TRUSTED: that `er_msg` is the message line its comment says, from print_err's
   start to error's ".", with print_char's line breaks and without max_print_line's wrap (the
   Observation is a definition: §5, "The cause"); that the cumulative capacities are exactly
   `cap_names`' seven and read_font_info's room error (`twin/caps.txt`'s reading of the 37
@@ -3576,6 +3644,23 @@ record.
   bytes (`caps.txt`'s two `form` lines, l.1888 and l.1621, prose; print_file_line is tex.ch's,
   l.4655-4668). Wider is conservative: a message holding the bytes after any prefix is excluded,
   GRAY, never a wrong KILL.
+- **Trusted since version 17: dstuck, the class (ii) mechanism; checked by Coq: what it does**
+  (AI0c.v §3, Resumable's `dstuck` and its prose; §10b `LTwinsHalt`; §10e `ChosenSub`; Proofs.v
+  `no_pass_of_dstuck`, `ltwins_halt_mono`; Sentinels.v §L's `ct_dstuck`, §Q; review 16's R16P-1;
+  version 17, part 2: review 17's R17S-2, R17S-1, R17S-3). CHECKED: a reached call where `dstuck`
+  holds has no PASS, at either legality, and dropping `~ dstuck` from LTwinsHalt is refused at §Q's
+  `dst_no_pass` (plant V17_ltwins_nodstuck, `~/.cache/lp-ai0c/v17/design/plants/summary.txt`).
+  TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
+  realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
+  (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
+  which the PASS does NOT cover); the inventory of the D1-D3 dictated paths' int32 operations
+  pdfTeX's own run need not make (`~/.cache/lp-ai0c/v17/design/stuck/inventory.md`) is evidence,
+  and the definition is semantic, so a site it misses is still covered. Since part 2, build.sh
+  prints it as a LIMIT line (`dstuck: LIMIT`, R17S-2), with the case the rule does not reach: an
+  absurd box DOWNSTREAM of the call (an enclosing `\vbox` an every-breakpoint layout inflates past
+  2^31 sp) makes the document GRAY at both legalities, the fold's soundness (Proofs.v, `main`)
+  making every described configuration halt (R17S-1; §6). Part 2 also corrects `dstuck`'s prose
+  (R17S-3: the natural, not count-scaled, heights; divide_scaled's rounded bound; |count(n)|).
 - **Checked by build.sh since version 16, part 2: every change-file site of the spans is cited**
   (review 16, R16R-5): build.sh's citation check (`errcite.pl`) reads `twin/errs_ch.txt` too, and
   each of its five layout-closure blocks must be cited in `dout`'s prose by its file and a line
@@ -4109,7 +4194,9 @@ the owner, each with a recommendation: the legality and, for LegalChosen, its pa
 cause alone (R12K-2); whether to drop `same_obs` and `ObsClosed` (re-measured on version 16's tree);
 and whether to keep the font and string numbers LIMIT (since version 16 with the transcript read
 back, the instances' names, the pool's silent bounds, and one residual of the resolution, `dout`
-(f)). SETTLED here, for the owner to override: the capacity exclusion (version 16; review 15, R15K-1;
+(f)); and (version 17, part 2; review 17's R17S-1) whether a layout made absurd DOWNSTREAM of a
+call, in an enclosing box, should keep "no outcome" as an absurd layout inside the span does (the
+bullet before the capacity exclusion). SETTLED here, for the owner to override: the capacity exclusion (version 16; review 15, R15K-1;
 brief §1 (b): below, with its reason and its conservative cases). Settled by the definition: the
 too-full page's forced fire (below). What became moot is the last item.
 - **Axis 1: legality** (`Legality`, AI0c.v §3; since version 15 its ONE definition is `dout`'s
@@ -4132,11 +4219,19 @@ too-full page's forced fire (below). What became moot is the last item.
     sentence here was false, such a layout being dropped with the document still decided [M:
     review 16's `tex/cs/`, re-run in `~/.cache/lp-ai0c/v17/design/tex/cs/`: cs_whole, pdfTeX's own
     whole, rc 0, while every legal split is Stuck at l.28368's count-scaled room, which C wraps,
-    cs_split "split252 to -30896.0", rc 1]; AI0c.v §3, Resumable's `dstuck`; Sentinels.v §Q).
+    cs_split "split252 to -30896.0", rc 1]; AI0c.v §3, Resumable's `dstuck`; Sentinels.v §Q). The
+    absurd layout's "no outcome" holds INSIDE THE SPAN only: one made absurd downstream, in an
+    enclosing box, makes the document GRAY (version 17, part 2: review 17's R17S-1; the owner's
+    item "An absurd box downstream of the call", below).
   - **LegalChosen** (the smaller set; `dout` (e)): the legal decisions pdfTeX's own code ARRIVES
     AT from the call with the owner's listed parameters set to SOME values, each run DICTATED with
     the document's own values; the run under those values only names the decision (its errors
-    recovered as nonstopmode recovers them, touching nothing else). So every LegalChosen outcome
+    recovered as nonstopmode recovers them, which changes no outcome by itself), and, BY (e)'s
+    WIDENING (version 16; review 15, R15P-1; written here since version 17's part 2, review 16's
+    R16P-2), for every such run that raises an error before its decision, ended on or recovered
+    from, every legal decision whose dictated run, with the document's own values, halts with that
+    error, `CapErr`'s aside: decisions pdfTeX's code need not arrive at, which those errors add as
+    outcomes (`dout` (f)'s resolution, LegalAll's added outcomes by the same property). So every LegalChosen outcome
     is a LegalAll outcome BY CONSTRUCTION, which version 14's run of the span under the changed
     parameters was not (review 14, R14K-1, R14P-3). The KILL fires less often and PASS is easier.
     Which parameters may vary is part of the decision. THE LIST is `dout` (e)'s, one list
@@ -4195,13 +4290,42 @@ too-full page's forced fire (below). What became moot is the last item.
     OWNER: §1 (a) asked to settle it, and part 2 did; the owner may reverse it only with another
     statement of the fire's legality as a property of the configuration, which part 1's reading
     lacked.
+  - **An absurd box downstream of the call** (version 17, part 2; review 17's design checks,
+    R17S-1 MEDIUM; AI0c.v §3, `dout` (b)'s last sentence and `dstuck`'s comment; §8's class limits;
+    build.sh's `dstuck: LIMIT` line). OPEN, DISCLOSED. Version 17's rule (brief §0) keeps "no
+    outcome" for a layout dropped for its OWN absurdity (`dstuck`'s class (i): one line, box, page
+    or insertion box past 2^31 sp), but only INSIDE THE SPAN, where the dictated run is Stuck. A
+    layout whose lines are each in range while the \vbox enclosing them, packed by vpackage after
+    the last call's return (pdftex.web l.21317, l.21323-21324), sums past 2^31 sp leaves pdfTeX's
+    own continuation Stuck at an LReached configuration: LTwinsHalt fails (and where one call's
+    return alone makes the box absurd, every treatment is Outside, `stuck_outside_gen`), so the
+    document has no PASS at either legality, GRAY where a verdict is owed. The material is pdfTeX's
+    own, packed into that box by pdfTeX's own run too; only the layout inflates it, past about 2731
+    lines at a 12pt `\baselineskip` [M: review 17's `~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/`:
+    framed.sty's `\MakeFramed` box, 1800 words, 4 pages under pdfTeX's own layout, -31929.84921pt
+    under every legal breakpoint and under `\hsize=0pt` alone (a listed dimen, so LegalChosen too);
+    1200 words 22134.94444pt, unwrapped; under `\linespread{2}` 800 words 29766.15079pt and 1000
+    -27897.05556pt; the design's own long paragraph in a `\vbox`, 3426.94444pt against
+    -17541.05556pt; and `~/.cache/lp-ai0c/v17/coq/dcheck/vbox/`: one `\vbox` paragraph of 3000
+    words, 215 lines and 2574.94444pt under pdfTeX's own layout, 3000 lines and -29541.05556pt at
+    `\hsize=0pt`, C wrapping]. Shapes: framed, shaded and leftbar (`\MakeFramed`), mdframed, a
+    breakable tcolorbox, beamer's allowframebreaks, each collecting a few pages of prose in one
+    box. Why it is not "no outcome" here: the fold's soundness makes every configuration a
+    continuing branch describes halt (Proofs.v, `main`; Sentinels.v, `stuck_outside_gen`), so a
+    non-halting continuation cannot be admitted by a trusted field alone; it changes what a
+    treatment proves (`CallsCovered`, the fold's soundness, LTwinsHalt's Halts clause, and a
+    sentinel refusing the weakening), a redesign version 17 does not make [R]. Recommended: keep
+    it disclosed (GRAY is conservative, never a wrong verdict) unless such boxes turn out common;
+    the alternative is the exclusion of configurations reached only through such a layout,
+    stated in the treatment's soundness.
   - **The capacity exclusion** (version 16; review 15, R15K-1 HIGH; brief §1 (b); AI0c.v §1
     `CapErr`, §10c; Sentinels.v §O). SETTLED HERE, with its reason, for the owner to override.
     pdfTeX's own line-break search leaves state behind that the dictated run of its own decision
     does not: main memory's high-water mark (lo_mem_max, grown by the search's break nodes,
     never shrunk) and its free list; the expanded font instances it loads for candidate lines it
     never chooses, with their font numbers, font memory, strings and pool, and a base font's
-    PDF-memory arrays; and the transcript of its feasible breaks (`dout` (f), the list searched,
+    PDF-memory arrays; and the transcript of its feasible breaks and, under `\tracingstats>1`,
+    of the main memory it grew (`dout` (f), the list searched,
     not assumed: `~/.cache/lp-ai0c/v16/design/persist/readers.txt`). Later code reads that state
     through the cumulative capacities, so pdfTeX's own outcome (OwnOut) and its own decision's
     dictated outcome could be graded differently on ONE layout, through an overflow, and version
@@ -4222,8 +4346,10 @@ too-full page's forced fire (below). What became moot is the last item.
     file_line_error_style each defeated part 1's "! "-anchored test) [M: each provoked by a tiny
     constructed file, the message line's bytes as the transcript and 15c59737's
     `first_error_block` hold them, `~/.cache/lp-ai0c/v16/design/tex/caps/results.txt`; the
-    new-line and file:line forms in `~/.cache/lp-ai0c/v16/coq/verify/caps/r2/` and `fle/`]. So no
-    KILL rests on a cumulative capacity, in either direction, and such a document is GRAY
+    new-line and file:line forms in `~/.cache/lp-ai0c/v16/coq/verify/caps/r2/` and `fle/`; since
+    version 17's part 2 the room error's too, `~/.cache/lp-ai0c/v17/coq/room/`, Sentinels.v §O (c)].
+    So no KILL rests on a cumulative capacity's overflow ON THE SPLIT PASS, in either direction (a
+    later pass's: below; version 17, part 2: review 17's R17SP-4), and such a document is GRAY
     (`cap_gray`; `cap2_no_split`, the two-pass case), as AI-5's clause already makes it never
     READY. THE READING OF EVERY OVERFLOW SITE of pdftex.web (37, each
     `overflow("...")` line) is `twin/caps.txt`, which build.sh checks byte for byte against
@@ -4261,7 +4387,9 @@ too-full page's forced fire (below). What became moot is the last item.
     `~/.cache/lp-ai0c/v17/design/cases.md`: layout B's pass 1 rc 0 writes `\markpage{2}` and only
     its confirming pass, pdfTeX's own from those files, overflows main memory; layout A compiles:
     VFails 1 against VCompiles on one legal page break], and Sentinels.v §O (e)'s `lp_kill`, review
-    16's LP.v ported, is a KILL that the every-pass reading refuses (plant V17_every_pass). R16S-1
+    16's LP.v ported, is a KILL that the every-pass reading refuses (plant V17_every_pass); §O (f)'s
+    `rty_kill`, its twin on a RETRY pass, is one that a reading over the split pass and the retry
+    passes refuses (version 17, part 2; review 17's R17SP-2; plant V17_retry_only). R16S-1
     stays closed: mp/'s and §O (b)'s overflow is on the split pass (`cap2_no_split`).
     CONSERVATIVE (GRAY, never a wrong KILL): a document's own `\errmessage` with those bytes on the
     split pass (its message line is "! " + its text + "." too [M: the same results.txt, errmsg]),
@@ -4343,7 +4471,16 @@ too-full page's forced fire (below). What became moot is the last item.
     decision's dictated run B's alone, and a document can read its own log back by `\openin` [M:
     `~/.cache/lp-ai0c/v16/design/tex/logread/results.txt`: one layout, the page's content stream
     byte for byte equal, 39957 against 1799 lines read back, rc 1 against rc 0 through an
-    `\errmessage` on the count]. (2) ONE RESIDUAL of `dout` (f)'s resolution by property: where
+    `\errmessage` on the count]; and, whatever `\tracingparagraphs` is, under `\tracingstats>1`
+    every ship_out's memory report prints hi_mem_min-lo_mem_max-1 (pdftex.web l.15036-15037, from
+    pdf_ship_out at l.19149), which the search's growth of lo_mem_max lowers (version 17, part 2:
+    review 17's R17SP-1, a trigger version 16 did not name) [M: review 17's
+    `~/.cache/lp-ai0c/v17/dcheck/pass/tstats/`, its pass 1 re-run in
+    `~/.cache/lp-ai0c/v17/coq/dcheck/tstats/`: `\tracingparagraphs=0`, one layout, the PDFs byte
+    for byte equal, "still untouched: 4549632" against "4551632"; read back and written to a file,
+    the next pass overflows main memory under the one and compiles under the other, VFails 1 no
+    against VCompiles: since version 17 reads the split pass alone, a confirming pass's capacity
+    overflow on ONE layout, a KILL this LIMIT discloses]. (2) ONE RESIDUAL of `dout` (f)'s resolution by property: where
     every line pdfTeX's search evaluated from an edge had a zero shortfall, a dictated run may
     load first an instance of that edge's font (a `\efcode` other than 0 and 1000, no
     autoexpand: a TFM per instance) and halt earlier at read_font_info's error, so pdfTeX's own
@@ -4481,7 +4618,9 @@ too-full page's forced fire (below). What became moot is the last item.
     Coq in both directions, so review 15's option 2 (the converse as a LIMIT line) and the question
     of which direction (g) trusts out are moot; (g) trusts out for the PASS only.
   - **"pdfTeX's own outcome is an outcome at both legalities", unconditionally** (version 16; review
-    15, R15P-1): with the resolution defined by its halt, it holds `CapErr`'s errors aside, and
+    15, R15P-1): with the resolution defined by its halt, it holds `CapErr`'s errors, the numbering
+    LIMIT and the resolution's one residual aside (`dout` (f)'s ONE RESIDUAL; §6 (2) of the LIMIT
+    above; version 17, part 2: review 16's R16C-2, which found this sentence unconditional), and
     LegalChosen's coverage no longer depends on `\hyphenpenalty` being on the list.
   - **R14K-4 (a)'s missing sentinel** (version 16, part 2): §P (b)'s `tc_split` is DecisionSplit's
     LReach sentinel; the no-sentinel list is ChosenSub made True, `dr_page` back to one conjunct and
@@ -4542,7 +4681,8 @@ too-full page's forced fire (below). What became moot is the last item.
   that bound, compared with the limit itself, fits; then no legal decision overflows, and a
   document past it is outside the tier, never READY. That check is AI-5's to add; nothing here
   makes it, so the capacities clause still trusts it out of the PASS side; no KILL rests on such an
-  overflow (the capacity exclusion, above).
+  overflow on the split pass (the capacity exclusion, above; a later pass's is the layout's or a
+  LIMIT channel's).
 - **Not shown by a sentinel** [M: §7's discrimination table, version 13]: `dr_dec`'s weakening
   alone is refused only by `pass_meaning`'s proof, then the design proofs' shape and Check.v (no
   toy has a hole open across a decision call or return and no page builder entry; §G shows it
@@ -4758,7 +4898,8 @@ too-full page's forced fire (below). What became moot is the last item.
   `dcall` and `dret` mark every call and return of D1-D3, are readings of pdftex.web [I]; that
   every halt a span can raise is among the errors twin/errs.txt and twin/errs_ch.txt list is
   evidence, not a proof. Memory and font capacity splits are trusted out of the PASS side by the
-  definition, unless AI-5 adds its checks (above); no KILL rests on one (`NoCapOut`), and
+  definition, unless AI-5 adds its checks (above); no KILL rests on one on the split pass
+  (`NoCapOut`; a later pass's is the layout's or a LIMIT channel's), and
   `twin/caps.txt`'s reading of which capacities are cumulative is prose.
 - **What the KILL asks of real documents** [I]. A DecisionSplit needs, on one pass the protocol
   runs, a decision call two of whose outcomes (pdfTeX's own or a legal decision's, a return or

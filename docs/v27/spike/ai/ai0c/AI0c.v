@@ -344,7 +344,10 @@ Record Observation : Type := mkObs {
    conservative (GRAY, never a wrong KILL). Sentinels.v §O (c) proves the measured lines CapErr.
    The names, with their overflow sites and why each is in, and every other overflow site of
    pdftex.web with why it is out, are twin/caps.txt's lines, which build.sh checks against
-   pdftex.web byte for byte and against these definitions' bytes in every copy:
+   pdftex.web byte for byte and against these definitions' bytes in every copy (version 17;
+   review 16, R16T-1: as Coq VALUES, by eq_refl Examples build.sh generates from twin/caps.txt and
+   compiles against this library, cap_names in twin/caps.txt's order, below; and every cap_
+   definition of this file's comment-blanked text must be bracketed bytes):
    - "main memory size" (get_avail, l.3127; get_node, l.3224): the search's active, passive and
      delta nodes grow lo_mem_max (l.3240-3242), which never shrinks and which get_avail's test
      reads (l.3125), and leave the free list's layout (rover) behind;
@@ -403,9 +406,11 @@ Definition cap_font_mem_size : list Z :=   (* "number of words of font memory (f
 Definition cap_pdf_mem : list Z :=         (* "PDF memory size (pdf_mem_size)" *)
   [80; 68; 70; 32; 109; 101; 109; 111; 114; 121; 32; 115; 105; 122; 101; 32; 40; 112; 100;
    102; 95; 109; 101; 109; 95; 115; 105; 122; 101; 41].
+(* in twin/caps.txt's order, the order of the cap_ lines' first sites in pdftex.web (version 17;
+   review 16, R16T-1: build.sh's generated Example states this list's value in that order) *)
 Definition cap_names : list (list Z) :=
-  [cap_main_memory; cap_pool; cap_strings; cap_font_memory; cap_font_max; cap_font_mem_size;
-   cap_pdf_mem].
+  [cap_pool; cap_strings; cap_main_memory; cap_font_memory; cap_pdf_mem; cap_font_max;
+   cap_font_mem_size].
 Definition cap_room_text : list Z :=       (* "Font " *)
   [70; 111; 110; 116; 32].
 Definition cap_room_suffix : list Z :=     (* " not loaded: Not enough room left." *)

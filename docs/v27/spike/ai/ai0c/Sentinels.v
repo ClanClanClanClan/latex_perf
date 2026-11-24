@@ -8150,7 +8150,7 @@ Definition Ocap : Observation :=
 Theorem cap_msg_caperr : CapErr cap_msg.
 Proof.
   exists None, [33; 32]. left. exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46].
-  split; [left; reflexivity|reflexivity].
+  split; [do 2 right; left; reflexivity|reflexivity].
 Qed.
 
 (* every pdfTeX_L pass of every document ends compiling with no error, or failing (rc 1, no PDF)
@@ -8476,20 +8476,20 @@ Definition cap_fle_msg : ErrInfo :=  (* "./mem.tex:5: TeX capacity exceeded, sor
 Theorem cap_nl_caperr : CapErr cap_nl_msg.
 Proof.
   exists (Some 61), [33; 32]. left. exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46].
-  split; [left; reflexivity|reflexivity].
+  split; [do 2 right; left; reflexivity|reflexivity].
 Qed.
 
 Theorem cap_nle_caperr : CapErr cap_nle_msg.
 Proof.
   exists (Some 101), [33; 32]. left. exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46].
-  split; [left; reflexivity|reflexivity].
+  split; [do 2 right; left; reflexivity|reflexivity].
 Qed.
 
 Theorem cap_fle_caperr : CapErr cap_fle_msg.
 Proof.
   exists None, [46; 47; 109; 101; 109; 46; 116; 101; 120; 58; 53; 58; 32]. left.
   exists cap_main_memory, [53; 48; 48; 48; 48; 48; 48; 93; 46].
-  split; [left; reflexivity|reflexivity].
+  split; [do 2 right; left; reflexivity|reflexivity].
 Qed.
 
 (* §O (c), VERSION 17, PART 2 (review 16, R16C-1 = R16K-2 LOW; brief §4): READ_FONT_INFO's ROOM ERROR

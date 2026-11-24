@@ -57,11 +57,14 @@
 #                pdftex.web, in or out of AI0c.v's CapErr with why, the bytes of CapErr's
 #                lists and (version 16, part 2) the two printing sites its form rests on,
 #                checked against AI0c.v in every copy and against pdftex.web, byte for byte and
-#                for completeness, where it is found (version 16)
+#                for completeness, where it is found (version 16); since version 17 (review 16,
+#                R16T-1) against AI0c.v's VALUES, by eq_refl Examples generated from it (CapsV.v,
+#                stage 3b), and AI0c.v's cap_ definitions' form on its comment-blanked text
 #   options.allow the option commands the libraries may hold, exactly those in use (version 14)
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
-# statements reach (stage 4a). The log opens with the sha256 of every source file read here.
+# statements reach (stage 4a); since version 17 also Rc.v (no rc file is read, the header's
+# environment) and CapsV.v (CapErr's bytes as Coq values, stage 3b). The log opens with the sha256 of every source file read here.
 # Since version 11 the log also prints coqc's and coqchk's -where (the opam switch's, with the
 # environment that redirects Coq's library unset) and, at stage 4b, one sha256 over the
 # standard library's files that the statements' Coq names come from.
@@ -77,6 +80,19 @@ export PATH=$HOME/.opam/l0-testing/bin:$PATH
 # the plugins come from) are unset; the XDG data directories, which coqc also adds to its
 # load path, are an empty directory; `coqc -where` and `coqchk -where` must be the switch's
 # lib/coq and are printed; stage 4b prints one sha256 over the library's files.
+# Version 17 (review 16, R16T-3): and coqc reads NO RC FILE. coqc 8.18 runs, before every file it
+# compiles, the first readable of $XDG_CONFIG_HOME/coq/coqrc.8.18.0, $XDG_CONFIG_HOME/coq/coqrc
+# (XDG_CONFIG_HOME defaulting to $HOME/.config), $HOME/.coqrc.8.18.0 and $HOME/.coqrc, unless -q
+# is given [M: ~/.cache/lp-ai0c/v17/p6/rc/results.txt, each of the five read without -q and none
+# with it; review 16's ~/.cache/lp-ai0c/review16/trust/rc/], and commands from it reach every
+# compile unseen by stage 1's belts and the option scan. So every coqc call here, in
+# mutants/mutants.sh and in every file generated here passes -q, and XDG_CONFIG_HOME is the same
+# empty directory as the XDG data directories (HOME cannot be: PATH is under it). A file compiled
+# first, before stage 0, Tests an option an rc could set (Printing Width) and must print Coq's
+# default, else the build fails; coqchk has no rc (it runs no vernacular, and takes no -q). The
+# environment items, then: COQLIB,
+# COQCORELIB, COQPATH, OCAMLPATH and OCAMLFIND_CONF unset; XDG_DATA_HOME, XDG_DATA_DIRS and
+# XDG_CONFIG_HOME the empty directory; PATH's coqc and coqchk the switch's; no rc file (-q).
 unset COQLIB COQCORELIB COQPATH OCAMLPATH OCAMLFIND_CONF
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
@@ -84,7 +100,7 @@ AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindi
 tmpd=$(mktemp -d) || exit 1
 trap 'rm -rf $tmpd' EXIT
 mkdir $tmpd/xdg || exit 1
-export XDG_DATA_HOME=$tmpd/xdg XDG_DATA_DIRS=$tmpd/xdg
+export XDG_DATA_HOME=$tmpd/xdg XDG_DATA_DIRS=$tmpd/xdg XDG_CONFIG_HOME=$tmpd/xdg
 for tool in coqc coqchk; do
   ver=$($tool --version | head -1); echo $ver
   [[ $ver == *"version 8.18.0"* ]] || { echo "FAIL: $tool 8.18.0 required"; exit 1; }
@@ -95,6 +111,14 @@ for tool in coqc coqchk; do
   echo "$tool -where $cw"
 done
 cw=$HOME/.opam/l0-testing/lib/coq   # what both printed
+# version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
+# the option's value, which an rc setting it would change
+print -r -- "Test Printing Width." > $tmpd/Rc.v
+rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FAIL: the rc test did not compile"; exit 1; }
+[[ $rco == "Current value of Printing Width is 78" ]] \
+  || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
+[[ -z $(print -l -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
+echo "rc: coqc reads no rc file: -q on every call, XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -176,7 +200,7 @@ else
   echo "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
 fi
 for f in Syntax Values Interp; do
-  ( cd $PSD && coqc -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
+  ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
   echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory)"
 done
 psf=(${(f)"$(cd $PSD && print -l -- *(N))"})
@@ -248,65 +272,6 @@ if [[ ${(F)geh} != ${(F)${grm/#/# }} ]]; then
   echo "FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'"; exit 1
 fi
 echo "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(grep -c '^layout ' twin/errs.txt) layout and $(grep -c '^input ' twin/errs.txt) input-side routines listed as calling an error routine"
-# Version 16 (brief §8; review 15, R15T-2): every site line of twin/errs.txt's layout rows is CITED in
-# AI0c.v's dout prose (Resumable's comment, from "DECISION OUTCOMES, BY DECISION" to the dout field),
-# as l.N or inside a cited range l.A-B (a change file's or pdftex.am's line not counted), so that
-# no error site of a span is left unclassified by (c) or (g); version 15's prose classified five
-# of them nowhere (pop_node's l.24583, pause_for_instructions' l.2284, open_log_file's l.12203,
-# l.12217 and l.12453). In every copy: errs.txt's site lines are committed, and so is AI0c.v.
-# Version 16, part 2 (review 16, R16R-5): and every LAYOUT-CLOSURE block of twin/errs_ch.txt (a row
-# naming "(layout closure") is cited there by its change file's name and a line inside its @x..@z
-# lines (`<file> l.N` or `<file> l.A-B`), so that the change files' sites are classified too.
-cat > $tmpd/errcite.pl <<'PERL'
-use strict; use warnings;
-# Version 17 (brief §2 (b)): Resumable's dstuck field follows dout, so the prose ends at the dout
-# field's line `  dout : Legality -> conf -> DOut conf -> Prop;` (dstuck's own comment, after it, is
-# not dout's prose and counts for nothing here).
-# errcite.pl <AI0c.v> <errs.txt> <errs_ch.txt>: every site line of errs.txt's layout rows is cited
-# in dout's prose (Resumable's comment from "DECISION OUTCOMES, BY DECISION" to the dout field), as
-# l.N or inside a cited range l.A-B; a citation of a change file's or pdftex.am's line is not
-# counted; and every layout-closure block of errs_ch.txt is cited as `<its file> l.N` or
-# `<its file> l.A-B` with A inside its @x..@z lines
-my ($v, $e, $ech) = @ARGV;
-open my $h, '<:raw', $v or exit 2; local $/; my $s = <$h>; close $h;
-my $a = index($s, '(* DECISION OUTCOMES, BY DECISION'); my $b = index($s, "  dout : Legality -> conf -> DOut conf -> Prop;\n");
-($a >= 0 && $b > $a && index($s, '(* DECISION OUTCOMES, BY DECISION', $a + 1) < 0) or do { print "dout's prose not found once\n"; exit 1 };
-my $p = substr($s, $a, $b - $a);
-my (@one, @rng);
-while ($p =~ /((?:tex\.ch|pdftex\.am|\.ch's|\bits)\s+)?l\.([0-9]+)(?:-([0-9]+))?/g) {
-  next if defined $1;
-  if (defined $3) { push @rng, [$2, $3] } else { push @one, $2 }
-}
-my %one = map { $_ => 1 } @one;
-open my $g, '<:raw', $e or exit 2; local $/ = "\n"; my @l = grep { /^layout / } <$g>; close $g;
-my (@sites, @miss);
-for my $r (@l) {
-  my ($rt, $rest) = $r =~ /^layout (\S+) l\.[0-9]+-[0-9]+: (.*)$/ or do { print "an errs.txt layout row of an unexpected form\n"; exit 1 };
-  for my $n ($rest =~ /l\.([0-9]+)/g) {
-    push @sites, "$rt l.$n";
-    next if $one{$n} || grep { $_->[0] <= $n && $n <= $_->[1] } @rng;
-    push @miss, "$rt l.$n";
-  }
-}
-@sites or do { print "no site lines read\n"; exit 1 };
-if (@miss) { print scalar(@miss) . " of " . scalar(@sites) . " site lines not cited: @miss\n"; exit 1 }
-open my $gc, '<:raw', $ech or exit 2; local $/ = "\n"; my @ch = grep { !/^#/ && /\(layout closure/ } <$gc>; close $gc;
-@ch or do { print "no layout-closure block of errs_ch.txt read\n"; exit 1 };
-my @chmiss;
-for my $r (@ch) {
-  my ($file, $xa, $za) = $r =~ /^(\S+) \@x l\.([0-9]+) \@y l\.[0-9]+ \@z l\.([0-9]+)[ :]/ or do { print "an errs_ch.txt row of an unexpected form\n"; exit 1 };
-  my $base = $file =~ s{.*/}{}r;
-  my $hit = 0;
-  while ($p =~ /(?<![A-Za-z0-9_-])\Q$base\E l\.([0-9]+)/g) { $hit = 1 if $1 >= $xa && $1 <= $za }
-  push @chmiss, "$file \@x l.$xa" unless $hit;
-}
-if (@chmiss) { print scalar(@chmiss) . " of " . scalar(@ch) . " layout-closure blocks of errs_ch.txt not cited: @chmiss\n"; exit 1 }
-print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges read), and errs_ch.txt's " . scalar(@ch) . " layout-closure blocks, each cited by its file and a line inside it\n";
-exit 0;
-PERL
-ec=$(perl $tmpd/errcite.pl AI0c.v twin/errs.txt twin/errs_ch.txt); rc=$?
-(( rc == 0 )) || { print -r -- "$ec"; echo "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
-echo "ok twin/errs.txt's $ec"
 # Version 15 (brief §1 (h); review 14, R14P-4): twin/tests.txt, the CHOOSING TESTS of the decision
 # spans that AI0c.v's dout (§3, item (b)) dictates, one line per test, `D<k> l.<n> <the exact text
 # of pdftex.web line n> | <what the decision dictates>`, the tests left to pdfTeX's code marked
@@ -373,41 +338,46 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # byte lists (cap_text, cap_room_text, cap_room_suffix), concatenated in the file's order, and
 # (version 16, part 2; review 16, R16S-2, R16S-4) the `form` lines, the printing sites CapErr's
 # form rests on (print_err's "! ", which CapErr leaves free, and print_char's new-line test, which
-# nl_subst models), which carry no bytes. In every copy: its first line must be byte for byte caps_h below (pdftex.web's pinned
-# sha256 and the counts), its lines exactly caps_n of that form with no line number twice, their
-# keys exactly caps_keys; each `cap_<name>` line's `overflow("<s>"` string must be the bytes of
-# AI0c.v's `Definition cap_<name> : list Z`, each part definition the concatenation of its lines'
-# first strings, the names exactly cap_names' entries, and every `Definition cap_... : list Z` of
-# AI0c.v one of them. Where pdftex.web is found: each text byte for byte pdftex.web's line n, and
-# the `cap_` and `out` lines exactly every line of pdftex.web that holds `overflow("`; elsewhere the
-# last line names twin/caps.txt. Why a site is in or out is prose (AI0c.v §1, dout (f), (g); NOTE.md
-# §6), which nothing checks; caps.txt changed together with caps_keys passes where pdftex.web is not
-# found (the co-located pins' LIMIT below).
+# nl_subst models), which carry no bytes. In every copy: its first line must be byte for byte caps_h
+# below (pdftex.web's pinned sha256 and the counts), its lines exactly caps_n of that form with no
+# line number twice, their keys exactly caps_keys. Where pdftex.web is found: each text byte for
+# byte pdftex.web's line n, and the `cap_` and `out` lines exactly every line of pdftex.web that
+# holds `overflow("`; elsewhere the last line names twin/caps.txt. Why a site is in or out is prose
+# (AI0c.v §1, dout (f), (g); NOTE.md §6), which nothing checks; caps.txt changed together with
+# caps_keys passes where pdftex.web is not found (the co-located pins' LIMIT below).
+# Version 17 (review 16, R16T-1 MEDIUM): AI0c.v's BYTES are compared as COQ VALUES. Version 16's
+# caps.pl read them from AI0c.v's raw source with a regex anchored at column 0, so a
+# Definition-shaped line inside a comment passed as AI0c.v's bytes while the real definition,
+# indented one space, was never read (review 16's p1: CapErr without font_max's overflow, a KILL on
+# a cumulative capacity, ALL OK with pdftex.web found). Now caps.pl reads twin/caps.txt alone and
+# WRITES CapsV.v, which Requires AI0c and states, by eq_refl, for each `cap_<name>` line
+# `AI0c.AI0c.cap_<name> = [<the bytes of its overflow string>]`, for each part definition its
+# lines' strings concatenated in the file's order, and `AI0c.AI0c.cap_names = [<the cap_ lines'
+# byte lists, each name once, in the file's order>]`; stage 3b compiles it against the compiled
+# libraries and fails, naming the Example, if Coq does not accept one. And stage 1 reads decl.pl's
+# comment-blanked AI0c.v: every `Definition cap_...` (any defining command, anywhere) must be
+# `Definition cap_<name> : list Z := [<integers>].` for exactly caps.txt's names and part
+# definitions, or `Definition cap_names : list (list Z) := [<cap_ names>].`, or one of the two
+# cap_-named definitions that are not CapErr's (cap_val, a capacity's value in a store; and
+# cap_ok_sound_stmt, an Obligation's statement), named there.
 caps_n=43
 caps_keys="form:1888 form:1621 part:cap_text:2218 part:cap_room_text:13124 part:cap_room_suffix:13230 part:cap_room_suffix:2029 cap_pool:1322 cap_strings:1333 cap_main_memory:3127 cap_main_memory:3224 cap_strings:12217 cap_font_memory:13527 cap_pdf_mem:15327 cap_font_max:17419 cap_font_mem_size:17446 cap_font_max:17880 cap_font_mem_size:17912 out:1176 out:5030 out:6590 out:6657 out:6792 out:7100 out:7128 out:8202 out:8320 out:8322 out:9137 out:9365 out:15376 out:15663 out:16792 out:16812 out:18288 out:18422 out:26980 out:27073 out:27076 out:27287 out:27460 out:36503 out:38705 out:38961"
 caps_h="# caps, the overflow sites of pdftex.web (sha256 $wsha) and the bytes of AI0c.v's CapErr (version 16): $caps_n lines below, \"<key> l.<n> <the exact text of pdftex.web line n> | <why>\"; 2 \"form\" lines, the printing sites CapErr's form rests on (its free prefix, its new-line substitution), with why; 4 \"part:<definitions>\" lines whose string is part of those definitions' bytes, in order; 11 \"cap_<name>\" lines, the sites of a cumulative capacity CapErr names, whose overflow string is that definition's bytes; 26 \"out\" lines, every other overflow site, with why; build.sh checks this line, the count, the keys and the bytes against AI0c.v in every copy, and each text byte for byte and that every overflow site is listed where pdftex.web with this sha256 is found"
 cat > $tmpd/caps.pl <<'PERL'
 use strict; use warnings;
-# caps.pl <caps.txt> <header> <n> <keys> <AI0c.v> [<pdftex.web>]: exit 0 and one summary line, or 1
-my ($f, $hdr, $n, $keys, $v, $web) = @ARGV;
+# caps.pl <caps.txt> <header> <n> <keys> <CapsV.v> <names out> [<pdftex.web>]: exit 0 and one summary
+# line, or 1. Version 17 (review 16, R16T-1): it reads no Coq source; it writes CapsV.v, the Examples
+# stage 3b compiles, and the file `<names out>`, one line per byte-list definition caps.txt names
+# (`cap <name>` or `part <name>`), which stage 1's form check reads
+my ($f, $hdr, $n, $keys, $cv, $nout, $web) = @ARGV;
 open my $h, '<:raw', $f or exit 2; local $/ = "\n"; my @l = <$h>; close $h;
 (@l && $l[-1] =~ /\n\z/) or do { print "the file does not end with a newline\n"; exit 1 };
 chomp @l;
 $l[0] eq $hdr or do { print "its first line is not the pinned header\n"; exit 1 };
 my @t = @l[1 .. $#l];
 @t == $n or do { printf "%d lines, not %d\n", scalar @t, $n; exit 1 };
-my $src = do { open my $g, '<:raw', $v or exit 2; local $/; <$g> };
-my (%def, %seen, %cat, %named, @k, @w);
-while ($src =~ /^Definition (cap_[a-z_]+) : list Z :=\s*(?:\(\*[^*]*\*\)\s*)?\[([0-9;\s]*)\]\./mg) {
-  my ($nm, $b) = ($1, $2);
-  exists $def{$nm} and do { print "AI0c.v defines $nm twice\n"; exit 1 };
-  $def{$nm} = join '', map { ($_ >= 0 && $_ <= 255) ? chr($_) : do { print "$nm holds $_, not a byte\n"; exit 1 } } grep { length } map { s/\s//gr } split /;/, $b;
-}
-my $ndefs = () = $src =~ /^Definition cap_[a-z_]+ : list Z :=/mg;
-$ndefs == keys %def or do { print "a Definition cap_... : list Z of AI0c.v is not of the form [<bytes>].\n"; exit 1 };
-my ($cn) = $src =~ /^Definition cap_names : list \(list Z\) :=\s*\[([a-z_;\s]*)\]\./m
-  or do { print "AI0c.v has no Definition cap_names : list (list Z) := [...].\n"; exit 1 };
-my @cn = grep { length } map { s/\s//gr } split /;/, $cn;
+my (%seen, %cat, @catord, %named, @nameord, %nbytes, @ex, @k, @w);
+my $bytes = sub { join '; ', map { ord } split //, $_[0] };
 if (defined $web) { open my $g, '<:raw', $web or exit 2; local $/ = "\n"; @w = <$g>; close $g; chomp @w; }
 for my $i (0 .. $#t) {
   my ($key, $ln, $txt, $why) = $t[$i] =~ /^(\S+) l\.([1-9][0-9]*) (.*) \| ([^|]+)\z/s
@@ -417,13 +387,15 @@ for my $i (0 .. $#t) {
   if ($key =~ /^cap_[a-z_]+\z/) {
     my @s = $txt =~ /overflow\("([^"]*)"/g;
     @s == 1 or do { printf "line %d: not one overflow(\"...\") string\n", $i + 2; exit 1 };
-    exists $def{$key} or do { print "AI0c.v defines no $key\n"; exit 1 };
-    $def{$key} eq $s[0] or do { printf "line %d: AI0c.v's %s is not the bytes of \"%s\"\n", $i + 2, $key, $s[0]; exit 1 };
+    length $s[0] or do { printf "line %d: an empty overflow string\n", $i + 2; exit 1 };
+    if (exists $nbytes{$key}) { $nbytes{$key} eq $s[0] or do { printf "line %d: %s's string differs from its earlier line's\n", $i + 2, $key; exit 1 } }
+    else { $nbytes{$key} = $s[0]; push @nameord, $key }
+    push @ex, "Example caps_${key}_l$ln : AI0c.AI0c.$key = [" . $bytes->($s[0]) . "] := eq_refl.";
     $named{$key} = 1;
   } elsif ($key =~ /^part:(cap_[a-z_]+(?:,cap_[a-z_]+)*)\z/) {
     my @ds = split /,/, $1;
     my ($lit) = $txt =~ /"([^"]*)"/ or do { printf "line %d: no string\n", $i + 2; exit 1 };
-    $cat{$_} .= $lit for @ds;
+    for (@ds) { push @catord, $_ unless exists $cat{$_}; $cat{$_} .= $lit }
   } elsif ($key ne 'out' && $key ne 'form') { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
   if (defined $web) {
     ($ln <= @w && $txt eq $w[$ln - 1]) or do { printf "line %d: its text is not pdftex.web's l.%d\n", $i + 2, $ln; exit 1 };
@@ -434,31 +406,33 @@ for my $i (0 .. $#t) {
   ($i <= $#pk && $k[$i] eq $pk[$i]) or do { printf "line %d's key is %s, not the pinned %s\n", $i + 2, $k[$i], $pk[$i] // 'none'; exit 1 };
 }
 @pk == @t or do { printf "%d pinned keys, %d lines\n", scalar @pk, scalar @t; exit 1 };
-for my $d (sort keys %cat) {
-  exists $def{$d} or do { print "AI0c.v defines no $d\n"; exit 1 };
-  $def{$d} eq $cat{$d} or do { print "AI0c.v's $d is not the bytes of its part lines, \"$cat{$d}\"\n"; exit 1 };
-}
-my %cnh; for (@cn) { $cnh{$_}++ and do { print "cap_names lists $_ twice\n"; exit 1 } }
-join(' ', sort keys %cnh) eq join(' ', sort keys %named) or do { print "cap_names is not exactly the cap_<name> lines' definitions\n"; exit 1 };
-for my $d (sort keys %def) { exists $named{$d} or exists $cat{$d} or do { print "AI0c.v's $d is checked by no line\n"; exit 1 } }
+for my $d (@catord) { exists $named{$d} and do { print "$d is both a cap_ line's name and a part definition\n"; exit 1 } }
+(@nameord && @catord) or do { print "no cap_ line or no part line\n"; exit 1 };
+push @ex, "Example caps_part_$_ : AI0c.AI0c.$_ = [" . $bytes->($cat{$_}) . "] := eq_refl." for @catord;
+push @ex, "Example caps_cap_names : AI0c.AI0c.cap_names = [" . join('; ', map { "[" . $bytes->($nbytes{$_}) . "]" } @nameord) . "] := eq_refl.";
+open my $o, '>', $cv or exit 2;
+print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values *)\n",
+  "From Coq Require Import ZArith List.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n", map { "$_\n" } @ex;
+close $o or exit 2;
+open my $no, '>', $nout or exit 2; print $no "cap $_\n" for @nameord; print $no "part $_\n" for @catord; close $no or exit 2;
 if (defined $web) {
   my @ov = grep { $w[$_ - 1] =~ /overflow\("/ } 1 .. @w;
   my %ls = map { /^(?:cap_[a-z_]+|out) l\.([0-9]+) / ? ($1 => 1) : () } @t;
   join(' ', @ov) eq join(' ', sort { $a <=> $b } keys %ls) or do { print "the cap_ and out lines are not exactly pdftex.web's " . scalar(@ov) . " overflow sites\n"; exit 1 };
   print "$n texts, each byte for byte pdftex.web's line; its " . scalar(@ov) . " cap_ and out lines exactly pdftex.web's overflow sites\n";
 } else {
-  print "$n lines, their keys the pinned sequence; " . scalar(keys %named) . " capacity names and " . scalar(keys %cat) . " other byte lists, each AI0c.v's bytes, cap_names exactly the names\n";
+  print "$n lines, their keys the pinned sequence; " . scalar(@nameord) . " capacity names and " . scalar(@catord) . " other byte lists, written as " . scalar(@ex) . " Coq Examples (CapsV.v, compiled at stage 3b)\n";
 }
 exit 0;
 PERL
-ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" AI0c.v); rc=$?
-(( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt (its header, count, form, keys or AI0c.v's CapErr bytes; rc $rc)"; exit 1; }
+ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.v $tmpd/caps.names); rc=$?
+(( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt (its header, count, form or keys; rc $rc)"; exit 1; }
 echo "ok twin/caps.txt: its first line names pdftex.web's pinned sha256; $ct"
 if [[ -f $web && $(sha256 $web) == $wsha ]]; then
   tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d "$tests_keys" $web); rc=$?
   (( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt is not pdftex.web's lines (rc $rc)"; exit 1; }
   echo "ok twin/tests.txt's $tt"
-  ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" AI0c.v $web); rc=$?
+  ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.web $tmpd/caps.names.web $web); rc=$?
   (( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc $rc)"; exit 1; }
   echo "ok twin/caps.txt's $ct"
   gs=$(python3 -I twin/gscan.py $web $tmpd/gscan 2>&1); rc=$?
@@ -494,7 +468,7 @@ fi
 echo "gscan: LIMIT (NOTE §7): the scan and twin/errs.txt read pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand; the change files' error sites in the spans' closures listed by hand in twin/errs_ch.txt, which nothing checks), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
 echo "gscan: LIMIT (NOTE §7): twin/G.roots, twin/gscan.py and twin/G.txt changed together pass, and so do twin/errs.txt and twin/precision_check.py (co-located pins; their sha256 lines show it)"
 echo "tests: LIMIT (NOTE §7): twin/tests.txt changed together with build.sh's pinned counts and keys passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)"
-echo "caps: LIMIT (NOTE §7): twin/caps.txt changed together with build.sh's pinned counts and keys, or with AI0c.v's CapErr bytes, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)"
+echo "caps: LIMIT (NOTE §7): twin/caps.txt changed (with build.sh's pinned counts and keys where its lines or keys change) together with AI0c.v's CapErr bytes and Check.v's pins of them, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)"
 # Version 14, part 2a (brief §2): the capacities clause of Resumable's dout (AI0c.v §3) is trusted,
 # not checked: an outcome of a decision span that overflows where pdfTeX's own does not. Version 15
 # (brief §1 (g); review 14, R14K-5): only AI-5's four capacities are trusted out; every other
@@ -529,7 +503,7 @@ echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictate
 # (R17S-1 MEDIUM) the continuation's absurd box with it: the class (i) rule stops at the span.
 echo "dstuck: LIMIT (NOTE §5, §6): dstuck (AI0c.v §3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span: a layout whose enclosing \\\\vbox, packed after the call's return, sums past 2^31 sp (an every-breakpoint layout of about 2731 lines at a 12pt \\\\baselineskip, framed, mdframed or a breakable tcolorbox holding a few pages of prose) leaves pdfTeX's own continuation Stuck, so LTwinsHalt fails and the document has no PASS at either legality, GRAY where its own layout compiles (review 17's R17S-1; the owner's item)"
 for f in $FILES Check; do
-  coqc -Q $PSD PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
+  coqc -q -Q $PSD PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
   echo "ok $f.v"
 done
 
@@ -608,6 +582,133 @@ mkdir $tmpd/blank || exit 1
 perl $tmpd/decl.pl $tmpd/blank $SRCS; rc=$?
 if (( rc == 1 )); then echo "FAIL: a forbidden command (a := in a record, class or inductive declaration other than its own: a manifest field or a let binder)"; exit 1; fi
 if (( rc != 0 )); then echo "FAIL: the declaration scan could not run (rc $rc)"; exit 1; fi
+# Version 17 (brief §3; review 16, R16T-1): THE SWEEP of every check here and in mutants/mutants.sh
+# that reads Coq source, for a regex over the raw text (comments included) or anchored at column 0:
+#   - caps.pl (stage 0): CONVERTED. It reads twin/caps.txt alone; AI0c.v's bytes are Coq values
+#     (stage 3b), and the form check below reads the blanked text, matched anywhere.
+#   - errcite.pl (moved here, stage 1): dout's prose IS a comment, so its citations are read raw;
+#     its two anchors are CONVERTED to the blanked text (the start inside a comment, the end the
+#     dout field as code), with R16T-2's range rule.
+#   - stage 1's grep belts (raw, line by line): SAFE. Each refuses a match, so reading comments too
+#     only adds refusals; none is anchored (each keyword is matched after a non-letter or at a
+#     line's start, and before a non-letter or its end); a comment or a newline splits no token, so
+#     every keyword token of the blanked text is one of the raw text; what a line-based grep misses
+#     (a keyword and its object on two lines, a comment between them) belt0 reads on the blanked text.
+#   - decl.pl (the lexer itself), belt0 and the option scan (the blanked text, matched anywhere),
+#     checkv.pl (Check.v with its comments stripped as Coq lexes them, parsed as a whole): SAFE.
+#   - stage 4's primitive whitelist (Coq's PrimInt63.v, PrimFloat.v and PArray.v, read raw with
+#     `^Primitive`, `^Module`, `^End`): CONVERTED to decl.pl's blanked copies, matched anywhere as
+#     tokens (a comment line beginning "Primitive array_ext" added the axiom to the whitelist).
+#   - the generated files (Stand.v, Loc.v, Alias.v, Reach.v, PSLib.v, LibAll.v, Lib.v, Scheme.v,
+#     the audit, CapsV.v, Rc.v): written here, never read as source; LoopTable.v's `^Example
+#     loop_table_ok` (mutants.sh): SAFE, LoopTable.v being byte for byte the generator's output.
+#   - mutants.sh: its mutations' "did not apply" test, the Example naming a refusal, the "test not
+#     removed" test and RefuteM*.v's `^Proof.` line: CONVERTED to decl.pl's blanked text (build.sh
+#     passes $tmpd/decl.pl), matched anywhere; its mutations and test removals themselves stay raw
+#     edits, each checked on the blanked text afterwards.
+# Version 16 (brief §8; review 15, R15T-2): every site line of twin/errs.txt's layout rows is CITED in
+# AI0c.v's dout prose (Resumable's comment, from "DECISION OUTCOMES, BY DECISION" to the dout field),
+# as l.N or inside a cited range l.A-B (a change file's or pdftex.am's line not counted), so that
+# no error site of a span is left unclassified by (c) or (g); version 15's prose classified five
+# of them nowhere (pop_node's l.24583, pause_for_instructions' l.2284, open_log_file's l.12203,
+# l.12217 and l.12453). In every copy: errs.txt's site lines are committed, and so is AI0c.v.
+# Version 16, part 2 (review 16, R16R-5): and every LAYOUT-CLOSURE block of twin/errs_ch.txt (a row
+# naming "(layout closure") is cited there by its change file's name and a line inside its @x..@z
+# lines (`<file> l.N` or `<file> l.A-B`), so that the change files' sites are classified too.
+# Version 17 (review 16, R16T-1's sweep; R16T-2): the check runs at stage 1, after decl.pl, and reads
+# the comment-blanked AI0c.v too. dout's prose is a comment, so its citations are read from the raw
+# text, but the region's ANCHORS are checked on the blanked text: the start "(* DECISION OUTCOMES, BY
+# DECISION" must occur once in the raw text and lie inside a comment (blank in the blanked text), and
+# the end must be the dout field's line as CODE, the only occurrence of `  dout : Legality -> conf ->
+# DOut conf -> Prop;` in the blanked text (version 16 took its first occurrence in the raw text, so a
+# comment holding that line, with the field written otherwise, moved the region's end past later
+# prose). And (R16T-2) a range l.A-B counts only when it is at most 15 lines wide (B-A+1 <= 15):
+# version 16 counted any range, so a classification deleted and replaced by one broad range passed
+# (review 16's p2, "l.24500-24700"); the number of sites a counted range alone covers is printed.
+cat > $tmpd/errcite.pl <<'PERL'
+use strict; use warnings;
+# errcite.pl <AI0c.v> <its blanked text> <errs.txt> <errs_ch.txt>: every site line of errs.txt's
+# layout rows is cited in dout's prose (Resumable's comment from "DECISION OUTCOMES, BY DECISION" to
+# the dout field), as l.N or inside a cited range l.A-B at most 15 lines wide; a citation of a change
+# file's or pdftex.am's line is not counted; and every layout-closure block of errs_ch.txt is cited
+# as `<its file> l.N` or `<its file> l.A-B` with A inside its @x..@z lines. Version 17 (brief §2 (b)):
+# Resumable's dstuck field follows dout, so the prose ends at the dout field's line (dstuck's own
+# comment, after it, is not dout's prose and counts for nothing here). Version 17 (R16T-1's sweep):
+# the start lies in a comment and the end is code, both read on the blanked text.
+my ($v, $vb, $e, $ech) = @ARGV;
+open my $h, '<:raw', $v or exit 2; local $/; my $s = <$h>; close $h;
+open my $hb, '<:raw', $vb or exit 2; my $t = <$hb>; close $hb;
+length($s) == length($t) or do { print "the blanked text is not as long as AI0c.v\n"; exit 1 };
+my $sm = '(* DECISION OUTCOMES, BY DECISION'; my $em = "  dout : Legality -> conf -> DOut conf -> Prop;\n";
+my $a = index($s, $sm); my $b = index($t, $em);
+($a >= 0 && index($s, $sm, $a + 1) < 0) or do { print "dout's prose not found once\n"; exit 1 };
+substr($t, $a, length $sm) =~ /\A *\z/ or do { print "dout's prose's start is not inside a comment\n"; exit 1 };
+($b > $a && index($t, $em, $b + 1) < 0) or do { print "the dout field is not once code after dout's prose\n"; exit 1 };
+substr($s, $b, length $em) eq $em or do { print "the dout field's line is not AI0c.v's\n"; exit 1 };
+my $p = substr($s, $a, $b - $a);
+my (@one, @rng, @wide);
+while ($p =~ /((?:tex\.ch|pdftex\.am|\.ch's|\bits)\s+)?l\.([0-9]+)(?:-([0-9]+))?/g) {
+  next if defined $1;
+  if (defined $3) { if ($3 >= $2 && $3 - $2 + 1 <= 15) { push @rng, [$2, $3] } else { push @wide, "l.$2-$3" } } else { push @one, $2 }
+}
+my %one = map { $_ => 1 } @one;
+open my $g, '<:raw', $e or exit 2; local $/ = "\n"; my @l = grep { /^layout / } <$g>; close $g;
+my (@sites, @miss); my $byr = 0;
+for my $r (@l) {
+  my ($rt, $rest) = $r =~ /^layout (\S+) l\.[0-9]+-[0-9]+: (.*)$/ or do { print "an errs.txt layout row of an unexpected form\n"; exit 1 };
+  for my $n ($rest =~ /l\.([0-9]+)/g) {
+    push @sites, "$rt l.$n";
+    next if $one{$n};
+    if (grep { $_->[0] <= $n && $n <= $_->[1] } @rng) { $byr++; next }
+    push @miss, "$rt l.$n";
+  }
+}
+@sites or do { print "no site lines read\n"; exit 1 };
+if (@miss) { print scalar(@miss) . " of " . scalar(@sites) . " site lines not cited: @miss\n"; exit 1 }
+open my $gc, '<:raw', $ech or exit 2; local $/ = "\n"; my @ch = grep { !/^#/ && /\(layout closure/ } <$gc>; close $gc;
+@ch or do { print "no layout-closure block of errs_ch.txt read\n"; exit 1 };
+my @chmiss;
+for my $r (@ch) {
+  my ($file, $xa, $za) = $r =~ /^(\S+) \@x l\.([0-9]+) \@y l\.[0-9]+ \@z l\.([0-9]+)[ :]/ or do { print "an errs_ch.txt row of an unexpected form\n"; exit 1 };
+  my $base = $file =~ s{.*/}{}r;
+  my $hit = 0;
+  while ($p =~ /(?<![A-Za-z0-9_-])\Q$base\E l\.([0-9]+)/g) { $hit = 1 if $1 >= $xa && $1 <= $za }
+  push @chmiss, "$file \@x l.$xa" unless $hit;
+}
+if (@chmiss) { print scalar(@chmiss) . " of " . scalar(@ch) . " layout-closure blocks of errs_ch.txt not cited: @chmiss\n"; exit 1 }
+print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges at most 15 lines wide read, " . scalar(@wide) . " wider ranges not counted; $byr sites cited by a range alone), and errs_ch.txt's " . scalar(@ch) . " layout-closure blocks, each cited by its file and a line inside it\n";
+exit 0;
+PERL
+ec=$(perl $tmpd/errcite.pl AI0c.v $tmpd/blank/AI0c.v twin/errs.txt twin/errs_ch.txt); rc=$?
+(( rc == 0 )) || { print -r -- "$ec"; echo "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
+echo "ok twin/errs.txt's $ec"
+# Version 17 (brief §3; review 16, R16T-1): the form of AI0c.v's cap_ definitions, on decl.pl's
+# comment-blanked text, matched anywhere (no column anchor): every defining command of a cap_ name is
+# a byte list `Definition cap_<name> : list Z := [<integers>].` of a name twin/caps.txt's lines give
+# (caps.pl's caps.names, each defined once, all of them), `Definition cap_names : list (list Z) :=
+# [<cap_ names>].`, or cap_val or cap_ok_sound_stmt, the two cap_-named definitions that are not
+# CapErr's (a capacity's value in a store, §4; an Obligation's statement, §10); their VALUES are stage
+# 3b's
+cf=$(perl -e 'my ($b, $nf) = @ARGV; open my $h, "<", $b or exit 2; local $/; my $t = <$h>; close $h;
+  open my $g, "<", $nf or exit 2; my @nl = split /\n/, <$g>; close $g;
+  my %want = map { (split / /)[1] => 1 } @nl; my %exempt = (cap_val => 1, cap_ok_sound_stmt => 1);
+  my (%got, $names, @bad);
+  while ($t =~ /(?<![A-Za-z0-9_\x27.])(?:Definition|Fixpoint|CoFixpoint|Let|Example|Lemma|Theorem|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance)\s+(cap_[A-Za-z0-9_\x27]*)/g) {
+    my ($nm, $at) = ($1, $-[0]); my $rest = substr($t, $at);
+    my $ln = 1 + (() = substr($t, 0, $at) =~ /\n/g);
+    if ($rest =~ /\ADefinition\s+\Q$nm\E\s*:\s*list\s+Z\s*:=\s*\[\s*[0-9]+(?:\s*;\s*[0-9]+)*\s*\]\s*\.(?=\s)/ && $want{$nm}) {
+      $got{$nm}++ and push @bad, "l.$ln: $nm defined twice";
+    } elsif ($nm eq "cap_names" && $rest =~ /\ADefinition\s+cap_names\s*:\s*list\s*\(\s*list\s+Z\s*\)\s*:=\s*\[\s*cap_[a-z_]+(?:\s*;\s*cap_[a-z_]+)*\s*\]\s*\.(?=\s)/) {
+      $names++ and push @bad, "l.$ln: cap_names defined twice";
+    } elsif ($exempt{$nm} && $rest =~ /\ADefinition\s+\Q$nm\E\s/) { $exempt{$nm} = 2 }
+    else { (my $m = substr($rest, 0, 90)) =~ s/\s+/ /g; push @bad, "l.$ln: $m" }
+  }
+  for (sort keys %want) { $got{$_} or push @bad, "no Definition $_ : list Z := [<integers>]." }
+  $names or push @bad, "no Definition cap_names : list (list Z) := [<cap_ names>].";
+  if (@bad) { print "$_\n" for @bad; exit 1 }
+  print scalar(keys %got) . " byte lists and cap_names\n"; exit 0' -- $tmpd/blank/AI0c.v $tmpd/caps.names); rc=$?
+(( rc == 0 )) || { print -r -- "$cf" | head -5; echo "FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc $rc)"; exit 1; }
+echo "caps: AI0c.v's cap_ definitions on the comment-blanked text, matched anywhere: $cf, each of the bracketed form, for exactly twin/caps.txt's names and part definitions (and cap_val, cap_ok_sound_stmt, not CapErr's); their values are stage 3b's"
 # version 13, part 3 (review 12, R12T-1): the eliminator-name and Local belts again, on the
 # blanked text, where a comment is the blank Coq lexes it as and a match may span lines, so
 # `Definition (**) X_ind`, `Local (**) Definition` and a newline after the keyword are seen
@@ -924,7 +1025,7 @@ nind=$(print -r -- "$cv" | sed -n 's/^I //p')
 lv=$tmpd/Loc.v
 print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
 for q in $cheads $cnames; do print "Locate $q." >> $lv; done
-lo=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c Loc.v 2>&1) \
+lo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Loc.v 2>&1) \
   || { print -r -- "$lo" | tail -3; echo "FAIL: Check.v's Locate did not compile"; exit 1; }
 lol=(${(f)lo})
 (( ${#lol} == ${#cheads} + ${#cnames} )) \
@@ -938,7 +1039,7 @@ for q in $cheads $cnames; do
   fi
 done
 # each statement elaborated alone (Stand.v); a failure names the binding at Coq's error line
-st=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c Stand.v 2>&1); rc=$?
+st=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Stand.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$st" | sed -n 's/^File "[^"]*Stand\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=$(print -r -- "$cv" | awk -v l="$eln" '$1 == "M" && l != "" && $2 <= l+0 && l+0 <= $3 { print $4 " " $5; exit }')
@@ -983,7 +1084,7 @@ Ltac2 kind (c : constr) : string :=
   for a in $al; do
     print -r -- "Ltac2 Eval Message.print (Message.of_string (String.concat \"\" [\"K \"; kind constr:(@${a#* }); \" $a\"]))." >> $tmpd/Alias.v
   done
-  ao=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c Alias.v 2>&1) \
+  ao=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Alias.v 2>&1) \
     || { print -r -- "$ao" | tail -3; echo "FAIL: Check.v's aliases could not be classified"; exit 1; }
   ak=(${(M)${(f)ao}:#K *})
   (( ${#ak} == ${#al} )) || { print -r -- "$ao" | head -5; echo "FAIL: ${#ak} alias kinds for ${#al} aliases"; exit 1; }
@@ -994,6 +1095,24 @@ Ltac2 kind (c : constr) : string :=
   done
 fi
 echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pins, ${gl[2]} edges, no cycle; ${#al} aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive${ak:+ (${(j:, :)${ak[@]#K }})}"
+
+# 3b. CapErr's bytes as COQ VALUES (version 17; brief §3; review 16, R16T-1 MEDIUM). caps.pl wrote
+#    CapsV.v from twin/caps.txt alone (stage 0): one eq_refl Example per cap_ line, one per part
+#    definition and one for cap_names in caps.txt's order. Coq must accept every one against the
+#    compiled AI0c library; a refusal names the Example and so the caps.txt line. What is compared is
+#    the definitions' values as Coq holds them, whatever their source text says or wherever a
+#    comment holds a Definition-shaped line.
+nce=$(grep -c '^Example caps_' $tmpd/CapsV.v)
+cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c CapsV.v 2>&1); rc=$?
+if (( rc != 0 )); then
+  eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
+  who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
+  print -r -- "$cvo" | grep -v '^Warning' | head -4
+  echo "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
+fi
+[[ -z $cvo ]] || { print -r -- "$cvo" | head -3; echo "FAIL: CapsV.v printed output"; exit 1; }
+(( nce >= 10 )) || { echo "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
+echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v) cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
 
 # 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
 #    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of
@@ -1181,7 +1300,7 @@ pb=(${(f)"$(print -r -- "$cv" | sed -n 's/^P //p')"})
   print 'Ltac2 Eval say (String.concat " " ["ROOTS"; Message.to_string (Message.of_int (List.length (rootsT ()))); Message.to_string (Message.of_int (List.length (rootsP ())))]).'
   print 'Ltac2 Eval let s := bfs "A " (stmts (rootsT ()) []) [] in (say "A END"; let _ := bfs "B " (stmts (rootsP ()) []) s in say "B END").'
   for f in $FILES; do print "Search is:Field inside AI0c.$f."; done } >> $rv
-ro=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c Reach.v 2>&1) \
+ro=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Reach.v 2>&1) \
   || { print -r -- "$ro" | grep -v '^Warning' | tail -5; echo "FAIL: the reachability search did not compile"; exit 1; }
 [[ $(print -r -- "$ro" | grep '^ROOTS ') == "ROOTS ${#tb} ${#pb}" ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
   || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over ${#tb} + ${#pb} roots"; exit 1; }
@@ -1199,7 +1318,7 @@ bad=(${outs:#(PS|Coq).*})
 # PS.Interp, h2.sha256's three; the libraries are printed
 print -r -- "From AI0c Require ${FILES[*]} Check.
 Print Libraries." > $tmpd/PSLib.v
-pl=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; echo "FAIL: Print Libraries after the statements' libraries"; exit 1; }
+pl=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; echo "FAIL: Print Libraries after the statements' libraries"; exit 1; }
 [[ ${${(f)pl}[1]} == "Loaded library files: " ]] || { print -r -- "$pl" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
 psl=(${(M)${(f)"$(print -r -- "$pl" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"}:#PS.*})
 psout=(${(M)outs:#PS.*}); pslib=(); psbad=()
@@ -1240,7 +1359,7 @@ fi
 for l in $libok; do (( ${alll[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loads with the statements'"; exit 1; }; done
 (( ${#libcoq} >= 1 )) || { echo "FAIL: Coq loads none of its own libraries with the statements'"; exit 1; }
 { print -r -- "From AI0c Require ${FILES[*]} Check."; for l in $libcoq; do print -r -- "Locate Library $l."; done } > $tmpd/LibAll.v
-la=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
+la=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
 export LIBCOQ=${(F)libcoq}
 lvo=(${(f)"$(print -r -- "$la" | perl -0ne 'my @l = split /\n/, $ENV{LIBCOQ};
   my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
@@ -1301,13 +1420,13 @@ for q in $cq; do
 done
 libs=(${(ou)libs})
 { print -r -- "Require ${libs[*]}."; print -r -- "Print Libraries." } > $tmpd/Lib.v
-lb=$(cd $tmpd && coqc Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: the reached libraries do not load"; exit 1; }
+lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: the reached libraries do not load"; exit 1; }
 [[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
 loaded=(${(f)"$(print -r -- "$lb" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
 (( ${#loaded} == ${#${(f)lb}} - 1 && ${#loaded} >= ${#libs} )) || { echo "FAIL: Print Libraries listed ${#loaded} libraries in $(( ${#${(f)lb}} - 1 )) lines"; exit 1; }
 for l in $libs; do (( ${loaded[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loaded"; exit 1; }; done
 { print -r -- "Require ${loaded[*]}."; for l in $loaded; do print -r -- "Locate Library $l."; done } > $tmpd/Lib.v
-lb=$(cd $tmpd && coqc Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: Locate Library"; exit 1; }
+lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: Locate Library"; exit 1; }
 export LOADED=${(F)loaded}
 # each answer is `<lib> has been loaded from file <path>`, however Coq breaks its lines; the
 # libraries in the order asked, and nothing else in the output
@@ -1360,7 +1479,7 @@ sv=$tmpd/Scheme.v
     print "Scheme S${k}_m := Minimality for $q Sort Prop."
     print "Ltac2 Eval chk \"$q\" '@$q '@${q}_ind '@S${k}_d '@S${k}_m."
   done } > $sv
-so=$(cd $tmpd && coqc -Q $PSD PS -Q $here AI0c Scheme.v 2>&1); rc=$?
+so=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Scheme.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$so" | sed -n 's/^File "[^"]*Scheme\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   print -r -- "$so" | grep -v '^Warning' | head -6
@@ -1387,14 +1506,21 @@ echo "schemes: each of the ${#aind} inductives and records the statements reach 
 #    Since version 12 (review 11, R11T-1): Check's Search entries must be exactly the
 #    bindings checkv.pl parsed at stage 3, both ways, and a constant that is only one of
 #    them is named.
+# version 17 (brief §3's sweep): the three files are read on decl.pl's comment-blanked copies, and
+# Module, End and Primitive are matched anywhere as tokens (version 16 read the raw text, a line
+# anchored at column 0, so a comment line "Primitive <axiom> ..." whitelisted that axiom)
+mkdir -p $tmpd/prim/Numbers/Cyclic/Int63 $tmpd/prim/Floats $tmpd/prim/Array $tmpd/primb/Numbers/Cyclic/Int63 $tmpd/primb/Floats $tmpd/primb/Array || exit 1
+for spec in Numbers/Cyclic/Int63/PrimInt63 Floats/PrimFloat Array/PArray; do cp $TH/$spec.v $tmpd/prim/$spec.v || exit 1; done
+( cd $tmpd/prim && perl $tmpd/decl.pl $tmpd/primb Numbers/Cyclic/Int63/PrimInt63.v Floats/PrimFloat.v Array/PArray.v >/dev/null ); rc=$?
+(( rc == 0 || rc == 1 )) || { echo "FAIL: the primitive files could not be blanked (rc $rc)"; exit 1; }
 wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt63 \
                  Floats/PrimFloat:Coq.Floats.PrimFloat Array/PArray:Coq.Array.PArray; do
-  awk -v base=${spec#*:} '
-    /^Module (Import |Export )?[A-Za-z0-9_]+\.$/ { m[++d] = $NF; sub(/\.$/, "", m[d]); next }
-    /^End [A-Za-z0-9_]+\.$/ { d--; next }
-    /^Primitive [A-Za-z0-9_'"'"']+/ { q = base; for (i = 1; i <= d; i++) q = q "." m[i];
-                                     print q "." $2 }' $TH/${spec%%:*}.v
+  perl -e 'my ($f, $base) = @ARGV; open my $h, "<", $f or exit 2; local $/; my $t = <$h>; close $h; my @m;
+    while ($t =~ /(?<![A-Za-z0-9_\x27.])(?:Module\s+(?:(?:Import|Export)\s+)?([A-Za-z0-9_\x27]+)\s*\.|End\s+([A-Za-z0-9_\x27]+)\s*\.|Primitive\s+([A-Za-z0-9_\x27]+))/g) {
+      if (defined $1) { push @m, $1 } elsif (defined $2) { @m && $m[-1] eq $2 or exit 3; pop @m } else { print join(".", $base, @m, $3), "\n" } }
+    @m and exit 3' -- $tmpd/primb/${spec%%:*}.v ${spec#*:} || echo "BAD $spec"
 done | sort -u)
+[[ $wl != *BAD* ]] || { echo "FAIL: the primitive files' Module and End do not nest"; exit 1; }
 nwl=$(print -r -- "$wl" | grep -c .)
 (( nwl >= 50 )) || { echo "FAIL: the primitive whitelist has $nwl names"; exit 1; }
 audit=_audit.v
@@ -1404,7 +1530,7 @@ for f in $AUD; do
     print 'Remove Search Blacklist "Private_" "_subproof" "_subterm".'
     print "Print Table Search Blacklist."
     print "Search _ inside AI0c.$f." } > $audit
-  so=$(coqc -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$so" | tail -3; echo "FAIL: Search $f"; exit 1; }
+  so=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$so" | tail -3; echo "FAIL: Search $f"; exit 1; }
   bl=$(print -r -- "$so" | head -1)
   [[ $bl == "Current search blacklist :  is empty." ]] || { print -r -- "$bl"; echo "FAIL: the search blacklist is not empty"; exit 1; }
   entries=$(print -r -- "$so" | tail -n +2 | grep -v '^ ' | grep -v '^$')
@@ -1436,7 +1562,7 @@ names+=($cheads $cnames)
 n=${#names}
 print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for name in $names; do print "Print Assumptions $name." >> $audit; done
-out=$(coqc -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
+out=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
 blocks=$(print -r -- "$out" | grep -cE '^(Closed under the global context|Axioms:)$')
 closed=$(print -r -- "$out" | grep -c '^Closed under the global context$')
 heads=$(print -r -- "$out" | grep -v '^ ' | grep -vE '^(Closed under the global context|Axioms:)$')
@@ -1446,7 +1572,7 @@ used=$(print -r -- "$heads" | sed 's/ :.*//' | grep . | sort -u)
 nused=$(print -r -- "$used" | grep -c .)
 print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for a in ${(f)used}; do print "About $a." >> $audit; done
-loc=$(coqc -Q $PSD PS -Q . AI0c $audit 2>&1)
+loc=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1)
 rm -f _audit.* ._audit.aux
 res=$(print -r -- "$loc" | grep '^Expands to: ' | sed 's/^Expands to: //')
 nres=$(print -r -- "$res" | grep -c .)
@@ -1459,5 +1585,5 @@ echo "audit: $nsearch constants in the ${#AUD} libraries and Check.v's $(( n - n
 
 # 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.
-mutants/mutants.sh $PSD || { echo "FAIL: mutants"; exit 1; }
+mutants/mutants.sh $PSD $tmpd/decl.pl || { echo "FAIL: mutants"; exit 1; }
 if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi

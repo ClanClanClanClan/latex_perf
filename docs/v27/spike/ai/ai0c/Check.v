@@ -15729,8 +15729,8 @@ Definition cap_pdf_mem_eq :
   := eq_refl.
 Definition cap_names_eq :
   @AI0c.AI0c.cap_names =
-  ([AI0c.AI0c.cap_main_memory; AI0c.AI0c.cap_pool; AI0c.AI0c.cap_strings; AI0c.AI0c.cap_font_memory;
-    AI0c.AI0c.cap_font_max; AI0c.AI0c.cap_font_mem_size; AI0c.AI0c.cap_pdf_mem])
+  ([AI0c.AI0c.cap_pool; AI0c.AI0c.cap_strings; AI0c.AI0c.cap_main_memory; AI0c.AI0c.cap_font_memory;
+    AI0c.AI0c.cap_pdf_mem; AI0c.AI0c.cap_font_max; AI0c.AI0c.cap_font_mem_size])
   := eq_refl.
 Definition cap_room_suffix_eq :
   @AI0c.AI0c.cap_room_suffix =

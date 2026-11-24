@@ -36,20 +36,48 @@
 # loop_rel_agrees_stmt's premise, now StatesTriple, for their toys.
 # Version 15 (review 14, R14T-1): PS is the directory build.sh passes as $1, its fresh copy of
 # h2.sha256's three files compiled alone (build.sh stage 0), never h2/coq itself.
+# Version 17 (review 16, R16T-1's sweep; R16T-3): build.sh passes its decl.pl as $2, and every test
+# below that reads Coq source reads decl.pl's comment-blanked text, matched anywhere: whether a
+# mutation changed the CODE (version 16 compared the raw files, so a mutation that hit a comment
+# copy of its pattern "applied"), which Example or Theorem holds a refusal's line (version 16 took
+# the last `^Example|^Theorem` line, raw), whether a test was left after the removal (`^Example`,
+# raw) and where RefuteM*.v's proof begins (its first `^Proof.` line, raw, so a comment line
+# "Proof." early in the file made a refusal in the statement count as one inside the proof). The
+# mutations and the test removals themselves are raw edits, checked so afterwards. Every coqc call
+# passes -q (no rc file; build.sh's header).
 set -u
 here=${0:a:h}
 PSD=${1:-}
+DECL=${2:-}
 [[ -n $PSD && $PSD == /* && -f $PSD/Syntax.vo && -f $PSD/Values.vo && -f $PSD/Interp.vo ]] \
   || { echo "FAIL: mutants.sh takes the PS directory build.sh compiled (an absolute path holding Syntax.vo, Values.vo and Interp.vo)"; exit 1; }
+[[ -n $DECL && $DECL == /* && -f $DECL ]] \
+  || { echo "FAIL: mutants.sh takes build.sh's decl.pl as its second argument (an absolute path)"; exit 1; }
 cd $here/..
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 fail=0
-cq() { coqc -Q $PSD PS -Q . AI0c "$@"; }
+cq() { coqc -q -Q $PSD PS -Q . AI0c "$@"; }
 errline() { print -r -- "$1" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+'; }
-example_at() {  # the Example (or Theorem) whose text contains line $2 of file $1
-  sed -n "1,${2}p" $1 | grep -oE '^(Example|Theorem) [A-Za-z0-9_]+' | tail -1 | sed 's/^[A-Za-z]* //'
+blank() {  # $1 = a .v file; prints the path of its comment-blanked text (decl.pl's), or fails
+  local d=${1:h} f=${1:t} rc
+  mkdir -p $d/.blank || return 1
+  ( cd $d && perl $DECL $d/.blank $f >/dev/null ); rc=$?
+  (( rc == 0 || rc == 1 )) && [[ -f $d/.blank/$f ]] || return 1
+  print -r -- $d/.blank/$f
+}
+example_at() {  # the Example (or Theorem) whose text contains line $2 of file $1, on its blanked text
+  local b; b=$(blank $1) || return 1
+  perl -e 'my ($f, $n) = @ARGV; open my $h, "<", $f or exit 2; local $/; my $t = <$h>; close $h; my $last = "";
+    while ($t =~ /(?<![A-Za-z0-9_\x27.])(?:Example|Theorem)\s+([A-Za-z0-9_]+)/g) {
+      my ($nm, $at) = ($1, $-[0]); my $ln = 1 + (() = substr($t, 0, $at) =~ /\n/g); last if $ln > $n; $last = $nm }
+    print $last' -- $b $2
+}
+same_code() {  # $1, $2 = .v files: their blanked texts, every run of white space one space, are the same
+  local a b; a=$(blank $1) && b=$(blank $2) || return 2
+  perl -e 'my @t = map { open my $h, "<", $_ or exit 2; local $/; my $x = <$h>; close $h; $x =~ s/\s+/ /g; $x } @ARGV;
+    exit($t[0] eq $t[1] ? 0 : 1)' -- $a $b
 }
 mutate() {  # $1 = mutant, $2 = directory
   case $1 in
@@ -62,7 +90,8 @@ for m in m1 m2 m3; do
   M=${(U)m}
   d=$tmp/$m; mkdir -p $d; cp AI0c.v mutants/Refute$M.v $d/
   mutate $m $d
-  if cmp -s AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply"; fail=1; continue; fi
+  mkdir -p $d/.orig && cp AI0c.v $d/.orig/AI0c.v
+  if same_code $d/.orig/AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
   if [[ $m == m1 ]]; then
     if out=$(cd $d && cq AI0c.v 2>&1); then
       echo "FAIL m1: AI0c.v's own tests did not catch it"; fail=1
@@ -97,10 +126,12 @@ tabline=$(grep -n '^Example loop_table_ok ' LoopTable.v | cut -d: -f1)
 for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   d=$tmp/$m; mkdir -p $d; cp AI0c.v LoopTable.v $d/
   jmutate $m $d
-  if cmp -s AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply"; fail=1; continue; fi
+  mkdir -p $d/.orig && cp AI0c.v $d/.orig/AI0c.v
+  if same_code $d/.orig/AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
   # the mutant must be well-typed: AI0c.v without its own tests compiles
   perl -0pi -e 's/\nExample [A-Za-z0-9_]+\b[^.]*?:= eq_refl\.\n/\n/gs; s/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
-  if grep -q '^Example' $d/AI0c.v; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
+  bl=$(blank $d/AI0c.v) || { echo "FAIL $m: the mutant could not be blanked"; fail=1; continue; }
+  if perl -0ne 'exit(/(?<![A-Za-z0-9_\x27.])Example(?![A-Za-z0-9_\x27])/ ? 0 : 1)' $bl; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
   if ! out=$(cd $d && cq AI0c.v 2>&1); then
     print -r -- "$out" | head -3; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
   fi
@@ -124,7 +155,9 @@ for M in M1 M2 M3; do
   if out=$(cd $r && cq Refute$M.v 2>&1); then
     echo "FAIL: Refute$M.v compiles against the REAL AI0c.v"; fail=1
   else
-    ln=$(errline "$out"); pf=$(grep -n '^Proof\.' $r/Refute$M.v | head -1 | cut -d: -f1)
+    ln=$(errline "$out"); rb=$(blank $r/Refute$M.v) || { echo "FAIL: Refute$M.v could not be blanked"; fail=1; continue; }
+    pf=$(perl -e 'open my $h, "<", $ARGV[0] or exit 2; local $/; my $t = <$h>; close $h;
+      print 1 + (() = substr($t, 0, $-[0]) =~ /\n/g) if $t =~ /(?<![A-Za-z0-9_\x27.])Proof\s*\./' -- $rb)
     if [[ -n $ln && -n $pf ]] && (( ln > pf )) && [[ $out != *"Syntax error"* && $out != *"was not found"* && $out != *"Cannot find"* ]]; then
       echo "ok: Refute$M.v fails inside its proof against the real AI0c.v (line $ln)"
     else

@@ -579,8 +579,8 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
    shown meaning starts with '>', so the first '!' line is the fatal-error line), on
    '!' lines a document writes itself (\immediate\write17{! ...}) (review 6, F6-5), and
    (version 18; review 17, R17K-3) on pdfTeX's OWN TRACING OUTPUT, which prints the document's
-   material from column 0: under \tracingparagraphs a feasible break's line starts with the
-   paragraph's text, so a paragraph whose words begin with '!' writes '!' lines before the real
+   material from column 0: under \tracingparagraphs each feasible break's line but the first starts
+   with the material since the previous one (pdftex.web l.25338-25345), so '!'-words write '!' lines before the real
    error's [M: ~/.cache/lp-ai0c/v18/wording/bang/: plain pdfTeX b.log's first '!' line is l.11,
    "!hh !ii ...", the error's "! the real error." l.19; LaTeX main.log's l.52 and l.97;
    first_error_block's rule returns the trace line in both]. The model's e, which DecisionSplit
@@ -2646,7 +2646,7 @@ Definition KeyHolds (key : Key (kSK K) (kAV K)) (c : conf R) : Prop :=
    observations satisfy the key, where an occurrence of u starts, and from every abstract
    state describing it, the case it selects is kept. The occurrence predicate and γ are
    the kernel's, so "keyed by read set" binds only together with av_local_stmt and, for
-   AI-0c's PASS and KILL, the Treatment of §10b. *)
+   AI-0c's PASS and KILL, the Treatment of §10c. *)
 Definition SoundEntry (key : Key (kSK K) (kAV K)) (cs : Summary (kG K) (kWr K) (kA K))
   : Prop :=
   forall B u c a r,

@@ -118,8 +118,8 @@
    §O (f) (~/.cache/lp-ai0c/v17/coq/gen2/); part 3 reprints cap_names_eq in place, in twin/caps.txt's order
    (R16T-1).
    VERSION 18, PART 2 (review 17, R17C-1 = R17K-1 = R17P-5, R17C-2): reprints in place Proofs.v's
-   no_pass_of_dstuck (every pass of every pdfTeX_L protocol run), §L's ct_dstuck (the marker read from the
-   files) and ct_no_dstuck, and adds at the end Proofs.v's lkernel_loop, lkpass_of_lruns and kpass_of_lruns,
+   no_pass_of_dstuck (every pass of every pdfTeX_L protocol run), §L's ct_dstuck (the byte 76 on a pass
+   whose files are not empty) and ct_no_dstuck, and adds at the end Proofs.v's lkernel_loop, lkpass_of_lruns and kpass_of_lruns,
    §L's ct_no_dstuck_nofiles and Sentinels.v §R (a later-pass and a jump-only dstuck call, each with its
    witness); ~/.cache/lp-ai0c/v18/coq/gen/ (gen18.py, spec_changed.txt, spec_new.txt, splice18.py). *)
 From Coq Require Import ZArith List Uint63.

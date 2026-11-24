@@ -1,6 +1,6 @@
-(* AI-0c part 1, version 17 (version 16's but for this header and Rsplit's dstuck field, fun _ _ => False;
-   version 16 was version 15's but for its header and split_decision14's proof, NoCapOut by nocap_of_obs;
-   version 15 was version 14's but for the header). Version 14, part 2b: the toy is also stated under VERSION 14's
+(* AI-0c part 1, version 18 (version 17's but for this header; version 17 was version 16's but for its header and Rsplit's
+   dstuck field, fun _ _ => False; version 16 was version 15's but for its header and split_decision14's proof, NoCapOut by
+   nocap_of_obs; version 15 was version 14's but for the header). Version 14, part 2b: the toy is also stated under VERSION 14's
    statements (at the end: split_decision14, split_kill14, split_no_pass14, the lower bounds split_eq_not_admissible14 and
    split_reached_not_admissible14, no_kill_under_eq14, and k0_not_covered14 for k0_treatment_eq), its call being its return.
    Version 14, part 2a: VERSION 13 RECORDS. Every statement here is version 13's,

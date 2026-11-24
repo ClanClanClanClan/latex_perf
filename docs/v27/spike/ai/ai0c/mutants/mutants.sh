@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/zsh -f
 # Do the protocol-loop tests discriminate? Every refusal below must be the RIGHT failure:
 # a compile error at the expected place with the expected message, never just "it did not
 # compile" (review 5, A5-5).
@@ -50,6 +50,10 @@
 # that directory alone; and wherever a later step loads the compiled AI0c.v (a Refute*.v, LoopTable.v),
 # cqv requires that the compile wrote ./AI0c.vo, newer than a stamp taken just before it (a Cd, or any
 # command moving coqc's output, fails there instead of at the later step's Require).
+# Version 20 (brief §3.1): build.sh runs this file by its first line, which starts zsh with -f, so zsh reads no
+# startup file before it (version 19's `#!/bin/zsh` ran ~/.zshenv here, which could define a function coqc); a
+# zsh that read its startup files is refused; the environment is build.sh's (env -i).
+[[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
 set -u
 here=${0:a:h}
 PSD=${1:-}

@@ -12,23 +12,24 @@ some row.
 
     ./gen_loop_table.py [OUT]              # from the committed excerpt; OUT defaults to
                                            # LoopTable.v
-    ./gen_loop_table.py --extract REV OUT  # re-extract the excerpt from
-                                           # `git show REV:scripts/tools/_oracle.py`
+    ./gen_loop_table.py --extract REV OUT SRC  # re-extract the excerpt from SRC, the bytes
+                                               # of REV:scripts/tools/_oracle.py (build.sh
+                                               # writes them from the blob it re-hashed)
 
 The excerpt, oracle_excerpt.py, holds the oracle's MAX_PASSES, PROTOCOL_CLOCK, OracleRun
 (with its decorator) and run_to_fixpoint VERBATIM (ast.get_source_segment, the method
 dedented), under a header that names the revision and the sha256 of the text below it.
 Nothing is stubbed: PROTOCOL_CLOCK, the default of run_to_fixpoint's `clock`, is the
 oracle's own (review 6, A6-6), and every mocked pass must receive it. Path and dataclass
-are the standard library's, as the oracle imports them. Generating needs no git; build.sh
-re-extracts and compares wherever git can see the revision.
+are the standard library's, as the oracle imports them. Neither generating nor extracting runs
+git (version 20: --extract read `git show REV:...` until version 19); build.sh re-extracts and
+compares wherever git can see the revision, from the blob its perl walk re-hashed.
 """
 import ast
 import dataclasses
 import hashlib
 import itertools
 import pathlib
-import subprocess
 import sys
 import textwrap
 
@@ -36,9 +37,9 @@ EXCERPT = "oracle_excerpt.py"
 HDR = "# VERBATIM from {rev}:scripts/tools/_oracle.py by gen_loop_table.py --extract; do not edit.\n"
 
 
-def extract(rev):
-    src = subprocess.run(["git", "show", f"{rev}:scripts/tools/_oracle.py"],
-                         check=True, capture_output=True, text=True).stdout
+def extract(rev, path):
+    with open(path, encoding="utf-8") as h:
+        src = h.read()
     tree = ast.parse(src)
 
     def one(pred, what):
@@ -69,7 +70,9 @@ def extract(rev):
 
 
 if len(sys.argv) > 1 and sys.argv[1] == "--extract":
-    open(sys.argv[3], "w").write(extract(sys.argv[2]))
+    if len(sys.argv) != 5:
+        sys.exit("usage: gen_loop_table.py --extract REV OUT SRC")
+    open(sys.argv[3], "w").write(extract(sys.argv[2], sys.argv[4]))
     sys.exit(0)
 
 text = open(EXCERPT).read()

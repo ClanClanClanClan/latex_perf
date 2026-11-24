@@ -1,5 +1,7 @@
-#!/bin/zsh
+#!/bin/zsh -f
 # Build AI-0c part 1 with the spike's pinned Coq (8.18.0, opam switch l0-testing) against
+# (Run it as ./build.sh or zsh -f ./build.sh. What ALL OK certifies, and under which threat model: the version 20
+# block at the end of this header; the earlier versions' blocks are their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -127,14 +129,17 @@
 #     commit's blob, and which the end hashes again);
 #   - where git's checkout here is docs/v27/spike/ai/ai0c (the worktree, a clone), every manifest entry
 #     must be HEAD's tree entry (mode 100644 or 100755, the same blob id) and every path HEAD's tree holds
-#     under this directory a manifest entry, so ALL OK certifies HEAD, not the working tree, whatever an
+#     under this directory a manifest entry, so ALL OK certifies HEAD, not the working tree (version 20: HEAD's tree
+#     as perl's walk reads it; version 19 compared git's listing, which a forged object in the store rewrote,
+#     review 19's R19T-1), whatever an
 #     ident, eol, text, filter or working-tree-encoding attribute, or an unstaged or staged edit, made of
 #     the checkout; HEAD's full id is printed; and (a belt) git check-attr -a prints no attribute for any
 #     file the build reads, in the working tree's view or in HEAD's;
 #   - where none is (a copy), with AI0C_GIT_DIR (a repository, an absolute path) and AI0C_REV (a commit's
 #     full 40-hex id) set, the same comparison with that commit's tree there, which also answers
 #     h2.sha256's and the oracle excerpt's provenance (both commits are then read from AI0C_GIT_DIR); with
-#     neither set, the last line names the manifest's digest and the one command that ties it to a commit.
+#     neither set, the last line names the manifest's digest and the one command that ties it to a commit
+#     (version 20: the reader's protocol's digest mode, which walks the commit's objects in perl).
 #     A build.sh that a transformed copy rewrote certifies nothing about itself: the reader makes the copy
 #     from the commit's blobs, or checks it against them, BEFORE running it (NOTE.md §5, the reader's
 #     protocol);
@@ -177,6 +182,111 @@
 # prefix (file_line_error_style's "<file>:<line>: ") failed no statement. (C R19D-4 LOW) capn ties each out name
 # at the tail "=1]." under the prefix "! " only: a CapErr widened by an out name for other tails is refused only
 # by proof shapes and Check.v's CapErr_eq pin (the conservative direction: CapErr enters only through NoCapOut).
+# Version 20 (review 19: R19T-1 MEDIUM, R19T-2, R19T-3, R19C-1 LOW; brief §0-§3). Versions 17, 18 and 19 each met a
+# new case of one class, the bytes compiled are not the named commit's (a trailing Cd and a stale .vo; a symbolic
+# link; export-subst in a parent .gitattributes; a forged sub-tree in the object store, review 19's R19T-1: git
+# checks the hash of a commit and of its root tree when it reads them, not of the sub-trees `git ls-tree -r` and
+# `git cat-file blob <rev>:<path>` walk through, so a store whose object for ai0c's tree held another tree's bytes
+# built ALL OK under the genuine 431c597e with a Proofs.v that is not its blob, in a copy made by the reader's
+# protocol). Version 20 closes the class under a CLOSED THREAT MODEL, which NOTE.md §5 states too:
+#   CERTIFIED OBJECT: the content of the commit C whose full id the log prints (HEAD in a checkout, AI0C_REV in a
+#     copy): the bytes of its blobs under docs/v27/spike/ai/ai0c and of docs/v27/spike/h2/coq's Syntax.v, Values.v
+#     and Interp.v, as this run compiled and checked them. A reader reads C's NOTE.md, Check.v and build.sh; a
+#     malicious C is certified as what it is: its build code (build.sh, mutants/mutants.sh, the tree's Python
+#     programs and what they run) runs with build.sh's rights, and the co-located pins are LIMIT lines.
+#   ADVERSARY MAY CONTROL: every file of the copy or the checkout (bytes, mode, symbolic and hard links, extra
+#     files); the index and the working tree against HEAD; git attributes; git config (system, global, repository,
+#     worktree, included, environment); replace refs, grafts, alternates and every byte of the object store; every
+#     environment variable (HOME, XDG_*, ZDOTDIR, COQ*, OCAML*, GIT_*, PERL*, PYTHON*, DYLD_*, PATH beyond the
+#     programs the log prints, and any other); rc files; the current directory.
+#   TRUSTED, NOT CHECKED (the log prints each with its absolute path and its version or sha256): the OS and its file
+#     system, with no process but the build's own writing to the build's files while it runs; /bin/zsh, started with
+#     -f, and /etc/zshenv, which zsh reads before any line here (what it did is outside every check below);
+#     /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal command
+#     word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the "tool" line, which the token
+#     check's list of command words feeds); the opam switch's coqc and coqchk and Coq's standard
+#     library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
+#     LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
+#     would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
+#     git's SHA1_DC detects (a belt, below); SHA-256's (the manifest's sha256 lines and its digest). An attack that
+#     needs one of these capabilities is a question of this model, not a fault of the build.
+# What each check defeats (check: the adversary's capability it defeats [rows, ~/.cache/lp-ai0c/v20/build/plants/
+# for version 20's, earlier versions' as NOTE.md §7 cites them]):
+#   env -i (the build re-executes itself with PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone; zsh sets
+#     HOME from the password database): every environment variable, a program-steering one of any name included
+#     (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
+#     COQ*, OCAML*) [cfgco and cfggiven: PERL5OPT=-MPlant, PERL5LIB, GIT_TRACE, the sinks empty; envperl19: version
+#     19's build ran the planted module in its perl calls];
+#   zsh -f, the rcs refusal, the function and alias refusal: rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [zdot-zsh: `zsh
+#     build.sh` refused at the first line; cfggiven: ./build.sh under the same ZDOTDIR, its sentinel empty];
+#   THE TIE (perl's walk, below): the object store, replace refs, grafts, alternates, a promisor's objects and
+#     every git read path: every object from the named commit down to each file the build reads is re-hashed in
+#     perl and the walk is perl's [gforge, gforgeco, gforgedeep, gforgeh2, gforgeorev, gforgeblobh2, gforgecommit,
+#     gforgeroot; readerforge for the reader's protocol; gforgeblob, a forged blob the build reads from disk, is
+#     refused by the manifest]; git hash-object over the same bytes, SHA1_DC where git is
+#     built with it: a known SHA-1 collision attack's blocks (a belt); git ls-tree -r -z equal to perl's walk (a belt);
+#   the manifest compared with the walk: the copy's or checkout's bytes and modes, a file missing or extra, the index
+#     and the working tree, an attribute that rewrites bytes (export-subst, ident, eol, text, filter,
+#     working-tree-encoding) [version 19's gsub, gsubcomment, gident, geol, gdirty, gstaged, wrongrev, ghard, gD];
+#   no symbolic link: a link among the files read or the directories that hold them [sym, gsym, symdir, symh2];
+#   git check-attr -a (a belt): an attribute on a file the build reads, named [gattr, gident];
+#   git's configuration (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, -c core.fsmonitor=false on every git
+#     command, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat, and no git command that applies a filter, a textconv or a diff):
+#     a repository config that makes a git command run a program or change its output [gcfgfsmon, gcfgtextconv,
+#     gcfgfilter and gcfgquote: core.fsmonitor, a textconv and a filter driver (each a sink program) and
+#     core.quotePath=false, in the builds cfgco (a checkout) and cfggiven (AI0C_GIT_DIR), ALL OK, the sinks empty;
+#     gcfglazy: a promisor remote's upload-pack, refused, its sink empty]; after the tie no config can make the build accept bytes that are not C's: it can
+#     only make a git command fail, or run a program, which these exclude for every git command run here;
+#   the fresh directory, cpok, bytesok and the end re-hash: a file changed after it was hashed, a stale or committed
+#     .vo [D, D3; version 19's xswap];
+#   treerun's process groups: a tree program's daemon [xdaemon];
+#   the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
+#   the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own
+#     code, not a defence against a malicious C) [qb1-qb3, qhole; the probe sets];
+#   -q, the empty XDG directories and the rc test: Coq's rc files [rcq]; no coq_environment.txt, COQCORELIB, native:
+#     the switch's environment file [envtxt];
+#   the provenance checks (h2.sha256 against H2REV's blobs, H2REV's h2/coq tree, the oracle excerpt against OREV's
+#     blob before anything runs it): a copy of h2/coq or of the oracle that is not the named commits' [xswap, noh2].
+# THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
+# every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
+# <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
+# itself (git's binary tree format, its modes, names and order), walking from the commit's root tree to all of
+# docs/v27/spike/ai/ai0c and to h2/coq's three files (REV), to those three files (H2REV) and to
+# scripts/tools/_oracle.py (OREV), reading and re-hashing the blobs it hands to the build (H2REV's three,
+# OREV's one). So git is a byte source only: no git read path, no object in the store and no config is trusted. The
+# manifest (the bytes read here, hashed here) is compared with perl's walk, never with git's listing; git ls-tree
+# -r -z must print exactly perl's walk (a belt); the log prints the number of objects verified per commit.
+# Version 20 (brief §3.1; review 19, R19T-2 LOW): NO STARTUP FILE, NO FUNCTION, NO ALIAS. Version 19's first line was
+# `#!/bin/zsh`, so zsh ran $ZDOTDIR/.zshenv (~/.zshenv) before this file's first line, a channel no check here sees
+# once it ran (it could define a function coqc that drops -q). The first line now starts zsh with -f (./build.sh;
+# or run zsh -f ./build.sh), which reads /etc/zshenv alone (TRUSTED); a zsh that read its startup files (`zsh
+# build.sh`, `source build.sh`) is refused here, and so is any function or alias but zsh's two defaults
+# (run-help=man, which-command=whence) and any global or suffix alias (a belt: under -f only /etc/zshenv could
+# define one; zsh/parameter, which holds those tables, loads when they are read, under -f too [M]).
+[[ -o rcs ]] && { echo "FAIL: zsh read its startup files (\$ZDOTDIR/.zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
+(( ${+functions} && ${+aliases} && ${+galiases} && ${+saliases} )) \
+  || { echo "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
+zal=(); for k in ${(ok)aliases}; do zal+=("$k=${aliases[$k]}"); done
+[[ ${(j: :)zal} == "run-help=man which-command=whence" && -z ${(k)functions}${(k)galiases}${(k)saliases} ]] \
+  || { echo "FAIL: a function or alias is defined before build.sh's first line (functions: ${(k)functions}; aliases: ${(j: :)zal}; global: ${(k)galiases}; suffix: ${(k)saliases})"; exit 1; }
+# Version 20 (brief §0.2): THE ENVIRONMENT IS A CLOSED LIST. Every program here reads variables of its own (perl
+# PERL5OPT, PERL5LIB and PERLIO, which would run planted code in every perl here, the tie's included; the dynamic
+# loader DYLD_INSERT_LIBRARIES; git GIT_*; coqc COQ* and OCAML*; and more), so the build re-executes itself once,
+# as `/usr/bin/env -i <PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB, those set> /bin/zsh -f build.sh
+# --env-clean`, and then requires its environment to hold those and what zsh sets itself (HOME, from the password
+# database, LOGNAME, OLDPWD, PWD, SHLVL) alone, HOME the password database's. PATH stays the caller's (the log
+# prints every program it finds); TMPDIR holds the build's temporary directory (printed).
+ekeep=(PATH TMPDIR AI0C_GIT_DIR AI0C_REV PDFTEX_WEB)
+if [[ ${1:-} != --env-clean ]]; then
+  ea=(); for k in $ekeep; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
+  exec /usr/bin/env -i $ea /bin/zsh -f ${0:a} --env-clean
+  echo "FAIL: build.sh could not re-execute itself under /usr/bin/env -i"; exit 1
+fi
+eown=(HOME LOGNAME OLDPWD PWD SHLVL)
+enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
+(( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own (${(o)ebad[*]}): run build.sh without --env-clean"; exit 1; }
+hpw=$(perl -e 'my $h = (getpwuid($<))[7]; print defined $h ? $h : ""')
+[[ -n $hpw && $HOME == $hpw ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw"; exit 1; }
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -206,10 +316,54 @@ export PATH=$HOME/.opam/l0-testing/bin:$PATH
 unset COQLIB COQCORELIB COQPATH OCAMLPATH OCAMLFIND_CONF
 # Version 19 (brief §1): git, where the build asks it, is asked about this tree and the commits it names only:
 # the variables that send git to another repository, index or object store, or that substitute objects
-# (refs/replace) or config, are unset, and GIT_NO_REPLACE_OBJECTS is set
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR \
-      GIT_NAMESPACE GIT_REPLACE_REF_BASE GIT_ATTR_SOURCE GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT
-export GIT_NO_REPLACE_OBJECTS=1
+# (refs/replace), were unset, and GIT_NO_REPLACE_OBJECTS set (and, version 19 said, those that substitute config;
+# GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM were not: review 19's R19T-3). Version 20: env -i
+# (above) leaves no GIT_* variable; the unset below is a belt.
+unset -m 'GIT_*'
+# Version 20 (brief §3.2; review 19, R19T-3 LOW: version 19's header said every variable that substitutes git's config
+# was unset, and GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM were not). Under env -i no GIT_*
+# variable reaches git but these: no system or global config (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null), no
+# replace ref (GIT_NO_REPLACE_OBJECTS=1), no fetch of a missing object from a promisor remote, which runs programs
+# (GIT_NO_LAZY_FETCH=1: git 2.55 honours it for cat-file -e and cat-file blob, refusing; without it cat-file ran the
+# remote's upload-pack program [M: ~/.cache/lp-ai0c/v20/build/s/exp/lazytest.zsh]), no pager (GIT_PAGER=cat). The
+# REPOSITORY's config (and what it includes) is still read, by every git command; each runs as gq, with -c
+# core.fsmonitor=false, the one key that made a command run here run a program [M: s/exp/cfgtest.zsh: check-attr
+# -a in both views, ls-files, diff, diff-tree and status ran core.fsmonitor's program; with -c core.fsmonitor=false
+# none did]. The git commands build.sh runs, and what config can do to each:
+#   rev-parse --show-prefix, --verify <rev>^{commit}, --show-toplevel: core.worktree, core.bare, safe.directory,
+#     extensions.*, include.*: change which mode the build takes or which repository it names, or refuse; no
+#     program [M]; the commit id it answers is the one the tie then verifies;
+#   cat-file -e <rev>^{commit}, cat-file <type> <id> (the tie): alternates, grafts, a promisor remote (refused:
+#     GIT_NO_LAZY_FETCH=1); no filter, no textconv (neither is asked for); every byte re-hashed in perl;
+#   hash-object --no-filters --literally -t <type> <file> (the tie's belt): no filter, no repository needed;
+#   ls-tree -r -z --full-tree (a belt): as cat-file; core.quotePath does not apply under -z; compared with the walk;
+#   check-attr -a, with and without --source (a belt): core.attributesFile, attr.tree and info/attributes add or
+#     hide attributes (the manifest refuses the bytes they rewrite); core.fsmonitor (-c core.fsmonitor=false) [M];
+#   version --build-options, --version: nothing.
+# Version 19 also ran git ls-files, git diff and git diff-tree (each ran core.fsmonitor's program; git diff also
+# a tracked h2/coq file's filter.<driver>.clean [M: cfgtest.zsh]) and, in gen_loop_table.py, git show (no textconv
+# by default [M]): version 20 runs none of them. After the tie no config can make the build accept bytes that are
+# not the named commit's: it can make a git command fail (a refusal) or run a program, which the rows gcfgfsmon,
+# gcfgtextconv, gcfgfilter and gcfglazy measure for every git command run here, each sink empty.
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_PAGER=cat
+gq() { git -c core.fsmonitor=false "$@" }
+sha256() {  # $1 = a file, or - for stdin
+  perl -MDigest::SHA -e 'my $d = Digest::SHA->new(256);
+    if ($ARGV[0] eq "-") { binmode STDIN; $d->addfile(*STDIN) } else { $d->addfile($ARGV[0], "b") }
+    print $d->hexdigest, "\n"' -- "$1"
+}
+# Version 20 (brief §2): the TRUSTED items, each printed with its absolute path and its version (the threat model,
+# above); the tool line below the token check names every other program PATH finds for a command word here
+echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(o)enow}}: PATH=$PATH; HOME=$HOME, the password database's; TMPDIR=${TMPDIR:-(unset)}"
+zp=$(ps -o comm= -p $$ 2>/dev/null)
+if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then ze="sha256 $(sha256 /etc/zshenv)"; else ze=absent; fi
+echo "trusted: zsh $ZSH_VERSION, ${zp:-?} (ps -o comm), started with -f; /etc/zshenv $ze; /usr/bin/env; the OS $(uname -srm), the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
+echo "trusted: perl $(perl -MDigest::SHA -e 'printf "%s %vd, Digest::SHA %s (%s)", $^X, $^V, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}')"
+echo "trusted: python3 $(python3 -I -c 'import sys; print(sys.executable, sys.version.split()[0])')"
+gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
+echo "trusted: git $(whence -p git), $(gq --version), ${gbo[1]:-no SHA-1 line in git version --build-options}"
+[[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
+  || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
@@ -304,25 +458,54 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # pattern, every expansion read as any text, could match a Coq executable's name; and a word holding a quote whose
 # value (quotes and backslashes removed, a $(...) left out) names a Coq executable as a whole command word where a
 # command begins in that value (its start, or after ; & | ( { ! or a newline), unless the value is the bare name
-# (a mention). On the 106 probes it misses none [M: probes.new.out]; it also refuses four that zsh does not run
-# (a quote zsh reads as literal, and `coq[c] x.v`, which runs only where a file coqc is in the working
-# directory). What it cannot see: a variable, eval, another program's own string, and a pattern or brace word
-# that is not in command position (an argument xargs or find -exec would run), each another program's string.
+# (a mention). On version 19's audit probes it missed none [M: ~/.cache/lp-ai0c/v19/audit/qc/probes.new.out], and
+# it also refused four that zsh does not run (a quote zsh reads as literal, and `coq[c] x.v`, which runs only where a
+# file coqc is in the working directory). But it read every expansion as any text, so a Coq executable's name that
+# an expansion BUILDS passed it (review 19's R19C-1: `"${:-coqc}"`, `co${:-qc}`, `${(L):-COQC}`, `$(print -n co)qc`,
+# `co$(print -n qc)`; its row qhole, a build.sh line running coqc without -q, ended ALL OK).
+# Version 20 (brief §3.3; review 19, R19C-1 LOW): the check also REFUSES every word in command position that is not a
+# LITERAL once zsh removes its quotes and backslashes (no `$`, quoted or not: no parameter, arithmetic or command
+# substitution; no backtick; no unquoted pattern, brace, tilde, `#`, `!` or leading `=` character), unless it is a
+# plain `$NAME`, `${NAME}`, `"$NAME"` or `"${NAME}"` with NAME on an allow-list of build.sh's own variables, each
+# assigned once to a literal naming no Coq executable: the list is EMPTY (version 19's $GV and $HV, the only
+# variables in command position, became gq's arguments); every assignment to zsh's tables of functions, aliases,
+# commands or builtins (`functions[c]=...`, `commands[c]=...`); and the commands alias, unalias, hash, unhash,
+# enable, disable, functions, unfunction, autoload, zmodload, eval, source, `.`, emulate, setopt, unsetopt, sched, zle
+# and bindkey, which change what a later literal word runs or run a string as code (none is used here). Command
+# position: a line's start or the text after ; & | ( { !, after a case pattern's `)`, after a `)`, `))` or `]]` that
+# closes a word-initial `(`, `((` or `[[` (zsh's short forms), after `repeat N`, and after the words do then else if
+# elif while until time exec command builtin noglob nocorrect nohup nice env coproc and `-` (assignments skipped),
+# read from the start of the innermost command list (the top, `$( )`, `( )`, `<( )`, `>( )`, `=( )`, a case's
+# arms; words inside `(( ))`, `$(( ))`, `[[ ]]`, `${ }` and `name=( )` are not command words). The log prints the
+# allow-list, the number of allow-listed non-literal command words found (0), and the literal command words, whose
+# programs the tool line prints. On 323 probes (version 18's 54, version 19's audit's 106 and part 1's 88, review 19
+# closure's 25, version 20's own 50, ~/.cache/lp-ai0c/v20/build/qc/probes.v20.list) it misses none, and version 19's
+# check misses 38 of them [M: ~/.cache/lp-ai0c/v20/build/qc/probes.out]. What it does not see: a string another
+# program or the shell runs as code (eval's, trap's, zsh -c's, a pipe into zsh), which it reads only for a Coq
+# executable's name in its value; a command another program runs from its arguments (xargs, find -exec, nice -n N,
+# env -S); and a literal command word naming a file the script made (a link to coqc). It guards build.sh's own
+# edits, not a build.sh written to evade it: build.sh is the certified commit's own code (the threat model).
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
-# qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints
-# "N <compiler calls> <checker calls> <quoted mentions>" and exits 0; exits 2 if a script does not lex.
+# qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints "W <word>" per distinct literal
+# command word (version 20), "L <allow-listed non-literal command words> <literal command words> allow-list: <names>"
+# and "N <compiler calls> <checker calls> <quoted mentions>" and exits 0; exits 2 if a script does not lex.
 # No word of this here-document names a Coq executable (the check refuses one here): the names are
 # built from pieces.
 my ($C, $K) = map { 'co' . 'q' . $_ } ('c', 'chk');
 my $X = qr/co[q](?:c|chk|top|idetop|worker|native|dep|workmgr)(?:\.(?:byte|opt))?/;
-my $pre_ok = sub {  # is the command position after this text (a line's start up to a word)?
+my $pre_ok; $pre_ok = sub {  # is the command position after this text (a line's start up to a word)?
   my $p = shift; $p =~ s/\s+\z//;
-  1 while $p =~ s/(?:\A|(?<=\s))[A-Za-z_][A-Za-z0-9_]*=\S*\s*\z//;
+  1 while $p =~ s/(?:\A|(?<=\s))[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"])*\s*\z//;
   $p =~ s/\s+\z//;
-  return $p eq '' || $p =~ /[;&|({!]\z/ || $p =~ /(?:\A|\s)(?:do|then|else|time|exec|command|builtin|noglob|nohup|nice|env)\z/;
+  return 1 if $p eq '' || $p =~ /[;&|({!]\z/;
+  # a reserved word or precommand modifier that is itself in command position (version 20: also if, elif, while,
+  # until, nocorrect, coproc and -; and the word must itself be in command position, so `echo nice x` is not)
+  return $pre_ok->(substr($p, 0, $-[1])) if $p =~ /(?:\A|(?<=\s))(do|then|else|if|elif|while|until|time|exec|command|builtin|noglob|nocorrect|nohup|nice|env|coproc|-)\z/;
+  return 0;
 };
-my ($nc, $nk, $nm, @bad) = (0, 0, 0);
+my ($nc, $nk, $nm, @bad) = (0, 0, 0); my (%cw, $nnl, $ncw);
+my @ALLOW = ();   # version 20: build.sh's variables that may name a command (none: every command is named literally)   # version 20: the literal command words; the allow-listed non-literal ones
 for my $f (@ARGV) {
   open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
   my $n = length $s; my @x = ('c') x $n; my @inb;   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
@@ -519,6 +702,104 @@ for my $f (@ARGV) {
       }
     }
   }
+  # version 20 (brief §3.3; review 19, R19C-1 LOW): EVERY WORD IN COMMAND POSITION IS A LITERAL. Version 19 read
+  # each word's value with every expansion as any text, and so passed a Coq executable's name BUILT by one
+  # (`"${:-coqc}"`, `co${:-qc}`, `${(L):-COQC}`, `$(print -n co)qc`, `co$(print -n qc)`: review 19's m02, m13-m19,
+  # and its row qhole, a build.sh line running coqc without -q while the log said -q on every call). Now a word in
+  # command position (as pre_ok reads it, and after a case pattern's `)`) whose innermost construct is a command
+  # list (the top, a `$(...)` or `( ... )`, a case arm) must be, once its quotes and backslashes are removed, a
+  # literal: no `$` (a parameter, an arithmetic or a command substitution, quoted or not), no backtick, no unquoted
+  # pattern, brace, tilde, `#`, `!` or leading `=` (EQUALS) character, nothing of `<(`, `>(` or `=(` (every such
+  # word holds `(`), unless it is exactly `$NAME`, `${NAME}`, `"$NAME"` or `"${NAME}"` with NAME on @ALLOW, a list
+  # of build.sh's own variables (empty in version 20: build.sh and mutants/mutants.sh name every command
+  # literally). Words inside `(( ))`, `$(( ))`, `[[ ]]`, `${...}` and an array's `name=( ... )` are not command
+  # words; reserved words and `[[ ]] (( )) { } ! ( )` are not checked; a case pattern (a word a `)` follows) is not
+  # a command. Each distinct literal command word is printed (a "W" line) for the build's tool lines.
+  my @ctx = ('T') x $n;   # T the top, P $( ) or ( ), K a case's arms: command lists; A (( )) $(( )), C [[ ]], B ${ }, L name=( )
+  my @copen = (0) x $n;   # where the innermost command list opens (its pre_ok text starts there or at the line's start)
+  my @gclose;   # a `)`, `))` or `]]` closing a word-initial `(`, `((` or `[[` (zsh's short forms: a command may follow it)
+  {
+    my @cs = (['T', 0, 0]);
+    my $wstart = sub { my $j = shift; $j == 0 || substr($sk, $j - 1, 1) =~ /[\s;&|(!]/ };
+    my $wend = sub { my $j = shift; $j >= $n || substr($sk, $j, 1) =~ /[\s;&|)]/ };
+    for (my $j = 0; $j < $n; $j++) {
+      my $ty = $cs[-1][0]; $ctx[$j] = $ty; $copen[$j] = $cs[-1][2];
+      next unless $x[$j] eq 'c';
+      my $c = substr($sk, $j, 1);
+      if (substr($sk, $j, 3) eq '$((') { push @cs, ['A', 2, $cs[-1][2]]; $ctx[$j + 1] = $ctx[$j + 2] = 'A'; $j += 2; next }
+      if (substr($sk, $j, 2) eq '((' && $ty =~ /[TPK]/ && $wstart->($j)) { push @cs, ['A', 2, $cs[-1][2], 1]; $ctx[$j + 1] = 'A'; $j++; next }
+      if (substr($sk, $j, 2) eq '$(') { push @cs, ['P', 1, $j + 2]; $ctx[$j + 1] = 'P'; $j++; next }
+      if (substr($sk, $j, 2) eq '${') { push @cs, ['B', 1, $cs[-1][2]]; $ctx[$j + 1] = 'B'; $j++; next }
+      if ($ty =~ /[TPK]/ && substr($sk, $j, 2) eq '[[' && $wstart->($j) && $wend->($j + 2)) { push @cs, ['C', 0, $cs[-1][2]]; $ctx[$j + 1] = 'C'; $j++; next }
+      if ($ty eq 'C') { if (substr($sk, $j, 2) eq ']]' && $wstart->($j) && $wend->($j + 2)) { pop @cs; $j++; $gclose[$j] = 1 } next }
+      if ($ty eq 'B') { if ($c eq '{') { $cs[-1][1]++ } elsif ($c eq '}') { pop @cs unless --$cs[-1][1] } next }
+      if ($ty =~ /[TPK]/ && $wstart->($j)) {   # case ... esac
+        if (substr($sk, $j) =~ /\Acase(?=[\s;])/) { push @cs, ['K', 0, $cs[-1][2]]; $j += 3; next }
+        if ($ty eq 'K' && substr($sk, $j) =~ /\Aesac(?=[\s;)]|\z)/) { pop @cs; $j += 3; next }
+      }
+      if ($c eq '(') {
+        my $pc = $j > 0 ? substr($sk, $j - 1, 1) : '';
+        if ($ty =~ /[TPK]/ && $pc eq '=' && substr($sk, 0, $j - 1) =~ /[A-Za-z0-9_\]]\+?\z/) { push @cs, ['L', 1, $cs[-1][2]] }   # name=( ): an array
+        elsif ($ty =~ /[TPK]/ && $pc =~ /[<>=]/) { push @cs, ['P', 1, $j + 1] }   # <( ) >( ) =( ): a process substitution
+        elsif ($ty =~ /[TP]/ && $wstart->($j)) { push @cs, ['P', 1, $j + 1, 1] }   # a subshell
+        elsif ($ty eq 'K' && $wstart->($j)) { }   # a case pattern's ( or a subshell in an arm: the arm is a command list
+        elsif ($ty =~ /[TPK]/) { push @cs, ['L', 1, $cs[-1][2]] }   # inside a word: a glob's group or qualifier
+        else { $cs[-1][1]++ }   # inside (( )) or name=( ): nested
+        next;
+      }
+      if ($c eq ')') { if ($ty =~ /[APL]/ && !--$cs[-1][1]) { my $g = $cs[-1][3]; pop @cs; $gclose[$j] = 1 if $g } next }
+    }
+  }
+  my $lit = sub {   # the word's value once quotes and backslashes are removed, or undef if it holds an expansion
+    my $w = shift; my ($v, $k, $L) = ('', 0, length $w);
+    while ($k < $L) {
+      my $ch = substr($w, $k, 1);
+      if ($ch eq "'") { my $e = index($w, "'", $k + 1); return undef if $e < 0; $v .= substr($w, $k + 1, $e - $k - 1); $k = $e + 1; next }
+      if ($ch eq '"') {
+        $k++;
+        while ($k < $L && substr($w, $k, 1) ne '"') {
+          my $c2 = substr($w, $k, 1);
+          if ($c2 eq '\\') { $v .= substr($w, $k + 1, 1); $k += 2; next }
+          return undef if $c2 eq '$' || $c2 eq '`';
+          $v .= $c2; $k++;
+        }
+        return undef if $k >= $L; $k++; next;
+      }
+      if ($ch eq '\\') { $v .= substr($w, $k + 1, 1); $k += 2; next }
+      return undef if $ch =~ /[\$`*?\[\]{}()~^#!<>|;&]/ || ($ch eq '=' && $k == 0);
+      $v .= $ch; $k++;
+    }
+    return $v;
+  };
+  my %RES = map { $_ => 1 } qw(if then elif else fi for foreach while until do done case esac select function repeat time coproc nocorrect noglob exec command builtin - in { } [[ ]] (( )) ! ( ));
+  my @nonlit;
+  for (my $j = 0; $j < $n; ) {
+    my $sep = sub { my $q = shift; $x[$q] eq 'm' || $x[$q] eq 'h' || ($x[$q] eq 'c' && $ctx[$q] ne 'B' && substr($sk, $q, 1) =~ /[\s;&|()<>]/) };
+    if ($sep->($j)) { $j++; next }
+    my $l = $j; $j++ while $j < $n && !$sep->($j);
+    next unless $ctx[$l] =~ /[TPK]/;
+    my $word = substr($sk, $l, $j - $l);
+    my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0; $bol = $copen[$l] if $copen[$l] > $bol; my $pre = substr($sk, $bol, $l - $bol);
+    my $pe = $l - 1; $pe-- while $pe >= $bol && substr($sk, $pe, 1) =~ /\s/;
+    my $cmdpos = $pre_ok->($pre) || ($ctx[$l] eq 'K' && $pre =~ /\)\s*\z/) || ($pe >= $bol && $gclose[$pe]) || $pre =~ /(?:\A|\s)repeat\s+\S+\s*\z/;
+    next unless $cmdpos;
+    next if $RES{$word};
+    if ($word =~ /\A([A-Za-z_][A-Za-z0-9_]*)(?:\[.*?\])?\+?=/) {   # an assignment, unless to zsh's tables of what a word runs
+      push @bad, "$f:" . $lnof->($l) . ": an assignment to zsh's table of functions, aliases, commands or builtins (it changes what a command word runs): $word" if $1 =~ /\A(?:functions|aliases|galiases|saliases|commands|builtins|dis_functions|dis_aliases|dis_galiases|dis_saliases|dis_builtins|reswords|dis_reswords|functions_source|options)\z/;
+      next;
+    }
+    my $after = substr($sk, $j); next if $ctx[$l] eq 'K' && $after =~ /\A[ \t]*\)/;   # a case pattern
+    next if $after =~ /\A[ \t]*\([ \t]*\)/;   # a function's definition
+    my $v = $lit->($word);
+    if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey)\z/) {
+      push @bad, "$f:" . $lnof->($l) . ": a command that changes what a later command word runs, or runs a string as code ($v): not used here"; next;
+    }
+    if (defined $v) { $ncw++; $cw{$v} = 1; next }
+    my ($nm) = $word =~ /\A"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?\z/;
+    if (defined $nm && grep { $_ eq $nm } @ALLOW) { push @nonlit, $word; next }
+    push @bad, "$f:" . $lnof->($l) . ": a word in command position that is not a literal (an expansion, a substitution or a pattern: only a literal word, or a plain \$NAME on the allow-list, may name a command): $word";
+  }
+  $nnl += @nonlit;
   while ($s =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
     push @bad, "$f:" . $lnof->($-[0]) . ": in a here-document body: $&" if $x[$-[0]] eq 'h';
   }
@@ -549,13 +830,27 @@ for my $f (@ARGV) {
     pos($sk) = $save;
   }
 }
+# version 20: each allow-listed name is assigned exactly once in the scripts, to a literal that names no Coq executable
+for my $nm (@ALLOW) {
+  my @as; for my $f (@ARGV) { open my $h, '<:raw', $f or exit 2; local $/; my $t = <$h>; close $h; push @as, $t =~ /(?:\A|[\s;&|(])\Q$nm\E=(\S*)/g }
+  (@as == 1 && $as[0] =~ m{\A/?[A-Za-z0-9_./-]+\z} && $as[0] !~ /(?<![A-Za-z0-9_])$X\z/) or push @bad, "the allow-listed variable $nm is not assigned exactly once to a literal that names no Coq executable";
+}
 if (@bad) { print "BAD $_\n" for @bad; exit 1 }
+print "W $_\n" for sort keys %cw;
+print "L ", ($nnl // 0), " ", ($ncw // 0), " allow-list: ", (@ALLOW ? join(' ', @ALLOW) : '(none)'), "\n";
 print "N $nc $nk $nm\n"; exit 0;
 PERL
 qc=$(perl $tmpd/qcheck.pl build.sh mutants/mutants.sh); rc=$?
 (( rc == 0 )) || { print -r -- "$qc" | head -8; echo "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc $rc)"; exit 1; }
-ql=(${=${(M)${(f)qc}:#N *}#N })
+ql=(${=${(M)${(f)qc}:#N *}#N }); qn=(${=${(M)${(f)qc}:#L *}#L }); qw=(${${(M)${(f)qc}:#W *}#W })
 (( ${#ql} == 3 && ql[1] >= 20 && ql[2] >= 3 )) || { print -r -- "$qc"; echo "FAIL: the token check read ${ql[1]:-no} coqc and ${ql[2]:-no} coqchk calls (at least 20 and 3)"; exit 1; }
+(( ${#qn} >= 4 && ${#qw} >= 20 )) || { print -r -- "$qc" | tail -3; echo "FAIL: the token check printed no count of command words"; exit 1; }
+# version 20 (brief §2): every program PATH finds for a literal command word of build.sh and mutants/mutants.sh
+# (TRUSTED: the threat model), with its absolute path; a word with a / is a path of its own
+tl=(); for w in ${(u)qw} rm; do
+  if [[ $w == */* ]]; then tl+=("$w=${w:a}"); elif [[ $(whence -w -- $w) == *": command" ]]; then tl+=("$w=$(whence -p -- $w)"); fi
+done
+echo "tool: every program PATH finds for a literal command word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (a string): ${#tl} programs (the other words are zsh's builtins, reserved words or functions): ${tl[*]}"
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
@@ -563,7 +858,7 @@ rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FA
 [[ $rco == "Current value of Printing Width is 78" ]] \
   || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
 [[ -z $(print -l -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
-echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
+echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -588,33 +883,171 @@ exc=()   # what this copy cannot check; the last line names each
 H2REV=f4f50725d8850e05f08fce10f4bb0afb6a3d4592
 PSD=$tmpd/ps
 mkdir $PSD || exit 1
-sha256() {  # $1 = a file, or - for stdin
-  perl -MDigest::SHA -e 'my $d = Digest::SHA->new(256);
-    if ($ARGV[0] eq "-") { binmode STDIN; $d->addfile(*STDIN) } else { $d->addfile($ARGV[0], "b") }
-    print $d->hexdigest, "\n"' -- "$1"
-}
 # Version 19 (brief §0, §1.4, §1.5; B R18D-2): WHICH COMMIT the manifest below is compared with. Where git's
 # checkout here is docs/v27/spike/ai/ai0c (the worktree, a clone), HEAD (gmode checkout); where none is (a copy:
 # the reader's protocol, NOTE.md §5, or a git archive), the commit AI0C_REV, a full 40-hex id, in the
 # repository AI0C_GIT_DIR, an absolute path, when both are set (gmode given); else none (gmode none), and the
 # last line names the manifest's digest and the command that ties it to a commit. AI0C_GIT_DIR or AI0C_REV in
-# a checkout fails: there HEAD is the commit.
+# a checkout fails: there HEAD is the commit. Version 20: every git command is gq (above); GA holds the arguments
+# that name REV's repository (none in a checkout, --git-dir=AI0C_GIT_DIR in a copy), so no variable names a command.
 P=docs/v27/spike/ai/ai0c PH=docs/v27/spike/h2/coq
-if [[ $(git rev-parse --show-prefix 2>/dev/null) == $P/ ]]; then
+GA=()
+if [[ $(gq rev-parse --show-prefix 2>/dev/null) == $P/ ]]; then
   [[ -z ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]] \
     || { echo "FAIL: AI0C_GIT_DIR or AI0C_REV is set, but git's checkout here is $P, whose commit is HEAD"; exit 1; }
-  gmode=checkout; GV=(git)
-  REV=$(git rev-parse --verify --quiet "HEAD^{commit}") || { echo "FAIL: git's checkout here has no HEAD commit"; exit 1; }
+  gmode=checkout
+  REV=$(gq rev-parse --verify --quiet "HEAD^{commit}") && [[ ${#REV} == 40 && $REV != *[^0-9a-f]* ]] \
+    || { echo "FAIL: git's checkout here has no HEAD commit (a full 40-hex id)"; exit 1; }
 elif [[ -n ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]]; then
   [[ ${AI0C_GIT_DIR:-} == /* && -d ${AI0C_GIT_DIR:-} ]] \
     || { echo "FAIL: AI0C_GIT_DIR is not a directory's absolute path (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
   [[ ${#${AI0C_REV:-}} == 40 && ${AI0C_REV:-} != *[^0-9a-f]* ]] \
     || { echo "FAIL: AI0C_REV is not a commit's full 40-hex id (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
-  gmode=given; GV=(git --git-dir=$AI0C_GIT_DIR); REV=$AI0C_REV
-  [[ $($GV rev-parse --verify --quiet "$REV^{commit}" 2>/dev/null) == $REV ]] \
+  gmode=given; GA=(--git-dir=$AI0C_GIT_DIR); REV=$AI0C_REV
+  [[ $(gq $GA rev-parse --verify --quiet "$REV^{commit}" 2>/dev/null) == $REV ]] \
     || { echo "FAIL: AI0C_GIT_DIR ($AI0C_GIT_DIR) holds no commit $REV"; exit 1; }
 else
-  gmode=none; GV=(); REV=
+  gmode=none; REV=
+fi
+# Version 20 (brief §1.1; review 19, R19T-1 MEDIUM): THE TIE (the header). walk.pl re-hashes in perl every object it
+# reads from git (git is its byte source only) and walks the trees itself; tiewalk runs it for one commit and prints its
+# counts, or every refusal (naming the object id) and FAILs; its git command is gq's, with the repository arguments
+# given after --; tiecross, the cross-check (a belt), runs git ls-tree -r -z of the same paths, which must print perl's walk
+cat > $tmpd/walk.pl <<'PERL'
+use strict; use warnings; use Digest::SHA ();
+# walk.pl <out dir> <copy dir, or -> <label> <commit id> <spec>... -- <git command>...: THE TIE, in perl. git is a
+# byte source only: every object is read with `git cat-file <type> <id>` (its raw bytes, no filter, no textconv) and
+# re-hashed here, the SHA-1 of "<type> <length>\0" and the bytes, which must be its id (and, a belt, git hash-object
+# --no-filters --literally over the same bytes must agree: git's SHA-1, SHA1_DC where git is built with it, refuses a
+# known collision attack's blocks); the commit's tree line and every tree's entries are parsed here from those bytes
+# (git's tree format, "<mode> <name>\0<20-byte id>": the modes 100644, 100755, 120000, 160000 and 40000 only, names
+# neither empty, ".", "..", ".git" nor holding "/", sorted as git sorts them, none twice). A spec is d:<path> (a
+# directory: every tree under it read, every entry listed), f:<path> (a file: its entry), x:<path> (a file whose
+# blob is read, re-hashed and written to <copy dir>/<path>) or D:<path> (a directory whose every blob is so
+# written). Prints "W <label> <commit> <root tree>", "T <tree id> <path>" per tree read, "B <blob id> <path>" per
+# blob read, "E <mode> <type> <id> <path>" per entry listed, then "N <label> <objects> <trees> <blobs> <objects git
+# hash-object agreed on>"; writes <out dir>/walk.z, the entries as `git ls-tree -r -z --full-tree <commit> -- <the
+# specs' paths>` prints them (tree order), <out dir>/walk.txt, the same with a newline for each NUL, and <out
+# dir>/paths.z, their paths alone. A refusal prints "X <why, naming the object id>" and exits 1, before anything is
+# written to the copy directory (every blob is read and re-hashed first); a usage error exits 2.
+my ($out, $cdir, $label, $cid, @a) = @ARGV;
+my $i = 0; $i++ while $i < @a && $a[$i] ne '--';
+(defined $cid && $cid =~ /\A[0-9a-f]{40}\z/ && $i < @a && $i > 0 && $i < $#a && -d $out) or exit 2;
+my @spec = @a[0 .. $i - 1]; my @git = @a[$i + 1 .. $#a];
+my (%want, %on, @wl);   # %want: path => d, f, x or D; %on: every directory on the way to one
+for (@spec) {
+  my ($k, $p) = /\A([dfxD]):([^\/\0].*)\z/s or exit 2;
+  ($p !~ m{(?:\A|/)\.\.?(?:/|\z)} && $p !~ m{//|/\z}) or exit 2;
+  exists $want{$p} and exit 2; $want{$p} = $k; push @wl, $p;
+  my $q = $p; while ($q =~ s{/[^/]+\z}{}) { $on{$q} = 1 }
+}
+(grep { /[xD]/ } values %want) and ($cdir ne '-' && -d $cdir || exit 2);
+my ($nt, $nb, $ndc, @E, @rec, @xb, %found) = (0, 0, 0);
+sub refuse { print "X $_[0]\n"; exit 1 }
+sub obj {   # ($type, $id, $what): the object's bytes, re-hashed
+  my ($t, $id, $what) = @_;
+  open(my $h, '-|', @git, 'cat-file', $t, $id) or refuse("git cat-file $t $id could not run ($what)");
+  binmode $h; local $/; my $b = <$h>; $b = '' unless defined $b;
+  close $h or refuse("git cat-file $t $id failed (rc " . ($? >> 8) . "): the store gives no $t $id ($what)");
+  my $h1 = Digest::SHA::sha1_hex("$t " . length($b) . "\0" . $b);
+  $h1 eq $id or refuse("the $t object $id ($what) is not the bytes of $id: they hash to $h1 (a forged or corrupt object in the store)");
+  # a belt (brief §1.4): git's own SHA-1, SHA1_DC where git is built with it (the log prints its build options), which
+  # refuses bytes holding a known SHA-1 collision attack's blocks, must give the same id
+  open my $o, '>:raw', "$out/obj" or refuse("cannot write $out/obj"); print $o $b; close $o or refuse("cannot write $out/obj");
+  open(my $g, '-|', @git, 'hash-object', '--no-filters', '--literally', '-t', $t, "$out/obj") or refuse("git hash-object could not run ($what)");
+  my $h2 = do { local $/; <$g> }; $h2 = '' unless defined $h2; $h2 =~ s{\n\z}{};
+  close $g && $h2 eq $id or refuse("git hash-object --no-filters --literally -t $t gives " . ($h2 eq '' ? 'no id' : $h2) . " (rc " . ($? >> 8) . ") for the bytes of $id ($what): git's SHA-1 (SHA1_DC refuses a collision attack's blocks) does not agree");
+  $ndc++;
+  return $b;
+}
+sub tree {   # ($id, $path): the tree's entries [mode, name, id], each tree re-hashed and parsed
+  my ($tid, $path) = @_; my $w = $path eq '' ? 'the root' : $path;
+  my $b = obj('tree', $tid, "$label tree $w"); $nt++;
+  print "T $tid ", ($path eq '' ? '.' : $path), "\n";
+  my (@e, $prev, %nm); my $at = 0; pos($b) = 0;
+  while ($at < length $b) {
+    $b =~ /\G(100644|100755|120000|160000|40000) ([^\0\/]+)\0(.{20})/gcs
+      or refuse("the tree $tid ($label, $w) is not in git's tree format at byte $at (a mode other than 100644, 100755, 120000, 160000 or 40000, an empty name or one holding /, or no NUL)");
+    my ($m, $n, $id) = ($1, $2, unpack('H*', $3)); $at = pos($b);
+    ($n ne '.' && $n ne '..' && lc($n) ne '.git') or refuse("the tree $tid ($label, $w) holds the name '$n'");
+    my $k = $m eq '40000' ? "$n/" : $n;
+    (!$nm{$n}++ && (!defined $prev || ($prev cmp $k) < 0)) or refuse("the tree $tid ($label, $w): its entries are not in git's order, or a name repeats ($n)");
+    $prev = $k; push @e, [$m, $n, $id];
+  }
+  return @e;
+}
+sub visit {   # ($tree id, its path, the spec it lies in or '')
+  my ($tid, $path, $in) = @_;
+  for my $e (tree($tid, $path)) {
+    my ($m, $n, $id) = @$e; my $p = $path eq '' ? $n : "$path/$n";
+    my $k = $in || $want{$p} || '';
+    $found{$p} = 1 if !$in && exists $want{$p};
+    if ($k eq 'd' || $k eq 'D') {
+      if ($m eq '40000') { visit($id, $p, $k); next }
+      $in or refuse("$p in $label $cid is mode $m, not a directory (40000)");
+    } elsif ($k eq 'f' || $k eq 'x') {
+      ($m eq '100644' || $m eq '100755') or refuse("$p in $label $cid is mode $m, not a regular file (100644 or 100755)" . ($m eq '40000' ? ': a directory where a file is expected' : ''));
+    } elsif ($on{$p}) {
+      $m eq '40000' or refuse("$p in $label $cid is mode $m, not a directory (40000), on the way to " . join(', ', grep { index($_, "$p/") == 0 } @wl));
+      visit($id, $p, ''); next;
+    } else { next }
+    my $ty = $m eq '160000' ? 'commit' : $m eq '40000' ? 'tree' : 'blob';
+    push @E, "$m $ty $id $p"; push @rec, "$m $ty $id\t$p";
+    push @xb, [$m, $id, $p] if $k eq 'x' || $k eq 'D';
+  }
+}
+my $cb = obj('commit', $cid, "$label commit");
+$cb =~ /\Atree ([0-9a-f]{40})\n/ or refuse("the commit $cid ($label) does not begin with a tree line");
+my $root = $1;
+print "W $label $cid $root\n";
+visit($root, '', '');
+for my $p (@wl) { $found{$p} or refuse("no $p in $label ${cid}'s tree $root") }
+for (@xb) { my ($m) = @$_; ($m eq '100644' || $m eq '100755') or refuse("$_->[2] in $label $cid is mode $m, not a regular file (100644 or 100755): nothing is written") }
+my @bytes;
+for (@xb) { my ($m, $id, $p) = @$_; push @bytes, [obj('blob', $id, "$label blob $p"), $m, $p]; $nb++; print "B $id $p\n" }
+for (@bytes) {   # every blob verified: now the copy is written
+  my ($b, $m, $p) = @$_; my $f = "$cdir/$p"; my $d = $f; $d =~ s{/[^/]+\z}{};
+  my $q = ''; for my $c (split m{/}, substr($d, length($cdir) + 1)) { $q .= "/$c"; my $dd = "$cdir$q"; -d $dd or mkdir $dd or refuse("cannot make $dd") }
+  -e $f || -l $f and refuse("$f exists already");
+  open my $o, '>:raw', $f or refuse("cannot write $f"); print $o $b; close $o or refuse("cannot write $f");
+  chmod($m eq '100755' ? 0755 : 0644, $f) or refuse("cannot chmod $f");
+}
+for ([ 'walk.z', "\0", @rec ], [ 'walk.txt', "\n", @rec ], [ 'paths.z', "\0", map { (split /\t/, $_, 2)[1] } @rec ]) {
+  my ($fn, $t, @l) = @$_; open my $o, '>:raw', "$out/$fn" or exit 2; print $o map { "$_$t" } @l; close $o or exit 2;
+}
+print "E $_\n" for @E;
+unlink "$out/obj";
+print "N $label ", 1 + $nt + $nb, " $nt $nb $ndc\n";
+exit 0;
+PERL
+typeset -A tien   # each commit's "<objects> <trees> <blobs> <agreed>", for the ok lines
+tiewalk() {  # $1 = label, $2 = commit, $3 = the walk's directory, $4 = the copy directory or -, then the specs, --, gq's repository arguments
+  local lb=$1 c=$2 d=$3 x=$4 wo rc; shift 4
+  mkdir -p $d || exit 1; [[ $x == - ]] || mkdir -p $x || exit 1
+  wo=$(perl $tmpd/walk.pl $d $x $lb $c "${@[1,${@[(i)--]}]}" git -c core.fsmonitor=false "${@[${@[(i)--]}+1,-1]}" 2>&1); rc=$?
+  print -r -- "$wo" > $d/out.txt
+  if (( rc != 0 )); then
+    print -rl -- ${(M)${(f)wo}:#X *} | head -4
+    local xl=(${(M)${(f)wo}:#X *}); (( ${#xl} )) || print -r -- "$wo" | tail -3
+    echo "FAIL: the tie: $lb $c: an object on the path from the commit to the files the build reads is not the object its id names (re-hashed in perl from git cat-file's bytes), or the walk found what the build cannot read (rc $rc)"; exit 1
+  fi
+  local nl=(${=${(M)${(f)wo}:#N $lb *}#N $lb })
+  (( ${#nl} == 4 && nl[1] == 1 + nl[2] + nl[3] && nl[4] == nl[1] && nl[2] >= 1 )) \
+    || { print -r -- "$wo" | tail -3; echo "FAIL: the tie: $lb's walk printed no count line of the expected form"; exit 1; }
+  tien[$lb]="${(j: :)nl}"
+}
+tiecross() {  # $1 = label, $2 = commit, $3 = the walk's directory, then the paths ls-tree lists, --, gq's repository arguments: the belt
+  local lb=$1 c=$2 d=$3; shift 3
+  gq "${@[${@[(i)--]}+1,-1]}" ls-tree -r -z --full-tree $c -- "${@[1,${@[(i)--]}-1]}" > $d/git.z 2> $d/git.err \
+    || { head -3 $d/git.err; echo "FAIL: git ls-tree -r -z --full-tree $c (the tie's cross-check)"; exit 1; }
+  cmp -s $d/git.z $d/walk.z \
+    || { echo "FAIL: git ls-tree -r -z --full-tree $c does not print perl's walk of $lb (a belt: git's own reading of the trees disagrees with the re-hashed objects)"; exit 1; }
+}
+if [[ $gmode != none ]]; then
+  tiewalk REV $REV $tmpd/w.rev - d:$P f:$PH/Syntax.v f:$PH/Values.v f:$PH/Interp.v -- $GA
+  tiecross REV $REV $tmpd/w.rev $P $PH/Syntax.v $PH/Values.v $PH/Interp.v -- $GA
+  tn=(${=tien[REV]})
+  echo "ok the tie: $REV's commit object and the ${tn[2]} trees from its root tree to all of $P and to h2/coq's three files, ${tn[1]} objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, ${gbo[1]:-SHA-1}); the walk over them is perl's: $(grep -c '^E ' $tmpd/w.rev/out.txt) entries; git ls-tree -r -z prints exactly that walk (a belt)"
 fi
 # Since version 9 (review 8, R8C-2, R8F-4): the sha256 of every source file the build reads
 # in this directory, the generator and the vendored oracle excerpt included, so that no
@@ -663,14 +1096,14 @@ here0=(**/*(DN^/))
 # and DOCLIST's: a tracked file the build does not list (review 17's D3: a committed Proofs.vo, which
 # version 17 loaded) and a listed file git does not track both fail. Version 19: the files are HEAD's tree's
 # (git ls-tree), not the index's (version 18's git ls-files), and the manifest below compares each with its
-# entry there. Elsewhere (a copy) the directory's own files must be exactly those, so a committed file the
+# entry there (version 20: perl's walk, the tie). Elsewhere (a copy) the directory's own files must be exactly those, so a committed file the
 # build does not list fails there too, and so does a copy holding an old build's .vo files (review 17's
 # D); and (version 19, brief §1.7) which files and BYTES a copy holds is tied to a commit by the manifest
 # alone: a git archive need not hold the committed bytes (export-subst rewrites them; review 18, R18T-1).
 listed=($SRCLIST $DOCLIST)
 if [[ $gmode == checkout ]]; then
-  trk=(${${(0)"$(git ls-tree -r -z --name-only --full-tree $REV -- $P)"}#$P/}); what=tracked
-  how="git ls-tree $REV (HEAD): the ${#trk} files HEAD's tree holds in this directory"
+  trk=(${${(M)${(0)"$(<$tmpd/w.rev/paths.z)"}:#$P/*}#$P/}); what=tracked
+  how="perl's walk of $REV (HEAD; version 19 read git ls-tree): the ${#trk} files HEAD's tree holds in this directory"
 else
   trk=($here0); what=here
   how="no git checkout of $P here: the ${#trk} files this directory holds (a copy's bytes are tied to a commit by the manifest below alone: a git archive need not hold the committed bytes, since .gitattributes' export-subst rewrites them)"
@@ -715,20 +1148,22 @@ for l in ${(f)"$(<h2.sha256)"}; do echo "pin ${l#*  } ${l%%  *}"; done
 # as read here) with no git and no filter: the blob id is the SHA-1 of "blob <length>\0" and the bytes, the mode
 # 100755 where the owner may execute the file, else 100644 (perl's Digest::SHA; a file is opened without following
 # a link). Each entry is printed, and one sha256 over the entries sorted by path, each written as git ls-tree -r
-# writes a tree entry ("<mode> blob <blob id>\t<path>\n"), the manifest's DIGEST, which `git ls-tree -r
-# --full-tree <commit> -- <the four paths> | shasum -a 256` reproduces from a commit's tree alone. Where git sees
-# the commit (gmode checkout: HEAD; gmode given: AI0C_REV in AI0C_GIT_DIR) every entry must be that tree's entry
-# (a regular file, mode 100644 or 100755, never a link 120000 or a submodule; the same blob id), every path the
-# tree holds under this directory must be an entry (so every tracked path here is in the manifest), and the
-# digest must be the sha256 of that git ls-tree's own output (so the one command is checked too); elsewhere the
-# last line names the digest and that command. At the end every entry is computed again and must be unchanged.
+# writes a tree entry ("<mode> blob <blob id>\t<path>\n"), the manifest's DIGEST. Where git sees the commit
+# (gmode checkout: HEAD; gmode given: AI0C_REV in AI0C_GIT_DIR) every entry must be that tree's entry IN PERL'S
+# WALK (version 20, the tie; version 19 compared `git ls-tree -r -z`, which reads the store unverified: review 19's
+# R19T-1) (a regular file, mode 100644 or 100755, never a link 120000 or a submodule; the same blob id), every path
+# the tree holds under this directory must be an entry (so every tracked path here is in the manifest), and the
+# walk, each entry so written, must hash to the digest; elsewhere the last line names the digest and the reader's
+# protocol's digest mode, which computes a commit's from a perl walk of its objects (NOTE.md §5; version 19 named
+# `git ls-tree -r | shasum -a 256`, which trusts the store). At the end every entry is computed again and must be
+# unchanged.
 cat > $tmpd/manifest.pl <<'PERL'
 use strict; use warnings; use Digest::SHA; use Fcntl;
 # manifest.pl <list> [<tree.z>]: <list> holds one line per file the build reads, "<path in the repository> <file
 # read here>"; prints "M <mode> <blob id> <sha256> <path>" per file, sorted by path, then "D <digest>", the sha256
 # over "<mode> blob <blob id>\t<path>\n" in that order. With <tree.z>, a commit's `git ls-tree -r -z` of those
 # paths, it compares: each record a regular file, the paths exactly the list's, each mode and blob id the same;
-# it prints "X <difference>" for each and exits 1
+# it prints "X <difference>" for each and exits 1 (version 20: <tree.z> is perl's walk, walk.pl's walk.z, in that form)
 my ($list, $tz) = @ARGV;
 open my $l, '<', $list or exit 2; my @in = <$l>; close $l;
 my %m;
@@ -812,31 +1247,28 @@ treerun() {  # $1 = the output file, then the command (a tree program)
   return $rc
 }
 if [[ $gmode == none ]]; then
-  exc+=("the manifest's commit: no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is $mdig, which a commit C certifies if and only if git --git-dir=<its repository> ls-tree -r --full-tree C -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v | shasum -a 256 prints it (the reader's protocol, NOTE.md §5)")
+  exc+=("the manifest's commit: no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is $mdig, a commit C's when the reader's protocol (NOTE.md §5) prints it for C: zsh -f reader.zsh digest <C's repository> C, which walks C's objects in perl, re-hashing each (SHA-1 and SHA-256 TRUSTED); or check this copy with reader.zsh check and build it with AI0C_GIT_DIR and AI0C_REV set")
   echo "manifest: NOT CHECKED here: that it is a commit's tree (no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set)"
 else
-  if [[ $gmode == checkout ]]; then echo "git: the manifest is compared with $REV, HEAD of git's checkout here ($(git rev-parse --show-toplevel 2>&1))"
+  if [[ $gmode == checkout ]]; then echo "git: the manifest is compared with $REV, HEAD of git's checkout here ($(gq rev-parse --show-toplevel 2>&1))"
   else echo "git: the manifest is compared with $REV, AI0C_REV in AI0C_GIT_DIR ($AI0C_GIT_DIR)"; fi
-  $GV ls-tree -r -z --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v > $tmpd/tree.z \
-    && $GV ls-tree -r --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v > $tmpd/tree.txt \
-    || { echo "FAIL: git ls-tree $REV"; exit 1; }
-  mc=$(perl $tmpd/manifest.pl $tmpd/manifest.in $tmpd/tree.z); rc=$?
+  mc=$(perl $tmpd/manifest.pl $tmpd/manifest.in $tmpd/w.rev/walk.z); rc=$?
   if (( rc != 0 )); then
     print -rl -- ${${(M)${(f)mc}:#X *}#X } | head -12
-    echo "FAIL: the manifest is not $REV's tree (the bytes read here are not that commit's blobs, a file is not a regular file there, or the files differ; rc $rc)"; exit 1
+    echo "FAIL: the manifest is not $REV's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is not a regular file there, or the files differ; rc $rc)"; exit 1
   fi
-  [[ $(sha256 $tmpd/tree.txt) == $mdig ]] \
-    || { echo "FAIL: git ls-tree -r --full-tree $REV's text does not hash to the manifest's digest"; exit 1; }
-  echo "ok the manifest is $REV's tree: each of its ${#mfe} entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under $P is one of them, and git ls-tree -r --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v hashes to its digest"
+  [[ $(sha256 $tmpd/w.rev/walk.txt) == $mdig ]] \
+    || { echo "FAIL: perl's walk of $REV, each entry as git ls-tree -r writes it, does not hash to the manifest's digest"; exit 1; }
+  echo "ok the manifest is $REV's tree as perl's walk reads it (the tie): each of its ${#mfe} entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under $P is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest"
   # (a belt) no git attribute applies to a file the build reads: export-subst, ident, eol, text, filter or
   # working-tree-encoding rewrite a checkout's or an archive's bytes (the comparison above refuses the bytes
   # they rewrite; this names the attribute), in the working tree's view (gmode checkout) and in the commit's
   rp=($P/${^listed} $PH/Syntax.v $PH/Values.v $PH/Interp.v)
   if [[ $gmode == checkout ]]; then
-    ca=$(git check-attr -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || ca+=" (git check-attr failed)"
-    cs=$(git check-attr --source=$REV -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || cs+=" (git check-attr --source failed)"
+    ca=$(gq check-attr -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || ca+=" (git check-attr failed)"
+    cs=$(gq check-attr --source=$REV -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || cs+=" (git check-attr --source failed)"
   else
-    ca=; cs=$($GV check-attr --source=$REV -a -- $rp 2>&1) || cs+=" (git check-attr --source failed)"
+    ca=; cs=$(gq $GA check-attr --source=$REV -a -- $rp 2>&1) || cs+=" (git check-attr --source failed)"
   fi
   if [[ -n $ca$cs ]]; then
     print -rl -- ${(f)ca} ${(f)cs} | head -8
@@ -846,42 +1278,32 @@ else
   echo "ok git check-attr -a: no attribute applies to any of the ${#rp} files the build reads, in ${av}$REV's"
 fi
 # Version 19 (brief §1.5): with AI0C_GIT_DIR and AI0C_REV set (gmode given) both provenance items are checked as
-# where git sees the commits, through AI0C_GIT_DIR (HV below); the blobs are read with git cat-file blob, which
-# applies no filter and no textconv (version 18 used git show), and in gmode given h2/coq's whole tree in
-# AI0C_REV must be H2REV's (git diff-tree), as a checkout's git diff requires of its working tree
-HV=(git); [[ $gmode == given ]] && HV=($GV)
-if $HV cat-file -e "$H2REV^{commit}" 2>/dev/null; then
+# where git sees the commits, through AI0C_GIT_DIR (HA below). Version 20 (brief §1.1): by the tie: H2REV's three
+# blobs and OREV's _oracle.py are read by walk.pl, each re-hashed with every tree on its path; h2.sha256 must be the
+# sha256 of H2REV's three; and where a commit is compared (gmode checkout or given) its h2/coq tree must be H2REV's:
+# the same tree object, re-hashed in both walks, so every file under it is H2REV's, the three the build reads among
+# them (version 19 compared them with git diff in a checkout, the working tree, and git diff-tree in a copy, both of
+# which trusted git's reading of the trees and ran core.fsmonitor's program)
+HA=(); [[ $gmode == given ]] && HA=($GA)
+if gq $HA cat-file -e "$H2REV^{commit}" 2>/dev/null; then
   if [[ $gmode == given ]]; then echo "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-  else echo "git: the repository that sees $H2REV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"; fi
+  else echo "git: the repository that sees $H2REV here is $(gq rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"; fi
+  tiewalk H2REV $H2REV $tmpd/w.h2 $tmpd/w.h2/x x:$PH/Syntax.v x:$PH/Values.v x:$PH/Interp.v -- $HA
+  tiecross H2REV $H2REV $tmpd/w.h2 $PH/Syntax.v $PH/Values.v $PH/Interp.v -- $HA
   : > $tmpd/h2.git || exit 1
-  for f in Syntax Values Interp; do
-    $HV cat-file blob "${H2REV}:$PH/$f.v" > $tmpd/$f.git 2>/dev/null \
-      || { echo "FAIL: no $PH/$f.v at $H2REV"; exit 1; }
-    print -r -- "$(sha256 $tmpd/$f.git)  $f.v" >> $tmpd/h2.git
-  done
+  for f in Syntax Values Interp; do print -r -- "$(sha256 $tmpd/w.h2/x/$PH/$f.v)  $f.v" >> $tmpd/h2.git; done
   cmp -s $tmpd/h2.git h2.sha256 \
-    || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq"; exit 1; }
-  if [[ $gmode == given ]]; then
-    ntr=$($GV ls-tree -r --full-tree $REV -- $PH | grep -c .)
-    $GV diff-tree --quiet -r $H2REV $REV -- $PH; rc=$?
-    if (( rc != 0 )); then
-      $GV diff-tree -r --stat $H2REV $REV -- $PH | tail -5
-      echo "FAIL: AI0C_REV's h2/coq is not $H2REV's (git diff-tree rc $rc)"; exit 1
-    fi
-    echo "ok h2.sha256 is $H2REV's; git diff-tree $H2REV AI0C_REV -- h2/coq is empty over the $ntr files AI0C_REV's tree holds there"
-  elif [[ $gmode == checkout ]]; then
-    git ls-files --error-unmatch -- $H2/Syntax.v $H2/Values.v $H2/Interp.v >/dev/null 2>&1 \
-      || { echo "FAIL: git does not track the three h2/coq files here"; exit 1; }
-    ntr=$(git ls-files -- $H2 | grep -c .)
-    git diff --quiet $H2REV -- $H2; rc=$?
-    if (( rc != 0 )); then
-      git diff --stat $H2REV -- $H2 | tail -5
-      echo "FAIL: h2/coq is not $H2REV's (git diff rc $rc)"; exit 1
-    fi
-    echo "ok h2.sha256 is $H2REV's; git diff $H2REV -- h2/coq is empty over its $ntr tracked files"
+    || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq (its three blobs, re-hashed in perl)"; exit 1; }
+  tn=(${=tien[H2REV]})
+  h2t=${${(M)${(f)"$(<$tmpd/w.h2/out.txt)"}:#T * $PH}#T }; h2t=${h2t%% *}
+  if [[ $gmode != none ]]; then
+    rvt=${${(M)${(f)"$(<$tmpd/w.rev/out.txt)"}:#T * $PH}#T }; rvt=${rvt%% *}
+    [[ ${#h2t} == 40 && $rvt == $h2t ]] \
+      || { echo "FAIL: $REV's h2/coq is the tree ${rvt:-?}, $H2REV's is ${h2t:-?} (both re-hashed in perl): not the same"; exit 1; }
+    echo "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; $REV's h2/coq is $H2REV's: the same tree object $h2t in both walks"
   else
-    exc+=("h2/coq's git diff: git's checkout here is not docs/v27/spike/ai/ai0c")
-    echo "ok h2.sha256 is $H2REV's; NOT CHECKED here: git diff $H2REV -- h2/coq (not git's docs/v27/spike/ai/ai0c)"
+    exc+=("h2/coq's tree: no commit here to compare with $H2REV's")
+    echo "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; NOT CHECKED here: that a commit's h2/coq is $H2REV's (no commit is compared here)"
   fi
 else
   exc+=("h2.sha256's provenance: git cannot see $H2REV here")
@@ -891,29 +1313,27 @@ fi
 # LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
 # excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
 # copy outside the repository it cannot, and the last line says so). Version 18 (R17T-4): the
-# revision is pinned by its full id OREV; the excerpt's own header names it by the abbreviation OABB,
-# which gen_loop_table.py extracts with and which must resolve here to OREV.
+# revision is pinned by its full id OREV; the excerpt's own header names it by the abbreviation OABB.
+# Version 20: OABB must be OREV's prefix (version 19 also required git to resolve it to OREV, since
+# gen_loop_table.py --extract then ran `git show OABB:scripts/tools/_oracle.py`; no git command reads it now).
 OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
+[[ $OREV == $OABB* ]] || { echo "FAIL: the abbreviation $OABB is not a prefix of $OREV"; exit 1; }
 # Version 19, part 3 (B R19D-1 MEDIUM): the excerpt is compared with OREV's text BEFORE anything runs it (parts 1
-# and 2 ran the generator, which runs the excerpt's body, first): gen_loop_table.py --extract reads OREV's
-# _oracle.py through git show and writes the excerpt it holds, without running the committed one
-if $HV cat-file -e "$OREV^{commit}" 2>/dev/null; then
-  [[ $($HV rev-parse --verify --quiet "$OABB^{commit}" 2>/dev/null) == $OREV ]] \
-    || { echo "FAIL: the abbreviation $OABB does not resolve here to $OREV alone"; exit 1; }
-  if [[ $gmode == given ]]; then
-    echo "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-    # gen_loop_table.py runs git show <rev>:scripts/tools/_oracle.py (no textconv by default [M: git 2.55,
-    # ~/.cache/lp-ai0c/v19/build/s/textconv/]); GIT_DIR, unset above, points that call alone at AI0C_GIT_DIR
-    GIT_DIR=$AI0C_GIT_DIR treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
-      || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
-  else
-    echo "git: the repository that sees $OREV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
-    treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
-      || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
-  fi
+# and 2 ran the generator, which runs the excerpt's body, first): gen_loop_table.py --extract writes the excerpt that
+# OREV's _oracle.py holds, without running the committed one. Version 20 (brief §1.1): it reads OREV's _oracle.py
+# from the file the tie wrote, the blob re-hashed in perl with every tree on its path (version 19's ran git show)
+if gq $HA cat-file -e "$OREV^{commit}" 2>/dev/null; then
+  if [[ $gmode == given ]]; then echo "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
+  else echo "git: the repository that sees $OREV here is $(gq rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"; fi
+  tiewalk OREV $OREV $tmpd/w.or $tmpd/w.or/x x:scripts/tools/_oracle.py -- $HA
+  tiecross OREV $OREV $tmpd/w.or scripts/tools/_oracle.py -- $HA
+  tn=(${=tien[OREV]})
+  echo "ok the tie: $OREV's commit object, ${tn[2]} trees and scripts/tools/_oracle.py's blob, ${tn[1]} objects, re-hashed in perl"
+  treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py $tmpd/w.or/x/scripts/tools/_oracle.py \
+    || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
     || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV (compared before anything runs it)"; exit 1; }
-  oexc="oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code ($OABB, as its header names it, resolves here to that id), compared before the generator ran it"
+  oexc="oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code (its blob re-hashed in perl; $OABB, as its header names it, is that id's prefix), compared before the generator ran it"
 else
   exc+=("the oracle excerpt's provenance: git cannot see $OREV here (the excerpt ran unchecked, as build code)")
   echo "git: no repository here sees $OREV"

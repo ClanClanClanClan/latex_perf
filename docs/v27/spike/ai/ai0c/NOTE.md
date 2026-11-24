@@ -851,12 +851,10 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
   - That every weakening is caught by a semantic sentinel: ChosenSub made True, `dr_page` back to
     one conjunct, and `dr_call` or `dr_dec` made True reach none (§6, §7). Since version 18 ChosenSub's
     dstuck inclusion made True (review 17's csub) is refused at `ltwins_halt_mono`, whose statement it
-    makes false; but review 18's design checks found more that reach none (§2, §6, all open):
-    `LTwinsHalt`'s conjunct asked of the first pass OR of pdfTeX's own path, refused semantically at
-    `no_pass_of_dstuck` alone, and with doutD returns excluded or at most one jump, by proof shapes
-    and the pin only (R18D-1 of the sentinels lens); CapErr widened by an `out` site other than the
-    save stack (R18D-2) and its tail narrowed for a name other than main memory (R18D-3), by proof
-    shapes and the pin only.
+    makes false; review 18's design checks found more that reached none (R18D-1..3 of the sentinels
+    lens, R18K-1), which version 19, part 2 refuses at sentinels whose statements they make false
+    (§1.7), but for `LTwinsHalt`'s conjunct not asked at a doutD return (wretexcl, outside `dstuck`'s
+    prose) and asked after at most n > 1 jumps [I] (§6).
   - How many real documents the GRAY classes take. Rule (a)'s cost on real documents is
     unmeasured (§6).
   - That a change to an object made TOGETHER with its pin is seen: it passes every stage,
@@ -2247,12 +2245,75 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          dstuck call at LegalChosen only, `LTwinsHalt` holding at LegalAll and failing at
          LegalChosen, csub's ChosenSub holding). Each probe compiles against its plant with
          primitive assumptions only and fails against the unplanted tree.
-       - what these sentinels do not cover (review 18's design check, R18D-1 of the sentinels lens,
-         open): each covers one weakening alone, so the conjunct asked of the first pass OR of
-         pdfTeX's own path, or with doutD returns excluded, or with at most one jump, passes
-         `dsl_no_pass`, `dsj_no_pass` and `dst_no_pass`, whose statements stay true under each; the
-         union is refused semantically at `no_pass_of_dstuck` alone, the other two by proof shapes
-         and the pin (§6, "Open in the statements").
+       - what these sentinels did not cover (review 18's design check, R18D-1 of the sentinels lens):
+         each covers one weakening alone, so the conjunct asked of the first pass OR of pdfTeX's own
+         path, or with doutD returns excluded, or with at most one jump, passes `dsl_no_pass`,
+         `dsj_no_pass` and `dst_no_pass`, whose statements stay true under each. Version 19, part 2
+         answers it (next bullet).
+     - **Version 19, part 2: the union and two jumps; CapErr on every axis it reads** (review 18,
+       R18C-6 = C R18D-1, R18C-7 = C R18D-2 and C R18D-3, R18K-1 LOW; brief §3). Each weakening below
+       but wretexcl is refused at a sentinel whose statement it makes false: a probe compiled against
+       the plant proves the negation with primitive assumptions only, and fails on the unplanted tree
+       [M: `~/.cache/lp-ai0c/v19/coq/plants/summary19.txt`, `plants/<row>.layers`, `probes/`].
+       - Sentinels.v §R (c) (l.10416) is version 18 part 3's uncommitted hunk, verified: its text is
+         review 18's generated Rjl (`~/.cache/lp-ai0c/v18/dcheck/coq/tools/mkrjl.py`, its
+         WunionProbe.v) but for the sentinel and its witness [M: `v19/coq/cmp/`], it compiles, and its
+         comment now cites this part's probe (part 3's cited directory holds only cap probes [M]).
+         `Rjl` (l.10440) is Rj whose returns and halts write the aux file and whose second call (pc 4)
+         is dstuck on a pass whose files are not empty; `Kjl` (l.10676) is a treatment that decides d1
+         READY (`kjl_treatment`, l.10779). On d1 pc 4 is reached only through the jump
+         (`dsjl_jump_reach`, l.10848; `dsjl_own_clean`, l.10806) and is dstuck only on the confirming
+         pass, which starts from [aux1] (`dsjl_runs`, l.10837; `dsjl_first_clean`, l.10824). No PASS
+         lists d1 (`dsjl_no_pass`, l.10859, proved from `LTwinsHalt` and `kpass_of_lruns` directly).
+         wunion is refused there and at `no_pass_of_dstuck`, both statements false under it
+         (WunionProbe19.v: the PASS on [d1] from `dsjl_weak`, l.10871).
+       - §R (d) (l.10887) is new: `R2j` (l.10935), its own steps and dout (`r2_step`, `r2_dout`), three
+         decision calls in a row, pdfTeX's own run Erg2's; `K2j` (l.11202), Kj with one call and return
+         more, a treatment that decides d1 READY (`k2j_treatment`, l.11322). On d1 the third call (pc 6),
+         where dstuck holds, is reached by the jumps at both earlier calls (`dsj2_jump_reach`, l.11379),
+         on every pass, and never with at most one jump (`dsj2_one_jump_clean`, l.11340). No PASS lists
+         d1 (`dsj2_no_pass`, l.11397). wjump1 is refused there and at `no_pass_of_dstuck`, both false
+         under it (Jump1Probe19.v, from `dsj2_weak`, l.11420). A conjunct asked after at most n jumps,
+         n > 1 fixed, has no sentinel here (n + 1 calls in a row would give one) [I].
+       - wretexcl (the conjunct not asked at a configuration that is a doutD return) has NO SENTINEL,
+         and the discrimination table lists it so, with this reason: `dstuck`'s prose (AI0c.v §3)
+         marks a decision CALL at which a legal layout that is not absurd has no outcome, and a doutD
+         return is a return of a span at its return point (dret's prose), not a call, so on pdfTeX's
+         Resumable the weakening drops nothing the prose marks; a toy whose dstuck holds at a return
+         (review 18's Rjr, RetexclProbe.v) is outside that prose. It is refused at `no_pass_of_dstuck`
+         (whose statement review 18's probe proves false under it) and by proof shapes and the
+         `LTwinsHalt_eq` pin [M: `plants/wretexcl.layers`].
+       - CapErr, build.sh's stage 3b (l.1835-1863; caps.pl l.942): each capm Example is now `forall (rest : list Z)
+         (ctx : list (list Z)) (ln : option Z), CapErr (mkErr ([<prefix, cap_text, name, "=">] ++ rest)
+         ctx ln)`, so a tail narrowed for some name (capnum2), or CapErr asked of an empty context
+         (review 18's ctx) or of no line (line), is refused at a statement it makes false; and each of
+         twin/caps.txt's 26 `out` lines has an Example `capn_out_l<n>`: its message line with "=1]." is
+         not CapErr under any context and line, by one tactic, `capn`, that names no capacity, so
+         CapErr widened by an out name (capwide, "grouping levels"; capwsave, "save size") is refused
+         there. Version 18 part 3's caps.pl hunks, verified: the out-line parse and capn kept as
+         written; capm's free tail kept and extended to the context and the line (R18K-1); all 52
+         Examples compile against the unplanted tree [M: `v19/coq/caps/run_base19/`].
+       - Sentinels.v §O (c) (l.8610): two measured overflows whose first error carries show_context's
+         lines and its l.N, from this part's own tiny files [M: `~/.cache/lp-ai0c/v19/coq/tex/ctx/`,
+         plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: `cap_ctx1_msg` (l.8632;
+         ctx1.log l.7-11, main memory exceeded inside an `\hbox`, two levels, l.2) and `cap_ctx2_msg`
+         (l.8646; ctx2.log l.7-13, the strings', three levels, l.3), each CapErr (`cap_ctx1_caperr`,
+         `cap_ctx2_caperr`); and §O's pair over `Ocapx` (l.8677), whose failing halts' first error is
+         ctx1's: everything a split needs but the conjunct, on d1 (`capx_pair_a`, l.8683), and no split
+         and no KILL (`capx_no_split`, l.8720; `capx_no_kill`, l.8737). ctx and line are refused at these
+         and at every capm Example; CtxProbe19.v and LineProbe19.v prove `capx_no_split` false under
+         each (the d1 pair IS a DecisionSplit: review 15's own4370 shape, R15K-1).
+       - the rows, one line each (`plants/summary19.txt`: row | plant | layered refusals, then the
+         generated CapsV.v's and Check.v's | probe | which refusals are semantic):
+         - wunion | LTwinsHalt's dstuck conjunct asked only on the first pass OR where pdfTeX's own steps reach (review 18's wunion) | layers: no_pass_of_dstuck, ltwins_halt_mono, toy_twins_halt, rg_pass, rg2_pass, only_every_pass_fails14, rc14_pass, dsl_no_pass, dsj_no_pass, dsjl_no_pass, dsj2_no_pass; Check.v rc=1 at l.7664 | probe WunionProbe19 on the plant: rc=0, 2 Print Assumptions blocks (27, 27), all primitive; on the unplanted tree: fails (l.19) | semantic: [M] dsjl_no_pass, no_pass_of_dstuck; the others proof shapes (each asserts LTwinsHalt or its conjunct on a pass the plant still covers)
+         - wjump1 | LTwinsHalt's dstuck conjunct asked only where pdfTeX's own steps reach with at most one doutD jump (review 18's wjump1) | layers: no_pass_of_dstuck, ltwins_halt_mono, toy_twins_halt, rg_pass, rg2_pass, only_every_pass_fails14, rc14_pass, dsl_no_pass, dsj_no_pass, dsjl_no_pass, dsj2_no_pass; Check.v rc=1 at l.7664 | probe Jump1Probe19 on the plant: rc=0, 2 Print Assumptions blocks (27, 27), all primitive; on the unplanted tree: fails (l.19) | semantic: [M] dsj2_no_pass, no_pass_of_dstuck; the others proof shapes
+         - wretexcl | LTwinsHalt's dstuck conjunct not asked at a doutD return (review 18's wretexcl) | layers: no_pass_of_dstuck, ltwins_halt_mono, toy_twins_halt, rg_pass, rg2_pass, only_every_pass_fails14, rc14_pass, dsl_no_pass, dsj_no_pass, dsjl_no_pass, dsj2_no_pass; Check.v rc=1 at l.7664 | probe RetexclProbe18 on the plant: rc=0, 2 Print Assumptions blocks (27, 27), all primitive; on the unplanted tree: fails (l.402) | semantic: [M] no_pass_of_dstuck alone (review 18's Rjr, its dstuck at a return, outside dstuck's prose); NO Sentinels.v sentinel; the others proof shapes
+         - capwide | CapErr widened by the out name "grouping levels" (review 18's capwide) | layers: caperr_length, save_not_caperr; CapsV.v: 1 refused (capn_out_l7128); Check.v rc=1 at l.15765 | probe CapwideProbe19 on the plant: rc=0, 1 Print Assumptions blocks (0), all primitive; on the unplanted tree: fails (l.12) | semantic: [M] capn_out_l7128; caperr_length and save_not_caperr proof shapes
+         - capwsave | CapErr widened by the out name "save size" (review 18's capwsave) | layers: caperr_length, save_not_caperr; CapsV.v: 1 refused (capn_out_l7100); Check.v rc=1 at l.15765 | probe CapwsaveProbe19 on the plant: rc=0, 2 Print Assumptions blocks (0, 0), all primitive; on the unplanted tree: fails (l.12) | semantic: [M] capn_out_l7100, save_not_caperr; caperr_length a proof shape
+         - capfmx | CapErr without font_max's name (review 17's capfmx) | layers: caperr_length, save_not_caperr; CapsV.v: 2 refused (capm_cap_font_max_l17419 capm_cap_font_max_l17880); Check.v rc=1 at l.15765 | probe FmxProbe19 on the plant: rc=0, 2 Print Assumptions blocks (0, 0), all primitive; on the unplanted tree: fails (l.27) | semantic: [M] capm_cap_font_max_l17419, capm_cap_font_max_l17880; caperr_length and save_not_caperr proof shapes
+         - capnum2 | CapErr's tail after "=" at most 3 bytes for every name but main memory's (review 18's capnum2) | layers: caperr_length, cap_msg_caperr, cap_nl_caperr, cap_nle_caperr, cap_fle_caperr, cap_ctx1_caperr, cap_ctx2_caperr, save_not_caperr; CapsV.v: 37 refused (every capm Example, 11, and every capn Example, 26); Check.v rc=1 at l.15765 | probe Num2Probe19 on the plant: rc=0, 1 Print Assumptions blocks (0), all primitive; on the unplanted tree: fails (l.16) | semantic: [M] capm_cap_pool_l1322; [I] every capm Example but main memory's two and cap_ctx2_caperr (a tail past 3 bytes); main memory's, cap_msg_caperr, cap_nl/nle/fle_caperr, cap_ctx1_caperr, every capn Example and save_not_caperr proof shapes
+         - ctx | CapErr asked also of er_context e = [] (review 18's ctx) | layers: caperr_length, cap_ctx1_caperr, cap_ctx2_caperr, save_not_caperr; CapsV.v: 37 refused (every capm Example, 11, and every capn Example, 26); Check.v rc=1 at l.15765 | probe CtxProbe19 on the plant: rc=0, 3 Print Assumptions blocks (0, 0, 27), all primitive; on the unplanted tree: fails (l.15) | semantic: [M] capm_cap_main_memory_l3127, cap_ctx1_caperr, cap_ctx2_caperr, capx_no_split (its proof rests on cap_ctx1_caperr, so it compiles once that is admitted); [I] every capm Example; every capn Example and save_not_caperr proof shapes
+         - line | CapErr asked also of er_line e = None (this part's line) | layers: caperr_length, cap_ctx1_caperr, cap_ctx2_caperr, save_not_caperr; CapsV.v: 37 refused (every capm Example, 11, and every capn Example, 26); Check.v rc=1 at l.15765 | probe LineProbe19 on the plant: rc=0, 3 Print Assumptions blocks (0, 0, 27), all primitive; on the unplanted tree: fails (l.15) | semantic: [M] capm_cap_main_memory_l3127, cap_ctx1_caperr, cap_ctx2_caperr, capx_no_split (as in ctx); [I] every capm Example; every capn Example and save_not_caperr proof shapes
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
@@ -4014,7 +4075,19 @@ still select one (§6).
 `first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.573-588;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
-'!', with up to three more lines. The two differ in three cases:
+'!', with up to three more lines. IN GENERAL (version 19, part 2; review 18, R18P-1): the two differ
+wherever pdfTeX writes to the log, before the error, a line that starts with '!' and is no error's,
+and it writes such lines in several ways (AI0c.v l.576-600):
+- its RUNAWAY displays: runaway prints "Runaway <kind>?", a line break and the token list from
+  column 0 (pdftex.web l.7852-7869) [M: `~/.cache/lp-ai0c/v19/coq/tex/cause/`, plain pdftex
+  -interaction=nonstopmode -halt-on-error, rc 1: ra.tex (`\def\g#1;{#1}`, `\g !xx yy`, a blank
+  line), ra.log's first '!' line l.8 `!xx yy `, the error `! Paragraph ended before \g was complete.`
+  l.9];
+- ANY LINE WRAPPED AT max_print_line (79, l.534; print_char ends the log's line where file_offset
+  reaches it, l.1626-1633), a box warning's short_display among them (l.21210) [M: the same
+  directory, rc 1: wrap.tex (an `\hbox to 10pt` of 72 "a" and "!bb"), wrap.log l.8 the overfull
+  box's short_display cut at 79 bytes, l.9 its rest `!bb|`, the first '!' line, the error
+  `! Undefined control sequence.` l.19];
 - on `\show`-family halts, where the shown meaning starts with '>' and the first '!' line
   is the fatal-error line [M: review 6, `review6/faith/tex/sh.log`];
 - on '!' lines a document writes itself [M: review 6, `review6/faith/tex/fk.log`];
@@ -4185,12 +4258,19 @@ record.
   caps.txt lists is refused at stage 3b, naming the Example [M: review 17's capfmx, font_max dropped,
   refused at `capm_cap_font_max_l17419` (`~/.cache/lp-ai0c/v18/coq/plants/capfmx_capsv.out`), whose
   statement FmProbe18.v proves false under the plant, closed under the global context; the
-  unplanted tree's CapsV.v compiles]. A CapErr that reads MORE names passes these Examples: §O (d)'s
-  `save_not_caperr` catches a widening to every overflow or to the save stack, not one to another `out`
-  site, which only proof shapes and the `CapErr_eq` pin refuse (review 18's R18D-2 of the sentinels
-  lens, open; conservative, a wider CapErr dropping KILLs and making none); and every capm message
-  carries "=1", so a narrowing of CapErr's tail after "=" for a name other than main memory is refused
-  only by capm's proof shape and the pin (R18D-3, open));
+  unplanted tree's CapsV.v compiles]. Since version 19, part 2 (review 18's R18C-7 = R18D-2 and
+  R18D-3 of the sentinels lens, R18K-1): each capm Example leaves the tail after "=", the show_context
+  lines and the line free (`forall rest ctx ln, CapErr (mkErr ([<bytes up to "=">] ++ rest) ctx ln)`),
+  and each of caps.txt's 26 `out` lines has an Example `capn_out_l<n>` that its message line
+  "! TeX capacity exceeded, sorry [<name>=1]." is NOT CapErr under any context and line, proved by
+  one fixed tactic, `capn`, defined once in CapsV.v's header, which names no capacity (it rules out
+  each member of the list CapErr's body reads, and the room form, by computing on the message's
+  bytes, with §O (d)'s lemmas restated there): so CapErr's body is tied to caps.txt's names in both
+  directions and reads neither the tail, nor er_context, nor er_line [M: rows capwide, capwsave,
+  capfmx, capnum2, ctx and line, each refused at a CapsV.v Example whose statement the plant makes
+  false, `~/.cache/lp-ai0c/v19/coq/plants/summary19.txt`]; Sentinels.v §O (c) also proves two measured
+  overflows CapErr with their context lines and line (`cap_ctx1_caperr`, `cap_ctx2_caperr`), and §O's
+  pair over them no split and no KILL (`capx_no_split`, `capx_no_kill`));
   and that a free prefix and print_char's substitution are all that printing does to those
   bytes (`caps.txt`'s two `form` lines, l.1888 and l.1621, prose; print_file_line is tex.ch's,
   l.4655-4668). Wider is conservative: a message holding the bytes after any prefix is excluded,
@@ -4211,10 +4291,14 @@ record.
   (`~/.cache/lp-ai0c/v18/coq/probes/`: Dst1Probe18.v, DstownProbe18.v); ChosenSub's dstuck inclusion
   made True is refused at `ltwins_halt_mono`, whose statement it makes false (CsubProbe18.v). What
   stays outside every statement over all kernels: a dstuck call on a KPass file system that no
-  protocol run reaches (refused only for the kernel whose pass it is, by `LTwinsHalt` itself); and no
-  committed sentinel covers a call reached only on a later pass AND only through a jump (review 18's
-  R18D-1 of the sentinels lens, open: the union of dst1 and dstown is refused semantically at
-  `no_pass_of_dstuck` alone).
+  protocol run reaches (refused only for the kernel whose pass it is, by `LTwinsHalt` itself). Since
+  version 19, part 2 (review 18's R18C-6 = R18D-1 of the sentinels lens): §R (c)'s `dsjl_no_pass` (a
+  call reached only on a later pass AND only through a jump) refuses the union of dst1 and dstown
+  (wunion), and §R (d)'s `dsj2_no_pass` (one reached only after two jumps) the conjunct asked after at
+  most one jump (wjump1), each statement false under its weakening (WunionProbe19.v,
+  Jump1Probe19.v); without a sentinel: the conjunct asked after at most n jumps, n > 1 fixed [I], and
+  the conjunct not asked at a doutD return (wretexcl), outside `dstuck`'s prose (a doutD return is
+  no call), refused at `no_pass_of_dstuck` and by proof shapes and the pin.
   TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
   realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
   (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
@@ -4923,7 +5007,7 @@ Each, in this section's order:
     |---|---|---|
     | D1 (line_break) | `\pretolerance`, `\tolerance`, `\emergencystretch`, `\looseness`; `\linepenalty`, `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`; `\hyphenpenalty`, `\exhyphenpenalty`; `\hsize`, `\hangindent`, `\hangafter`, `\parshape`; `\leftskip`, `\rightskip`, `\parfillskip`; `\lastlinefit`; `\pdfadjustspacing`, `\pdfprotrudechars`; `\uchyph` (through hyphenate's output, whose decisions ChosenDec leaves out) | the penalties post_line_break puts between lines (`\interlinepenalty`, `\clubpenalty`, `\widowpenalty`, `\brokenpenalty`, e-TeX's arrays), pdfTeX's line-height dimensions, the tracing parameters |
     | D2 (a) (champion and fire) | page_goal alone (the page's badness, l.28255-28262) | `\tracingpages` (l.28263), which only prints (version 16, part 2; review 16, R16R-4: part 1 said none); pi is the node's value (l.28254) and insert_penalties the insertions' float_cost (l.28311), which `\floatingpenalty` set when the `\insert` was read; page_max_depth is read at contribute (l.28158, l.28226-28228), after the return; `\vsize` only by freeze_page_specs, before the call |
-    | D2 (b) (an insertion whole or split) | page_goal alone (l.28313, l.28367) | `\tracingpages` (l.28373) and, through vert_break (l.28371), `\ignoreprimitiveerror` (l.27694), which decides only whether its error halts (R16R-4); count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
+    | D2 (b) (an insertion whole or split) | page_goal alone, and only the split point (w, l.28367): whole or split is fixed at the call, delta and h being computed before l.28317's test (l.28313-28316; version 19, part 2: review 18's R18P-2) | `\tracingpages` (l.28373) and, through vert_break (l.28371), `\ignoreprimitiveerror` (l.27694), which decides only whether its error halts (R16R-4); count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
     | D3 (vsplit) | `\splitmaxdepth` alone (vert_break's d, l.27742) | `\ignoreprimitiveerror` (l.27694), as in D2 (b) (R16R-4); the `to` dimension is input |
 
     So any list moves D2 only through page_goal and D3 only through `\splitmaxdepth`; with the
@@ -5442,14 +5526,15 @@ Each, in this section's order:
 **Open in the statements** (version 18).
 - **Not shown by a semantic sentinel, since version 18** (review 18's design checks, the sentinels
   lens; §2's second table) [M by the checker: `~/.cache/lp-ai0c/v18/dcheck/coq/plants/`, `probes/`]:
-  `LTwinsHalt`'s dstuck conjunct asked of the first pass OR of pdfTeX's own path (wunion), refused
-  semantically at `no_pass_of_dstuck` alone (a call reached only on the confirming pass AND only
-  through a jump, which no committed sentinel has), and with doutD returns excluded (wretexcl) or at
-  most one jump (wjump1), refused by proof shapes and the `LTwinsHalt_eq` pin only (R18D-1); CapErr
-  widened by an `out` site other than the save stack (capwide; R18D-2) and its tail narrowed for a
-  name other than main memory (capnum2; R18D-3), refused by proof shapes and the `CapErr_eq` pin
-  only. Each is open; under capnum2 a font_max overflow line is not CapErr, so a KILL could rest on
-  it [M by the checker: `probes/Capnum2Probe.v`].
+  `LTwinsHalt`'s dstuck conjunct asked of the first pass OR of pdfTeX's own path (wunion), with doutD
+  returns excluded (wretexcl) or after at most one jump (wjump1) (R18D-1); CapErr widened by an `out`
+  site other than the save stack (capwide; R18D-2) and its tail narrowed for a name other than main
+  memory (capnum2; R18D-3), and narrowed to errors with no context or no line (R18K-1). Version 19,
+  part 2 answers all but one (§1.7's version 19, part 2 bullet; `~/.cache/lp-ai0c/v19/coq/plants/
+  summary19.txt`): wunion and wjump1 are refused at §R (c)'s `dsjl_no_pass` and §R (d)'s
+  `dsj2_no_pass`, the CapErr rows at CapsV.v's capm and capn Examples and §O (c)'s context sentinels,
+  each statement false under its plant. STILL WITHOUT A SENTINEL: wretexcl, outside `dstuck`'s prose
+  (a doutD return is no call), and the conjunct asked after at most n jumps for a fixed n > 1 [I].
 - **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.1413-1468, the
   capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
   inside its own span (post_line_break's hpack makes a new instance per new ratio). But the

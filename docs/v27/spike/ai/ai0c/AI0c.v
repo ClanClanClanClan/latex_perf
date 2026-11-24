@@ -417,7 +417,10 @@ Definition cap_pdf_mem : list Z :=         (* "PDF memory size (pdf_mem_size)" *
    review 16, R16T-1: build.sh's generated Example states this list's value in that order). Version
    18 (review 17, R17C-2): build.sh's generated CapsV.v also states, for each cap_ line, that the
    message line "! TeX capacity exceeded, sorry [<name>=1]." is CapErr, by one fixed tactic that
-   names no capacity, so a CapErr whose body reads fewer names than this list fails there *)
+   names no capacity, so a CapErr whose body reads fewer names than this list fails there; version
+   19, part 2 (review 18, R18C-7, R18K-1): followed by ANY bytes after its "=", with ANY
+   show_context lines and ANY line (capm), and each of twin/caps.txt's out lines' message lines is
+   NOT CapErr (capn), so the names are tied in both directions and the tail, context and line free *)
 Definition cap_names : list (list Z) :=
   [cap_pool; cap_strings; cap_main_memory; cap_font_memory; cap_pdf_mem; cap_font_max;
    cap_font_mem_size].
@@ -575,16 +578,26 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
    _oracle.first_error_block (15c59737:scripts/tools/_oracle.py l.2290-2311): the first
    log line beginning with '!', joined with up to three more lines. ErrInfo (what
    print_err printed, show_context's lines, the l.N) relates to that text by a TRUSTED
-   mapping (NOTE.md §5) which is not the identity: it differs on \show-family halts (the
-   shown meaning starts with '>', so the first '!' line is the fatal-error line), on
-   '!' lines a document writes itself (\immediate\write17{! ...}) (review 6, F6-5), and
-   (version 18; review 17, R17K-3) on pdfTeX's OWN TRACING OUTPUT, which prints the document's
-   material from column 0: under \tracingparagraphs each feasible break's line but the first starts
-   with the material since the previous one (pdftex.web l.25338-25345), so '!'-words write '!' lines before the real
-   error's [M: ~/.cache/lp-ai0c/v18/wording/bang/: plain pdfTeX b.log's first '!' line is l.11,
-   "!hh !ii ...", the error's "! the real error." l.19; LaTeX main.log's l.52 and l.97;
-   first_error_block's rule returns the trace line in both]. The model's e, which DecisionSplit
-   compares, is not touched: only the cause corollary is vacuous on such documents. *)
+   mapping (NOTE.md §5) which is not the identity. IN GENERAL (version 19, part 2; review 18,
+   R18P-1): the first '!' line is ANY line pdfTeX writes to the log that starts with '!' before
+   the error's, and pdfTeX writes such lines that are no error's: its RUNAWAY displays (runaway
+   prints "Runaway <kind>?", a line break and the token list from column 0, pdftex.web
+   l.7852-7869); ANY LINE WRAPPED AT max_print_line (79, l.534; print_char ends the log's line where
+   file_offset reaches it, l.1626-1633), a box warning's short_display among them (l.21210); its
+   TRACING OUTPUT, which prints the document's material from column 0 (version 18; review 17,
+   R17K-3: under \tracingparagraphs each feasible break's line but the first starts with the
+   material since the previous one, l.25338-25345); \show-family halts (the shown meaning starts
+   with '>', so the first '!' line is the fatal-error line); and lines the document writes itself
+   (\immediate\write17{! ...}; review 6, F6-5). Measured [M: ~/.cache/lp-ai0c/v19/coq/tex/cause/,
+   plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: ra.tex (`\def\g#1;{#1}`,
+   `\g !xx yy`, a blank line): ra.log's first '!' line is l.8, "!xx yy ", the runaway display, the
+   error's "! Paragraph ended before \g was complete." l.9; wrap.tex (an \hbox to 10pt of 72 "a"
+   and "!bb"): wrap.log l.8 is the overfull box's short_display cut at 79 bytes and l.9 its rest,
+   "!bb|", the first '!' line, the error's "! Undefined control sequence." l.19; the tracing case
+   [M: ~/.cache/lp-ai0c/v18/wording/bang/]: plain b.log's first '!' line l.11, "!hh !ii ...", the
+   error l.19; LaTeX main.log's l.52 and l.97. first_error_block's rule returns the line that is
+   no error's in each. The model's e, which DecisionSplit compares, is not touched: only the
+   cause corollary is vacuous on such documents. *)
 Definition FaithfulCause (E : Engine) (O : Observation) (W : World) (inst : Installation)
     (oracle_cause : Doc -> option ErrInfo -> Prop) : Prop :=
   forall d, Installed E W inst d ->
@@ -1144,8 +1157,10 @@ Record Resumable : Type := mkRes {
        float_cost (l.28311), which \floatingpenalty set when the \insert was read; page_max_depth
        is read at contribute (l.28158, l.28226-28228), after (a)'s return; \vsize only by
        freeze_page_specs (l.28008), before the call;
-     - D2 (b): page_goal alone (delta, l.28313; w, l.28367); count(n) and dimen(n) are registers and
-       height(p) and depth(p) the insertion node's values (l.28315-28317, l.28366-28371), and
+     - D2 (b): page_goal alone, and only the split point (w, l.28367; version 19, part 2: review
+       18's R18P-2): whether the insertion goes whole or is split is fixed at the call, whose delta
+       and h are computed before l.28317's test (l.28313-28316); count(n) and dimen(n) are registers
+       and height(p) and depth(p) the insertion node's values (l.28315-28317, l.28366-28371), and
        page_max_depth is not read;
      - D3: \splitmaxdepth alone (vert_break's d, l.27742); h, the \vsplit's `to` dimension, is
        input.
@@ -3958,7 +3973,10 @@ Definition Treatment (K : Kernel L R) : Prop :=
    pdfTeX's own steps reach only, is refused at Proofs.v's no_pass_of_dstuck, now stated over every
    pass of every pdfTeX_L protocol run (LRunsAs), and at Sentinels.v §R's dsl_no_pass (a dstuck call
    on the confirming pass only) and dsj_no_pass (one reached only through a doutD jump), whose
-   statements those weakenings make false (dsl_weak, dsj_weak; ~/.cache/lp-ai0c/v18/coq/probes/). *)
+   statements those weakenings make false (dsl_weak, dsj_weak; ~/.cache/lp-ai0c/v18/coq/probes/).
+   VERSION 19, PART 2 (review 18, R18C-6): and at §R (c)'s dsjl_no_pass (a later pass AND a jump:
+   the conjunct asked of the first pass OR of pdfTeX's own path, wunion) and §R (d)'s dsj2_no_pass
+   (two jumps: the conjunct asked after at most one, wjump1) [M: ~/.cache/lp-ai0c/v19/coq/probes/]. *)
 Definition LTwinsHalt (K : Kernel L R) (d : Doc) : Prop :=
   forall fs, KPass K d fs ->
     forall c, LReach L R lg (start R (pass_io W d fs)) c -> Halts c /\ ~ dstuck R lg c.

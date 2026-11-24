@@ -144,6 +144,14 @@
 #     files, BEFORE stage 0's first coqc, so that a file-writing command in any of them is refused before it
 #     can run (version 18 compiled first: an absolute-path Print Universes wrote its file, then the belt
 #     refused it); (R18P-3 LOW) the h2 loops' FAIL lines reach the log.
+# Version 19, part 2 (review 18, C R18D-2, C R18D-3 = R18C-7, R18K-1 LOW; brief §3.2, §3.3): stage 3b's
+# CapsV.v ties CapErr's body to twin/caps.txt's names IN BOTH DIRECTIONS and on every axis CapErr reads:
+# each capm Example states that the cap_ line's message line, its prefix, cap_text, the name and "=", is
+# CapErr FOLLOWED BY ANY BYTES and with ANY show_context lines and ANY line (version 18 stated "=1]." with
+# an empty context and no line, so a CapErr narrowed on the tail, the context or the line passed them),
+# and each of the 26 out lines gets a capn Example that its message line, with "=1].", is NOT CapErr,
+# under any context and line, by one tactic that names no capacity (a CapErr widened by an out name
+# failed none of version 18's Examples).
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -911,7 +919,18 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # string, then overflow's "=", a number, "]" (l.2220) and error's "." (l.2029)), and capm is ONE
 # fixed tactic, defined once in CapsV.v's header, that knows no name: it picks, by backtracking, the
 # member of the list CapErr's body reads whose bytes close the equation. A name CapErr does not read
-# leaves its Example unproved. And stage 1 reads decl.pl's
+# leaves its Example unproved. Version 19, part 2 (review 18, C R18D-2, C R18D-3 = R18C-7, R18K-1): each
+# capm Example is `forall (rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c.AI0c.CapErr
+# (AI0c.AI0c.mkErr ([<prefix, cap_text, name, "=">] ++ rest) ctx ln)`, so a CapErr that reads the tail
+# after "=" for some name (review 18's capnum2: the tail narrowed for every name but main memory's),
+# er_context (ctx) or er_line (line) fails at a statement that narrowing makes false; and for each
+# `out` line caps.pl writes `Example capn_out_l<n> : forall (ctx : list (list Z)) (ln : option Z), ~
+# AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [<the message line with "=1].">] ctx ln). Proof. capn. Qed.`,
+# capn being ONE fixed tactic in CapsV.v's header that names no capacity (it rules out each member of
+# the list CapErr's body reads, and the room form, by computing on the message's bytes), so a CapErr
+# that reads an out name (review 18's capwide, "grouping levels"; capwsave, "save size") fails there.
+# CapsV.v's lemmas for capn are Sentinels.v §O (d)'s for save_not_caperr, restated so that CapsV.v
+# Requires AI0c alone. And stage 1 reads decl.pl's
 # comment-blanked AI0c.v: every `Definition cap_...` (any defining command, anywhere) must be
 # `Definition cap_<name> : list Z := [<integers>].` for exactly caps.txt's names and part
 # definitions, or `Definition cap_names : list (list Z) := [<cap_ names>].`, or one of the two
@@ -933,7 +952,7 @@ chomp @l;
 $l[0] eq $hdr or do { print "its first line is not the pinned header\n"; exit 1 };
 my @t = @l[1 .. $#l];
 @t == $n or do { printf "%d lines, not %d\n", scalar @t, $n; exit 1 };
-my (%seen, %cat, @catord, %named, @nameord, %nbytes, @ex, @k, @w, @capl, $npre);
+my (%seen, %cat, @catord, %named, @nameord, %nbytes, @ex, @k, @w, @capl, @outl, $npre);
 my $bytes = sub { join '; ', map { ord } split //, $_[0] };
 if (defined $web) { open my $g, '<:raw', $web or exit 2; local $/ = "\n"; @w = <$g>; close $g; chomp @w; }
 for my $i (0 .. $#t) {
@@ -956,7 +975,12 @@ for my $i (0 .. $#t) {
     for (@ds) { push @catord, $_ unless exists $cat{$_}; $cat{$_} .= $lit }
   } elsif ($key eq 'form') {
     if ($txt =~ /print_nl\("([^"]*)"\)/) { defined $npre and do { print "two form lines print_nl a prefix\n"; exit 1 }; $npre = $1 }
-  } elsif ($key ne 'out') { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
+  } elsif ($key eq 'out') {   # version 19, part 2 (review 18, C R18D-2): its overflow string, for capn
+    my @s = $txt =~ /overflow\("([^"]*)"/g;
+    @s == 1 or do { printf "line %d: not one overflow(\"...\") string\n", $i + 2; exit 1 };
+    length $s[0] or do { printf "line %d: an empty overflow string\n", $i + 2; exit 1 };
+    push @outl, [$ln, $s[0]];
+  } else { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
   if (defined $web) {
     ($ln <= @w && $txt eq $w[$ln - 1]) or do { printf "line %d: its text is not pdftex.web's l.%d\n", $i + 2, $ln; exit 1 };
   }
@@ -971,12 +995,42 @@ for my $d (@catord) { exists $named{$d} and do { print "$d is both a cap_ line's
 push @ex, "Example caps_part_$_ : AI0c.AI0c.$_ = [" . $bytes->($cat{$_}) . "] := eq_refl." for @catord;
 push @ex, "Example caps_cap_names : AI0c.AI0c.cap_names = [" . join('; ', map { "[" . $bytes->($nbytes{$_}) . "]" } @nameord) . "] := eq_refl.";
 (defined $npre && length $npre && exists $cat{cap_text}) or do { print "no form line's print_nl prefix, or no part:cap_text line\n"; exit 1 };
-push @ex, "Example capm_$_->[0]_l$_->[1] : AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [" . $bytes->($npre . $cat{cap_text} . $_->[2] . "=1].") . "] [] None). Proof. capm. Qed." for @capl;
+# version 19, part 2 (review 18, C R18D-3 = R18C-7, R18K-1): the tail after "=", the context and the line are FREE,
+# as in CapErr's body; and (C R18D-2) each out line's message line, with its own name, is NOT CapErr
+push @ex, "Example capm_$_->[0]_l$_->[1] : forall (rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c.AI0c.CapErr (AI0c.AI0c.mkErr ([" . $bytes->($npre . $cat{cap_text} . $_->[2] . "=") . "] ++ rest) ctx ln). Proof. capm. Qed." for @capl;
+@outl or do { print "no out line\n"; exit 1 };
+push @ex, "Example capn_out_l$_->[0] : forall (ctx : list (list Z)) (ln : option Z), ~ AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [" . $bytes->($npre . $cat{cap_text} . $_->[1] . "=1].") . "] ctx ln). Proof. capn. Qed." for @outl;
 open my $o, '>', $cv or exit 2;
-print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values; version 18 (review 17, R17C-2): each cap_ line's message line is CapErr, by the one tactic capm *)\n",
-  "From Coq Require Import ZArith List.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n",
+print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values; version 18 (review 17, R17C-2): each cap_ line's message line is CapErr, by the one tactic capm; version 19, part 2 (review 18, R18C-7, R18K-1): with any tail after its \"=\", any context and any line, and each out line's message line is not CapErr, by the one tactic capn *)\n",
+  "From Coq Require Import ZArith List Bool.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n",
+  "(* capn's lemmas: Sentinels.v §O (d)'s for save_not_caperr, restated so that CapsV.v Requires AI0c alone *)\n",
+  "Fixpoint capn_prefixb (x m : list Z) : bool := match x, m with [], _ => true | a :: x', b :: m' => (a =? b) && capn_prefixb x' m' | _ :: _, [] => false end.\n",
+  "Fixpoint capn_infixb (x m : list Z) {struct m} : bool := capn_prefixb x m || match m with [] => false | _ :: m' => capn_infixb x m' end.\n",
+  "Lemma capn_prefixb_app : forall x r, capn_prefixb x (x ++ r) = true.\n",
+  "Proof. induction x as [|a x IH]; intros r; [destruct r; reflexivity|]. cbn. rewrite Z.eqb_refl, IH. reflexivity. Qed.\n",
+  "Lemma capn_infixb_unfold : forall x m, capn_infixb x m = capn_prefixb x m || match m with [] => false | _ :: m' => capn_infixb x m' end.\n",
+  "Proof. intros x m. destruct m; reflexivity. Qed.\n",
+  "Lemma capn_infixb_app : forall pre x r, capn_infixb x (pre ++ x ++ r) = true.\n",
+  "Proof. induction pre as [|a pre IH]; intros x r; [cbn [app]; rewrite capn_infixb_unfold, capn_prefixb_app; reflexivity|cbn [app]; rewrite capn_infixb_unfold, IH; apply orb_true_r]. Qed.\n",
+  "Lemma capn_nl_subst_no10 : forall nl p, existsb (Z.eqb 10) (AI0c.AI0c.nl_subst nl p) = false -> AI0c.AI0c.nl_subst nl p = p.\n",
+  "Proof. intros [c|] p H; [|reflexivity]. cbn in *. induction p as [|a p IH]; [reflexivity|]. cbn in H |- *. destruct (a =? c); [discriminate H|apply orb_false_elim in H as [_ H]; rewrite (IH H); reflexivity]. Qed.\n",
   "Ltac capm_pick := (left; reflexivity) + (right; capm_pick).\n",
-  "Ltac capm := exists None, [" . $bytes->($npre) . "]; left; eexists; eexists; split; [cbv [In AI0c.AI0c.cap_names]; capm_pick | reflexivity].\n",
+  "Ltac capm := let r := fresh \"r\" in let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros r cx lx; exists None, [" . $bytes->($npre) . "]; left; eexists; exists r; split; [cbv [In AI0c.AI0c.cap_names]; capm_pick | reflexivity].\n",
+  "Ltac capn := let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros cx lx; lazymatch goal with |- ~ AI0c.AI0c.CapErr ?e =>\n",
+  "  let Hm := fresh \"Hm\" in let Hb := fresh \"Hb\" in let nl := fresh \"nl\" in let pre := fresh \"pre\" in let nm := fresh \"nm\" in\n",
+  "  let rest := fresh \"rest\" in let Hin := fresh \"Hin\" in let Heq := fresh \"Heq\" in let mid := fresh \"mid\" in let Hq := fresh \"Hq\" in\n",
+  "  assert (Hm : existsb (Z.eqb 10) (AI0c.AI0c.er_msg e) = false) by reflexivity;\n",
+  "  intros (nl & pre & [(nm & rest & Hin & Heq)|(mid & Heq)]);\n",
+  "  [ rewrite Heq, !existsb_app in Hm; apply orb_false_elim in Hm as [_ Hm]; apply orb_false_elim in Hm as [Hm _];\n",
+  "    rewrite (capn_nl_subst_no10 _ _ Hm) in Heq;\n",
+  "    pose proof (capn_infixb_app pre (AI0c.AI0c.cap_text ++ nm ++ [61]) rest) as Hb; rewrite <- Heq in Hb;\n",
+  "    cbv [In AI0c.AI0c.cap_names] in Hin; repeat (destruct Hin as [<-|Hin]; [vm_compute in Hb; discriminate Hb|]); destruct Hin\n",
+  "  | assert (Hq : AI0c.AI0c.er_msg e = (pre ++ AI0c.AI0c.nl_subst nl AI0c.AI0c.cap_room_text ++ mid) ++ AI0c.AI0c.nl_subst nl AI0c.AI0c.cap_room_suffix ++ [])\n",
+  "      by (rewrite Heq, app_nil_r, <- !app_assoc; reflexivity);\n",
+  "    rewrite Hq, !existsb_app in Hm; apply orb_false_elim in Hm as [_ Hm]; apply orb_false_elim in Hm as [Hm _];\n",
+  "    rewrite (capn_nl_subst_no10 _ _ Hm) in Hq;\n",
+  "    pose proof (capn_infixb_app (pre ++ AI0c.AI0c.nl_subst nl AI0c.AI0c.cap_room_text ++ mid) AI0c.AI0c.cap_room_suffix []) as Hb;\n",
+  "    rewrite <- Hq in Hb; vm_compute in Hb; discriminate Hb ] end.\n",
   map { "$_\n" } @ex;
 close $o or exit 2;
 open my $no, '>', $nout or exit 2; print $no "cap $_\n" for @nameord; print $no "part $_\n" for @catord; close $no or exit 2;
@@ -986,7 +1040,7 @@ if (defined $web) {
   join(' ', @ov) eq join(' ', sort { $a <=> $b } keys %ls) or do { print "the cap_ and out lines are not exactly pdftex.web's " . scalar(@ov) . " overflow sites\n"; exit 1 };
   print "$n texts, each byte for byte pdftex.web's line; its " . scalar(@ov) . " cap_ and out lines exactly pdftex.web's overflow sites\n";
 } else {
-  print "$n lines, their keys the pinned sequence; " . scalar(@nameord) . " capacity names and " . scalar(@catord) . " other byte lists, written as " . scalar(@ex) . " Coq Examples (CapsV.v, compiled at stage 3b)\n";
+  print "$n lines, their keys the pinned sequence; " . scalar(@nameord) . " capacity names, " . scalar(@catord) . " other byte lists and " . scalar(@outl) . " out lines, written as " . scalar(@ex) . " Coq Examples (CapsV.v, compiled at stage 3b)\n";
 }
 exit 0;
 PERL
@@ -1784,22 +1838,29 @@ echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pi
 #    compiled AI0c library; a refusal names the Example and so the caps.txt line. What is compared is
 #    the definitions' values as Coq holds them, whatever their source text says or wherever a
 #    comment holds a Definition-shaped line.
-nce=$(grep -c '^Example caps_' $tmpd/CapsV.v); nmx=$(grep -c '^Example capm_cap_[a-z_]*_l[0-9]* : AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr \[[0-9; ]*\] \[\] None)\. Proof\. capm\. Qed\.$' $tmpd/CapsV.v)
+#    Version 19, part 2 (review 18, R18C-7, R18K-1): the capm Examples with a free tail, context and line,
+#    and the capn Examples, one per out line, each of the one fixed form below.
+nce=$(grep -c '^Example caps_' $tmpd/CapsV.v)
+nmx=$(grep -c '^Example capm_cap_[a-z_]*_l[0-9]* : forall (rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr (\[[0-9; ]*\] ++ rest) ctx ln)\. Proof\. capm\. Qed\.$' $tmpd/CapsV.v)
+nnx=$(grep -c '^Example capn_out_l[0-9]* : forall (ctx : list (list Z)) (ln : option Z), ~ AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr \[[0-9; ]*\] ctx ln)\. Proof\. capn\. Qed\.$' $tmpd/CapsV.v)
+nex=$(grep -c '^Example ' $tmpd/CapsV.v); nol=$(grep -c '^out l\.' twin/caps.txt)
 cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c CapsV.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
   print -r -- "$cvo" | grep -v '^Warning' | head -4
-  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
+  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names with any tail, context and line: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
+  [[ $who == capn_* ]] && { echo "FAIL: CapErr's body reads an overflow name twin/caps.txt lists as out: capn does not prove $who's message line not CapErr (at $who)"; exit 1; }
   echo "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
 fi
 [[ -z $cvo ]] || { print -r -- "$cvo" | head -3; echo "FAIL: CapsV.v printed output"; exit 1; }
 (( nce >= 10 )) || { echo "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
 ncl=$(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v)
-(( nmx == ncl && nmx >= 7 && $(grep -c '^Example ' $tmpd/CapsV.v) == nce + nmx )) \
-  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines"; exit 1; }
+(( nmx == ncl && nmx >= 7 && nnx == nol && nnx >= 20 && nex == nce + nmx + nnx )) \
+  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines and $nnx capn Examples for $nol out lines ($nex Examples in all)"; exit 1; }
 echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $ncl cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
-echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\" is CapErr"
+echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"! TeX capacity exceeded, sorry [<name>=\" followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr"
+echo "caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the $nnx Examples, one per out line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\", with any show_context lines and any line, is not CapErr"
 
 # 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
 #    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of

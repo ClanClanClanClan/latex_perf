@@ -1,10 +1,10 @@
-(* AI-0c part 1 (OPEN-129): the Coq STATEMENTS of the multi-pass and output-routine
-   treatment, as row AI-0c of AI-scoping.md §8.2 lists them (spike/v27165-ai-scoping,
-   b3828c3b): `decide` with the protocol's retry loop and per-pass start states (§2.3),
-   `BndTok` and the tokenization-time table (§2.1), `Copy` arguments (§2.2), and
-   output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
-   (h2/coq at f4f50725), with `step*` as a parameter.
+(* AI-0c part 1 (OPEN-129): the Coq STATEMENTS of the multi-pass and output-routine treatment, as row AI-0c of
+   AI-scoping.md §8.2 lists them (spike/v27165-ai-scoping, b3828c3b): `decide` with the protocol's retry loop and
+   per-pass start states (§2.3), `BndTok` and the tokenization-time table (§2.1), `Copy` arguments (§2.2), and
+   output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
+   `step*` as a parameter.
 
+   VERSION 19 (review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; C R19D-1, C R19D-5): comments only, no statement.
    VERSION 18, PART 2 (review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-2, R17K-3, R17P-2..4; brief §3, §4):
    no statement here changes. LTwinsHalt's dstuck conjunct is now refused on EVERY pass of every pdfTeX_L protocol
    run and wherever a pdfTeX_L run reaches the call (Proofs.v's no_pass_of_dstuck restated over LRunsAs, through

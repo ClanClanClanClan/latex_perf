@@ -1,5 +1,5 @@
-(* AI-0c part 1, version 19: SENTINELS (reviews 8-18). What each section PROVES is said below, and no more is
-   claimed here.
+(* AI-0c part 1, version 19: SENTINELS (reviews 8-18, and the design checks of version 19's parts 1 and 2, in
+   §O (c)'s version 19, part 3 block and §R (e)). What each section PROVES is said below, and no more is claimed here.
    VERSION 19, PART 2 (review 18, R18C-6 = C R18D-1, R18K-1, R18C-8 = C R18D-5 (b) LOW; brief §3, §4): §O (c)
    gains two measured overflows whose ErrInfo carries show_context's lines and its l.N (cap_ctx1_caperr,
    cap_ctx2_caperr) and §O's pair over them (capx_pair_a, capx_no_split, capx_no_kill), so CapErr narrowed to

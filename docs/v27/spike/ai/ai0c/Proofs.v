@@ -1,7 +1,7 @@
-(* AI-0c part 1, version 18, part 2 (review 17, R17C-1 = R17K-1 = R17P-5): a treatment that decides d runs
-   every pass of every pdfTeX_L protocol run of d (lkernel_loop, lkpass_of_lruns, kpass_of_lruns), so
-   no_pass_of_dstuck is stated over every such pass (LRunsAs) and every pdfTeX_L-reached call, not d's first
-   pass alone (version 17's form, through decided_kpass, is its case RLoop 0).
+(* AI-0c part 1, version 19 (version 18's but for this header). Version 18, part 2 (review 17, R17C-1 = R17K-1 =
+   R17P-5): a treatment that decides d runs every pass of every pdfTeX_L protocol run of d (lkernel_loop,
+   lkpass_of_lruns, kpass_of_lruns), so no_pass_of_dstuck is stated over every such pass (LRunsAs) and every
+   pdfTeX_L-reached call, not d's first pass alone (version 17's form, through decided_kpass, is its case RLoop 0).
    Version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so
    version 16's laterpass_pass, looprel_laterpass and loopafter_laterpass are dropped with LaterPass
    and nocap_graded is restated for the confirming role (nocap_graded_confirm); the PASS's dstuck

@@ -1093,9 +1093,10 @@ and §O (f) files, §7).
      `twinD` (l.3526) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
      comment cites dout's definition): `LegalAll`, every legal decision (dout (a), (d)), and
      `LegalChosen`, the legal decisions pdfTeX's own code arrives at from the call with the
-     owner's listed parameters set to some values, each run with the document's own values
-     (dout (e)), a subset of LegalAll's BY CONSTRUCTION (which parameters, is the owner's to
-     name, §6). `dout` takes it as its first argument; no proof inspects it, so
+     owner's listed parameters set to some values, each run with the document's own values, and, by
+     (e)'s widening, every legal decision whose dictated run halts with an error such a run raises
+     before its decision, `CapErr`'s aside (dout (e); version 18: review 17's R17P-3), a subset of
+     LegalAll's BY CONSTRUCTION (which parameters, is the owner's to name, §6). `dout` takes it as its first argument; no proof inspects it, so
      every theorem holds at both, and the instances are written out (`pass_meaning_all`,
      `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
      `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4757-4797).
@@ -1456,11 +1457,17 @@ and §O (f) files, §7).
        D1's active list holds one node per element of B and is never empty before the final
        break) and its layout is δ, so LegalAll's outcomes are the D1-D3 layouts with their halts
        BY CONSTRUCTION, but for one exception: a dictated run that R's arithmetic leaves Stuck
-       has no outcome, which after part 2 is a line past 2^31 sp of width. (c) The outcomes are its return or its halt, each error site said to
+       has no outcome only where its layout is ABSURD (class (i): a line, box, page or insertion box
+       past 2^31 sp); one Stuck on realistic material (class (ii)) makes the call `dstuck`, so no
+       PASS lists the document, GRAY (version 18: review 17's R17P-2; version 15's [I] that a
+       line's width was the only source was dropped in version 17; AI0c.v `dout` (b)'s exception
+       and `dstuck`). (c) The outcomes are its return or its halt, each error site said to
        depend on δ or not. (d) LegalAll takes every legal δ; (e) LegalChosen the legal decisions
        pdfTeX's own code ARRIVES AT under some values of the owner's parameters (a hypothetical run
        that only names δ, its errors recovered as in nonstopmode), each run dictated with the
-       document's own values, so LegalChosen is a subset of LegalAll BY CONSTRUCTION; review 14's
+       document's own values, and, by (e)'s widening, every legal δ whose dictated run halts with an
+       error such a run raises before its decision, `CapErr`'s aside (version 18: review 17's
+       R17P-3), so LegalChosen is a subset of LegalAll BY CONSTRUCTION; review 14's
        `\hsize`, `\lastlinefit` and `\leftskip` cases and review 13's hy1/hy0 and vs1/vs0 come out as
        the definition says [M: `~/.cache/lp-ai0c/v15/design/cases.md`]. (f) pdfTeX's own outcome
        is the dictated outcome of its own decision (graded at least) up to font and string
@@ -2118,6 +2125,50 @@ and §O (f) files, §7).
        enclosing them past 2^31 sp, leaves pdfTeX's own continuation Stuck at an LReached
        configuration, so the Halts clause fails and the document is GRAY at both legalities (§6,
        "An absurd box downstream of the call"; build.sh's `dstuck: LIMIT` line).
+     - **Version 18: the refusal reaches every pass and every pdfTeX_L path** (review 17, R17C-1 =
+       R17K-1 = R17P-5 LOW; brief §3). Version 17's `no_pass_of_dstuck` was stated for a member's
+       first pass only, and §Q's dstuck call is on that pass and on pdfTeX's own path, so
+       `LTwinsHalt`'s conjunct asked of the first pass only (review 17's dst1, P2, plant1) or of the
+       configurations pdfTeX's own steps reach only (dstown) met no semantic sentinel, only Check.v's
+       `LTwinsHalt_eq` pin. `LTwinsHalt` is unchanged (AI0c.v l.3962: every KPass pass, every
+       LReach configuration). What changed is what Coq proves of it:
+       - a treatment that decides d runs every pass of EVERY pdfTeX_L protocol run of d, in its
+         role, the confirming pass included: `lkernel_loop` (Proofs.v l.4386), kernel_loop's form
+         over `LLoopPass` through `lpass_exact`, then `lkpass_of_lruns` (l.4421) and
+         `kpass_of_lruns` (l.4814): `LRunsAs d ro fs -> KPass K d fs`. pdfTeX's own protocol's
+         passes are among them (`pass_lpass`);
+       - so `no_pass_of_dstuck` (l.4833) is restated: a dstuck call that a pdfTeX_L run of ANY such
+         pass reaches refuses every PASS listing the member. Its version 17 form is the case
+         `ro = RLoop 0`, the member's own files (`llp_first`), which §Q's `dst_no_pass` now
+         passes. The proof supports exactly the pdfTeX_L protocol's passes: a KPass file system that
+         no protocol run reaches is refused by `LTwinsHalt` for the kernel whose pass it is, but no
+         statement over every kernel can name it [I];
+       - Sentinels.v §R (l.9723): (a) a dstuck call reached ONLY ON THE CONFIRMING PASS. §L's
+         `ct_dstuck` (l.5157) also holds at the call of a document whose text holds the byte 76 on
+         a pass whose files are not empty, the marker read from the files an earlier pass wrote;
+         on §H (d)'s RG toy (`Rrg`, `Krg`) `dl`'s first pass starts from no file and compiles,
+         writing the aux file (`dsl_pass1`, l.9765), its confirming pass's call is dstuck
+         (`dsl_at_call`, l.9780) and no configuration of its first pass is (`dsl_first_clean`,
+         l.9784). No PASS lists dl (`dsl_no_pass`, l.9791, proved from `LTwinsHalt` and
+         `kpass_of_lruns` directly), and `dsl_weak` (l.9820) shows every other conjunct to hold;
+         (b) a dstuck call reached ONLY THROUGH A doutD JUMP. `Rj` (l.9842), the call family's steps
+         with rg2's functions and a second decision call at pc 4, where no decision but pdfTeX's
+         own has an outcome and `dstuck` holds; on d1 pdfTeX's own decision clears the bit and the
+         return halts, so pc 4 is reached only after the jump to the return with the bit set
+         (`dsj_jump_reach`, l.10214) and never by pdfTeX's own steps, on any pass
+         (`dsj_own_clean`, l.10196). `Kj` (l.10078), Krg2's kernel over Rj, is a treatment that
+         decides d1 (`kj_treatment`, l.10181). No PASS lists d1 (`dsj_no_pass`, l.10228), and
+         `dsj_weak` (l.10251) shows every other conjunct to hold;
+       - each weakening is now refused at a statement it makes false [M:
+         `~/.cache/lp-ai0c/v18/coq/plants/*.layers`, `~/.cache/lp-ai0c/v18/coq/probes/`]: dst1 first
+         at Proofs.v `no_pass_of_dstuck` and then at §R's `dsl_no_pass`, whose statements
+         Dst1Probe18.v proves false under the plant (the PASS on [dl] from `dsl_weak` and
+         `dsl_first_clean`); dstown at the same two theorems and at `dsj_no_pass`, which
+         DstownProbe18.v proves false (the PASS on [d1] from `dsj_weak` and `dsj_own_clean`); csub
+         at `ltwins_halt_mono`, whose statement CsubProbe18.v proves false (a Resumable with a
+         dstuck call at LegalChosen only, `LTwinsHalt` holding at LegalAll and failing at
+         LegalChosen, csub's ChosenSub holding). Each probe compiles against its plant with
+         primitive assumptions only and fails against the unplanted tree.
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
@@ -3764,10 +3815,19 @@ still select one (§6).
 `first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.563-570;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
-'!', with up to three more lines. The two differ in two cases:
+'!', with up to three more lines. The two differ in three cases:
 - on `\show`-family halts, where the shown meaning starts with '>' and the first '!' line
   is the fatal-error line [M: review 6, `review6/faith/tex/sh.log`];
-- on '!' lines a document writes itself [M: review 6, `review6/faith/tex/fk.log`].
+- on '!' lines a document writes itself [M: review 6, `review6/faith/tex/fk.log`];
+- (version 18; review 17, R17K-3) on pdfTeX's OWN TRACING OUTPUT, which prints the document's
+  material from column 0: under `\tracingparagraphs` each feasible break's line starts with the
+  paragraph's text, so a paragraph whose words begin with '!' writes '!' lines before the real
+  error's [M: `~/.cache/lp-ai0c/v18/wording/bang/`: plain pdfTeX's b.log, rc 1, first '!' line
+  l.11 `!hh !ii !jj !kk !ll !mm !nn `, the error `! the real error.` at l.19; LaTeX's main.log,
+  rc 1, l.52 `!uu ` and l.97; feb.py, first_error_block's rule copied from 15c59737, returns the
+  trace line in both (results.txt)]. The model's `e`, which `DecisionSplit` compares, is not
+  touched, so no KILL changes; `FaithfulCause` is false on such documents, so only the cause
+  corollary is vacuous there.
 
 **The protocol loop.** `LoopRel` (the relation) and `retry` (the function) are proved to
 agree for every deterministic pass. That `retry` is `run_to_fixpoint` is checked by
@@ -3913,7 +3973,19 @@ record.
   since version 17, review 16's R16T-1, AI0c.v's byte lists and `cap_names` against its lines as
   Coq VALUES, the eq_refl Examples of CapsV.v that build.sh writes from twin/caps.txt alone and
   compiles at stage 3b, every `cap_` definition of the comment-blanked AI0c.v of the bracketed form,
-  so a comment holding a definition-shaped line no longer stands in for AI0c.v's bytes);
+  so a comment holding a definition-shaped line no longer stands in for AI0c.v's bytes; and since
+  version 18, review 17's R17C-2, CapErr's BODY against them: for each of caps.txt's 11 `cap_` lines
+  CapsV.v also holds `Example capm_cap_<name>_l<n> : CapErr (mkErr [<bytes>] [] None)`, the bytes those
+  of the message line "! TeX capacity exceeded, sorry [<name>=1]." built from caps.txt's own strings
+  (the form line's print_nl prefix, the part:cap_text string, the cap_ line's overflow string, then
+  overflow's "=", a number and "]", l.2220, and error's "."), each proved by ONE fixed tactic, `capm`,
+  defined once in CapsV.v's header, which names no capacity and picks by backtracking the member of
+  the list CapErr's body reads whose bytes close the equation; so a CapErr that reads fewer names than
+  caps.txt lists is refused at stage 3b, naming the Example [M: review 17's capfmx, font_max dropped,
+  refused at `capm_cap_font_max_l17419` (`~/.cache/lp-ai0c/v18/coq/plants/capfmx_capsv.out`), whose
+  statement FmProbe18.v proves false under the plant, closed under the global context; the
+  unplanted tree's CapsV.v compiles]. A CapErr that reads MORE names passes these Examples, the
+  widening's catcher being §O (d)'s `save_not_caperr`);
   and that a free prefix and print_char's substitution are all that printing does to those
   bytes (`caps.txt`'s two `form` lines, l.1888 and l.1621, prose; print_file_line is tex.ch's,
   l.4655-4668). Wider is conservative: a message holding the bytes after any prefix is excluded,
@@ -3923,7 +3995,17 @@ record.
   `no_pass_of_dstuck`, `ltwins_halt_mono`; Sentinels.v §L's `ct_dstuck`, §Q; review 16's R16P-1;
   version 17, part 2: review 17's R17S-2, R17S-1, R17S-3). CHECKED: a reached call where `dstuck`
   holds has no PASS, at either legality, and dropping `~ dstuck` from LTwinsHalt is refused at §Q's
-  `dst_no_pass` (plant V17_ltwins_nodstuck, `~/.cache/lp-ai0c/v17/design/plants/summary.txt`).
+  `dst_no_pass` (plant V17_ltwins_nodstuck, `~/.cache/lp-ai0c/v17/design/plants/summary.txt`). Since
+  version 18 (review 17, R17C-1 = R17K-1 = R17P-5), "reached" means reached by a pdfTeX_L run of ANY
+  pass of any pdfTeX_L protocol run of the member (`no_pass_of_dstuck` over `LRunsAs`, through
+  `kpass_of_lruns`), not on its first pass alone; asking `~ dstuck` of the first pass only, or of
+  pdfTeX's own path only, is refused at `no_pass_of_dstuck` and at §R's `dsl_no_pass` (a dstuck call
+  on the confirming pass only, the marker read from the files the first pass wrote) or `dsj_no_pass`
+  (one reached only through a doutD jump), statements those weakenings make false
+  (`~/.cache/lp-ai0c/v18/coq/probes/`: Dst1Probe18.v, DstownProbe18.v); ChosenSub's dstuck inclusion
+  made True is refused at `ltwins_halt_mono`, whose statement it makes false (CsubProbe18.v). What
+  stays outside every statement over all kernels: a dstuck call on a KPass file system that no
+  protocol run reaches (refused only for the kernel whose pass it is, by `LTwinsHalt` itself).
   TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
   realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
   (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
@@ -4527,7 +4609,10 @@ Each, in this section's order:
     any insertion whole or split at any legal point; any split point; up to the first forced
     break where the code stops there. That includes layouts pdfTeX would not choose under the
     document's own `\tolerance`, `\looseness`, `\vsize` and so on. The KILL counts a split that
-    only such a layout produces, and PASS covers such layouts and their halts, EXCEPT a layout
+    only such a layout produces, and PASS covers such layouts and their halts, EXCEPT (version 18:
+    review 17's R17P-4) a layout whose run exceeds AI-5's capacity bound on main memory, font_max,
+    font_mem_size or the pool where pdfTeX's own does not, which `dout` (g) trusts OUT of the PASS
+    side (build.sh's dout LIMIT line), and a layout
     whose dictated run is Stuck in R inside its span: an ABSURD one (a line, box, page or insertion
     box past 2^31 sp: the one-line layout of a paragraph wider than 32768pt) has no outcome and the
     PASS need not cover it; any other (a count-scaled room, a negative `\splitmaxdepth`'s per-node
@@ -7383,7 +7468,7 @@ What the table measures [M: the rows above; I where marked]:
 - R12K-3's two rows exist now: GradedIn's loop case made the pass's own comparison is refused at
   Proofs.v's graded_functional, then, with Proofs.v's five out of the way, at §H (b)'s fw_split
   and §H (c)'s rc_twins_grade_alike, then at Check.v's GradedIn_eq; the split's passes narrowed
-  to RLoop 0 at Proofs.v's kernel_role, then Split.v's split_confirm, §B's b_confirm, §H (b)'s
+  to RLoop 0 at Proofs.v's kernel_role, then Split.v's split_confirm, §C's b_confirm, §H (b)'s
   fw_split, Check.v's RunsAs_eq.
 - §1: version 12's kernel class is refused, once Proofs.v's ten are out of the way, by §H (c)'s
   krc_obligations (review 12's Rc.v shape) and then Check.v's SoundRes_eq. The KILL's split

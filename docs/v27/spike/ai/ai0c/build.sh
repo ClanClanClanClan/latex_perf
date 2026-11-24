@@ -59,7 +59,9 @@
 #                checked against AI0c.v in every copy and against pdftex.web, byte for byte and
 #                for completeness, where it is found (version 16); since version 17 (review 16,
 #                R16T-1) against AI0c.v's VALUES, by eq_refl Examples generated from it (CapsV.v,
-#                stage 3b), and AI0c.v's cap_ definitions' form on its comment-blanked text
+#                stage 3b), and AI0c.v's cap_ definitions' form on its comment-blanked text; since
+#                version 18 (review 17, R17C-2) also CapErr's BODY, by an Example per cap_ line that
+#                its message line is CapErr, proved by one fixed tactic (CapsV.v, stage 3b)
 #   options.allow the option commands the libraries may hold, exactly those in use (version 14)
 # Generated in a temporary directory (version 9): Stand.v, each Check.v statement elaborated
 # alone and then bound (stage 3), and Reach.v, the Ltac2 search that computes what the
@@ -602,7 +604,7 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # line number twice, their keys exactly caps_keys. Where pdftex.web is found: each text byte for
 # byte pdftex.web's line n, and the `cap_` and `out` lines exactly every line of pdftex.web that
 # holds `overflow("`; elsewhere the last line names twin/caps.txt. Why a site is in or out is prose
-# (AI0c.v §1, dout (f), (g); NOTE.md §6), which nothing checks; caps.txt changed together with
+# (AI0c.v §1's CapErr comment, §3's dout (f), (g); NOTE.md §6), which nothing checks; caps.txt changed together with
 # caps_keys passes where pdftex.web is not found (the co-located pins' LIMIT below).
 # Version 17 (review 16, R16T-1 MEDIUM): AI0c.v's BYTES are compared as COQ VALUES. Version 16's
 # caps.pl read them from AI0c.v's raw source with a regex anchored at column 0, so a
@@ -613,7 +615,17 @@ echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # `AI0c.AI0c.cap_<name> = [<the bytes of its overflow string>]`, for each part definition its
 # lines' strings concatenated in the file's order, and `AI0c.AI0c.cap_names = [<the cap_ lines'
 # byte lists, each name once, in the file's order>]`; stage 3b compiles it against the compiled
-# libraries and fails, naming the Example, if Coq does not accept one. And stage 1 reads decl.pl's
+# libraries and fails, naming the Example, if Coq does not accept one. Version 18 (review 17,
+# R17C-2 LOW): those Examples state cap_names' VALUE, not that CapErr's body READS it, so CapErr with
+# `In nm cap_names` narrowed to an explicit list without font_max (review 17's plant capfmx) passed them
+# all, refused only by Check.v's CapErr_eq pin and two proof shapes. So caps.pl also writes, for each
+# `cap_<name>` line, `Example capm_cap_<name>_l<n> : AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [<bytes>] []
+# None). Proof. capm. Qed.`, the bytes those of the message line `! TeX capacity exceeded, sorry
+# [<name>=1].` (the form line's print_nl prefix, the part:cap_text string, the cap_ line's overflow
+# string, then overflow's "=", a number, "]" (l.2220) and error's "." (l.2029)), and capm is ONE
+# fixed tactic, defined once in CapsV.v's header, that knows no name: it picks, by backtracking, the
+# member of the list CapErr's body reads whose bytes close the equation. A name CapErr does not read
+# leaves its Example unproved. And stage 1 reads decl.pl's
 # comment-blanked AI0c.v: every `Definition cap_...` (any defining command, anywhere) must be
 # `Definition cap_<name> : list Z := [<integers>].` for exactly caps.txt's names and part
 # definitions, or `Definition cap_names : list (list Z) := [<cap_ names>].`, or one of the two
@@ -635,7 +647,7 @@ chomp @l;
 $l[0] eq $hdr or do { print "its first line is not the pinned header\n"; exit 1 };
 my @t = @l[1 .. $#l];
 @t == $n or do { printf "%d lines, not %d\n", scalar @t, $n; exit 1 };
-my (%seen, %cat, @catord, %named, @nameord, %nbytes, @ex, @k, @w);
+my (%seen, %cat, @catord, %named, @nameord, %nbytes, @ex, @k, @w, @capl, $npre);
 my $bytes = sub { join '; ', map { ord } split //, $_[0] };
 if (defined $web) { open my $g, '<:raw', $web or exit 2; local $/ = "\n"; @w = <$g>; close $g; chomp @w; }
 for my $i (0 .. $#t) {
@@ -650,12 +662,15 @@ for my $i (0 .. $#t) {
     if (exists $nbytes{$key}) { $nbytes{$key} eq $s[0] or do { printf "line %d: %s's string differs from its earlier line's\n", $i + 2, $key; exit 1 } }
     else { $nbytes{$key} = $s[0]; push @nameord, $key }
     push @ex, "Example caps_${key}_l$ln : AI0c.AI0c.$key = [" . $bytes->($s[0]) . "] := eq_refl.";
+    push @capl, [$key, $ln, $s[0]];
     $named{$key} = 1;
   } elsif ($key =~ /^part:(cap_[a-z_]+(?:,cap_[a-z_]+)*)\z/) {
     my @ds = split /,/, $1;
     my ($lit) = $txt =~ /"([^"]*)"/ or do { printf "line %d: no string\n", $i + 2; exit 1 };
     for (@ds) { push @catord, $_ unless exists $cat{$_}; $cat{$_} .= $lit }
-  } elsif ($key ne 'out' && $key ne 'form') { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
+  } elsif ($key eq 'form') {
+    if ($txt =~ /print_nl\("([^"]*)"\)/) { defined $npre and do { print "two form lines print_nl a prefix\n"; exit 1 }; $npre = $1 }
+  } elsif ($key ne 'out') { printf "line %d: key %s is not cap_<name>, part:<definitions>, form or out\n", $i + 2, $key; exit 1 }
   if (defined $web) {
     ($ln <= @w && $txt eq $w[$ln - 1]) or do { printf "line %d: its text is not pdftex.web's l.%d\n", $i + 2, $ln; exit 1 };
   }
@@ -669,9 +684,14 @@ for my $d (@catord) { exists $named{$d} and do { print "$d is both a cap_ line's
 (@nameord && @catord) or do { print "no cap_ line or no part line\n"; exit 1 };
 push @ex, "Example caps_part_$_ : AI0c.AI0c.$_ = [" . $bytes->($cat{$_}) . "] := eq_refl." for @catord;
 push @ex, "Example caps_cap_names : AI0c.AI0c.cap_names = [" . join('; ', map { "[" . $bytes->($nbytes{$_}) . "]" } @nameord) . "] := eq_refl.";
+(defined $npre && length $npre && exists $cat{cap_text}) or do { print "no form line's print_nl prefix, or no part:cap_text line\n"; exit 1 };
+push @ex, "Example capm_$_->[0]_l$_->[1] : AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [" . $bytes->($npre . $cat{cap_text} . $_->[2] . "=1].") . "] [] None). Proof. capm. Qed." for @capl;
 open my $o, '>', $cv or exit 2;
-print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values *)\n",
-  "From Coq Require Import ZArith List.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n", map { "$_\n" } @ex;
+print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values; version 18 (review 17, R17C-2): each cap_ line's message line is CapErr, by the one tactic capm *)\n",
+  "From Coq Require Import ZArith List.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n",
+  "Ltac capm_pick := (left; reflexivity) + (right; capm_pick).\n",
+  "Ltac capm := exists None, [" . $bytes->($npre) . "]; left; eexists; eexists; split; [cbv [In AI0c.AI0c.cap_names]; capm_pick | reflexivity].\n",
+  map { "$_\n" } @ex;
 close $o or exit 2;
 open my $no, '>', $nout or exit 2; print $no "cap $_\n" for @nameord; print $no "part $_\n" for @catord; close $no or exit 2;
 if (defined $web) {
@@ -1409,17 +1429,22 @@ echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pi
 #    compiled AI0c library; a refusal names the Example and so the caps.txt line. What is compared is
 #    the definitions' values as Coq holds them, whatever their source text says or wherever a
 #    comment holds a Definition-shaped line.
-nce=$(grep -c '^Example caps_' $tmpd/CapsV.v)
+nce=$(grep -c '^Example caps_' $tmpd/CapsV.v); nmx=$(grep -c '^Example capm_cap_[a-z_]*_l[0-9]* : AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr \[[0-9; ]*\] \[\] None)\. Proof\. capm\. Qed\.$' $tmpd/CapsV.v)
 cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c CapsV.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
   print -r -- "$cvo" | grep -v '^Warning' | head -4
+  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
   echo "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
 fi
 [[ -z $cvo ]] || { print -r -- "$cvo" | head -3; echo "FAIL: CapsV.v printed output"; exit 1; }
 (( nce >= 10 )) || { echo "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
-echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v) cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
+ncl=$(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v)
+(( nmx == ncl && nmx >= 7 && $(grep -c '^Example ' $tmpd/CapsV.v) == nce + nmx )) \
+  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines"; exit 1; }
+echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $ncl cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
+echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\" is CapErr"
 
 # 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
 #    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of

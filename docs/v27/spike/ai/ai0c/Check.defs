@@ -408,6 +408,7 @@ AI0c.Sentinels.Ke
 AI0c.Sentinels.Khl
 AI0c.Sentinels.Khv
 AI0c.Sentinels.Khx
+AI0c.Sentinels.Kj
 AI0c.Sentinels.Kk
 AI0c.Sentinels.Kk14
 AI0c.Sentinels.Kl
@@ -445,6 +446,7 @@ AI0c.Sentinels.Re
 AI0c.Sentinels.RetBit
 AI0c.Sentinels.Rh
 AI0c.Sentinels.Rhl
+AI0c.Sentinels.Rj
 AI0c.Sentinels.Rk
 AI0c.Sentinels.Rkc
 AI0c.Sentinels.Rkx
@@ -505,6 +507,7 @@ AI0c.Sentinels.ct_fin
 AI0c.Sentinels.ct_own_halts
 AI0c.Sentinels.ct_step
 AI0c.Sentinels.d2
+AI0c.Sentinels.dl
 AI0c.Sentinels.ds
 AI0c.Sentinels.e_store
 AI0c.Sentinels.e_twin
@@ -607,6 +610,7 @@ AI0c.Sentinels.t1
 AI0c.Sentinels.tc_dout
 AI0c.Sentinels.tc_step
 AI0c.Sentinels.x1
+AI0c.Sentinels.xl
 AI0c.Sentinels.xs
 AI0c.Split.Esplit
 AI0c.Split.Isplit

@@ -1,4 +1,8 @@
-(* AI-0c part 1, version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so
+(* AI-0c part 1, version 18, part 2 (review 17, R17C-1 = R17K-1 = R17P-5): a treatment that decides d runs
+   every pass of every pdfTeX_L protocol run of d (lkernel_loop, lkpass_of_lruns, kpass_of_lruns), so
+   no_pass_of_dstuck is stated over every such pass (LRunsAs) and every pdfTeX_L-reached call, not d's first
+   pass alone (version 17's form, through decided_kpass, is its case RLoop 0).
+   Version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so
    version 16's laterpass_pass, looprel_laterpass and loopafter_laterpass are dropped with LaterPass
    and nocap_graded is restated for the confirming role (nocap_graded_confirm); the PASS's dstuck
    member condition: no_pass_of_dstuck (through decided_kpass), and ltwins_halt_mono carries LTwinsHalt's
@@ -4375,6 +4379,81 @@ Proof.
     simpl in Hal2. destruct Hal2 as (<- & <- & <- & _). injection Hall1 as <- <-. auto.
 Qed.
 
+(* VERSION 18 (review 17, R17C-1 = R17K-1 = R17P-5 LOW; brief §3): A KERNEL THAT DECIDES d FOLLOWS
+   EVERY pdfTeX_L PROTOCOL RUN of d, not pdfTeX's own alone: at the loop's pass k of such a run, from
+   files fs, it is in an abstract file state f that describes fs, with its loop from there its loop
+   from the start (kernel_loop's form over pdfTeX_L passes, through lpass_exact). *)
+Lemma lkernel_loop : forall d cfg B, k_parse K d = Some (cfg, B) ->
+  is_outside (decide L R K cfg B) = false ->
+  forall k fs, LLoopPass O W L R lg d k fs ->
+    exists f, k_gamma_files K f fs /\ (k < max_passes)%nat /\
+              loop_dec (kpass L R K cfg B) (max_passes - k) f =
+              loop_dec (kpass L R K cfg B) max_passes (k_init_files K cfg).
+Proof.
+  intros d cfg B Hparse Hout k fs H.
+  destruct (decide_decided L R K cfg B Hout) as (v & e & Hd0).
+  induction H as [|k fs rc pdf err fs' H IH Hpass Hrc Hk].
+  - exists (k_init_files K cfg). split; [exact (ob_init _ _ _ _ _ _ Hob d cfg B Hparse)|].
+    split; [unfold max_passes; lia|reflexivity].
+  - destruct IH as [f [Hgf [Hlt Hret]]].
+    rewrite Hd0 in Hret |- *. unfold max_passes in *.
+    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
+    rewrite loop_dec_S in Hret.
+    destruct (over_alts_decided _ _ _ _ _ Hret) as [Hno Hall].
+    destruct (lpass_exact d cfg B f fs _ Hparse Hno Hgf Hpass)
+      as (rc1 & pdf1 & err1 & fs1 & Heq & al & Hin & Hal).
+    injection Heq as <- <- <- <-.
+    specialize (Hall al Hin).
+    assert (Hz : (rc =? 0)%Z = false) by (apply Z.eqb_neq; exact Hrc).
+    replace (2 - k)%nat with (S (1 - k)) in Hall by lia.
+    replace (3 - S k)%nat with (S (1 - k)) by lia.
+    destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal; unfold cont in Hall.
+    + destruct Hal as (<- & _ & _ & Hg1). rewrite Hz in Hall. cbv beta iota in Hall.
+      exists f1. split; [exact Hg1|]. split; [lia|exact Hall].
+    + destruct Hal as (Hz' & Hg1). rewrite Hz in Hz'. subst rc0. cbv beta iota in Hall.
+      exists f1. split; [exact Hg1|]. split; [lia|exact Hall].
+Qed.
+
+(* ... so every pass of every pdfTeX_L protocol run of d, in its role (the loop's pass k, or the
+   confirming pass after one with rc 0), is a pass of the kernel's (KPass): there it has an
+   abstract file state that describes the pass's files and a start state, since its pass from
+   there is not Outside. *)
+Lemma lkpass_of_lruns : forall d, is_outside (decide_doc L R K d) = false ->
+  forall ro fs, LRunsAs O W L R lg d ro fs -> KPass L R K d fs.
+Proof.
+  intros d Hout ro fs Hr. unfold decide_doc in Hout.
+  destruct (k_parse K d) as [[cfg B]|] eqn:Hp; [|discriminate].
+  assert (Hk : forall f, k_gamma_files K f fs -> (forall w, kpass L R K cfg B f <> POutside w) ->
+                 KPass L R K d fs).
+  { intros f Hg Hno. destruct (k_a0 K cfg f) as [a|] eqn:Ha0.
+    - exists cfg, B, f, a. split; [exact Hp|]. split; [exact Hg|exact Ha0].
+    - exfalso. apply (Hno WPreamble). unfold kpass. rewrite Ha0. reflexivity. }
+  destruct (decide_decided L R K cfg B Hout) as (v & e & Hd0).
+  destruct ro as [k|]; simpl in Hr.
+  - destruct (lkernel_loop d cfg B Hp Hout k fs Hr) as [f [Hgf [Hlt Hret]]].
+    rewrite Hd0 in Hret. unfold max_passes in *.
+    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
+    rewrite loop_dec_S in Hret. destruct (over_alts_decided _ _ _ _ _ Hret) as [Hno _].
+    exact (Hk f Hgf Hno).
+  - destruct Hr as (k & fs0 & pdf & err & Hlp & Hpass).
+    destruct (lkernel_loop d cfg B Hp Hout k fs0 Hlp) as [f0 [Hgf0 [Hlt Hret]]].
+    rewrite Hd0 in Hret. unfold max_passes in *.
+    replace (3 - k)%nat with (S (2 - k)) in Hret by lia.
+    rewrite loop_dec_S in Hret. destruct (over_alts_decided _ _ _ _ _ Hret) as [Hno0 Hall].
+    destruct (lpass_exact d cfg B f0 fs0 _ Hp Hno0 Hgf0 Hpass)
+      as (rc1 & pdf1 & err1 & fs1 & Heq & al & Hin & Hal).
+    injection Heq as <- <- <- <-. specialize (Hall al Hin).
+    (* the confirming pass, from the files of the end the run's outcome lies in *)
+    assert (Hconf : exists f1, k_gamma_files K f1 fs /\
+              over_alts (kpass L R K cfg B f1) graded_k = DDecided v e).
+    { destruct al as [rc' pdf' err' f1|rc0 f1]; simpl in Hal; unfold cont in Hall.
+      - destruct Hal as (<- & _ & _ & Hg1). exists f1. split; [exact Hg1|exact Hall].
+      - destruct Hal as (Hz & Hg1). subst rc0. exists f1. split; [exact Hg1|exact Hall]. }
+    destruct Hconf as [f1 [Hg1 Hc1]].
+    destruct (over_alts_decided _ _ _ _ _ Hc1) as [Hno1 _].
+    exact (Hk f1 Hg1 Hno1).
+Qed.
+
 End PassMeaning.
 
 (* EVERY DECISION CALL A PASS REACHES IS A FOLD STATE OF EVERY KERNEL RUN (version 14; version 13's
@@ -4728,17 +4807,36 @@ Proof.
   exact (no_split_of_decided K d Ha HT Hd Hs).
 Qed.
 
-(* VERSION 17 (review 16, R16P-1 MEDIUM; brief §2 (b), option 2): A dstuck CALL REFUSES THE PASS. A
-   member's first pass, from its own files, is a pass of the treatment's (decided_kpass), so a
-   call a pdfTeX_L run of it reaches where a legal layout that is not absurd has no outcome (dstuck,
-   AI0c.v §3) breaks LTwinsHalt there: no PASS lists the document. No Obligation was added. *)
-Theorem no_pass_of_dstuck : forall battery members d c, In d members ->
-  LReach L R lg (start R (pass_io W d (io_fs (w_doc_io W d)))) c -> dstuck R lg c ->
+(* VERSION 18 (review 17, R17C-1 = R17K-1 = R17P-5 LOW; brief §3): a treatment that decides d runs
+   every pass of every pdfTeX_L protocol run of d (LRunsAs: any legal decision at every call, on every
+   pass, the confirming one included), since its loop follows each (lkpass_of_lruns). pdfTeX's own
+   protocol's passes are among them (pass_lpass). *)
+Theorem kpass_of_lruns : forall (K : Kernel L R) d,
+  ObsAdmissible W L R lg Inv same_obs -> Treatment E O W L R lg Inv same_obs K ->
+  is_outside (decide_doc L R K d) = false ->
+  forall ro fs, LRunsAs O W L R lg d ro fs -> KPass L R K d fs.
+Proof.
+  intros K d Ha (Hob & Hdr & _ & _ & _ & _ & Hdab & Hcc) Hout.
+  exact (lkpass_of_lruns E O W L R lg Inv same_obs K Hob (dr_dec _ _ _ _ Hdr) Hdab Ha Hcc d Hout).
+Qed.
+
+(* VERSION 17 (review 16, R16P-1 MEDIUM; brief §2 (b), option 2): A dstuck CALL REFUSES THE PASS.
+   VERSION 18 (review 17, R17C-1 = R17K-1 = R17P-5 LOW; brief §3): ON EVERY PASS OF EVERY pdfTeX_L
+   PROTOCOL RUN of a member, not its first pass alone: that pass is a pass of the treatment's
+   (kpass_of_lruns), so a call a pdfTeX_L run of it reaches where a legal layout that is not absurd
+   has no outcome (dstuck, AI0c.v §3) breaks LTwinsHalt there: no PASS lists the document. The first
+   pass is the case ro = RLoop 0, fs = the document's own files (llp_first). A KPass file system that
+   no protocol run reaches is not covered: LTwinsHalt refuses a dstuck call there for the kernel
+   whose pass it is, but no statement over every kernel can. Sentinels.v §R: a dstuck call reached
+   only on the confirming pass (dsl_no_pass) and one reached only through a doutD jump
+   (dsj_no_pass). No Obligation was added. *)
+Theorem no_pass_of_dstuck : forall battery members d ro fs c, In d members ->
+  LRunsAs O W L R lg d ro fs -> LReach L R lg (start R (pass_io W d fs)) c -> dstuck R lg c ->
   ~ ai0c_pass_stmt E O W L R lg Inv same_obs battery members.
 Proof.
-  intros battery members d c Hin Hl Hd [_ [K [[Hob _] [_ Hm]]]].
+  intros battery members d ro fs c Hin Hr Hl Hd [Ha [K [HT [_ Hm]]]].
   rewrite Forall_forall in Hm. destruct (Hm d Hin) as [_ [Ht Ho]].
-  exact (proj2 (Ht _ (decided_kpass E O W L R K Hob d Ho) c Hl) Hd).
+  exact (proj2 (Ht fs (kpass_of_lruns K d Ha HT Ho ro fs Hr) c Hl) Hd).
 Qed.
 
 End Meaning.

@@ -5,6 +5,13 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
+   VERSION 18, PART 2 (review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-2, R17K-3, R17P-2..4; brief §3, §4):
+   no statement here changes. LTwinsHalt's dstuck conjunct is now refused on EVERY pass of every pdfTeX_L protocol
+   run and wherever a pdfTeX_L run reaches the call (Proofs.v's no_pass_of_dstuck restated over LRunsAs, through
+   kpass_of_lruns; Sentinels.v §R's later-pass and jump-only sentinels); CapErr's body is tied to twin/caps.txt by
+   build.sh's generated capm Examples (§1's comment); LTwinsHalt and ObsAdmissible are cited at §10c, where they are
+   (R17K-2); FaithfulCause's comment names pdfTeX's own tracing lines as a third case where the cause mapping
+   differs (R17K-3); Legality's comment gives dout (e)'s widening (R17P-3).
    VERSION 17, PART 3 (review 16, R16T-1; brief §3): cap_names (§1) in twin/caps.txt's order, which build.sh's
    generated CapsV.v states as a Coq value, and §1's comment says how CapErr's bytes are checked.
    VERSION 17, PART 2 (review 17's design checks, R17SP-1..4, R17S-1..3; review 16's R16C-1 = R16K-2, R16C-2,
@@ -21,7 +28,7 @@
    (GradedPass and LaterPass dropped): a later pass is pdfTeX's own fresh run, whose overflow is the layout's or
    one of the disclosed numbering, transcript, name and pool LIMIT channels' (DecisionSplit's comment, dout (f)(i),
    §1, §8's class limits). Resumable gains dstuck (§3): the calls where a legal layout that is NOT ABSURD (no line,
-   box, page or insertion box of it past 2^31 sp) has a dictated run Stuck in R; LTwinsHalt (§10b) refuses them, so
+   box, page or insertion box of it past 2^31 sp) has a dictated run Stuck in R; LTwinsHalt (§10c) refuses them, so
    no PASS lists such a document (GRAY unless a KILL rests on the outcomes that exist); an absurd layout keeps dout
    (b)'s "no outcome"; ChosenSub (§10e) gains dstuck's inclusion. dout (b)'s exception rewritten by the search's
    classes (i) and (ii) (~/.cache/lp-ai0c/v17/design/stuck/inventory.md), correcting "never wrongly decided" and
@@ -407,7 +414,10 @@ Definition cap_pdf_mem : list Z :=         (* "PDF memory size (pdf_mem_size)" *
   [80; 68; 70; 32; 109; 101; 109; 111; 114; 121; 32; 115; 105; 122; 101; 32; 40; 112; 100;
    102; 95; 109; 101; 109; 95; 115; 105; 122; 101; 41].
 (* in twin/caps.txt's order, the order of the cap_ lines' first sites in pdftex.web (version 17;
-   review 16, R16T-1: build.sh's generated Example states this list's value in that order) *)
+   review 16, R16T-1: build.sh's generated Example states this list's value in that order). Version
+   18 (review 17, R17C-2): build.sh's generated CapsV.v also states, for each cap_ line, that the
+   message line "! TeX capacity exceeded, sorry [<name>=1]." is CapErr, by one fixed tactic that
+   names no capacity, so a CapErr whose body reads fewer names than this list fails there *)
 Definition cap_names : list (list Z) :=
   [cap_pool; cap_strings; cap_main_memory; cap_font_memory; cap_pdf_mem; cap_font_max;
    cap_font_mem_size].
@@ -566,8 +576,15 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
    log line beginning with '!', joined with up to three more lines. ErrInfo (what
    print_err printed, show_context's lines, the l.N) relates to that text by a TRUSTED
    mapping (NOTE.md §5) which is not the identity: it differs on \show-family halts (the
-   shown meaning starts with '>', so the first '!' line is the fatal-error line) and on
-   '!' lines a document writes itself (\immediate\write17{! ...}) (review 6, F6-5). *)
+   shown meaning starts with '>', so the first '!' line is the fatal-error line), on
+   '!' lines a document writes itself (\immediate\write17{! ...}) (review 6, F6-5), and
+   (version 18; review 17, R17K-3) on pdfTeX's OWN TRACING OUTPUT, which prints the document's
+   material from column 0: under \tracingparagraphs a feasible break's line starts with the
+   paragraph's text, so a paragraph whose words begin with '!' writes '!' lines before the real
+   error's [M: ~/.cache/lp-ai0c/v18/wording/bang/: plain pdfTeX b.log's first '!' line is l.11,
+   "!hh !ii ...", the error's "! the real error." l.19; LaTeX main.log's l.52 and l.97;
+   first_error_block's rule returns the trace line in both]. The model's e, which DecisionSplit
+   compares, is not touched: only the cause corollary is vacuous on such documents. *)
 Definition FaithfulCause (E : Engine) (O : Observation) (W : World) (inst : Installation)
     (oracle_cause : Doc -> option ErrInfo -> Prop) : Prop :=
   forall d, Installed E W inst d ->
@@ -654,7 +671,10 @@ Inductive DKind : Type := DLine | DPage | DSplit.
      dictated run R's arithmetic computes (dout (b)'s exception: no int32 sum out of range).
    - LegalChosen (dout (e)): the dictated runs of the decisions in ChosenDec(c), the legal
      decisions pdfTeX's own code arrives at from c with the owner's listed parameters (NOTE.md
-     §6) set to some values, the run under those values serving only to name the decision. So
+     §6) set to some values, the run under those values serving only to name the decision, and,
+     by (e)'s WIDENING (version 16; review 15, R15P-1; version 18, review 17's R17P-3), every legal
+     decision whose dictated run, with c's own values, halts with an error that such a run raises
+     before its decision, CapErr's aside. So
      every LegalChosen outcome is a LegalAll outcome BY CONSTRUCTION [R: the trusted prose of
      §3; not a Coq check].
    Versions 13 and 14 read the two operationally (LegalAll's freed tests, LegalChosen's span run
@@ -1517,8 +1537,9 @@ Record Resumable : Type := mkRes {
      outcome", since no pdfTeX run packs such material and no verdict of one can depend on it [I];
      a layout dropped for anything else (an intermediate computation on realistic material: a
      count-scaled room, a negative \splitmaxdepth's per-node term, an expansion ratio on a line
-     with almost no font stretch, a parameter sum) makes the call dstuck, and LTwinsHalt (§10b)
-     refuses every reached dstuck call, so NO PASS lists the document (Proofs.v, no_pass_of_dstuck)
+     with almost no font stretch, a parameter sum) makes the call dstuck, and LTwinsHalt (§10c)
+     refuses every reached dstuck call, on every pass of every pdfTeX_L protocol run and on pdfTeX_L's
+     dictated paths too (version 18), so NO PASS lists the document (Proofs.v, no_pass_of_dstuck)
      and it is GRAY unless a KILL rests on the outcomes that exist. Such a KILL is sound: a
      DecisionSplit is two pdfTeX_L protocol runs that END, with different outcomes (Proofs.v,
      split_runs), and a third legal layout that has no outcome changes neither run [R]. The
@@ -1586,9 +1607,11 @@ Record Resumable : Type := mkRes {
      under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). TRUSTED, like dout:
      AI-7 defines it against the program text; Coq sees only that
      the PASS refuses it (LTwinsHalt) and that LegalChosen's dstuck calls are LegalAll's (ChosenSub).
-     The toys' dstuck is their own: every toy but the call family's has none (fun _ _ => False),
-     and the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document whose text holds
-     the byte 83, the sentinel of §Q. *)
+     The toys' dstuck is their own: every toy but the call family's and §R (b)'s Rj has none
+     (fun _ _ => False); the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document
+     whose text holds the byte 83, the sentinel of §Q, and (version 18) the call of one whose text
+     holds the byte 76 on a pass whose files are not empty, §R (a)'s; Rj's marks its second call,
+     reached only through a doutD jump, §R (b)'s. *)
   dstuck : Legality -> conf -> Prop }.
 
 Section Runs.
@@ -1702,7 +1725,8 @@ Definition HoleEnd (d : nat) (c : conf R) : Prop :=
 (* The stack events of the step from c to c1 agree with the stack's HEIGHT: a push at
    depth d goes from d levels to d+1, a pop at depth d from d+1 to d, and a step with no
    event keeps the height. lev_coherent_stmt (§9) asks it on every step of a job;
-   ObsAdmissible (§10b) on every step from part (3)'s invariant (review 6, A6-1). *)
+   ObsAdmissible (§10c; version 12's ObsAdmissible12, §10b) on every step from part (3)'s invariant
+   (review 6, A6-1). *)
 Definition HeightStep (c c1 : conf R) : Prop :=
   exists lvs lvs1, l_stack L (store R c) = Some lvs /\ l_stack L (store R c1) = Some lvs1 /\
   match lev R c1 with
@@ -3929,7 +3953,12 @@ Definition Treatment (K : Kernel L R) : Prop :=
    and none of them is a call where a legal layout that is not absurd has no outcome (dstuck, §3):
    F21's "a Stuck run is not graded" applied to a dictated run Stuck inside its span, which had
    dropped its layout with the document still decided (review 16's tex/cs/). WEAKENING, this
-   conjunct dropped: Sentinels.v §Q, dst_no_pass, is then false (dst_weak). *)
+   conjunct dropped: Sentinels.v §Q, dst_no_pass, is then false (dst_weak). VERSION 18 (review 17,
+   R17C-1 = R17K-1 = R17P-5): the conjunct asked of the FIRST pass only, or of the configurations
+   pdfTeX's own steps reach only, is refused at Proofs.v's no_pass_of_dstuck, now stated over every
+   pass of every pdfTeX_L protocol run (LRunsAs), and at Sentinels.v §R's dsl_no_pass (a dstuck call
+   on the confirming pass only) and dsj_no_pass (one reached only through a doutD jump), whose
+   statements those weakenings make false (dsl_weak, dsj_weak; ~/.cache/lp-ai0c/v18/coq/probes/). *)
 Definition LTwinsHalt (K : Kernel L R) (d : Doc) : Prop :=
   forall fs, KPass K d fs ->
     forall c, LReach L R lg (start R (pass_io W d fs)) c -> Halts c /\ ~ dstuck R lg c.

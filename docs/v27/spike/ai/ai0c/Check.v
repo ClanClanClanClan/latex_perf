@@ -70,53 +70,53 @@
      belt refuses such a field, stage 4a fails on the let, and a field that is not a plain
      projection needs its own equation. The fields the statements use are also bound below
      with their types.
-   The 224 new equations and the 44 eliminator bindings were printed by Coq and turned
-   into this form by ~/.cache/lp-ai0c/v10/tools/gen10.py (names qualified, wildcards named
-   _wc<n>, a printed `_` kept only where Coq requires it, for the parameter of Sel's
-   constructors in a match branch); stage 3 elaborates each alone, so a transformation that
-   changed a meaning fails there. Check.defs lists every name these pin (equations and
-   eliminator bindings), and stage 3 fails on a Check.defs line without its pin and on a pin
-   Check.defs does not list. What still slips is a body changed TOGETHER with its equation,
-   which this file's diff and sha256 show (NOTE §7, LIMIT). Which objects the statements
-   reach is computed by Coq in every build (build.sh's stage 4a: a search from every
-   statement here that is not a pin, through Coq's own bodies, types, constructors and
-   fields, to PS and Coq's library), and the build fails on a reached object without its
-   pin and on a pin of an object the search does not reach. A record in Type has a
-   dependent eliminator, whose type writes the constructor with each field named at its
-   position ({| f := f; ... |}), so even two fields of one type cannot swap unseen; a
-   record in Prop has a non-dependent one, which lists its fields' types in order, so two
-   of its fields of ONE type could swap without failing here, which changes no meaning: its
-   fields are a conjunction [I]. Sentinels.v's theorems are bound with the statements
-   they prove or refute written out, so that no name hides what is refuted. The preamble
-   imports Uint63 since version 10, so that the toys' primitive integers print and parse.
-   Version 12 (review 11, R11F-1, R11F-2, R11T-1): the pins whose objects changed reprinted by
-   Coq, and the new statements bound and pinned at the end (~/.cache/lp-ai0c/v12/p1/gen/gen12.py,
-   spec12.txt; ~/.cache/lp-ai0c/v12/p2/gen/spec_changed.txt, spec_new.txt); stage 3 strips this
-   file's comments as Coq lexes them, a string inside a comment included (review11/trust/pc1),
-   and stage 4 requires the Check library's constants to be exactly the bindings it parsed.
-   Version 13 (review 12): part 1's 13 reprinted bindings and 33 new heads and pins (the
-   alternative-outcome class, the KILL's split conjunct, Sentinels.v §H (c)); part 2a's 86 new
-   heads and 33 new pins (dret, twinD, pdfTeX_L, pass_meaning, DecisionSplit, both legalities);
-   part 2b's 146 regenerated bindings, 42 new heads and 22 new pins, 17 bindings dropped; by
-   ~/.cache/lp-ai0c/v13/p1/gen/, p2a/ and p2b/gen/. Part 3 (R12T-1, trust item 8): an equation
-   naming its own pinned constant is refused (stage 3), and so is every pinned eliminator that
-   is not Coq's own scheme (stage 4c: Minimality for a Prop inductive, else Induction).
-   VERSION 14 (review 13): the branching class (part 1); the decision calls (part 2a: dcall, dout,
-   doutD, pdfTeX_L from calls, CallsCovered, the meanings over call outcomes, version 13's
-   statements and removed names bound as *13 records); the sentinels (part 2b: Sentinels.v §L, §M,
-   §H (d), §A and §K ported, Split.v's version 14 block); by ~/.cache/lp-ai0c/v14/p1/gen/, p2a/gen/
-   and p2b/gen/. Part 3 (R13T-1): stage 3 also refuses any cycle in the pin graph and any alias.
-   VERSION 15 (review 14): part 1 changed comments only (dout by decision); part 2 adds, at the
-   end, ChosenSub's pin, the monotonicity theorems that the subset premise gives (Proofs.v §Mono),
-   Sentinels.v §H (c) ported and §N, each new theorem bound with its full statement and each new
-   reached definition pinned (~/.cache/lp-ai0c/v15/coq/gen/).
-   VERSION 16 (review 15): DecisionSplit's and DecisionSplitV's equations with the capacity
-   conjunct, at the end CapErr's pins and the new theorems' bindings (AI0c.v §1, Proofs.v,
-   Sentinels.v §O; ~/.cache/lp-ai0c/v16/coq/gen/). Part 2 (review 16; review 15, R15K-2, R15K-3):
-   CapErr's, DecisionSplit's and DecisionSplitV's equations reprinted in place (CapErr's free prefix
-   and new-line substitution; NoCapOut), cap_prefix's and cap_room_prefix's pins dropped, at the end
-   NoCapOut's definitions and lemmas, §O (b), §O (c), §P (~/.cache/lp-ai0c/v16/coq/gen2/). Part 3:
-   at the end §O (d)'s 11 bindings (save_not_caperr, save_split; ~/.cache/lp-ai0c/v16/p3/gen/). *)
+   The 224 new equations and the 44 eliminator bindings were printed by Coq and turned into this form by
+   ~/.cache/lp-ai0c/v10/tools/gen10.py (names qualified, wildcards named _wc<n>, a printed `_` kept only where Coq
+   requires it, for the parameter of Sel's constructors in a match branch); stage 3 elaborates each alone, so a
+   transformation that changed a meaning fails there. Check.defs lists every name these pin (equations and eliminator
+   bindings), and stage 3 fails on a Check.defs line without its pin and on a pin Check.defs does not list. What
+   still slips is a body changed TOGETHER with its equation, which this file's diff and sha256 show (NOTE §7, LIMIT).
+   Which objects the statements reach is computed by Coq in every build (build.sh's stage 4a: a search from every
+   statement here that is not a pin, through Coq's own bodies, types, constructors and fields, to PS and Coq's
+   library), and the build fails on a reached object without its pin and on a pin of an object the search does not
+   reach. A record in Type has a dependent eliminator, whose type writes the constructor with each field named at its
+   position ({| f := f; ... |}), so even two fields of one type cannot swap unseen; a record in Prop has a
+   non-dependent one, which lists its fields' types in order, so two of its fields of ONE type could swap without
+   failing here, which changes no meaning: its fields are a conjunction [I]. Sentinels.v's theorems are bound with
+   the statements they prove or refute written out, so that no name hides what is refuted. The preamble imports
+   Uint63 since version 10, so that the toys' primitive integers print and parse.
+   Version 12 (review 11, R11F-1, R11F-2, R11T-1): the pins whose objects changed reprinted by Coq, and the new
+   statements bound and pinned at the end (~/.cache/lp-ai0c/v12/p1/gen/gen12.py, spec12.txt;
+   ~/.cache/lp-ai0c/v12/p2/gen/spec_changed.txt, spec_new.txt); stage 3 strips this file's comments as Coq lexes
+   them, a string inside a comment included (review11/trust/pc1), and stage 4 requires the Check library's constants
+   to be exactly the bindings it parsed.
+   Version 13 (review 12): part 1's 13 reprinted bindings and 33 new heads and pins (the alternative-outcome class,
+   the KILL's split conjunct, Sentinels.v §H (c)); part 2a's 86 new heads and 33 new pins (dret, twinD, pdfTeX_L,
+   pass_meaning, DecisionSplit, both legalities); part 2b's 146 regenerated bindings, 42 new heads and 22 new pins,
+   17 bindings dropped; by ~/.cache/lp-ai0c/v13/p1/gen/, p2a/ and p2b/gen/. Part 3 (R12T-1, trust item 8): an
+   equation naming its own pinned constant is refused (stage 3), and so is every pinned eliminator that is not Coq's
+   own scheme (stage 4c: Minimality for a Prop inductive, else Induction).
+   VERSION 14 (review 13): the branching class (part 1); the decision calls (part 2a: dcall, dout, doutD, pdfTeX_L
+   from calls, CallsCovered, the meanings over call outcomes, version 13's statements and removed names bound as *13
+   records); the sentinels (part 2b: Sentinels.v §L, §M, §H (d), §A and §K ported, Split.v's version 14 block); by
+   ~/.cache/lp-ai0c/v14/p1/gen/, p2a/gen/ and p2b/gen/. Part 3 (R13T-1): stage 3 also refuses any cycle in the pin
+   graph and any alias.
+   VERSION 15 (review 14): part 1 changed comments only (dout by decision); part 2 adds, at the end, ChosenSub's pin,
+   the monotonicity theorems that the subset premise gives (Proofs.v §Mono), Sentinels.v §H (c) ported and §N, each
+   new theorem bound with its full statement and each new reached definition pinned (~/.cache/lp-ai0c/v15/coq/gen/).
+   VERSION 16 (review 15): DecisionSplit's and DecisionSplitV's equations with the capacity conjunct, at the end
+   CapErr's pins and the new theorems' bindings (AI0c.v §1, Proofs.v, Sentinels.v §O; ~/.cache/lp-ai0c/v16/coq/gen/).
+   Part 2 (review 16; review 15, R15K-2, R15K-3): CapErr's, DecisionSplit's and DecisionSplitV's equations reprinted
+   in place (CapErr's free prefix and new-line substitution; NoCapOut), cap_prefix's and cap_room_prefix's pins
+   dropped, at the end NoCapOut's definitions and lemmas, §O (b), §O (c), §P (~/.cache/lp-ai0c/v16/coq/gen2/). Part
+   3: at the end §O (d)'s 11 bindings (save_not_caperr, save_split; ~/.cache/lp-ai0c/v16/p3/gen/).
+   VERSION 17 (review 16; review 17's design checks): part 1 reprints in place the pins and bindings its changes
+   reach (NoCapOut, DecisionSplit, DecisionSplitV, LTwinsHalt, ChosenSub, Resumable and every toy Resumable,
+   nocap_of_obs, cap2_own_cap), drops GradedPass's, LaterPass's and four Proofs.v lemmas' bindings, and adds at the
+   end the new lemmas and sentinels (nocap_graded_confirm, no_pass_of_dstuck, §O's cap_cout_halt and cap_nocap_cout,
+   §O (e), §L's ct_dstuck, §Q; ~/.cache/lp-ai0c/v17/coq/gen/); part 2 adds at the end §O (c)'s room-error lines and
+   §O (f) (~/.cache/lp-ai0c/v17/coq/gen2/); part 3 reprints cap_names_eq in place, in twin/caps.txt's order
+   (R16T-1). *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.

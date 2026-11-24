@@ -1,20 +1,20 @@
-(* AI-0c part 1, version 17: SENTINELS (reviews 8-16). What each section PROVES is said
-   below, and no more is claimed here.
-   VERSION 17, PART 2 (review 16, R16C-1 = R16K-2; review 17's design checks, R17SP-2; brief §4):
-   §O (c) gains read_font_info's room error, measured under print_nl's "! ", -file-line-error's
-   prefix, \newlinechar=`o and \newlinechar=`. (room_caperr, room_fle_caperr, room_nlo_caperr,
-   room_nldot_caperr), so CapErr's room disjunct dropped, anchored or unsubstituted is refused by a
-   theorem; §O (f), after §O (e): a RETRY pass's overflow, the layout's, and a KILL (rty_split,
-   rty_kill, with Krty), which a NoCapOut over the split pass and every retry pass refuses at
-   rty_split_pass_clean.
-   VERSION 17 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut on the split pass alone, so
-   §O's cap_no_split is proved through cap_cout_halt and cap_nocap_cout (every halt carries cap_msg,
-   the NoCapOut outcomes are the call's one return) and §O (b)'s cap2 sentinel still gives no KILL;
-   §O (e), review 16's LP.v ported: a later pass's overflow, the layout's, and a KILL (lp_split,
-   lp_kill, with Klp), which version 16's every-pass reading refuses; every toy Resumable gains
-   Resumable's dstuck field (none, fun _ _ => False), the call family's ct_dstuck (the call of a
-   document holding the byte 83) with ct_no_dstuck for the PASS proofs on d0; §Q at the end: a
-   dstuck call has no PASS (dst_no_pass) though every other PASS conjunct holds (dst_weak).
+(* AI-0c part 1, version 17: SENTINELS (reviews 8-17). What each section PROVES is said below, and no more is
+   claimed here.
+   VERSION 17, PART 3 (review 16, R16T-1): cap_names in twin/caps.txt's order, so §O (c)'s four main-memory
+   proofs pick cap_main_memory at its new position.
+   VERSION 17, PART 2 (review 16, R16C-1 = R16K-2; review 17's design checks, R17SP-2; brief §4): §O (c) gains
+   read_font_info's room error, measured under print_nl's "! ", -file-line-error's prefix, \newlinechar=`o and
+   \newlinechar=`. (room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr), so CapErr's room disjunct
+   dropped, anchored or unsubstituted is refused by a theorem; §O (f), after §O (e): a RETRY pass's overflow,
+   the layout's, and a KILL (rty_split, rty_kill, with Krty), which a NoCapOut over the split pass and every
+   retry pass refuses at rty_split_pass_clean.
+   VERSION 17 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut on the split pass alone, so §O's
+   cap_no_split is proved through cap_cout_halt and cap_nocap_cout (every halt carries cap_msg, the NoCapOut
+   outcomes are the call's one return) and §O (b)'s cap2 sentinel still gives no KILL; §O (e), review 16's LP.v
+   ported: a later pass's overflow, the layout's, and a KILL (lp_split, lp_kill, with Klp), which version 16's
+   every-pass reading refuses; every toy Resumable gains Resumable's dstuck field (none, fun _ _ => False), the
+   call family's ct_dstuck (the call of a document holding the byte 83) with ct_no_dstuck for the PASS proofs on
+   d0; §Q at the end: a dstuck call has no PASS (dst_no_pass) though every other PASS conjunct holds (dst_weak).
    VERSION 16 (review 15, R15K-1, R15K-2, R15K-3; review 16, R16S-1, R16S-2, R16S-4), at the end of
    this file: §O, a split only a cumulative capacity's overflow makes (cap_no_split, cap_no_kill,
    cap_gray; part 1); §O (b), the overflow on the split pass whose files a later pass fails on

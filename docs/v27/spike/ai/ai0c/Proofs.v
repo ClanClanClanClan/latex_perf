@@ -1,7 +1,7 @@
 (* AI-0c part 1, version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so
    version 16's laterpass_pass, looprel_laterpass and loopafter_laterpass are dropped with LaterPass
    and nocap_graded is restated for the confirming role (nocap_graded_confirm); the PASS's dstuck
-   member condition: kpass_first and no_pass_of_dstuck, and ltwins_halt_mono carries LTwinsHalt's
+   member condition: no_pass_of_dstuck (through decided_kpass), and ltwins_halt_mono carries LTwinsHalt's
    dstuck conjunct under ChosenSub's second half. Version 16 (review 15, R15K-1; review 16, R16S-1):
    the capacity conjunct's lemmas, before split_runs (caperro_none, nl_subst_length, caperr_length,
    caperro_short, nocap_of_obs); split_runs, decision_split_of_v and kill_needs_two_outcomes carry

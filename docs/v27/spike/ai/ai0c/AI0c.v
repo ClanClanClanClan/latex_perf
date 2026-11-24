@@ -5,27 +5,27 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v
    (h2/coq at f4f50725), with `step*` as a parameter.
 
-   VERSION 17, PART 2 (review 17's design checks, R17SP-1..4, R17S-1..3; review 16's R16C-1 =
-   R16K-2, R16C-2, R16P-2, R16P-3; brief §4), prose only here: dout (f)'s transcript names
-   \tracingstats>1's ship_out report beside \tracingparagraphs (R17SP-1); dout (g), §1 and the
-   pdf_mem sentence say "on the split pass" (R17SP-3, R17SP-4); SplitPass's comment drops object
-   numbers, which no search allocates (R17SP-4); dout (b), dstuck's comment and §8's class limits
-   DISCLOSE that the absurd-layout rule stops at the span: a layout an enclosing \vbox sums past
-   2^31 sp after the call's return leaves the document GRAY at both legalities (R17S-1 MEDIUM, a
-   LIMIT, the owner's item); dstuck's and dout (b)'s bounds made exact (R17S-3); (c)'s
-   check_expand_pars bullet cites break_width's replace-text checks (R16P-3); (e)'s widening keeps
-   the numbering LIMIT and the residual aside (R16C-2). Sentinels.v §O (c) gains the room error's
-   measured lines and §O (f) a retry pass's overflow, a KILL (R16C-1 = R16K-2, R17SP-2).
-   VERSION 17, PART 1 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut (§10c) reads the
-   SPLIT PASS alone (GradedPass and LaterPass dropped): a later pass is pdfTeX's own fresh run, whose
-   overflow is the layout's or one of the disclosed numbering, transcript, name and pool LIMIT
-   channels' (DecisionSplit's comment, dout (f)(i), §1, §8's class limits). Resumable gains dstuck
-   (§3): the calls where a legal layout that is NOT ABSURD (no line, box, page or insertion box of
-   it past 2^31 sp) has a dictated run Stuck in R; LTwinsHalt (§10b) refuses them, so no PASS lists
-   such a document (GRAY unless a KILL rests on the outcomes that exist); an absurd layout keeps
-   dout (b)'s "no outcome"; ChosenSub (§10e) gains dstuck's inclusion. dout (b)'s exception
-   rewritten by the search's classes (i) and (ii) (~/.cache/lp-ai0c/v17/design/stuck/inventory.md),
-   correcting "never wrongly decided" and moving l.28316's h out of the dictated-only examples.
+   VERSION 17, PART 3 (review 16, R16T-1; brief §3): cap_names (§1) in twin/caps.txt's order, which build.sh's
+   generated CapsV.v states as a Coq value, and §1's comment says how CapErr's bytes are checked.
+   VERSION 17, PART 2 (review 17's design checks, R17SP-1..4, R17S-1..3; review 16's R16C-1 = R16K-2, R16C-2,
+   R16P-2, R16P-3; brief §4), prose only here: dout (f)'s transcript names \tracingstats>1's ship_out report beside
+   \tracingparagraphs (R17SP-1); dout (g), §1 and the pdf_mem sentence say "on the split pass" (R17SP-3, R17SP-4);
+   SplitPass's comment drops object numbers, which no search allocates (R17SP-4); dout (b), dstuck's comment and
+   §8's class limits DISCLOSE that the absurd-layout rule stops at the span: a layout an enclosing \vbox sums past
+   2^31 sp after the call's return leaves the document GRAY at both legalities (R17S-1 MEDIUM, a LIMIT, the owner's
+   item); dstuck's and dout (b)'s bounds made exact (R17S-3); (c)'s check_expand_pars bullet cites break_width's
+   replace-text checks (R16P-3); (e)'s widening keeps the numbering LIMIT and the residual aside (R16C-2).
+   Sentinels.v §O (c) gains the room error's measured lines and §O (f) a retry pass's overflow, a KILL (R16C-1 =
+   R16K-2, R17SP-2).
+   VERSION 17, PART 1 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut (§10c) reads the SPLIT PASS alone
+   (GradedPass and LaterPass dropped): a later pass is pdfTeX's own fresh run, whose overflow is the layout's or
+   one of the disclosed numbering, transcript, name and pool LIMIT channels' (DecisionSplit's comment, dout (f)(i),
+   §1, §8's class limits). Resumable gains dstuck (§3): the calls where a legal layout that is NOT ABSURD (no line,
+   box, page or insertion box of it past 2^31 sp) has a dictated run Stuck in R; LTwinsHalt (§10b) refuses them, so
+   no PASS lists such a document (GRAY unless a KILL rests on the outcomes that exist); an absurd layout keeps dout
+   (b)'s "no outcome"; ChosenSub (§10e) gains dstuck's inclusion. dout (b)'s exception rewritten by the search's
+   classes (i) and (ii) (~/.cache/lp-ai0c/v17/design/stuck/inventory.md), correcting "never wrongly decided" and
+   moving l.28316's h out of the dictated-only examples.
    VERSION 16, PART 2 (review 16's design checks: R16S-1 HIGH, R16S-2, R16S-3 MEDIUM, R16S-4,
    R16S-5, R16R-1..5 LOW; review 15, R15C-2, R15K-2, R15K-3; brief §5, §6): DecisionSplit's and
    DecisionSplitV's capacity conjunct is NoCapOut (§10c), over EVERY pass of each graded

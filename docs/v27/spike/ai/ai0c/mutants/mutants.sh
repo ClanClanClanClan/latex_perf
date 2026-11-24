@@ -45,6 +45,11 @@
 # "Proof." early in the file made a refusal in the statement count as one inside the proof). The
 # mutations and the test removals themselves are raw edits, checked so afterwards. Every coqc call
 # passes -q (no rc file; build.sh's header).
+# Version 18 (review 17, R17C-3; R17T-1): build.sh's token check reads this file too (cq's coqc must
+# pass -q first). Every compile here is of a copy in a fresh directory under $tmp, loading AI0c from
+# that directory alone; and wherever a later step loads the compiled AI0c.v (a Refute*.v, LoopTable.v),
+# cqv requires that the compile wrote ./AI0c.vo, newer than a stamp taken just before it (a Cd, or any
+# command moving coqc's output, fails there instead of at the later step's Require).
 set -u
 here=${0:a:h}
 PSD=${1:-}
@@ -59,6 +64,13 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 fail=0
 cq() { coqc -q -Q $PSD PS -Q . AI0c "$@"; }
+cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile wrote ./AI0c.vo
+  : > $tmp/before || return 1
+  cq AI0c.v || return 1
+  [[ -f AI0c.vo && ! -L AI0c.vo ]] \
+    && perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- AI0c.vo $tmp/before \
+    || { echo "FAIL: AI0c.v compiled in ${PWD:t}, but this compile wrote no ./AI0c.vo"; return 1; }
+}
 errline() { print -r -- "$1" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+'; }
 blank() {  # $1 = a .v file; prints the path of its comment-blanked text (decl.pl's), or fails
   local d=${1:h} f=${1:t} rc
@@ -103,7 +115,7 @@ for m in m1 m2 m3; do
   fi
   # the refutation needs the mutant's definitions, not its (now failing) relational tests
   perl -0pi -e 's/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
-  if ( cd $d && cq AI0c.v >/dev/null 2>&1 && cq Refute$M.v >/dev/null 2>&1 ); then
+  if ( cd $d && cqv >/dev/null 2>&1 && cq Refute$M.v >/dev/null 2>&1 ); then
     echo "ok $m: Refute$M.v proves loop_rel_agrees_stmt false under it"
   else
     echo "FAIL $m: Refute$M.v does not compile against the mutant"; fail=1
@@ -132,7 +144,7 @@ for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   perl -0pi -e 's/\nExample [A-Za-z0-9_]+\b[^.]*?:= eq_refl\.\n/\n/gs; s/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
   bl=$(blank $d/AI0c.v) || { echo "FAIL $m: the mutant could not be blanked"; fail=1; continue; }
   if perl -0ne 'exit(/(?<![A-Za-z0-9_\x27.])Example(?![A-Za-z0-9_\x27])/ ? 0 : 1)' $bl; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
-  if ! out=$(cd $d && cq AI0c.v 2>&1); then
+  if ! out=$(cd $d && cqv 2>&1); then
     print -r -- "$out" | head -3; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
   fi
   if out=$(cd $d && cq LoopTable.v 2>&1); then
@@ -150,7 +162,7 @@ for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   [[ -n $cnt && $cnt -gt 0 ]] || { echo "FAIL $m: could not count the rows it gets wrong"; fail=1; }
 done
 r=$tmp/real; mkdir -p $r; cp AI0c.v mutants/Refute*.v $r/
-( cd $r && cq AI0c.v >/dev/null 2>&1 ) || { echo "FAIL: real AI0c.v"; exit 1; }
+( cd $r && cqv >/dev/null 2>&1 ) || { echo "FAIL: real AI0c.v (or its compile wrote no ./AI0c.vo)"; exit 1; }
 for M in M1 M2 M3; do
   if out=$(cd $r && cq Refute$M.v 2>&1); then
     echo "FAIL: Refute$M.v compiles against the REAL AI0c.v"; fail=1

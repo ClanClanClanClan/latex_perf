@@ -69,6 +69,46 @@
 # environment that redirects Coq's library unset) and, at stage 4b, one sha256 over the
 # standard library's files that the statements' Coq names come from.
 # Every stage fails closed: a parser that sees output it does not expect fails.
+# Version 18 (review 17, R17T-1 MEDIUM): ALL OK certifies only THIS RUN'S COMPILE OF THE COMMITTED
+# SOURCES. Version 17 compiled each file in this directory and checked only coqc's exit status, so a
+# `Cd "twin".` at the end of Proofs.v sent its Proofs.vo elsewhere and every later stage loaded the
+# Proofs.vo already here, a stale one in a worktree or a committed one in a fresh archive (review 17's
+# plants D and D3: a Proofs.v holding none of Check.v's Proofs_ theorems ended ALL OK). Now:
+#   - the build's Coq sources (FILES and Check.v) are copied into a FRESH directory under $tmpd that
+#     holds nothing else, each byte for byte the file whose sha256 the log prints; they are compiled
+#     there, and every later stage (Loc.v, Stand.v, Alias.v, CapsV.v, Reach.v, PSLib.v, LibAll.v,
+#     Scheme.v, coqchk and the audit) loads AI0c from it alone (-Q <fresh> AI0c) from a working
+#     directory under $tmpd: coqc and coqchk 8.18 also put their working directory on the load path,
+#     under the empty prefix [M: ~/.cache/lp-ai0c/v18/build/cwdlp/]. No coqc or coqchk runs in this
+#     directory or names it, so no .vo, .vos, .vok or .glob here is on any load path, and stage 4a's
+#     Locate Library must name the fresh directory's file for every AI0c library (the fresh PS
+#     directory's for every PS one);
+#   - after each compile <fresh>/<f>.vo must exist and be newer than the build's start (the file
+#     $tmpd/start, written first), and its sha256 is printed (a compile is byte-deterministic across
+#     directories); after the last, the fresh directory must hold exactly the sources and their compiled
+#     forms (<f>.vo, .vos, .vok, .glob, .<f>.aux) and the PS directory its eighteen, so a command
+#     that wrote a file into either fails there;
+#   - stage 1 belts, comments included, every command of 8.18 that changes coqc's working directory or
+#     load path or writes a file: Cd; Redirect; the Extraction family, which needs `Require Extraction`
+#     (Extraction, Recursive Extraction, Separate Extraction, Extraction Library, Recursive Extraction
+#     Library, Extraction TestCompile, which also runs ocamlfind, Extract Constant, Extract Inductive
+#     ...: the words Extraction and Extract); Print [Sorted] Universes "<file>", which writes the graph
+#     to any path (the word Universes); and the words LoadPath and ML: 8.18 parses no Add LoadPath, Add
+#     Rec LoadPath, Remove LoadPath, Add ML Path or Add Rec ML Path, each an unknown option table there
+#     that coqc refuses and the option scan would too [M: ~/.cache/lp-ai0c/v18/build/vern/, with Write
+#     State, Restore State and Drop, syntax errors in 8.18; Declare ML Module and Load are belted already];
+#   - where git's checkout here is docs/v27/spike/ai/ai0c, the tracked files of this directory must be
+#     exactly SRCLIST's and DOCLIST's (NOTE.md, which no stage reads): a tracked file the build does not
+#     list (a committed Proofs.vo) and a listed file git does not track both fail; elsewhere the
+#     directory itself must hold exactly those files, as a git archive, which holds exactly the
+#     committed files, does;
+#   - at the end the build has written no file into this directory, and every source, and every fresh
+#     copy, still has the sha256 the log printed.
+# Version 18 (review 17, R17C-3): a TOKEN CHECK, before the rc test, reads build.sh and
+# mutants/mutants.sh as zsh lexes them and refuses any coqc call whose first argument is not -q, any
+# coqchk call not of the three forms used (coqchk 8.18 has no -q: `coqchk -q` is "Fatal Error: Unknown
+# option -q" [M: ~/.cache/lp-ai0c/v18/build/probe/]), any other use of a Coq executable in code, and any
+# in a here-document (no file generated here runs Coq); it prints the counts and floors them.
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -92,25 +132,185 @@ export PATH=$HOME/.opam/l0-testing/bin:$PATH
 # default, else the build fails; coqchk has no rc (it runs no vernacular, and takes no -q). The
 # environment items, then: COQLIB,
 # COQCORELIB, COQPATH, OCAMLPATH and OCAMLFIND_CONF unset; XDG_DATA_HOME, XDG_DATA_DIRS and
-# XDG_CONFIG_HOME the empty directory; PATH's coqc and coqchk the switch's; no rc file (-q).
+# XDG_CONFIG_HOME the empty directory; PATH's coqc and coqchk the switch's; no rc file (-q); and
+# (version 18, review 17, R17T-2) no coq_environment.txt beside coqc or coqchk, as PATH finds them and
+# with symlinks resolved, and COQCORELIB, as coqc -config reports it, the switch's lib/coq-core.
 unset COQLIB COQCORELIB COQPATH OCAMLPATH OCAMLFIND_CONF
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
 tmpd=$(mktemp -d) || exit 1
 trap 'rm -rf $tmpd' EXIT
+# version 18 (R17T-1): the build's start, which every compiled .vo must postdate
+: > $tmpd/start || exit 1
 mkdir $tmpd/xdg || exit 1
 export XDG_DATA_HOME=$tmpd/xdg XDG_DATA_DIRS=$tmpd/xdg XDG_CONFIG_HOME=$tmpd/xdg
-for tool in coqc coqchk; do
-  ver=$($tool --version | head -1); echo $ver
-  [[ $ver == *"version 8.18.0"* ]] || { echo "FAIL: $tool 8.18.0 required"; exit 1; }
-  cw=$($tool -where 2>$tmpd/where.err) || { cat $tmpd/where.err; echo "FAIL: $tool -where"; exit 1; }
-  [[ $cw == $HOME/.opam/l0-testing/lib/coq ]] \
-    || { echo "FAIL: $tool -where is $cw, not the opam switch's $HOME/.opam/l0-testing/lib/coq"; exit 1; }
-  [[ -s $tmpd/where.err ]] && { head -5 $tmpd/where.err; echo "FAIL: $tool -where printed to stderr"; exit 1; }
-  echo "$tool -where $cw"
-done
+# version 18 (review 17, R17C-3): every call is written out, so that the token check below reads each
+# invocation literally (version 17 ran `$tool --version` and `$tool -where` for both tools)
+whereok() {  # $1 = the tool, $2 = the first line of its --version, $3 = its -where, $4 = that call's rc
+  echo $2
+  [[ $2 == *"version 8.18.0"* ]] || { echo "FAIL: $1 8.18.0 required"; exit 1; }
+  (( $4 == 0 )) || { cat $tmpd/where.err; echo "FAIL: $1 -where"; exit 1; }
+  [[ $3 == $HOME/.opam/l0-testing/lib/coq ]] \
+    || { echo "FAIL: $1 -where is $3, not the opam switch's $HOME/.opam/l0-testing/lib/coq"; exit 1; }
+  [[ -s $tmpd/where.err ]] && { head -5 $tmpd/where.err; echo "FAIL: $1 -where printed to stderr"; exit 1; }
+  echo "$1 -where $3"
+}
+ver=$(coqc -q --version | head -1); cw=$(coqc -q -where 2>$tmpd/where.err); whereok "coqc" "$ver" "$cw" $?
+ver=$(coqchk --version | head -1); cw=$(coqchk -where 2>$tmpd/where.err); whereok "coqchk" "$ver" "$cw" $?
 cw=$HOME/.opam/l0-testing/lib/coq   # what both printed
+# Version 18 (review 17, R17T-2): coqc 8.18 reads COQLIB, COQCORELIB and COQPATH, where the environment
+# does not set them, from a file coq_environment.txt beside its executable (the switch's
+# lib/coq-core/boot/util.ml, getenv_from_file: Filename.dirname Sys.executable_name; boot/env.ml l.42,
+# l.84; lib/envars.ml), so the unset above is the isolation only where no such file exists: review
+# 17's envtxt (~/.cache/lp-ai0c/review17/trust/rc/envtxt/) loaded an unlisted library through COQPATH
+# and moved the plugins directory through COQCORELIB. coqc reads the file beside the executable AS
+# INVOKED, a symlink's own directory and not its target's [M: ~/.cache/lp-ai0c/v18/build/envtxt/]. So
+# none may exist beside coqc or coqchk as PATH finds them (which must be the switch's bin/), nor, for
+# good measure, with symlinks resolved; COQCORELIB, the plugins' directory that no other check sees,
+# is printed as coqc -config reports it and must be the switch's lib/coq-core; and
+# COQ_NATIVE_COMPILER_DEFAULT must be no, so that native_compute runs as vm_compute and no compile
+# writes .coq-native files or runs ocamlfind. Exploiting the file needs write access to the switch's
+# bin/, the trust coqc itself takes; the check makes it visible, not impossible.
+for t in "coqc" "coqchk"; do
+  ex=$(whence -p -- $t) || { echo "FAIL: PATH finds no $t"; exit 1; }
+  [[ $ex == $HOME/.opam/l0-testing/bin/$t ]] || { echo "FAIL: PATH's $t is $ex, not the opam switch's $HOME/.opam/l0-testing/bin/$t"; exit 1; }
+  for d in ${ex:h} ${ex:A:h}; do
+    [[ -e $d/coq_environment.txt || -L $d/coq_environment.txt ]] \
+      && { echo "FAIL: $d/coq_environment.txt exists beside $t, which reads COQLIB, COQCORELIB and COQPATH from it"; exit 1; }
+  done
+done
+cfg=$(coqc -q -config 2>&1) || { print -r -- "$cfg" | tail -3; echo "FAIL: coqc -config"; exit 1; }
+ccl=(${${(M)${(f)cfg}:#COQCORELIB=*}#COQCORELIB=}); cnd=(${${(M)${(f)cfg}:#COQ_NATIVE_COMPILER_DEFAULT=*}#*=})
+cclw=$HOME/.opam/l0-testing/lib/coq-core
+(( ${#ccl} == 1 )) && [[ ${ccl[1]:A} == "${cclw:A}" ]] \
+  || { print -rl -- ${(M)${(f)cfg}:#COQCORELIB=*}; echo "FAIL: coqc -config's COQCORELIB is not the opam switch's lib/coq-core"; exit 1; }
+[[ ${(j: :)cnd} == no ]] || { echo "FAIL: coqc -config's COQ_NATIVE_COMPILER_DEFAULT is ${(j: :)cnd}, not no"; exit 1; }
+echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved); coqc -config: COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
+# Version 18 (review 17, R17C-3): THE TOKEN CHECK. Version 17's rc test (below) compiles its own file
+# with -q, so it sees no rc whatever another call does, and nothing checked the other calls (review
+# 17's rcq: stage 0's compile without -q read a planted .coqrc, and the log still said "-q on every
+# call"). qcheck.pl lexes build.sh and mutants/mutants.sh as zsh does (comments, which begin a word
+# outside quotes and ${...}; single and double quotes, a $(...) inside double quotes being code again;
+# ${...}; $(...); backslashes; here-document bodies) and reads every word naming one of Coq's
+# executables (coqc, coqchk, coqtop, coqidetop, coqworker, coqnative, coqdep, coqworkmgr, with a .byte or
+# .opt suffix): in code it must be a bare coqc or coqchk in command position (a line's start, or after
+# ( $( { ; | & ! do then else time exec command builtin noglob nohup nice env, assignments skipped),
+# coqc's first argument -q, coqchk's --version, -where or -silent; quoted it is a mention, unless the
+# string begins with it in command position; in a here-document body it is refused, since no file
+# written here runs Coq. The numbers of calls and mentions are printed and the calls floored. What it
+# cannot see: a call spelled through quoting, a variable, eval or another script; it guards build.sh's
+# own edits, not a build.sh written to evade it (build.sh is itself a co-located pin).
+cat > $tmpd/qcheck.pl <<'PERL'
+use strict; use warnings;
+# qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints
+# "N <compiler calls> <checker calls> <quoted mentions>" and exits 0; exits 2 if a script does not lex.
+# No word of this here-document names a Coq executable (the check refuses one here): the names are
+# built from pieces.
+my ($C, $K) = map { 'co' . 'q' . $_ } ('c', 'chk');
+my $X = qr/co[q](?:c|chk|top|idetop|worker|native|dep|workmgr)(?:\.(?:byte|opt))?/;
+my $pre_ok = sub {  # is the command position after this text (a line's start up to a word)?
+  my $p = shift; $p =~ s/\s+\z//;
+  1 while $p =~ s/(?:\A|(?<=\s))[A-Za-z_][A-Za-z0-9_]*=\S*\s*\z//;
+  $p =~ s/\s+\z//;
+  return $p eq '' || $p =~ /[;&|({!]\z/ || $p =~ /(?:\A|\s)(?:do|then|else|time|exec|command|builtin|noglob|nohup|nice|env)\z/;
+};
+my ($nc, $nk, $nm, @bad) = (0, 0, 0);
+for my $f (@ARGV) {
+  open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
+  my $n = length $s; my @x = ('c') x $n;   # c code, q quoted, m comment, h here-document body
+  my @st = (['top', 0]); my @pend; my $i = 0;
+  while ($i < $n) {
+    my $c = substr($s, $i, 1); my $two = substr($s, $i, 2); my $k = $st[-1][0];
+    if ($c eq "\n" && @pend && ($k eq 'top' || $k eq 'par')) {   # the bodies begin after this line
+      $i++;
+      for my $p (@pend) {
+        my ($dl, $tab) = @$p; my $done = 0;
+        while ($i < $n) {
+          my $e = index($s, "\n", $i); $e = $n if $e < 0;
+          my $ln = substr($s, $i, $e - $i); $x[$_] = 'h' for $i .. ($e < $n ? $e : $n - 1);
+          $i = $e + 1; $ln =~ s/\A\t+// if $tab;
+          if ($ln eq $dl) { $done = 1; last }
+        }
+        $done or exit 2;
+      }
+      @pend = (); next;
+    }
+    if ($k eq 'top' || $k eq 'par' || $k eq 'brc') {
+      $x[$i] = 'c';
+      if ($k ne 'brc' && $c eq '#' && ($i == 0 || substr($s, $i - 1, 1) =~ /[\s;&|(]/)) {
+        while ($i < $n && substr($s, $i, 1) ne "\n") { $x[$i++] = 'm' } next;
+      }
+      if ($c eq '\\') { $i += 2; next }
+      if ($c eq "'") {
+        $x[$i++] = 'q'; while ($i < $n && substr($s, $i, 1) ne "'") { $x[$i++] = 'q' }
+        $i < $n or exit 2; $x[$i++] = 'q'; next;
+      }
+      if ($c eq '"') { $x[$i++] = 'q'; push @st, ['dq', 0]; next }
+      if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
+      if ($two eq '$(') { $x[$i + 1] = 'c'; $i += 2; push @st, ['par', 0]; next }
+      if ($two eq '${') { $x[$i + 1] = 'c'; $i += 2; push @st, ['brc', 0]; next }
+      if ($k ne 'brc' && $two eq '<<' && substr($s, $i, 3) ne '<<<') {
+        pos($s) = $i;
+        $s =~ /\G<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([A-Za-z0-9_]+))/gc or exit 2;
+        push @pend, [$2 // $3 // $4, $1 eq '-']; $x[$_] = 'c' for $i .. pos($s) - 1; $i = pos($s); next;
+      }
+      if ($k eq 'par') { if ($c eq '(') { $st[-1][1]++ } elsif ($c eq ')') { $st[-1][1] ? $st[-1][1]-- : pop @st } }
+      if ($k eq 'brc') { if ($c eq '{') { $st[-1][1]++ } elsif ($c eq '}') { $st[-1][1] ? $st[-1][1]-- : pop @st } }
+      $i++; next;
+    }
+    # inside double quotes ('dq') or a ${...} inside them ('dbr'): quoted text, but $(...) is code
+    $x[$i] = 'q';
+    if ($c eq '\\') { $x[$i + 1] = 'q' if $i + 1 < $n; $i += 2; next }
+    if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
+    if ($two eq '$(') { $x[$i] = $x[$i + 1] = 'c'; $i += 2; push @st, ['par', 0]; next }
+    if ($two eq '${') { $x[$i + 1] = 'q'; $i += 2; push @st, ['dbr', 0]; next }
+    if ($k eq 'dq' && $c eq '"') { pop @st; $i++; next }
+    if ($k eq 'dbr') {
+      if ($c eq '"') { push @st, ['dq', 0] }
+      elsif ($c eq '{') { $st[-1][1]++ } elsif ($c eq '}') { $st[-1][1] ? $st[-1][1]-- : pop @st }
+    }
+    $i++;
+  }
+  (@st == 1 && !@pend) or exit 2;
+  # the skeleton: comments and here-document bodies blanked (newlines kept), continuations joined
+  my $sk = join '', map { my $ch = substr($s, $_, 1); ($x[$_] eq 'm' || $x[$_] eq 'h') && $ch ne "\n" ? ' ' : $ch } 0 .. $n - 1;
+  for my $j (0 .. $n - 2) { substr($sk, $j, 2) = '  ' if $x[$j] eq 'c' && substr($sk, $j, 2) eq "\\\n" }
+  my $lnof = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };
+  while ($s =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
+    push @bad, "$f:" . $lnof->($-[0]) . ": in a here-document body: $&" if $x[$-[0]] eq 'h';
+  }
+  while ($sk =~ /(?<![A-Za-z0-9_])($X)(?![A-Za-z0-9_])/g) {
+    my ($w, $p) = ($1, $-[0]); my $ln = $lnof->($p); my $save = pos($sk);
+    if ($x[$p] eq 'c') {
+      my $l = $p; $l-- while $l > 0 && substr($sk, $l - 1, 1) !~ /[\s;&|()<>{}]/;
+      my $r = $p + length $w; $r++ while $r < $n && substr($sk, $r, 1) !~ /[\s;&|()<>{}]/;
+      my $word = substr($sk, $l, $r - $l);
+      if ($word ne $w) { push @bad, "$f:$ln: not a bare command word: $word"; pos($sk) = $save; next }
+      my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
+      unless ($pre_ok->(substr($sk, $bol, $l - $bol))) { push @bad, "$f:$ln: not in command position (an indirect use): " . substr($sk, $bol, $r - $bol); pos($sk) = $save; next }
+      my ($arg) = substr($sk, $r) =~ /\A[ \t]+(\S+)/; $arg //= '';
+      if ($w eq $C) { $nc++; $arg eq '-q' or push @bad, "$f:$ln: the first argument is '$arg', not -q: " . substr($sk, $bol, $r - $bol + 40) }
+      elsif ($w eq $K) { $nk++; $arg =~ /\A(?:--version|-where|-silent)\z/ or push @bad, "$f:$ln: the first argument is '$arg', not --version, -where or -silent" }
+      else { push @bad, "$f:$ln: another Coq executable: $w" }
+    } else {
+      my $o = $p; $o-- while $o > 0 && $x[$o - 1] eq 'q';
+      if ($o + 1 == $p) {
+        my $bol = $o > 0 ? rindex($sk, "\n", $o - 1) + 1 : 0;
+        if ($pre_ok->(substr($sk, $bol, $o - $bol))) { push @bad, "$f:$ln: a quoted command word: " . substr($sk, $bol, $p + length($w) - $bol); pos($sk) = $save; next }
+      }
+      $nm++;
+    }
+    pos($sk) = $save;
+  }
+}
+if (@bad) { print "BAD $_\n" for @bad; exit 1 }
+print "N $nc $nk $nm\n"; exit 0;
+PERL
+qc=$(perl $tmpd/qcheck.pl build.sh mutants/mutants.sh); rc=$?
+(( rc == 0 )) || { print -r -- "$qc" | head -8; echo "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc $rc)"; exit 1; }
+ql=(${=${(M)${(f)qc}:#N *}#N })
+(( ${#ql} == 3 && ql[1] >= 20 && ql[2] >= 3 )) || { print -r -- "$qc"; echo "FAIL: the token check read ${ql[1]:-no} coqc and ${ql[2]:-no} coqchk calls (at least 20 and 3)"; exit 1; }
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
@@ -118,7 +318,7 @@ rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FA
 [[ $rco == "Current value of Printing Width is 78" ]] \
   || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
 [[ -z $(print -l -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
-echo "rc: coqc reads no rc file: -q on every call, XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
+echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -136,7 +336,11 @@ exc=()   # what this copy cannot check; the last line names each
 #    h2/coq: so no other file under h2/coq (untracked, ignored or compiled beforehand, like
 #    review 14's PL1 Ext.v and Ext.vo) can load as PS. Stage 4a also refuses a PS name outside
 #    PS.Syntax, PS.Values and PS.Interp (R14T-1 (a)).
-H2REV=f4f50725
+#    Version 18 (review 17, R17T-4): f4f50725 and 15c59737 are pinned by their full 40-hex ids, which
+#    git does not resolve as prefixes (version 17 pinned the 8-hex abbreviations, which any commit with
+#    that prefix in whatever repository encloses this directory answered), and where git can see the
+#    commit the log prints `git rev-parse --show-toplevel`, the repository that answered.
+H2REV=f4f50725d8850e05f08fce10f4bb0afb6a3d4592
 PSD=$tmpd/ps
 mkdir $PSD || exit 1
 sha256() {  # $1 = a file, or - for stdin
@@ -159,10 +363,50 @@ SRCLIST=(build.sh ${^FILES}.v Check.v Check.heads Check.defs h2.sha256 gen_loop_
          oracle_excerpt.py mutants/mutants.sh mutants/RefuteM1.v mutants/RefuteM2.v mutants/RefuteM3.v
          twin/gscan.py twin/G.txt twin/G.roots twin/precision_check.py twin/pdftex.web.sha256
          options.allow twin/errs.txt twin/errs_ch.txt twin/tests.txt twin/caps.txt)
+typeset -A srcsha   # version 18: each source's sha256 as printed, which the end compares
 for f in $SRCLIST; do
   [[ -f $f ]] || { echo "FAIL: the source $f is missing"; exit 1; }
-  echo "sha256 $f $(sha256 $f)"
+  srcsha[$f]=$(sha256 $f)
+  echo "sha256 $f ${srcsha[$f]}"
 done
+# Version 18 (review 17, R17T-1): the files of this directory that the build reads nowhere, and what
+# the directory holds now (the end requires the same: the build writes nothing here)
+DOCLIST=(NOTE.md)
+here0=(**/*(DN^/))
+# Where git's checkout here is docs/v27/spike/ai/ai0c, its tracked files must be exactly SRCLIST's
+# and DOCLIST's: a tracked file the build does not list (review 17's D3: a committed Proofs.vo, which
+# version 17 loaded) and a listed file git does not track both fail. Elsewhere (a fresh git archive,
+# which holds exactly the committed files; a copy) the directory's own files must be exactly those,
+# so a committed file the build does not list fails there too, and so does a copy holding an old
+# build's .vo files (review 17's D).
+listed=($SRCLIST $DOCLIST)
+if [[ $(git rev-parse --show-prefix 2>/dev/null) == docs/v27/spike/ai/ai0c/ ]]; then
+  trk=(${(0)"$(git ls-files -z -- .)"}); what=tracked
+  how="git ls-files: the ${#trk} tracked files of this directory"
+else
+  trk=($here0); what=here
+  how="no git checkout of docs/v27/spike/ai/ai0c here: the ${#trk} files this directory holds (a git archive holds exactly the committed files)"
+fi
+xtra=(${trk:|listed}); xmis=(${listed:|trk}); xuniq=(${(u)listed})   # zsh: ${#${...}} would count characters
+if (( ${#xtra} || ${#xmis} || ${#trk} != ${#listed} || ${#xuniq} != ${#listed} )); then
+  for x in $xtra; do echo "$what, not listed by the build (SRCLIST or DOCLIST): $x"; done
+  for x in $xmis; do echo "listed by the build, not $what: $x"; done
+  echo "FAIL: this directory's ${what} files are not exactly the build's SRCLIST and DOCLIST"; exit 1
+fi
+echo "ok $how are exactly SRCLIST's ${#SRCLIST} and DOCLIST's ${#DOCLIST} (${DOCLIST[*]}, which no stage reads)"
+# Version 18 (review 17, R17T-1): the FRESH DIRECTORY, holding only the build's Coq sources, copied, each
+# byte for byte the file hashed above; stage 0 compiles them there and every later stage loads AI0c
+# from it alone
+AID=$tmpd/fresh
+mkdir $AID || exit 1
+csrc=(${^FILES}.v Check.v)
+for f in $csrc; do
+  cp $f $AID/$f && cmp -s $f $AID/$f || { echo "FAIL: $f could not be copied into the fresh directory"; exit 1; }
+done
+aidf=($AID/*(DN:t))
+xtra=(${aidf:|csrc})
+(( ${#aidf} == ${#csrc} && ${#xtra} == 0 )) || { print -r -- "${aidf[*]}"; echo "FAIL: the fresh directory holds other files than the build's Coq sources"; exit 1; }
+echo "ok the fresh directory holds only the build's ${#csrc} Coq sources (${csrc[*]}), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone"
 for f in Syntax Values Interp; do
   [[ -f $H2/$f.v ]] || { echo "FAIL: $H2/$f.v is missing"; exit 1; }
   cp $H2/$f.v $PSD/$f.v || { echo "FAIL: $H2/$f.v could not be copied into the fresh PS directory"; exit 1; }
@@ -174,8 +418,9 @@ if ! cmp -s $tmpd/h2.sha256 h2.sha256; then
 fi
 for l in ${(f)"$(<h2.sha256)"}; do echo "pin ${l#*  } ${l%%  *}"; done
 if git cat-file -e "$H2REV^{commit}" 2>/dev/null; then
+  echo "git: the repository that sees $H2REV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
   for f in Syntax Values Interp; do
-    git show "$H2REV:docs/v27/spike/h2/coq/$f.v" > $tmpd/$f.git \
+    git show "${H2REV}:docs/v27/spike/h2/coq/$f.v" > $tmpd/$f.git \
       || { echo "FAIL: no docs/v27/spike/h2/coq/$f.v at $H2REV"; exit 1; }
     print -r -- "$(sha256 $tmpd/$f.git)  $f.v"
   done > $tmpd/h2.git
@@ -197,30 +442,44 @@ if git cat-file -e "$H2REV^{commit}" 2>/dev/null; then
   fi
 else
   exc+=("h2.sha256's provenance: git cannot see $H2REV here")
+  echo "git: no repository here sees $H2REV"
   echo "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
 fi
 for f in Syntax Values Interp; do
   ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
   echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory)"
 done
-psf=(${(f)"$(cd $PSD && print -l -- *(N))"})
-[[ ${(j: :)psf} == "Interp.glob Interp.v Interp.vo Interp.vok Interp.vos Syntax.glob Syntax.v Syntax.vo Syntax.vok Syntax.vos Values.glob Values.v Values.vo Values.vok Values.vos" ]] \
-  || { print -r -- "${psf[*]}"; echo "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
+psdok() {  # the fresh PS directory holds only the three pinned files and their compiled forms (version 18:
+          # its dot files too, the three .<f>.aux, which version 17's listing left out)
+  local psf psw x y; psf=($PSD/*(DN:t)); psw=()
+  for x in Syntax Values Interp; do psw+=($x.v $x.vo $x.vos $x.vok $x.glob .$x.aux); done
+  x=(${psf:|psw}); y=(${psw:|psf})
+  (( ${#psf} == ${#psw} && ${#x} == 0 && ${#y} == 0 )) \
+    || { print -r -- "${psf[*]}"; echo "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
+}
+psdok
 echo "ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it"
 # LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
 # excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
-# copy outside the repository it cannot, and the last line says so).
+# copy outside the repository it cannot, and the last line says so). Version 18 (R17T-4): the
+# revision is pinned by its full id OREV; the excerpt's own header names it by the abbreviation OABB,
+# which gen_loop_table.py extracts with and which must resolve here to OREV.
+OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
 python3 -I gen_loop_table.py $tmpd/LoopTable.v >/dev/null \
   || { echo "FAIL: gen_loop_table.py"; exit 1; }
 cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
-if git cat-file -e '15c59737^{commit}' 2>/dev/null; then
-  python3 -I gen_loop_table.py --extract 15c59737 $tmpd/oracle_excerpt.py \
-    || { echo "FAIL: could not extract the oracle's code at 15c59737"; exit 1; }
+if git cat-file -e "$OREV^{commit}" 2>/dev/null; then
+  [[ $(git rev-parse --verify --quiet "$OABB^{commit}" 2>/dev/null) == $OREV ]] \
+    || { echo "FAIL: the abbreviation $OABB does not resolve here to $OREV alone"; exit 1; }
+  echo "git: the repository that sees $OREV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
+  python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
+    || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
-    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at 15c59737"; exit 1; }
-  echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c59737:scripts/tools/_oracle.py's code"
+    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV"; exit 1; }
+  echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code ($OABB, as its header names it, resolves here to that id)"
 else
-  exc+=("the oracle excerpt's provenance: git cannot see 15c59737 here")
+  exc+=("the oracle excerpt's provenance: git cannot see $OREV here")
+  echo "git: no repository here sees $OREV"
   echo "ok LoopTable.v is gen_loop_table.py's output; NOT CHECKED here: that oracle_excerpt.py is the oracle's code"
 fi
 # Since version 12 (review 11, R11F-3): G.txt must be what gscan.py makes from pdftex.web,
@@ -502,10 +761,38 @@ echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictate
 # §3), like dout; version 17, part 2 (review 17's design checks, R17S-2) prints it as a LIMIT, and
 # (R17S-1 MEDIUM) the continuation's absurd box with it: the class (i) rule stops at the span.
 echo "dstuck: LIMIT (NOTE §5, §6): dstuck (AI0c.v §3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span: a layout whose enclosing \\\\vbox, packed after the call's return, sums past 2^31 sp (an every-breakpoint layout of about 2731 lines at a 12pt \\\\baselineskip, framed, mdframed or a breakable tcolorbox holding a few pages of prose) leaves pdfTeX's own continuation Stuck, so LTwinsHalt fails and the document has no PASS at either legality, GRAY where its own layout compiles (review 17's R17S-1; the owner's item)"
+# Version 18 (review 17, R17T-1): each file is compiled in the FRESH directory, from it as the working
+# directory (so its warnings name ./<f>.v as before), loading AI0c from it alone; then <fresh>/<f>.vo must
+# exist and be newer than $tmpd/start (a Cd or any command that moved coqc's output elsewhere fails
+# here: version 17 checked only coqc's exit status), and its sha256 is printed
+newer() {  # $1 is newer than the build's start (sub-second modification times)
+  perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- "$1" $tmpd/start
+}
 for f in $FILES Check; do
-  coqc -q -Q $PSD PS -Q . AI0c $f.v >/dev/null || { echo "FAIL $f.v"; exit 1; }
-  echo "ok $f.v"
+  ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { echo "FAIL $f.v"; exit 1; }
+  [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { echo "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
+  newer $AID/$f.vo || { echo "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
+  echo "ok $f.v (compiled in the fresh directory; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
 done
+# and the fresh directory (and the PS directory) now hold exactly the sources and their compiled forms:
+# a command that wrote a file into either fails here (Redirect's .out, Extraction's .ml and .mli, Print
+# Universes' graph, with a relative name). One more file may be there: micromega's cache .lia.cache
+# (.nia.cache, .nra.cache), which lia writes into coqc's working directory and READS from it [M: version
+# 17's fresh archives built here hold one; ~/.cache/lp-ai0c/v18/build/lia/]. Version 17 compiled in this
+# directory, so every compile read the .lia.cache left here by earlier builds, an input that nothing
+# hashed (lia's certificates are checked by the kernel, so a planted cache could change whether a proof
+# compiles, not what it proves); the fresh directory starts without one, and a later stage never runs
+# in it.
+aidw=(); for f in $FILES Check; do aidw+=($f.v $f.vo $f.vos $f.vok $f.glob .$f.aux); done
+aidf=($AID/*(DN:t)); mcache=(.lia.cache .nia.cache .nra.cache)
+xtra=(${aidf:|aidw}); xtra=(${xtra:|mcache}); xmis=(${aidw:|aidf}); xc=(${aidf:*mcache})
+if (( ${#aidf} != ${#aidw} + ${#xc} || ${#xtra} || ${#xmis} )); then
+  for x in $xtra; do echo "in the fresh directory, not a source or its compiled form: $x"; done
+  for x in $xmis; do echo "not in the fresh directory: $x"; done
+  echo "FAIL: the fresh directory does not hold exactly the ${#csrc} sources and their compiled forms"; exit 1
+fi
+psdok
+echo "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} .vo, .vos, .vok, .glob and .aux files${xc:+ and micromega's ${(j:, :)xc}}, the PS directory its three and their compiled forms: no compile wrote another file into either"
 
 # 1. A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
 #    module-including, notation, hint, class, instance or coercion command in any file,
@@ -513,7 +800,7 @@ done
 #    Section variables (Variable, Hypothesis) become premises when their Section closes,
 #    which Check.v's bindings catch; AI0c.v uses no Hypothesis or Context at all. grep's
 #    exit status is checked: 0 = a match (fail), 1 = none (ok), anything else fails.
-SRCS=(${^FILES}.v Check.v mutants/*.v)
+SRCS=(${(M)SRCLIST:#*.v})   # version 18: SRCLIST's .v files (version 17's glob mutants/*.v read untracked ones too)
 belt() {  # $1 = extended regex, $2 = what it forbids, the rest = files
   local re=$1 what=$2; shift 2
   grep -nE "$re" "$@"; local rc=$?
@@ -526,6 +813,12 @@ belt "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conj
 belt "(^|[^A-Za-z_])(Load|Include|Declare|Notation|Infix|Hint|Class|Instance|Existing|Canonical|Coercion)$W" \
      "a loaded file, an included or declared module, a notation, a hint, a class, an instance or a coercion" $SRCS
 belt '#\[' "an attribute" $SRCS
+# version 18 (review 17, R17T-1): every command of 8.18 that changes coqc's working directory or load
+# path or writes a file (the header: Cd; Redirect; the Extraction family; Print [Sorted] Universes
+# "<file>"; LoadPath and ML, which 8.18 does not parse as commands), comments included; stage 0's
+# fresh-directory checks catch the output each moves or writes there, this belt the command itself
+belt "(^|[^A-Za-z_])(Cd|Redirect|Extraction|Extract|Universes|LoadPath|ML)$W" \
+     "a command that changes coqc's working directory or load path or writes a file (Cd, Redirect, Extraction, Extract, Print Universes, LoadPath, ML Path)" $SRCS
 # version 10: Check.v pins every inductive and record by its eliminator <I>_ind, whose type
 # Coq computes from the declaration; so no declaration in an AI0c library of a name ending
 # in _ind, _rect, _rec or _sind may be written by hand, and no Scheme command may name one
@@ -645,7 +938,18 @@ my $a = index($s, $sm); my $b = index($t, $em);
 substr($t, $a, length $sm) =~ /\A *\z/ or do { print "dout's prose's start is not inside a comment\n"; exit 1 };
 ($b > $a && index($t, $em, $b + 1) < 0) or do { print "the dout field is not once code after dout's prose\n"; exit 1 };
 substr($s, $b, length $em) eq $em or do { print "the dout field's line is not AI0c.v's\n"; exit 1 };
+# version 18 (review 17, R17T-3): the start lies INSIDE RESUMABLE'S DECLARATION: after the blanked text's
+# only `Record Resumable`, with no command-ending period (a `.` before white space) from there to the
+# dout field, so that the start and the field are in that one command (version 17 took the start from
+# any comment before the field: review 17's plant E moved it up to §1, before CapErr, and a
+# classification deleted from dout's prose still counted as cited there)
+my @rr; while ($t =~ /(?<![A-Za-z0-9_'.])Record\s+Resumable(?![A-Za-z0-9_'])/g) { push @rr, $-[0] }
+@rr == 1 or do { printf "%d declarations Record Resumable in the blanked text, not one\n", scalar @rr; exit 1 };
+my $lnof = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };
+$rr[0] < $a or do { printf "dout's prose's start (l.%d) is not inside Resumable's declaration (Record Resumable, l.%d, follows it)\n", $lnof->($a), $lnof->($rr[0]); exit 1 };
+if (substr($t, $rr[0], $b - $rr[0]) =~ /\.(?=\s)/g) { printf "a command ends at l.%d, between Record Resumable (l.%d) and the dout field (l.%d): dout's prose's start is not inside Resumable's declaration\n", $lnof->($rr[0] + $-[0]), $lnof->($rr[0]), $lnof->($b); exit 1 }
 my $p = substr($s, $a, $b - $a);
+my $reg = sprintf "dout's prose from l.%d, %d lines, inside Resumable's declaration (Record Resumable l.%d, the dout field l.%d)", $lnof->($a), scalar(() = $p =~ /\n/g), $lnof->($rr[0]), $lnof->($b);
 my (@one, @rng, @wide);
 while ($p =~ /((?:tex\.ch|pdftex\.am|\.ch's|\bits)\s+)?l\.([0-9]+)(?:-([0-9]+))?/g) {
   next if defined $1;
@@ -676,7 +980,7 @@ for my $r (@ch) {
   push @chmiss, "$file \@x l.$xa" unless $hit;
 }
 if (@chmiss) { print scalar(@chmiss) . " of " . scalar(@ch) . " layout-closure blocks of errs_ch.txt not cited: @chmiss\n"; exit 1 }
-print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges at most 15 lines wide read, " . scalar(@wide) . " wider ranges not counted; $byr sites cited by a range alone), and errs_ch.txt's " . scalar(@ch) . " layout-closure blocks, each cited by its file and a line inside it\n";
+print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cited in dout's prose (" . scalar(@one) . " l.N and " . scalar(@rng) . " ranges at most 15 lines wide read, " . scalar(@wide) . " wider ranges not counted; $byr sites cited by a range alone), and errs_ch.txt's " . scalar(@ch) . " layout-closure blocks, each cited by its file and a line inside it; $reg\n";
 exit 0;
 PERL
 ec=$(perl $tmpd/errcite.pl AI0c.v $tmpd/blank/AI0c.v twin/errs.txt twin/errs_ch.txt); rc=$?
@@ -748,14 +1052,17 @@ belt0 "(?<![A-Za-z0-9_'.])Global(?![A-Za-z0-9_'])" "a Global command" $SRCS
 (( rc == 0 )) || { echo "FAIL: the option-command scan could not run (rc $rc)"; exit 1; }
 cmp -s $tmpd/options.found options.allow \
   || { diff options.allow $tmpd/options.found | sed 's/^/  /'; echo "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no file holds)"; exit 1; }
-echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no := in a record, class or inductive declaration but its own"
+echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own"
 echo "options: no Global command; the $(grep -c . $tmpd/options.found) option commands on the blanked text are exactly options.allow's ($(sed 's/^\([^:]*\): \(.*\)$/\2 in \1/' options.allow | paste -sd ';' - | sed 's/;/; /g'))"
 
 # 2. coqchk, Coq's independent kernel checker, re-checks every library and lists every
 #    axiom they rest on, FULLY QUALIFIED: none may be declared outside Coq's own standard
 #    library, and nothing may rely on type-in-type, unsafe fixpoints or assumed
 #    positivity. Its summary is parsed by a strict grammar: any other line fails.
-chk=$(coqchk -silent -o -Q $PSD PS -Q . AI0c ${(@)AUD/#/AI0c.} 2>&1) \
+#    Version 18 (R17T-1): it checks the fresh directory's libraries, from an empty working directory
+#    (coqchk too puts its working directory on the load path)
+mkdir $tmpd/chk || exit 1
+chk=$(cd $tmpd/chk && coqchk -silent -o -Q $PSD PS -Q $AID AI0c ${(@)AUD/#/AI0c.} 2>&1) \
   || { print -r -- "$chk" | tail -5; echo "FAIL: coqchk"; exit 1; }
 gram=$(print -r -- "$chk" | awk '
   BEGIN { st = 0; hdr = 0; n = 0; bad = 0 }
@@ -1025,7 +1332,7 @@ nind=$(print -r -- "$cv" | sed -n 's/^I //p')
 lv=$tmpd/Loc.v
 print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
 for q in $cheads $cnames; do print "Locate $q." >> $lv; done
-lo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Loc.v 2>&1) \
+lo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Loc.v 2>&1) \
   || { print -r -- "$lo" | tail -3; echo "FAIL: Check.v's Locate did not compile"; exit 1; }
 lol=(${(f)lo})
 (( ${#lol} == ${#cheads} + ${#cnames} )) \
@@ -1039,7 +1346,7 @@ for q in $cheads $cnames; do
   fi
 done
 # each statement elaborated alone (Stand.v); a failure names the binding at Coq's error line
-st=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Stand.v 2>&1); rc=$?
+st=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Stand.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$st" | sed -n 's/^File "[^"]*Stand\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=$(print -r -- "$cv" | awk -v l="$eln" '$1 == "M" && l != "" && $2 <= l+0 && l+0 <= $3 { print $4 " " $5; exit }')
@@ -1084,7 +1391,7 @@ Ltac2 kind (c : constr) : string :=
   for a in $al; do
     print -r -- "Ltac2 Eval Message.print (Message.of_string (String.concat \"\" [\"K \"; kind constr:(@${a#* }); \" $a\"]))." >> $tmpd/Alias.v
   done
-  ao=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Alias.v 2>&1) \
+  ao=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Alias.v 2>&1) \
     || { print -r -- "$ao" | tail -3; echo "FAIL: Check.v's aliases could not be classified"; exit 1; }
   ak=(${(M)${(f)ao}:#K *})
   (( ${#ak} == ${#al} )) || { print -r -- "$ao" | head -5; echo "FAIL: ${#ak} alias kinds for ${#al} aliases"; exit 1; }
@@ -1103,7 +1410,7 @@ echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pi
 #    the definitions' values as Coq holds them, whatever their source text says or wherever a
 #    comment holds a Definition-shaped line.
 nce=$(grep -c '^Example caps_' $tmpd/CapsV.v)
-cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c CapsV.v 2>&1); rc=$?
+cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c CapsV.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
@@ -1300,7 +1607,7 @@ pb=(${(f)"$(print -r -- "$cv" | sed -n 's/^P //p')"})
   print 'Ltac2 Eval say (String.concat " " ["ROOTS"; Message.to_string (Message.of_int (List.length (rootsT ()))); Message.to_string (Message.of_int (List.length (rootsP ())))]).'
   print 'Ltac2 Eval let s := bfs "A " (stmts (rootsT ()) []) [] in (say "A END"; let _ := bfs "B " (stmts (rootsP ()) []) s in say "B END").'
   for f in $FILES; do print "Search is:Field inside AI0c.$f."; done } >> $rv
-ro=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Reach.v 2>&1) \
+ro=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Reach.v 2>&1) \
   || { print -r -- "$ro" | grep -v '^Warning' | tail -5; echo "FAIL: the reachability search did not compile"; exit 1; }
 [[ $(print -r -- "$ro" | grep '^ROOTS ') == "ROOTS ${#tb} ${#pb}" ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
   || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over ${#tb} + ${#pb} roots"; exit 1; }
@@ -1318,7 +1625,7 @@ bad=(${outs:#(PS|Coq).*})
 # PS.Interp, h2.sha256's three; the libraries are printed
 print -r -- "From AI0c Require ${FILES[*]} Check.
 Print Libraries." > $tmpd/PSLib.v
-pl=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; echo "FAIL: Print Libraries after the statements' libraries"; exit 1; }
+pl=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; echo "FAIL: Print Libraries after the statements' libraries"; exit 1; }
 [[ ${${(f)pl}[1]} == "Loaded library files: " ]] || { print -r -- "$pl" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
 psl=(${(M)${(f)"$(print -r -- "$pl" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"}:#PS.*})
 psout=(${(M)outs:#PS.*}); pslib=(); psbad=()
@@ -1358,17 +1665,27 @@ if (( ${#libbad} )); then
 fi
 for l in $libok; do (( ${alll[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loads with the statements'"; exit 1; }; done
 (( ${#libcoq} >= 1 )) || { echo "FAIL: Coq loads none of its own libraries with the statements'"; exit 1; }
-{ print -r -- "From AI0c Require ${FILES[*]} Check."; for l in $libcoq; do print -r -- "Locate Library $l."; done } > $tmpd/LibAll.v
-la=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
-export LIBCOQ=${(F)libcoq}
+# Version 18 (review 17, R17T-1): Locate Library names, in the same context, the file each AI0c and PS
+# library is loaded from too, which must be the fresh directory's <f>.vo and the fresh PS directory's
+# (symlinks resolved on both sides: $tmpd may sit under one)
+libq=($libcoq ${AUD/#/AI0c.} PS.Syntax PS.Values PS.Interp)
+{ print -r -- "From AI0c Require ${FILES[*]} Check."; for l in $libq; do print -r -- "Locate Library $l."; done } > $tmpd/LibAll.v
+la=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
+export LIBCOQ=${(F)libq}
 lvo=(${(f)"$(print -r -- "$la" | perl -0ne 'my @l = split /\n/, $ENV{LIBCOQ};
   my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
     $1 eq $l[$i] or do { print "unexpected: $1 for $l[$i]\n"; exit }; print "$2\n"; $i++ }
   /\G\s*\z/gc or print "unexpected: ", substr($_, pos($_) // 0, 70), "\n"; print "n $i\n"')"})
-[[ ${lvo[-1]} == "n ${#libcoq}" && -z ${(M)lvo:#unexpected: *} ]] || { print -l -- ${(M)lvo:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${lvo[-1]#n } files for ${#libcoq} of Coq's libraries"; exit 1; }
-for v in ${lvo[1,-2]}; do [[ $v == $cw/theories/*.vo && -f $v ]] || { echo "FAIL: a Coq library is loaded with the statements' from $v, not a .vo under $cw/theories"; exit 1; }; done
+[[ ${lvo[-1]} == "n ${#libq}" && -z ${(M)lvo:#unexpected: *} ]] || { print -l -- ${(M)lvo:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${lvo[-1]#n } files for ${#libq} libraries (${#libcoq} of Coq's, ${#AUD} AI0c's, 3 PS's)"; exit 1; }
+for v in ${lvo[1,${#libcoq}]}; do [[ $v == $cw/theories/*.vo && -f $v ]] || { echo "FAIL: a Coq library is loaded with the statements' from $v, not a .vo under $cw/theories"; exit 1; }; done
+i=${#libcoq}
+for l in ${libq[$(( ${#libcoq} + 1 )),-1]}; do
+  i=$(( i + 1 )); v=${lvo[$i]}
+  if [[ $l == AI0c.* ]]; then want=${AID:A}/${l#AI0c.}.vo; wd="fresh directory"; else want=${PSD:A}/${l#PS.}.vo; wd="fresh PS directory"; fi
+  [[ -f $v && ${v:A} == "$want" ]] || { echo "FAIL: $l is loaded from $v, not from the $wd's ${want:t}"; exit 1; }
+done
 libown=(${alll:*libok})
-echo "libraries: Coq loads ${#alll} libraries with the statements' libraries, ${#libown} of them AI0c's and PS's (${(j:, :)libown}) and ${#libcoq} Coq's, each from a .vo under coqc -where's theories; no other"
+echo "libraries: Coq loads ${#alll} libraries with the statements' libraries, ${#libown} of them AI0c's and PS's (${(j:, :)libown}) and ${#libcoq} Coq's, each from a .vo under coqc -where's theories; no other; by Locate Library each of the ${#AUD} AI0c libraries is the fresh directory's .vo and each of the 3 PS libraries the fresh PS directory's"
 echo "libraries: Coq's ${#libcoq}: ${(j: :)libcoq}"
 fld=(${(f)"$(print -r -- "$ro" | grep -E '^[A-Za-z0-9_]+\.[^ :]+:( |$)' | sed 's/:.*//' | sed 's/^/AI0c./' | sort -u)"})
 # a field is exempt from an equation only if Search lists it AND its body is a plain projection
@@ -1479,7 +1796,7 @@ sv=$tmpd/Scheme.v
     print "Scheme S${k}_m := Minimality for $q Sort Prop."
     print "Ltac2 Eval chk \"$q\" '@$q '@${q}_ind '@S${k}_d '@S${k}_m."
   done } > $sv
-so=$(cd $tmpd && coqc -q -Q $PSD PS -Q $here AI0c Scheme.v 2>&1); rc=$?
+so=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Scheme.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$so" | sed -n 's/^File "[^"]*Scheme\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   print -r -- "$so" | grep -v '^Warning' | head -6
@@ -1523,14 +1840,17 @@ done | sort -u)
 [[ $wl != *BAD* ]] || { echo "FAIL: the primitive files' Module and End do not nest"; exit 1; }
 nwl=$(print -r -- "$wl" | grep -c .)
 (( nwl >= 50 )) || { echo "FAIL: the primitive whitelist has $nwl names"; exit 1; }
-audit=_audit.v
+# version 18 (R17T-1): the audit is compiled under $tmpd, loading AI0c from the fresh directory (version 17
+# compiled it here, with -Q . AI0c, so it read this directory's .vo files)
+mkdir $tmpd/aud || exit 1
+audit=$tmpd/aud/_audit.v
 names=()
 for f in $AUD; do
   { print "From AI0c Require ${AUD[*]}."
     print 'Remove Search Blacklist "Private_" "_subproof" "_subterm".'
     print "Print Table Search Blacklist."
     print "Search _ inside AI0c.$f." } > $audit
-  so=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$so" | tail -3; echo "FAIL: Search $f"; exit 1; }
+  so=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$so" | tail -3; echo "FAIL: Search $f"; exit 1; }
   bl=$(print -r -- "$so" | head -1)
   [[ $bl == "Current search blacklist :  is empty." ]] || { print -r -- "$bl"; echo "FAIL: the search blacklist is not empty"; exit 1; }
   entries=$(print -r -- "$so" | tail -n +2 | grep -v '^ ' | grep -v '^$')
@@ -1562,7 +1882,7 @@ names+=($cheads $cnames)
 n=${#names}
 print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for name in $names; do print "Print Assumptions $name." >> $audit; done
-out=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
+out=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
 blocks=$(print -r -- "$out" | grep -cE '^(Closed under the global context|Axioms:)$')
 closed=$(print -r -- "$out" | grep -c '^Closed under the global context$')
 heads=$(print -r -- "$out" | grep -v '^ ' | grep -vE '^(Closed under the global context|Axioms:)$')
@@ -1572,8 +1892,7 @@ used=$(print -r -- "$heads" | sed 's/ :.*//' | grep . | sort -u)
 nused=$(print -r -- "$used" | grep -c .)
 print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
 for a in ${(f)used}; do print "About $a." >> $audit; done
-loc=$(coqc -q -Q $PSD PS -Q . AI0c $audit 2>&1)
-rm -f _audit.* ._audit.aux
+loc=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1)
 res=$(print -r -- "$loc" | grep '^Expands to: ' | sed 's/^Expands to: //')
 nres=$(print -r -- "$res" | grep -c .)
 badloc=$(print -r -- "$res" | while read -r kind q; do
@@ -1586,4 +1905,19 @@ echo "audit: $nsearch constants in the ${#AUD} libraries and Check.v's $(( n - n
 # 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.
 mutants/mutants.sh $PSD $tmpd/decl.pl || { echo "FAIL: mutants"; exit 1; }
+
+# 6. Version 18 (review 17, R17T-1): what this run read and compiled is still what it hashed. The build
+#    wrote no file into this directory and removed none (every compile, coqchk and the audit ran under
+#    $tmpd), and every source, and every fresh copy, still has the sha256 the log printed at the start:
+#    so no command run here (a compile that wrote a file by an absolute or relative name included)
+#    changed what a stage read after it was hashed.
+here1=(**/*(DN^/))
+if [[ "${(j:/:)here1}" != "${(j:/:)here0}" ]]; then
+  for x in ${here1:|here0}; do echo "written here during the build: $x"; done
+  for x in ${here0:|here1}; do echo "removed from here during the build: $x"; done
+  echo "FAIL: the build changed which files this directory holds"; exit 1
+fi
+for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { echo "FAIL: $f changed during the build (its sha256 is not the one printed above)"; exit 1; }; done
+for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { echo "FAIL: the fresh directory's copy of $f changed during the build"; exit 1; }; done
+echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, and so do the fresh directory's ${#csrc} copies"
 if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi

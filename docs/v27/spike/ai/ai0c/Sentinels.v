@@ -1,5 +1,144 @@
-(* AI-0c part 1, version 19: SENTINELS (reviews 8-18, and the design checks of version 19's parts 1 and 2, in
+(* AI-0c part 1, version 20: SENTINELS (reviews 8-19, and the design checks of version 19's parts 1 and 2, in
    §O (c)'s version 19, part 3 block and §R (e)). What each section PROVES is said below, and no more is claimed here.
+   VERSION 20, PART 2 (review 19, R19K-1, R19P-1 LOW; brief §4): §O (g), after §O (f): an overflow on the split
+   pass AFTER the span's return, review 15's ao70 (ao_no_split, ao_no_kill, with ao_pair and ao_own_cap), which
+   SplitPass's DRet case made False (review 19's K1) makes false; at the end, §R (f): a dstuck call of every
+   decision kind (Rgk k, Kgk k; dsk_no_pass, dsk_weak), which the conjunct asked only off page-builder calls
+   (review 19's wnoD2) or only off vsplit calls makes false; §R (g): a dstuck call reached only on a RETRY pass,
+   where pdfTeX's own decision halts inside the span (Rrp, Krp; dsr_no_pass, dsr_weak), which the conjunct asked
+   on the first and the confirming passes only, or only at calls whose own outcome is a return, makes false.
+   THE DIMENSION TABLES (brief §0.3, §4.3), for each trusted predicate with sentinels: its case dimensions, each
+   with the weakening it allows, the sentinel that refuses that weakening at a statement the weakening makes
+   false, with the probe proving the planted statement false, or NO SENTINEL with the reason; [M, vN: path] is a
+   measurement on version N's tree, this part's are version 20, part 2's (~/.cache/lp-ai0c/v20/coq/plants/
+   summary20.txt); the same tables are ~/.cache/lp-ai0c/v20/coq/tables.md and NOTE.md §5:
+   (A) LTwinsHalt's dstuck conjunct (AI0c.v §10c): ~ dstuck R lg c at every c a pdfTeX_L run of every KPass pass
+       reaches:
+       A1 the conjunct itself | dropped (version 16's LTwinsHalt) | §Q dst_no_pass, with dst_weak | [M, v17:
+          ~/.cache/lp-ai0c/v17/design/plants/nodstuck_probe, row V17_ltwins_nodstuck]
+       A2 pass index: the first pass | asked of the first pass only (review 17's dst1) | §R (a) dsl_no_pass, with
+          dsl_weak, dsl_first_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/Dst1Probe18.v]
+       A3 pass index: the confirming pass | not asked on the confirming pass (asked on the loop's passes only,
+          LLoopPass) | §R (c) dsjl_no_pass: every pdfTeX_L pass of d1 under Rjl compiles, so its call, dstuck only on
+          a pass with files, is reached on the confirming pass alone (§R (a)'s dl is not: a pdfTeX_L retry pass of dl
+          reaches its call too) | [M, this part: ~/.cache/lp-ai0c/v20/coq/probes/ConfirmProbe20.v, a definitional
+          probe: the weakening names LLoopPass, defined after LTwinsHalt]
+       A4 pass index: a retry pass | not asked on a retry pass (asked on the first pass and on confirming passes
+          only, wretry); or asked only on a pass some pdfTeX_L run of which compiles (wcompile) | §R (g) dsr_no_pass,
+          with dsr_weak, dsr_runs, dsr_first_clean, dsr_no_confirm (new) | [M, this part:
+          ~/.cache/lp-ai0c/v20/coq/plants/wcompile and its probe; ~/.cache/lp-ai0c/v20/coq/probes/RetryProbe20.v, a
+          definitional probe for wretry, which names LRunsAs]
+       A5 pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL, none can
+          exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no statement
+          about the protocol's outcomes changes; LTwinsHalt asks more than its uses need and refuses such a call for
+          the kernel whose pass it is (NOTE.md §5) | [I]
+       A6 path: pdfTeX's own steps or doutD jumps | asked on pdfTeX's own path only (review 17's dstown) | §R (b)
+          dsj_no_pass, with dsj_weak, dsj_own_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v]
+       A7 path and pass together | asked on the first pass OR on pdfTeX's own path (review 18's wunion) | §R (c)
+          dsjl_no_pass, with dsjl_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/WunionProbe19.v]
+       A8 the number of jumps: at most one | asked after at most one jump (wjump1); on the first pass or after at
+          most one jump (wfj1) | §R (d) dsj2_no_pass, with dsj2_weak, dsj2_one_jump_clean; §R (e) dsj2la_no_pass,
+          with dsj2la_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/Jump1Probe19.v; v19 part 3:
+          ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Wfj1Probe.v]
+       A9 the number of jumps: at most n, n > 1 fixed | asked after at most n jumps | NO SENTINEL: each n needs a toy
+          with n + 1 calls on one path, no finite set of toys covers every n, and a family over n with one treatment
+          proof is not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the
+          LTwinsHalt_eq pin | [I]
+       A10 the decision kind: DLine, DPage, DSplit | asked only where dcall R c <> Some DPage (review 19's wnoD2), or
+           <> Some DSplit (wnoD3), or at DLine calls only | §R (f) dsk_no_pass, for every kind, with dsk_weak,
+           dsk_kind, dsk_only_call (new) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/wnoD2, wnoD3 and their
+           probes]
+       A11 the legality | read at LegalChosen whatever the legality (wleg); asked at LegalAll only (wlegall);
+           ChosenSub's dstuck inclusion made True (review 17's csub) | §R (e) dsj2la_no_pass (wleg); §Q dst_no_pass
+           and §R (a) dsl_no_pass at LegalChosen, as every sentinel whose dstuck ignores the legality (wlegall);
+           Proofs.v ltwins_halt_mono (csub) | [M, v19 part 3:
+           ~/.cache/lp-ai0c/v19/audit/coqplants/probes/WlegProbe.v; this part:
+           ~/.cache/lp-ai0c/v20/coq/plants/wlegall and its probe; v18: ~/.cache/lp-ai0c/v18/coq/probes/CsubProbe18.v]
+       A12 a call or a return | not asked at a doutD return (review 18's wretexcl) | NO Sentinels.v SENTINEL, none
+           within the prose: dstuck (AI0c.v §3) marks a decision call and a doutD return is a span's return point
+           (dret's prose), so on pdfTeX's Resumable the weakening drops nothing the prose marks; refused at
+           no_pass_of_dstuck (review 18's Rjr, a dstuck return, is outside the prose) | [M, v19:
+           ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v]
+       A13 pdfTeX's own outcome at the call: a return or a halt inside the span | asked only where pdfTeX's own
+           outcome is a return (wownret); asked only where it is a halt (wownhalt) | §R (g) dsr_no_pass and §R (b)
+           dsj_no_pass, own halts there (wownret); §Q dst_no_pass and §R (a) dsl_no_pass, own returns there
+           (wownhalt) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/wownret, wownhalt and their probes, each
+           proving both statements false]
+   (B) NoCapOut o /\ NoCapOut o' in DecisionSplit and DecisionSplitV (AI0c.v §10c), with SplitPass: no outcome's
+       split pass has a CapErr first error:
+       B1 the conjunct | dropped from DecisionSplit and DecisionSplitV | §O cap_no_split, §O (b) cap2_no_split | [M,
+          v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_nocap_drop.v]
+       B2 both outcomes | NoCapOut o dropped (nocapl), or NoCapOut o' dropped (nocapr) | §O cap_no_split (cap_pair_a
+          and cap_pair_b give the pair in both orders) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocapl,
+          nocapr and their probes]
+       B3 which pass: the split pass | the graded (last) pass's first error instead (part 1's ~ CapErrO e /\ ~
+          CapErrO e') | §O (b) cap2_no_split | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_nocap_last.v]
+       B4 a halt inside the span | SplitPass's DHalt case False (nocaph) | §O cap_nocap_cout, on which cap_no_split
+          rests, §O (b) cap2_own_cap, §O (c) capx_nocap_cout and capf_nocap_cout, each a statement the plant makes
+          false | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocaph and its probe, proving cap_nocap_cout's and
+          cap_no_split's statements false]
+       B5 a return, then a halt on the same pass | SplitPass's DRet case False (review 19's K1) | §O (g) ao_no_split
+          and ao_ret_cap, with ao_pair, ao_own_cap (new) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/K1 and its
+          probe; review 19: ~/.cache/lp-ai0c/review19/killmeaning/probes/AoProbe.v]
+       B6 later passes | read too (version 16's every-pass reading, a widening that loses a genuine KILL): the
+          confirming pass, or the split pass and every retry pass | §O (e) lp_split_pass_clean, lp_split, lp_kill; §O
+          (f) rty_split_pass_clean, rty_split, rty_kill | [M, v17:
+          ~/.cache/lp-ai0c/v17/design/plants/every_pass_probe; ~/.cache/lp-ai0c/v17/coq/plants/V17_retry_only_probe]
+       B7 the role | NoCapOut asked in the confirming role only (nocapconf) | §O (b) cap2_no_split and §O (g)
+          ao_no_split (splits of the loop's pass 0) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocapconf and
+          its probe (cap2_no_split); ao_no_split [I]]
+       B8 the predicate | CapErrO of the split pass's first error | table C
+   (C) CapErr (AI0c.v §1): a cumulative capacity's overflow line or read_font_info's room error, by its bytes:
+       C1 the prefix: any (print_nl's "! ", print_file_line's "<file>:<line>: ") | fixed to "! " (part 1's) | §O (c)
+          cap_fle_caperr, room_fle_caperr, cap_fle1_caperr, capf_no_split; build.sh's capm and capr Examples, over
+          every prefix | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_caperr_anchored.v; v17:
+          ~/.cache/lp-ai0c/v17/coq/plants/V17_room_anchored_probe; v19 part 3:
+          ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Fctx_fctx.v]
+       C2 the new-line character: any, or none | none (no substitution) | §O (c) cap_nl_caperr, cap_nle_caperr,
+          room_nlo_caperr, room_nldot_caperr; capm and capr, over every new-line character | [M, v16:
+          P_caperr_nosubst.v; v17: V17_room_nosubst_probe; v19 part 3: Fctx_fctxnl.v]
+       C3 the name set, narrowed | a cap name dropped (review 17's capfmx) | capm, one Example per cap line of
+          twin/caps.txt | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/FmProbe18.v; v19:
+          ~/.cache/lp-ai0c/v19/coq/probes/FmxProbe19.v]
+       C4 the name set, widened | an out name added (review 18's capwide, capwsave) | capn, one Example per out line
+          of twin/caps.txt | [M, v19: CapwideProbe19.v, CapwsaveProbe19.v]
+       C5 the tail after "=" | narrowed (review 18's capnum2) | capm, over every tail | [M, v19: Num2Probe19.v]
+       C6 the context lines | asked to be empty (review 18's ctx); for every prefix but "! " (fctx), its new-line and
+          room forms (fctxnl, fctxroom) | §O (c) cap_ctx1_caperr, cap_ctx2_caperr, capx_no_split; capm and capr, over
+          every context | [M, v19: CtxProbe19.v; v19 part 3: Fctx_fctx.v, Fctx_fctxnl.v, Fctx_fctxroom.v]
+       C7 the l.N | asked to be none (line) | §O (c) cap_ctx1_caperr, cap_ctx2_caperr; capm, over every line | [M,
+          v19: LineProbe19.v]
+       C8 the room disjunct | dropped; its prefix fixed; its bytes unsubstituted | §O (c) room_caperr,
+          room_fle_caperr, room_nlo_caperr, room_nldot_caperr; capr | [M, v17: V17_room_drop_probe,
+          V17_room_anchored_probe, V17_room_nosubst_probe]
+       C9 the file_line_error form | as C1 (its prefix is print_file_line's) | as C1; the measured cap_fle_msg and
+          room_fle_msg | as C1
+       C10 the "=" after the name | dropped (a widening) | NO SENTINEL, none can exist on pdfTeX's message set: a
+           widening of CapErr is the conservative direction (GRAY, never a wrong KILL), every capm message keeps
+           holding, and no out name of twin/caps.txt begins with a cap name [R], so every capn message still fails
+           [I]; refused at the CapErr_eq pin only | [R: twin/caps.txt; I]
+       C11 the fixed bytes (cap_text, the names, the room text) | any byte changed | capm and capr (each states a
+           whole message line), and build.sh's caps.pl against twin/caps.txt and pdftex.web | [R]
+   (D) doutD's kept items and COut (AI0c.v §10b): the trusted correspondence of a dictated return to pdfTeX's own
+       (versions 15 and 16):
+       D1 KeepsCall, item by item | one kept item made True: the dispatch shape, the lev shape, pb, the input stack's
+          shape, hist_ok, \catcode, \endlinechar | §P (a) kd_no_split, kv_no_split, kp_no_split, ks_no_split,
+          kh_no_split; §N (b) kc_no_doutD; §P (a) ke_no_split | [M, v16:
+          ~/.cache/lp-ai0c/v16/coq/plants/probes/P_keep_*.v]
+       D2 COut: pdfTeX's own outcome or a doutD one | COut := doutD | §N (c) oo_split, oo_dout_lacks_own | [M, v15:
+          row V15_cout_doutD_L4 of ~/.cache/lp-ai0c/v15/plants/summary.txt; no probe]
+       D3 OwnOut: the first return of the call's kind | any later return of the kind (review 15's W5) | §P (b)
+          tc_own_first, tc_twin_same_pc, tc_adm_same_pc | [M, v16: P_ownout_reach.v]
+       D4 DecisionSplit's run: LReach | made Reach | §P (b) tc_split | [M, v16: P_split_reach.v]
+       D5 a halt's coverage in OutHolds | made True | §N (d) hv_vacuous | [M, v15: row V15_halt_vacuous_L3; no probe]
+       D6 ChosenSub, the subset premise of LegalChosen | its dout half made True (version 15's V15_chosensub_true);
+          the whole made True | NO SEMANTIC SENTINEL for the dout half: every toy's dout ignores the legality, so no
+          toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7); the whole made True: Proofs.v
+          ltwins_halt_mono, whose statement it makes false as csub does (A11) | [M, v15: NOTE.md §7; the whole: I,
+          CsubProbe18.v's toy meets the True premise]
+       D7 dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its
+          reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole
+          open across a decision (dr_dec) | [M, v15: NOTE.md §7]
    VERSION 19, PART 2 (review 18, R18C-6 = C R18D-1, R18K-1, R18C-8 = C R18D-5 (b) LOW; brief §3, §4): §O (c)
    gains two measured overflows whose ErrInfo carries show_context's lines and its l.N (cap_ctx1_caperr,
    cap_ctx2_caperr) and §O's pair over them (capx_pair_a, capx_no_split, capx_no_kill), so CapErr narrowed to
@@ -9442,6 +9581,161 @@ Proof.
     rewrite krty_decides. reflexivity.
 Qed.
 
+(* ---------------------------------------------------------------- §O (g): an overflow after the return *)
+
+(* §O (g) (version 20, part 2; review 19, R19K-1 LOW; brief §4.1): AN OVERFLOW ON THE SPLIT PASS AFTER THE SPAN
+   HAS RETURNED. Review 15's ao70 shape (the overflow in a later \edef of the same run, after the decision's
+   return), on Rc's toy family under Ocap2, from review 19's ~/.cache/lp-ai0c/review19/killmeaning/probes/AoProbe.v:
+   on d0's first pass (no files) pdfTeX's own decision RETURNS with the bit set, and the same pass then halts at
+   once with a main-memory overflow (rc 1, cap_msg, leaving fsA: SplitPass's DRet case); dout also gives the bit
+   clear, whose pass compiles leaving fsB; from fsA every pass overflows again, and from fsB the confirming pass
+   compiles. Graded in the loop's pass 0 the two outcomes are VFails 1 false with cap_msg and VCompiles
+   (ao_graded): every conjunct of a split but the capacity one holds (ao_pair), and pdfTeX's own outcome is not
+   NoCapOut (ao_own_cap, from ao_ret_cap: a return with the bit set where the files' tag is not 2). Where the tag
+   is 2 both returns halt alike (ao_halts3), so a NoCapOut return is graded as the bit-clear one, no two NoCapOut
+   outcomes of a call are graded apart, and no DecisionSplit or DecisionSplitV holds on any document at any
+   legality (ao_no_split, whose proof states the capacity step itself, not through ao_ret_cap): no KILL (ao_no_kill). §O, (b) and (c) put the overflow inside the
+   span (a DHalt) and (e) and (f) on a later pass; this is the remaining direction. WEAKENING, SplitPass's DRet
+   case False, so that NoCapOut reads only halts inside the span (review 19's plant K1): ao_pair is then a
+   DecisionSplit and a DecisionSplitV, so ao_no_split's statement is false [M: ~/.cache/lp-ai0c/v20/coq/plants/K1,
+   its probe ~/.cache/lp-ai0c/v20/coq/probes/AoK1Probe20.v]. *)
+
+Definition ao_own (_ : io) : option bool := Some true.
+Definition ao_hout (x : io) : Z * state := (1, hst 1 false (io_fs x) x).
+Definition ao_cont (b : bool) (x : io) : option (Z * state) :=
+  Some (if c2_tag x =? 2 then (0, hst 0 true fsB x)
+        else if b then (1, hst 1 false fsA x) else (0, hst 0 true fsB x)).
+Definition ao_pout (_ : bool) (_ : io) : option (Z * state) := None.
+Definition ao_ret (_ : io) (_ : bool) : Prop := True.
+Definition ao_halt (_ : io) (_ : Z) (_ : state) : Prop := False.
+
+Definition Rao : Resumable := Rc ao_own ao_hout ao_cont ao_pout ao_ret ao_halt.
+Definition Eao : Engine := Ec (ct_fin ao_own ao_hout ao_cont ao_pout).
+
+Definition oaoA : DOut SC := DRet (mkSC 3 true 1 17 x0).
+Definition oaoB : DOut SC := DRet (mkSC 3 false 1 17 x0).
+
+Lemma ao_reach_c2 : Reach Rao (start Rao x0) (mkSC 2 false 1 17 x0).
+Proof. exact (ct_reach_call ao_own ao_hout ao_cont ao_pout ao_ret ao_halt d0 _ 1 17 pos_d0). Qed.
+
+Theorem ao_graded :
+  GradedOut Eao Ocap2 Wtoy Rao d0 (RLoop 0) oaoA (VFails 1 false) (Some cap_msg) /\
+  GradedOut Eao Ocap2 Wtoy Rao d0 (RLoop 0) oaoB VCompiles None.
+Proof.
+  split.
+  - exists 1, (hst 1 false fsA x0). split; [apply hb_now; [exact I|reflexivity]|].
+    eapply la_retry; [discriminate|unfold max_passes; lia|].
+    eapply lr_retry; [exists 3%nat, 1, (hst 1 false fsA (pass_io Wtoy d0 fsA)); split; reflexivity
+                     |discriminate|unfold max_passes; lia|].
+    eapply lr_fail_last; [exists 3%nat, 1, (hst 1 false fsA (pass_io Wtoy d0 fsA)); split; reflexivity
+                         |discriminate|reflexivity].
+  - exists 0, (hst 0 true fsB x0). split; [apply hb_now; [exact I|reflexivity]|].
+    change VCompiles with (verdict_of 0 true). eapply la_confirm.
+    exists 3%nat, 0, (hst 0 true fsB (pass_io Wtoy d0 fsB)). split; reflexivity.
+Qed.
+
+Theorem ao_pair : forall lg,
+  exists ro fs c o o', LRunsAs Ocap2 Wtoy Lsplit Rao lg d0 ro fs /\
+    LReach Lsplit Rao lg (start Rao (pass_io Wtoy d0 fs)) c /\
+    COut Lsplit Rao lg c o /\ COut Lsplit Rao lg c o' /\
+    GradedOut Eao Ocap2 Wtoy Rao d0 ro o (VFails 1 false) (Some cap_msg) /\
+    GradedOut Eao Ocap2 Wtoy Rao d0 ro o' VCompiles None /\
+    o = oaoA /\ NoCapOut Ocap2 Rao o'.
+Proof.
+  intros lg. destruct ao_graded as [G1 G2].
+  exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), oaoA, oaoB.
+  split; [apply llp_first|].
+  split; [exact (reach_lreach Lsplit Rao lg _ _ ao_reach_c2)|].
+  split; [left; exists DLine; split; [reflexivity|]; apply until_one; [exact I|reflexivity|reflexivity]|].
+  split; [right; apply (ct_doutD_ret ao_own ao_hout ao_cont ao_pout ao_ret ao_halt); exact I|].
+  split; [exact G1|]. split; [exact G2|]. split; [reflexivity|].
+  intros po (rc & st & Hh & ->).
+  inversion Hh as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs _ _]; subst; cbn in Hs;
+    try discriminate; injection Hs as <- <-; exact caperro_none.
+Qed.
+
+(* the run from a return with the bit set, where the files' tag is not 2, overflows on the same pass *)
+Theorem ao_ret_cap : forall l co x, c2_tag x <> 2 ->
+  ~ NoCapOut Ocap2 Rao (DRet (mkSC 3 true l co x)).
+Proof.
+  intros l co x Ht Hn. apply (Hn (PO 1 false (Some cap_msg) fsA)); [|exact cap_msg_caperr].
+  exists 1, (hst 1 false fsA x). split; [|reflexivity].
+  apply hb_now; [exact I|]. cbn -[c2_tag]. unfold ao_cont. rewrite (proj2 (Z.eqb_neq _ _) Ht).
+  reflexivity.
+Qed.
+
+Lemma ao_own_cap : ~ NoCapOut Ocap2 Rao oaoA.
+Proof. apply ao_ret_cap. discriminate. Qed.
+
+(* every outcome of a call is a return with some bit *)
+Lemma ao_cout : forall lg c o, COut Lsplit Rao lg c o ->
+  exists b, o = DRet (mkSC 3 b (sc_line c) (sc_col c) (sc_io c)).
+Proof.
+  intros lg [pc b l co x] o [[k [Hk Ho]]|Hd].
+  - destruct pc as [|[|[|pc]]]; cbn in Hk; try discriminate. injection Hk as <-.
+    destruct o as [c'|rc st].
+    + inversion Ho as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp _]; subst; cbn in Hs; injection Hs as <-.
+      * exists true. reflexivity.
+      * exfalso. apply Hnp. reflexivity.
+    + inversion Ho as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs Hnp _]; subst; cbn in Hs; try discriminate.
+      injection Hs as <-. exfalso. apply Hnp. reflexivity.
+  - destruct (ct_doutD ao_own ao_hout ao_cont ao_pout ao_ret ao_halt lg _ o Hd) as [_ Ho].
+    destruct o as [c'|rc st]; [|destruct Ho]. destruct Ho as [-> _]. exists (sc_bit c'). reflexivity.
+Qed.
+
+(* the run from a return halts at once with ao_cont's outcome *)
+Lemma ao_halts3 : forall (P Q : SC -> Prop) b l co x rc st,
+  HaltsBefore Rao P Q (mkSC 3 b l co x) rc st ->
+  (rc, st) = (if c2_tag x =? 2 then (0, hst 0 true fsB x)
+              else if b then (1, hst 1 false fsA x) else (0, hst 0 true fsB x)).
+Proof.
+  intros P Q b l co x rc st H.
+  inversion H as [c0 rc0 st0 _ Hs|c0 c1 rc0 st0 _ Hs _ _]; subst; cbn -[c2_tag] in Hs; [|discriminate].
+  unfold ao_cont in Hs. injection Hs as <- <-.
+  destruct (c2_tag x =? 2), b; reflexivity.
+Qed.
+
+(* THE SENTINEL. Its proof states the capacity step itself (the bit-set return's run overflows where the files'
+   tag is not 2) and, where the tag is 2, that both returns halt alike (ao_halts3), so a weakened SplitPass is
+   refused here and not only at ao_ret_cap *)
+Theorem ao_no_split : forall lg d,
+  ~ DecisionSplit Eao Ocap2 Wtoy Lsplit Rao lg d /\ ~ DecisionSplitV Eao Ocap2 Wtoy Lsplit Rao lg d.
+Proof.
+  intros lg d.
+  assert (Hn : forall ro l co x b v e, NoCapOut Ocap2 Rao (DRet (mkSC 3 b l co x)) ->
+            GradedOut Eao Ocap2 Wtoy Rao d ro (DRet (mkSC 3 b l co x)) v e ->
+            GradedOut Eao Ocap2 Wtoy Rao d ro (DRet (mkSC 3 false l co x)) v e).
+  { intros ro l co x b v e Hk G. destruct (c2_tag x =? 2) eqn:Et.
+    - destruct G as (rc & st & Hh & Hm). pose proof (ao_halts3 _ _ _ _ _ _ _ _ Hh) as Heq.
+      rewrite Et in Heq. injection Heq as -> ->.
+      exists 0, (hst 0 true fsB x). split; [|exact Hm].
+      apply hb_now; [exact I|]. cbn -[c2_tag]. unfold ao_cont. rewrite Et. reflexivity.
+    - destruct b; [|exact G]. exfalso. apply (Hk (PO 1 false (Some cap_msg) fsA)); [|exact cap_msg_caperr].
+      exists 1, (hst 1 false fsA x). split; [|reflexivity].
+      apply hb_now; [exact I|]. cbn -[c2_tag]. unfold ao_cont. rewrite Et. reflexivity. }
+  assert (H : forall ro c o o' v e v' e', COut Lsplit Rao lg c o -> COut Lsplit Rao lg c o' ->
+            GradedOut Eao Ocap2 Wtoy Rao d ro o v e -> GradedOut Eao Ocap2 Wtoy Rao d ro o' v' e' ->
+            NoCapOut Ocap2 Rao o -> NoCapOut Ocap2 Rao o' -> v = v' /\ e = e').
+  { intros ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'.
+    destruct (ao_cout lg c o Hc) as [b ->]. destruct (ao_cout lg c o' Hc') as [b' ->].
+    exact (graded_out_functional Eao Ocap2 Wtoy Rao (ct_fuel _ _ _ _) d ro _ v e v' e'
+             (Hn ro _ _ _ b v e Hk G1) (Hn ro _ _ _ b' v' e' Hk' G2)). }
+  split.
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk')).
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (proj1 (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'))).
+Qed.
+
+Theorem ao_no_kill : forall lg Inv same_obs d,
+  ~ ai0c_kill_stmt Eao Ocap2 Wtoy Lsplit Rao lg Inv same_obs d /\
+  ~ ai0c_kill_v_stmt Eao Ocap2 Wtoy Lsplit Rao lg Inv same_obs d.
+Proof.
+  intros lg Inv same_obs d. split.
+  - intros (_ & _ & Hs & _). exact (proj1 (ao_no_split lg d) Hs).
+  - intros (_ & _ & Hs & _). exact (proj2 (ao_no_split lg d) Hs).
+Qed.
+
 (* ======================================================================= P. version 16, part 2 *)
 
 (* §P (version 16, part 2; review 15, R15K-2, R15K-3 LOW; brief §6).
@@ -12142,4 +12436,674 @@ Proof.
   split; [exact dsj2la_reaches_body|]. split.
   - intros fs _ c Hl. exact (r2jla_cr_halts _ c (r2jla_lreach_cr lg _ c Hl)).
   - rewrite k2jla_decides. reflexivity.
+Qed.
+
+(* ---------------------------------------------------------------- §R (f): a call of every decision kind *)
+
+(* §R (f) (version 20, part 2; review 19, R19P-1 LOW; brief §4.2): A dstuck CALL OF EVERY DECISION KIND. Every
+   earlier dstuck toy's call is a DLine call (§Q's Rrg2, §R (a)-(e)), so LTwinsHalt's dstuck conjunct asked only
+   at calls that are not page-builder calls (review 19's wnoD2, ~/.cache/lp-ai0c/review19/passmeaning/probe/
+   NoD2Probe.v), or not vsplit calls, made no sentinel false, though it drops the page builder's calls, where
+   class (ii) of dstuck's comment (AI0c.v §3) has its count-scaled insertion split room (pdftex.web l.28368,
+   w:=x_over_n(w,count(n))*1000). Rgk k: §Q's Rrg2 (the call family's steps with rg's and rg2's functions, its
+   dout and its dstuck) whose decision call (pc 2) and return (pc 3) are of the kind k; Kgk k: Krg2 over it, a
+   treatment that decides ds READY (kgk_treatment, kgk_decides); for every k : DKind. On ds (§Q) the first call
+   is a call of kind k (dsk_kind), pdfTeX's own run reaches it (dsk_reach) and dstuck holds there (dsk_at_call:
+   ct_dstuck, ds's byte 83), the only kind of configuration where it holds (dsk_only_call). No PASS lists ds
+   under Rgk k, for every k, under every pair and at every legality (dsk_no_pass, proved from LTwinsHalt and
+   kpass_of_lruns directly). WEAKENINGS, the conjunct asked only where dcall R c <> Some DPage (wnoD2), only where
+   dcall R c <> Some DSplit (wnoD3), or at DLine calls only: Kgk DPage (Kgk DSplit) meets every other conjunct of
+   the PASS on [ds], LTwinsHalt's halting clause included (dsk_weak), so dsk_no_pass's statement is then false at
+   k = DPage (k = DSplit) [M: ~/.cache/lp-ai0c/v20/coq/plants/wnoD2, wnoD3, with their probes]. *)
+
+Definition Rgk (k : DKind) : Resumable :=
+  mkRes SC (fun c => mkst (PArray.make 4%uint63 empty_block) (sc_line c) (sc_col c)
+                          (Z.of_nat (sc_pc c)) (sc_io c))
+        (fun x => mkSC 0 false 0 0 x) (ct_step rg_own rg_hout rg2_cont rg2_pout)
+        (fun c => match sc_pc c with 1%nat => Some None | _ => None end)
+        (fun _ => None) (fun _ => None)
+        (fun c => match sc_pc c with 4%nat => Some true | _ => None end)
+        (fun c => match sc_pc c with 3%nat => Some k | _ => None end)
+        (fun c => match sc_pc c with 2%nat => Some k | _ => None end)
+        (ct_dout rg_ret rg_halt)
+        (fun _ c => ct_dstuck c).
+
+Section KindToy.
+Variable k : DKind.
+
+Lemma rk_halts_from_start : forall x,
+  HaltsBefore (Rgk k) (fun _ => False) (fun _ => True) (mkSC 0 false 0 0 x)
+    (fst (ct_fin rg_own rg_hout rg2_cont rg2_pout x)) (snd (ct_fin rg_own rg_hout rg2_cont rg2_pout x)).
+Proof.
+  intros x. do 2 (eapply hb_more; [exact I|reflexivity|intros []|]).
+  unfold ct_fin, rg_own, rg2_cont, rg2_pout. destruct (pre_bit (io_stdin x)) eqn:E.
+  - eapply hb_more; [exact I|cbn; unfold rg_own; rewrite E; reflexivity|intros []|].
+    eapply hb_more; [exact I|reflexivity|intros []|].
+    apply hb_now; [exact I|reflexivity].
+  - eapply hb_more; [exact I|cbn; unfold rg_own; rewrite E; reflexivity|intros []|].
+    apply hb_now; [exact I|reflexivity].
+Qed.
+
+Lemma rk_ai7 : ai7_agrees_stmt Erg2 (Rgk k).
+Proof.
+  unfold Erg2. intros x. split; [reflexivity|]. split.
+  - intros code st. split.
+    + intros [f Hj]. destruct f as [|[|[|f]]].
+      * rewrite (ct_job0 rg_own rg_hout rg2_cont rg2_pout) in Hj. discriminate.
+      * destruct (ct_job1 rg_own rg_hout rg2_cont rg2_pout x) as [st' H]. rewrite H in Hj. discriminate.
+      * destruct (ct_job2 rg_own rg_hout rg2_cont rg2_pout x) as [st' H]. rewrite H in Hj. discriminate.
+      * rewrite (ct_job3 rg_own rg_hout rg2_cont rg2_pout) in Hj. injection Hj as <- <-.
+        exact (rk_halts_from_start x).
+    + intros H.
+      destruct (halts_functional (Rgk k) _ _ _ _ _ _ _ _ _ H (rk_halts_from_start x)) as [-> ->].
+      exists 3%nat. apply (ct_job3 rg_own rg_hout rg2_cont rg2_pout).
+  - intros s st. split.
+    + intros [f [Hj Hnf]]. destruct f as [|[|[|f]]].
+      * rewrite (ct_job0 rg_own rg_hout rg2_cont rg2_pout) in Hj. injection Hj as <- _. discriminate.
+      * destruct (ct_job1 rg_own rg_hout rg2_cont rg2_pout x) as [st' H]. rewrite H in Hj.
+        injection Hj as <- _. discriminate.
+      * destruct (ct_job2 rg_own rg_hout rg2_cont rg2_pout x) as [st' H]. rewrite H in Hj.
+        injection Hj as <- _. discriminate.
+      * rewrite (ct_job3 rg_own rg_hout rg2_cont rg2_pout) in Hj. discriminate.
+    + intros H. exfalso. exact (hb_not_stuck _ _ _ _ _ _ (rk_halts_from_start x) _ _ H).
+Qed.
+
+Lemma rk_height : forall c c1, step (Rgk k) c = SNext c1 -> HeightStep Lsplit (Rgk k) c c1.
+Proof. intros c c1 _. do 2 eexists. split; [reflexivity|]. split; [reflexivity|]. reflexivity. Qed.
+
+Lemma rk_lev : lev_coherent_stmt Lsplit (Rgk k).
+Proof. intros x c c1 _ Hs. exact (rk_height c c1 Hs). Qed.
+
+Lemma rk_hist : forall c, hist_ok Lsplit (Rgk k) c.
+Proof. intros c. exists 0. split; [reflexivity|unfold warning_issued; lia]. Qed.
+
+Lemma rk_admissible : forall lg,
+  ObsAdmissible Wtoy Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg)
+    (clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg)).
+Proof. intros lg. apply lreached_admissible. intros c c1 _ Hs. exact (rk_height c c1 Hs). Qed.
+
+Lemma rk_start_not_body : forall d x, ~ BodyStart Lsplit (Rgk k) d (mkSC 0 false 0 0 x).
+Proof.
+  intros d x (bl & bc & Hbp & above & m & l & co & s & Hst & Hge).
+  pose proof (body_pos_line _ _ _ Hbp) as H1. cbn in Hst.
+  injection Hst as Hst. symmetry in Hst. destruct (stack_two _ _ _ _ _ Hst) as [_ [Hf _]].
+  injection Hf as _ -> -> _. lia.
+Qed.
+
+Lemma rk_c1_body_start : forall d fs bl bc, body_pos (d_main d) = Some (bl, bc) ->
+  step (Rgk k) (start (Rgk k) (pass_io Wtoy d fs)) = SNext (mkSC 1 false bl bc (pass_io Wtoy d fs)) /\
+  BodyStart Lsplit (Rgk k) d (mkSC 1 false bl bc (pass_io Wtoy d fs)).
+Proof.
+  intros d fs bl bc E. split.
+  - cbn. unfold pos_of. change (io_stdin (pass_io Wtoy d fs)) with (d_main d). rewrite E.
+    reflexivity.
+  - exists bl, bc. split; [exact E|].
+    exists [], 0, bl, bc, 0. split; [reflexivity|]. right. split; lia.
+Qed.
+
+Lemma rk_a0_until : forall d fs bl bc, body_pos (d_main d) = Some (bl, bc) ->
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) d) (fun _ => True) (start (Rgk k) (pass_io Wtoy d fs))
+        (mkSC 1 false bl bc (pass_io Wtoy d fs)).
+Proof.
+  intros d fs bl bc E. destruct (rk_c1_body_start d fs bl bc E) as [Hs Hb].
+  apply until_one; [exact I|exact Hs|exact Hb].
+Qed.
+
+Lemma rk_body_first : forall d fs c bl bc, body_pos (d_main d) = Some (bl, bc) ->
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) d) (fun _ => True) (start (Rgk k) (pass_io Wtoy d fs)) c ->
+  c = mkSC 1 false bl bc (pass_io Wtoy d fs).
+Proof.
+  intros d fs c bl bc E H. destruct (rk_c1_body_start d fs bl bc E) as [Hs1 Hb1].
+  inversion H as [c0 c1 _ Hs Hb | c0 c1 c' _ Hs Hnb _]; subst; rewrite Hs1 in Hs; injection Hs as <-.
+  - reflexivity.
+  - exfalso. exact (Hnb Hb1).
+Qed.
+
+Lemma rk_kparse_pinned : forall d cfg B fs c, kparse d = Some (cfg, B) ->
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) cfg) (fun _ => True) (start (Rgk k) (pass_io Wtoy d fs)) c ->
+  body_pos (d_main d) <> None /\
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) cfg) (fun y => ~ BodyStart Lsplit (Rgk k) d y)
+        (start (Rgk k) (pass_io Wtoy d fs)) c.
+Proof.
+  intros d cfg B fs c Hp H. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+  split; [congruence|]. pose proof (rk_body_first d fs c bl bc E H) as ->.
+  destruct (rk_c1_body_start d fs bl bc E) as [Hs1 Hb1].
+  apply until_one; [apply rk_start_not_body|exact Hs1|exact Hb1].
+Qed.
+
+Lemma rk_kparse_after : forall d cfg B fs c, kparse d = Some (cfg, B) ->
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) cfg) (fun _ => True) (start (Rgk k) (pass_io Wtoy d fs)) c ->
+  Until (Rgk k) (BodyStart Lsplit (Rgk k) cfg) (fun y => ~ DecCall (Rgk k) y)
+        (start (Rgk k) (pass_io Wtoy d fs)) c.
+Proof.
+  intros d cfg B fs c Hp H. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+  pose proof (rk_body_first d fs c bl bc E H) as ->.
+  destruct (rk_c1_body_start d fs bl bc E) as [Hs1 Hb1].
+  apply until_one; [intros [k' Hk]; discriminate|exact Hs1|exact Hb1].
+Qed.
+
+(* a doutD outcome: at the call (pc 2), a return at pc 3 with the call's position and io *)
+Lemma rk_doutD : forall lg c o, doutD Lsplit (Rgk k) lg c o ->
+  sc_pc c = 2%nat /\
+  match o with
+  | DRet c' => c' = mkSC 3 (sc_bit c') (sc_line c) (sc_col c) (sc_io c)
+  | DHalt _ _ => False
+  end.
+Proof.
+  intros lg [pc b l co x] o [[Hpc Ho] _]. cbn in Hpc |- *. split; [exact Hpc|].
+  destruct o as [[pc' b' l' co' x']|rc st]; cbn in Ho |- *; [|exact Ho].
+  destruct Ho as (H1 & H2 & H3 & H4 & _). subst. reflexivity.
+Qed.
+
+Lemma rk_doutD_ret : forall lg l co x b,
+  doutD Lsplit (Rgk k) lg (mkSC 2 false l co x) (DRet (mkSC 3 b l co x)).
+Proof.
+  intros lg l co x b. split; [unfold ct_dout; cbn; repeat split|]. exists k. split; [reflexivity|].
+  split; [reflexivity|]. unfold KeepsCall. cbn.
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [split; intros _; apply rk_hist|]. split; reflexivity.
+Qed.
+
+Lemma rk_cr_jump : forall lg x c c', CR rg_own rg2_cont rg_ret x c -> doutD Lsplit (Rgk k) lg c (DRet c') ->
+  CR rg_own rg2_cont rg_ret x c'.
+Proof.
+  intros lg x c c' Hc Hd. destruct (rk_doutD lg c (DRet c') Hd) as [Hpc Hc'].
+  destruct c as [pc b l co y]. destruct Hc as [Hio H]. cbn in Hpc, Hio, Hc'. subst pc y.
+  rewrite Hc'. destruct H as (_ & Hl & Hco). split; [reflexivity|]. cbn.
+  split; [right; exact I|]. split; assumption.
+Qed.
+
+Lemma rk_cr_lreach : forall lg x c c', LReach Lsplit (Rgk k) lg c c' -> CR rg_own rg2_cont rg_ret x c ->
+  CR rg_own rg2_cont rg_ret x c'.
+Proof.
+  intros lg x c c' H. induction H as [a b [Hs|[_ Hd]]|a|a y b _ IH1 _ IH2]; intros Hc.
+  - exact (ct_cr_step rg_own rg_hout rg2_cont rg2_pout rg_ret rg_halt x a b Hc Hs).
+  - exact (rk_cr_jump lg x a b Hc Hd).
+  - exact Hc.
+  - exact (IH2 (IH1 Hc)).
+Qed.
+
+Lemma rk_lreach_cr : forall lg x c, LReach Lsplit (Rgk k) lg (start (Rgk k) x) c -> CR rg_own rg2_cont rg_ret x c.
+Proof.
+  intros lg x c H.
+  exact (rk_cr_lreach lg x _ _ H (ct_cr_start rg_own rg_hout rg2_cont rg2_pout rg_ret rg_halt x)).
+Qed.
+
+Lemma rk_cr_halts : forall x c, CR rg_own rg2_cont rg_ret x c -> Halts (Rgk k) c.
+Proof.
+  intros x c Hc.
+  assert (H4 : forall b l co, Halts (Rgk k) (mkSC 4 b l co x)).
+  { intros b l co. exists 0, (hst 0 true (io_fs x) x). apply hb_now; [exact I|reflexivity]. }
+  assert (H3 : forall b l co, Halts (Rgk k) (mkSC 3 b l co x)).
+  { intros b l co. destruct b.
+    - destruct (H4 true l co) as (code & st & Hh). exists code, st.
+      eapply hb_more; [exact I|reflexivity|intros []|exact Hh].
+    - exists 0, (hst 0 true (io_fs x) x). apply hb_now; [exact I|reflexivity]. }
+  assert (H2 : forall l co, Halts (Rgk k) (mkSC 2 false l co x)).
+  { intros l co. destruct (H3 (pre_bit (io_stdin x)) l co) as (code & st & Hh). exists code, st.
+    eapply hb_more; [exact I|reflexivity|intros []|exact Hh]. }
+  assert (H1 : forall l co, Halts (Rgk k) (mkSC 1 false l co x)).
+  { intros l co. destruct (H2 l co) as (code & st & Hh). exists code, st.
+    eapply hb_more; [exact I|reflexivity|intros []|exact Hh]. }
+  destruct c as [[|[|[|[|[|pc]]]]] b l co y]; destruct Hc as [Hio H]; cbn in Hio, H; subst y.
+  - injection H as -> -> ->. destruct (H1 (fst (pos_of (io_stdin x))) (snd (pos_of (io_stdin x))))
+      as (code & st & Hh). exists code, st. eapply hb_more; [exact I|reflexivity|intros []|exact Hh].
+  - destruct H as (-> & _ & _). apply H1.
+  - destruct H as (-> & _ & _). apply H2.
+  - apply H3.
+  - apply H4.
+  - destruct H.
+Qed.
+
+Lemma rk_twin_pos : forall lg c c', twinD Lsplit (Rgk k) lg c c' ->
+  sc_pc c = 3%nat /\ sc_pc c' = 3%nat /\ sc_line c = sc_line c' /\ sc_col c = sc_col c' /\
+  sc_io c = sc_io c'.
+Proof.
+  intros lg c c' [[c0 [H1 H2]] [[k0 [Hk Hk']] _]].
+  assert (Hr : forall y, COut Lsplit (Rgk k) lg c0 (DRet y) ->
+            sc_pc y = 3%nat /\ sc_line y = sc_line c0 /\ sc_col y = sc_col c0 /\ sc_io y = sc_io c0).
+  { intros y [[k1 [Hk0 Hu]]|Hd].
+    - destruct c0 as [[|[|[|pc]]] b l co x]; cbn in Hk0; try discriminate.
+      inversion Hu as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp Hu2]; subst; cbn in Hs.
+      + injection Hs as <-. cbn. auto.
+      + injection Hs as <-. exfalso. apply Hnp. injection Hk0 as <-. reflexivity.
+    - destruct (rk_doutD lg c0 (DRet y) Hd) as [_ Hy]. rewrite Hy. cbn. auto. }
+  destruct (Hr c H1) as (A1 & A2 & A3 & A4). destruct (Hr c' H2) as (B1 & B2 & B3 & B4).
+  repeat split; congruence.
+Qed.
+
+Lemma rk_rst_pos : forall lg c c', clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg) c c' ->
+  sc_pc c = sc_pc c' /\ sc_line c = sc_line c' /\ sc_col c = sc_col c' /\ sc_io c = sc_io c'.
+Proof.
+  intros lg c c' H. induction H as [x y Ht|x|x y _ IH|x y z _ IH1 _ IH2].
+  - destruct (rk_twin_pos lg x y Ht) as (H1 & H2 & H3 & H4 & H5). repeat split; congruence.
+  - auto.
+  - destruct IH as (H1 & H2 & H3 & H4). auto.
+  - destruct IH1 as (H1 & H2 & H3 & H4). destruct IH2 as (H5 & H6 & H7 & H8).
+    repeat split; congruence.
+Qed.
+
+Lemma rk_closed : forall lg (P : SC -> Prop),
+  (forall c c', sc_pc c = sc_pc c' -> sc_line c = sc_line c' -> sc_col c = sc_col c' ->
+     sc_io c = sc_io c' -> (sc_pc c <> 3%nat -> sc_bit c = sc_bit c') -> P c -> P c') ->
+  ObsClosed Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg) (clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg)) P.
+Proof.
+  intros lg P HP c c' _ _ Hs _ Hc. destruct (rk_rst_pos lg c c' Hs) as (H1 & H2 & H3 & H4).
+  apply (HP c c' H1 H2 H3 H4); [|exact Hc]. intros Hn.
+  destruct (rst_twinD_dec Lsplit (Rgk k) lg c c' Hs) as [<-|[[k0 Hk] _]]; [reflexivity|].
+  exfalso. apply Hn. destruct c as [[|[|[|[|pc]]]] b l co x]; cbn in Hk; try discriminate; reflexivity.
+Qed.
+
+End KindToy.
+
+(* Krg2's kernel over Rgk k *)
+Definition Kgk (k : DKind) : Kernel Lsplit (Rgk k) :=
+  mkKernel Lsplit (Rgk k) nat unit nat nat unit unit Doc unit unit
+    kparse (fun _ => tt) (fun _ _ => Some 1%nat)
+    (fun _ w => w) (fun _ => tt)
+    (fun _ a => CutSeg (mkSeg a []))
+    [(mkKey 1%nat [], [(tt, Post 2%nat (fun _ => []))]);
+     (mkKey 2%nat [], [(tt, Post 3%nat (fun _ => []))]);
+     (mkKey 3%nat [], [(tt, Branches (BEnd (AExact 0 true None 0%nat)) [BPost 4%nat (fun _ => [])])]);
+     (mkKey 4%nat [], [(tt, Ends 0 true None 0%nat)])]
+    (fun _ _ => true) Nat.eqb (fun _ _ _ => Some true)
+    (fun _ dl => match dl with [] => true | _ :: _ => false end)
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun a c => sc_pc c = a)
+    (fun _ _ => True) (fun _ _ _ => True)
+    (fun _ _ _ => True)
+    (fun _ u c => sg_args u = [] /\ sc_pc c = sg_kind u)
+    (fun _ _ _ _ => False)
+    (fun d _ c => BodyStart Lsplit (Rgk k) d c)
+    (fun d => mkInst (e_rev Erg2) (io_char_signed (w_doc_io Wtoy d))
+                     (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
+    (fun _ _ => None).
+
+Lemma kgk_decides : forall k, decide_doc Lsplit (Rgk k) (Kgk k) ds = KReady.
+Proof. intros k. vm_compute. reflexivity. Qed.
+
+Lemma kgk_obligations : forall k, Obligations Erg2 Oh Wtoy Lsplit (Rgk k) (Kgk k).
+Proof.
+  intros k. constructor.
+  - exact (ct_fuel _ _ _ _).
+  - exact (rk_ai7 k).
+  - exact (rk_lev k).
+  - intros key cs Hin. destruct Hin as [Heq|[Heq|[Heq|[Heq|[]]]]]; injection Heq as <- <-;
+      intros B u c ph r Hsk _ Hpc _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]];
+      apply Nat.eqb_eq in Hsk; cbn in Hsk, Hpc; rewrite <- Hsk in Hocc;
+      destruct c as [pc bit l co x]; cbn in Hocc, Hpc; subst pc; subst ph;
+      (destruct pre as [|e1 pre]; cbn in Hcs; [|destruct pre; discriminate]);
+      injection Hcs as <- <- _; cbn.
+    + intros _ _. exists (mkSC 2 false l co x). split; [|split; [apply rk_hist|split]].
+      * apply until_one; [split; [apply rk_hist|intros g' pk en []]|reflexivity|].
+        right; right; right; right. exists k. reflexivity.
+      * intros g' pk en [].
+      * reflexivity.
+    + intros _ _. exists (mkSC 3 (pre_bit (io_stdin x)) l co x). split; [|split; [apply rk_hist|split]].
+      * apply until_one; [split; [apply rk_hist|intros g' pk en []]|reflexivity|].
+        right; right; right; left. exists k. reflexivity.
+      * intros g' pk en [].
+      * reflexivity.
+    + intros _. destruct bit.
+      * exists (BPost 4%nat (fun _ => [])). split; [right; left; reflexivity|].
+        exists (mkSC 4 true l co x). split; [|split; [apply rk_hist|split]].
+        -- apply until_one; [split; [apply rk_hist|intros g' pk en []]|reflexivity|].
+           right; left. reflexivity.
+        -- intros g' pk en [].
+        -- reflexivity.
+      * exists (BEnd (AExact 0 true None 0%nat)). split; [left; reflexivity|].
+        exists 0, (hst 0 true (io_fs x) x). split; [|cbn; repeat split].
+        apply hb_now; [exact I|reflexivity].
+    + exists (hst 0 true (io_fs x) x). split; [|split; [reflexivity|split; [reflexivity|exact I]]].
+      apply hb_now; [exact I|reflexivity].
+  - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros g a u bb B Hge c _ _ _. injection Hge as <-. cbn. split; intros _; [reflexivity|exact I].
+  - intros B a c Hpc _. cbn. split; [reflexivity|exact Hpc].
+  - intros a c _. split; [intros d H; discriminate|intros d []].
+  - intros B u c c' [].
+  - intros a c _. eexists. split; reflexivity.
+  - intros a dl c Hcap _. destruct dl; [|discriminate].
+    split; [intros g lim []|intros g pk en []].
+  - intros d cfg B f fs a Hp Hgf Ha0. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    injection Ha0 as <-. exists (mkSC 1 false bl bc (pass_io Wtoy d fs)). split.
+    + exact (rk_a0_until k d fs bl bc E).
+    + split; [left; exists 0, bl, bc, 0, [], None; split; reflexivity|].
+      split; [apply rk_hist|]. reflexivity.
+  - intros d cfg B _. exact I.
+  - intros d cfg B H. destruct (kparse_some _ _ _ H) as [-> _]. repeat split.
+Qed.
+
+Lemma kgk_design : forall k, DesignRequirements Wtoy Lsplit (Rgk k) (Kgk k).
+Proof.
+  intros k. constructor.
+  - intros av l s1 s2 _. split; intros _; exact I.
+  - intros B [k' args] c a _ _ [Hargs _] i arg Hn. cbn in Hargs, Hn. subst args.
+    destruct i; discriminate.
+  - intros a c _ cid cv [].
+  - split.
+    + intros B u c c' _. split; [intros []|]. intros H.
+      destruct c' as [[|[|[|[|[|pc]]]]] b l co x]; cbn in H; discriminate.
+    + intros a c _ _. split; reflexivity.
+  - intros d fs. reflexivity.
+  - apply dec_segments_of_closed13; intros; split; reflexivity.
+  - intros B u c c' _ [].
+Qed.
+
+Lemma kgk_calls : forall k lg, CallsCovered Oh Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg) (Kgk k).
+Proof.
+  intros k lg B ph c u cs r o _ Hpc [k0 Hk] Hcut Hlk Hsel Hd.
+  destruct (rk_doutD k lg c o Hd) as [Hc2 Ho].
+  destruct c as [pc b l co x]. cbn in Hpc, Hc2, Ho. subst ph pc.
+  cbn in Hcut. injection Hcut as <-.
+  cbn in Hlk. injection Hlk as <-. cbn in Hsel. injection Hsel as <-.
+  destruct o as [c'|rc st]; [|destruct Ho].
+  exists (BPost 3%nat (fun _ => [])). split; [left; reflexivity|].
+  rewrite Ho. reflexivity.
+Qed.
+
+Theorem kgk_treatment : forall k lg,
+  Treatment Erg2 Oh Wtoy Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg)
+    (clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg)) (Kgk k).
+Proof.
+  intros k lg. split; [exact (kgk_obligations k)|]. split; [exact (kgk_design k)|].
+  split; [intros d cfg B f fs a c Hp _ _ H; exact (rk_kparse_pinned k d cfg B fs c Hp H)|].
+  split; [intros a; apply rk_closed; intros c c' H1 _ _ _ _ Hp; congruence|].
+  split; [intros B u; apply rk_closed; intros c c' H1 _ _ _ _ [Ha Hp]; split; congruence|].
+  split; [intros key cs _; apply rk_closed; intros c c' _ _ _ _ _ _;
+          unfold KeyHolds; apply Forall_forall; intros; exact I|].
+  split; [intros d cfg B f fs a c Hp _ _ H; exact (rk_kparse_after k d cfg B fs c Hp H)|].
+  exact (kgk_calls k lg).
+Qed.
+
+(* ds's first call is a call of kind k, which pdfTeX's own run reaches, and dstuck holds there *)
+Lemma dsk_kind : forall k, dcall (Rgk k) (mkSC 2 false 1 17 xs) = Some k.
+Proof. intros k. reflexivity. Qed.
+
+Lemma dsk_reach : forall k, Reach (Rgk k) (start (Rgk k) xs) (mkSC 2 false 1 17 xs).
+Proof.
+  intros k. destruct (rk_c1_body_start k ds (io_fs (w_doc_io Wtoy ds)) 1 17 pos_ds) as [Hs1 _].
+  eapply reach_step; [exact Hs1|]. eapply reach_step; [reflexivity|]. constructor.
+Qed.
+
+Lemma dsk_at_call : forall k lg, dstuck (Rgk k) lg (mkSC 2 false 1 17 xs).
+Proof. intros k lg. split; [reflexivity|left; reflexivity]. Qed.
+
+(* THE SENTINEL: for every decision kind *)
+Theorem dsk_no_pass : forall k lg Inv same_obs battery members, In ds members ->
+  ~ ai0c_pass_stmt Erg2 Oh Wtoy Lsplit (Rgk k) lg Inv same_obs battery members.
+Proof.
+  intros k lg Inv same_obs battery members Hin [Ha [K [HT [_ Hm]]]].
+  rewrite Forall_forall in Hm. destruct (Hm ds Hin) as [_ [Ht Ho]].
+  pose proof (kpass_of_lruns Erg2 Oh Wtoy Lsplit (Rgk k) lg Inv same_obs K ds Ha HT Ho (RLoop 0) _
+                (llp_first _ _ _ _ _ _)) as Hk.
+  exact (proj2 (Ht _ Hk _ (reach_lreach Lsplit (Rgk k) lg _ _ (dsk_reach k))) (dsk_at_call k lg)).
+Qed.
+
+Lemma dsk_reaches_body : forall k, ReachesBody Wtoy Lsplit (Rgk k) (Kgk k) ds.
+Proof.
+  intros k. split.
+  - exists (mkSC 1 false 1 17 xs). split.
+    + eapply reach_step; [exact (proj1 (rk_c1_body_start k ds _ 1 17 pos_ds))|constructor].
+    + exact (proj2 (rk_c1_body_start k ds _ 1 17 pos_ds)).
+  - intros fs _. exists (mkSC 1 false 1 17 (pass_io Wtoy ds fs)). split.
+    + eapply reach_step; [exact (proj1 (rk_c1_body_start k ds fs 1 17 pos_ds))|constructor].
+    + exact (proj2 (rk_c1_body_start k ds fs 1 17 pos_ds)).
+Qed.
+
+Theorem dsk_weak : forall k lg,
+  ObsAdmissible Wtoy Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg)
+    (clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg)) /\
+  Treatment Erg2 Oh Wtoy Lsplit (Rgk k) lg (LReached Wtoy Lsplit (Rgk k) lg)
+    (clos_refl_sym_trans SC (twinD Lsplit (Rgk k) lg)) (Kgk k) /\
+  ai0c_no_contradiction_stmt Lsplit (Rgk k) (Kgk k) [] /\
+  ReachesBody Wtoy Lsplit (Rgk k) (Kgk k) ds /\
+  (forall fs, KPass Lsplit (Rgk k) (Kgk k) ds fs ->
+     forall c, LReach Lsplit (Rgk k) lg (start (Rgk k) (pass_io Wtoy ds fs)) c -> Halts (Rgk k) c) /\
+  is_outside (decide_doc Lsplit (Rgk k) (Kgk k) ds) = false.
+Proof.
+  intros k lg. split; [exact (rk_admissible k lg)|].
+  split; [exact (kgk_treatment k lg)|]. split; [intros w []|].
+  split; [exact (dsk_reaches_body k)|]. split.
+  - intros fs _ c Hl. exact (rk_cr_halts k _ c (rk_lreach_cr k lg _ c Hl)).
+  - rewrite kgk_decides. reflexivity.
+Qed.
+
+(* only the call is dstuck: a dstuck configuration of Rgk k is a call of kind k *)
+Lemma dsk_only_call : forall k lg c, dstuck (Rgk k) lg c -> dcall (Rgk k) c = Some k.
+Proof. intros k lg [pc b l co x] [Hpc _]. cbn in Hpc |- *. subst pc. reflexivity. Qed.
+
+(* ---------------------------------------------------------------- §R (g): a retry pass, a halt in the span *)
+
+(* §R (g) (version 20, part 2; brief §4.3, the dimension table of LTwinsHalt's dstuck conjunct, rows A4 and
+   A13): A dstuck CALL REACHED ONLY ON A RETRY PASS, WHERE pdfTeX's OWN DECISION HALTS INSIDE THE SPAN. §R (a)
+   and (c)-(e) reach their dstuck call on a confirming pass, and no earlier toy reaches one only on a retry pass
+   (the loop's next pass after a failing one, lr_retry), so the conjunct asked on the first and the confirming
+   passes only made no sentinel false. Rrp: the call family whose own decision halts inside the span at every
+   call (rp_own None; rp_hout: rc 1, err_rp, the aux file written) and whose dout gives no outcome; Krp: Post to
+   the call and there that halt, a treatment that decides dl (§R (a)'s Z...\begin{document}L) KNotReady 1 false
+   (krp_treatment, krp_decides). On dl the first pass starts from no file and fails, writing the aux file
+   (dsr_pass1), so the loop's second pass, a RETRY pass, starts from it (dsr_runs), and its call, which pdfTeX's
+   own steps reach (dsr_reach), is dstuck (dsr_at_call: ct_dstuck's version 18 disjunct, dl's byte 76 on a pass
+   whose files are not empty); no configuration of the first pass is dstuck (dsr_first_clean), every pdfTeX_L
+   pass of dl fails (dsr_lpass), so no protocol run has a confirming pass (dsr_no_confirm), and every outcome of
+   a call is a halt inside its span (dsr_cout_halt, dsr_own_halt). No PASS lists dl (dsr_no_pass, from
+   LTwinsHalt and kpass_of_lruns directly). WEAKENINGS, the conjunct asked on the first and the confirming passes
+   only (wretry), on a pass some pdfTeX_L run of which compiles only (wcompile), or at calls whose own outcome is
+   a return only (wownret): Krp meets every other conjunct of the PASS on [dl] (dsr_weak), so dsr_no_pass's
+   statement is then false [M: ~/.cache/lp-ai0c/v20/coq/plants/wcompile, wownret, with their probes; for wretry,
+   which names LRunsAs and so cannot be planted into LTwinsHalt, the definitional probe
+   ~/.cache/lp-ai0c/v20/coq/probes/RetryProbe20.v]. *)
+
+Definition rp_own (_ : io) : option bool := None.
+Definition rp_hout (x : io) : Z * state := (1, hst 1 false [aux1] x).
+Definition rp_cont (_ : bool) (_ : io) : option (Z * state) := None.
+Definition rp_pout (_ : bool) (_ : io) : option (Z * state) := None.
+Definition rp_ret (_ : io) (_ : bool) : Prop := False.
+Definition rp_halt (_ : io) (_ : Z) (_ : state) : Prop := False.
+
+Definition Rrp : Resumable := Rc rp_own rp_hout rp_cont rp_pout rp_ret rp_halt.
+Definition Erp : Engine := Ec (ct_fin rp_own rp_hout rp_cont rp_pout).
+
+Definition err_rp : ErrInfo := mkErr [1] [] None.
+
+Lemma rp_own_halts : ct_own_halts rp_own rp_cont rp_pout.
+Proof. intros x b H. discriminate H. Qed.
+
+Lemma rp_ai7 : ai7_agrees_stmt Erp Rrp.
+Proof. exact (ct_ai7 _ _ _ _ _ _ rp_own_halts). Qed.
+
+(* the kernel: Post to the call, where pdfTeX's own decision halts inside the span (rc 1, err_rp) *)
+Definition Krp : Kernel Lsplit Rrp :=
+  mkKernel Lsplit Rrp nat unit nat nat unit unit Doc unit unit
+    kparse (fun _ => tt) (fun _ _ => Some 1%nat)
+    (fun _ w => w) (fun _ => tt)
+    (fun _ a => CutSeg (mkSeg a []))
+    [(mkKey 1%nat [], [(tt, Post 2%nat (fun _ => []))]);
+     (mkKey 2%nat [], [(tt, Ends 1 false (Some err_rp) 0%nat)])]
+    (fun _ _ => true) Nat.eqb (fun _ _ _ => Some true)
+    (fun _ dl => match dl with [] => true | _ :: _ => false end)
+    (fun _ => 1%nat) (fun _ => []) (fun _ => None) (fun _ => []) 10%nat
+    (fun a c => sc_pc c = a)
+    (fun _ _ => True) (fun _ _ _ => True)
+    (fun _ _ _ => True)
+    (fun _ u c => sg_args u = [] /\ sc_pc c = sg_kind u)
+    (fun _ _ _ _ => False)
+    (fun d _ c => BodyStart Lsplit Rrp d c)
+    (fun d => mkInst (e_rev Erp) (io_char_signed (w_doc_io Wtoy d))
+                     (w_tree_digest Wtoy (w_doc_io Wtoy d)) fs_exact)
+    (fun _ _ => None).
+
+Lemma krp_decides : decide_doc Lsplit Rrp Krp dl = KNotReady 1 false (Some err_rp).
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma krp_obligations : Obligations Erp Oh Wtoy Lsplit Rrp Krp.
+Proof.
+  constructor.
+  - exact (ct_fuel _ _ _ _).
+  - exact rp_ai7.
+  - exact (ct_lev _ _ _ _ _ _).
+  - intros key cs Hin. destruct Hin as [Heq|[Heq|[]]]; injection Heq as <- <-;
+      intros B u c ph r Hsk _ Hpc _ [Hargs Hocc] [pre [g [post [Hcs [Hgm Hpre]]]]];
+      apply Nat.eqb_eq in Hsk; cbn in Hsk, Hpc; rewrite <- Hsk in Hocc;
+      destruct c as [pc bit l co x]; cbn in Hocc, Hpc; subst pc; subst ph;
+      (destruct pre as [|e1 pre]; cbn in Hcs; [|destruct pre; discriminate]);
+      injection Hcs as <- <- _; cbn.
+    + intros _ _. exists (mkSC 2 false l co x). split; [|split; [apply ct_hist|split]].
+      * apply until_one; [split; [apply ct_hist|intros g' pk en []]|reflexivity|].
+        right; right; right; right. exists DLine. reflexivity.
+      * intros g' pk en [].
+      * reflexivity.
+    + exists (hst 1 false [aux1] x). split; [|split; [reflexivity|split; [reflexivity|exact I]]].
+      apply hb_now; [exact I|reflexivity].
+  - intros a key c _ _. unfold KeyHolds. apply Forall_forall. intros. exact I.
+  - intros g a u bb B Hge c _ _ _. injection Hge as <-. cbn. split; intros _; [reflexivity|exact I].
+  - intros B a c Hpc _. cbn. split; [reflexivity|exact Hpc].
+  - intros a c _. split; [intros d H; discriminate|intros d []].
+  - intros B u c c' [].
+  - intros a c _. eexists. split; reflexivity.
+  - intros a dl c Hcap _. destruct dl; [|discriminate].
+    split; [intros g lim []|intros g pk en []].
+  - intros d cfg B f fs a Hp Hgf Ha0. destruct (kparse_some _ _ _ Hp) as [-> [bl [bc E]]].
+    injection Ha0 as <-. exists (mkSC 1 false bl bc (pass_io Wtoy d fs)). split.
+    + exact (ct_a0_until _ _ _ _ _ _ d fs bl bc E).
+    + split; [left; exists 0, bl, bc, 0, [], None; split; reflexivity|].
+      split; [apply ct_hist|]. reflexivity.
+  - intros d cfg B _. exact I.
+  - intros d cfg B H. destruct (kparse_some _ _ _ H) as [-> _]. repeat split.
+Qed.
+
+Lemma krp_design : DesignRequirements Wtoy Lsplit Rrp Krp.
+Proof.
+  constructor.
+  - intros av l s1 s2 _. split; intros _; exact I.
+  - intros B [k args] c a _ _ [Hargs _] i arg Hn. cbn in Hargs, Hn. subst args.
+    destruct i; discriminate.
+  - intros a c _ cid cv [].
+  - split.
+    + intros B u c c' _. split; [intros []|]. intros H.
+      destruct c' as [[|[|[|[|[|pc]]]]] b l co x]; cbn in H; discriminate.
+    + intros a c _ _. split; reflexivity.
+  - intros d fs. reflexivity.
+  - apply dec_segments_of_closed13; intros; split; reflexivity.
+  - intros B u c c' _ [].
+Qed.
+
+(* dout gives no outcome: CallsCovered holds of every kernel case *)
+Lemma krp_calls : forall lg, CallsCovered Oh Lsplit Rrp lg (LReached Wtoy Lsplit Rrp lg) Krp.
+Proof.
+  intros lg B ph c u cs r o _ _ _ _ _ _ Hd.
+  destruct (ct_doutD _ _ _ _ _ _ lg _ o Hd) as [_ Ho]. destruct o as [c'|rc st]; [|destruct Ho].
+  destruct Ho as [_ []].
+Qed.
+
+Theorem krp_treatment : forall lg,
+  Treatment Erp Oh Wtoy Lsplit Rrp lg (LReached Wtoy Lsplit Rrp lg) (clos_refl_sym_trans SC (twinD Lsplit Rrp lg)) Krp.
+Proof.
+  intros lg. split; [exact krp_obligations|]. split; [exact krp_design|].
+  split; [intros d cfg B f fs a c Hp _ _ H; exact (ct_kparse_pinned _ _ _ _ _ _ d cfg B fs c Hp H)|].
+  split; [intros a; apply ct_closed; intros c c' H1 _ _ _ _ Hp; congruence|].
+  split; [intros B u; apply ct_closed; intros c c' H1 _ _ _ _ [Ha Hp]; split; congruence|].
+  split; [intros key cs _; apply ct_closed; intros c c' _ _ _ _ _ _;
+          unfold KeyHolds; apply Forall_forall; intros; exact I|].
+  split; [intros d cfg B f fs a c Hp _ _ H; exact (ct_kparse_after _ _ _ _ _ _ d cfg B fs c Hp H)|].
+  exact (krp_calls lg).
+Qed.
+
+(* pdfTeX's own first pass of dl, from no file, fails (rc 1) and writes the aux file *)
+Lemma dsr_pass1 : Pass Erp Oh Wtoy dl (io_fs (w_doc_io Wtoy dl)) (PO 1 false (Some err_rp) [aux1]).
+Proof.
+  exists 3%nat, 1, (hst 1 false [aux1] (pass_io Wtoy dl [])). split; reflexivity.
+Qed.
+
+(* so the loop's second pass, a RETRY pass, starts from the aux file *)
+Lemma dsr_runs : forall lg, LRunsAs Oh Wtoy Lsplit Rrp lg dl (RLoop 1) [aux1].
+Proof.
+  intros lg. eapply llp_next with (rc := 1); [apply llp_first| |discriminate|unfold max_passes; lia].
+  exact (pass_lpass Erp Oh Wtoy Lsplit Rrp lg rp_ai7 dl _ _ dsr_pass1).
+Qed.
+
+Lemma dsr_reach : Reach Rrp (start Rrp xl) (mkSC 2 false 1 17 xl).
+Proof. exact (ct_reach_call rp_own rp_hout rp_cont rp_pout rp_ret rp_halt dl [aux1] 1 17 pos_dl). Qed.
+
+Lemma dsr_at_call : forall lg, dstuck Rrp lg (mkSC 2 false 1 17 xl).
+Proof. intros lg. split; [reflexivity|right; split; [reflexivity|discriminate]]. Qed.
+
+(* every pdfTeX_L pass of dl fails: the protocol has no confirming pass *)
+Lemma dsr_lpass : forall lg fs po, LPass Oh Wtoy Lsplit Rrp lg dl fs po ->
+  po = PO 1 false (Some err_rp) [aux1].
+Proof.
+  intros lg fs po H.
+  destruct (ct_lpass rp_own rp_hout rp_cont rp_pout rp_ret rp_halt Oh lg dl fs po H)
+    as (rc & st & -> & [[_ Ho]|[[]|[(b & [Hb|[]] & _)|(b & [Hb|[]] & _)]]]); [|discriminate Hb|discriminate Hb].
+  unfold rp_hout in Ho. injection Ho as <- <-. reflexivity.
+Qed.
+
+Lemma dsr_no_confirm : forall lg fs, ~ LRunsAs Oh Wtoy Lsplit Rrp lg dl RConfirm fs.
+Proof.
+  intros lg fs (k & fs0 & pdf & err & _ & Hp). pose proof (dsr_lpass lg _ _ Hp) as H.
+  discriminate H.
+Qed.
+
+(* no configuration a pdfTeX_L run of dl's first pass reaches is dstuck *)
+Lemma dsr_first_clean : forall lg c,
+  LReach Lsplit Rrp lg (start Rrp (pass_io Wtoy dl (io_fs (w_doc_io Wtoy dl)))) c -> ~ dstuck Rrp lg c.
+Proof.
+  intros lg c Hl. exact (ct_no_dstuck_nofiles rp_own rp_hout rp_cont rp_pout rp_ret rp_halt lg dl c eq_refl Hl).
+Qed.
+
+(* every outcome of a call is a halt inside its span: pdfTeX's own decision halts there *)
+Lemma dsr_cout_halt : forall lg c o, COut Lsplit Rrp lg c o -> exists rc st, o = DHalt rc st.
+Proof.
+  intros lg [pc b l co x] o [[k [Hk Ho]]|Hd].
+  - destruct pc as [|[|[|pc]]]; cbn in Hk; try discriminate. injection Hk as <-.
+    destruct o as [c'|rc st]; [|exists rc, st; reflexivity].
+    inversion Ho as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp _]; subst; cbn in Hs; discriminate.
+  - destruct (ct_doutD rp_own rp_hout rp_cont rp_pout rp_ret rp_halt lg _ o Hd) as [_ Ho].
+    destruct o as [c'|rc st]; [destruct Ho as [_ []]|destruct Ho].
+Qed.
+
+Lemma dsr_own_halt : forall lg, COut Lsplit Rrp lg (mkSC 2 false 1 17 xl) (DHalt 1 (hst 1 false [aux1] xl)).
+Proof. intros lg. left. exists DLine. split; [reflexivity|]. apply hb_now; [exact I|reflexivity]. Qed.
+
+(* THE SENTINEL *)
+Theorem dsr_no_pass : forall lg Inv same_obs battery members, In dl members ->
+  ~ ai0c_pass_stmt Erp Oh Wtoy Lsplit Rrp lg Inv same_obs battery members.
+Proof.
+  intros lg Inv same_obs battery members Hin [Ha [K [HT [_ Hm]]]].
+  rewrite Forall_forall in Hm. destruct (Hm dl Hin) as [_ [Ht Ho]].
+  pose proof (kpass_of_lruns Erp Oh Wtoy Lsplit Rrp lg Inv same_obs K dl Ha HT Ho _ _ (dsr_runs lg)) as Hk.
+  exact (proj2 (Ht _ Hk _ (reach_lreach Lsplit Rrp lg _ _ dsr_reach)) (dsr_at_call lg)).
+Qed.
+
+Lemma dsr_reaches_body : ReachesBody Wtoy Lsplit Rrp Krp dl.
+Proof.
+  split.
+  - exists (mkSC 1 false 1 17 (pass_io Wtoy dl (io_fs (w_doc_io Wtoy dl)))). split.
+    + eapply reach_step;
+        [exact (proj1 (ct_c1_body_start rp_own rp_hout rp_cont rp_pout rp_ret rp_halt dl _ 1 17 pos_dl))
+        |constructor].
+    + exact (proj2 (ct_c1_body_start rp_own rp_hout rp_cont rp_pout rp_ret rp_halt dl _ 1 17 pos_dl)).
+  - intros fs _. exists (mkSC 1 false 1 17 (pass_io Wtoy dl fs)). split.
+    + eapply reach_step;
+        [exact (proj1 (ct_c1_body_start rp_own rp_hout rp_cont rp_pout rp_ret rp_halt dl fs 1 17 pos_dl))
+        |constructor].
+    + exact (proj2 (ct_c1_body_start rp_own rp_hout rp_cont rp_pout rp_ret rp_halt dl fs 1 17 pos_dl)).
+Qed.
+
+Theorem dsr_weak : forall lg,
+  ObsAdmissible Wtoy Lsplit Rrp lg (LReached Wtoy Lsplit Rrp lg) (clos_refl_sym_trans SC (twinD Lsplit Rrp lg)) /\
+  Treatment Erp Oh Wtoy Lsplit Rrp lg (LReached Wtoy Lsplit Rrp lg) (clos_refl_sym_trans SC (twinD Lsplit Rrp lg)) Krp /\
+  ai0c_no_contradiction_stmt Lsplit Rrp Krp [] /\
+  ReachesBody Wtoy Lsplit Rrp Krp dl /\
+  (forall fs, KPass Lsplit Rrp Krp dl fs ->
+     forall c, LReach Lsplit Rrp lg (start Rrp (pass_io Wtoy dl fs)) c -> Halts Rrp c) /\
+  is_outside (decide_doc Lsplit Rrp Krp dl) = false.
+Proof.
+  intros lg. split; [exact (ct_admissible rp_own rp_hout rp_cont rp_pout rp_ret rp_halt lg)|].
+  split; [exact (krp_treatment lg)|]. split; [intros w []|].
+  split; [exact dsr_reaches_body|]. split.
+  - intros fs _ c Hl. apply (ct_cr_halts rp_own rp_hout rp_cont rp_pout rp_ret rp_halt)
+      with (x := pass_io Wtoy dl fs); [intros x b [Hb|[]]; discriminate Hb|].
+    exact (ct_lreach_cr _ _ _ _ _ _ lg _ _ Hl).
+  - rewrite krp_decides. reflexivity.
 Qed.

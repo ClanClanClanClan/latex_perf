@@ -4,6 +4,9 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 20, PART 2 (review 19, R19K-1, R19P-1, R19P-2 LOW; brief §4): comments only, no statement: FaithfulCause's
+   comment names file_line_error_style's prefix (R19P-2); LTwinsHalt's and DecisionSplit's name Sentinels.v §R (f),
+   §R (g) and §O (g) and the dimension tables in Sentinels.v's header (R19P-1, R19K-1).
    VERSION 19 (review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; C R19D-1, C R19D-5): comments only, no statement.
    VERSION 18, PART 2 (review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-2, R17K-3, R17P-2..4; brief §3, §4):
    no statement here changes. LTwinsHalt's dstuck conjunct is now refused on EVERY pass of every pdfTeX_L protocol
@@ -600,8 +603,20 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
    "!bb|", the first '!' line, the error's "! Undefined control sequence." l.19; the tracing case
    [M: ~/.cache/lp-ai0c/v18/wording/bang/]: plain b.log's first '!' line l.11, "!hh !ii ...", the
    error l.19; LaTeX main.log's l.52 and l.97. first_error_block's rule returns the line that is
-   no error's in each. The model's e, which DecisionSplit compares, is not touched: only the
-   cause corollary is vacuous on such documents. *)
+   no error's in each. AND THE ERROR'S OWN LINE NEED NOT START WITH '!' (version 20, part 2; review 19,
+   R19P-2): print_err (pdftex.web l.1887-1889) prints print_nl("! ") and its message, and web2c's tex.ch
+   prints print_file_line instead where file_line_error_style_p holds (l.808-810, its change of l.806), which
+   -file-line-error (one of 15c59737's _oracle.py GRADED_FLAGS, l.655) or the installation's
+   file_line_error_style sets; print_file_line prints "<file>:<line>: " where a named source file is open and
+   print_nl("! ") only where none is (tex.ch l.4655-4669). So print_err has exactly those two forms, and under
+   the second first_error_block returns no line, or a '!' line that is no error's, even where nothing
+   precedes the error. Measured [M: ~/.cache/lp-ai0c/v20/coq/tex/fle/, plain pdftex -interaction=nonstopmode
+   -halt-on-error -file-line-error, rc 1 each; feb.txt, 15c59737's first_error_block run on each log]: fle.tex
+   (hello, \undefinedcs, \bye): no line of fle.log starts with '!' (l.8 "./fle.tex:2: Undefined control
+   sequence.", l.17 the fatal-error line with the same prefix), and first_error_block returns ''; nobye.tex
+   (hello, no \bye): the error is raised after the file has closed, so l.8 is "! Emergency stop."; ctl.tex,
+   fle.tex run without the flag: l.7 "! Undefined control sequence.". The model's e, which DecisionSplit
+   compares, is not touched: only the cause corollary is vacuous on such documents. *)
 Definition FaithfulCause (E : Engine) (O : Observation) (W : World) (inst : Installation)
     (oracle_cause : Doc -> option ErrInfo -> Prop) : Prop :=
   forall d, Installed E W inst d ->
@@ -3983,7 +3998,12 @@ Definition Treatment (K : Kernel L R) : Prop :=
    statements those weakenings make false (dsl_weak, dsj_weak; ~/.cache/lp-ai0c/v18/coq/probes/).
    VERSION 19, PART 2 (review 18, R18C-6): and at §R (c)'s dsjl_no_pass (a later pass AND a jump:
    the conjunct asked of the first pass OR of pdfTeX's own path, wunion) and §R (d)'s dsj2_no_pass
-   (two jumps: the conjunct asked after at most one, wjump1) [M: ~/.cache/lp-ai0c/v19/coq/probes/]. *)
+   (two jumps: the conjunct asked after at most one, wjump1) [M: ~/.cache/lp-ai0c/v19/coq/probes/].
+   VERSION 20, PART 2 (review 19, R19P-1): and at §R (f)'s dsk_no_pass (a dstuck call of every decision
+   kind: the conjunct asked only off page-builder calls, wnoD2, or off vsplit calls, wnoD3) and §R (g)'s
+   dsr_no_pass (a dstuck call reached only on a retry pass, where pdfTeX's own decision halts inside the
+   span: wretry, wcompile, wownret) [M: ~/.cache/lp-ai0c/v20/coq/plants/, probes/]; this conjunct's
+   dimension table is Sentinels.v's header, (A). *)
 Definition LTwinsHalt (K : Kernel L R) (d : Doc) : Prop :=
   forall fs, KPass K d fs ->
     forall c, LReach L R lg (start R (pass_io W d fs)) c -> Halts c /\ ~ dstuck R lg c.
@@ -4142,7 +4162,10 @@ Definition NoCapOut (o : DOut (conf R)) : Prop :=
    first error, which is a later pass's (version 16's nocap_graded is restated for the confirming
    role, where the split pass is the graded pass: Proofs.v, nocap_graded_confirm). A document
    whose only splits carry such an error on their split pass is GRAY (Sentinels.v §O; §O (b),
-   cap2_no_split, the two-pass case). *)
+   cap2_no_split, the two-pass case). VERSION 20, PART 2 (review 19, R19K-1): the overflow on the split
+   pass AFTER the span's return (SplitPass's DRet case; review 15's ao70) has its sentinel too, Sentinels.v
+   §O (g), ao_no_split, which that case made False makes false; this conjunct's dimension table is
+   Sentinels.v's header, (B). *)
 Definition DecisionSplit (d : Doc) : Prop :=
   exists ro fs c o o', LRunsAs d ro fs /\ LReach L R lg (start R (pass_io W d fs)) c /\
     COut L R lg c o /\ COut L R lg c o' /\

@@ -380,6 +380,7 @@ AI0c.Sentinels.CR
 AI0c.Sentinels.CR2
 AI0c.Sentinels.CR2la
 AI0c.Sentinels.DesignRequirementsW
+AI0c.Sentinels.Eao
 AI0c.Sentinels.Ec
 AI0c.Sentinels.Ec2
 AI0c.Sentinels.Ecm
@@ -392,6 +393,7 @@ AI0c.Sentinels.Erc
 AI0c.Sentinels.Erg
 AI0c.Sentinels.Erg2
 AI0c.Sentinels.Ergl
+AI0c.Sentinels.Erp
 AI0c.Sentinels.Erty
 AI0c.Sentinels.Esa
 AI0c.Sentinels.Est
@@ -410,6 +412,7 @@ AI0c.Sentinels.K2j
 AI0c.Sentinels.K2jla
 AI0c.Sentinels.Kcm
 AI0c.Sentinels.Ke
+AI0c.Sentinels.Kgk
 AI0c.Sentinels.Khl
 AI0c.Sentinels.Khv
 AI0c.Sentinels.Khx
@@ -425,6 +428,7 @@ AI0c.Sentinels.Krc
 AI0c.Sentinels.Krc14
 AI0c.Sentinels.Krg
 AI0c.Sentinels.Krg2
+AI0c.Sentinels.Krp
 AI0c.Sentinels.Krty
 AI0c.Sentinels.Ksa
 AI0c.Sentinels.L2
@@ -448,12 +452,14 @@ AI0c.Sentinels.Osave
 AI0c.Sentinels.PageSplit11
 AI0c.Sentinels.R2j
 AI0c.Sentinels.R2jla
+AI0c.Sentinels.Rao
 AI0c.Sentinels.Rb
 AI0c.Sentinels.Rc
 AI0c.Sentinels.Rc2
 AI0c.Sentinels.Rcm
 AI0c.Sentinels.Re
 AI0c.Sentinels.RetBit
+AI0c.Sentinels.Rgk
 AI0c.Sentinels.Rh
 AI0c.Sentinels.Rhl
 AI0c.Sentinels.Rj
@@ -470,6 +476,7 @@ AI0c.Sentinels.Rr
 AI0c.Sentinels.Rrc
 AI0c.Sentinels.Rrg
 AI0c.Sentinels.Rrg2
+AI0c.Sentinels.Rrp
 AI0c.Sentinels.Rrty
 AI0c.Sentinels.Rsa
 AI0c.Sentinels.Rst
@@ -481,6 +488,12 @@ AI0c.Sentinels.ai0c_killW_stmt
 AI0c.Sentinels.ai0c_kill_stmt11
 AI0c.Sentinels.ai0c_passW_stmt
 AI0c.Sentinels.ai0c_pass_stmt11
+AI0c.Sentinels.ao_cont
+AI0c.Sentinels.ao_halt
+AI0c.Sentinels.ao_hout
+AI0c.Sentinels.ao_own
+AI0c.Sentinels.ao_pout
+AI0c.Sentinels.ao_ret
 AI0c.Sentinels.args_scannedW_stmt
 AI0c.Sentinels.aux1
 AI0c.Sentinels.aux_ok
@@ -527,6 +540,7 @@ AI0c.Sentinels.ds
 AI0c.Sentinels.e_store
 AI0c.Sentinels.e_twin
 AI0c.Sentinels.err2
+AI0c.Sentinels.err_rp
 AI0c.Sentinels.estep
 AI0c.Sentinels.files_lo
 AI0c.Sentinels.fs1
@@ -567,6 +581,8 @@ AI0c.Sentinels.lp_pout
 AI0c.Sentinels.lp_ret
 AI0c.Sentinels.lp_tagf
 AI0c.Sentinels.lstep
+AI0c.Sentinels.oaoA
+AI0c.Sentinels.oaoB
 AI0c.Sentinels.obs_wide
 AI0c.Sentinels.olpA
 AI0c.Sentinels.olpB
@@ -608,6 +624,12 @@ AI0c.Sentinels.room_fle_msg
 AI0c.Sentinels.room_msg
 AI0c.Sentinels.room_nldot_msg
 AI0c.Sentinels.room_nlo_msg
+AI0c.Sentinels.rp_cont
+AI0c.Sentinels.rp_halt
+AI0c.Sentinels.rp_hout
+AI0c.Sentinels.rp_own
+AI0c.Sentinels.rp_pout
+AI0c.Sentinels.rp_ret
 AI0c.Sentinels.rstep
 AI0c.Sentinels.rty_cont
 AI0c.Sentinels.rty_halt

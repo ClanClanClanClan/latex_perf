@@ -152,6 +152,31 @@
 # and each of the 26 out lines gets a capn Example that its message line, with "=1].", is NOT CapErr,
 # under any context and line, by one tactic that names no capacity (a CapErr widened by an out name
 # failed none of version 18's Examples).
+# Version 19, part 3 (the design checks of parts 1 and 2): (B R19D-1 MEDIUM) THE TREE'S OWN CODE IS BUILD CODE.
+# gen_loop_table.py (which runs oracle_excerpt.py's body), twin/gscan.py, twin/precision_check.py and
+# mutants/mutants.sh run inside the build as build.sh does, with its rights: the manifest names their bytes, and
+# a reader who trusts a commit's build.sh trusts these as well; while one runs it can do anything build.sh can,
+# so no check after it vouches for what it did. Version 19's parts 1 and 2 ran gen_loop_table.py, and so the
+# excerpt's code, BEFORE the excerpt's provenance check (the excerpt was compared with OREV's text after it had
+# run): a committed excerpt that rewrote itself to OREV's text, appended a file-writing command to the fresh
+# copy of Proofs.v and left a daemon that restored both after the compile built ALL OK, in a checkout and in a
+# copy built by the reader's protocol, with its file written (the check's xswap). Now: where git sees OREV the
+# excerpt is compared with OREV's text BEFORE anything runs it (a committed excerpt that is not OREV's fails
+# before its first line runs; gen_loop_table.py --extract, build code, reads OREV's text and does not run the
+# excerpt), and where git does not see OREV the excerpt runs unchecked, as build code, and the last line says
+# so; each tree program runs in a process group of its own, and the build fails if a member of the group outlives
+# it (a belt: a process that leaves its group is build code's own doing); once every tree program before stage 1
+# has run, every source and every fresh copy must still have its printed sha256 and the manifest, computed again,
+# must be unchanged, so stage 1's belts, which read the sources here, read the bytes stage 0 compiles; and each
+# fresh copy is hashed again immediately before and after its compile and must be its manifest entry's bytes.
+# (B R19D-2 LOW) the token check reads each word as zsh joins and expands it: a pattern or brace word in command
+# position that could name a Coq executable, and a quoted word whose joined value holds a command line naming one,
+# are refused (the header of the check, below). (C R19D-1 MEDIUM) each capm Example is quantified over the PREFIX
+# and the NEW-LINE CHARACTER too, and one capr Example states the room form CapErr on every axis: version 19's
+# part 2 fixed the prefix at "! " and nl at None, so a CapErr narrowed to context-free errors under any other
+# prefix (file_line_error_style's "<file>:<line>: ") failed no statement. (C R19D-4 LOW) capn ties each out name
+# at the tail "=1]." under the prefix "! " only: a CapErr widened by an out name for other tails is refused only
+# by proof shapes and Check.v's CapErr_eq pin (the conservative direction: CapErr enters only through NoCapOut).
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -235,7 +260,7 @@ cclw=$HOME/.opam/l0-testing/lib/coq-core
 (( ${#ccl} == 1 )) && [[ ${ccl[1]:A} == "${cclw:A}" ]] \
   || { print -rl -- ${(M)${(f)cfg}:#COQCORELIB=*}; echo "FAIL: coqc -config's COQCORELIB is not the opam switch's lib/coq-core"; exit 1; }
 [[ ${(j: :)cnd} == no ]] || { echo "FAIL: coqc -config's COQ_NATIVE_COMPILER_DEFAULT is ${(j: :)cnd}, not no"; exit 1; }
-echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved); coqc -config: COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
+echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
 # Version 18 (review 17, R17C-3): THE TOKEN CHECK. Version 17's rc test (below) compiles its own file
 # with -q, so it sees no rc whatever another call does, and nothing checked the other calls (review
 # 17's rcq: stage 0's compile without -q read a planted .coqrc, and the log still said "-q on every
@@ -269,6 +294,20 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # string that BEGINS with a Coq executable's name and white space (`zsh -c "coqc x.v"`, `print -r -- "coqc
 # x.v" | zsh`), a command line another shell or eval could run. What it still cannot see: a variable, eval,
 # or another program's own string (`perl -e 'system qq(...)'`, the probe p_perlsys).
+# Version 19, part 3 (B R19D-2 LOW): zsh also EXPANDS a word before it runs it: an unquoted pattern (`?`, `*`,
+# `[...]`, `(...|...)`, extendedglob's `#`, `^`, `~`) or brace (`{q,q}`, `{1..3}`) made `<dir>/co?c x.v`,
+# `co[q]c`, `co*c`, `coq(c|)` and `co{q,q}c` run coqc, and another shell runs a string whose quoted pieces zsh
+# JOINS (`zsh -fc 'coq''c x.v'`, `"co""qc x.v"`, `print -r -- 'coq''c x.v' | zsh`): the check passed all ten
+# (the design check's forms) and `zsh -fc 'cd . && coqc x.v'` [M: ~/.cache/lp-ai0c/v19/audit/qc/, probes.head.out].
+# So it reads each word as zsh joins it (up to an unquoted blank or ; & | < >; a blank inside ${...} splits none)
+# and REFUSES: a word in command position holding such a pattern character or brace whose last path component's
+# pattern, every expansion read as any text, could match a Coq executable's name; and a word holding a quote whose
+# value (quotes and backslashes removed, a $(...) left out) names a Coq executable as a whole command word where a
+# command begins in that value (its start, or after ; & | ( { ! or a newline), unless the value is the bare name
+# (a mention). On the 106 probes it misses none [M: probes.new.out]; it also refuses four that zsh does not run
+# (a quote zsh reads as literal, and `coq[c] x.v`, which runs only where a file coqc is in the working
+# directory). What it cannot see: a variable, eval, another program's own string, and a pattern or brace word
+# that is not in command position (an argument xargs or find -exec would run), each another program's string.
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
 # qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints
@@ -286,7 +325,7 @@ my $pre_ok = sub {  # is the command position after this text (a line's start up
 my ($nc, $nk, $nm, @bad) = (0, 0, 0);
 for my $f (@ARGV) {
   open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
-  my $n = length $s; my @x = ('c') x $n;   # c code, q quoted, m comment, h here-document body
+  my $n = length $s; my @x = ('c') x $n; my @inb;   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
   my @st = (['top', 0]); my @pend; my $i = 0;
   while ($i < $n) {
     my $c = substr($s, $i, 1); my $two = substr($s, $i, 2); my $k = $st[-1][0];
@@ -305,7 +344,7 @@ for my $f (@ARGV) {
       @pend = (); next;
     }
     if ($k eq 'top' || $k eq 'par' || $k eq 'brc') {
-      $x[$i] = 'c';
+      $x[$i] = 'c'; $inb[$i] = 1 if $k eq 'brc';
       # version 19 (B R18D-4; version 18 part 3's rule, verified): zsh starts no comment at a `#` right after
       # `(` or `|` (the glob flags `(#i)`, `(a|#b)` in [[ ]]): such a `#` is refused, not read
       if ($k ne 'brc' && $c eq '#' && $i > 0 && substr($s, $i - 1, 1) =~ /[(|]/) {
@@ -405,6 +444,80 @@ for my $f (@ARGV) {
     next unless $dw =~ /\A$X\z/;
     my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
     push @bad, "$f:" . $lnof->($l) . ": a Coq executable's name spelled through quoting or a backslash in command position: $word" if $pre_ok->(substr($sk, $bol, $l - $bol));
+  }
+  # version 19, part 3 (B R19D-2 LOW): zsh EXPANDS an unquoted pattern (? * [...] (...) and extendedglob's # ^ ~)
+  # or brace ({a,b}, {1..3}) in a word, so `<dir>/co?c x.v`, `co[q]c`, `coq(c|)`, `co*c` and `co{q,q}c` in command
+  # position run coqc although no word spells it; and another shell (`zsh -fc`, a pipe into zsh) runs a string
+  # whose quoted pieces zsh JOINS into one word (`'coq''c x.v'`, `"co""qc x.v"`), or that names coqc after `&&`,
+  # `;` or a newline (`'cd x && coqc x.v'`). So each word is read as zsh joins it (quoted pieces and their
+  # unquoted neighbours, up to an unquoted blank or ; & | < >), with the help of its value (quotes and backslashes
+  # removed; every $name, ${...}, $(...) read as any text): a word in command position holding such a pattern
+  # character or brace whose pattern could match a Coq executable's name, or a path ending in one, is refused; and
+  # a word holding a quote whose value names a Coq executable where a command begins IN that value (its start, or
+  # after ; & | ( { ! or a newline, as the command-position test reads a line), unless the value is the bare name
+  # alone (a mention: `whereok "coqc"`, `for t in "coqc" "coqchk"`), is refused. A $(...) inside is code, which
+  # the scan below reads, and is left out of the value.
+  my @XN = map { my $b = $_; ($b, "$b.byte", "$b.opt") } map { 'co' . 'q' . $_ } qw(c chk top idetop worker native dep workmgr);
+  my $wval = sub {   # (value, pattern regex, has an unquoted pattern character or brace)
+    my $w = shift; my ($v, $gl, $k, $L, @rp) = ('', 0, 0, length $w);   # @rp: the pattern's pieces, a '/' alone
+    my $close = sub { my ($o, $c, $at) = @_; my $d = 0;   # the index of the bracket closing the one at $at
+      for (my $q = $at; $q < $L; $q++) { my $ch = substr($w, $q, 1);
+        if ($ch eq '\\') { $q++; next }
+        if ($ch eq $o) { $d++ } elsif ($ch eq $c) { $d--; return $q if $d == 0 } }
+      return -1 };
+    my $dollar = sub {   # at a $: skip the expansion, return its end (exclusive)
+      my $q = shift; my $nx = substr($w, $q + 1, 1);
+      if ($nx eq '(' || $nx eq '{' || $nx eq '[') { my $e = $close->($nx, $nx eq '(' ? ')' : $nx eq '{' ? '}' : ']', $q + 1); return $e < 0 ? $L : $e + 1 }
+      if ($nx =~ /[A-Za-z_]/) { my $e = $q + 1; $e++ while $e < $L && substr($w, $e, 1) =~ /[A-Za-z0-9_]/; return $e }
+      return $q + ($nx =~ /[0-9#?\$!@*_-]/ ? 2 : 1) };
+    while ($k < $L) {
+      my $ch = substr($w, $k, 1);
+      if ($ch eq "'") { my $e = index($w, "'", $k + 1); $e = $L if $e < 0; my $t = substr($w, $k + 1, $e - $k - 1); $v .= $t; push @rp, map { $_ eq '/' ? '/' : quotemeta } split //, $t; $k = $e + 1; next }
+      if ($ch eq '"') {
+        $k++;
+        while ($k < $L && substr($w, $k, 1) ne '"') {
+          my $c2 = substr($w, $k, 1);
+          if ($c2 eq '\\') { my $t = substr($w, $k + 1, 1); if ($t =~ /[\$`"\\\n]/) { $v .= $t; push @rp, $t eq "/" ? "/" : quotemeta $t } else { $v .= "\\$t"; push @rp, quotemeta "\\$t" } $k += 2; next }
+          if ($c2 eq '$') { my $e = $dollar->($k); $v .= "\x01"; push @rp, '.*'; $k = $e; next }
+          $v .= $c2; push @rp, $c2 eq '/' ? '/' : quotemeta $c2; $k++;
+        }
+        $k++; next;
+      }
+      if ($ch eq '\\') { my $t = substr($w, $k + 1, 1); $v .= $t; push @rp, map { $_ eq '/' ? '/' : quotemeta } split //, $t; $k += 2; next }
+      if ($ch eq '$') { my $e = $dollar->($k); $v .= "\x01"; push @rp, '.*'; $k = $e; next }
+      if ($ch eq '?') { $v .= $ch; push @rp, '[^/]'; $gl = 1; $k++; next }
+      if ($ch eq '*' || ($ch =~ /[#^~]/)) { $v .= $ch; push @rp, '.*'; $gl = 1; $k++; next }
+      if ($ch eq '[' || $ch eq '(' || $ch eq '{') {
+        my $e = $close->($ch, $ch eq '[' ? ']' : $ch eq '(' ? ')' : '}', $k);
+        if ($e > $k && ($ch ne '{' || substr($w, $k, $e - $k) =~ /,|\.\./)) { $v .= substr($w, $k, $e - $k + 1); push @rp, '.*'; $gl = 1; $k = $e + 1; next }
+        if ($e < 0 && $ch eq "(") { $v .= $ch; push @rp, ".*"; $gl = 1; $k++; next }   # a ( this word does not close: zsh's alternation split at its | (coq(c|))
+      }
+      $v .= $ch; push @rp, $ch eq '/' ? '/' : quotemeta $ch; $k++;
+    }
+    my $ls = -1; for my $i (0 .. $#rp) { $ls = $i if $rp[$i] eq '/' }
+    return ($v, join('', @rp[$ls + 1 .. $#rp]), $gl);   # the pattern of the last path component
+  };
+  my $issep = sub { my $j = shift; $x[$j] eq 'm' || $x[$j] eq 'h' || ($x[$j] eq 'c' && !$inb[$j] && substr($sk, $j, 1) =~ /[\s;&|<>]/) };   # a blank inside ${...} splits no word
+  for (my $j = 0; $j < $n; ) {
+    if ($issep->($j)) { $j++; next }
+    my $l = $j; my $hq = 0; while ($j < $n && !$issep->($j)) { $hq = 1 if $x[$j] eq 'q'; $j++ }
+    my $word = substr($sk, $l, $j - $l);
+    my ($v, $re, $gl) = $wval->($word);
+    my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
+    if ($gl && $word !~ /\A(?:\[\[|\]\]|\(\(?|\)\)?|\{|\}|!)\z/ && $word !~ /\A[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/ && $pre_ok->(substr($sk, $bol, $l - $bol))) {
+      for my $nm (@XN) {
+        if ($nm =~ /\A(?:$re)\z/) { push @bad, "$f:" . $lnof->($l) . ": a word in command position whose pattern or brace expansion could name a Coq executable ($nm), its last path component's pattern: $word"; last }
+      }
+    }
+    if ($hq) {
+      while ($v =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
+        my ($p0, $nm) = ($-[0], $&); next if $v eq $nm;
+        next unless substr($v, $p0 + length $nm, 1) =~ /\A(?:[\s;&|)]|)\z/;   # the name is the whole command word
+        $p0-- while $p0 > 0 && substr($v, $p0 - 1, 1) !~ /[\s;&|(){}!]/;   # the start of the token that holds it
+        (my $b = substr($v, 0, $p0)) =~ s/\A.*\n//s;
+        if ($pre_ok->($b)) { push @bad, "$f:" . $lnof->($l) . ": a quoted word whose value, its quotes joined, holds a command line naming a Coq executable (another shell or eval could run it): " . substr($word, 0, 60); last }
+      }
+    }
   }
   while ($s =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
     push @bad, "$f:" . $lnof->($-[0]) . ": in a here-document body: $&" if $x[$-[0]] eq 'h';
@@ -670,6 +783,34 @@ for e in $mfe; do
   fi
 done
 echo "manifest: ${#mfe} entries (SRCLIST's ${#SRCLIST}, DOCLIST's ${#DOCLIST}, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest $mdig (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)"
+# version 19, part 3 (B R19D-1): each entry's sha256 by its path (the compile loop below checks each fresh copy
+# against it, before and after its compile); bytesok, the re-check of every source, every fresh copy and the whole
+# manifest (once every tree program before stage 1 has run, and at the end); treerun, which runs one of the tree's
+# programs (build code: the header) in a process group of its own, its output to a file, and fails if a member of
+# the group outlives it
+typeset -A msha; for e in $mfe; do ee=(${=e}); msha[${ee[5]}]=${ee[4]}; done
+bytesok() {  # $1 = when (for the FAIL line)
+  local f mo1 rc
+  for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { echo "FAIL: $f changed $1 (its sha256 is not the one printed above)"; exit 1; }; done
+  for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { echo "FAIL: the fresh directory's copy of $f changed $1"; exit 1; }; done
+  mo1=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
+  if (( rc != 0 )) || [[ $mo1 != $mo ]]; then
+    diff <(print -r -- "$mo") <(print -r -- "$mo1") | head -6
+    echo "FAIL: a file the manifest lists changed $1 (rc $rc)"; exit 1
+  fi
+}
+cpok() {  # $1 = a fresh copy, $2 = its path in the manifest, $3 = before or after
+  [[ $(sha256 $1) == ${msha[$2]} ]] || { echo "FAIL: ${1:t}, the copy compiled, is not its manifest entry's bytes $3 its compile"; exit 1; }
+}
+treerun() {  # $1 = the output file, then the command (a tree program)
+  local o=$1 pg rc prc; shift
+  perl -e 'setpgrp(0, 0) or die "setpgrp: $!\n"; exec @ARGV or die "exec: $!\n"' "$@" > $o 2>&1 < /dev/null &
+  pg=$!; wait $pg; rc=$?
+  pgrep -g $pg > $tmpd/treerun.left 2>&1; prc=$?
+  local what=${${(M)@:#*.py}[1]:-$1}   # the tree program's file (the command, python3 -I <file> ...)
+  (( prc == 1 )) || { cat $tmpd/treerun.left | head -3; echo "FAIL: a process of ${what:t}'s group outlived it, or pgrep could not run (pgrep rc $prc): a tree program must leave no process behind"; exit 1; }
+  return $rc
+}
 if [[ $gmode == none ]]; then
   exc+=("the manifest's commit: no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is $mdig, which a commit C certifies if and only if git --git-dir=<its repository> ls-tree -r --full-tree C -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v | shasum -a 256 prints it (the reader's protocol, NOTE.md §5)")
   echo "manifest: NOT CHECKED here: that it is a commit's tree (no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set)"
@@ -753,9 +894,9 @@ fi
 # revision is pinned by its full id OREV; the excerpt's own header names it by the abbreviation OABB,
 # which gen_loop_table.py extracts with and which must resolve here to OREV.
 OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
-python3 -I gen_loop_table.py $tmpd/LoopTable.v >/dev/null \
-  || { echo "FAIL: gen_loop_table.py"; exit 1; }
-cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
+# Version 19, part 3 (B R19D-1 MEDIUM): the excerpt is compared with OREV's text BEFORE anything runs it (parts 1
+# and 2 ran the generator, which runs the excerpt's body, first): gen_loop_table.py --extract reads OREV's
+# _oracle.py through git show and writes the excerpt it holds, without running the committed one
 if $HV cat-file -e "$OREV^{commit}" 2>/dev/null; then
   [[ $($HV rev-parse --verify --quiet "$OABB^{commit}" 2>/dev/null) == $OREV ]] \
     || { echo "FAIL: the abbreviation $OABB does not resolve here to $OREV alone"; exit 1; }
@@ -763,21 +904,25 @@ if $HV cat-file -e "$OREV^{commit}" 2>/dev/null; then
     echo "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
     # gen_loop_table.py runs git show <rev>:scripts/tools/_oracle.py (no textconv by default [M: git 2.55,
     # ~/.cache/lp-ai0c/v19/build/s/textconv/]); GIT_DIR, unset above, points that call alone at AI0C_GIT_DIR
-    GIT_DIR=$AI0C_GIT_DIR python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
-      || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+    GIT_DIR=$AI0C_GIT_DIR treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
+      || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   else
     echo "git: the repository that sees $OREV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
-    python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
-      || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+    treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
+      || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   fi
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
-    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV"; exit 1; }
-  echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code ($OABB, as its header names it, resolves here to that id)"
+    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV (compared before anything runs it)"; exit 1; }
+  oexc="oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code ($OABB, as its header names it, resolves here to that id), compared before the generator ran it"
 else
-  exc+=("the oracle excerpt's provenance: git cannot see $OREV here")
+  exc+=("the oracle excerpt's provenance: git cannot see $OREV here (the excerpt ran unchecked, as build code)")
   echo "git: no repository here sees $OREV"
-  echo "ok LoopTable.v is gen_loop_table.py's output; NOT CHECKED here: that oracle_excerpt.py is the oracle's code"
+  oexc="NOT CHECKED here: that oracle_excerpt.py is the oracle's code (it ran unchecked, as build code)"
 fi
+treerun $tmpd/gen.out python3 -I gen_loop_table.py $tmpd/LoopTable.v \
+  || { cat $tmpd/gen.out | tail -3; echo "FAIL: gen_loop_table.py"; exit 1; }
+cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
+echo "ok LoopTable.v is gen_loop_table.py's output; $oexc"
 # Since version 12 (review 11, R11F-3): G.txt must be what gscan.py makes from pdftex.web,
 # which is not in the repository; twin/pdftex.web.sha256 pins its sha256. Where a file with
 # that sha256 is found ($PDFTEX_WEB, else the spike's source tree, whose absence is not a
@@ -997,11 +1142,16 @@ push @ex, "Example caps_cap_names : AI0c.AI0c.cap_names = [" . join('; ', map { 
 (defined $npre && length $npre && exists $cat{cap_text}) or do { print "no form line's print_nl prefix, or no part:cap_text line\n"; exit 1 };
 # version 19, part 2 (review 18, C R18D-3 = R18C-7, R18K-1): the tail after "=", the context and the line are FREE,
 # as in CapErr's body; and (C R18D-2) each out line's message line, with its own name, is NOT CapErr
-push @ex, "Example capm_$_->[0]_l$_->[1] : forall (rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c.AI0c.CapErr (AI0c.AI0c.mkErr ([" . $bytes->($npre . $cat{cap_text} . $_->[2] . "=") . "] ++ rest) ctx ln). Proof. capm. Qed." for @capl;
+# version 19, part 3 (C R19D-1 MEDIUM): and the PREFIX and the NEW-LINE CHARACTER free too, so a CapErr narrowed on
+# any axis, alone or combined with another (the check's fctx: context-free errors for every prefix but "! "), fails
+# at a statement it makes false; and one capr Example, the room form, likewise
+push @ex, "Example capm_$_->[0]_l$_->[1] : forall (nl : option Z) (pre rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c.AI0c.CapErr (AI0c.AI0c.mkErr (pre ++ AI0c.AI0c.nl_subst nl [" . $bytes->($cat{cap_text} . $_->[2] . "=") . "] ++ rest) ctx ln). Proof. capm. Qed." for @capl;
+(exists $cat{cap_room_text} && exists $cat{cap_room_suffix}) or do { print "no part:cap_room_text or part:cap_room_suffix line\n"; exit 1 };
+push @ex, "Example capr_room : forall (nl : option Z) (pre mid : list Z) (ctx : list (list Z)) (ln : option Z), AI0c.AI0c.CapErr (AI0c.AI0c.mkErr (pre ++ AI0c.AI0c.nl_subst nl [" . $bytes->($cat{cap_room_text}) . "] ++ mid ++ AI0c.AI0c.nl_subst nl [" . $bytes->($cat{cap_room_suffix}) . "]) ctx ln). Proof. capr. Qed.";
 @outl or do { print "no out line\n"; exit 1 };
 push @ex, "Example capn_out_l$_->[0] : forall (ctx : list (list Z)) (ln : option Z), ~ AI0c.AI0c.CapErr (AI0c.AI0c.mkErr [" . $bytes->($npre . $cat{cap_text} . $_->[1] . "=1].") . "] ctx ln). Proof. capn. Qed." for @outl;
 open my $o, '>', $cv or exit 2;
-print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values; version 18 (review 17, R17C-2): each cap_ line's message line is CapErr, by the one tactic capm; version 19, part 2 (review 18, R18C-7, R18K-1): with any tail after its \"=\", any context and any line, and each out line's message line is not CapErr, by the one tactic capn *)\n",
+print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R16T-1): CapErr's byte lists as Coq values; version 18 (review 17, R17C-2): each cap_ line's message line is CapErr, by the one tactic capm; version 19, part 2 (review 18, R18C-7, R18K-1): with any tail after its \"=\", any context and any line, and each out line's message line is not CapErr, by the one tactic capn; version 19, part 3 (C R19D-1): after any prefix and under any new-line character too, and the room form so (capr) *)\n",
   "From Coq Require Import ZArith List Bool.\nFrom AI0c Require AI0c.\nImport ListNotations.\nOpen Scope Z_scope.\n",
   "(* capn's lemmas: Sentinels.v §O (d)'s for save_not_caperr, restated so that CapsV.v Requires AI0c alone *)\n",
   "Fixpoint capn_prefixb (x m : list Z) : bool := match x, m with [], _ => true | a :: x', b :: m' => (a =? b) && capn_prefixb x' m' | _ :: _, [] => false end.\n",
@@ -1015,7 +1165,8 @@ print $o "(* generated by build.sh from twin/caps.txt (version 17; review 16, R1
   "Lemma capn_nl_subst_no10 : forall nl p, existsb (Z.eqb 10) (AI0c.AI0c.nl_subst nl p) = false -> AI0c.AI0c.nl_subst nl p = p.\n",
   "Proof. intros [c|] p H; [|reflexivity]. cbn in *. induction p as [|a p IH]; [reflexivity|]. cbn in H |- *. destruct (a =? c); [discriminate H|apply orb_false_elim in H as [_ H]; rewrite (IH H); reflexivity]. Qed.\n",
   "Ltac capm_pick := (left; reflexivity) + (right; capm_pick).\n",
-  "Ltac capm := let r := fresh \"r\" in let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros r cx lx; exists None, [" . $bytes->($npre) . "]; left; eexists; exists r; split; [cbv [In AI0c.AI0c.cap_names]; capm_pick | reflexivity].\n",
+  "Ltac capm := let nl := fresh \"nl\" in let p := fresh \"p\" in let r := fresh \"r\" in let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros nl p r cx lx; exists nl, p; left; eexists; exists r; split; [cbv [In AI0c.AI0c.cap_names]; capm_pick | reflexivity].\n",
+  "Ltac capr := let nl := fresh \"nl\" in let p := fresh \"p\" in let m := fresh \"m\" in let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros nl p m cx lx; exists nl, p; right; exists m; reflexivity.\n",
   "Ltac capn := let cx := fresh \"cx\" in let lx := fresh \"lx\" in intros cx lx; lazymatch goal with |- ~ AI0c.AI0c.CapErr ?e =>\n",
   "  let Hm := fresh \"Hm\" in let Hb := fresh \"Hb\" in let nl := fresh \"nl\" in let pre := fresh \"pre\" in let nm := fresh \"nm\" in\n",
   "  let rest := fresh \"rest\" in let Hin := fresh \"Hin\" in let Heq := fresh \"Heq\" in let mid := fresh \"mid\" in let Hq := fresh \"Hq\" in\n",
@@ -1054,12 +1205,12 @@ if [[ -f $web && $(sha256 $web) == $wsha ]]; then
   ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.web $tmpd/caps.names.web $web); rc=$?
   (( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc $rc)"; exit 1; }
   echo "ok twin/caps.txt's $ct"
-  gs=$(python3 -I twin/gscan.py $web $tmpd/gscan 2>&1); rc=$?
+  treerun $tmpd/gscan.out python3 -I twin/gscan.py $web $tmpd/gscan; rc=$?; gs=$(<$tmpd/gscan.out)
   (( rc == 0 )) && [[ ${${(f)gs}[-1]} == "RECALL PASS" ]] \
     || { print -r -- "$gs" | tail -3; echo "FAIL: gscan.py's recall check (rc $rc)"; exit 1; }
   cmp -s $tmpd/gscan/G.txt twin/G.txt \
     || { diff twin/G.txt $tmpd/gscan/G.txt | head -5; echo "FAIL: twin/G.txt is not gscan.py's output"; exit 1; }
-  pc=$(python3 -I twin/precision_check.py $web $tmpd/gscan/G.json twin/G.roots $tmpd/gscan/errs.txt 2>&1); rc=$?
+  treerun $tmpd/precision.out python3 -I twin/precision_check.py $web $tmpd/gscan/G.json twin/G.roots $tmpd/gscan/errs.txt; rc=$?; pc=$(<$tmpd/precision.out)
   (( rc == 0 )) && [[ $(print -r -- "$pc" | grep -c ' confirmed, 0 not$') == 2 ]] \
     && [[ $(print -r -- "$pc" | grep -c "^completeness: .*, 0 differences from G.json's closure$") == 1 ]] \
     && [[ $(print -r -- "$pc" | grep -c '^errors: [0-9]* layout routines and [0-9]* input-side routines call ') == 1 ]] \
@@ -1121,6 +1272,12 @@ echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictate
 # §3), like dout; version 17, part 2 (review 17's design checks, R17S-2) prints it as a LIMIT, and
 # (R17S-1 MEDIUM) the continuation's absurd box with it: the class (i) rule stops at the span.
 echo "dstuck: LIMIT (NOTE §5, §6): dstuck (AI0c.v §3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span: a layout whose enclosing \\\\vbox, packed after the call's return, sums past 2^31 sp (an every-breakpoint layout of about 2731 lines at a 12pt \\\\baselineskip, framed, mdframed or a breakable tcolorbox holding a few pages of prose) leaves pdfTeX's own continuation Stuck, so LTwinsHalt fails and the document has no PASS at either legality, GRAY where its own layout compiles (review 17's R17S-1; the owner's item)"
+# Version 19, part 3 (B R19D-1): every tree program before stage 1 has run (gen_loop_table.py, and gscan.py and
+# precision_check.py where pdftex.web is found); what they could change is checked now, before any source text is
+# read: every source and every fresh copy still has its printed sha256 and the manifest is unchanged, so stage 1's
+# belts, which read the sources here, read the very bytes stage 0 compiles
+bytesok "while the tree's programs ran (gen_loop_table.py, gscan.py, precision_check.py)"
+echo "ok after the tree's programs (each in a process group of its own, none left a process behind): the ${#SRCLIST} sources and the fresh directory's ${#csrc} copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes"
 # 1. (Since version 19, brief §2.1: run before stage 0's first coqc, over the sources and h2/coq's three files.)
 #    A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
 #    module-including, notation, hint, class, instance or coercion command in any file,
@@ -1438,8 +1595,10 @@ echo "grep: h2/coq's ${#H2F} files (the PS directory's copies, before stage 0 co
 # Stage 0 (version 19: after stage 1's source-text checks, brief §2.1): h2/coq's three files, compiled in the fresh
 # PS directory
 for f in Syntax Values Interp; do
+  cpok $PSD/$f.v $PH/$f.v before
   ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
-  echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory)"
+  cpok $PSD/$f.v $PH/$f.v after
+  echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory; the copy its manifest entry's bytes before and after)"
 done
 psdok() {  # the fresh PS directory holds only the three pinned files and their compiled forms (version 18:
           # its dot files too, the three .<f>.aux, which version 17's listing left out)
@@ -1459,10 +1618,12 @@ newer() {  # $1 is newer than the build's start (sub-second modification times)
   perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- "$1" $tmpd/start
 }
 for f in $FILES Check; do
+  cpok $AID/$f.v $P/$f.v before
   ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { echo "FAIL $f.v"; exit 1; }
+  cpok $AID/$f.v $P/$f.v after
   [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { echo "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
   newer $AID/$f.vo || { echo "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
-  echo "ok $f.v (compiled in the fresh directory; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
+  echo "ok $f.v (compiled in the fresh directory, the copy its manifest entry's bytes before and after; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
 done
 # and the fresh directory (and the PS directory) now hold exactly the sources and their compiled forms:
 # a command that wrote a file into either fails here (Redirect's .out, Extraction's .ml and .mli, Print
@@ -1839,9 +2000,11 @@ echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pi
 #    the definitions' values as Coq holds them, whatever their source text says or wherever a
 #    comment holds a Definition-shaped line.
 #    Version 19, part 2 (review 18, R18C-7, R18K-1): the capm Examples with a free tail, context and line,
-#    and the capn Examples, one per out line, each of the one fixed form below.
+#    and the capn Examples, one per out line, each of the one fixed form below. Version 19, part 3 (C R19D-1):
+#    capm's prefix and new-line character free too, and the one capr Example, the room form on every axis.
 nce=$(grep -c '^Example caps_' $tmpd/CapsV.v)
-nmx=$(grep -c '^Example capm_cap_[a-z_]*_l[0-9]* : forall (rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr (\[[0-9; ]*\] ++ rest) ctx ln)\. Proof\. capm\. Qed\.$' $tmpd/CapsV.v)
+nmx=$(grep -c '^Example capm_cap_[a-z_]*_l[0-9]* : forall (nl : option Z) (pre rest : list Z) (ctx : list (list Z)) (ln : option Z), AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr (pre ++ AI0c\.AI0c\.nl_subst nl \[[0-9; ]*\] ++ rest) ctx ln)\. Proof\. capm\. Qed\.$' $tmpd/CapsV.v)
+nrx=$(grep -c '^Example capr_room : forall (nl : option Z) (pre mid : list Z) (ctx : list (list Z)) (ln : option Z), AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr (pre ++ AI0c\.AI0c\.nl_subst nl \[[0-9; ]*\] ++ mid ++ AI0c\.AI0c\.nl_subst nl \[[0-9; ]*\]) ctx ln)\. Proof\. capr\. Qed\.$' $tmpd/CapsV.v)
 nnx=$(grep -c '^Example capn_out_l[0-9]* : forall (ctx : list (list Z)) (ln : option Z), ~ AI0c\.AI0c\.CapErr (AI0c\.AI0c\.mkErr \[[0-9; ]*\] ctx ln)\. Proof\. capn\. Qed\.$' $tmpd/CapsV.v)
 nex=$(grep -c '^Example ' $tmpd/CapsV.v); nol=$(grep -c '^out l\.' twin/caps.txt)
 cvo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c CapsV.v 2>&1); rc=$?
@@ -1849,18 +2012,19 @@ if (( rc != 0 )); then
   eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
   print -r -- "$cvo" | grep -v '^Warning' | head -4
-  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names with any tail, context and line: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
+  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names with any prefix, new-line character, tail, context and line: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
+  [[ $who == capr_* ]] && { echo "FAIL: CapErr's body does not read the room form with any prefix, new-line character, middle, context and line: capr does not prove it CapErr (at $who)"; exit 1; }
   [[ $who == capn_* ]] && { echo "FAIL: CapErr's body reads an overflow name twin/caps.txt lists as out: capn does not prove $who's message line not CapErr (at $who)"; exit 1; }
   echo "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
 fi
 [[ -z $cvo ]] || { print -r -- "$cvo" | head -3; echo "FAIL: CapsV.v printed output"; exit 1; }
 (( nce >= 10 )) || { echo "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
 ncl=$(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v)
-(( nmx == ncl && nmx >= 7 && nnx == nol && nnx >= 20 && nex == nce + nmx + nnx )) \
-  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines and $nnx capn Examples for $nol out lines ($nex Examples in all)"; exit 1; }
+(( nmx == ncl && nmx >= 7 && nnx == nol && nnx >= 20 && nrx == 1 && nex == nce + nmx + nnx + nrx )) \
+  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines, $nnx capn Examples for $nol out lines and $nrx capr Examples ($nex Examples in all)"; exit 1; }
 echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $ncl cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
-echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"! TeX capacity exceeded, sorry [<name>=\" followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr"
-echo "caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the $nnx Examples, one per out line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\", with any show_context lines and any line, is not CapErr"
+echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"TeX capacity exceeded, sorry [<name>=\" after ANY prefix, under ANY new-line character, followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr; and by the one tactic capr, the room form \"Font <any bytes> not loaded: Not enough room left.\" on the same axes"
+echo "caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the $nnx Examples, one per out line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\", with any show_context lines and any line, is not CapErr (LIMIT, NOTE §5: each out name is tied at that tail and prefix only, so a CapErr widened by an out name for another tail meets only proof shapes and Check.v's CapErr_eq pin, the conservative direction)"
 
 # 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
 #    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of
@@ -2358,14 +2522,8 @@ if [[ "${(j:/:)here1}" != "${(j:/:)here0}" ]]; then
   for x in ${here0:|here1}; do echo "removed from here during the build: $x"; done
   echo "FAIL: the build changed which files this directory holds"; exit 1
 fi
-for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { echo "FAIL: $f changed during the build (its sha256 is not the one printed above)"; exit 1; }; done
-for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { echo "FAIL: the fresh directory's copy of $f changed during the build"; exit 1; }; done
 # version 19: and every manifest entry, computed again from the same files, is unchanged (the PS directory's copies
-# of h2/coq's three and NOTE.md included: mode, blob id and sha256)
-mo1=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
-if (( rc != 0 )) || [[ $mo1 != $mo ]]; then
-  diff <(print -r -- "$mo") <(print -r -- "$mo1") | head -6
-  echo "FAIL: a file the manifest lists changed during the build (rc $rc)"; exit 1
-fi
+# of h2/coq's three and NOTE.md included: mode, blob id and sha256); version 19, part 3: by bytesok, as before stage 1
+bytesok "during the build"
 echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, the fresh directory's ${#csrc} copies too, and every one of the manifest's ${#mfe} entries its mode, blob id and sha256 (digest $mdig)"
 if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi

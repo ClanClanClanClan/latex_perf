@@ -378,6 +378,7 @@ AI0c.Proofs.kpass13
 AI0c.Proofs.res13
 AI0c.Sentinels.CR
 AI0c.Sentinels.CR2
+AI0c.Sentinels.CR2la
 AI0c.Sentinels.DesignRequirementsW
 AI0c.Sentinels.Ec
 AI0c.Sentinels.Ec2
@@ -406,6 +407,7 @@ AI0c.Sentinels.K0s
 AI0c.Sentinels.K1p
 AI0c.Sentinels.K2
 AI0c.Sentinels.K2j
+AI0c.Sentinels.K2jla
 AI0c.Sentinels.Kcm
 AI0c.Sentinels.Ke
 AI0c.Sentinels.Khl
@@ -439,11 +441,13 @@ AI0c.Sentinels.ObligationsW
 AI0c.Sentinels.ObsAdmissible11
 AI0c.Sentinels.Ocap
 AI0c.Sentinels.Ocap2
+AI0c.Sentinels.Ocapf
 AI0c.Sentinels.Ocapx
 AI0c.Sentinels.Oh
 AI0c.Sentinels.Osave
 AI0c.Sentinels.PageSplit11
 AI0c.Sentinels.R2j
+AI0c.Sentinels.R2jla
 AI0c.Sentinels.Rb
 AI0c.Sentinels.Rc
 AI0c.Sentinels.Rc2
@@ -497,10 +501,12 @@ AI0c.Sentinels.c2_tag
 AI0c.Sentinels.cache_soundW_stmt
 AI0c.Sentinels.cap_ctx1_msg
 AI0c.Sentinels.cap_ctx2_msg
+AI0c.Sentinels.cap_fle1_msg
 AI0c.Sentinels.cap_fle_msg
 AI0c.Sentinels.cap_msg
 AI0c.Sentinels.cap_nl_msg
 AI0c.Sentinels.cap_nle_msg
+AI0c.Sentinels.cap_room1_msg
 AI0c.Sentinels.cm_c2
 AI0c.Sentinels.cm_cont
 AI0c.Sentinels.cm_err
@@ -583,6 +589,7 @@ AI0c.Sentinels.q4
 AI0c.Sentinels.q4b
 AI0c.Sentinels.r2_dout
 AI0c.Sentinels.r2_step
+AI0c.Sentinels.r2la_step
 AI0c.Sentinels.rc_cont
 AI0c.Sentinels.rg2_cont
 AI0c.Sentinels.rg2_pout

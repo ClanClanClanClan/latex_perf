@@ -854,7 +854,11 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     makes false; review 18's design checks found more that reached none (R18D-1..3 of the sentinels
     lens, R18K-1), which version 19, part 2 refuses at sentinels whose statements they make false
     (§1.7), but for `LTwinsHalt`'s conjunct not asked at a doutD return (wretexcl, outside `dstuck`'s
-    prose) and asked after at most n > 1 jumps [I] (§6).
+    prose) and asked after at most n > 1 jumps [I] (§6); version 19, part 3 refuses at §R (e)'s
+    `dsj2la_no_pass` the two its design check of part 2 found (C R19D-2, wfj1: the first pass OR at most
+    one jump; C R19D-3, wleg: the conjunct read at LegalChosen whatever the legality), and at the
+    generated capm and capr Examples a CapErr narrowed for any prefix, new-line character or room
+    middle together with the context (C R19D-1, fctx)
   - How many real documents the GRAY classes take. Rule (a)'s cost on real documents is
     unmeasured (§6).
   - That a change to an object made TOGETHER with its pin is seen: it passes every stage,
@@ -4072,12 +4076,12 @@ part (2)'s differential can detect. The argv names no format, so a `%&` first li
 still select one (§6).
 
 **The cause.** `FaithfulCause` relates the model's `ErrInfo` to the oracle's
-`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.573-588;
+`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.580-604;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
 '!', with up to three more lines. IN GENERAL (version 19, part 2; review 18, R18P-1): the two differ
 wherever pdfTeX writes to the log, before the error, a line that starts with '!' and is no error's,
-and it writes such lines in several ways (AI0c.v l.576-600):
+and it writes such lines in several ways (AI0c.v l.580-604):
 - its RUNAWAY displays: runaway prints "Runaway <kind>?", a line break and the token list from
   column 0 (pdftex.web l.7852-7869) [M: `~/.cache/lp-ai0c/v19/coq/tex/cause/`, plain pdftex
   -interaction=nonstopmode -halt-on-error, rc 1: ra.tex (`\def\g#1;{#1}`, `\g !xx yy`, a blank
@@ -4298,7 +4302,12 @@ record.
   most one jump (wjump1), each statement false under its weakening (WunionProbe19.v,
   Jump1Probe19.v); without a sentinel: the conjunct asked after at most n jumps, n > 1 fixed [I], and
   the conjunct not asked at a doutD return (wretexcl), outside `dstuck`'s prose (a doutD return is
-  no call), refused at `no_pass_of_dstuck` and by proof shapes and the pin.
+  no call), refused at `no_pass_of_dstuck` and by proof shapes and the pin. Version 19, part 3 (the
+  design check of part 2, C R19D-2, C R19D-3): §R (e)'s `dsj2la_no_pass` (a call reached only on a
+  later pass, only after two jumps and only at LegalAll; ChosenSub holds, `r2jla_chosen_sub`) refuses
+  the conjunct asked on the first pass OR after at most one jump (wfj1, which holds wunion) and the
+  conjunct read at LegalChosen whatever the legality (wleg), each statement false under its plant
+  [M: `~/.cache/lp-ai0c/v19/audit/coqplants/`].
   TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
   realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
   (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
@@ -4727,68 +4736,164 @@ checked that a statement-level step* can meet `lev_coherent_stmt`:
 - every cleanup loop pops one level per iteration;
 - only call statements both pop and push [R].
 
-**What ALL OK certifies** (version 18; review 17, R17T-1 MEDIUM, R17T-2, R17T-3, R17T-4, R17C-3; review
-18's design checks of the build-trust lens, R18D-1 MEDIUM, R18D-2, R18D-3, R18D-4, open; brief §0, §1,
-§2) [R: build.sh at this commit; M: the plant rows of part 1, `~/.cache/lp-ai0c/v18/build/plants/summary.txt`,
-and the checker's rows, `~/.cache/lp-ai0c/v18/dcheck/build/rows/`]. A last line `ALL OK` (or `ALL OK
-EXCEPT` the named provenance items) certifies, exactly:
-- **The files hashed are the files compiled, in this run.** The log opens with the sha256 of the 28
-  files of SRCLIST (l.368-373). The eight Coq sources are copied into a FRESH directory under the
-  build's temporary directory, each compared byte for byte with the file hashed (l.399-411), and
-  compiled there by this run, from it as the working directory: after each compile its `.vo` must be
-  there, no link, and newer than a stamp written when the build started, and its sha256 is printed
-  (l.784-796); the directory must then hold exactly the sources, their `.vo`, `.vos`, `.vok`,
-  `.glob` and `.aux` files and micromega's cache, and the PS directory exactly h2.sha256's three
-  files and their compiled forms (l.797-815, l.454-462). Every later stage loads AI0c from the fresh
-  directory alone and PS from the PS directory alone: Loc.v, Stand.v, Alias.v, CapsV.v, Reach.v,
-  PSLib.v, LibAll.v and Scheme.v by `-Q`, coqchk from an empty directory (l.1082-1085), the audit under the
-  temporary directory (l.1868-1920), and Locate Library must name, for every AI0c and PS library, that
-  directory's file (l.1693-1713). At the end no file was added to or removed from the source
-  directory, and every source and every fresh copy still has its printed sha256 (l.1934-1947). So a
-  `.vo`, `.vos`, `.vok` or `.glob` left in the source directory, committed or stale, is on no load
-  path, and a compile that moves its output (a `Cd`) fails at its own check [M: rows D, D3, Cdabs,
-  aCdabs, gD, gD3, gCdabs].
-- **No command in the sources writes a file or moves the load path, and none ran unseen.** The belt
-  on Cd, Redirect, Extraction, Extract, Universes, LoadPath and ML, comments included (l.836-841),
-  besides version 17's; what 8.18 does with each is measured (`~/.cache/lp-ai0c/v18/build/vern/summary.txt`:
-  Cd, Redirect, the Extraction family and `Print Universes "<file>"` run and write; Add LoadPath and
-  Add ML Path are not parsed). A command with a relative name that writes into the fresh directory
-  also fails its listing [M: rows aRedirRel, aExtrRel, aSepExtr, aUnivRel; the belt alone, aCddot,
-  aRedirAbs, aExtrAbs, aUnivAbs]. NOT certified: that such a command did not RUN. Stage 0 compiles
-  the sources before stage 1's belts read them, so an absolute-path `Print Universes` writes its file
-  before the build fails, an executable included [M by the checker: `dcheck/build/order/`]; h2/coq's
-  three files are in no belt (review 18's R18D-3, open). The build still fails.
-- **Which files are hashed: the directory's listed files, and only those.** Where git's checkout is
-  this directory, its tracked files must be exactly SRCLIST and DOCLIST (NOTE.md); elsewhere the
-  directory's own files, dot files included, must be (l.374-398) [M: rows aExtraFile,
-  aMissingListed, gTrackedUnlisted, gUntrackedListed]. In a fresh `git archive`, which holds exactly
-  the committed files, the hashed files are therefore the commit's, BUT for a committed source that is
-  a SYMBOLIC LINK: its target's bytes are hashed, copied, compiled and re-hashed, nothing tests for a
-  link, and the log is the genuine tree's but for the time and rc lines (and, with git, the listing
-  line), in an archive, a checkout and a clone alike (review 18's R18D-1, MEDIUM, open) [M by the
-  checker: rows sym, gsym, gsymclone]. Where git sees the tree, the CONTENT compiled is the working
-  tree's, not HEAD's: the listing reads the index's membership only, and nothing compares a file with
-  its committed blob (R18D-2, open); the sha256 lines show the content. So ALL OK certifies "the
-  files whose sha256 the log prints, compiled in this run"; that these are a given commit's holds for
-  a fresh `git archive` or a clean checkout of a commit none of whose sources is a link, which is
-  what this commit's two builds are (§7).
-- **Coq is the switch's, with no hidden input.** PATH's coqc and coqchk are the opam switch's bin/,
-  with no `coq_environment.txt` beside either, as invoked or with links resolved; `coqc -q -config`'s
-  COQCORELIB is the switch's lib/coq-core, which the log prints, and COQ_NATIVE_COMPILER_DEFAULT is
-  `no` (l.164-191) [M: rows envtxt, envtxt_ctl]; no rc file: a token check lexes build.sh and
-  mutants.sh and refuses a coqc call whose first argument is not `-q`, a coqchk call of another form
-  than the three used (coqchk takes no `-q`), any other Coq executable in code and any mention in a
-  here-document, printing and flooring its counts (l.192-315), before the rc test (l.316-323) [M: row
-  rcq]. NOT certified: a call the lexer misreads, after `(#` or inside `(( ))` (R18D-4, open), or one
-  reached through quoting, a variable, eval or another script (the build.sh comment says so); every
-  current call is literal [M by the checker: grep finds exactly the 20 `coqc -q` calls].
+**What ALL OK certifies** (version 19; review 18, R18T-1 MEDIUM, R18T-2 = R18C-1 = B R18D-1 MEDIUM, B R18D-2 =
+R18C-3, B R18D-3 = R18C-4, B R18D-4 = R18C-5, R18P-3; the design checks of version 19's parts 1 and 2, B R19D-1
+MEDIUM, B R19D-2, B R19D-3; brief §0-§2) [R: build.sh at this commit; M: the rows,
+`~/.cache/lp-ai0c/v19/plants/summary.txt`, `v18rows/summary.txt`, `~/.cache/lp-ai0c/v19/build/plants/summary.txt`
+and this part's `~/.cache/lp-ai0c/v19/audit/rows/`]. A last line `ALL OK` (or `ALL OK EXCEPT` the named items)
+certifies, exactly:
+- **A MANIFEST.** The (path, git mode, git blob id, sha256) of every file the build reads from the repository:
+  SRCLIST's 28, DOCLIST's NOTE.md and h2/coq's three, 32 entries, computed by build.sh from the very bytes it
+  compiles (the fresh directory's copies of the eight Coq sources, the PS directory's copies of h2/coq's three,
+  every other file as read here), with no git and no filter (the blob id is the SHA-1 of "blob <length>\0" and the
+  bytes; the mode 100755 where the owner may execute), printed in full with one sha256 over the entries sorted by
+  path, each written as `git ls-tree -r` writes it, the DIGEST (build.sh l.725-785). Where git's checkout is this
+  directory, every entry must be HEAD's tree entry (a regular file, mode 100644 or 100755, never a link 120000 or a
+  submodule 160000; the same blob id), every path HEAD's tree holds here an entry, and `git ls-tree -r --full-tree
+  HEAD -- <the four paths> | shasum -a 256` the digest; HEAD's full id is printed (l.814-850). So ALL OK certifies
+  HEAD, not the working tree, whatever an ident, eol, text, filter or working-tree-encoding attribute, a replace
+  ref, or an unstaged or staged edit made of the checkout [M: part 1's rows gident, geol, gdirty, gstaged, greplace,
+  gcase]. In a copy with AI0C_GIT_DIR (a repository, an absolute path) and AI0C_REV (a full 40-hex id) set, the same
+  comparison with that commit's tree, which also answers both provenance commits there [M: gsub, wrongrev,
+  badrev]. In a copy with neither, the last line names the digest and the one command that ties it to a commit.
+  `git check-attr -a` must print nothing for any file the build reads (a belt; the blob compare refuses the bytes an
+  attribute rewrites). At the end every entry is computed again and must be unchanged (l.2527).
+- **No symbolic link.** The build root, every listed path and every directory on it, h2/coq's two directories and
+  three files, and anything under this directory or under h2/coq must not be a link, before any file is read
+  (l.642-652) [M: sym, symcopy, gsym, gsymclone, symdir, symh2]. A hard link is the file itself: its bytes are the
+  manifest's, compared with the commit's blob, and hashed again at the end [M: ghard].
+- **The bytes compiled are the manifest's, and the checks that read source text read them.** The eight Coq sources
+  are copied into a fresh directory, each compared byte for byte with the file hashed; each copy is hashed again
+  immediately before and after its compile and must be its manifest entry's bytes (l.1597-1626; version 19, part
+  3); every later stage loads AI0c from there alone, from a working directory under the build's temporary directory
+  (version 18's fresh-directory checks, unchanged). Once every tree program before stage 1 has run, every source,
+  every fresh copy and the whole manifest are checked again (l.1279), so stage 1's belts, which read the sources
+  here, read the bytes stage 0 compiles.
+- **The tree's own code is BUILD CODE (B R19D-1, MEDIUM, fixed in part 3).** gen_loop_table.py (which runs
+  oracle_excerpt.py's body), twin/gscan.py, twin/precision_check.py and mutants/mutants.sh run inside the build with
+  build.sh's rights: the manifest names their bytes, and ALL OK holds for a commit whose build code the reader
+  trusts, as for build.sh itself; while one runs it can do anything build.sh can, so no check after it vouches for
+  what it did. Version 19's parts 1 and 2 ran the excerpt's code BEFORE its provenance check: the design check's
+  xswap, a committed excerpt that rewrote itself to OREV's text, appended `Print Universes "<sink>/x".` to the fresh
+  copy of Proofs.v and left a daemon that restored both after the compile, built ALL OK in a checkout and in a copy
+  made by the reader's protocol, its file written [M by the check: `~/.cache/lp-ai0c/v19/dcheck/build/e1/`]. Now,
+  where git sees OREV, the excerpt is compared with OREV's text before anything runs it (l.896-925:
+  `gen_loop_table.py --extract`, build code, reads OREV's `_oracle.py` and does not run the committed excerpt), so
+  xswap fails before its first line runs, the sink empty [M: this part's rows xswap and xswapreader]; each tree
+  program runs in a process group of its own and the build fails if a member outlives it (treerun, l.805-813; a
+  process that leaves its group is not seen, build code's own doing); where git does not see OREV the excerpt runs
+  unchecked, as build code, and the EXCEPT item says so.
+- **No command in the sources writes a file or moves the load path, and none runs.** The belts (Cd, Redirect,
+  Extraction, Extract, Universes, LoadPath, ML, besides version 17's), decl.pl with belt0, the option scan, errcite
+  and the cap_ form check run over the sources, and the belts, decl.pl's blanking, belt0's scans and an option scan
+  over h2/coq's three PS copies, all BEFORE stage 0's first coqc (l.1288-1593; brief §2.1): a file-writing command
+  in any of them is refused before it can run [M: part 1's rows puabs, cdabs, h2puabs, h2cdabs, the sink empty
+  after each; version 18's rows aRedirRel, aExtrRel, aSepExtr, aUnivRel, aCdabs, aLoadPath, aMLPath, now refused at
+  the belt, `v18rows/summary.txt`].
+- **Coq is the switch's, with no hidden input.** PATH's coqc and coqchk are the opam switch's bin/, with no
+  `coq_environment.txt` beside either, COQCORELIB the switch's lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT `no`
+  (l.249-263) [M: envtxt, envtxt_ctl]; no rc file: the token check (l.311-555) lexes build.sh and mutants.sh as zsh
+  does and refuses a coqc call whose first argument is not `-q`, a coqchk call of another form, any other Coq
+  executable in code and any in a here-document, and (version 19) the forms zsh reads otherwise: a `#` right after
+  `(` or `|`, a quote or `#` inside `(( ))`, `$'...'`, `$[ ]`, a continuation inside a word, a name spelled through
+  quotes or a backslash, a quoted string beginning with a name (part 1, B R18D-4), and (part 3, B R19D-2) a pattern
+  or brace word in command position that could name a Coq executable (`<dir>/co?c`, `co[q]c`, `coq(c|)`,
+  `co{q,q}c`) and a quoted word whose joined value holds a command line naming one (`zsh -fc 'coq''c x.v'`, `'cd .
+  && coqc x.v'`) [M: `~/.cache/lp-ai0c/v19/audit/qc/probes.new.out`, 106 probes run under zsh -f, no miss]; before
+  the rc test (l.561-566). NOT certified: a call through a variable, eval, another program's own string, or a
+  pattern word that is not in command position (an argument xargs or find -exec would run).
 - **Provenance by full id.** Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` and
-  `15c597379f72c298c59488cc7ef8217e8e9dcf60`, h2.sha256 and oracle_excerpt.py are checked against
-  them, and the log prints the repository that answered (`git rev-parse --show-toplevel`); elsewhere
-  the last line names each as an EXCEPT item (l.341-345, l.423, l.469, l.476).
-- **errcite reads dout's prose only.** Its start marker must lie inside Resumable's declaration, and
-  the log prints the region's first line and length (l.955-972) [M: rows E, E_del]; moving the marker
-  up within the declaration still passes, shown only by the printed length.
+  `15c597379f72c298c59488cc7ef8217e8e9dcf60` (a checkout, or AI0C_GIT_DIR in a copy), h2.sha256 is checked against
+  H2REV's blobs (`git cat-file blob`, no filter), h2/coq's tree against H2REV's (`git diff` in a checkout, `git
+  diff-tree` with AI0C_REV), and oracle_excerpt.py against OREV's text before it runs; the log prints the
+  repository that answered; elsewhere the last line names each as an EXCEPT item (l.852-926).
+- **errcite reads dout's prose only.** Its start marker must lie inside Resumable's declaration, and the log prints
+  the region's first line and length [M: rows E, E_del]; moving the marker up within the declaration still passes,
+  shown only by the printed length.
+
+**The reader's protocol** (brief §1.6; B R19D-3, LOW, fixed in part 3). A build.sh that a transformed copy rewrote
+certifies nothing about itself: with `export-subst` on build.sh, a plain archive's build.sh prints `ALL OK` at once
+(part 1's row gsubbuild). So the reader makes the copy from a commit's BLOBS, or checks a copy against them, BEFORE
+running build.sh, with this script (`~/.cache/lp-ai0c/v19/build/reader.zsh`, sha256
+758e3fae020a7be88e8b20d34dcb4ee68371a39b74543e435b2f935240627f7e) [M: part 1's rows cleancheck (a plain archive
+passes the check mode), gsubcheck, gsubbuildcheck, gsubcommentcheck (refused by hash), gsubcopy, gsubbuildcopy
+(refused by attribute before anything is written); this part's reader-protocol build of the commit,
+`~/.cache/lp-ai0c/v19/build-reader-p3.out`]. Copy mode writes `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` from
+the commit's blobs (`git ls-tree -r -z` and `git cat-file blob`, refusing any entry that is not a regular file and
+any git attribute in the commit); check mode compares a copy made otherwise (a `git archive`) file by file with `git
+hash-object --no-filters` and the mode; then the build runs with AI0C_GIT_DIR and AI0C_REV set. A CLONE is checked
+with the check mode on its own directory and built WITHOUT the two variables (build.sh refuses them in a checkout,
+where HEAD is the commit compared).
+
+```zsh
+#!/bin/zsh -f
+# The reader's protocol (AI-0c part 1, NOTE.md §5, version 19): the copy that build.sh certifies is made from a
+# commit's BLOBS, or checked against them, BEFORE build.sh runs; never trust a `git archive` or a checkout as it
+# comes, since .gitattributes rewrites their bytes (export-subst, ident, eol, text, filter, working-tree-encoding),
+# build.sh's own included, and a build.sh so rewritten certifies nothing about itself.
+#   reader.zsh copy  <git-dir> <commit, 40 hex> <new directory>  write docs/v27/spike/ai/ai0c and docs/v27/spike/h2
+#                                                                from the commit's blobs (git ls-tree -r -z, git
+#                                                                cat-file blob), refusing a link or a submodule
+#   reader.zsh check <git-dir> <commit, 40 hex> <directory>      check a copy made otherwise (a git archive): every
+#                                                                file is the commit's blob (git hash-object
+#                                                                --no-filters), its mode the commit's, no link, no
+#                                                                file the commit does not hold
+# Both refuse any git attribute on those paths in the commit (git check-attr --source), and on success print the
+# build command, which names the commit: cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir>
+# AI0C_REV=<commit> ./build.sh
+set -eu
+(( $# == 4 )) || { print -r -- "usage: reader.zsh copy|check <git-dir> <commit> <directory>"; exit 2 }
+mode=$1 G=${2:A} R=$3 D=${4:A}
+[[ $mode == (copy|check) ]] || { print -r -- "reader: the mode is copy or check"; exit 2 }
+[[ ${#R} == 40 && $R != *[^0-9a-f]* ]] || { print -r -- "reader: the commit must be a full 40-hex id"; exit 1 }
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_REPLACE_REF_BASE
+export GIT_NO_REPLACE_OBJECTS=1
+g() { git --git-dir=$G "$@" }
+[[ $(g rev-parse --verify --quiet "$R^{commit}") == $R ]] || { print -r -- "reader: $G holds no commit $R"; exit 1 }
+P=(docs/v27/spike/ai/ai0c docs/v27/spike/h2)
+T=$(mktemp -d); trap 'rm -rf $T' EXIT
+g ls-tree -r -z --full-tree $R -- $P > $T/tree.z
+# 1. the commit's entries: regular files only (100644, 100755); a link (120000) or a submodule (160000) is refused
+perl -0ne 'chomp; my ($m, $t, $id, $p) = /\A([0-7]{6}) ([a-z]+) ([0-9a-f]{40})\t(.+)\z/s or die "reader: an ls-tree record of an unexpected form\n";
+  ($t eq "blob" && ($m eq "100644" || $m eq "100755")) or die "reader: in the commit, $p is mode $m ($t), not a regular file: refused\n";
+  ($p !~ m{(?:\A|/)\.\.?(?:/|\z)} && $p !~ m{\A/}) or die "reader: an unsafe path $p\n";
+  print "$m $id $p\n"' $T/tree.z > $T/tree.txt
+n=$(grep -c . $T/tree.txt); (( n > 0 )) || { print -r -- "reader: the commit holds nothing under ${P[*]}"; exit 1 }
+# 2. no git attribute on any of them, in the commit's .gitattributes files, $G/info/attributes or the configured
+#    ones (copy mode: before anything is written; check mode: after the bytes, so that a rewritten file is named)
+attrs() {
+  cut -d' ' -f3- $T/tree.txt | tr '\n' '\0' > $T/paths.z
+  a=$(g check-attr --source=$R -a -z --stdin < $T/paths.z | tr '\0' ' ')
+  [[ -z $a ]] || { print -r -- "reader: a git attribute applies in $R: $a"; print -r -- "reader: refused (an attribute may rewrite a checkout's or an archive's bytes, build.sh's included)"; exit 1 }
+}
+[[ $mode == copy ]] && attrs
+if [[ $mode == copy ]]; then
+  [[ ! -e $D ]] || { print -r -- "reader: $D exists (copy writes a new directory)"; exit 1 }
+  mkdir -p $D
+  # 3. each blob's bytes, as git stores them (cat-file blob: no filter, no textconv), with the commit's mode
+  while IFS=' ' read -r m id p; do
+    mkdir -p $D/${p:h}
+    g cat-file blob $id > $D/$p
+    if [[ $m == 100755 ]]; then chmod 755 $D/$p; else chmod 644 $D/$p; fi
+  done < $T/tree.txt
+fi
+# 4. (both modes) the directory holds exactly the commit's files, each its blob and mode, and no link
+( cd $D && print -rl -- ${^P}/**/*(DN^/) ) | LC_ALL=C sort > $T/here.txt
+cut -d' ' -f3- $T/tree.txt | LC_ALL=C sort > $T/want.txt
+cmp -s $T/here.txt $T/want.txt || { diff $T/want.txt $T/here.txt | head -8; print -r -- "reader: $D does not hold exactly the commit's files under ${P[*]}"; exit 1 }
+bad=0
+while IFS=' ' read -r m id p; do
+  [[ -L $D/$p || ! -f $D/$p ]] && { print -r -- "reader: $p is not a regular file here"; bad=1; continue }
+  h=$(g hash-object --no-filters -- $D/$p)
+  [[ $h == $id ]] || { print -r -- "reader: $p is blob $h here, $id in the commit"; bad=1 }
+  if [[ -x $D/$p ]]; then hm=100755; else hm=100644; fi
+  [[ $hm == $m ]] || { print -r -- "reader: $p has mode $hm here, $m in the commit"; bad=1 }
+done < $T/tree.txt
+(( bad == 0 )) || { print -r -- "reader: refused: $D is not $R's blobs"; exit 1 }
+[[ $mode == check ]] && attrs
+print -r -- "reader: $D holds exactly $R's $n files under ${P[*]}, each its blob (git hash-object --no-filters) and mode; no link, no attribute"
+print -r -- "reader: now run: cd $D/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=$G AI0C_REV=$R ./build.sh"
+```
 
 **The checker.** These are trusted: Coq's kernel and coqchk, at 8.18.0, and the
 implementations of the `Primitive` integers, floats and arrays (the 27 assumptions the
@@ -5535,6 +5640,11 @@ Each, in this section's order:
   `dsj2_no_pass`, the CapErr rows at CapsV.v's capm and capn Examples and §O (c)'s context sentinels,
   each statement false under its plant. STILL WITHOUT A SENTINEL: wretexcl, outside `dstuck`'s prose
   (a doutD return is no call), and the conjunct asked after at most n jumps for a fixed n > 1 [I].
+  Version 19, part 3 answers its design check's three Coq findings (C R19D-1..3): fctx (CapErr narrowed
+  to context-free errors for every prefix but "! ") at capm and at §O (c)'s `cap_fle1_caperr` and
+  `capf_no_split`, its room variant (fctxroom) at capr and `cap_room1_caperr`, its new-line variant (fctxnl) at
+  capm; wfj1 and wleg at §R (e)'s `dsj2la_no_pass`. capn ties each
+  out name at the tail "=1]." only (C R19D-4, the conservative direction, a LIMIT line).
 - **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.1413-1468, the
   capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
   inside its own span (post_line_break's hpack makes a new instance per new ratio). But the

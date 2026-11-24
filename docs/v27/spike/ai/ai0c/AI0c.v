@@ -420,7 +420,11 @@ Definition cap_pdf_mem : list Z :=         (* "PDF memory size (pdf_mem_size)" *
    names no capacity, so a CapErr whose body reads fewer names than this list fails there; version
    19, part 2 (review 18, R18C-7, R18K-1): followed by ANY bytes after its "=", with ANY
    show_context lines and ANY line (capm), and each of twin/caps.txt's out lines' message lines is
-   NOT CapErr (capn), so the names are tied in both directions and the tail, context and line free *)
+   NOT CapErr (capn), so the names are tied in both directions and the tail, context and line free;
+   version 19, part 3 (the design check of part 2, C R19D-1): after ANY prefix and under ANY new-line
+   character too, and the room form so on every axis (capr), so every narrowing of CapErr, on one axis
+   or several, makes one of them false [I: every message CapErr holds of is an instance of one capm or
+   capr statement] *)
 Definition cap_names : list (list Z) :=
   [cap_pool; cap_strings; cap_main_memory; cap_font_memory; cap_pdf_mem; cap_font_max;
    cap_font_mem_size].
@@ -1622,11 +1626,14 @@ Record Resumable : Type := mkRes {
      under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). TRUSTED, like dout:
      AI-7 defines it against the program text; Coq sees only that
      the PASS refuses it (LTwinsHalt) and that LegalChosen's dstuck calls are LegalAll's (ChosenSub).
-     The toys' dstuck is their own: every toy but the call family's and §R (b)'s Rj has none
-     (fun _ _ => False); the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document
+     The toys' dstuck is their own: every toy but the call family's and §R's Rj, Rjl, R2j and R2jla has
+     none (fun _ _ => False); the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document
      whose text holds the byte 83, the sentinel of §Q, and (version 18) the call of one whose text
      holds the byte 76 on a pass whose files are not empty, §R (a)'s; Rj's marks its second call,
-     reached only through a doutD jump, §R (b)'s. *)
+     reached only through a doutD jump, §R (b)'s; (version 19) Rjl's its second call on a pass whose
+     files are not empty, §R (c)'s, R2j's its third call, reached only after two jumps, §R (d)'s, and
+     R2jla's its third call on a pass whose files are not empty and at LegalAll only, §R (e)'s (version
+     19, part 3: the only toy whose dstuck reads the legality). *)
   dstuck : Legality -> conf -> Prop }.
 
 Section Runs.

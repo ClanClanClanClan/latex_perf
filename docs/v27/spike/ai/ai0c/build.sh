@@ -102,8 +102,9 @@
 #   - where git's checkout here is docs/v27/spike/ai/ai0c, the tracked files of this directory must be
 #     exactly SRCLIST's and DOCLIST's (NOTE.md, which no stage reads): a tracked file the build does not
 #     list (a committed Proofs.vo) and a listed file git does not track both fail; elsewhere the
-#     directory itself must hold exactly those files, as a git archive, which holds exactly the
-#     committed files, does;
+#     directory itself must hold exactly those files (version 19: since version 19 the commit's own tree
+#     is compared, below, and a git archive need NOT hold exactly the committed files: review 18's
+#     R18T-1, export-subst);
 #   - at the end the build has written no file into this directory, and every source, and every fresh
 #     copy, still has the sha256 the log printed.
 # Version 18 (review 17, R17C-3): a TOKEN CHECK, before the rc test, reads build.sh and
@@ -111,6 +112,38 @@
 # coqchk call not of the three forms used (coqchk 8.18 has no -q: `coqchk -q` is "Fatal Error: Unknown
 # option -q" [M: ~/.cache/lp-ai0c/v18/build/probe/]), any other use of a Coq executable in code, and any
 # in a here-document (no file generated here runs Coq); it prints the counts and floors them.
+# Version 19 (review 18; brief §0-§2): ALL OK CERTIFIES A MANIFEST: the list of (path, git mode, git blob id,
+# sha256) of every file the build reads from the repository (SRCLIST, DOCLIST and h2/coq's three files),
+# computed here from the very bytes compiled, with no git and no filter, printed in full, with one sha256
+# over it, its DIGEST. Version 18 said ALL OK certified "the committed sources", and it could not: a source
+# that is a symbolic link was hashed, copied and compiled through the link (review 18, R18T-2 = R18C-1 =
+# B R18D-1 MEDIUM); a .gitattributes outside this directory had git archive rewrite a source (export-subst:
+# review 18, R18T-1 MEDIUM, a committed Proofs.v of the 11 bytes `$Format:%B$` built ALL OK from an archive
+# holding the genuine file); and in a checkout the build compiled the working tree, not HEAD (B R18D-2 =
+# R18C-3 LOW). Now:
+#   - no listed path, no directory on one from the build root down, neither of $H2's two directories nor
+#     its three files, and nothing anywhere under this directory or under $H2 is a symbolic link (a hard
+#     link needs no check: it is the file itself, whose bytes the manifest hashes and compares with the
+#     commit's blob, and which the end hashes again);
+#   - where git's checkout here is docs/v27/spike/ai/ai0c (the worktree, a clone), every manifest entry
+#     must be HEAD's tree entry (mode 100644 or 100755, the same blob id) and every path HEAD's tree holds
+#     under this directory a manifest entry, so ALL OK certifies HEAD, not the working tree, whatever an
+#     ident, eol, text, filter or working-tree-encoding attribute, or an unstaged or staged edit, made of
+#     the checkout; HEAD's full id is printed; and (a belt) git check-attr -a prints no attribute for any
+#     file the build reads, in the working tree's view or in HEAD's;
+#   - where none is (a copy), with AI0C_GIT_DIR (a repository, an absolute path) and AI0C_REV (a commit's
+#     full 40-hex id) set, the same comparison with that commit's tree there, which also answers
+#     h2.sha256's and the oracle excerpt's provenance (both commits are then read from AI0C_GIT_DIR); with
+#     neither set, the last line names the manifest's digest and the one command that ties it to a commit.
+#     A build.sh that a transformed copy rewrote certifies nothing about itself: the reader makes the copy
+#     from the commit's blobs, or checks it against them, BEFORE running it (NOTE.md §5, the reader's
+#     protocol);
+#   - (brief §2; B R18D-3 = R18C-4 LOW) every check that reads source text (stage 1's belts, decl.pl with
+#     belt0, the option scan, errcite and the cap_ form check; the token check already ran first) runs over
+#     the sources, and the belts, decl.pl's blanking, belt0 and the option scan also over h2/coq's three
+#     files, BEFORE stage 0's first coqc, so that a file-writing command in any of them is refused before it
+#     can run (version 18 compiled first: an absolute-path Print Universes wrote its file, then the belt
+#     refused it); (R18P-3 LOW) the h2 loops' FAIL lines reach the log.
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -138,6 +171,12 @@ export PATH=$HOME/.opam/l0-testing/bin:$PATH
 # (version 18, review 17, R17T-2) no coq_environment.txt beside coqc or coqchk, as PATH finds them and
 # with symlinks resolved, and COQCORELIB, as coqc -config reports it, the switch's lib/coq-core.
 unset COQLIB COQCORELIB COQPATH OCAMLPATH OCAMLFIND_CONF
+# Version 19 (brief §1): git, where the build asks it, is asked about this tree and the commits it names only:
+# the variables that send git to another repository, index or object store, or that substitute objects
+# (refs/replace) or config, are unset, and GIT_NO_REPLACE_OBJECTS is set
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR \
+      GIT_NAMESPACE GIT_REPLACE_REF_BASE GIT_ATTR_SOURCE GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT
+export GIT_NO_REPLACE_OBJECTS=1
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
@@ -203,6 +242,25 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # written here runs Coq. The numbers of calls and mentions are printed and the calls floored. What it
 # cannot see: a call spelled through quoting, a variable, eval or another script; it guards build.sh's
 # own edits, not a build.sh written to evade it (build.sh is itself a co-located pin).
+# Version 19 (brief §2.2; review 18's build lens, B R18D-4 = R18C-5 LOW): the lexer did not read some of zsh's
+# forms as zsh does: a `#` right after `(` (a glob flag, `(#i)x` in [[ ]]) or `|` starts no comment in zsh but
+# did here; `(( ... ))` and `$(( ... ))`, which zsh reads like one double-quoted string, had their quotes and
+# `#` (zsh's `##a` is a character code) read as quotes and comments, so `[[ ... == (#i)x ]] && coqc x.v`,
+# `(( 0 #)); coqc x.v` and a quote inside (( )) hid a plain coqc call without -q (review 18's qplant: the rc
+# test passed). Version 18's part 3 (left uncommitted and unbuilt) added refusals for these; version 19
+# verified each against zsh itself, on the design check's probes and its own
+# (~/.cache/lp-ai0c/v19/build/qc/: run_probes.zsh, probes.v19.out), kept them, fixed one (part 3's
+# arithmetic rule refused build.sh's own `(( ... $(grep -c '^Example ' ...) ... ))`: a command substitution
+# inside is code, as this lexer reads it, and is left out of the test) and added four forms zsh reads
+# otherwise: an ANSI-C string `$'...'` (`$'coqc' x.v` runs coqc; `\'` does not end it), the arithmetic
+# `$[ ... ]` (`$[ ##a ]`), a line continuation inside a word (`co\<newline>qc`), and a word in command
+# position that names a Coq executable once zsh removes its quotes and backslashes (`co"q"c`, `co''qc`,
+# `co\qc`, the probes p_bsl, my_dqspell, my_sqspell). So the check REFUSES: a `#` right after `(` or `|` in
+# code; an arithmetic region holding a quote, a backtick or a `#` (other than `$#` and `${#`) outside a
+# $(...) in it; `$'` and `$[` in code; a continuation inside a word; such a spelled word; and a quoted
+# string that BEGINS with a Coq executable's name and white space (`zsh -c "coqc x.v"`, `print -r -- "coqc
+# x.v" | zsh`), a command line another shell or eval could run. What it still cannot see: a variable, eval,
+# or another program's own string (`perl -e 'system qq(...)'`, the probe p_perlsys).
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
 # qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints
@@ -240,6 +298,40 @@ for my $f (@ARGV) {
     }
     if ($k eq 'top' || $k eq 'par' || $k eq 'brc') {
       $x[$i] = 'c';
+      # version 19 (B R18D-4; version 18 part 3's rule, verified): zsh starts no comment at a `#` right after
+      # `(` or `|` (the glob flags `(#i)`, `(a|#b)` in [[ ]]): such a `#` is refused, not read
+      if ($k ne 'brc' && $c eq '#' && $i > 0 && substr($s, $i - 1, 1) =~ /[(|]/) {
+        push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": a # right after ( or | (a glob flag or pattern zsh does not read as a comment; not lexed here)"; $i++; next;
+      }
+      # and (version 18 part 3's rule, fixed) `(( ... ))` and `$(( ... ))` are read by zsh like a double-quoted
+      # string, where a quote or a `#` is literal: an arithmetic region holding a quote, a backtick or a `#`
+      # (other than `$#` and `${#`) outside a $(...) in it is refused; a $(...) inside is code, read as here
+      if (substr($s, $i, 2) eq '((' || substr($s, $i, 3) eq '$((') {
+        my $j = substr($s, $i, 1) eq '$' ? $i + 1 : $i; my ($dp, $e) = (0, -1);
+        for (my $q = $j; $q < $n; $q++) {
+          my $ch = substr($s, $q, 1);
+          if ($ch eq '(') { $dp++ } elsif ($ch eq ')') { $dp--; if ($dp == 0) { $e = $q; last } }
+        }
+        $e > $j or exit 2;
+        my $ar = substr($s, $j, $e - $j + 1);
+        1 while $ar =~ s/\$\((?!\()[^()]*\)/ /;
+        if ($ar =~ /['"`]|(?<![\$\{])#/) {
+          push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an arithmetic (( )) holding a quote, a backtick or a # (zsh reads it as one quoted string; not lexed here): " . substr($ar, 0, 60);
+        }
+      }
+      # version 19 (brief §2.2): an ANSI-C string `$'...'` (zsh does not end it at `\'`; `$'coqc' x.v` runs
+      # coqc), an arithmetic `$[ ... ]` (where `##a` is code and `#` no comment), and a line continuation inside
+      # a word (zsh joins `co\<newline>qc` into coqc) are refused
+      if ($two eq "\$'") {
+        push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an ANSI-C quoted string \$'...' (not lexed here)";
+        $x[$i++] = 'q'; $x[$i++] = 'q';
+        while ($i < $n && substr($s, $i, 1) ne "'") { $x[$i++] = 'q' if substr($s, $i, 1) eq '\\'; $x[$i++] = 'q' if $i < $n }
+        $i < $n or exit 2; $x[$i++] = 'q'; next;
+      }
+      if ($two eq '$[') { push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an arithmetic \$[ ] (not lexed here; write \$(( )))"; $i += 2; next }
+      if ($c eq '\\' && substr($s, $i + 1, 1) eq "\n" && $i > 0 && substr($s, $i - 1, 1) !~ /[ \t]/) {
+        push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": a line continuation inside a word (zsh joins the two lines into one word; not lexed here)"; $i += 2; next;
+      }
       if ($k ne 'brc' && $c eq '#' && ($i == 0 || substr($s, $i - 1, 1) =~ /[\s;&|(]/)) {
         while ($i < $n && substr($s, $i, 1) ne "\n") { $x[$i++] = 'm' } next;
       }
@@ -265,6 +357,20 @@ for my $f (@ARGV) {
     $x[$i] = 'q';
     if ($c eq '\\') { $x[$i + 1] = 'q' if $i + 1 < $n; $i += 2; next }
     if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
+    if ($two eq '$[') { push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an arithmetic \$[ ] (not lexed here; write \$(( )))"; $i += 2; next }
+    if (substr($s, $i, 3) eq '$((') {
+      my ($dp, $e) = (0, -1);
+      for (my $q = $i + 1; $q < $n; $q++) {
+        my $ch = substr($s, $q, 1);
+        if ($ch eq '(') { $dp++ } elsif ($ch eq ')') { $dp--; if ($dp == 0) { $e = $q; last } }
+      }
+      $e > $i + 1 or exit 2;
+      my $ar = substr($s, $i + 1, $e - $i);
+      1 while $ar =~ s/\$\((?!\()[^()]*\)/ /;
+      if ($ar =~ /['"`]|(?<![\$\{])#/) {
+        push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an arithmetic \$(( )) holding a quote, a backtick or a # (zsh reads it as one quoted string; not lexed here): " . substr($ar, 0, 60);
+      }
+    }
     if ($two eq '$(') { $x[$i] = $x[$i + 1] = 'c'; $i += 2; push @st, ['par', 0]; next }
     if ($two eq '${') { $x[$i + 1] = 'q'; $i += 2; push @st, ['dbr', 0]; next }
     if ($k eq 'dq' && $c eq '"') { pop @st; $i++; next }
@@ -279,6 +385,19 @@ for my $f (@ARGV) {
   my $sk = join '', map { my $ch = substr($s, $_, 1); ($x[$_] eq 'm' || $x[$_] eq 'h') && $ch ne "\n" ? ' ' : $ch } 0 .. $n - 1;
   for my $j (0 .. $n - 2) { substr($sk, $j, 2) = '  ' if $x[$j] eq 'c' && substr($sk, $j, 2) eq "\\\n" }
   my $lnof = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };
+  # version 19 (brief §2.2): a word in command position that names a Coq executable once zsh removes its
+  # quotes and backslashes (`co"q"c`, `co''qc`, `co\qc`, `"coq"c`) is refused: the scan below reads names as
+  # written. A word ends at an unquoted blank or ; & | ( ) < > { }, where zsh splits words.
+  for (my $j = 0; $j < $n; ) {
+    if ($x[$j] eq 'c' && substr($sk, $j, 1) =~ /[\s;&|()<>{}]/) { $j++; next }
+    my $l = $j; $j++ while $j < $n && !($x[$j] eq 'c' && substr($sk, $j, 1) =~ /[\s;&|()<>{}]/);
+    my $word = substr($sk, $l, $j - $l);
+    next unless $word =~ /['"\\]/;
+    (my $dw = $word) =~ s/['"\\]//g;
+    next unless $dw =~ /\A$X\z/;
+    my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
+    push @bad, "$f:" . $lnof->($l) . ": a Coq executable's name spelled through quoting or a backslash in command position: $word" if $pre_ok->(substr($sk, $bol, $l - $bol));
+  }
   while ($s =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
     push @bad, "$f:" . $lnof->($-[0]) . ": in a here-document body: $&" if $x[$-[0]] eq 'h';
   }
@@ -300,6 +419,9 @@ for my $f (@ARGV) {
       if ($o + 1 == $p) {
         my $bol = $o > 0 ? rindex($sk, "\n", $o - 1) + 1 : 0;
         if ($pre_ok->(substr($sk, $bol, $o - $bol))) { push @bad, "$f:$ln: a quoted command word: " . substr($sk, $bol, $p + length($w) - $bol); pos($sk) = $save; next }
+        # version 19 (B R18D-4; version 18 part 3's rule, verified): a quoted string that BEGINS with the name
+        # and white space reads as a command line that another shell, eval or a here-string could run
+        if (substr($sk, $p + length($w), 1) =~ /\s/) { push @bad, "$f:$ln: a quoted string that begins with a Coq executable's name and white space (a command line another shell or eval could run): " . substr($sk, $o, length($w) + 20); pos($sk) = $save; next }
       }
       $nm++;
     }
@@ -350,6 +472,29 @@ sha256() {  # $1 = a file, or - for stdin
     if ($ARGV[0] eq "-") { binmode STDIN; $d->addfile(*STDIN) } else { $d->addfile($ARGV[0], "b") }
     print $d->hexdigest, "\n"' -- "$1"
 }
+# Version 19 (brief §0, §1.4, §1.5; B R18D-2): WHICH COMMIT the manifest below is compared with. Where git's
+# checkout here is docs/v27/spike/ai/ai0c (the worktree, a clone), HEAD (gmode checkout); where none is (a copy:
+# the reader's protocol, NOTE.md §5, or a git archive), the commit AI0C_REV, a full 40-hex id, in the
+# repository AI0C_GIT_DIR, an absolute path, when both are set (gmode given); else none (gmode none), and the
+# last line names the manifest's digest and the command that ties it to a commit. AI0C_GIT_DIR or AI0C_REV in
+# a checkout fails: there HEAD is the commit.
+P=docs/v27/spike/ai/ai0c PH=docs/v27/spike/h2/coq
+if [[ $(git rev-parse --show-prefix 2>/dev/null) == $P/ ]]; then
+  [[ -z ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]] \
+    || { echo "FAIL: AI0C_GIT_DIR or AI0C_REV is set, but git's checkout here is $P, whose commit is HEAD"; exit 1; }
+  gmode=checkout; GV=(git)
+  REV=$(git rev-parse --verify --quiet "HEAD^{commit}") || { echo "FAIL: git's checkout here has no HEAD commit"; exit 1; }
+elif [[ -n ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]]; then
+  [[ ${AI0C_GIT_DIR:-} == /* && -d ${AI0C_GIT_DIR:-} ]] \
+    || { echo "FAIL: AI0C_GIT_DIR is not a directory's absolute path (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
+  [[ ${#${AI0C_REV:-}} == 40 && ${AI0C_REV:-} != *[^0-9a-f]* ]] \
+    || { echo "FAIL: AI0C_REV is not a commit's full 40-hex id (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
+  gmode=given; GV=(git --git-dir=$AI0C_GIT_DIR); REV=$AI0C_REV
+  [[ $($GV rev-parse --verify --quiet "$REV^{commit}" 2>/dev/null) == $REV ]] \
+    || { echo "FAIL: AI0C_GIT_DIR ($AI0C_GIT_DIR) holds no commit $REV"; exit 1; }
+else
+  gmode=none; GV=(); REV=
+fi
 # Since version 9 (review 8, R8C-2, R8F-4): the sha256 of every source file the build reads
 # in this directory, the generator and the vendored oracle excerpt included, so that no
 # change to a source leaves the log byte for byte the same (h2/coq's three files are the
@@ -365,6 +510,25 @@ SRCLIST=(build.sh ${^FILES}.v Check.v Check.heads Check.defs h2.sha256 gen_loop_
          oracle_excerpt.py mutants/mutants.sh mutants/RefuteM1.v mutants/RefuteM2.v mutants/RefuteM3.v
          twin/gscan.py twin/G.txt twin/G.roots twin/precision_check.py twin/pdftex.web.sha256
          options.allow twin/errs.txt twin/errs_ch.txt twin/tests.txt twin/caps.txt)
+DOCLIST=(NOTE.md)
+# Version 19 (brief §1.3; review 18, R18T-2 = R18C-1 = B R18D-1 MEDIUM): NO SYMBOLIC LINK. Version 18 tested each
+# source with [[ -f ]], which a link passes, and hashed, copied and re-hashed the link's target, so a commit whose
+# Proofs.v is a link to a file outside every commit built ALL OK (review 18's sym, gsym, gsymclone). Refused,
+# before any file is read: the build root, a listed path or any directory on it from the build root down
+# (twin/, mutants/), $H2's two directories and three files, and anything under this directory or under $H2
+# that is a link. Hard links need no check: a hard link is the file itself, whose bytes the manifest below
+# hashes and compares with the commit's blob, and which the end hashes again.
+lnk=(); [[ -L $here ]] && lnk+=($here)
+for f in $SRCLIST $DOCLIST; do
+  q=$f; while :; do [[ -L $q ]] && lnk+=($q); [[ $q == */* ]] || break; q=${q%/*}; done
+done
+for q in ${H2:h} $H2 $H2/Syntax.v $H2/Values.v $H2/Interp.v; do [[ -L $q ]] && lnk+=($q); done
+lnk+=(**/*(D@N) $H2/**/*(D@N)); lnk=(${(u)lnk})
+if (( ${#lnk} )); then
+  for x in $lnk; do echo "a symbolic link: $x -> $(perl -e 'my $t = readlink $ARGV[0]; print defined $t ? $t : "?"' -- $x)"; done
+  echo "FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything under this directory or under h2/coq)"; exit 1
+fi
+echo "ok no symbolic link: the build root, the ${#SRCLIST} sources and ${#DOCLIST} other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)"
 typeset -A srcsha   # version 18: each source's sha256 as printed, which the end compares
 for f in $SRCLIST; do
   [[ -f $f ]] || { echo "FAIL: the source $f is missing"; exit 1; }
@@ -373,21 +537,22 @@ for f in $SRCLIST; do
 done
 # Version 18 (review 17, R17T-1): the files of this directory that the build reads nowhere, and what
 # the directory holds now (the end requires the same: the build writes nothing here)
-DOCLIST=(NOTE.md)
 here0=(**/*(DN^/))
 # Where git's checkout here is docs/v27/spike/ai/ai0c, its tracked files must be exactly SRCLIST's
 # and DOCLIST's: a tracked file the build does not list (review 17's D3: a committed Proofs.vo, which
-# version 17 loaded) and a listed file git does not track both fail. Elsewhere (a fresh git archive,
-# which holds exactly the committed files; a copy) the directory's own files must be exactly those,
-# so a committed file the build does not list fails there too, and so does a copy holding an old
-# build's .vo files (review 17's D).
+# version 17 loaded) and a listed file git does not track both fail. Version 19: the files are HEAD's tree's
+# (git ls-tree), not the index's (version 18's git ls-files), and the manifest below compares each with its
+# entry there. Elsewhere (a copy) the directory's own files must be exactly those, so a committed file the
+# build does not list fails there too, and so does a copy holding an old build's .vo files (review 17's
+# D); and (version 19, brief §1.7) which files and BYTES a copy holds is tied to a commit by the manifest
+# alone: a git archive need not hold the committed bytes (export-subst rewrites them; review 18, R18T-1).
 listed=($SRCLIST $DOCLIST)
-if [[ $(git rev-parse --show-prefix 2>/dev/null) == docs/v27/spike/ai/ai0c/ ]]; then
-  trk=(${(0)"$(git ls-files -z -- .)"}); what=tracked
-  how="git ls-files: the ${#trk} tracked files of this directory"
+if [[ $gmode == checkout ]]; then
+  trk=(${${(0)"$(git ls-tree -r -z --name-only --full-tree $REV -- $P)"}#$P/}); what=tracked
+  how="git ls-tree $REV (HEAD): the ${#trk} files HEAD's tree holds in this directory"
 else
   trk=($here0); what=here
-  how="no git checkout of docs/v27/spike/ai/ai0c here: the ${#trk} files this directory holds (a git archive holds exactly the committed files)"
+  how="no git checkout of $P here: the ${#trk} files this directory holds (a copy's bytes are tied to a commit by the manifest below alone: a git archive need not hold the committed bytes, since .gitattributes' export-subst rewrites them)"
 fi
 xtra=(${trk:|listed}); xmis=(${listed:|trk}); xuniq=(${(u)listed})   # zsh: ${#${...}} would count characters
 if (( ${#xtra} || ${#xmis} || ${#trk} != ${#listed} || ${#xuniq} != ${#listed} )); then
@@ -409,26 +574,153 @@ aidf=($AID/*(DN:t))
 xtra=(${aidf:|csrc})
 (( ${#aidf} == ${#csrc} && ${#xtra} == 0 )) || { print -r -- "${aidf[*]}"; echo "FAIL: the fresh directory holds other files than the build's Coq sources"; exit 1; }
 echo "ok the fresh directory holds only the build's ${#csrc} Coq sources (${csrc[*]}), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone"
+# version 19 (review 18, R18P-3 LOW): each hash line is appended inside the loop, so that a FAIL line reaches the
+# log (version 18 redirected the whole loop into $tmpd/h2.sha256, FAIL lines included)
+: > $tmpd/h2.sha256 || exit 1
 for f in Syntax Values Interp; do
   [[ -f $H2/$f.v ]] || { echo "FAIL: $H2/$f.v is missing"; exit 1; }
   cp $H2/$f.v $PSD/$f.v || { echo "FAIL: $H2/$f.v could not be copied into the fresh PS directory"; exit 1; }
-  print -r -- "$(sha256 $PSD/$f.v)  $f.v"
-done > $tmpd/h2.sha256
+  print -r -- "$(sha256 $PSD/$f.v)  $f.v" >> $tmpd/h2.sha256
+done
 if ! cmp -s $tmpd/h2.sha256 h2.sha256; then
   diff h2.sha256 $tmpd/h2.sha256 | sed 's/^/  /'
   echo "FAIL: h2/coq's Syntax.v, Values.v and Interp.v are not the files h2.sha256 pins"; exit 1
 fi
 for l in ${(f)"$(<h2.sha256)"}; do echo "pin ${l#*  } ${l%%  *}"; done
-if git cat-file -e "$H2REV^{commit}" 2>/dev/null; then
-  echo "git: the repository that sees $H2REV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
+# Version 19 (brief §0, §1.2, §1.4, §1.5; review 18, R18T-1 MEDIUM, R18T-2 = R18C-1 = B R18D-1 MEDIUM, B R18D-2 =
+# R18C-3 LOW): THE MANIFEST, which ALL OK certifies: (path, git mode, git blob id, sha256) of every file the build
+# reads from the repository, SRCLIST's, DOCLIST's and h2/coq's three, computed here from the very bytes compiled
+# (the fresh directory's copies of the Coq sources, the PS directory's of h2/coq's three files, every other file
+# as read here) with no git and no filter: the blob id is the SHA-1 of "blob <length>\0" and the bytes, the mode
+# 100755 where the owner may execute the file, else 100644 (perl's Digest::SHA; a file is opened without following
+# a link). Each entry is printed, and one sha256 over the entries sorted by path, each written as git ls-tree -r
+# writes a tree entry ("<mode> blob <blob id>\t<path>\n"), the manifest's DIGEST, which `git ls-tree -r
+# --full-tree <commit> -- <the four paths> | shasum -a 256` reproduces from a commit's tree alone. Where git sees
+# the commit (gmode checkout: HEAD; gmode given: AI0C_REV in AI0C_GIT_DIR) every entry must be that tree's entry
+# (a regular file, mode 100644 or 100755, never a link 120000 or a submodule; the same blob id), every path the
+# tree holds under this directory must be an entry (so every tracked path here is in the manifest), and the
+# digest must be the sha256 of that git ls-tree's own output (so the one command is checked too); elsewhere the
+# last line names the digest and that command. At the end every entry is computed again and must be unchanged.
+cat > $tmpd/manifest.pl <<'PERL'
+use strict; use warnings; use Digest::SHA; use Fcntl;
+# manifest.pl <list> [<tree.z>]: <list> holds one line per file the build reads, "<path in the repository> <file
+# read here>"; prints "M <mode> <blob id> <sha256> <path>" per file, sorted by path, then "D <digest>", the sha256
+# over "<mode> blob <blob id>\t<path>\n" in that order. With <tree.z>, a commit's `git ls-tree -r -z` of those
+# paths, it compares: each record a regular file, the paths exactly the list's, each mode and blob id the same;
+# it prints "X <difference>" for each and exits 1
+my ($list, $tz) = @ARGV;
+open my $l, '<', $list or exit 2; my @in = <$l>; close $l;
+my %m;
+for (@in) {
+  chomp; my ($p, $f) = /\A(\S+) (.+)\z/ or exit 2;
+  exists $m{$p} and do { print "listed twice: $p\n"; exit 1 };
+  sysopen my $h, $f, O_RDONLY | O_NOFOLLOW or do { print "cannot open $f (missing, or a symbolic link)\n"; exit 1 };
+  my @st = stat $h or exit 2; -f _ or do { print "not a regular file: $f\n"; exit 1 };
+  binmode $h; local $/; my $b = <$h>; $b = '' unless defined $b; close $h;
+  $m{$p} = [($st[2] & 0100) ? '100755' : '100644', Digest::SHA::sha1_hex("blob " . length($b) . "\0" . $b), Digest::SHA::sha256_hex($b)];
+}
+my $t = '';
+for my $p (sort keys %m) { my ($md, $id, $sh) = @{$m{$p}}; print "M $md $id $sh $p\n"; $t .= "$md blob $id\t$p\n" }
+print "D ", Digest::SHA::sha256_hex($t), "\n";
+exit 0 unless defined $tz;
+open my $z, '<:raw', $tz or exit 2; my $zs = do { local $/; <$z> }; close $z;
+my (%g, @bad);
+for my $r (split /\0/, defined $zs ? $zs : '') {
+  my ($md, $ty, $id, $p) = $r =~ /\A([0-7]{6}) ([a-z]+) ([0-9a-f]{40})\t(.+)\z/s or do { print "X a git ls-tree record of an unexpected form\n"; exit 1 };
+  $g{$p} = 1;
+  if ($ty ne 'blob' || ($md ne '100644' && $md ne '100755')) {
+    push @bad, "in the commit, $p is " . ($md eq '120000' ? 'a symbolic link' : $md eq '160000' ? 'a submodule' : "a $ty") . " (mode $md), not a regular file (100644 or 100755)"; next;
+  }
+  exists $m{$p} or do { push @bad, "in the commit's tree, not read by the build (not in the manifest): $p"; next };
+  my ($mm, $mi) = @{$m{$p}};
+  $mi eq $id or push @bad, "$p: the bytes read here are blob $mi, the commit's blob is $id";
+  $mm eq $md or push @bad, "$p: mode $mm here, $md in the commit";
+}
+for my $p (sort keys %m) { $g{$p} or push @bad, "in the manifest, not in the commit's tree: $p" }
+if (@bad) { print "X $_\n" for @bad; exit 1 }
+exit 0;
+PERL
+: > $tmpd/manifest.in || exit 1
+for f in $SRCLIST $DOCLIST; do
+  src=$f; (( ${csrc[(Ie)$f]} )) && src=$AID/$f
+  print -r -- "$P/$f $src" >> $tmpd/manifest.in
+done
+for f in Syntax Values Interp; do print -r -- "$PH/$f.v $PSD/$f.v" >> $tmpd/manifest.in; done
+mo=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
+(( rc == 0 )) || { print -r -- "$mo" | head -3; echo "FAIL: the manifest could not be computed (rc $rc)"; exit 1; }
+mfe=(${(M)${(f)mo}:#M *}); mdig=${${(M)${(f)mo}:#D *}#D }
+(( ${#mfe} == ${#listed} + 3 )) && [[ ${#mdig} == 64 && $mdig != *[^0-9a-f]* ]] \
+  || { print -r -- "$mo" | head -3; echo "FAIL: the manifest has ${#mfe} entries for the ${#listed} listed files and h2/coq's three"; exit 1; }
+typeset -A h2sha; for l in ${(f)"$(<$tmpd/h2.sha256)"}; do h2sha[$PH/${l#*  }]=${l%%  *}; done
+for e in $mfe; do
+  ee=(${=e}); print -r -- "manifest ${ee[2]} ${ee[3]} ${ee[4]} ${ee[5]}"
+  f=${ee[5]#$P/}
+  if [[ ${ee[5]} == $P/* ]] && (( ${+srcsha[$f]} )); then
+    [[ ${srcsha[$f]} == ${ee[4]} ]] || { echo "FAIL: ${ee[5]}'s sha256 in the manifest is not the one printed above"; exit 1; }
+  elif (( ${+h2sha[${ee[5]}]} )); then
+    [[ ${h2sha[${ee[5]}]} == ${ee[4]} ]] || { echo "FAIL: ${ee[5]}'s sha256 in the manifest is not the PS directory's copy's"; exit 1; }
+  fi
+done
+echo "manifest: ${#mfe} entries (SRCLIST's ${#SRCLIST}, DOCLIST's ${#DOCLIST}, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest $mdig (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)"
+if [[ $gmode == none ]]; then
+  exc+=("the manifest's commit: no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is $mdig, which a commit C certifies if and only if git --git-dir=<its repository> ls-tree -r --full-tree C -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v | shasum -a 256 prints it (the reader's protocol, NOTE.md §5)")
+  echo "manifest: NOT CHECKED here: that it is a commit's tree (no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set)"
+else
+  if [[ $gmode == checkout ]]; then echo "git: the manifest is compared with $REV, HEAD of git's checkout here ($(git rev-parse --show-toplevel 2>&1))"
+  else echo "git: the manifest is compared with $REV, AI0C_REV in AI0C_GIT_DIR ($AI0C_GIT_DIR)"; fi
+  $GV ls-tree -r -z --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v > $tmpd/tree.z \
+    && $GV ls-tree -r --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v > $tmpd/tree.txt \
+    || { echo "FAIL: git ls-tree $REV"; exit 1; }
+  mc=$(perl $tmpd/manifest.pl $tmpd/manifest.in $tmpd/tree.z); rc=$?
+  if (( rc != 0 )); then
+    print -rl -- ${${(M)${(f)mc}:#X *}#X } | head -12
+    echo "FAIL: the manifest is not $REV's tree (the bytes read here are not that commit's blobs, a file is not a regular file there, or the files differ; rc $rc)"; exit 1
+  fi
+  [[ $(sha256 $tmpd/tree.txt) == $mdig ]] \
+    || { echo "FAIL: git ls-tree -r --full-tree $REV's text does not hash to the manifest's digest"; exit 1; }
+  echo "ok the manifest is $REV's tree: each of its ${#mfe} entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under $P is one of them, and git ls-tree -r --full-tree $REV -- $P $PH/Syntax.v $PH/Values.v $PH/Interp.v hashes to its digest"
+  # (a belt) no git attribute applies to a file the build reads: export-subst, ident, eol, text, filter or
+  # working-tree-encoding rewrite a checkout's or an archive's bytes (the comparison above refuses the bytes
+  # they rewrite; this names the attribute), in the working tree's view (gmode checkout) and in the commit's
+  rp=($P/${^listed} $PH/Syntax.v $PH/Values.v $PH/Interp.v)
+  if [[ $gmode == checkout ]]; then
+    ca=$(git check-attr -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || ca+=" (git check-attr failed)"
+    cs=$(git check-attr --source=$REV -a -- $listed $H2/Syntax.v $H2/Values.v $H2/Interp.v 2>&1) || cs+=" (git check-attr --source failed)"
+  else
+    ca=; cs=$($GV check-attr --source=$REV -a -- $rp 2>&1) || cs+=" (git check-attr --source failed)"
+  fi
+  if [[ -n $ca$cs ]]; then
+    print -rl -- ${(f)ca} ${(f)cs} | head -8
+    echo "FAIL: a git attribute applies to a file the build reads (git check-attr -a; export-subst, ident, eol, text, filter and working-tree-encoding rewrite a checkout's or an archive's bytes)"; exit 1
+  fi
+  av=; [[ $gmode == checkout ]] && av="the working tree's view and "
+  echo "ok git check-attr -a: no attribute applies to any of the ${#rp} files the build reads, in ${av}$REV's"
+fi
+# Version 19 (brief §1.5): with AI0C_GIT_DIR and AI0C_REV set (gmode given) both provenance items are checked as
+# where git sees the commits, through AI0C_GIT_DIR (HV below); the blobs are read with git cat-file blob, which
+# applies no filter and no textconv (version 18 used git show), and in gmode given h2/coq's whole tree in
+# AI0C_REV must be H2REV's (git diff-tree), as a checkout's git diff requires of its working tree
+HV=(git); [[ $gmode == given ]] && HV=($GV)
+if $HV cat-file -e "$H2REV^{commit}" 2>/dev/null; then
+  if [[ $gmode == given ]]; then echo "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
+  else echo "git: the repository that sees $H2REV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"; fi
+  : > $tmpd/h2.git || exit 1
   for f in Syntax Values Interp; do
-    git show "${H2REV}:docs/v27/spike/h2/coq/$f.v" > $tmpd/$f.git \
-      || { echo "FAIL: no docs/v27/spike/h2/coq/$f.v at $H2REV"; exit 1; }
-    print -r -- "$(sha256 $tmpd/$f.git)  $f.v"
-  done > $tmpd/h2.git
+    $HV cat-file blob "${H2REV}:$PH/$f.v" > $tmpd/$f.git 2>/dev/null \
+      || { echo "FAIL: no $PH/$f.v at $H2REV"; exit 1; }
+    print -r -- "$(sha256 $tmpd/$f.git)  $f.v" >> $tmpd/h2.git
+  done
   cmp -s $tmpd/h2.git h2.sha256 \
     || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq"; exit 1; }
-  if [[ $(git rev-parse --show-prefix 2>/dev/null) == docs/v27/spike/ai/ai0c/ ]]; then
+  if [[ $gmode == given ]]; then
+    ntr=$($GV ls-tree -r --full-tree $REV -- $PH | grep -c .)
+    $GV diff-tree --quiet -r $H2REV $REV -- $PH; rc=$?
+    if (( rc != 0 )); then
+      $GV diff-tree -r --stat $H2REV $REV -- $PH | tail -5
+      echo "FAIL: AI0C_REV's h2/coq is not $H2REV's (git diff-tree rc $rc)"; exit 1
+    fi
+    echo "ok h2.sha256 is $H2REV's; git diff-tree $H2REV AI0C_REV -- h2/coq is empty over the $ntr files AI0C_REV's tree holds there"
+  elif [[ $gmode == checkout ]]; then
     git ls-files --error-unmatch -- $H2/Syntax.v $H2/Values.v $H2/Interp.v >/dev/null 2>&1 \
       || { echo "FAIL: git does not track the three h2/coq files here"; exit 1; }
     ntr=$(git ls-files -- $H2 | grep -c .)
@@ -447,20 +739,6 @@ else
   echo "git: no repository here sees $H2REV"
   echo "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
 fi
-for f in Syntax Values Interp; do
-  ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
-  echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory)"
-done
-psdok() {  # the fresh PS directory holds only the three pinned files and their compiled forms (version 18:
-          # its dot files too, the three .<f>.aux, which version 17's listing left out)
-  local psf psw x y; psf=($PSD/*(DN:t)); psw=()
-  for x in Syntax Values Interp; do psw+=($x.v $x.vo $x.vos $x.vok $x.glob .$x.aux); done
-  x=(${psf:|psw}); y=(${psw:|psf})
-  (( ${#psf} == ${#psw} && ${#x} == 0 && ${#y} == 0 )) \
-    || { print -r -- "${psf[*]}"; echo "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
-}
-psdok
-echo "ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it"
 # LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
 # excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
 # copy outside the repository it cannot, and the last line says so). Version 18 (R17T-4): the
@@ -470,12 +748,20 @@ OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
 python3 -I gen_loop_table.py $tmpd/LoopTable.v >/dev/null \
   || { echo "FAIL: gen_loop_table.py"; exit 1; }
 cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
-if git cat-file -e "$OREV^{commit}" 2>/dev/null; then
-  [[ $(git rev-parse --verify --quiet "$OABB^{commit}" 2>/dev/null) == $OREV ]] \
+if $HV cat-file -e "$OREV^{commit}" 2>/dev/null; then
+  [[ $($HV rev-parse --verify --quiet "$OABB^{commit}" 2>/dev/null) == $OREV ]] \
     || { echo "FAIL: the abbreviation $OABB does not resolve here to $OREV alone"; exit 1; }
-  echo "git: the repository that sees $OREV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
-  python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
-    || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+  if [[ $gmode == given ]]; then
+    echo "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
+    # gen_loop_table.py runs git show <rev>:scripts/tools/_oracle.py (no textconv by default [M: git 2.55,
+    # ~/.cache/lp-ai0c/v19/build/s/textconv/]); GIT_DIR, unset above, points that call alone at AI0C_GIT_DIR
+    GIT_DIR=$AI0C_GIT_DIR python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
+      || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+  else
+    echo "git: the repository that sees $OREV here is $(git rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"
+    python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py \
+      || { echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+  fi
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
     || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV"; exit 1; }
   echo "ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code ($OABB, as its header names it, resolves here to that id)"
@@ -781,40 +1067,8 @@ echo "dout: LIMIT (NOTE §6): pdfTeX's own outcome is its own decision's dictate
 # §3), like dout; version 17, part 2 (review 17's design checks, R17S-2) prints it as a LIMIT, and
 # (R17S-1 MEDIUM) the continuation's absurd box with it: the class (i) rule stops at the span.
 echo "dstuck: LIMIT (NOTE §5, §6): dstuck (AI0c.v §3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span: a layout whose enclosing \\\\vbox, packed after the call's return, sums past 2^31 sp (an every-breakpoint layout of about 2731 lines at a 12pt \\\\baselineskip, framed, mdframed or a breakable tcolorbox holding a few pages of prose) leaves pdfTeX's own continuation Stuck, so LTwinsHalt fails and the document has no PASS at either legality, GRAY where its own layout compiles (review 17's R17S-1; the owner's item)"
-# Version 18 (review 17, R17T-1): each file is compiled in the FRESH directory, from it as the working
-# directory (so its warnings name ./<f>.v as before), loading AI0c from it alone; then <fresh>/<f>.vo must
-# exist and be newer than $tmpd/start (a Cd or any command that moved coqc's output elsewhere fails
-# here: version 17 checked only coqc's exit status), and its sha256 is printed
-newer() {  # $1 is newer than the build's start (sub-second modification times)
-  perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- "$1" $tmpd/start
-}
-for f in $FILES Check; do
-  ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { echo "FAIL $f.v"; exit 1; }
-  [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { echo "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
-  newer $AID/$f.vo || { echo "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
-  echo "ok $f.v (compiled in the fresh directory; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
-done
-# and the fresh directory (and the PS directory) now hold exactly the sources and their compiled forms:
-# a command that wrote a file into either fails here (Redirect's .out, Extraction's .ml and .mli, Print
-# Universes' graph, with a relative name). One more file may be there: micromega's cache .lia.cache
-# (.nia.cache, .nra.cache), which lia writes into coqc's working directory and READS from it [M: version
-# 17's fresh archives built here hold one; ~/.cache/lp-ai0c/v18/build/lia/]. Version 17 compiled in this
-# directory, so every compile read the .lia.cache left here by earlier builds, an input that nothing
-# hashed (lia's certificates are checked by the kernel, so a planted cache could change whether a proof
-# compiles, not what it proves); the fresh directory starts without one, and a later stage never runs
-# in it.
-aidw=(); for f in $FILES Check; do aidw+=($f.v $f.vo $f.vos $f.vok $f.glob .$f.aux); done
-aidf=($AID/*(DN:t)); mcache=(.lia.cache .nia.cache .nra.cache)
-xtra=(${aidf:|aidw}); xtra=(${xtra:|mcache}); xmis=(${aidw:|aidf}); xc=(${aidf:*mcache})
-if (( ${#aidf} != ${#aidw} + ${#xc} || ${#xtra} || ${#xmis} )); then
-  for x in $xtra; do echo "in the fresh directory, not a source or its compiled form: $x"; done
-  for x in $xmis; do echo "not in the fresh directory: $x"; done
-  echo "FAIL: the fresh directory does not hold exactly the ${#csrc} sources and their compiled forms"; exit 1
-fi
-psdok
-echo "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} .vo, .vos, .vok, .glob and .aux files${xc:+ and micromega's ${(j:, :)xc}}, the PS directory its three and their compiled forms: no compile wrote another file into either"
-
-# 1. A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
+# 1. (Since version 19, brief §2.1: run before stage 0's first coqc, over the sources and h2/coq's three files.)
+#    A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
 #    module-including, notation, hint, class, instance or coercion command in any file,
 #    comments included (`Import ListNotations` stays legal: the word is not Notation).
 #    Section variables (Variable, Hypothesis) become premises when their Section closes,
@@ -1074,6 +1328,107 @@ cmp -s $tmpd/options.found options.allow \
   || { diff options.allow $tmpd/options.found | sed 's/^/  /'; echo "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no file holds)"; exit 1; }
 echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own"
 echo "options: no Global command; the $(grep -c . $tmpd/options.found) option commands on the blanked text are exactly options.allow's ($(sed 's/^\([^:]*\): \(.*\)$/\2 in \1/' options.allow | paste -sd ';' - | sed 's/;/; /g'))"
+# Version 19 (brief §2.1; B R18D-3 = R18C-4 LOW): the same source-text checks over h2/coq's three files, read as
+# the fresh PS directory's copies (the bytes stage 0 compiles) and named h2/coq/<f>.v: the raw-text belts above
+# (the hypothesis belt, AI0c.v's, included), decl.pl's blanking with belt0's eliminator-name, Local and Global
+# scans, and the option scan, which must find NO option command there (options.allow lists the AI0c libraries').
+# decl.pl's own rule, no := in a record or inductive declaration but its own, is not applied to them: h2/coq's
+# Syntax.v declares a mutual inductive (Inductive lexp ... with expr), and the rule guards what Check.v's
+# eliminator bindings pin, while h2/coq's definitions are pinned byte for byte by h2.sha256 (by f4f50725's blobs
+# where git sees it; by the commit's tree with the manifest); its hits are printed
+H2F=(Syntax.v Values.v Interp.v)
+belth() {  # belt() over the PS directory's copies of h2/coq's three files: $1 = extended regex, $2 = what it forbids
+  local re=$1 what=$2 out rc
+  out=$(cd $PSD && grep -nE -- "$re" $H2F); rc=$?
+  if (( rc == 0 )); then print -rl -- ${${(f)out}/#/h2/coq/}; echo "FAIL: a forbidden command in h2/coq ($what)"; exit 1; fi
+  if (( rc != 1 )); then echo "FAIL: the grep over h2/coq could not run (rc $rc)"; exit 1; fi
+}
+belth "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conjecture|Conjectures|Module|Unset|bypass_check|Blacklist|Strategy|Opaque|Transparent)$W" \
+      "assumption, module, flag, search blacklist or reduction strategy"
+belth "(^|[^A-Za-z_])(Load|Include|Declare|Notation|Infix|Hint|Class|Instance|Existing|Canonical|Coercion)$W" \
+      "a loaded file, an included or declared module, a notation, a hint, a class, an instance or a coercion"
+belth '#\[' "an attribute"
+belth "(^|[^A-Za-z_])(Cd|Redirect|Extraction|Extract|Universes|LoadPath|ML)$W" \
+      "a command that changes coqc's working directory or load path or writes a file (Cd, Redirect, Extraction, Extract, Print Universes, LoadPath, ML Path)"
+belth "(^|[^A-Za-z_])(Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|Example|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance|Record|Structure|Inductive|CoInductive|Variant|Class)[[:space:]]+[A-Za-z0-9_']*_(ind|rect|rec|sind)([^A-Za-z0-9_']|$)" \
+      "a hand-written declaration of an eliminator's name"
+belth "(^|[^A-Za-z_])Scheme$W" "a Scheme command"
+belth "(^|[^A-Za-z_])Local[[:space:]]+(Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)$W" \
+      "a Local declaration"
+belth "(^|[^A-Za-z_])(Hypothesis|Hypotheses|Context)$W" "a hypothesis"
+belth "(^|[^A-Za-z_])(CoInductive|CoFixpoint|cofix)$W" "a coinductive type or a cofixpoint"
+mkdir $tmpd/blankh2 || exit 1
+dh=$(cd $PSD && perl $tmpd/decl.pl $tmpd/blankh2 $H2F); rc=$?
+(( rc == 0 || rc == 1 )) && [[ -f $tmpd/blankh2/Syntax.v && -f $tmpd/blankh2/Values.v && -f $tmpd/blankh2/Interp.v ]] \
+  || { echo "FAIL: decl.pl could not blank h2/coq's three files (rc $rc)"; exit 1; }
+dhl=(${(f)dh}); dhl=(${dhl%%:[A-Z]*})
+for b in "(?<![A-Za-z0-9_'])(?:Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|Example|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance|Record|Structure|Inductive|CoInductive|Variant|Class|with)\\s+[A-Za-z0-9_']*_(?:ind|rect|rec|sind)(?![A-Za-z0-9_'])" \
+         "(?<![A-Za-z0-9_'])Local\\s+(?:Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)(?![A-Za-z0-9_'])" \
+         "(?<![A-Za-z0-9_'.])Global(?![A-Za-z0-9_'])"; do
+  bo=$(cd $tmpd/blankh2 && RE=$b perl -e 'my $hit = 0; my $re = $ENV{RE};
+      for my $f (@ARGV) { open my $h, "<", $f or exit 2; local $/; my $s = <$h>; close $h;
+        while ($s =~ /$re/g) { my $ln = 1 + (() = substr($s, 0, $-[0]) =~ /\n/g); (my $m = $&) =~ s/\s+/ /g; print "h2/coq/$f:$ln:$m\n"; $hit++ } }
+      exit($hit ? 0 : 1)' -- $H2F); rc=$?
+  (( rc == 0 )) && { print -r -- "$bo"; echo "FAIL: a forbidden command in h2/coq (a hand-written eliminator's name, a Local declaration or a Global command, on the blanked text)"; exit 1; }
+  (( rc == 1 )) || { echo "FAIL: the blanked-text scan over h2/coq could not run (rc $rc)"; exit 1; }
+done
+ho=$(cd $tmpd/blankh2 && perl -e 'my @o;
+    for my $f (@ARGV) { open my $h, "<", $f or exit 2; local $/; my $s = <$h>; close $h;
+      while ($s =~ /(?<![A-Za-z0-9_\x27.])((?:(?:Local|Global|Export)\s+)?(?:Set|Unset|Test|Add|Remove)\s+[A-Z].*?\.)(?=\s|\z)/gs) {
+        (my $m = $1) =~ s/\s+/ /g; push @o, "h2/coq/$f: $m\n" } }
+    print sort @o' -- $H2F); rc=$?
+(( rc == 0 )) || { echo "FAIL: the option-command scan over h2/coq could not run (rc $rc)"; exit 1; }
+[[ -z $ho ]] || { print -r -- "$ho" | head -5; echo "FAIL: a forbidden command in h2/coq (an option command)"; exit 1; }
+echo "grep: h2/coq's ${#H2F} files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (${#dhl} declaration${${${#dhl}:#1}:+s} with a second :=: ${dhl[*]})"
+
+# Stage 0 (version 19: after stage 1's source-text checks, brief §2.1): h2/coq's three files, compiled in the fresh
+# PS directory
+for f in Syntax Values Interp; do
+  ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
+  echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory)"
+done
+psdok() {  # the fresh PS directory holds only the three pinned files and their compiled forms (version 18:
+          # its dot files too, the three .<f>.aux, which version 17's listing left out)
+  local psf psw x y; psf=($PSD/*(DN:t)); psw=()
+  for x in Syntax Values Interp; do psw+=($x.v $x.vo $x.vos $x.vok $x.glob .$x.aux); done
+  x=(${psf:|psw}); y=(${psw:|psf})
+  (( ${#psf} == ${#psw} && ${#x} == 0 && ${#y} == 0 )) \
+    || { print -r -- "${psf[*]}"; echo "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
+}
+psdok
+echo "ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it"
+# Version 18 (review 17, R17T-1): each file is compiled in the FRESH directory, from it as the working
+# directory (so its warnings name ./<f>.v as before), loading AI0c from it alone; then <fresh>/<f>.vo must
+# exist and be newer than $tmpd/start (a Cd or any command that moved coqc's output elsewhere fails
+# here: version 17 checked only coqc's exit status), and its sha256 is printed
+newer() {  # $1 is newer than the build's start (sub-second modification times)
+  perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- "$1" $tmpd/start
+}
+for f in $FILES Check; do
+  ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { echo "FAIL $f.v"; exit 1; }
+  [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { echo "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
+  newer $AID/$f.vo || { echo "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
+  echo "ok $f.v (compiled in the fresh directory; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
+done
+# and the fresh directory (and the PS directory) now hold exactly the sources and their compiled forms:
+# a command that wrote a file into either fails here (Redirect's .out, Extraction's .ml and .mli, Print
+# Universes' graph, with a relative name). One more file may be there: micromega's cache .lia.cache
+# (.nia.cache, .nra.cache), which lia writes into coqc's working directory and READS from it [M: version
+# 17's fresh archives built here hold one; ~/.cache/lp-ai0c/v18/build/lia/]. Version 17 compiled in this
+# directory, so every compile read the .lia.cache left here by earlier builds, an input that nothing
+# hashed (lia's certificates are checked by the kernel, so a planted cache could change whether a proof
+# compiles, not what it proves); the fresh directory starts without one, and a later stage never runs
+# in it.
+aidw=(); for f in $FILES Check; do aidw+=($f.v $f.vo $f.vos $f.vok $f.glob .$f.aux); done
+aidf=($AID/*(DN:t)); mcache=(.lia.cache .nia.cache .nra.cache)
+xtra=(${aidf:|aidw}); xtra=(${xtra:|mcache}); xmis=(${aidw:|aidf}); xc=(${aidf:*mcache})
+if (( ${#aidf} != ${#aidw} + ${#xc} || ${#xtra} || ${#xmis} )); then
+  for x in $xtra; do echo "in the fresh directory, not a source or its compiled form: $x"; done
+  for x in $xmis; do echo "not in the fresh directory: $x"; done
+  echo "FAIL: the fresh directory does not hold exactly the ${#csrc} sources and their compiled forms"; exit 1
+fi
+psdok
+echo "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} .vo, .vos, .vok, .glob and .aux files${xc:+ and micromega's ${(j:, :)xc}}, the PS directory its three and their compiled forms: no compile wrote another file into either"
 
 # 2. coqchk, Coq's independent kernel checker, re-checks every library and lists every
 #    axiom they rest on, FULLY QUALIFIED: none may be declared outside Coq's own standard
@@ -1944,5 +2299,12 @@ if [[ "${(j:/:)here1}" != "${(j:/:)here0}" ]]; then
 fi
 for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { echo "FAIL: $f changed during the build (its sha256 is not the one printed above)"; exit 1; }; done
 for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { echo "FAIL: the fresh directory's copy of $f changed during the build"; exit 1; }; done
-echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, and so do the fresh directory's ${#csrc} copies"
+# version 19: and every manifest entry, computed again from the same files, is unchanged (the PS directory's copies
+# of h2/coq's three and NOTE.md included: mode, blob id and sha256)
+mo1=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
+if (( rc != 0 )) || [[ $mo1 != $mo ]]; then
+  diff <(print -r -- "$mo") <(print -r -- "$mo1") | head -6
+  echo "FAIL: a file the manifest lists changed during the build (rc $rc)"; exit 1
+fi
+echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, the fresh directory's ${#csrc} copies too, and every one of the manifest's ${#mfe} entries its mode, blob id and sha256 (digest $mdig)"
 if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi

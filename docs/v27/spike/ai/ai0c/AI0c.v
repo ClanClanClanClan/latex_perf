@@ -1648,14 +1648,18 @@ Record Resumable : Type := mkRes {
      under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). TRUSTED, like dout:
      AI-7 defines it against the program text; Coq sees only that
      the PASS refuses it (LTwinsHalt) and that LegalChosen's dstuck calls are LegalAll's (ChosenSub).
-     The toys' dstuck is their own: every toy but the call family's and §R's Rj, Rjl, R2j and R2jla has
-     none (fun _ _ => False); the call family's (Sentinels.v §L, ct_dstuck) marks the call of a document
-     whose text holds the byte 83, the sentinel of §Q, and (version 18) the call of one whose text
-     holds the byte 76 on a pass whose files are not empty, §R (a)'s; Rj's marks its second call,
-     reached only through a doutD jump, §R (b)'s; (version 19) Rjl's its second call on a pass whose
-     files are not empty, §R (c)'s, R2j's its third call, reached only after two jumps, §R (d)'s, and
-     R2jla's its third call on a pass whose files are not empty and at LegalAll only, §R (e)'s (version
-     19, part 3: the only toy whose dstuck reads the legality). *)
+     The toys' dstuck is their own (VERSION 21, PART 2: the list restated, review 20's R20P-3): every toy
+     but those named here has none (fun _ _ => False). THE CALL FAMILY'S, ct_dstuck (Sentinels.v §L),
+     marks the call of a document whose text holds the byte 83, the sentinel of §Q, and (version 18) the
+     call of one whose text holds the byte 76 on a pass whose files are not empty, §R (a)'s; §R (f)'s Rgk k
+     and §R (g)'s Rrp have ct_dstuck as theirs (version 20). Rj's marks its second call, reached only
+     through a doutD jump, §R (b)'s; (version 19) Rjl's its second call on a pass whose files are not
+     empty, §R (c)'s, and R2j's its third call, reached only after two jumps, §R (d)'s. THREE TOYS' dstuck
+     READS THE LEGALITY: R2jla's, its third call on a pass whose files are not empty at LegalAll only, §R
+     (e)'s (version 19, part 3); §R (h)'s Rjk k, its second call on a pass whose files are not empty at
+     LegalAll only (version 20, fix part); and (version 21, part 2) §R (i)'s Rjm kj ks, Rjk's with its
+     first call of the kind kj. §R (j)'s Rjp k (version 21, part 2) marks its FIRST call on a pass whose
+     files are not empty, at every legality. *)
   dstuck : Legality -> conf -> Prop }.
 
 Section Runs.
@@ -4009,8 +4013,13 @@ Definition Treatment (K : Kernel L R) : Prop :=
    VERSION 20, PART 2 (review 19, R19P-1): and at §R (f)'s dsk_no_pass (a dstuck call of every decision
    kind: the conjunct asked only off page-builder calls, wnoD2, or off vsplit calls, wnoD3) and §R (g)'s
    dsr_no_pass (a dstuck call reached only on a retry pass, where pdfTeX's own decision halts inside the
-   span: wretry, wcompile, wownret) [M: ~/.cache/lp-ai0c/v20/coq/plants/, probes/]; this conjunct's
-   dimension table is Sentinels.v's header, (A). *)
+   span: wretry, wcompile, wownret) [M: ~/.cache/lp-ai0c/v20/coq/plants/, probes/]. VERSION 21, PART 2
+   (review 20, R20P-1, R20P-2): and at §R (i)'s dsjm_no_pass (a dstuck call of every kind reached only through
+   a jump at a call of every kind: the conjunct asked only on paths whose jumps are at DLine calls, wjk) and §R
+   (j)'s pv_no_pass (a dstuck call on a pass whose files only a pdfTeX_L earlier pass writes: the conjunct asked
+   only on passes pdfTeX's own protocol runs, wprov) [M: ~/.cache/lp-ai0c/v21/coq/plants/, probes/]; this
+   conjunct's dimension table is Sentinels.v's header, (A), DERIVED from this definition and the headline
+   theorems that use it (~/.cache/lp-ai0c/v21/coq/derive/derive.py). *)
 Definition LTwinsHalt (K : Kernel L R) (d : Doc) : Prop :=
   forall fs, KPass K d fs ->
     forall c, LReach L R lg (start R (pass_io W d fs)) c -> Halts c /\ ~ dstuck R lg c.
@@ -4171,8 +4180,13 @@ Definition NoCapOut (o : DOut (conf R)) : Prop :=
    whose only splits carry such an error on their split pass is GRAY (Sentinels.v §O; §O (b),
    cap2_no_split, the two-pass case). VERSION 20, PART 2 (review 19, R19K-1): the overflow on the split
    pass AFTER the span's return (SplitPass's DRet case; review 15's ao70) has its sentinel too, Sentinels.v
-   §O (g), ao_no_split, which that case made False makes false; this conjunct's dimension table is
-   Sentinels.v's header, (B). *)
+   §O (g), ao_no_split, which that case made False makes false. VERSION 21, PART 2 (review 20, R20K-1,
+   R20K-2, R20K-3): §O (i), ao3_no_split, an overflow after EVERY EVENT KIND between the return and the halt,
+   at a call of every kind (SplitPass read only up to some event's next occurrence makes it false), §O (j),
+   dr_no_split, an overflow after a doutD return that is not pdfTeX's own (that DIRECTION exempted makes it
+   false), and §O (k), ao_pair_retry, the split on a RETRY pass that ao_no_split refuses; this conjunct's
+   dimension table is Sentinels.v's header, (B), DERIVED from these definitions and the headline theorems
+   that use them (~/.cache/lp-ai0c/v21/coq/derive/derive.py). *)
 Definition DecisionSplit (d : Doc) : Prop :=
   exists ro fs c o o', LRunsAs d ro fs /\ LReach L R lg (start R (pass_io W d fs)) c /\
     COut L R lg c o /\ COut L R lg c o' /\

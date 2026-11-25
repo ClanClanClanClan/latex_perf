@@ -1,4 +1,4 @@
-# AI-0c part 1: the Coq statements, mapped and audited (version 19)
+# AI-0c part 1: the Coq statements, mapped and audited (version 20)
 
 **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
@@ -10,7 +10,7 @@ arguments (§2.2), and output-routine summaries keyed by read set (§2.4, §3.3)
 `Interp.v`'s types with `step*` as a parameter" (`b3828c3b:docs/v27/spike/AI-scoping.md`,
 row AI-0c of §8.2).
 
-**What version 19 says, in two sentences** (§1.7; version 17's, checked against version 19's Coq [R: the definitions; M: with comments and strings blanked, AI0c.v's tokens are `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v19/note/hdr/stmt_unchanged.txt`]: `ai0c_pass_stmt`, `LTwinsHalt`, `pass_meaning_stmt`, `pass_meaning`, `DecisionSplit`, `DecisionSplitV`, `COut`, `SplitPass`, `NoCapOut`, `CapErr`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt` and `kill_of_decision_split`, none of which versions 18 and 19 change). PASS(d): under an admissible (Inv,
+**What version 20 says, in two sentences** (§1.7; version 17's, checked against version 20's Coq [R: the definitions, read again by version 20's NOTE part; M: with comments and strings blanked, AI0c.v's tokens are `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v20/note/hdr/stmt_unchanged.txt`]: `ai0c_pass_stmt`, `LTwinsHalt`, `pass_meaning_stmt`, `pass_meaning`, `DecisionSplit`, `DecisionSplitV`, `COut`, `SplitPass`, `NoCapOut`, `CapErr`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt` and `kill_of_decision_split`, none of which versions 18 to 20 change). PASS(d): under an admissible (Inv,
 `same_obs`), a treatment that contradicts no grade of the battery decides d (and PASS (3) asks that
 d's passes reach the body start, that every pdfTeX_L configuration on them halts, and, since
 version 17, that none is a decision call where a legal layout that is not absurd has a dictated run
@@ -39,7 +39,7 @@ and reports the cause beside it, and both strengths of the KILL are stated: `ai0
 (the verdicts differ), each with the same capacity conjunct.
 
 Tags: [R] read at the cited place, [M] measured (a build, a Coq proof that compiles, a log),
-[I] inferred. Line numbers are those of the committed files, except in twelve places of §2:
+[I] inferred. Line numbers are those of the committed files, except in thirteen places of §2:
 the review-6 table and the two paragraphs after it give version 7's (`c5ad1b32`), the
 review-7 table and the two paragraphs after it give version 8's (`7cd9f262`), the
 review-8 table and the two paragraphs after it give version 9's (`70f631a3`), the
@@ -49,28 +49,24 @@ review-11 table and the two paragraphs after it give version 12's (`b9a10b55`), 
 review-12 table and the two paragraphs after it give version 13's (`032e05d6`), the
 review-13 table and the two paragraphs after it give version 14's (`341c8617`), the
 review-14 table, review 15's design-checks table and the two paragraphs after them give version 15's (`ccb65f59`), the review-15 table, review 16's design-checks table and the two paragraphs
-after them give version 16's (`137a8d91`), the review-16 table, review 17's design-checks table and the two paragraphs after them give version 17's (`c97e1c87`), and the review-17 table, review 18's design-checks table and the two paragraphs after them give version 18's (`d83879f8`); §5's block on version 13's meaning and §7's
+after them give version 16's (`137a8d91`), the review-16 table, review 17's design-checks table and the two paragraphs after them give version 17's (`c97e1c87`), the review-17 table, review 18's design-checks table and the two paragraphs after them give version 18's (`d83879f8`), and the review-18 table, the final state of review 18's design checks, version 19's design-checks table and the two paragraphs after them give version 19's (`431c597e`); §5's block on version 13's meaning and §7's
 version 13 blocks also give version 13's, §7's version 14 block version 14's, its version 15 block version
-15's, its version 16 block version 16's, its version 17 block version 17's and its version 18 block version 18's, as each says. Every other
-line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version 19, as in versions 14 to
-18: git blame names the commit that wrote the NOTE line (`~/.cache/lp-ai0c/v19/note/cites/blame.txt`, of `941ee6a3`'s
-NOTE); a line one of version 19's parts wrote (`618cd613`, `1f12f987`, `941ee6a3`) is read at that commit, or, where the
-identifier before the citation is not there, at each earlier part's commit and then `d83879f8`, and every other line at
-`d83879f8`, version 18's NOTE commit, whose refresh set every citation of these regions to its tree; the cited line
-is mapped to this commit's tree (read from `941ee6a3`, whose files this commit's equal line for line: this part's
-header edits keep every line count) by `git diff -U0`'s hunks; a citation of a declaration is set to that
-declaration's line now, preferred over the hunk map where the two disagree; the rest was resolved by hand, among them
-five citations of `c97e1c87`'s build.sh and AI0c.v lines that version 18's tools read as tests.txt's and caps.txt's and
-left stale, and every identifier citation, a list's included, was then checked against the declarations [M:
-`~/.cache/lp-ai0c/v19/note/cites/`: `cites19.py`, `decl19.py`, `apply19.py`, `verify19b.py`, `skipped19.py`,
-`skipmap19.py`, `mapone19.py` and `manual19.json`, version 18's tools with this NOTE's regions, `941ee6a3` as the
-target and the origin chain; every change, 522, in `applied.log`, 28 of them by hand; §6's IN/OUT overflow lists of
-pdftex.web lines and §1.7's quoted plant rows (`summary19.txt`, the planted copies' lines) left as they are]. A line
-number inside a plant's culprit, or in §7's discrimination and plant tables, is of the planted copy (§7): version 17's
-plant candidate `f747d650` for version 17's rows, the tree each row names for version 18's and version 19's (part 1's
-rows `0923a9e7` and `e025a10c`, part 2's plants `537e7f88`'s and `1f12f987`'s sources, part 3's candidates `50c056b9` and
-`8e89086c`). Only comments changed in the build's files in this part (the headers of AI0c.v, Proofs.v, Holes.v,
-Split.v, Toy.v and Sentinels.v), each in as many lines. Every pdftex.web line is of
+15's, its version 16 block version 16's, its version 17 block version 17's, its version 18 block version 18's and its version 19 block version 19's, as each says. Every other
+line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version 20, as in versions 14 to
+19: every citation of the refreshed regions names `431c597e`'s tree (version 19's NOTE part refreshed them to `941ee6a3`'s,
+whose files `431c597e`'s equal line for line, and version 20's parts 1 to 3 did not edit NOTE.md), so each is read at
+`431c597e` and mapped to X's tree (`e39dddff`, whose files this commit's equal line for line: this part's header edits
+keep every line count) by `git diff -U0`'s hunks; a citation of a declaration is set to that declaration's line now,
+preferred over the hunk map where the two disagree; the rest was resolved by hand, among them citations whose context
+named another file (a `.tex`, tests.txt, caps.txt) and a range the hunk map widened across inserted code [M:
+`~/.cache/lp-ai0c/v20/note/cites/`: `cites20.py`, `decl20.py`, `apply20.py`, `skipped20.py`, `skipmap20.py` and
+`verify20.py`, version 19's tools with this NOTE's regions and the one origin, and `manual20.json`; every change, 598, in
+`applied.log`, 92 of them by declaration and 26 by hand; §6's IN/OUT overflow lists of pdftex.web lines and §1.7's quoted
+plant rows (`summary19.txt`, the planted copies' lines) left as they are]. A line number inside a plant's culprit, or in
+§7's discrimination and plant tables, is of the planted copy (§7): version 17's plant candidate `f747d650` for version
+17's rows, the tree each row names for version 18's and version 19's, and X for version 20's. Only comments changed in
+the build's files in this part (the headers of Proofs.v, Holes.v, Split.v and Toy.v), each in as many lines. Every
+pdftex.web line is of
 `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` (sha256 `38537f10...`, as `twin/G.txt`'s
 first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
@@ -78,19 +74,19 @@ first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
 | file | what it holds |
 |---|---|
-| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones. Version 15: `dout` is ONE declarative definition BY DECISION (§3, the prose before the field, items (a)-(h): the decisions as data with their legality, each decision's DICTATED run over `twin/tests.txt`'s tests, the outcomes and their error sites, LegalAll, LegalChosen through ChosenDec, pdfTeX's own outcome, the capacities, the test table), and §10e states `ChosenSub`, the subset premise; no version 14 statement changed. Version 16: §1 states `CapErr` and `CapErrO` (a cumulative capacity's overflow or read_font_info's room error, by the message line's bytes after any prefix and print_char's new-line substitution, `nl_subst`), `po_err` and `LaterPass`; §10c `SplitPass`, `GradedPass` and `NoCapOut`, and `DecisionSplit` and `DecisionSplitV` end in `NoCapOut d ro o /\ NoCapOut d ro o'`, the one statement change; `dout`'s prose (b), (c), (e), (f) and (g) corrected (review 15). Version 17: `NoCapOut O R o` reads the split pass alone (§10c `SplitPass`; `GradedPass` and `LaterPass` dropped); Resumable gains the trusted field `dstuck` (§3, its prose beside `dout`'s), §10c's `LTwinsHalt` its conjunct `~ dstuck R lg c` and §10e's `ChosenSub` dstuck's inclusion; `dout`'s prose (b) classed by the search's two classes, (c), (e), (f) and (g) corrected (review 16; review 17's design checks); `cap_names` in twin/caps.txt's order. Version 18: no statement changes; CapErr's comment names CapsV.v's capm Examples, FaithfulCause's pdfTeX's own tracing lines as a third case of the cause mapping, Legality's (e)'s widening, and §10c is cited where `LTwinsHalt`, `ObsAdmissible` and `Treatment` are. Version 19: no statement changes; CapErr's comment names the capm, capn and capr Examples over every axis, FaithfulCause's states the cause mapping's difference generally (any line pdfTeX prints that starts with '!' before the error), `dout` (e)'s D2 (b) says page_goal moves only the split point, dstuck's prose names §R (c)-(e)'s toys, LTwinsHalt's comment §R (c)'s and (d)'s sentinels |
-| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements. Version 15: §Mono, the monotonicity under `ChosenSub` (`doutD_mono` to `lrunsas_mono`, `pass_meaning_mono`, `pass_meaning_mono_runs`, `treatment_mono`, `calls_covered_mono`, `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`, `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`, `pass_excludes_kill_chosen`); no version 14 proof changed. Version 16: the capacity conjunct's lemmas (`caperro_none`, `nl_subst_length`, `caperr_length`, `caperro_short`, `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass`, `nocap_graded`, `nocap_of_obs`), and `split_runs`, `decision_split_of_v` and `kill_needs_two_outcomes` given the conjunct. Version 17: `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass` and `nocap_graded` dropped, `nocap_graded_confirm` (the confirming role) in their place; `no_pass_of_dstuck`; `ltwins_halt_mono` given the `dstuck` conjunct. Version 18: `lkernel_loop`, `lkpass_of_lruns` and `kpass_of_lruns` (a treatment that decides d runs every pass of every pdfTeX_L protocol run of d), and `no_pass_of_dstuck` over every such pass. Unchanged in version 19 but for its header |
-| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence. Unchanged in versions 15 and 16 but for its header; in version 17 the trace's Resumable gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 and 19 but for its header |
-| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality. Unchanged in versions 15 and 16 but for its header; in version 17 its Resumable gains `dstuck` (`fun _ _ => False`) and `toy_twins_halt` the trivial conjunct; unchanged in versions 18 and 19 but for its header |
-| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.584-719): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements). Unchanged in version 15 but for its header; in version 16 `split_decision14`'s proof gives the capacity conjunct (`nocap_of_obs`); in version 17 `Rsplit` gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 and 19 but for its header |
-| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 19's: §O (c)'s measured lines WITH their show_context lines and l.N, ctx1.log's and ctx2.log's (`cap_ctx1_caperr`, `cap_ctx2_caperr`; part 2) and fle1.log's and room1.log's (`cap_fle1_caperr`, `cap_room1_caperr`; part 3), with §O's pair over the first and the third (`capx_no_split`, `capx_no_kill`; `capf_no_split`, `capf_no_kill`); §R (c), a dstuck call reached only on a later pass AND only through a jump (`dsjl_no_pass`, `dsjl_weak`, on `Rjl` and `Kjl`), §R (d), one reached only after two jumps (`dsj2_no_pass`, `dsj2_weak`, `dsj2_one_jump_clean`, on `R2j` and `K2j`), and §R (e), one reached only on a later pass, after two jumps and at LegalAll (`dsj2la_no_pass`, `dsj2la_weak`, on `R2jla` and `K2jla`). Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, with `dsl_weak` and `dsl_first_clean`, on RG's `Krg` and `dl`, §L's `ct_dstuck` gaining the byte 76 on a pass whose files are not empty), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, with `dsj_weak` and `dsj_own_clean`, on `Rj` and `Kj`). Version 17's, on §L's family: §O (e), a later (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel `Klp`), refusing version 16's every-pass reading at `lp_split_pass_clean`; §O (f), its twin on a retry pass (`rty_split`, `rty_kill`, `Krty`); §O's `cap_no_split` through `cap_cout_halt` and `cap_nocap_cout`; §O (c)'s room-error lines (`room_caperr`, `room_fle_caperr`, `room_nlo_caperr`, `room_nldot_caperr`); §Q, a `dstuck` call has no PASS (`dst_no_pass`, `dst_weak`), on §L's `ct_dstuck`; every toy Resumable's `dstuck`. Version 16's, on §L's family: §O, a split only a cumulative capacity's overflow makes (`cap_no_split`, `cap_no_kill`, `cap_gray`), (b) its two-pass case (`cap2_no_split`), (c) the measured message lines are `CapErr`'s, (d) a stack's overflow is not (`save_not_caperr`, `save_split`); §P (a) each of KeepsCall's kept items in turn (`ks_`, `ke_`, `kh_`, `kd_`, `kv_`, `kp_no_split`), (b) two calls of one kind in one pass (`tc_split`, `tc_own_first`); the split proofs given the conjunct. Version 15's, on the same family: §H (c) ported (review 14's RcPort14.v, R12K-1's one-segment EndsAlt shape under version 14's statements: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`) and §N (`ChosenSub`'s instance, `ct_chosen_sub`; the kept items, `kc_no_doutD`, `kc_no_split`; a `dout` lacking pdfTeX's own outcome, `oo_split`; vacuous halt coverage, `hv_vacuous`), and `rg2_meaning` with its jumps written out. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
+| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones. Version 15: `dout` is ONE declarative definition BY DECISION (§3, the prose before the field, items (a)-(h): the decisions as data with their legality, each decision's DICTATED run over `twin/tests.txt`'s tests, the outcomes and their error sites, LegalAll, LegalChosen through ChosenDec, pdfTeX's own outcome, the capacities, the test table), and §10e states `ChosenSub`, the subset premise; no version 14 statement changed. Version 16: §1 states `CapErr` and `CapErrO` (a cumulative capacity's overflow or read_font_info's room error, by the message line's bytes after any prefix and print_char's new-line substitution, `nl_subst`), `po_err` and `LaterPass`; §10c `SplitPass`, `GradedPass` and `NoCapOut`, and `DecisionSplit` and `DecisionSplitV` end in `NoCapOut d ro o /\ NoCapOut d ro o'`, the one statement change; `dout`'s prose (b), (c), (e), (f) and (g) corrected (review 15). Version 17: `NoCapOut O R o` reads the split pass alone (§10c `SplitPass`; `GradedPass` and `LaterPass` dropped); Resumable gains the trusted field `dstuck` (§3, its prose beside `dout`'s), §10c's `LTwinsHalt` its conjunct `~ dstuck R lg c` and §10e's `ChosenSub` dstuck's inclusion; `dout`'s prose (b) classed by the search's two classes, (c), (e), (f) and (g) corrected (review 16; review 17's design checks); `cap_names` in twin/caps.txt's order. Version 18: no statement changes; CapErr's comment names CapsV.v's capm Examples, FaithfulCause's pdfTeX's own tracing lines as a third case of the cause mapping, Legality's (e)'s widening, and §10c is cited where `LTwinsHalt`, `ObsAdmissible` and `Treatment` are. Version 19: no statement changes; CapErr's comment names the capm, capn and capr Examples over every axis, FaithfulCause's states the cause mapping's difference generally (any line pdfTeX prints that starts with '!' before the error), `dout` (e)'s D2 (b) says page_goal moves only the split point, dstuck's prose names §R (c)-(e)'s toys, LTwinsHalt's comment §R (c)'s and (d)'s sentinels. Version 20: no statement changes; FaithfulCause's comment states print_err's two forms, `print_nl("! ")` and, under file_line_error_style, print_file_line's "<file>:<line>: " (part 2), and names the two other sites whose error line starts with '!' under either form (the fix part); LTwinsHalt's and DecisionSplit's comments name §R (f), §R (g), §O (g) and the dimension tables |
+| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements. Version 15: §Mono, the monotonicity under `ChosenSub` (`doutD_mono` to `lrunsas_mono`, `pass_meaning_mono`, `pass_meaning_mono_runs`, `treatment_mono`, `calls_covered_mono`, `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`, `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`, `pass_excludes_kill_chosen`); no version 14 proof changed. Version 16: the capacity conjunct's lemmas (`caperro_none`, `nl_subst_length`, `caperr_length`, `caperro_short`, `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass`, `nocap_graded`, `nocap_of_obs`), and `split_runs`, `decision_split_of_v` and `kill_needs_two_outcomes` given the conjunct. Version 17: `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass` and `nocap_graded` dropped, `nocap_graded_confirm` (the confirming role) in their place; `no_pass_of_dstuck`; `ltwins_halt_mono` given the `dstuck` conjunct. Version 18: `lkernel_loop`, `lkpass_of_lruns` and `kpass_of_lruns` (a treatment that decides d runs every pass of every pdfTeX_L protocol run of d), and `no_pass_of_dstuck` over every such pass. Unchanged in versions 19 and 20 but for its header |
+| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence. Unchanged in versions 15 and 16 but for its header; in version 17 the trace's Resumable gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 20 but for its header |
+| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality. Unchanged in versions 15 and 16 but for its header; in version 17 its Resumable gains `dstuck` (`fun _ _ => False`) and `toy_twins_halt` the trivial conjunct; unchanged in versions 18 to 20 but for its header |
+| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.584-719): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements). Unchanged in version 15 but for its header; in version 16 `split_decision14`'s proof gives the capacity conjunct (`nocap_of_obs`); in version 17 `Rsplit` gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 20 but for its header |
+| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 20's: §O (g), an overflow on the split pass after the span's return, review 15's ao70 (`ao_no_split`, `ao_no_kill`, with `ao_pair`, `ao_ret_cap` and `ao_own_cap`, on `Rao`; part 2), and §O (h), the same after a second decision call (`ao2_no_split`, `ao2_no_kill`, on `Rao2`; the fix part); §R (f), a dstuck call of every decision kind (`dsk_no_pass`, `dsk_weak`, on `Rgk k` and `Kgk k`), §R (g), one reached only on a retry pass, pdfTeX's own decision halting inside the span (`dsr_no_pass`, `dsr_weak`, on `Rrp` and `Krp`; part 2), and §R (h), one of every kind reached only through a jump LegalAll's doutD takes and LegalChosen's does not, on a later pass, at LegalAll, its own outcome a halt (`dsjk_no_pass`, `dsjk_weak`, on `Rjk k` and `Kjk k`; the fix part); the header's DIMENSION TABLES of LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items with COut (§5). Version 19's: §O (c)'s measured lines WITH their show_context lines and l.N, ctx1.log's and ctx2.log's (`cap_ctx1_caperr`, `cap_ctx2_caperr`; part 2) and fle1.log's and room1.log's (`cap_fle1_caperr`, `cap_room1_caperr`; part 3), with §O's pair over the first and the third (`capx_no_split`, `capx_no_kill`; `capf_no_split`, `capf_no_kill`); §R (c), a dstuck call reached only on a later pass AND only through a jump (`dsjl_no_pass`, `dsjl_weak`, on `Rjl` and `Kjl`), §R (d), one reached only after two jumps (`dsj2_no_pass`, `dsj2_weak`, `dsj2_one_jump_clean`, on `R2j` and `K2j`), and §R (e), one reached only on a later pass, after two jumps and at LegalAll (`dsj2la_no_pass`, `dsj2la_weak`, on `R2jla` and `K2jla`). Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, with `dsl_weak` and `dsl_first_clean`, on RG's `Krg` and `dl`, §L's `ct_dstuck` gaining the byte 76 on a pass whose files are not empty), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, with `dsj_weak` and `dsj_own_clean`, on `Rj` and `Kj`). Version 17's, on §L's family: §O (e), a later (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel `Klp`), refusing version 16's every-pass reading at `lp_split_pass_clean`; §O (f), its twin on a retry pass (`rty_split`, `rty_kill`, `Krty`); §O's `cap_no_split` through `cap_cout_halt` and `cap_nocap_cout`; §O (c)'s room-error lines (`room_caperr`, `room_fle_caperr`, `room_nlo_caperr`, `room_nldot_caperr`); §Q, a `dstuck` call has no PASS (`dst_no_pass`, `dst_weak`), on §L's `ct_dstuck`; every toy Resumable's `dstuck`. Version 16's, on §L's family: §O, a split only a cumulative capacity's overflow makes (`cap_no_split`, `cap_no_kill`, `cap_gray`), (b) its two-pass case (`cap2_no_split`), (c) the measured message lines are `CapErr`'s, (d) a stack's overflow is not (`save_not_caperr`, `save_split`); §P (a) each of KeepsCall's kept items in turn (`ks_`, `ke_`, `kh_`, `kd_`, `kv_`, `kp_no_split`), (b) two calls of one kind in one pass (`tc_split`, `tc_own_first`); the split proofs given the conjunct. Version 15's, on the same family: §H (c) ported (review 14's RcPort14.v, R12K-1's one-segment EndsAlt shape under version 14's statements: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`) and §N (`ChosenSub`'s instance, `ct_chosen_sub`; the kept items, `kc_no_doutD`, `kc_no_split`; a `dout` lacking pdfTeX's own outcome, `oo_split`; vacuous halt coverage, `hv_vacuous`), and `rg2_meaning` with its jumps written out. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
 | [`LoopTable.v`](LoopTable.v) | the protocol loop on all 340 pass sequences of length 1 to 4. The expected values were generated by [`gen_loop_table.py`](gen_loop_table.py), which runs the oracle's own code, held verbatim in [`oracle_excerpt.py`](oracle_excerpt.py) |
-| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); since version 15 `mutants.sh` takes build.sh's fresh PS directory as its argument (l.37-54); since version 17 also build.sh's decl.pl, its four source reads on the comment-blanked text, and `-q` on every coqc (l.39-92, l.66); since version 18 `cqv` requires each AI0c.v compile that a later step loads to write `./AI0c.vo` (l.67-73) |
-| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`; version 15's: `~/.cache/lp-ai0c/v15/coq/gen/`; version 16's: `~/.cache/lp-ai0c/v16/coq/gen/`, `coq/gen2/`, `p3/gen/`; version 17's: `~/.cache/lp-ai0c/v17/coq/gen/`, `coq/gen2/`; version 18's: `~/.cache/lp-ai0c/v18/coq/gen/`; version 19's: `~/.cache/lp-ai0c/v19/coq/gen/`, `~/.cache/lp-ai0c/v19/audit/coq/gen/`). 1009 bindings, 61 of them eliminators, and 614 definitional equations: 1623 statements (1604 Props, 19 Types), pinning 675 names (version 18: 892 bindings, 61 eliminators, 594 equations, 1486 statements, 655 pins) [M: `~/.cache/lp-ai0c/v19/note/build-cloneB.out`] |
-| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (1009; 892 at version 18), one per line, which stage 3 compares exactly |
-| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (675; 655 at version 18), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
-| [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled; since version 15 copied into a fresh directory, the copies hashed and compiled there, so PS is exactly these three files; since version 19 the three are entries of the manifest (their mode, blob id and sha256), compared with the commit's tree where it is visible, and every source-text check reads them before stage 0 compiles them |
-| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; since version 15 checks `twin/tests.txt` (its header, form and pinned key sequence in every copy, each text byte for byte against pdftex.web where it is found) and compiles PS in a fresh directory holding only h2.sha256's three files; since version 16 checks `twin/caps.txt` (its header, count, keys and bytes against AI0c.v's `CapErr` in every copy, each text and the overflow sites' completeness against pdftex.web where it is found) and that every error site of `twin/errs.txt`'s layout rows and `twin/errs_ch.txt`'s layout-closure blocks is cited in `dout`'s prose; since version 17 compares CapErr's bytes with twin/caps.txt's as Coq VALUES (CapsV.v, stage 3b), refuses a `cap_` definition of the comment-blanked AI0c.v not of the bracketed form, reads every source-reading check on the blanked text or Coq's values, counts a citation range only when at most 15 lines wide, and runs every coqc with `-q` and an empty XDG_CONFIG_HOME, a compiled Test showing no rc was read; prints the LIMIT lines (the scan's two, tests.txt's, caps.txt's, `dout`'s capacities clause and its font and string numbers, since version 17 `dstuck`'s); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach (a reached PS name only in PS.Syntax, PS.Values or PS.Interp, since version 15; every library Coq loads with the statements' libraries AI0c's, those three or Coq's own, since version 16) and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads; since version 18 it compiles the Coq sources in a fresh directory and loads them from there alone, requires the directory's files to be exactly those it lists, `-q` on every coqc call (a token check), no `coq_environment.txt`, errcite's start inside Resumable and the full provenance ids, and checks at the end that it wrote nothing here (§5, "What ALL OK certifies"); since version 19 ALL OK certifies a MANIFEST, the (path, git mode, blob id, sha256) of the 32 files it reads, computed from the bytes compiled, compared with HEAD's tree in a checkout and with AI0C_REV's in AI0C_GIT_DIR in a copy (else an EXCEPT naming its digest), no symbolic link anywhere it reads, no git attribute, both provenance commits answered through AI0C_GIT_DIR, the oracle excerpt compared with OREV's text before it runs, each tree program in a process group of its own, every source-text check before stage 0's first coqc and over h2/coq's three files too, the token check over words as zsh joins and expands them, and CapsV.v's capm, capr and capn Examples on every axis CapErr reads (§5; the reader's protocol, §5, makes or checks the copy before it runs) |
+| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); since version 15 `mutants.sh` takes build.sh's fresh PS directory as its argument (l.39-56); since version 17 also build.sh's decl.pl, its four source reads on the comment-blanked text, and `-q` on every coqc (l.41-94, l.68); since version 18 `cqv` requires each AI0c.v compile that a later step loads to write `./AI0c.vo` (l.70-76); since version 20 it runs as `#!/bin/zsh -f` (l.1) |
+| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`; version 15's: `~/.cache/lp-ai0c/v15/coq/gen/`; version 16's: `~/.cache/lp-ai0c/v16/coq/gen/`, `coq/gen2/`, `p3/gen/`; version 17's: `~/.cache/lp-ai0c/v17/coq/gen/`, `coq/gen2/`; version 18's: `~/.cache/lp-ai0c/v18/coq/gen/`; version 19's: `~/.cache/lp-ai0c/v19/coq/gen/`, `~/.cache/lp-ai0c/v19/audit/coq/gen/`; version 20's: `~/.cache/lp-ai0c/v20/coq/gen/`, `~/.cache/lp-ai0c/v20/fix/gen/`). 1123 bindings, 61 of them eliminators, and 645 definitional equations: 1768 statements (1749 Props, 19 Types), pinning 706 names (version 19: 1009 bindings, 61 eliminators, 614 equations, 1623 statements, 675 pins) [M: `~/.cache/lp-ai0c/v20/note/build-candA.out`] |
+| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (1123; 1009 at version 19), one per line, which stage 3 compares exactly |
+| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (706; 675 at version 19), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
+| [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled; since version 15 copied into a fresh directory, the copies hashed and compiled there, so PS is exactly these three files; since version 19 the three are entries of the manifest (their mode, blob id and sha256), compared with the commit's tree where it is visible, and every source-text check reads them before stage 0 compiles them; since version 20 h2.sha256 must be H2REV's three blobs' sha256, those blobs re-hashed in perl with every tree on their path, and the commit's h2/coq the same tree object as H2REV's |
+| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; since version 15 checks `twin/tests.txt` (its header, form and pinned key sequence in every copy, each text byte for byte against pdftex.web where it is found) and compiles PS in a fresh directory holding only h2.sha256's three files; since version 16 checks `twin/caps.txt` (its header, count, keys and bytes against AI0c.v's `CapErr` in every copy, each text and the overflow sites' completeness against pdftex.web where it is found) and that every error site of `twin/errs.txt`'s layout rows and `twin/errs_ch.txt`'s layout-closure blocks is cited in `dout`'s prose; since version 17 compares CapErr's bytes with twin/caps.txt's as Coq VALUES (CapsV.v, stage 3b), refuses a `cap_` definition of the comment-blanked AI0c.v not of the bracketed form, reads every source-reading check on the blanked text or Coq's values, counts a citation range only when at most 15 lines wide, and runs every coqc with `-q` and an empty XDG_CONFIG_HOME, a compiled Test showing no rc was read; prints the LIMIT lines (the scan's two, tests.txt's, caps.txt's, `dout`'s capacities clause and its font and string numbers, since version 17 `dstuck`'s); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach (a reached PS name only in PS.Syntax, PS.Values or PS.Interp, since version 15; every library Coq loads with the statements' libraries AI0c's, those three or Coq's own, since version 16) and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads; since version 18 it compiles the Coq sources in a fresh directory and loads them from there alone, requires the directory's files to be exactly those it lists, `-q` on every coqc call (a token check), no `coq_environment.txt`, errcite's start inside Resumable and the full provenance ids, and checks at the end that it wrote nothing here (§5, "What ALL OK certifies"); since version 19 ALL OK certifies a MANIFEST, the (path, git mode, blob id, sha256) of the 32 files it reads, computed from the bytes compiled, compared with HEAD's tree in a checkout and with AI0C_REV's in AI0C_GIT_DIR in a copy (else an EXCEPT naming its digest), no symbolic link anywhere it reads, no git attribute, both provenance commits answered through AI0C_GIT_DIR, the oracle excerpt compared with OREV's text before it runs, each tree program in a process group of its own, every source-text check before stage 0's first coqc and over h2/coq's three files too, the token check over words as zsh joins them, and CapsV.v's capm, capr and capn Examples on every axis CapErr reads (§5; the reader's protocol, §5, makes or checks the copy before it runs); since version 20 THE TIE, every object from the named commit down to each file the build reads re-hashed in perl and the trees walked by perl, the manifest compared with that walk, for REV, H2REV and OREV; the threat model in its header as three closed lists, every check mapped to the capability it defeats; `#!/bin/zsh -f` and the startup belts; the re-execution under `/usr/bin/env -i`; git's system and global config off and every git command run with `-c core.fsmonitor=false`; every trusted program printed with its resolved path and sha256; and the token check refusing every word in command position that is not a literal (§5) |
 | [`twin/gscan.py`](twin/gscan.py) | reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries that the decision spans' routines (since version 13 `line_break` and `vert_break`) and every routine they call assign, outside allocation; fails on its own RECALL check; method in its header (§5). G is evidence of what a decision span writes, against which `KeepsCall` is checked, not a definition |
 | [`twin/G.txt`](twin/G.txt) | gscan.py's output: 143 routines (124 layout, 19 input side), 223 of 568 globals (208 [L], 15 [I]), 4 eqtb assignment sites, each global with its declaration and assignment lines [M: its header]; build.sh re-runs the scan and compares this file byte for byte where pdftex.web with the pinned sha256 is found, else prints a LIMIT line |
 | [`twin/G.roots`](twin/G.roots) | version 13: the committed manifest of the scan's ROOTS, STOP and INPUT sets, which must be G.txt's and (version 14) errs.txt's three header lines in every copy, and from which precision_check.py's completeness check starts |
@@ -107,7 +103,7 @@ The branch is `spike/v27165-ai-0c-statements`, cut from `spike/v27165-engine-tra
 OPEN-128's fixed clock (owner ruling of 2026-11-07, item 3). Reviews 4 to 12, version
 11's part 1 (`ov3`-`ov5`), version 12's parts 1 and 2 (lo0/lo1 and pt0/pt1 by the protocol's
 loop, `cqo0`/`cqo1`; §6) and version 13's part 2b (review 12's cp0/cp1 and ka0/ka1 re-run, §6)
-ran the local TL2026 pdflatex on tiny test files of their own, and so did versions 14 to 19's parts (review 16's lp_*, cs_* and design checks' files, version 17's count bound, long paragraph, `\vbox` and §O (f) files, version 18's `\tracingparagraphs` files and review 18's design checks' three, version 19's ctx1, ctx2, ra and wrap files (part 2) and fle1 and room1 (part 3), plain pdftex each, §1.7, §2).
+ran the local TL2026 pdflatex on tiny test files of their own, and so did versions 14 to 20's parts (review 16's lp_*, cs_* and design checks' files, version 17's count bound, long paragraph, `\vbox` and §O (f) files, version 18's `\tracingparagraphs` files and review 18's design checks' three, version 19's ctx1, ctx2, ra and wrap files (part 2) and fle1 and room1 (part 3), version 20's fle, nobye and ctl files (part 2) and img and obj files (the fix part), plain pdftex each, §1.7, §2, §5).
 
 **Status.**
 - **Reviews 1 and 2 found versions 1 and 2 MISLEADING.** Each built, in Coq, a kernel that
@@ -563,75 +559,127 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     brought back R15K-1's wrong KILL behind proof shapes only (R18K-1); the cause mapping's three cases missed the
     runaway display and lines wrapped at max_print_line (R18P-1); page_goal was said to move D2 (b)'s whole-or-split
     choice (R18P-2); a missing h2/coq file ended rc 1 with no FAIL line (R18P-3).
-- **Version 19 answers all 14** (§2's review 18 table), and the eight findings of the design checks of its parts 1
-  and 2 (B R19D-1..3, C R19D-1..5; §2), by ONE RULE (brief §0): ALL OK certifies a MANIFEST, the (path, git mode,
-  git blob id, sha256) of every file the build reads from the repository, computed by build.sh from the very bytes it
-  compiles with no git and no filter, compared, where a commit is visible, with that commit's tree entry for entry,
-  and otherwise printed with its digest and the one command that ties it to a commit; and every refusal a weakening
-  meets must still be semantic. Version 19's workflow is `wf_1787eebc-145` [R: `~/.cache/lp-ai0c/RESUME.md` l.262].
-  Part 1 (`618cd613`; brief §1, §2; build.sh only): the manifest, compared with HEAD's tree in a checkout and with
-  AI0C_REV's in AI0C_GIT_DIR in a copy, else an EXCEPT naming its digest; no symbolic link anywhere the build reads;
-  `git check-attr` must print nothing; both provenance commits answered through AI0C_GIT_DIR; every source-text
-  check before stage 0's first coqc, over h2/coq's three files too; the token check verified against zsh; the h2
-  loop's FAIL lines in the log; the reader's protocol (`~/.cache/lp-ai0c/v19/build/reader.zsh`, §5). Part 2
-  (`1f12f987`; brief §3, §4): Sentinels.v §O (c)'s two measured overflows whose ErrInfo carries show_context's lines
-  and a line, §O's pair over them, §R (c) (version 18 part 3's Rjl, verified) and §R (d) (two jumps); caps.pl's capm
-  Examples with any tail, context and line and a capn Example per `out` line; the wording items. Part 3 (`941ee6a3`;
-  the design checks of parts 1 and 2): the oracle excerpt compared with OREV's text before anything runs it, each
-  tree program in a process group of its own, the sources, copies and manifest re-checked after the tree's programs
-  and each copy around its compile (B R19D-1); the token check over expanded and joined words (B R19D-2); NOTE §5's
-  "What ALL OK certifies" and the reader's protocol (B R19D-3); every capm Example quantified over the prefix and
-  the new-line character, one capr Example, and two more measured lines with their context (C R19D-1); Sentinels.v §R
-  (e), a later pass, two jumps and LegalAll at once (C R19D-2, C R19D-3); capn's tail disclosed (C R19D-4); the
-  wording (C R19D-5). This part (brief §6): this NOTE, and comments only in six of the build's files, each in as
-  many lines (the headers of AI0c.v, Proofs.v, Holes.v, Split.v and Toy.v say version 19, and Sentinels.v's first
-  two lines name version 19's design checks). The meaning statements
-  are version 17's: versions 18 and 19 change no statement and version 19 no proof of `pass_meaning` or
-  `kill_of_decision_split` [M: with comments and strings blanked, AI0c.v's tokens are `c97e1c87`'s and Proofs.v's
-  `d83879f8`'s, `~/.cache/lp-ai0c/v19/note/hdr/stmt_unchanged.txt`].
-  - **What version 19 has NOT done** (brief §5) [M: `~/.cache/lp-ai0c/v19/audit/STATE.txt` steps 6-12; the output
-    files named here, read by this part at 2026-11-24 20:27]. Part 3 ran on a machine on battery in Low Power Mode, then
-    asleep, and stopped or left unfinished most of brief §5's runs:
-    - version 17's 665 plant rows, ported (`~/.cache/lp-ai0c/v19/plants/rows19p3.zsh`, `plant.sh`), were NOT RUN
-      on the final tree: NOOP=1 on it (candidate `8e89086c`, `941ee6a3`'s tree) applies 657 of them, the
-      other 8 being the env and copy rows that plant nothing by design (`~/.cache/lp-ai0c/v19/audit/noop-cand4.txt`);
-      of the rows started on candidate 2 (`50c056b9`, which differs from the commit in comments, NOTE.md and one FAIL
-      message), 4 finished as wanted and 5 were stopped in flight; so no version 17 row summary, FRESH
-      run or discrimination table of version 17's rows exists for version 19;
-    - version 18's 28 build rows, ported: 25 run on the commit's tree, all refused at their named stage, and
-      the three full-build controls (gctl, actl, envtxt_ctl) not run;
-    - the Coq plants on the candidate's sources (part 2's 9, part 3's 5, review 18's design checks' 5 and review 18
-      closure's 40): every one of the first 19 has a layered compile (part 3's plant table, `disc19p3.py`, or its
-      probe runs, `audit/coqplants/probes/*.layers`), and 7 of review 18 closure's 40; the other
-      33 have none, part 3's layer chunks having been stopped unfinished;
-    - review 17's D, D3, E, dst1, dstown, csub, rcq and envtxt and review 18's rows were re-run only as far as part
-      1's, part 3's and version 18's ported rows above carry them (§7).
-    What did finish is §7's version 19 block: part 1's 43 rows and part 3's 19 on the commit's tree (or candidate
-    2), part 2's 9 Coq plants with their probes on the final tree, version 18's 25 rows, the four builds of
-    `941ee6a3` and this part's three builds of its candidate.
-  - **Version 19 has not been reviewed.** Its design checks read parts 1 and 2 (eight findings, all answered in part
-    3); part 3's changes and this part's are unchecked (review 19 pending).
-  - It is machine-checked with the spike's pinned Coq 8.18.0 by `./build.sh` (§7), in three copies of this commit's
-    tree but NOTE.md (tree `8281db09`, the candidate `a4c5af06`, a commit in this part's scratch clone, never pushed;
-    NOTE.md `941ee6a3`'s) [M: `~/.cache/lp-ai0c/v19/note/`, rc=0 in each]:
-    - a `git clone --shared` checkout of `a4c5af06`, sparse to `docs/v27/spike/ai` and `docs/v27/spike/h2`
-      (`candB/`): `build-cloneB.out`, `ALL OK`, rc=0, 14:28.31 wall, 715.20 s user;
-    - a copy made by the reader's protocol, copy mode (`rcopyB/`, `reader-copyB.out`: "reader: /Users/dylanpossamai/.cache/lp-ai0c/v19/note/rcopyB holds exactly a4c5af063d174a8351b3bd7e56f7d422132d8ee3's 297 files under docs/v27/spike/ai/ai0c docs/v27/spike/h2, each its blob (git hash-object --no-filters) and mode; no link, no attribute"), built with
-      AI0C_GIT_DIR and AI0C_REV set: `build-readerB.out`, `ALL OK`, rc=0, 14:28.85 wall,
-      716.68 s user;
-    - a plain `git archive` of `a4c5af06`, checked by the reader's protocol's check mode before it ran (`archB/`,
-      `reader-checkB.out`, rc 0), built with neither variable: `build-archiveB.out`, `ALL OK EXCEPT the manifest's commit: ...` (its digest and the
-      command that ties it to a commit), rc=0, 14:28.27 wall, 714.37 s user.
+- **Version 19 answered all 14** (§2's review 18 table; `431c597e`; its builds: `~/.cache/lp-ai0c/v19/`, rc=0 in each: the
+  worktree and a reader-protocol copy of `431c597e`, a clone, a reader-protocol copy and a plain archive of its candidate
+  `a4c5af06`), and the eight findings of its design checks (B R19D-1..3, C R19D-1..5), by one rule: ALL OK certifies a
+  MANIFEST, the (path, git mode, git blob id, sha256) of every file the build reads, computed from the bytes compiled,
+  compared, where a commit is visible, with that commit's tree, and otherwise printed with its digest. Part 1
+  (`618cd613`) built the manifest, the link refusal, `git check-attr`, provenance through AI0C_GIT_DIR, the source-text
+  checks before stage 0 and the reader's protocol; part 2 (`1f12f987`) §O (c)'s measured overflows with their context
+  lines, §R (c) and §R (d), and capm, capr and capn on every axis; part 3 (`941ee6a3`) the design checks' answers (the
+  excerpt compared before anything runs it, treerun, bytesok, cpok, the token check over joined words, §R (e)); the NOTE
+  part (`431c597e`) the NOTE. Brief §5's evidence was mostly not run: its part 3's machine was in Low Power Mode and
+  slept (R19C-2).
+- **Review 19 found no fault in the Coq and no wrong verdict, and judged version 19 NOT READY in one of its four
+  lenses** (`431c597e`), in workflow `wf_1787eebc-145`, the version 19 workflow's four verifiers [R:
+  `~/.cache/lp-ai0c/RESUME.md` l.265-273; `~/.cache/lp-ai0c/v19/wf_result.json`, its top-level `closure`,
+  `killmeaning`, `passmeaning` and `trust`, their verdict and severity fields; its scratch `~/.cache/lp-ai0c/review19/`].
+  - The closure lens: "READY on the closure lens, with two LOW findings and no HIGH or MEDIUM" (R19C-1, R19C-2).
+  - The killmeaning lens: "READY (KILL and kernel-class lens)", "One LOW finding: the second direction of the
+    capacity exclusion (an overflow after the decision span has returned, on the same pass) has no Sentinels.v
+    sentinel" (R19K-1).
+  - The passmeaning lens: "READY (passmeaning lens). I found no HIGH or MEDIUM, and two LOW" (R19P-1, R19P-2).
+  - The trust lens: "NOT READY on the trust lens. There is one MEDIUM finding (R19T-1) and two LOW findings (R19T-2,
+    R19T-3). No verdict is wrong at HEAD".
 
-    The three logs differ only in the lines that name the mode, the time and the rc [M: part 3's
-    `cmplogs19p3.zsh` over each pair, `~/.cache/lp-ai0c/v19/note/cmpB/`: clone-archive 20 lines (MODE 16, RC 2, TIME 2); clone-reader 16 lines (MODE 12, RC 2, TIME 2)]. Part 3's four builds of
-    `941ee6a3` (its worktree, a reader-protocol copy, a plain archive and a clone; `~/.cache/lp-ai0c/v19/build-*-p3.out`)
-    ended `ALL OK` (the archive `ALL OK EXCEPT` the manifest's commit), rc=0 each, their logs equal but for those
-    lines [M: `~/.cache/lp-ai0c/v19/note/cmp941/`, no OTHER line]; against them this part's clone log differs in the sha256
-    and manifest lines of the six files whose comments changed, the compiled `.vo` sha256 of five of them (AI0c.vo's is
-    the same) and of Check.vo, and the lines that name the commit, the repository, the digest, the time and the rc [M:
-    `~/.cache/lp-ai0c/v19/note/cmpB/vs941.diff`, 28 lines a side]. The final commit's own builds are this part's report's, not this
-    NOTE's: a NOTE that quoted them would change the manifest they print.
+  That is 8 findings: 1 MEDIUM and 7 LOW, no HIGH, no two of them one gap. Every lens's own build of a copy of
+  `431c597e` made from its blobs ended `ALL OK`, rc 0 [R: each lens's verdict]. They are:
+  - **ALL OK certified, under the genuine commit's id, bytes that are not its blobs** (R19T-1, MEDIUM). git checks the
+    hash of a commit object and of its root tree when it reads them, not of the sub-trees it walks to a path; an honest
+    store whose object for 431c597e's ai0c tree held another tree's bytes passed the manifest, the digest, check-attr,
+    both provenance checks and the reader's protocol, and built `ALL OK`, rc 0, with a Proofs.v that is not 431c597e's
+    blob [M by the reviewer: `~/.cache/lp-ai0c/review19/trust/forge/build-F2.out`]. Its precondition is write access to
+    the store used (AI0C_GIT_DIR, the checkout's .git, the source of a `--shared` or local clone); NOTE §5 said the
+    build defended against a replace ref "whatever" it held, and the none-mode EXCEPT said the digest certified a commit
+    "if and only if" its `ls-tree` hashed to it.
+  - **Low:** build.sh ran as `#!/bin/zsh`, so zsh read `$ZDOTDIR/.zshenv` before its first line (R19T-2); its header
+    said git's config variables were unset, which GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM were not
+    (R19T-3); the token check missed a Coq command word built by an expansion's literal default or a command
+    substitution, a residual of B R18D-4 and B R19D-2, while NOTE and build.sh said it read words as zsh joins and
+    expands them (R19C-1); brief §5's evidence was still partly done (R19C-2); the ao70 direction of NoCapOut, an
+    overflow after the span's return on the split pass, had no Sentinels.v sentinel (R19K-1); no sentinel refused a
+    decision-kind weakening of LTwinsHalt's dstuck conjunct, and NOTE's list left it out (R19P-1); the cause mapping's
+    statement left out file_line_error_style, under which no error line starts with '!' (R19P-2).
+- **Version 20 answers all 8** (§2's review 19 table), and the fifteen findings of the design checks of its parts 1 and
+  2 (B R20D-1..7, C R20D-1..8; §2), by ONE RULE (brief §0): close the CLASS, under a CLOSED THREAT MODEL. Versions 17,
+  18 and 19 each met a new trust finding of one class, the bytes compiled need not be the named commit's (a trailing
+  Cd and a stale .vo; a symbolic link; export-subst in a parent .gitattributes; a forged sub-tree in the object store).
+  So version 20 ties the commit id to every byte compiled IN PERL, no git read path and no object of the store being
+  trusted, and writes the boundary down as three closed lists, what is CERTIFIED, what the ADVERSARY MAY CONTROL and
+  what is TRUSTED, NOT CHECKED, every check mapped to the capability it defeats (§5); and every trusted predicate with
+  sentinels that this version tabulates has a DIMENSION TABLE, so completeness is checked against a list (§5).
+  Version 20's workflow is `wf_eb22ea2d-8bc` [R: `~/.cache/lp-ai0c/RESUME.md` l.274]. Part 1 (`5d568ab4`; brief §1-§3;
+  build.sh, gen_loop_table.py, mutants/mutants.sh): the tie for REV, H2REV and OREV (walk.pl re-hashes every object from
+  the commit down and walks the trees itself; the manifest compared with that walk; `git ls-tree -r -z` and `git
+  hash-object` as belts), the reader's protocol walking the same way, with a digest mode; the threat model and check
+  table in build.sh's header, every trusted program printed; `#!/bin/zsh -f`, the startup refusals, the re-execution
+  under `/usr/bin/env -i`; git's config closed (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, GIT_NO_LAZY_FETCH=1,
+  `-c core.fsmonitor=false`, no ls-files, diff, diff-tree or show); the token check refusing every non-literal command
+  word. Part 2 (`373f8319`; brief §4; Sentinels.v, Check.v and its manifests, AI0c.v comments): §O (g), the ao70
+  direction; §R (f), a dstuck call of every decision kind; §R (g), one reached only on a retry pass; the dimension
+  tables in Sentinels.v's header; FaithfulCause's two forms of print_err. The fix part (`e39dddff`, X, the CODE-FINAL
+  commit; the design checks of parts 1 and 2): walk.pl refusing a tree entry name that holds a control character and
+  treeat (B R20D-1 MEDIUM, B R20D-2); the token check's command positions (B R20D-3); the startup refusals called
+  belts, with the disabled-table belt (B R20D-4); every trusted program's resolved path and sha256 (B R20D-5); the
+  check table's rows (B R20D-6); §R (h) and §O (h) (C R20D-1..3); FaithfulCause restricted to print_err's errors (C
+  R20D-4); the tables' rows and reasons (C R20D-5..8). This part (brief §6): this NOTE, and comments only in the
+  headers of Proofs.v, Holes.v, Split.v and Toy.v, each in as many lines (each says version 20). The meaning statements
+  are version 17's: versions 18 to 20 change no statement and version 20 no proof of `pass_meaning` or
+  `kill_of_decision_split` [M: with comments and strings blanked, the final AI0c.v's tokens are `c97e1c87`'s and
+  Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v20/note/hdr/stmt_unchanged.txt`].
+  - **Brief §5's evidence, on X** (`e39dddff`, the code-final commit; this commit's code files equal its line for
+    line, the four headers aside), run by five agents in parallel, each in its own scratch [M: the output files named
+    here; §7's version 20 block]:
+    - ROWS: 851 rows, every one with a verdict: 839 as wanted, 12 WRONG, 0 NOT-RUN
+      (`~/.cache/lp-ai0c/v20/evidence/summary/totals.txt`; the rows of version 17 (665), version 18 (28), version 19's
+      parts and review 19's closure (104), version 20's parts (47) and the qc probe sets (7), ported to X's text by
+      PREP, `~/.cache/lp-ai0c/v20/plants/rows.tsv`); the runner's verdicts, plant.sh's summarize and the three chunk
+      agents' tables disagree on no row (`crosscheck.txt`);
+    - FRESH: 817 rows equal to a fresh application of their code, 27 that differ each explained (a row's own
+      absolute path, its own build's sinks, a plant commit made at run time, one row's own timestamps), and the 7 qc
+      probe sets checked by count and cmp (`~/.cache/lp-ai0c/v20/evidence/summary/fresh/FRESH.md`);
+    - the discrimination table regenerated (`~/.cache/lp-ai0c/v20/evidence/summary/disc/disctable20.md`), its 8 WRONG
+      cells the 8 layer rows below;
+    - COQ PLANTS: 109 plant texts, 81 distinct runs, each with a layered compile on X's sources, and the
+      control; no catcher lost against version 19's records, nor against version 18's or version 20's parts'; 136
+      probe jobs, 133 AS WANTED, 1 NOT AS WANTED (OwnprotoProbe.v on wownproto, which cannot compile on a
+      plant whose LTwinsHalt no longer typechecks, as in review 18), 2 only recorded
+      (`~/.cache/lp-ai0c/v20/evidence/coqplants/summary.md`);
+    - BUILDS: 34 rows, 5 builds of X (the worktree, a reader-protocol copy, a plain archive checked by
+      the reader, `git clone --shared`, `git clone --no-local`) `ALL OK`, 4 controls as wanted, 23 plants
+      refused at the check that names them, 1 contrast and 1 limit as disclosed, WRONG 0
+      (`~/.cache/lp-ai0c/v20/evidence/builds/grade_all.tsv`); the `ALL OK` logs equal X's worktree log but for the
+      lines that name the mode, the time and the toplevel (`cmp/`).
+  - **OPEN: what version 20's evidence did not settle** (brief §5: a WRONG row is reported, not fixed, and goes to the
+    verifiers as an open finding) [M: `~/.cache/lp-ai0c/v20/evidence/summary/wrong/WRONG.md`, `causes.tsv`]:
+    - **12 rows WRONG.** Four have a wrong wanted line while the log shows the check the row was written for:
+      v18:actl and v18:envtxt_ctl (controls, rc 0, X's provenance EXCEPT line byte for byte; the family's run.zsh l.138
+      rewrites "DIR" inside "AI0C_GIT_DIR" in the wanted line; with that one rewrite limited, its judge passes all 28
+      of its rows from their logs, `v18_rejudge.txt`), p17:V12_pc1_L2 (wants 1437/1436, X's count is 1769/1768, the
+      planted `Check.hidden_extra` named) and p17:R11T_pp1_L2 (wants 590, X's control reaches 645). Eight layer rows are
+      refused in the wanted file but first at another declaration: six V16 rows first at a sentinel versions 19 and 20
+      added (ao_pair, capx_no_split, cap_ctx1_caperr), a layered compile of each plant reaching the version 17 catcher
+      later (no catcher lost); V15_halt_vacuous_L4, Check.v's catcher a pin, not the Proofs_lmain binding, its
+      semantic catchers as wanted; and **V14_class13_L2, version 17's layer-2 catcher `stuck_outside_gen`, the same
+      text in `c97e1c87` and X, compiles under the plant on X with both admission methods: OPEN**, consistent with an
+      admission-arity artefact [I], not measured by a probe.
+    - **Row gcfgall NOT RUN**: the design check of part 1's build C (a hostile config and environment, every sink
+      empty on 373f8319) was deferred by the fix part to §5's evidence, and no evidence agent ported it to X
+      (`~/.cache/lp-ai0c/v20/plants/rows.tsv` holds no such row); X keeps 373f8319's git commands and environment [R:
+      the fix part's dispositions, B R20D-6].
+    - **The BUILDS agent's `summary.md` was not written** (its session refused the write of a report file); its data
+      are `~/.cache/lp-ai0c/v20/evidence/builds/rows.tsv`, `grade_all.tsv`, `logs.tsv` and `cmp/`, which this part read.
+    - 35 Coq plant runs are shown semantic by an earlier record alone, and 2 (deccall, decret) by one that names no
+      catcher; 3 have no semantic catcher shown (captail2, the disclosed C R19D-4; wjump2, table row A9; capreord, a
+      control) [M: `coqplants/summary.md`]: probes for the 37 are open work.
+  - **Version 20 has not been reviewed.** Its design checks read parts 1 and 2 (fifteen findings, all answered in the
+    fix part or here); the fix part's changes and this part's are unchecked (review 20 pending).
+  - It is machine-checked with the spike's pinned Coq 8.18.0 by `./build.sh` (§7), in a `git clone --shared` checkout
+    of candidate A (`f6f8e60c`, tree `78d11d1b`, a commit in this part's scratch clone, never pushed: this commit's tree
+    but NOTE.md, which is X's): `build-candA.out`, `ALL OK`, rc=0, 9:30.97 wall, 535.96 s user [M:
+    `~/.cache/lp-ai0c/v20/note/`]. Against X's worktree build (`~/.cache/lp-ai0c/v20/evidence/builds/rows/worktree/build.out`)
+    its log differs only in COMMIT 4 (l.40,109,112,190), DIGEST 1 (l.107), HEADER 14 (l.44,45,46,47,79,82,84,85,149,150,151,152,153,155), MODE 5 (l.70,108,110,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28) [M: `~/.cache/lp-ai0c/v20/note/cmpfinal.py`, `cmp-candA.txt`]. The final commit's
+    own builds are this part's report's, not this NOTE's: a NOTE that quoted them would change the manifest they print.
 
   What the build proves and checks:
   - §10's theorems hold for every instantiation that meets the Obligations. The headline
@@ -642,7 +690,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     return of a legal decision's dictated run, or an end at that run's halt, on every pass, with
     LoopRel's continuation) has the graded outcome (v, e), and they all have one (`pass_meaning`,
     for every treatment, every admissible pair and every legality; `ai0c_pass_meaning` for every
-    member a PASS lists). Unchanged in versions 17 to 19; what version 17 changed is PASS (3)'s member condition (`LTwinsHalt`'s `~ dstuck`, below), version 18 how far Coq proves its refusal reaches, and version 19 the sentinels that show it (§R (c)-(e), below).
+    member a PASS lists). Unchanged in versions 17 to 20; what version 17 changed is PASS (3)'s member condition (`LTwinsHalt`'s `~ dstuck`, below), version 18 how far Coq proves its refusal reaches, and versions 19 and 20 the sentinels that show it (§R (c)-(h), below).
   - **A KILL is a split between two outcomes of a decision call, never resting on a cumulative
     capacity's overflow on the split pass, by definition** (§1.7). `ai0c_kill_stmt` holds
     ObsAdmissible, the K0 conjunct and `DecisionSplit` d: two outcomes of one decision call reached on
@@ -673,11 +721,14 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     §O (c) the measured lines are `CapErr`'s, the room error's four printings among them (version
     17), and since version 19 four lines measured WITH their show_context lines and l.N (`cap_ctx1_caperr`, `cap_ctx2_caperr`, `cap_fle1_caperr`, `cap_room1_caperr`) and §O's pair over two of them (`capx_no_split`, `capf_no_split`), so a CapErr narrowed to context-free errors, under any prefix, makes a theorem false; §O (d) the save stack's overflow is not, so §L's pair under it is still a DecisionSplit
     (`save_split`); §O (e) and §O (f) a confirming pass's and a retry pass's overflow, the layout's,
-    each a KILL (`lp_kill`, `rty_kill`; version 17).
+    each a KILL (`lp_kill`, `rty_kill`; version 17); since version 20 §O (g), an overflow on the split pass after the
+    span's return (review 15's ao70; review 19's R19K-1), and §O (h), the same after a second decision call (C
+    R20D-2), no split and no KILL (`ao_no_split`, `ao2_no_split`), so SplitPass's DRet case made False, or read only up
+    to the next decision call, makes a theorem false.
   - **No PASS where a realistic legal layout has no outcome** (version 17; review 16, R16P-1; §1.7,
     §5, §6). `LTwinsHalt` asks every pdfTeX_L configuration of a member's passes to halt and not to
     be `dstuck`, so a reached call where some legal decision's dictated run is Stuck in R on
-    material that is not absurd has no PASS at either legality (`no_pass_of_dstuck`, since version 18 over every pass of every pdfTeX_L protocol run of the member and every configuration a pdfTeX_L run of it reaches, through `kpass_of_lruns`; §Q's `dst_no_pass`, with `dst_weak` showing every other PASS conjunct to hold, and since version 18 §R's `dsl_no_pass`, a call dstuck on the confirming pass only, and `dsj_no_pass`, one reached only through a doutD jump, each with its witness, and since version 19 §R (c)'s `dsjl_no_pass`, a later pass AND a jump, §R (d)'s `dsj2_no_pass`, two jumps, and §R (e)'s `dsj2la_no_pass`, a later pass, two jumps and LegalAll at once); `ChosenSub` carries
+    material that is not absurd has no PASS at either legality (`no_pass_of_dstuck`, since version 18 over every pass of every pdfTeX_L protocol run of the member and every configuration a pdfTeX_L run of it reaches, through `kpass_of_lruns`; §Q's `dst_no_pass`, with `dst_weak` showing every other PASS conjunct to hold, and since version 18 §R's `dsl_no_pass`, a call dstuck on the confirming pass only, and `dsj_no_pass`, one reached only through a doutD jump, each with its witness, and since version 19 §R (c)'s `dsjl_no_pass`, a later pass AND a jump, §R (d)'s `dsj2_no_pass`, two jumps, and §R (e)'s `dsj2la_no_pass`, a later pass, two jumps and LegalAll at once, and since version 20 §R (f)'s `dsk_no_pass`, a call of every decision kind, §R (g)'s `dsr_no_pass`, one reached only on a retry pass, and §R (h)'s `dsjk_no_pass`, one of every kind reached only through a jump LegalAll's doutD alone takes, on a later pass, at LegalAll; the dimension table (A), §5); `ChosenSub` carries
     `dstuck` to LegalAll and `ltwins_halt_mono` the conjunct to LegalChosen. A KILL resting on the
     outcomes that exist stays sound: a DecisionSplit is two protocol runs that end. WHICH runs are
     Stuck on realistic material is `dstuck`'s trusted prose (a LIMIT line), its evidence the
@@ -733,7 +784,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     (`inv_determinedL`); ObsAdmissible is satisfiable (`lreached_admissible`,
     `keepsD_admissible`); review 11's CatConflict premise is unsatisfiable for twins and for a
     call and its return. The meaning theorems and their monotonicity carries use ObsAdmissible's
-    Inv fields only, neither `ObsClosed` nor a `same_obs` field (re-measured on version 19's tree by version 17's plants, `~/.cache/lp-ai0c/v19/note/meas/summary.txt`, version 18's result byte for byte; an owner decision, §6).
+    Inv fields only, neither `ObsClosed` nor a `same_obs` field (re-measured on version 19's tree by version 17's plants, `~/.cache/lp-ai0c/v19/note/meas/summary.txt`, version 18's result byte for byte, on an AI0c.v and a Proofs.v whose tokens version 20 keeps; an owner decision, §6).
   - A treatment's body starts no later than the last boundary before the step that reads
     the `}` of the main file's unique literal `\begin{document}`. That is before `\begin`'s
     body, `\document`, the .aux read and the hooks (§1.7, F9).
@@ -751,7 +802,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     configuration of its passes halts and, since version 17, is no `dstuck` call (`LTwinsHalt`). A kernel that decides a document runs its
     second pass (`decided_kpass_next`). `LTwinsHalt` is carried twice: on the passes a deciding
     treatment folds, `CallsCovered` refutes what it refutes (version 14, part 2b, [I], §6).
-  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 19's: §O (c)'s context lines and pairs refuse review 18's ctx and line and the design check's fctx, fctxnl and fctxroom, with CapsV.v's capm and capr Examples; CapsV.v's capn Examples refuse capwide and capwsave, its capm Examples capfmx and capnum2; §R (c) refuses wunion, §R (d) wjump1, §R (e) wfj1 and wleg, each at a statement the weakening makes false (§1.7's version 19 bullets); wretexcl has no sentinel, outside `dstuck`'s prose. Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, `dsl_weak`, `dsl_first_clean`), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, `dsj_weak`, `dsj_own_clean`), refusing review 17's dst1 and dstown at statements those weakenings make false, as `ltwins_halt_mono` refuses csub, each shown by a probe (§7); the weakenings review 18's design check combined are not covered (§6). Version 17's: §O (e), a later
+  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 20's: §O (g) refuses review 19's K1 and §O (h) the design check's nocapcall; §R (f) refuses wnoD2 and wnoD3, §R (g) wcompile, wownret and wretry, §R (h) wkj, wkp, wko, wkleg and wlpath, §R (f) wklegall; nocaph, nocapl, nocapr and nocapconf meet §O's and §O (b)'s sentinels, wownhalt and wlegall §Q's and §R (a)'s, each at a statement the weakening makes false (§1.7's version 20 bullets); the weakenings with no semantic sentinel are exactly the dimension tables' NO SENTINEL rows, A5, A9, A12, C4b, C10, D6 and D7 (§5). Version 19's: §O (c)'s context lines and pairs refuse review 18's ctx and line and the design check's fctx, fctxnl and fctxroom, with CapsV.v's capm and capr Examples; CapsV.v's capn Examples refuse capwide and capwsave, its capm Examples capfmx and capnum2; §R (c) refuses wunion, §R (d) wjump1, §R (e) wfj1 and wleg, each at a statement the weakening makes false (§1.7's version 19 bullets); wretexcl has no sentinel, outside `dstuck`'s prose. Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, `dsl_weak`, `dsl_first_clean`), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, `dsj_weak`, `dsj_own_clean`), refusing review 17's dst1 and dstown at statements those weakenings make false, as `ltwins_halt_mono` refuses csub, each shown by a probe (§7); the weakenings review 18's design check combined are not covered (§6). Version 17's: §O (e), a later
     (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel
     `Klp`), which version 16's every-pass reading refuses at `lp_split_pass_clean`; §O (f), its twin
     on a retry pass (`rty_split`, `rty_kill`, with `Krty`), refused by a split-and-retry reading at
@@ -781,7 +832,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     its §P (a) sentinel (`\catcode` at `kc_no_doutD`), OwnOut's first return weakened at `tc_cout_ret`
     and `tc_own_first`, DecisionSplit's LReach made Reach at `tc_split` (R14K-4 (a), which had none);
     ChosenSub made True, `dr_page` back to one conjunct and `dr_call` or `dr_dec` made True still reach
-    no semantic sentinel (§6, each with its reason).
+    no semantic sentinel (§6, each with its reason; since version 20 ChosenSub's dout half, D6, and `dr_page`'s second
+    conjunct, `dr_call` and `dr_dec`, D7, among the tables' NO SENTINEL rows).
   - A PASS member is a KILL under NO pair (`pass_excludes_kill`), and a LegalAll PASS member none at
     LegalChosen (`pass_excludes_kill_chosen`, under ChosenSub); neither PASS nor KILL speaks of a
     document the model has no verdict on (`kill_has_verdictL`, `pass_member_has_verdictL`).
@@ -797,26 +849,28 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     the `\everyeof` escape and the `Some n` re-scan dodge are refused (`Holes.v` tests 6-8).
   - The Obligations, the DesignRequirements and the Treatment can hold together, with PASS, no
     KILL and the pass meaning, at either legality (`Toy.v`).
-  - **What the build pins** [M: `~/.cache/lp-ai0c/v19/note/build-cloneB.out`]:
+  - **What the build pins** [M: `~/.cache/lp-ai0c/v20/note/build-candA.out`]:
     - Coq's library is the opam switch's: `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH`
       and `OCAMLFIND_CONF` are unset, and `coqc -where` and `coqchk -where` must be the
       switch's `lib/coq`, which the log prints. Since version 17 (R16T-3) coqc reads no rc file:
       every coqc of build.sh, mutants.sh and the generated files passes `-q`, XDG_CONFIG_HOME is the
-      empty directory, and a file compiled first must show Coq's default (since version 18 checked by a token check, since version 19 over words as zsh joins and expands them: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 31 quoted mentions), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`); and since version 18 (R17T-2) no `coq_environment.txt` is beside coqc or coqchk and COQCORELIB is the switch's (`env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no`).
+      empty directory, and a file compiled first must show Coq's default (since version 18 checked by a token check, since version 20 refusing every word in command position that is not a literal: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 31 quoted mentions; every command word a literal: 1219 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`); and since version 18 (R17T-2) no `coq_environment.txt` is beside coqc or coqchk and COQCORELIB is the switch's (`env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no`); and since version 20 the build runs under `/usr/bin/env -i` with a closed list of variables (`env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL TMPDIR: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossam...`).
     - `h2/coq`'s three files are pinned by sha256 before they compile, and PS is EXACTLY those
       three: they are copied into a fresh directory, the copies hashed and compiled there, the
-      directory checked to hold nothing else, and every `-Q ... PS` names it; since version 19 they are manifest entries, read by every source-text check before stage 0 compiles them (`grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)`). Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` (since version 18 by its full id, the answering repository printed), the pin is checked against that commit. coqchk re-checks every library:
+      directory checked to hold nothing else, and every `-Q ... PS` names it; since version 19 they are manifest entries, read by every source-text check before stage 0 compiles them (`grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)`), and since version 20 H2REV's blobs, re-hashed by the tie (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`). Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` (since version 18 by its full id, the answering repository printed), the pin is checked against that commit. coqchk re-checks every library:
       126 axioms in their closure, all in Coq's standard library.
-    - **ALL OK certifies a MANIFEST** (version 19; review 18, R18T-1, R18T-2 = R18C-1, R18C-3; §5 "What ALL OK
-      certifies"): `manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest 9e83b60498adc10f317c21fe994b0d71617dc9aafd6dadb1af9055ba5db91546 (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)`; no symbolic link (`ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)`); the listing from HEAD's tree (`ok git ls-tree a4c5af063d174a8351b3bd7e56f7d422132d8ee3 (HEAD): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)`); in a checkout the manifest
-      compared with HEAD's tree (`ok the manifest is a4c5af063d174a8351b3bd7e56f7d422132d8ee3's tree: each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and git ls-tree -r --full-tree a4c5af063d174a8351b3bd7e56f7d422132d8ee3 -- docs/v27/spike/ai/ai0c docs/v27/spike/h2/coq/Syntax.v docs/v27/spike/h2/coq/Values.v docs/v27/spike/h2/coq/Interp.v hashes to its digest`), no git attribute (`ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and a4c5af063d174a8351b3bd7e56f7d422132d8ee3's`), in a reader-protocol copy with AI0C_REV's (`ok the manifest is a4c5af063d174a8351b3bd7e56f7d422132d8ee3's tree: each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and git ls-tree -r --full-tree a4c5af063d174a8351b3bd7e56f7d422132d8ee3 -- docs/v27/spike/ai/ai0c docs/v27/spike/h2/coq/Syntax.v docs/v27/spike/h2/coq/Values.v docs/v27/spike/h2/coq/Interp.v hashes to its digest`), in a
-      plain archive the last line names the digest; at the end (`ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest 9e83b60498adc10f317c21fe994b0d71617dc9aafd6dadb1af9055ba5db91546)`).
+    - **ALL OK certifies a MANIFEST tied to the commit in perl** (version 19; review 18, R18T-1, R18T-2 = R18C-1, R18C-3;
+      version 20, review 19's R19T-1; §5 "What ALL OK certifies"): `manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest 5908ed364e51a611387ac474dafb47beb0a70eda0023a74ff0e6c88f1112b6f9 (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)`; no symbolic link (`ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)`); the tie, every
+      object from the commit down re-hashed in perl and the trees walked by perl (`ok the tie: f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's commit object and the 10 trees from its root tree to all of docs/v27/spike/ai/ai0c and to h2/coq's three files, 11 objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, SHA-1: SHA1_DC); the walk over them is perl's: 32 entries; git ls-tree -r -z prints exactly that walk (a belt)`); the listing from that walk
+      (`ok perl's walk of f6f8e60cee70752798f4dbebe1f8b65bf8ca9361 (HEAD; version 19 read git ls-tree): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)`); in a checkout the manifest compared with the walk (`ok the manifest is f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's tree as perl's walk reads it (the tie): each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest`), no git attribute (`ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's`), H2REV's and OREV's ties
+      (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`; `ok the tie: 15c597379f72c298c59488cc7ef8217e8e9dcf60's commit object, 3 trees and scripts/tools/_oracle.py's blob, 5 objects, re-hashed in perl`); in a plain archive the last line names the digest and `zsh -f reader.zsh digest`; at the end (`ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest 5908ed364e51a611387ac474dafb47beb0a70eda0023a74ff0e6c88f1112b6f9)`).
     - **The compile is this run's, of the manifest's bytes** (version 18; review 17, R17T-1; version 19, B R19D-1): the
       fresh directory, every later stage loading it alone (`ok the fresh directory holds only the build's 8 Coq sources (AI0c.v Proofs.v Holes.v Toy.v Split.v Sentinels.v LoopTable.v Check.v), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone`; `ok the fresh directory holds exactly the 8 sources, their 8 .vo, .vos, .vok, .glob and .aux files and micromega's .lia.cache, the PS directory its three and their compiled forms: no compile wrote another file into either`), each copy hashed before and after its compile;
       the tree's programs in process groups of their own, the bytes checked after them (`ok after the tree's programs (each in a process group of its own, none left a process behind): the 28 sources and the fresh directory's 8 copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes`); the belt on the
       commands that move coqc's working directory or load path or write a file, BEFORE stage 0's first coqc since
       version 19 (`grep: 11 files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own`). Not certified: build code (gen_loop_table.py, twin/*.py, mutants/mutants.sh) the reader does
-      not trust, a copy made otherwise than by the reader's protocol, a call the token check cannot see (§5).
+      not trust, a copy made otherwise than by the reader's protocol, a call the token check cannot see, and anything that
+      needs a capability of the threat model's TRUSTED list (§5).
     - The belts: no assumption, checker-weakening, search-hiding, locality, file-loading,
       module, notation, hint, class, instance or coercion command in any file of SRCS, comments
       included; no CoInductive, CoFixpoint or `cofix` either, and the eliminator-name and Local
@@ -828,19 +882,19 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       or PS.Interp, or a Coq.* library found as a .vo under `coqc -where`'s theories, and each of the
       eleven loads (`libraries: Coq loads 272 libraries with the statements' libraries, 11 of them AI0c's and PS's (PS.Syntax, PS.Values, PS.Interp, AI0c.AI0c, AI0c.Proofs, AI0c.Holes, AI0c.Toy, AI0c.Split, AI0c.Sentinels, AI0c.LoopTable, AI0c.Check) and 261 Coq's, each from a .vo under coqc -where's theories; no other; by Locate Library each of the 8 AI0c libraries is the fresh directory's .vo and each of the 3 PS libraries the fresh PS directory's`). Since version 17 (R16T-1's sweep) every check that reads Coq
       source reads the comment-blanked text or Coq's values, or is said safe, with why (AI0c.v §1's
-      comment; build.sh l.1363-1388): the primitive whitelist among them, so version 11's LIMIT row
+      comment; build.sh l.1972-1997): the primitive whitelist among them, so version 11's LIMIT row
       L_stdlib_whitelist is now refused at the audit.
-    - `Check.v` binds 1009 heads: cited theorems, tests, sentinels, record fields, and 61
-      eliminators. With its 614 definitional equations, each of its 1623 statements (1604 Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
+    - `Check.v` binds 1123 heads: cited theorems, tests, sentinels, record fields, and 61
+      eliminators. With its 645 definitional equations, each of its 1768 statements (1749 Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
       binder or unfixed implicit argument can be filled from the head's type. Its comments are
       read as Coq lexes them; an equation whose right side names its own pinned constant is
-      refused, and so is any cycle in the pin graph (675 pins, 2028 edges, no cycle) and any
-      alias of a constant (21 aliases, each to a constructor or an inductive). The heads must
-      be exactly `Check.heads` (1009), and the 675 pinned names exactly `Check.defs`.
-    - Coq then computes what the statements mean (stage 4a): from Check.v's 948 statements but its pins, its search reaches 614 AI0c definitions and fixpoints and 61
+      refused, and so is any cycle in the pin graph (706 pins, 2148 edges, no cycle) and any
+      alias of a constant (30 aliases, each to a constructor or an inductive). The heads must
+      be exactly `Check.heads` (1123), and the 706 pinned names exactly `Check.defs`.
+    - Coq then computes what the statements mean (stage 4a): from Check.v's 1062 statements but its pins, its search reaches 645 AI0c definitions and fixpoints and 61
       inductives and records (143 constructors, 94 of the 157
       record fields, each a plain projection, no let in their types), none opaque, and stops at
-      117 names of PS and Coq's library. Those are exactly the 675 pins. A reached PS
+      117 names of PS and Coq's library. Those are exactly the 706 pins. A reached PS
       name must be in PS.Syntax, PS.Values or PS.Interp: `reach: the search stops at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries, PS.Interp, PS.Syntax, PS.Values`.
     - Stage 4c: each of the 61 inductives and records is pinned by its eliminator binding,
       and its `_ind`'s type is `Constr.equal` to the scheme Coq generates (19 Prop:
@@ -859,7 +913,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       layout and 8 input-side routines calling an error routine). Since version 16 every
       site line of errs.txt's layout rows, and every layout-closure block of errs_ch.txt, must be
       cited in `dout`'s prose, since version 17 at stage 1 on the comment-blanked text and a range
-      counted only when at most 15 lines wide (`ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (280 l.N and 107 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.814, 729 lines, inside Resumable's declaration (Record Resumable l.736, the dout field l.1543)`). Where pdftex.web is not found, the last line names
+      counted only when at most 15 lines wide (`ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (280 l.N and 107 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.836, 729 lines, inside Resumable's declaration (Record Resumable l.758, the dout field l.1565)`). Where pdftex.web is not found, the last line names
       G.txt's, errs.txt's, tests.txt's and caps.txt's provenance. The log prints 9 LIMIT
       lines: the scan and errs.txt read pdftex.web alone (not web2c's change files, whose error
       sites twin/errs_ch.txt lists by hand, nor the C library its routines call); G's and errs.txt's
@@ -872,11 +926,11 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       instances' names and pool; `dstuck`'s class (i)/(ii) split, trusted prose, with the absurd box
       downstream of a call (since version 17); an object changed together with its pin; the standard
       library's sha256.
-    - The log opens with the sha256 of every source file it reads (28 lines), and since version 19 prints the manifest's 32 entries and its digest.
-    - The audit runs Print Assumptions on each of the 4167 constants Coq lists in the eight libraries and on Check.v's 1853 names, by fully qualified name (6020 blocks, 1621 closed). Every assumption used is one of the names Coq's three primitive files
+    - The log opens with the sha256 of every source file it reads (28 lines), and since version 19 prints the manifest's 32 entries and its digest; since version 20 it opens with the closed environment, every trusted program and every program PATH finds for a command word, each with its resolved path and sha256, and git's SHA-1 line.
+    - The audit runs Print Assumptions on each of the 4457 constants Coq lists in the eight libraries and on Check.v's 1998 names, by fully qualified name (6455 blocks, 1651 closed). Every assumption used is one of the names Coq's three primitive files
       declare with `Primitive` (27 of their 59), the whitelist read from their
-      comment-blanked copies since version 17. The Check library's 1623 constants must be exactly the bindings checkv.pl parsed.
-  - **Version 17's 665 planted rows ended as wanted, on version 17's plant candidate** (§7's version 17 block; ported to version 19 and NOOP-checked on its tree, but not run, §7's version 19 block; not ported to version 18, whose audit failed; version 18's own rows, part 1's 28 full builds, part 2's coqc-only plants and capfmx as a full build, are §7's version 18 block) [M: `~/.cache/lp-ai0c/v17/plants/summary.txt`, of
+      comment-blanked copies since version 17. The Check library's 1768 constants must be exactly the bindings checkv.pl parsed.
+  - **Version 17's 665 planted rows ended as wanted, on version 17's plant candidate** (§7's version 17 block; ported to version 19 and NOOP-checked on its tree, but not run, §7's version 19 block; ported to version 20's code-final commit X and run there with version 20's 18 Coq plant rows, 673 of those 683 rows as wanted and 10 WRONG, §1's "OPEN", §7's version 20 block; not ported to version 18, whose audit failed; version 18's own rows, part 1's 28 full builds, part 2's coqc-only plants and capfmx as a full build, are §7's version 18 block) [M: `~/.cache/lp-ai0c/v17/plants/summary.txt`, of
     part 3's plant candidate `f747d650`, whose build inputs this commit's equal line by line with
     comments blanked, every `.v` file in as many lines, `~/.cache/lp-ai0c/v17/p7/cmp/cmpstrip17_f747d650.txt`]: its
     last line reads `REV=f747d650 tree=f313ef737136f18a203a3cc045536cb297568ff5 rows=665 as-wanted=665 WRONG=0: refused=591, controls ALL OK=3, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=22, INEFF rows ALL OK, log as their control's=2, BARE rows=78 of which ALL OK=37`. Version 16's 599 rows are ported among them (one, V16_nocap_drop, whose
@@ -920,7 +974,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     converse of `split_runs`): not proved, and false where a hybrid's own continuation does not
     halt, or where an outcome's split pass overflows a cumulative capacity, which are GRAY [I].
   - That every weakening is caught by a semantic sentinel: ChosenSub made True, `dr_page` back to
-    one conjunct, and `dr_call` or `dr_dec` made True reach none (§6, §7). Since version 18 ChosenSub's
+    one conjunct, and `dr_call` or `dr_dec` made True reach none (§6, §7; since version 20 the tables' D6 and D7, among
+    the rows marked NO SENTINEL, the item on tabulated predicates below). Since version 18 ChosenSub's
     dstuck inclusion made True (review 17's csub) is refused at `ltwins_halt_mono`, whose statement it
     makes false; review 18's design checks found more that reached none (R18D-1..3 of the sentinels
     lens, R18K-1), which version 19, part 2 refuses at sentinels whose statements they make false
@@ -949,18 +1004,31 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     visible, ALL OK certifies the manifest, whose digest the last line names with the command that ties it to a
     commit. Nor that build code (gen_loop_table.py, twin/*.py, mutants/mutants.sh) did only what it says: the
     manifest names its bytes, and ALL OK holds for a commit whose build code the reader trusts (B R19D-1, §5); nor a
-    Coq call the token check cannot see (a variable, eval, another program's own string, a pattern word not in
-    command position).
-  - That every weakening of `LTwinsHalt`'s dstuck conjunct has a semantic sentinel: wretexcl (not asked at a doutD
-    return) has none, being outside `dstuck`'s prose, and the conjunct asked after at most n jumps for a fixed n > 1
-    has none (n + 1 calls in a row would give one) [I]; nor that a CapErr widened by an out name for another tail
-    than "=1]." meets more than proof shapes and the pin (C R19D-4, conservative).
-  - That brief §5's evidence is complete for version 19: version 17's 665 rows were ported and NOOP-checked but not
-    run on its tree, three of version 18's 28 rows did not run, and 33 of review 18 closure's 40 Coq plants have no
-    layered compile (§1's
-    "What version 19 has NOT done", §7).
-  - Version 19 has not been reviewed: its design checks read parts 1 and 2 (eight findings, all answered in part 3);
-    part 3 and this part are unchecked (review 19 pending).
+    Coq call the token check cannot see (a string the shell or another program runs as code, a trap's among them; a
+    command another program runs from its arguments; a literal command word naming a file the script made).
+  - That ALL OK holds against an adversary with a capability of the threat model's TRUSTED list (§5): the OS and its file
+    system, /bin/zsh started with -f and /etc/zshenv, /usr/bin/env, perl and Digest::SHA, python3, git, the programs the
+    tool lines print, the opam switch's Coq and its standard library, SHA-1's second-preimage resistance (and, where the
+    commit's own author is the adversary, its collision resistance beyond what git's SHA1_DC detects) and SHA-256's.
+    Such an attack is a question of the model, not a fault of the build; and nothing in the build compares the log's
+    trusted and tool lines with the reader's installation: the reader does. Nor that `zsh build.sh`, which reads zsh's
+    startup files, runs the build as written: it is outside the model, its refusals belts (B R20D-4).
+  - That every weakening of a tabulated trusted predicate has a semantic sentinel (§5's dimension tables): the rows
+    marked NO SENTINEL are A5 (the dstuck conjunct asked on LRunsAs passes only: none about the protocol's outcomes can
+    exist), A9 (asked after at most n jumps, n > 1 fixed: not built in this version), A12 (not asked at a doutD return,
+    wretexcl: none within dstuck's prose), C4b (CapErr widened by an out name for other tails, prefixes or new-line
+    characters: not built in this version, the conservative direction; C R19D-4), C10 (CapErr's "=" after the name
+    dropped: none can exist on pdfTeX's message set, a widening), D6 (ChosenSub's dout half made True: not built in
+    this version) and D7 (`dr_page`'s second conjunct, `dr_call`, `dr_dec`: no meaning theorem uses the first two, no
+    toy holds a hole open across a decision); nor that the four tables are every trusted predicate with sentinels:
+    LTwinsHalt's halting conjunct, ReachesBody's every-pass clause, TwinsHalt's later pass, ObsAdmissible's upper bound,
+    CallsCovered and DecAfterBody have sentinels and no table in this version (C R20D-7).
+  - That brief §5's evidence is complete for version 20: 12 rows are WRONG (four wanted lines, eight layer rows first
+    refused at an earlier declaration, one of which, V14_class13_L2, no longer reaches its version 17 catcher on X:
+    OPEN), row gcfgall was not run, and 37 of the Coq plants' runs are shown semantic by an earlier record alone (§1's
+    "OPEN", §7).
+  - Version 20 has not been reviewed: its design checks read parts 1 and 2 (fifteen findings, all answered in the fix
+    part or here); the fix part and this part are unchecked (review 20 pending).
 
 
 ## 1. The design, in seven points
@@ -1001,27 +1069,27 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      can hole a macro's second argument (test 2). The hole is tied by tokens, not by a
      scan, so a segment that resumes after the page builder can hole an argument scanned
      before it (test 3).
-   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.2801). AI-7's `scan`
+   - **The tokenization-time table** (`args_scanned_stmt`, AI0c.v l.2823). AI-7's `scan`
      carries a flag: TRUE iff some token of this argument was TOKENIZED during this scan,
      that is, get_next made it from a file or terminal line (state ≠ token_list), not from
-     a token-list level (AI0c.v l.745-752). The flag is trusted, like `scan` itself (§5). A
+     a token-list level (AI0c.v l.767-774). The flag is trusted, like `scan` itself (§5). A
      scan in the segment whose flag is true and whose tokens decode to the argument's is a
-     `TokScan` (l.2504), and the table is stated there: all 256 catcodes and `\endlinechar`
+     `TokScan` (l.2526), and the table is stated there: all 256 catcodes and `\endlinechar`
      are the ones the kernel declared (`env_holds`). It is read at the scan's end, which is
      exact for catcodes, since macro_call scans without expansion.
    - **Arguments scanned in their own segment** (`arg_scan = Some n`): the n-th scan after
-     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.2491),
+     the segment's start stores tokens that decode to the kernel's (`ArgScanned`, l.2513),
      AND every scan in the segment that tokenized these tokens meets the declared table
-     (`TokScansHold`, l.2509). Version 6 checked the table only at the scan `Some n` names.
+     (`TokScansHold`, l.2531). Version 6 checked the table only at the scan `Some n` names.
      Naming a later token-list re-scan of equal tokens, which every
      `\DeclareTextFontCommand` command makes through `\text@command`, then left the file
      scan's table unstated (review 6, R6C-4). `Holes.v` test 8 refuses that declaration
      with a wrong table and admits it with the right one (l.673, l.694).
    - **Arguments declared scanned before the segment** (`arg_scan = None`): admissible only
      if no scan in the segment that stores those tokens tokenized any of them (`NoTokScan`,
-     AI0c.v l.2517). So a kernel cannot declare None for an argument whose tokens the engine
+     AI0c.v l.2539). So a kernel cannot declare None for an argument whose tokens the engine
      tokenizes during a scan in the segment; a token tokenized in the segment BEFORE the
-     scan that stores it does not count (exception 1 below; AI0c.v l.2779-2785; review 7,
+     scan that stores it does not count (exception 1 below; AI0c.v l.2801-2807; review 7,
      R7C-4 (b)). Version 6 asked instead whether a FILE level was on top at the scan's end.
      A scan delimited by a token of `\everyeof`'s list, which next_line pushes above the
      file when it ends (catchfile's `\CatchFileDef` pattern), escaped that test (review 6,
@@ -1030,7 +1098,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
    - Both rules tie by tokens, so they also refuse a truthful declaration when another
      argument with equal tokens is tokenized in the same segment under another table; the
      kernel then cuts the segment there (completeness only).
-   - **What the table rule does not state** (AI0c.v l.2789-2800):
+   - **What the table rule does not state** (AI0c.v l.2811-2822):
      1. a look-ahead token made by `\futurelet` or `\@ifnextchar` before the scan began and
         scanned from a backed-up list, for `Some` and `None` alike (the scan that stores it
         tokenized nothing);
@@ -1061,7 +1129,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      only pops that happened.
    - Every segment's summary stops at such a pop (`SegEnd`).
    - AI-7's stack events must agree with the stack's height on every step of a job
-     (`lev_coherent_stmt`, AI0c.v l.2724). The step condition is `HeightStep` (l.1752), which
+     (`lev_coherent_stmt`, AI0c.v l.2746). The step condition is `HeightStep` (l.1774), which
      part (3)'s invariant must also meet on every step from it (§1.7). With heights
      coherent, the first pop at depth d after a push at depth d is that level's own. The
      exception is a step that hides a matched pop and push, which only lengthens what a
@@ -1087,7 +1155,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      `FaithfulEngine` also asked for SOME outcome (a verdict, a timeout or a refusal) on
      every document the model decides. No theorem used it, and it is false for an oracle
      relation that records only the runs made, such as a battery's grades (review 6,
-     R6M-8). Version 7 dropped it (AI0c.v l.567-578), so `FaithfulEngine` is
+     R6M-8). Version 7 dropped it (AI0c.v l.570-581), so `FaithfulEngine` is
      `OracleAgreesAt` at every document (`faithful_agrees_at`, Proofs.v l.1527-1529,
      `exact (H d)`), and for such a relation it says nothing about a document nobody ran.
 7. **PASS and KILL say what they are meant to.** PASS(d): some treatment decides d, and then
@@ -1104,16 +1172,18 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
    split refusing in Coq any pair either of whose graded continuations has a cumulative capacity's
    overflow as a pass's first error (review 15, R15K-1; review 16, R16S-1; brief §0, §1); version 17
    keeps them again, the exclusion narrowed to the SPLIT PASS (review 16, R16K-1) and the PASS refused
-   where a realistic legal layout has no outcome (`dstuck`; review 16, R16P-1; brief §0); versions 18 and 19 keep them
+   where a realistic legal layout has no outcome (`dstuck`; review 16, R16P-1; brief §0); versions 18 to 20 keep them
    unchanged, version 18 proving the dstuck refusal on every pass of every pdfTeX_L protocol run (review 17, R17C-1) and
    version 19 adding the sentinels that show it for the union of two weakenings, for two jumps and for the legality,
-   and CapErr's measured lines with their context and line (review 18, R18C-6, R18K-1; C R19D-1..3). A treatment
-   (`Treatment Inv same_obs K`, AI0c.v l.3965) is a kernel that meets the Obligations and the
+   and CapErr's measured lines with their context and line (review 18, R18C-6, R18K-1; C R19D-1..3), and version 20
+   the sentinels that show them for every decision kind, a retry pass, a jump only LegalAll takes, the ao70 direction
+   and a decision call before the overflow, with the dimension tables (review 19, R19K-1, R19P-1; C R20D-1..3). A treatment
+   (`Treatment Inv same_obs K`, AI0c.v l.3987) is a kernel that meets the Obligations and the
    DesignRequirements, is pinned, has γ, occurrence predicate and cached keys closed under
    `same_obs` on `Inv` toward every configuration from which some pdfTeX_L run ends
-   (`ObsClosed`, l.3917), starts its body before every decision CALL of its passes
-   (`DecAfterBody`, l.3929), and whose case at every decision call it can reach covers every
-   outcome of the call (`CallsCovered`, l.3956). PASS (3) adds two conditions on each member
+   (`ObsClosed`, l.3939), starts its body before every decision CALL of its passes
+   (`DecAfterBody`, l.3951), and whose case at every decision call it can reach covers every
+   outcome of the call (`CallsCovered`, l.3978). PASS (3) adds two conditions on each member
    it lists, on the member's own passes (below).
    - **Why version 13 changed approach, and what version 14 fixed** (brief §0). Reviews 10, 11
      and 12 each found the next gap between a hand-made approximation and what PASS and KILL are
@@ -1148,37 +1218,37 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      not a later pass's, a fresh process; a dictated run Stuck on realistic material makes the
      document GRAY (`dstuck`), one Stuck only on an absurd layout keeps "no outcome" inside the span
      (R17S-1, §6).
-   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.4046) says it: where K
-     decides d, d's pdfTeX_L protocol (`LProtocol`, l.4012: the oracle's loop, LoopRel, over
-     `LPass`, l.4006, a pdfTeX_L run of a pass that ENDS, at R's halt or at a `DHalt` outcome of
-     a call it reaches, `LEnds`, l.3587) has an outcome, every run of it has K's (the verdict,
-     and for KNotReady the cause: `graded_as`, l.4031), and all of them have ONE (verdict,
+   - **PASS(d), stated and proved.** `pass_meaning_stmt` (AI0c.v l.4073) says it: where K
+     decides d, d's pdfTeX_L protocol (`LProtocol`, l.4039: the oracle's loop, LoopRel, over
+     `LPass`, l.4033, a pdfTeX_L run of a pass that ENDS, at R's halt or at a `DHalt` outcome of
+     a call it reaches, `LEnds`, l.3609) has an outcome, every run of it has K's (the verdict,
+     and for KNotReady the cause: `graded_as`, l.4058), and all of them have ONE (verdict,
      cause). `pass_meaning` (Proofs.v l.4650) proves it of every treatment, under every
      admissible (Inv, `same_obs`), at every legality, with nothing admitted and no Obligation
      added; `ai0c_pass_meaning` (l.4672) gives it for every member a PASS lists. pdfTeX's own
      protocol is one of the runs (`pass_lpass`, `protocol_lprotocol`, l.4488, l.4497). A
      pdfTeX_L run takes any legal decision at every decision call, on every pass, its later
      decisions included, and LoopRel's continuation from the files each pass leaves.
-   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.4146; since
+   - **KILL(d), stated, and its last conjunct proved.** `DecisionSplit` (AI0c.v l.4176; since
      version 16 its last conjunct a capacity exclusion, since version 17 `NoCapOut o /\ NoCapOut o'`
-     on the split pass alone, AI0c.v l.4146 and l.4102, below): on a
-     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.4023, over `LLoopPass`,
-     l.4017), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
-     (`COut`, l.3557: pdfTeX's own, `OwnOut` l.3549, from R alone, or a `doutD` one; a return or
-     a halt inside the span) have different graded outcomes (`GradedOut`, l.4056: a return's is
-     its `GradedIn`, l.3776, pdfTeX's continuation from it with the protocol going on by
+     on the split pass alone, AI0c.v l.4176 and l.4129, below): on a
+     pass d's pdfTeX_L protocol runs, in its role (`LRunsAs`, l.4050, over `LLoopPass`,
+     l.4044), at a decision call c that a pdfTeX_L run of the pass reaches, two OUTCOMES of c
+     (`COut`, l.3579: pdfTeX's own, `OwnOut` l.3571, from R alone, or a `doutD` one; a return or
+     a halt inside the span) have different graded outcomes (`GradedOut`, l.4083: a return's is
+     its `GradedIn`, l.3798, pdfTeX's continuation from it with the protocol going on by
      `LoopAfter`; a halt's is the pass ending there, its (rc, pdf, err, files), then LoopRel).
-     `ai0c_kill_stmt` (l.4165) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\
+     `ai0c_kill_stmt` (l.4195) is `ObsAdmissible` /\ the K0 conjunct /\ `DecisionSplit` d /\
      every treatment Outside, and the last conjunct is a theorem of the others
      (`kill_of_decision_split`, `kill_iff_decision_split`, Proofs.v l.4687, l.4701): a
      DecisionSplit is two pdfTeX_L protocol runs with different outcomes (`graded_out_lprotocol`,
      l.4550; `split_runs`, l.4617), which `pass_meaning` forbids wherever a treatment decides d.
      So a KILL can never hold without a layout split, whatever the kernel class misses. The
-     verdict-only strength is `DecisionSplitV` (AI0c.v l.4155) and `ai0c_kill_v_stmt` (l.4174),
+     verdict-only strength is `DecisionSplitV` (AI0c.v l.4185) and `ai0c_kill_v_stmt` (l.4204),
      with `decision_split_of_v`, `kill_v_iff_decision_split` and `kill_v_killL` (Proofs.v
      l.4714, l.4723, l.4736): see "Two strengths of the KILL" below.
      - The split names no observer equivalence and no body start, and the pass is one the
-       pdfTeX_L protocol runs: it is a property of d and pdfTeX_L alone [R: AI0c.v l.4146].
+       pdfTeX_L protocol runs: it is a property of d and pdfTeX_L alone [R: AI0c.v l.4176].
        Every decision call a pass reaches is at or after a treatment's body start
        (`DecAfterBody`), so the KILL also counts a dependence that shows only after an earlier
        alternative decision.
@@ -1193,10 +1263,10 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - **No split on a cumulative capacity's overflow on the SPLIT PASS** (version 16; review 15,
        R15K-1; review 16, R16S-1; version 17: review 16, R16K-1, R16C-1 = R16K-2, and review 17's
        design checks, R17SP-2, R17SP-3). `NoCapOut O R o`
-       (AI0c.v l.4102): the SPLIT PASS of o (`SplitPass`, l.4095: the pass that ends where o's run
+       (AI0c.v l.4129): the SPLIT PASS of o (`SplitPass`, l.4122: the pass that ends where o's run
        halts, its halt's own state for a `DHalt`, and for a `DRet` the halt pdfTeX's own run from
-       the return reaches, as `GradedOut` reads it) has no first error (`po_err`, l.503) that is
-       `CapErr`'s (l.445), whichever halting run of it is taken. Both outcomes must meet it, so no
+       the return reaches, as `GradedOut` reads it) has no first error (`po_err`, l.506) that is
+       `CapErr`'s (l.448), whichever halting run of it is taken. Both outcomes must meet it, so no
        KILL rests on such an overflow on the split pass in either direction: pdfTeX's own search
        overflowing where its decision's dictated run does not (review 15's own4370), or a decision
        overflowing where pdfTeX's own does not. ON THE SPLIT PASS ONLY since version 17 (review 16,
@@ -1210,34 +1280,34 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        in a loop role it does not, by design (version 16's `nocap_graded`, over every role, was the
        over-wide exclusion). It is decided on the toys by `nocap_of_obs` (l.4608). A document whose
        only splits carry such an error on their split pass is GRAY (Sentinels.v §O's `cap_gray`,
-       l.8334; §O (b)'s `cap2_no_split`, l.8461: the overflow on the split pass, carried to later
+       l.8524; §O (b)'s `cap2_no_split`, l.8651: the overflow on the split pass, carried to later
        passes by its files, still no KILL, R16S-1 closed). THE SENTINELS OF THE READING, each refusing
        a weakening at a semantic statement [M: version 17's coqc-only plants, each with a probe
        proving the planted statement false, `~/.cache/lp-ai0c/v17/design/plants/summary.txt` and
        `~/.cache/lp-ai0c/v17/coq/plants/summary.txt`]:
-       - §O (e)'s `lp_kill` (l.9209), review 16's LP.v ported: a KILL whose layout B's CONFIRMING
+       - §O (e)'s `lp_kill` (l.9399), review 16's LP.v ported: a KILL whose layout B's CONFIRMING
          pass, pdfTeX's own from the files its rc 0 pass 1 wrote, overflows main memory; version
-         16's every-pass reading is refused at `lp_split_pass_clean` (l.9062; plant V17_every_pass);
-       - §O (f)'s `rty_kill` (l.9431), version 17 part 2's twin on a RETRY pass (review 17's
+         16's every-pass reading is refused at `lp_split_pass_clean` (l.9252; plant V17_every_pass);
+       - §O (f)'s `rty_kill` (l.9621), version 17 part 2's twin on a RETRY pass (review 17's
          R17SP-2): both split passes fail rc 1 with a one-byte error, the retry pass from layout B's
          files overflows main memory, from A's it compiles; a reading over the split pass and every
          retry pass after it (`LaterPass` without `lap_confirm`), which compiled through LoopTable.v
          and was refused only at Check.v's `DecisionSplit_eq` pin, is refused at
-         `rty_split_pass_clean` (l.9288; plant V17_retry_only); its kernel `Krty` (l.9329) reads the
+         `rty_split_pass_clean` (l.9478; plant V17_retry_only); its kernel `Krty` (l.9519) reads the
          pass's input files with guards (t, b), "the files' tag is t" read as b;
        - §O (c)'s measured lines: the main-memory overflow under a `\newlinechar` and under
          file_line_error_style (version 16, part 2), and since version 17's part 2 read_font_info's
          ROOM ERROR (review 16, R16C-1 = R16K-2: CapErr's second disjunct had no semantic sentinel)
          under print_nl's "! ", -file-line-error's "./main.tex:5: ", `\newlinechar=`o` (a byte of
          "Font " and of the suffix) and `\newlinechar=`.` (`room_caperr`, `room_fle_caperr`,
-         `room_nlo_caperr`, `room_nldot_caperr`, l.8578-8602) [M: `~/.cache/lp-ai0c/v17/coq/room/`,
+         `room_nlo_caperr`, `room_nldot_caperr`, l.8768-8792) [M: `~/.cache/lp-ai0c/v17/coq/room/`,
          rc 1 each]: the room disjunct dropped is refused at `room_caperr`, its prefix fixed to "! "
          at `room_fle_caperr`, its bytes compared without substitution at `room_nlo_caperr` (plants
          V17_room_drop, V17_room_anchored, V17_room_nosubst), where version 16 refused all three only
          by proof shapes and Check.v's `CapErr_eq` pin.
    - **Where the decisions are: dcall, dret and dout** (AI0c.v §3; trusted, §5). `dcall c =
-     Some k` (the field, l.813; its prose l.776-812) iff c is at the CALL of a span of D_k, and
-     `dret c = Some k` (l.775; prose l.755-774) iff the step that produced c RETURNED from one:
+     Some k` (the field, l.835; its prose l.798-834) iff c is at the CALL of a span of D_k, and
+     `dret c = Some k` (l.797; prose l.777-796) iff the step that produced c RETURNED from one:
      D1 line_break, D2 the page builder's champion test at a legal page breakpoint and one
      insertion's whole-or-split choice, D3 vsplit's vert_break. The calls are listed under
      "Decision calls" below; the returns [R: pdftex.web, each line printed in this part,
@@ -1247,16 +1317,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      statement after its use (l.28155) where it does not, and at the end of the insertion's
      choice (l.28322); D3 into vsplit at l.27742. `dout lg c o`
      (version 15: the field at the end of AI0c.v §3's Resumable, its ONE definition the prose
-     before it, items (a)-(h); `DOut`, l.707) holds iff c is at a call of D_k and o is the
+     before it, items (a)-(h); `DOut`, l.729) holds iff c is at a call of D_k and o is the
      outcome of the DICTATED RUN of a decision δ legal by lg: pdfTeX's own span code with the document's own
      values, each choosing test of `twin/tests.txt` taking the outcome δ dictates; `DRet c'`, the
      first decision return of kind k after the call on that run, or `DHalt rc st`, any error,
      fatal error or overflow it raises, which halts the run under `-halt-on-error`. The decisions
      as data, the dictation and what two returns of one call may differ in are below ("dout by
      decision").
-     Coq sees `doutD` (AI0c.v l.3536): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
-     Some k` and `KeepsCall c c'` (l.3522); `twin` (l.3564, two returns of one call) and
-     `twinD` (l.3572) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
+     Coq sees `doutD` (AI0c.v l.3558): `dout`, `dcall c = Some k`, and for `DRet c'`, `dret c' =
+     Some k` and `KeepsCall c c'` (l.3544); `twin` (l.3586, two returns of one call) and
+     `twinD` (l.3594) are DEFINITIONS. **Legality is a parameter** (`Legality`, AI0c.v §3, whose
      comment cites dout's definition): `LegalAll`, every legal decision (dout (a), (d)), and
      `LegalChosen`, the legal decisions pdfTeX's own code arrives at from the call with the
      owner's listed parameters set to some values, each run with the document's own values, and, by
@@ -1267,32 +1337,32 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      `pass_meaning_chosen`, `kill_of_decision_split_all`, `kill_of_decision_split_chosen`,
      `kill_v_of_decision_split_all`, `kill_v_of_decision_split_chosen`, Proofs.v l.4855-4895).
    - **pdfTeX_L** (AI0c.v §10b). `LStep c c' := step R c = SNext c' \/ (dcall c <> None /\
-     doutD lg c (DRet c'))` (l.3581), `LReach` its reflexive and transitive closure (l.3584),
-     `LEnds c rc st` (l.3587) R's halt at c or a `DHalt rc st` outcome of a call at c, `LHalts`
-     (l.3591) and `LReached` (l.3886). pdfTeX's own run is a pdfTeX_L run through R's steps
+     doutD lg c (DRet c'))` (l.3603), `LReach` its reflexive and transitive closure (l.3606),
+     `LEnds c rc st` (l.3609) R's halt at c or a `DHalt rc st` outcome of a call at c, `LHalts`
+     (l.3613) and `LReached` (l.3908). pdfTeX's own run is a pdfTeX_L run through R's steps
      (`pass_lpass`), so no field says that pdfTeX's own decision is among `dout`'s outcomes; the
      prose still does.
-   - **Abstraction is forced at every decision call.** `SegEnd` lists `DecCall` (AI0c.v l.1724)
-     beside `DecRet` (`SegEnd`, l.2538; `AtBoundary`, l.1728), so no Post, Hole push or end of a
-     summary runs past a call, and `dec_segments_stmt` (l.2867, a DesignRequirement, `dr_dec`)
+   - **Abstraction is forced at every decision call.** `SegEnd` lists `DecCall` (AI0c.v l.1746)
+     beside `DecRet` (`SegEnd`, l.2560; `AtBoundary`, l.1750), so no Post, Hole push or end of a
+     summary runs past a call, and `dec_segments_stmt` (l.2889, a DesignRequirement, `dr_dec`)
      says no hole is open at a call or a return. So the fold resumes every call a pass reaches
      after its body start at a top-level boundary (`call_trace`, `call_no_frames`, Proofs.v l.955,
      l.4179), and every call a pass reaches is a fold state of every kernel run
      (`dec_fold_state`, l.4464). The segment from a call ends at its return, another call or a
      page builder entry (`call_segend`, l.4000), and a kernel's own segment end there is
-     REQUIRED to be a decision return (`call_segments_stmt`, AI0c.v l.2881, `dr_call`), which
-     the meaning proofs do not use [M: §6]. `CallsCovered` (AI0c.v l.3956, over `OutHolds`
-     l.3940 and `res_branches` l.1950) makes the case the fold selects at a call cover every
+     REQUIRED to be a decision return (`call_segments_stmt`, AI0c.v l.2903, `dr_call`), which
+     the meaning proofs do not use [M: §6]. `CallsCovered` (AI0c.v l.3978, over `OutHolds`
+     l.3962 and `res_branches` l.1972) makes the case the fold selects at a call cover every
      `doutD` outcome: a return in one continuing branch's γ, a halt in one end branch's
      alternative. **Decisions before a kernel's body start cannot escape**: `DecAfterBody`
-     (l.3929) puts no decision call at a pass's start or before its body start, so every jump is
+     (l.3951) puts no decision call at a pass's start or before its body start, so every jump is
      at or after the fold's start (`lpath_reroot`, Proofs.v l.3910); every kernel can meet it by
      starting its body at a boundary before its passes' first call (Toy.v's does, through
      `nocall_after_body`, Proofs.v l.3975); the KILL's K0 need not. Sentinels.v §K, ported, shows
      the clause discriminates: under version 13's form (`DecAfterBody13`, at returns) a kernel
      deciding a call before its body start is a treatment and `pass_meaning` fails for it
-     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7556, l.7580).
-   - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.3899) keeps version
+     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7746, l.7770).
+   - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.3921) keeps version
      13's eleven fields over version 14's `twinD` and `LReached`, with Inv closed under the JUMP
      (`adm_inv_lower`: a `doutD` return of an LReached call is in Inv):
      - **Inv is an INVARIANT** (`adm_start`, `adm_step`, `adm_height`), closed under the jump
@@ -1301,7 +1371,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - **`same_obs`** is an equivalence (`adm_refl`, `adm_sym`, `adm_trans`) that relates every
        two `twinD`s in Inv (`adm_obs_lower`), relates two configurations of Inv only if a chain
        of `twinD`s joins them (`adm_obs_upper`), and keeps what the Obligations read and the
-       Layout names (`adm_keeps`; `Keeps`, AI0c.v l.3466, with `dcall` and `dret`).
+       Layout names (`adm_keeps`; `Keeps`, AI0c.v l.3488, with `dcall` and `dret`).
      - It is satisfiable: (LReached, the closure of `twinD`) meets every field wherever the
        stack's height is coherent on pdfTeX_L's configurations (`lreached_admissible`, Proofs.v
        l.4108), and the closure of `twinD` meets them with any Inv that meets its own five
@@ -1322,8 +1392,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
 
      `ObsClosed` binds toward configurations from which SOME pdfTeX_L run ends (`LHalts`),
      at least toward those version 12's did (`obs_closed_of_halts`, Proofs.v l.4062). A PASS
-     member's pdfTeX_L configurations halt (`LTwinsHalt`, AI0c.v l.3987, in `ai0c_pass_stmt`,
-     l.3995).
+     member's pdfTeX_L configurations halt (`LTwinsHalt`, AI0c.v l.4014, in `ai0c_pass_stmt`,
+     l.4022).
    - **How pass_meaning is proved** (Proofs.v, the block "version 14: decision calls", l.3829
      on). A pdfTeX_L path is counted by its jumps (`LPath`, l.3853; `lreach_lpath`, l.3872;
      `jump_lreach`, l.3887). With no jump, `main` and pdfTeX's step being a function give the
@@ -1340,8 +1410,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      (`lloop_sound`, l.4339). No case failed [M: the build; Print Assumptions on `pass_meaning`,
      `kill_of_decision_split` and the rest: PrimInt63, PrimFloat and PArray only,
      `~/.cache/lp-ai0c/v14/p2a/pa/PA.out`, and the build's audit].
-   - **Version 13's design, kept as records** (AI0c.v l.3594-3618, `twin13` to `LHalts13`, and
-     §10d, l.4181 on; Proofs.v's version 13 block, renamed `*13`). Version 13's `twin` was a trusted field relating two RETURNS of one
+   - **Version 13's design, kept as records** (AI0c.v l.3616-3640, `twin13` to `LHalts13`, and
+     §10d, l.4211 on; Proofs.v's version 13 block, renamed `*13`). Version 13's `twin` was a trusted field relating two RETURNS of one
      decision call; Coq saw `twinD13` = `twin13` /\ one kind /\ `Keeps`, and version 13's
      pdfTeX_L (`LStep13`) jumped from a decision RETURN to a `twinD13` of it; SegEnd forced the
      fold at returns only, `DecAfterBody13` was at returns, and there was no `CallsCovered`.
@@ -1352,7 +1422,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
    - **The kernel class is the alternative-outcome class** (version 13, part 1; review 12,
      R12K-1, HIGH). The protocol GRADES one pass's (rc, pdf), the cause reported beside it: the
      confirming pass, after a pass with rc 0, or the loop's last pass when it fails
-     (LoopRel, AI0c.v l.473-483). From every other pass it reads only whether rc is 0 and the
+     (LoopRel, AI0c.v l.476-486). From every other pass it reads only whether rc is 0 and the
      files the pass leaves, and with `max_passes` = 3 it never grades the first [R].
      - **Why version 12's class was not enough.** Version 11's class made a kernel state every
        pass's exact triple; version 12 (review 11, R11F-1) let a pass of the loop end with
@@ -1366,47 +1436,47 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        `~/.cache/lp-ai0c/review12/killmeaning/tex/proto.out`, which ran the oracle's loop by
        hand]. So the first pass's rc AND its files move with layout, every treatment was
        Outside, and version 12's KILL held where neither split did.
-     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.1936): a
-       finite set of ALTERNATIVES, each an `Alt` (l.1901) that is an exact end `AExact rc pdf
+     - **The class** (AI0c.v §7, §8). A summary may end a pass with `EndsAlt alts` (l.1958): a
+       finite set of ALTERNATIVES, each an `Alt` (l.1923) that is an exact end `AExact rc pdf
        err w` (what `Ends` states) or an rc-bit end `ARc rc0 w` (what `EndsRc` states), each
-       with its own write set. Its `SoundRes` case (l.2586) says the job halts inside the
+       with its own write set. Its `SoundRes` case (l.2608) says the job halts inside the
        segment and its outcome satisfies ONE alternative, with that alternative's files in
-       γ (`AltHolds`, l.2551): the real outcome lies in one alternative's γ. The fold ends
-       such a pass with `PEndedAlt` (`PassRes`, l.2037; `res`, l.2414). So per alternative a
+       γ (`AltHolds`, l.2573): the real outcome lies in one alternative's γ. The fold ends
+       such a pass with `PEndedAlt` (`PassRes`, l.2059; `res`, l.2436). So per alternative a
        kernel states only what LoopRel consumes from the pass in its role: at a pass the
        loop may retry or confirm from, the rc bit and the files (`ARc`); where the loop
        grades it, the exact triple (`AExact`). That triple is exactly what the graded
-       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.459-460:
+       (verdict, cause) needs, since `verdict_of` is injective [R: AI0c.v l.462-463:
        `VCompiles` only for (0, true), `VFails rc pdf` otherwise]. An alternative always
        carries files, also at the confirming pass, whose files no pass reads; a kernel
        that states nothing there uses an abstract file value whose `k_gamma_files` holds of
        every file system, since `kF` is its own type [I].
-     - **The loop** (`loop_dec`, l.2173; `retry`, l.2206, is its verdict). The loop now
-       computes a `Decision` (l.2054): the graded (verdict, cause), or Outside with a reason.
-       At each pass it takes every END of the pass result (`over_alts`, l.2135: the one end
+     - **The loop** (`loop_dec`, l.2195; `retry`, l.2228, is its verdict). The loop now
+       computes a `Decision` (l.2076): the graded (verdict, cause), or Outside with a reason.
+       At each pass it takes every END of the pass result (`over_alts`, l.2157: the one end
        of a `PEnded` or `PEndedRc` pass, each alternative of a `PEndedAlt` set), continues
        from it as version 12 did (an exact end as version 11's `PEnded`, an rc-bit end as
        version 12's `PEndedRc`, Outside `WUngraded` where the loop would grade it), and
-       combines the continuations with `agree` (l.2108): their common (verdict, cause) where
+       combines the continuations with `agree` (l.2130): their common (verdict, cause) where
        every one is decided and they are equal, else Outside (the first Outside
-       alternative's reason, or the new `WAlternatives`, l.2029, where two decided ones
+       alternative's reason, or the new `WAlternatives`, l.2051, where two decided ones
        differ or the set is empty). The confirming pass is read the same way: each of its
        ends is graded, and they must agree. The comparison is on the verdict AND the cause
-       (`dec_eqb`, l.2098): `KReady` drops the cause, so the loop's decision carries it, and a
+       (`dec_eqb`, l.2120): `KReady` drops the cause, so the loop's decision carries it, and a
        kernel that decides gives one cause too. `over_alts_iff` and `loop_dec_S` (Proofs.v
        l.1192, l.1158) prove it: a set decides (v, e) iff it is nonempty and every
        alternative's continuation decides (v, e).
-     - **Tests** (AI0c.v §11, l.4410-4456): `alt_agree` (review 12's Rc.v shape, two rc-bit
+     - **Tests** (AI0c.v §11, l.4440-4486): `alt_agree` (review 12's Rc.v shape, two rc-bit
        alternatives, KReady), `alt_exact_agree` (the same, two exact ones), `alt_files_agree`
        (rg0/rg1's shape: the alternatives' files differ too, KReady), `alt_split` (the
        continuations' verdicts differ: Outside `WAlternatives`), `alt_cause` (two compiling
        ends of the confirming pass with different causes: Outside), `alt_empty`,
        `alt_ungraded_last` and `alt_one` (a set of one exact end decides what toy_fail's
-       `PEnded` passes do). `loop_rel_agrees_stmt` (l.4493) now quantifies over pass
-       functions that state every triple (`StatesTriple`, l.4485), since `rel_of` relates no
+       `PEnded` passes do). `loop_rel_agrees_stmt` (l.4523) now quantifies over pass
+       functions that state every triple (`StatesTriple`, l.4515), since `rel_of` relates no
        set of alternatives to an outcome either; mutants/RefuteM1-3 discharge it so.
      - **Version 12's ends are the one-alternative cases** (Proofs.v l.2499-2550): rewriting
-       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.2145)
+       every `PEnded` and `PEndedRc` pass as its set of one end (`one_alt`, AI0c.v l.2167)
        changes no decision (`loop_one_alt`); `Ends` and `EndsRc` are sound exactly where
        their one-alternative `EndsAlt` is (`sound_one_alt`); and the fold ends a pass with
        the one-alternative form of version 12's result (`res_one_alt`). Every existing
@@ -1420,7 +1490,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - **Re-proved with nothing admitted** (Proofs.v). `main` and `main_trace` (l.581, l.908)
        for every pass the fold ends, through `EndsAs` (l.461: ONE of the pass result's ends
        holds); `kpass_exact_gen` and `kpass_exact` (l.991, l.1015), whose statement
-       `kpass_exact_stmt` (AI0c.v l.2913) gains a third conjunct for `PEndedAlt`;
+       `kpass_exact_stmt` (AI0c.v l.2935) gains a third conjunct for `PEndedAlt`;
        `cont_uniform` (Proofs.v l.1309), now on the loop's DECISION: one (verdict, cause) is the
        protocol's continuation after every outcome the pass result allows, each alternative
        included, since `agree` decides only where all do (`agree_decided`,
@@ -1450,24 +1520,24 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        `~/.cache/lp-ai0c/review13/killmeaning/coq/RG.v`, `RG2.v`]. So the split conjunct was
        load-bearing there, which the paragraph on the split conjunct below said only of version
        12's class.
-     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.1937): a NONEMPTY finite
-       list `b :: bs` (nonempty by construction) of `Branch`es (l.1918), each a continuation
+     - **The class** (AI0c.v §7, §9). `Res` gains `Branches b bs` (AI0c.v l.1959): a NONEMPTY finite
+       list `b :: bs` (nonempty by construction) of `Branch`es (l.1940), each a continuation
        `BPost w d` (what `Post` states) or an end alternative `BEnd al` (`AExact` or `ARc`, with
-       its own write set). Its `SoundRes` case (l.2612) says: given every continuing branch's
-       capacities (`BrCaps`, l.2577), ONE branch describes pdfTeX's run from c (`BrHolds`,
-       l.2563): either the run reaches the segment's end in that continuation's γ, with
+       its own write set). Its `SoundRes` case (l.2634) says: given every continuing branch's
+       capacities (`BrCaps`, l.2599), ONE branch describes pdfTeX's run from c (`BrHolds`,
+       l.2585): either the run reaches the segment's end in that continuation's γ, with
        `Post`'s `hist_ok`, capacity and admission conjuncts, or it halts before the end and that
        alternative's `AltHolds` holds. Which branch is the run's need not be known. Holes are
        unchanged, and a hole's continuation may itself branch (its `k` returns any `Res`).
-     - **The fold** (AI0c.v §8, `fold` l.2380). It carries a WORKLIST of `Item`s (l.2250),
+     - **The fold** (AI0c.v §8, `fold` l.2402). It carries a WORKLIST of `Item`s (l.2272),
        each a frame stack and an abstract state, and the LEAVES the finished items ended with;
        one fuel, shared by every item, decreases at every step of any of them. It steps the
        first item as version 13's fold stepped its one state; a `Post`, a `Hole` or a popped
        frame's continuation continues it; `Ends`, `EndsRc` and `EndsAlt` end it with a leaf; a
-       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.2254),
+       `Branches` case, once every continuing branch's capacities fit (`br_caps_ok`, l.2276),
        replaces it by one item per continuing branch, first in the worklist (`br_items`,
-       l.2259), and a leaf of its end branches' alternatives (`br_leaves`, l.2268). Where
-       no item is left the pass ends with the leaves (`pass_of_leaves`, l.2157: one leaf is its
+       l.2281), and a leaf of its end branches' alternatives (`br_leaves`, l.2290). Where
+       no item is left the pass ends with the leaves (`pass_of_leaves`, l.2179: one leaf is its
        own result, several are `PEndedAlt` of all their ends); where any item is Outside, or the
        fuel runs out, the pass is Outside with that item's `Why`. `loop_dec` and `retry` are
        unchanged: a pass's alternatives are its leaves' ends, and the loop decides (verdict,
@@ -1507,7 +1577,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        Sentinels.v, LoopTable.v and the mutants compile unchanged, and the loop table refuses
        j1-j8 with the same wrong-row counts as version 13 (186, 36, 210, 107, 186, 70, 20, 14 of 340) [M: `~/.cache/lp-ai0c/v14/build-worktree-p1.out` against `~/.cache/lp-ai0c/v13/build-worktree-p4.out`], since
        `loop_dec` did not change.
-     - **What the class still cannot express** (AI0c.v l.2290-2379, at the fold), each with
+     - **What the class still cannot express** (AI0c.v l.2312-2401, at the fold), each with
        whether a document whose graded outcome does not depend on layout can still be GRAY
        because of it [I]:
        - *Guards are uniform on γ* (`guard_sound_stmt`). One item selects ONE case for every
@@ -1535,10 +1605,10 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          can run out (`WFuel`) on a document with many such decisions.
      - **Its sentinel** (part 2b): RG.v and RG2.v are ported as Sentinels.v §H (d), where a
        `Branches` case at the return decides d0 under version 14's class (`rg_pass`, `rg2_pass`,
-       Sentinels.v l.6647, l.6858) and, under version 13's class (no cached `Branches` case,
-       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.6660,
-       l.6871, through `nb_outside_gen`, l.6053) and the KILL without its split conjunct holds
-       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.6674, l.6635);
+       Sentinels.v l.6837, l.7048) and, under version 13's class (no cached `Branches` case,
+       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.6850,
+       l.7061, through `nb_outside_gen`, l.6243) and the KILL without its split conjunct holds
+       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.6864, l.6825);
        its plant row V14_class13 is refused at `main`, then `stuck_outside_gen`, `krg_obligations`,
        `krg2_obligations` and Check.v (§7). The split conjunct is kept.
    - **Decision calls: the jump starts at the call** (version 14, part 2a; review 13, R13P-1
@@ -1557,7 +1627,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        `~/.cache/lp-ai0c/review13/passmeaning/tex/summary.txt`, `coq/HaltSpan.v`; re-run on a fresh
        build of 032e05d6, `~/.cache/lp-ai0c/v13/verify/`]. pass_meaning's "every legal layout" was
        false there and the KILL could not fire.
-     - **dcall, a trusted field** (AI0c.v l.776-813). `dcall c = Some k` iff c is at the CALL of a
+     - **dcall, a trusted field** (AI0c.v l.798-835). `dcall c = Some k` iff c is at the CALL of a
        span of D_k: D1 line_break's entry (l.24195, first statement l.24198) from end_graf
        (l.29990) and init_math (l.30616), its only two calls [M: grep]; D2, inside build_page
        (l.28104), the entry of "Check if node p is a new champion breakpoint" (l.28253, used at
@@ -1577,7 +1647,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        line the dcall, dret and dout comments and KeepsCall's cite was printed and checked by
        eye: 150 citations [M: `~/.cache/lp-ai0c/v14/p2a/web/cited_lines.txt`, from `cites.py`];
        none was wrong.
-     - **dout replaces twin** (AI0c.v l.814-1543, `DOut` l.707). `dout lg c o` holds iff c is at a
+     - **dout replaces twin** (AI0c.v l.836-1565, `DOut` l.729). `dout lg c o` holds iff c is at a
        call of D_k and o is an OUTCOME of the call's span under a decision legal by lg: `DRet c'`,
        the first decision return of kind k after the call on that run, or `DHalt rc st`, ANY
        error, fatal error or overflow the span's code raises, which under `-halt-on-error`
@@ -1815,14 +1885,14 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        plant [M: `~/.cache/lp-ai0c/v16/plants-quick/probes/results16_all.txt`]. Check.v: 815 heads,
        623 pins, reach exact [M: the worktree build's log]. (4) The plants, the reproducers and
        the probes: §6's "VERSION 16, PART 3" sub-list.
-     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.3466-3613). `doutD lg c o`
-       (l.3536) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
-       `KeepsCall c c'` (l.3522: Keeps' layout part, the dispatch, lev and pb shapes, the input
+     - **What Coq sees: doutD, and twin as a definition** (AI0c.v §10b, l.3488-3635). `doutD lg c o`
+       (l.3558) is `dout` /\ `dcall c = Some k` /\ for `DRet c'`, `dret c' = Some k` and
+       `KeepsCall c c'` (l.3544: Keeps' layout part, the dispatch, lev and pb shapes, the input
        stack's shape, `hist_ok`, every `\catcode` and `\endlinechar`, without dret and dcall,
-       which a call and its return differ in by definition). `OwnOut` (l.3549) is pdfTeX's own
+       which a call and its return differ in by definition). `OwnOut` (l.3571) is pdfTeX's own
        outcome from R alone (the first return of the call's kind, or a halt before it), `COut`
-       (l.3557) an outcome, own or doutD; `twin` (l.3564) is two returns of one call and `twinD`
-       (l.3572) keeps version 13's form over it; `Keeps` (l.3466) also keeps dcall. The kept
+       (l.3579) an outcome, own or doutD; `twin` (l.3586) is two returns of one call and `twinD`
+       (l.3594) keeps version 13's form over it; `Keeps` (l.3488) also keeps dcall. The kept
        items were re-checked: against G's narrowed evidence (history: begin_diagnostic's
        warning_issued, invisible to `hist_ok`; every error halts, so it is a DHalt, never a
        return; the input stack, written only on error's interaction branch; eqtb, line_break's
@@ -1837,35 +1907,35 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        the one naming `\endlinechar` (enc\TeX's buffer reading, which reads it) are outside the
        spans [R]. So no legal return writes a kept item, and doutD's kept items exclude no return
        of dout [R/M].
-     - **pdfTeX_L** (AI0c.v l.3581-3595). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
-       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.3587): R halts at c, or c is a call with a
-       `DHalt rc st` outcome; `LPass` (l.4006) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
+     - **pdfTeX_L** (AI0c.v l.3603-3617). `LStep c c' := step R c = SNext c' \/ (dcall c <> None
+       /\ doutD lg c (DRet c'))`; `LEnds c rc st` (l.3609): R halts at c, or c is a call with a
+       `DHalt rc st` outcome; `LPass` (l.4033) ends at an `LEnds`. pdfTeX's own run is a pdfTeX_L
        run through R's steps (`pass_lpass`, Proofs.v l.4488), so no field says pdfTeX's own
        decision is in dout; the prose still does. A field `dout_own` was not added: R already
        gives pdfTeX's own outcome (`OwnOut`), and `DecisionSplit` compares it.
-     - **Forced folds at calls.** `DecCall` (AI0c.v l.1724) joins `AtBoundary` (l.1728) and `SegEnd`
-       (l.2538) beside `DecRet`; `dec_segments_stmt` (l.2867) asks no frame open at a return OR
+     - **Forced folds at calls.** `DecCall` (AI0c.v l.1746) joins `AtBoundary` (l.1750) and `SegEnd`
+       (l.2560) beside `DecRet`; `dec_segments_stmt` (l.2889) asks no frame open at a return OR
        a call. The segment from a call ends at its return or a halt: REQUIRED as a new
-       DesignRequirement `dr_call : call_segments_stmt` (l.2881: from a call the kernel's own
+       DesignRequirement `dr_call : call_segments_stmt` (l.2903: from a call the kernel's own
        segment end is a decision return), and then PROVED as far as Coq sees it (`call_segend`,
        Proofs.v l.4000: the first SegEnd after a call is a decision return, a decision call or a
        page builder entry), the rest being dcall's non-nesting prose. No theorem needs it;
        it makes "the case at a call describes its span" a Coq fact.
-     - **CallsCovered, in Treatment** (AI0c.v l.3956, `OutHolds` l.3940, `res_branches` l.1950).
+     - **CallsCovered, in Treatment** (AI0c.v l.3978, `OutHolds` l.3962, `res_branches` l.1972).
        At every decision call c of Inv that a γ describes, the case the fold selects there
        (`k_cut`, `lookup`, `select`) has, for EVERY `doutD` outcome, one branch that holds it: a
        continuing branch's γ the return, an end branch's `AltHolds` the halt. `res_branches`
        lists Post's one continuation, Ends' and EndsRc's one end, EndsAlt's ends, a Branches
-       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.3965), not in K0's
-       Obligations. `DecAfterBody` (l.3929) is at calls: no decision CALL at a pass's start or
+       case's branches, and nothing for a Hole. It is a Treatment conjunct (l.3987), not in K0's
+       Obligations. `DecAfterBody` (l.3951) is at calls: no decision CALL at a pass's start or
        before the body start.
-     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.3899; deviation). `adm_inv_lower`
+     - **ObsAdmissible: Inv closed under the jump** (AI0c.v l.3921; deviation). `adm_inv_lower`
        is now `LReached c -> doutD lg c (DRet c') -> Inv c'`. The brief says ObsAdmissible is
        unchanged over twin and twinD; but a doutD return of a call whose own decision halts has
        no reached return to be a twin of, so version 13's field (Inv closed under twinD from a
        reached return) would leave it out of Inv and `lreached_admissible` would fail [I]. The
        observer fields are unchanged over version 14's twinD.
-     - **DecisionSplit over call outcomes** (AI0c.v l.4146, `GradedOut` l.4056). On a pass d's
+     - **DecisionSplit over call outcomes** (AI0c.v l.4176, `GradedOut` l.4083). On a pass d's
        pdfTeX_L protocol runs, in its role, at a reached call c, two outcomes of c (`COut`) have
        different graded outcomes: a return's is its GradedIn; a DHalt's is the pass ending
        there, (rc, pdf, err, files) of its state, then LoopRel. `DecisionSplitV` asks the
@@ -1912,7 +1982,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        fields (`adm_start`, `adm_step`, `adm_height`, `adm_inv_lower`, `adm_inv_upper`). So a
        treatment now abstracts because its case at every call covers every outcome, not because
        `same_obs` forgets layout.
-     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.4181-4279; Proofs.v's
+     - **The toys and sentinels as version 13 records** (AI0c.v §10d, l.4211-4309; Proofs.v's
        version 13 block, l.2837-3828). Toy.v and Holes.v are ported (no decision call: `dcall`
        None, `dout` empty; `nocall_*`, Proofs.v l.3937-3992), and Toy.v's treatment is version
        14's. Split.v and Sentinels.v keep every theorem as a version 13 RECORD: version 13's
@@ -1921,10 +1991,10 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        `ai0c_pass13_stmt`, `LPass13`, `LProtocol13`, `LRunsAs13`, `pass_meaning13_stmt`,
        `DecisionSplit13`, `DecisionSplitV13`, `ai0c_kill13_stmt`, `ai0c_kill13_v_stmt`), version
        13's proofs renamed *13, version 12's and 13's DesignRequirements as
-       `DesignRequirements13` (AI0c.v l.2898; without `dr_call`, which §G's kernels, whose segment from
+       `DesignRequirements13` (AI0c.v l.2920; without `dr_call`, which §G's kernels, whose segment from
        a page builder entry that is also a call ends at the page builder's return, would fail),
        and each toy's Resumable making its decision returns its own calls (`dcall` = `dret`) with
-       `dout` its version 13 twin as returns and no halt, so `twin13` (AI0c.v l.3599: the returns dout
+       `dout` its version 13 twin as returns and no halt, so `twin13` (AI0c.v l.3621: the returns dout
        gives at a configuration) is that twin. §B's toy is Toy.v's, whose dout is now empty:
        its `twinK` is empty where it was equality, which no bound of §B reads. Proof steps
        changed only where the new conjuncts ask (Keeps' dcall, SegEnd's and AtBoundary's
@@ -1943,7 +2013,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      with the every-treatment-Outside conjunct a theorem of the others (`kill_of_splits`,
      `kill_iff_split`, Proofs.v l.1896, l.1906), so that a KILL can never hold without a
      layout split, whatever the kernel class misses. Since part 2a that KILL is
-     `ai0c_kill12_stmt` (AI0c.v l.3844; `kill_of_splits` and its siblings are about it), and
+     `ai0c_kill12_stmt` (AI0c.v l.3866; `kill_of_splits` and its siblings are about it), and
      `ai0c_kill_stmt` holds `DecisionSplit` (above). Under version 13's class every KILL
      sentinel also fails by its Outside conjunct, so the split conjunct guards a class gap
      rather than a toy: measured, its weakening alone is refused only by Proofs.v's KILL
@@ -1958,7 +2028,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      (rc, PDF written) and reports the cause beside it (`15c59737:scripts/tools/_oracle.py`
      l.2290-2311, first_error_block: "A DIAGNOSTIC, NOT EVIDENCE"), while a split as stated
      counts a difference in the cause alone. Both strengths are stated: `DecisionSplitV`
-     (AI0c.v l.4155: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.4174), beside
+     (AI0c.v l.4185: the graded VERDICTS differ) and `ai0c_kill_v_stmt` (l.4204), beside
      `DecisionSplit` and `ai0c_kill_stmt`, each with its kill theorem (`kill_v_iff_decision_split`,
      Proofs.v l.4723) and the verdict-only KILL implying the other (`kill_v_killL`, l.4736);
      version 12's `BodySplitV`, `PageSplitV` and `ai0c_kill12_v_stmt` are part 1's. Which
@@ -1966,25 +2036,25 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      KILL is to be reported with its strength. Version 14 keeps both over call outcomes, and
      Sentinels.v §M (ce0/ce1's shape; review 13, R13K-2) tells them apart: the cause-strength
      KILL holds, the verdict-only one fails, every treatment is Outside (`cm_kill`,
-     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6382-6402).
-   - **Sentinels.v §H (c)** (l.3342-3729) ports review 12's Rc.v. On `out_rc` (l.3366), a
+     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6572-6592).
+   - **Sentinels.v §H (c)** (l.3532-3919) ports review 12's Rc.v. On `out_rc` (l.3556), a
      pass from no files ends rc 0 with a PDF or rc 1 with an error by the bit layout sets,
      writes the aux file either way, and every pass from the aux file compiles.
-     - `Krc` (l.3376) ends the first pass with TWO exact alternatives and never reads the bit.
+     - `Krc` (l.3566) ends the first pass with TWO exact alternatives and never reads the bit.
        It is a treatment that decides d0, outside version 12's class (`rc_treatment`,
-       l.3647), PASS holds on [d0] (`rc_pass`, l.3667), and d0 has no DecisionSplit and is a
-       KILL under no pair (`rc_no_kill`, l.3675).
+       l.3837), PASS holds on [d0] (`rc_pass`, l.3857), and d0 has no DecisionSplit and is a
+       KILL under no pair (`rc_no_kill`, l.3865).
      - The weakenings: under version 12's class (no set of alternatives, a premise) every
        treatment is Outside on d0, since two pdfTeX_L runs of the first pass differ in whether
-       rc is 0 (`rc_v12_outside`, l.3683, through Proofs.v's `outside_if_first_rc_differs`,
+       rc is 0 (`rc_v12_outside`, l.3873, through Proofs.v's `outside_if_first_rc_differs`,
        l.3733, since version 14 `outside_if_first_rc_differs13`), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
-       KILL holds with `K0rc` (Sentinels.v l.3485), the pinned kernel that reads the bit
-       (`rc_kill12`, l.3695). `rc_summary` (l.3713) collects all of it, at either legality.
+       KILL holds with `K0rc` (Sentinels.v l.3675), the pinned kernel that reads the bit
+       (`rc_kill12`, l.3885). `rc_summary` (l.3903) collects all of it, at either legality.
      - Measured (§7): the class made version 12's is refused, once Proofs.v's ten theorems
        that read it are out of the way, at §H (c)'s `krc_obligations` (row V13_class12_L2),
        then at Check.v's `SoundRes_eq`.
    - **What a decision span writes of a kept item** (brief §2; AI0c.v, twinD's comment,
-     l.3141-3188 at version 13; since version 14 KeepsCall's comment, l.3478-3521). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
+     l.3163-3210 at version 13; since version 14 KeepsCall's comment, l.3500-3543). Version 13 keeps `Keeps` in `twinD`, version 12's guard against global
      vacuity (R11F-2), and checks against pdftex.web, with G as the evidence of what the spans
      assign: gscan.py with its ROOTS the D1 and D3 spans (`line_break`, whose span includes
      `post_line_break`, and `vert_break`) reaches 143 routines and 223 globals, 4 eqtb
@@ -2046,16 +2116,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      | Section | Version 13 result | Weakening, and what it gives | Replaces |
      |---|---|---|---|
      | Split.v | `split_decision` l.468, `split_kill` l.503 (both strengths), `split_no_pass` l.514 | under `eq`: `no_kill_under_eq` l.554; `split_eq_not_admissible` l.561, `split_reached_not_admissible` l.575 | same discrimination, over twinD and LReached |
-     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.894), by `adm_inv_upper` (`kill68_not_admissible` l.898) and by the split conjunct (`kill68_no_split` l.904); `kill68_rest` l.1047 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
-     | D (relocation) | `kr_treatment` l.1394, `reloc_pass` l.1408, `reloc_no_kill` l.1425 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1435: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
-     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.1836, `wide_rest` l.1850 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.2008 and `wide_reloc_no_flip` l.2011 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.1943) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
-     | G (page split) | `page_first_boundary` l.2456 (the body start has no twinD), `page_split` l.2477 (DecisionSplit at the entry), `page_kill` l.2495 | `page_weak_rest` l.2521, `page_dec_kill_refuted` l.2567: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
-     | H (a) lo0 | `lo_treatment` l.3069, `lo_pass` l.3088, `lo_no_kill` l.3096 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3104, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3116); with version 12's KILL form, a KILL (`lo_v11_kill` l.3125) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
-     | H (b) second pass | `fw_split` l.3280 (RLoop 0), `fw_kill` l.3311 | version 11's first-pass split misses it (`fw_no_split11` l.3330, over the canonical pair) | same |
-     | H (c) Rc.v | `rc_treatment` l.3647, `rc_pass` l.3667, `rc_no_kill` l.3675 | version 12's class: Outside (`rc_v12_outside` l.3683, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3695); `rc_summary` l.3713 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
-     | I (cq0) | `cq_admissible` l.4107, `cq_no_twin_after` l.4110 (no twinD after the \catcode change), `cq_twin_before` l.4113, `cq_page_split` l.4121, `cq_kill` l.4144 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.3827 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
-     | J (EscapeK.v, cp0/cp1) | `e_split` l.4381, `e_kill` l.4520, `e_no_pass` l.4537; review 12's Ke fails the Obligations (`ke_not_sound` l.4571: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4598 to `ai0c_killW_stmt` l.4648: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4754, `e_no_kill_W` l.4769, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4778); without γ's closure: `e_meaning_needs_closed` l.4792 | new (R12C-1 = R12W-1) |
-     | K (decision before the body) | `k_split` l.5035, `k_kill` l.5058 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.5069), and `pass_meaning` is false for it (`k_meaning_fails` l.5107) | new (part 2a's DecAfterBody) |
+     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.1084), by `adm_inv_upper` (`kill68_not_admissible` l.1088) and by the split conjunct (`kill68_no_split` l.1094); `kill68_rest` l.1237 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
+     | D (relocation) | `kr_treatment` l.1584, `reloc_pass` l.1598, `reloc_no_kill` l.1615 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1625: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
+     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.2026, `wide_rest` l.2040 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.2198 and `wide_reloc_no_flip` l.2201 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.2133) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
+     | G (page split) | `page_first_boundary` l.2646 (the body start has no twinD), `page_split` l.2667 (DecisionSplit at the entry), `page_kill` l.2685 | `page_weak_rest` l.2711, `page_dec_kill_refuted` l.2757: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
+     | H (a) lo0 | `lo_treatment` l.3259, `lo_pass` l.3278, `lo_no_kill` l.3286 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3294, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3306); with version 12's KILL form, a KILL (`lo_v11_kill` l.3315) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
+     | H (b) second pass | `fw_split` l.3470 (RLoop 0), `fw_kill` l.3501 | version 11's first-pass split misses it (`fw_no_split11` l.3520, over the canonical pair) | same |
+     | H (c) Rc.v | `rc_treatment` l.3837, `rc_pass` l.3857, `rc_no_kill` l.3865 | version 12's class: Outside (`rc_v12_outside` l.3873, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.3885); `rc_summary` l.3903 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
+     | I (cq0) | `cq_admissible` l.4297, `cq_no_twin_after` l.4300 (no twinD after the \catcode change), `cq_twin_before` l.4303, `cq_page_split` l.4311, `cq_kill` l.4334 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.4017 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
+     | J (EscapeK.v, cp0/cp1) | `e_split` l.4571, `e_kill` l.4710, `e_no_pass` l.4727; review 12's Ke fails the Obligations (`ke_not_sound` l.4761: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.4788 to `ai0c_killW_stmt` l.4838: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.4944, `e_no_kill_W` l.4959, and `pass_meaning` is false for it (`e_meaning_fails_W` l.4968); without γ's closure: `e_meaning_needs_closed` l.4982 | new (R12C-1 = R12W-1) |
+     | K (decision before the body) | `k_split` l.5225, `k_kill` l.5248 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.5259), and `pass_meaning` is false for it (`k_meaning_fails` l.5297) | new (part 2a's DecAfterBody) |
 
      The toy of §J realizes both of review 12's shapes: from build_page's entry on the store holds
      a copy of the bit (cp0's `\count9=\prevgraf`) and the kept `\catcode64` shows it (ka0's
@@ -2065,9 +2135,9 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      `[catcode64=11]`, 1 page, rc 0 [M: `~/.cache/lp-ai0c/v13/p2b/tex/`, as review 12 measured].
      §A, §B and §E stayed on version 12's statements in version 13; version 14, part 2b, ports §A
      and §B to version 14's statements (§1.7 below, §5), and §E stays version 12's record (§6).
-   - **The pin** (`Pinned`, AI0c.v l.3646; F9). The statement's body start (`BodyStart`, l.3633)
+   - **The pin** (`Pinned`, AI0c.v l.3668; F9). The statement's body start (`BodyStart`, l.3655)
      holds at any configuration where the main file's level is at or past the END of the
-     unique literal `\begin{document}` of `d_main` (`body_pos`, l.3425). The main file's
+     unique literal `\begin{document}` of `d_main` (`body_pos`, l.3447). The main file's
      level is the file level DIRECTLY over the terminal, under ANY levels above it, and
      "at or past" compares (line, column). A run's first such configuration is the one
      produced by the step that reads the literal's `}`, while `\begin`'s argument is
@@ -2078,18 +2148,18 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - otherwise, the dispatch point before `\begin` is fetched.
 
      Either one comes before `\begin`'s body, `env/document/before`, `\document`, the .aux
-     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.3061-3072;
+     read and every `begindocument` hook (scoping §2.4 (i)) [R: AI0c.v l.3083-3094;
      review 6, F6-2; review 7, R7F-5, R7C-4 (c)].
-     - **Why the two wordings agree.** AI0c.v l.3067 says "the last boundary up to that
+     - **Why the two wordings agree.** AI0c.v l.3089 says "the last boundary up to that
        configuration". That agrees, because the configuration is no boundary [I from R].
-       A boundary (`AtBoundary`, AI0c.v l.1728-1730) is a dispatch point (`Bnd`, `BndTok`),
+       A boundary (`AtBoundary`, AI0c.v l.1750-1752) is a dispatch point (`Bnd`, `BndTok`),
        a configuration whose producing step has a stack event (`lev`), one with a
        page-builder event (`pb`), or (since versions 13 and 14) a decision return or call
        (`DecRet`, `DecCall`, which no step inside a macro's argument scan is [R: dret's and
        dcall's points, AI0c.v §3]). The step that reads the `}` fails the first three:
        - it runs inside macro_call's argument scan, so it is not a dispatch point;
        - it reads a byte of the line the main file's level holds, so it neither pushes
-         nor pops a level (the literal has no line end, AI0c.v l.3416-3418);
+         nor pops a level (the literal has no line end, AI0c.v l.3438-3440);
        - it is neither build_page's entry nor its return.
 
        Version 8 gave only the first reason; boundaries also include lev and pb events
@@ -2098,7 +2168,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        such a peek (R7F-5).
 
      A pinned kernel's body start comes no later than that on every pass its abstract
-     files allow (`NotLate`, AI0c.v l.3640). It may come earlier, so a document that fails in its
+     files allow (`NotLate`, AI0c.v l.3662). It may come earlier, so a document that fails in its
      preamble can still be decided from a preamble boundary.
    - **No page-builder clause.** Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads, so that clause put every
@@ -2106,9 +2176,9 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      The literal alone stops review 5's late start (R5M-1). Every page builder entry after
      the body start is a segment end (SegEnd), so it passes through a closed γ; since
      version 11 it is also a top-level boundary, with no hole open or resumed there
-     (`page_segments_stmt`'s second conjunct; AI0c.v l.3077-3092; "What closure buys"
+     (`page_segments_stmt`'s second conjunct; AI0c.v l.3099-3114; "What closure buys"
      below).
-   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.3093-3148).
+   - **The literal's column** (review 7, R7F-1; review 8, R8F-3; AI0c.v l.3115-3170).
      BodyStart compares the main file's column, loc - start in TeX's BUFFER, with
      `body_pos`'s column, which counts FILE BYTES.
      - **How the two can differ.** pdfTeX changes the buffer before the literal on its line
@@ -2125,7 +2195,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        catcode sup_mark. So it needs two consecutive EQUAL bytes, whatever byte has catcode
        7, and it can create a new pair only from one [R: pdftex.web l.8700-8726].
      - **Nothing else moves positions** before the literal on its line, given the pinned
-       format and its identity xord [R: AI0c.v l.3102-3119 cites each of these]:
+       format and its identity xord [R: AI0c.v l.3124-3141 cites each of these]:
        - the first line and next_line;
        - input_line's line ends and input_ln's trailing spaces;
        - the xord loop and cp227.tcx;
@@ -2136,24 +2206,24 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        - the normal sup_mark branch.
      - **The format and xord need no `%&` line.** The pinned format and its identity xord
        hold only WITHOUT a `%&` first line, which can load another format and a TCX
-       (AI0c.v l.3111-3114; review 8, R8F-3).
+       (AI0c.v l.3133-3136; review 8, R8F-3).
 
      So `body_pos` is None (GRAY) when any of four rules applies:
      - (a) the literal's line, from its start up to and including the literal's first
        byte, holds two consecutive equal bytes. This is exact for the shift and
-       conservative otherwise (`has_pair`, AI0c.v l.3368; l.3429).
+       conservative otherwise (`has_pair`, AI0c.v l.3390; l.3451).
      - (b) a `%` byte comes before the literal on its line. Then the literal is in a
-       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.3429).
+       comment, or follows `\%`; it is GRAY either way, which is conservative (AI0c.v l.3451).
      - (c) `d_main` also holds another spelling of the environment's start: `\begin`, then
        one or more spaces, tabs, CRs, LFs or `%`-comments to their line's end, then
-       `{document}` (`other_begin`, AI0c.v l.3390; review 7, R7C-2, R7F-6). `\begin{ document}` is
+       `{document}` (`other_begin`, AI0c.v l.3412; review 7, R7C-2, R7F-6). `\begin{ document}` is
        not one: its argument is ` document`, another environment.
-     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.3404; `pct_amp_line`,
-       l.3414; l.3426; review 8, R8F-3).
+     - (d) `d_main`'s first line begins with `%&` (`first_line`, AI0c.v l.3426; `pct_amp_line`,
+       l.3436; l.3448; review 8, R8F-3).
        - **When texmfmp.c parses it.** It runs parse_first_line on the main input file
          when texmf.cnf's parse_first_line is set and the command line names no format or
          no TCX (texmfmp.c l.984-987). The local TL2026's texmf.cnf sets it at l.746, and
-         unsets it only for tex and initex [R: AI0c.v l.3129-3148, from the texk/web2c
+         unsets it only for tex and initex [R: AI0c.v l.3151-3170, from the texk/web2c
          sources it names]; the pinned image's copy is unchecked.
        - **The test.** The first two bytes of kpathsea's read_line must be `%` and `&`
          (texmfmp.c l.2138). read_line stops at the first LF or CR and drops NUL bytes
@@ -2174,34 +2244,34 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          GRAY [M: `~/.cache/lp-ai0c/v9/repro/results.txt`, `TcxPos9.v`: `t2_none`,
          `t2_alt_pos`].
    - **GRAY by the literal.** `body_pos` is also None when the literal is absent from
-     `d_main` or occurs in it twice or more (AI0c.v l.3149-3154). Then no pinned kernel
+     `d_main` or occurs in it twice or more (AI0c.v l.3171-3176). Then no pinned kernel
      decides the document, by Pinned's first conjunct, which `pinned_needs_body_start`
      (Proofs.v l.2031) restates. Without a page-builder clause, that conjunct is what keeps
      such a document from taking a late start: with no BodyStart, Pinned's Until bounds
-     nothing [I from R: AI0c.v l.3633-3651].
-   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.3656; `ReachesBody`,
-     l.3664).
+     nothing [I from R: AI0c.v l.3655-3673].
+   - **PASS members reach their body on every pass** (`KPass`, AI0c.v l.3678; `ReachesBody`,
+     l.3686).
      - **The definitions.** `KPass K d fs` is Pinned's antecedent without the Until: K
        parses d, some abstract file state of K's describes fs, and K has a start state
        there, so the protocol may run a pass of d from fs. `ReachesBody K d` asks for a
        BodyStart on d's first pass, as version 7 did, AND on every KPass pass. So a later
        pass whose files (written by pass 1) hold the body is no longer outside the pin
        (review 7, R7C-2, R7F-7). Pinned is unchanged. It is written without KPass because
-       its Until needs K's configuration and body (l.3647-3651).
+       its Until needs K's configuration and body (l.3669-3673).
      - **The second pass is always covered.** A kernel that decides d runs d's second pass,
        from the abstract files its first pass ends with: after rc 0 a confirming pass,
        otherwise a retry, and a pass without a start state is Outside. So KPass holds on a
        file system that only a NON-initial abstract file state may describe
        (`decided_kpass_next`, Proofs.v l.2098; review 8, R8F-4).
        `pass_members_reach_body` (Proofs.v l.2181) writes the every-pass clause out where
-       Check.v binds it (Check.v l.468; review 8, R8C-2's fix).
-     - **The clause bites** (Sentinels.v §B, l.536-754). Take a two-pass toy whose first
+       Check.v binds it (Check.v l.480; review 8, R8C-2's fix).
+     - **The clause bites** (Sentinels.v §B, l.726-944). Take a two-pass toy whose first
        pass reaches its body start and whose twins halt. Its second pass, from the one file
        its first pass writes, never reaches a BodyStart.
        - Its PASS is refuted for every Inv, `same_obs` and battery (`two_pass_refuted`,
-         Sentinels.v l.716).
+         Sentinels.v l.906).
        - Its kernel K2 is a treatment that decides it, under an admissible pair, and only
-         the every-pass clause fails (`only_every_pass_fails`, l.732).
+         the every-pass clause fails (`only_every_pass_fails`, l.922).
        - Under review 8's plantK (KPass narrowed to the kernel's initial abstract files),
          `decided_kpass_next` no longer compiles. With it removed, a scratch file proves
          that toy's PASS on Coq's primitives only [M: `~/.cache/lp-ai0c/v9/narrow/`:
@@ -2224,7 +2294,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        version 13 are exactly what pdfTeX_L reaches (`inv_determinedL`); Split.v's twin0 and
        §D's relocated twin are reached by pdfTeX_L and by no run of the toy's own step.
    - **Closure toward halting twins, and halting configurations on each PASS member**
-     (`ObsClosed`, AI0c.v l.3917; `LHalts`, l.3591; `LTwinsHalt`, l.3987).
+     (`ObsClosed`, AI0c.v l.3939; `LHalts`, l.3613; `LTwinsHalt`, l.4014).
      - **KILL side.** A twin from which no pdfTeX_L run halts binds nothing in ObsClosed.
        `DecisionSplit` compares GRADED outcomes, which need both runs to halt (`GradedIn`), so
        a Stuck twin cannot split. In version 6 a Stuck twin satisfied the split's negated
@@ -2243,27 +2313,27 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        all of them, and `pass_meaning` covers every pdfTeX_L run of its protocol. A kernel that
        decides d runs d's first pass (`decided_kpass`, Proofs.v l.2077) and its second
        (`decided_kpass_next`, l.2098), so LTwinsHalt always covers both.
-     - **The sentinels** (Sentinels.v §A, l.242-535, and §E, l.1464-1781) refute a PASS by
-       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.508;
-       `only_twins_halt_fails`, l.519) and by its every-pass clause (§E: `late_pass_refuted`,
-       l.1749; `only_late_twins_fail`, l.1760), as version 12's records (`ai0c_pass12_stmt`,
+     - **The sentinels** (Sentinels.v §A, l.432-725, and §E, l.1654-1971) refute a PASS by
+       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.698;
+       `only_twins_halt_fails`, l.709) and by its every-pass clause (§E: `late_pass_refuted`,
+       l.1939; `only_late_twins_fail`, l.1950), as version 12's records (`ai0c_pass12_stmt`,
        `TwinsHalt`): their toys have no decision call, so under later statements their twins
        vanish [I]. Version 14, part 2b, ports §A with a toy whose Stuck return is reached by the
        jump (review 13, R13C-1): every kernel deciding d0 breaks LTwinsHalt
-       (`sa_twins_halt_fails`, Sentinels.v l.7065, through `twins_halt_fails_gen`, l.6174;
-       `sa_no_pass`, l.7082), every treatment is Outside through CallsCovered too (`sa_outside`,
-       l.7073, through `stuck_outside_gen`, l.6136), and only review 13's lt2 with CallsCovered
-       dropped admits the PASS (`sa_weak`, l.7093); §B is ported (`two_pass_refuted14`,
-       `only_every_pass_fails14`, l.7228, l.7241); §E stays version 12's record (§6).
-     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.1056-1463; version 10; review 9,
+       (`sa_twins_halt_fails`, Sentinels.v l.7255, through `twins_halt_fails_gen`, l.6364;
+       `sa_no_pass`, l.7272), every treatment is Outside through CallsCovered too (`sa_outside`,
+       l.7263, through `stuck_outside_gen`, l.6326), and only review 13's lt2 with CallsCovered
+       dropped admits the PASS (`sa_weak`, l.7283); §B is ported (`two_pass_refuted14`,
+       `only_every_pass_fails14`, l.7418, l.7431); §E stays version 12's record (§6).
+     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.1246-1653; version 10; review 9,
        R9F-1), under version 13's statements. Split.v's configurations, but the bit is an
        allocation effect that decides nothing; the body start is a decision return, and its
        twin, which no run of the toy's step reaches, halts. Version 13's kernel `Kr` is a
-       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1394), PASS holds on d0
-       (`reloc_pass`, l.1408), and d0 is a KILL under no pair (`reloc_no_kill`, l.1425).
-       Version 13's pass meaning sentinel `reloc_meaning` (l.1435) shows two different version
+       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1584), PASS holds on d0
+       (`reloc_pass`, l.1598), and d0 is a KILL under no pair (`reloc_no_kill`, l.1615).
+       Version 13's pass meaning sentinel `reloc_meaning` (l.1625) shows two different version
        13 pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to the twin) and applies
-       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.6893). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
+       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.7083). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
        equality, and an Obligations field that would (review 9's obfield) breaks this
        section's `kr_obligations` (§7).
      - **Per member.** LTwinsHalt is per member and on the member's own passes, where the
@@ -2272,16 +2342,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        member, now over every legal layout (§4 F21, §6).
      - **Version 17: no PASS at a call where a legal layout that is not absurd has no outcome**
        (review 16, R16P-1 MEDIUM; brief §2). `LTwinsHalt`
-       (AI0c.v l.3987) asks, of every configuration pdfTeX_L reaches on a member's passes,
-       `Halts c /\ ~ dstuck R lg c`. `dstuck` (Resumable's field, l.1637; its prose l.1544-1636,
+       (AI0c.v l.4014) asks, of every configuration pdfTeX_L reaches on a member's passes,
+       `Halts c /\ ~ dstuck R lg c`. `dstuck` (Resumable's field, l.1659; its prose l.1566-1658,
        trusted, §5) holds at a decision call where some legal decision's dictated run is Stuck in R
        while the layout it names is NOT ABSURD (class (ii): a count-scaled room, a negative
        `\splitmaxdepth`'s per-node term, an expansion ratio on an almost unstretchable line, a
        parameter sum); an ABSURD layout, one line, box, page or insertion box of it past 2^31 sp
        (class (i)), keeps `dout` (b)'s "no outcome". A reached dstuck call has no PASS
-       (`no_pass_of_dstuck`, Proofs.v l.4833), and `ChosenSub`'s second half (AI0c.v l.4299)
+       (`no_pass_of_dstuck`, Proofs.v l.4833), and `ChosenSub`'s second half (AI0c.v l.4329)
        carries the conjunct to LegalChosen (`ltwins_halt_mono`, Proofs.v l.5086). §Q's
-       `dst_no_pass` (Sentinels.v l.9969) is its sentinel, `dst_weak` (l.9997) showing every
+       `dst_no_pass` (Sentinels.v l.10314) is its sentinel, `dst_weak` (l.10342) showing every
        other PASS conjunct to hold, so the conjunct dropped is refused there (plant
        V17_ltwins_nodstuck). A KILL resting on the outcomes that exist stays sound: a
        DecisionSplit is two pdfTeX_L protocol runs that end with different outcomes (`split_runs`,
@@ -2295,7 +2365,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        first pass only, and §Q's dstuck call is on that pass and on pdfTeX's own path, so
        `LTwinsHalt`'s conjunct asked of the first pass only (review 17's dst1, P2, plant1) or of the
        configurations pdfTeX's own steps reach only (dstown) met no semantic sentinel, only Check.v's
-       `LTwinsHalt_eq` pin. `LTwinsHalt` is unchanged (AI0c.v l.3987: every KPass pass, every
+       `LTwinsHalt_eq` pin. `LTwinsHalt` is unchanged (AI0c.v l.4014: every KPass pass, every
        LReach configuration). What changed is what Coq proves of it:
        - a treatment that decides d runs every pass of EVERY pdfTeX_L protocol run of d, in its
          role, the confirming pass included: `lkernel_loop` (Proofs.v l.4386), kernel_loop's form
@@ -2308,23 +2378,23 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          passes. The proof supports exactly the pdfTeX_L protocol's passes: a KPass file system that
          no protocol run reaches is refused by `LTwinsHalt` for the kernel whose pass it is, but no
          statement over every kernel can name it [I];
-       - Sentinels.v §R (l.10015): (a) a dstuck call reached ONLY ON THE CONFIRMING PASS. §L's
-         `ct_dstuck` (l.5168) also holds at the call of a document whose text holds the byte 76 on
+       - Sentinels.v §R (l.10360): (a) a dstuck call reached ONLY ON THE CONFIRMING PASS. §L's
+         `ct_dstuck` (l.5358) also holds at the call of a document whose text holds the byte 76 on
          a pass whose files are not empty, so on no first pass that starts from no file (the byte is
          read from the document's text, the files only tested for being there: review 18's R18D-5 (b));
          on §H (d)'s RG toy (`Rrg`, `Krg`) `dl`'s first pass starts from no file and compiles,
-         writing the aux file (`dsl_pass1`, l.10059), its confirming pass's call is dstuck
-         (`dsl_at_call`, l.10074) and no configuration of its first pass is (`dsl_first_clean`,
-         l.10078). No PASS lists dl (`dsl_no_pass`, l.10085, proved from `LTwinsHalt` and
-         `kpass_of_lruns` directly), and `dsl_weak` (l.10114) shows every other conjunct to hold;
-         (b) a dstuck call reached ONLY THROUGH A doutD JUMP. `Rj` (l.10136), the call family's steps
+         writing the aux file (`dsl_pass1`, l.10404), its confirming pass's call is dstuck
+         (`dsl_at_call`, l.10419) and no configuration of its first pass is (`dsl_first_clean`,
+         l.10423). No PASS lists dl (`dsl_no_pass`, l.10430, proved from `LTwinsHalt` and
+         `kpass_of_lruns` directly), and `dsl_weak` (l.10459) shows every other conjunct to hold;
+         (b) a dstuck call reached ONLY THROUGH A doutD JUMP. `Rj` (l.10481), the call family's steps
          with rg2's functions and a second decision call at pc 4, where no decision but pdfTeX's
          own has an outcome and `dstuck` holds; on d1 pdfTeX's own decision clears the bit and the
          return halts, so pc 4 is reached only after the jump to the return with the bit set
-         (`dsj_jump_reach`, l.10508) and never by pdfTeX's own steps, on any pass
-         (`dsj_own_clean`, l.10490). `Kj` (l.10372), Krg2's kernel over Rj, is a treatment that
-         decides d1 (`kj_treatment`, l.10475). No PASS lists d1 (`dsj_no_pass`, l.10522), and
-         `dsj_weak` (l.10545) shows every other conjunct to hold;
+         (`dsj_jump_reach`, l.10853) and never by pdfTeX's own steps, on any pass
+         (`dsj_own_clean`, l.10835). `Kj` (l.10717), Krg2's kernel over Rj, is a treatment that
+         decides d1 (`kj_treatment`, l.10820). No PASS lists d1 (`dsj_no_pass`, l.10867), and
+         `dsj_weak` (l.10890) shows every other conjunct to hold;
        - each weakening is now refused at a statement it makes false [M:
          `~/.cache/lp-ai0c/v18/coq/plants/*.layers`, `~/.cache/lp-ai0c/v18/coq/probes/`]: dst1 first
          at Proofs.v `no_pass_of_dstuck` and then at §R's `dsl_no_pass`, whose statements
@@ -2345,25 +2415,25 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        but wretexcl is refused at a sentinel whose statement it makes false: a probe compiled against
        the plant proves the negation with primitive assumptions only, and fails on the unplanted tree
        [M: `~/.cache/lp-ai0c/v19/coq/plants/summary19.txt`, `plants/<row>.layers`, `probes/`].
-       - Sentinels.v §R (c) (l.10561) is version 18 part 3's uncommitted hunk, verified: its text is
+       - Sentinels.v §R (c) (l.10906) is version 18 part 3's uncommitted hunk, verified: its text is
          review 18's generated Rjl (`~/.cache/lp-ai0c/v18/dcheck/coq/tools/mkrjl.py`, its
          WunionProbe.v) but for the sentinel and its witness [M: `v19/coq/cmp/`], it compiles, and its
          comment now cites this part's probe (part 3's cited directory holds only cap probes [M]).
-         `Rjl` (l.10585) is Rj whose returns and halts write the aux file and whose second call (pc 4)
-         is dstuck on a pass whose files are not empty; `Kjl` (l.10821) is a treatment that decides d1
-         READY (`kjl_treatment`, l.10924). On d1 pc 4 is reached only through the jump
-         (`dsjl_jump_reach`, l.10993; `dsjl_own_clean`, l.10951) and is dstuck only on the confirming
-         pass, which starts from [aux1] (`dsjl_runs`, l.10982; `dsjl_first_clean`, l.10969). No PASS
-         lists d1 (`dsjl_no_pass`, l.11004, proved from `LTwinsHalt` and `kpass_of_lruns` directly).
+         `Rjl` (l.10930) is Rj whose returns and halts write the aux file and whose second call (pc 4)
+         is dstuck on a pass whose files are not empty; `Kjl` (l.11166) is a treatment that decides d1
+         READY (`kjl_treatment`, l.11269). On d1 pc 4 is reached only through the jump
+         (`dsjl_jump_reach`, l.11338; `dsjl_own_clean`, l.11296) and is dstuck only on the confirming
+         pass, which starts from [aux1] (`dsjl_runs`, l.11327; `dsjl_first_clean`, l.11314). No PASS
+         lists d1 (`dsjl_no_pass`, l.11349, proved from `LTwinsHalt` and `kpass_of_lruns` directly).
          wunion is refused there and at `no_pass_of_dstuck`, both statements false under it
-         (WunionProbe19.v: the PASS on [d1] from `dsjl_weak`, l.11016).
-       - §R (d) (l.11032) is new: `R2j` (l.11080), its own steps and dout (`r2_step`, `r2_dout`), three
-         decision calls in a row, pdfTeX's own run Erg2's; `K2j` (l.11347), Kj with one call and return
-         more, a treatment that decides d1 READY (`k2j_treatment`, l.11467). On d1 the third call (pc 6),
-         where dstuck holds, is reached by the jumps at both earlier calls (`dsj2_jump_reach`, l.11524),
-         on every pass, and never with at most one jump (`dsj2_one_jump_clean`, l.11485). No PASS lists
-         d1 (`dsj2_no_pass`, l.11542). wjump1 is refused there and at `no_pass_of_dstuck`, both false
-         under it (Jump1Probe19.v, from `dsj2_weak`, l.11565). A conjunct asked after at most n jumps,
+         (WunionProbe19.v: the PASS on [d1] from `dsjl_weak`, l.11361).
+       - §R (d) (l.11377) is new: `R2j` (l.11425), its own steps and dout (`r2_step`, `r2_dout`), three
+         decision calls in a row, pdfTeX's own run Erg2's; `K2j` (l.11692), Kj with one call and return
+         more, a treatment that decides d1 READY (`k2j_treatment`, l.11812). On d1 the third call (pc 6),
+         where dstuck holds, is reached by the jumps at both earlier calls (`dsj2_jump_reach`, l.11869),
+         on every pass, and never with at most one jump (`dsj2_one_jump_clean`, l.11830). No PASS lists
+         d1 (`dsj2_no_pass`, l.11887). wjump1 is refused there and at `no_pass_of_dstuck`, both false
+         under it (Jump1Probe19.v, from `dsj2_weak`, l.11910). A conjunct asked after at most n jumps,
          n > 1 fixed, has no sentinel here (n + 1 calls in a row would give one) [I].
        - wretexcl (the conjunct not asked at a configuration that is a doutD return) has NO SENTINEL,
          and the discrimination table lists it so, with this reason: `dstuck`'s prose (AI0c.v §3)
@@ -2373,7 +2443,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          (review 18's Rjr, RetexclProbe.v) is outside that prose. It is refused at `no_pass_of_dstuck`
          (whose statement review 18's probe proves false under it) and by proof shapes and the
          `LTwinsHalt_eq` pin [M: `plants/wretexcl.layers`].
-       - CapErr, build.sh's stage 3b (l.1996-2027; caps.pl l.1087): each capm Example is now `forall (rest : list Z)
+       - CapErr, build.sh's stage 3b (l.2605-2636; caps.pl l.1696): each capm Example is now `forall (rest : list Z)
          (ctx : list (list Z)) (ln : option Z), CapErr (mkErr ([<prefix, cap_text, name, "=">] ++ rest)
          ctx ln)`, so a tail narrowed for some name (capnum2), or CapErr asked of an empty context
          (review 18's ctx) or of no line (line), is refused at a statement it makes false; and each of
@@ -2383,14 +2453,14 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          there. Version 18 part 3's caps.pl hunks, verified: the out-line parse and capn kept as
          written; capm's free tail kept and extended to the context and the line (R18K-1); all 52
          Examples compile against the unplanted tree [M: `v19/coq/caps/run_base19/`].
-       - Sentinels.v §O (c) (l.8610): two measured overflows whose first error carries show_context's
+       - Sentinels.v §O (c) (l.8800): two measured overflows whose first error carries show_context's
          lines and its l.N, from this part's own tiny files [M: `~/.cache/lp-ai0c/v19/coq/tex/ctx/`,
-         plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: `cap_ctx1_msg` (l.8632;
+         plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: `cap_ctx1_msg` (l.8822;
          ctx1.log l.7-11, main memory exceeded inside an `\hbox`, two levels, l.2) and `cap_ctx2_msg`
-         (l.8646; ctx2.log l.7-13, the strings', three levels, l.3), each CapErr (`cap_ctx1_caperr`,
-         `cap_ctx2_caperr`); and §O's pair over `Ocapx` (l.8677), whose failing halts' first error is
-         ctx1's: everything a split needs but the conjunct, on d1 (`capx_pair_a`, l.8683), and no split
-         and no KILL (`capx_no_split`, l.8720; `capx_no_kill`, l.8737). ctx and line are refused at these
+         (l.8836; ctx2.log l.7-13, the strings', three levels, l.3), each CapErr (`cap_ctx1_caperr`,
+         `cap_ctx2_caperr`); and §O's pair over `Ocapx` (l.8867), whose failing halts' first error is
+         ctx1's: everything a split needs but the conjunct, on d1 (`capx_pair_a`, l.8873), and no split
+         and no KILL (`capx_no_split`, l.8910; `capx_no_kill`, l.8927). ctx and line are refused at these
          and at every capm Example; CtxProbe19.v and LineProbe19.v prove `capx_no_split` false under
          each (the d1 pair IS a DecisionSplit: review 15's own4370 shape, R15K-1).
        - the rows, one line each (`plants/summary19.txt`: row | plant | layered refusals, then the
@@ -2416,16 +2486,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          `pre = "! " \/ er_context e = []` (context-free errors under any other prefix, file_line_error_style's
          among them), kept every refused statement true. Now each capm Example is `forall (nl : option Z) (pre
          rest : list Z) (ctx : list (list Z)) (ln : option Z), CapErr (mkErr (pre ++ nl_subst nl [<cap_text, name,
-         "=">] ++ rest) ctx ln)`, one `capr_room` Example states the room form so (build.sh l.1143-1152, tactic
-         l.1169), and stage 3b counts each form (l.2004-2024); Sentinels.v §O (c) part 3 (l.8747-8890) adds two
+         "=">] ++ rest) ctx ln)`, one `capr_room` Example states the room form so (build.sh l.1752-1761, tactic
+         l.1778), and stage 3b counts each form (l.2613-2633); Sentinels.v §O (c) part 3 (l.8937-9080) adds two
          measured files of part 3's own [M: `~/.cache/lp-ai0c/v19/audit/tex/fle/`, rc 1 each]: fle1.log l.8-12,
          "./fle1.tex:2: TeX capacity exceeded, sorry [main memory size=5000000]." under `-file-line-error`, with
-         the macro level and the file level (`cap_fle1_msg`, l.8773, Some 2), and room1.log l.7-15, "! Font
+         the macro level and the file level (`cap_fle1_msg`, l.8963, Some 2), and room1.log l.7-15, "! Font
          \x=cmr10 at 0.13658pt not loaded: Not enough room left." with three macro levels and the file level
-         (`cap_room1_msg`, l.8787, Some 3), each CapErr (`cap_fle1_caperr`, l.8811; `cap_room1_caperr`, l.8817),
-         and §O's pair over `Ocapf` (l.8821), fle1's ErrInfo as the failing halts' first error: everything a split
-         needs but the conjunct (`capf_pair_a`, l.8827), no split and no KILL (`capf_no_split`, l.8865;
-         `capf_no_kill`, l.8882). fctx is refused at the capm Examples (Fctx_fctx.v: `capm_cap_pool_l1322`'s
+         (`cap_room1_msg`, l.8977, Some 3), each CapErr (`cap_fle1_caperr`, l.9001; `cap_room1_caperr`, l.9007),
+         and §O's pair over `Ocapf` (l.9011), fle1's ErrInfo as the failing halts' first error: everything a split
+         needs but the conjunct (`capf_pair_a`, l.9017), no split and no KILL (`capf_no_split`, l.9055;
+         `capf_no_kill`, l.9072). fctx is refused at the capm Examples (Fctx_fctx.v: `capm_cap_pool_l1322`'s
          statement false, closed under the global context) and at `cap_fle1_caperr` and `capf_no_split`
          (CapfProbe.v, 27 primitive assumptions); fctxnl (the same under a new-line character) and fctxroom (the
          room disjunct asked of an empty context) at capm and at `capr_room`, each probe closed, each failing on
@@ -2434,20 +2504,20 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        - A later pass, two jumps and the legality at once (C R19D-2, C R19D-3): the union of the first-pass and
          one-jump weakenings (wfj1) kept §Q's and §R (a)-(d)'s statements true, and no toy's dstuck read the
          legality, so the conjunct read at LegalChosen whatever the legality (wleg) kept all of Sentinels.v true.
-         ONE toy answers both, §R (e) (Sentinels.v l.11580-12145), the check's R2jl with a legality conjunct:
-         `R2jla` (l.11624), whose dstuck is `fun lg c => lg = LegalAll /\ sc_pc c = 6 /\ io_fs (sc_io c) <> []`,
-         its third call reached only after two jumps (`dsj2la_jump_reach`, l.12068; `dsj2la_one_jump_clean`,
-         l.12029) and dstuck only on a later pass (`dsj2la_runs`, l.12102; `dsj2la_first_clean`, l.12093) and at
-         LegalAll (`dsj2la_at_call`, l.12082; at LegalChosen none, `dsj2la_no_chosen`, l.12086, so ChosenSub
-         holds, `r2jla_chosen_sub`, l.12089); `K2jla` (l.11891) a treatment that decides d1 READY. No PASS lists
-         d1 at LegalAll (`dsj2la_no_pass`, l.12109, from `LTwinsHalt` and `kpass_of_lruns` directly), and
-         `dsj2la_weak` (l.12131) shows every other conjunct to hold. wfj1 and wleg are refused there, Wfj1Probe.v
+         ONE toy answers both, §R (e) (Sentinels.v l.11925-12490), the check's R2jl with a legality conjunct:
+         `R2jla` (l.11969), whose dstuck is `fun lg c => lg = LegalAll /\ sc_pc c = 6 /\ io_fs (sc_io c) <> []`,
+         its third call reached only after two jumps (`dsj2la_jump_reach`, l.12413; `dsj2la_one_jump_clean`,
+         l.12374) and dstuck only on a later pass (`dsj2la_runs`, l.12447; `dsj2la_first_clean`, l.12438) and at
+         LegalAll (`dsj2la_at_call`, l.12427; at LegalChosen none, `dsj2la_no_chosen`, l.12431, so ChosenSub
+         holds, `r2jla_chosen_sub`, l.12434); `K2jla` (l.12236) a treatment that decides d1 READY. No PASS lists
+         d1 at LegalAll (`dsj2la_no_pass`, l.12454, from `LTwinsHalt` and `kpass_of_lruns` directly), and
+         `dsj2la_weak` (l.12476) shows every other conjunct to hold. wfj1 and wleg are refused there, Wfj1Probe.v
          and WlegProbe.v proving its statement false under each (27 primitive assumptions, no admitted lemma),
          each failing on the unplanted tree; for wleg `dsj2la_no_pass` is Sentinels.v's only catcher. One toy
          refuses dst1, dstown, wunion, wjump1, wfj1 and wleg at one sentinel.
        - capn's tail (C R19D-4): each out name is tied at the tail "=1]." under the prefix "! " only; a CapErr
          widened by an out name for another tail meets only proof shapes and the `CapErr_eq` pin. DISCLOSED as a
-         LIMIT (build.sh l.177-178 and stage 3b's capn line, l.2027): conservative, CapErr entering the KILL only
+         LIMIT (build.sh l.182-183 and stage 3b's capn line, l.2636): conservative, CapErr entering the KILL only
          through NoCapOut, so a wider CapErr drops KILLs and never makes one.
        - the rows, from the dispositions and the probes' run logs: wfj1 | the conjunct asked on the first pass or
          after at most one jump | refused at `dsj2la_no_pass`, after no_pass_of_dstuck, ltwins_halt_mono,
@@ -2455,13 +2525,96 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          dsjl_no_pass and dsj2_no_pass (proof shapes) | Wfj1Probe.v rc 0, base rc 1; wleg | the conjunct read at
          LegalChosen | no_pass_of_dstuck, ltwins_halt_mono, then dsj2la_no_pass | WlegProbe.v rc 0, base rc 1;
          fctx, fctxnl, fctxroom | as above | `audit/coqplants/p23/plants/*.layers`, probes rc 0, base rc 1.
+     - **Version 20, part 2: the ao70 direction, every decision kind, a retry pass, and the dimension tables** (review
+       19, R19K-1, R19P-1, R19P-2 LOW; brief §4). Each weakening below is refused at a sentinel whose statement it makes
+       false: a probe compiled against the plant proves the negation with primitive assumptions only and fails on the
+       unplanted tree, or, where the weakening names a definition placed after LTwinsHalt, a definitional probe compiled
+       against the unplanted tree proves the sentinel's statement false under the weakened definitions [M:
+       `~/.cache/lp-ai0c/v20/coq/plants/summary20.txt`, `plants/<row>.layers`, `probes/onplant.out`, `probes/onX.out`,
+       `probes/single/`; re-run on X by the evidence's COQ PLANTS, `~/.cache/lp-ai0c/v20/evidence/coqplants/summary.md`]:
+       - Sentinels.v §O (g) (l.9635), after §O (f): review 15's ao70 shape on the call family under Ocap2, from review
+         19's AoProbe.v: `Rao` (l.9663), `ao_graded` (l.9672), `ao_pair`
+         (l.9688), `ao_ret_cap` (l.9709), `ao_own_cap`
+         (l.9718), `ao_cout` (l.9722), `ao_halts3` (l.9738),
+         `ao_no_split` (l.9752), `ao_no_kill` (l.9781). On d0's first pass
+         pdfTeX's own decision returns with the bit set and the same pass then halts with cap_msg; the other legal
+         decision's pass compiles; no DecisionSplit or DecisionSplitV holds on any document at any legality. K1 (SplitPass's
+         DRet case False, review 19's K1.zsh run as written) is refused at `ao_ret_cap` and `ao_no_split` (both false under
+         it, AoK1Probe20.v), after Proofs.v's `nocap_graded_confirm` and `nocap_of_obs`, §O (e)'s `lp_split_pass_clean`,
+         §O (f)'s `rty_split_pass_clean` and `ao_pair` (proof shapes: under K1 every return is NoCapOut, so their
+         statements stay true). A first version of `ao_no_split` went through a helper lemma and compiled once
+         `ao_ret_cap` was admitted in the layered compile; its proof now states the capacity step itself.
+       - §R (f) (l.12492): `Rgk` (l.12510), `Kgk` (l.12751), `kgk_treatment`
+         (l.12855), `kgk_decides` (l.12773), `dsk_kind`
+         (l.12870), `dsk_reach` (l.12873), `dsk_at_call` (l.12879),
+         `dsk_only_call` (l.12923), `dsk_no_pass` (l.12883), `dsk_weak`
+         (l.12904). The first call of ds is a call of kind k, reached by pdfTeX's own run, where dstuck
+         holds (ds's byte 83), the only kind of configuration where it holds. wnoD2 and wnoD3 are refused at `dsk_no_pass`
+         (WnoD2Probe20.v at k = DPage, WnoD3Probe20.v at k = DSplit); every other dstuck sentinel is refused there by
+         proof shape (its call a DLine call).
+       - §R (g) (l.12926): `Rrp` (l.12955), `Krp` (l.12967), `krp_treatment`
+         (l.13050), `dsr_runs` (l.13070), `dsr_no_confirm`
+         (l.13092), `dsr_first_clean` (l.13099), `dsr_cout_halt`
+         (l.13106), `dsr_own_halt` (l.13116), `dsr_no_pass`
+         (l.13120), `dsr_weak` (l.13144). On §R (a)'s dl pdfTeX's own decision halts
+         inside the span at every call (rc 1, the aux file written), so the loop's second pass, a retry pass, starts from
+         the aux file and its call is dstuck; nothing on the first pass is, and no protocol run has a confirming pass.
+         Refused there: wcompile and wownret (plants, WcompileProbe20.v, WownretProbe20.v, the latter also proving §R
+         (b)'s `dsj_no_pass` false: pdfTeX's own run halts at once at Rj's dstuck call), and wretry (RetryProbe20.v,
+         definitional: it names LRunsAs). wownhalt is refused at §Q's `dst_no_pass` and §R (a)'s `dsl_no_pass`
+         (WownhaltProbe20.v), wlegall at the same two at LegalChosen (WlegallProbe20.v); the conjunct not asked on a
+         confirming pass at §R (c)'s `dsjl_no_pass` (ConfirmProbe20.v, definitional: it names LLoopPass). NoCapOut's
+         other dimensions: nocaph (SplitPass's DHalt case False) at `cap_nocap_cout`, on which `cap_no_split` rests
+         (NocaphProbe20.v proves both false), nocapl and nocapr (one side of the conjunct dropped) at `cap_no_split`,
+         nocapconf (asked in the confirming role only) at `cap2_no_split`.
+       - THE DIMENSION TABLES (brief §0.3, §4.3), Sentinels.v's header (l.22-192), the same rows as §5's: (A)
+         LTwinsHalt's dstuck conjunct, (B) NoCapOut with SplitPass, (C) CapErr, (D) doutD's kept items and COut.
+       - FaithfulCause's comment (AI0c.v l.606-613; R19P-2): print_err's two forms, `print_nl("! ")` and, under
+         file_line_error_style, web2c's print_file_line, with its "! " fallback where no named file is open (§5, "The
+         cause"); measured on fle.tex, nobye.tex and ctl.tex [M: `~/.cache/lp-ai0c/v20/coq/tex/fle/`].
+     - **Version 20, the fix part: the design check of part 2** (C R20D-1..8, all LOW; their dispositions
+       `~/.cache/lp-ai0c/v20/fix/dcheck_dispositions.md`) [M: `~/.cache/lp-ai0c/v20/fix/coq/plants/summary_fix.txt`,
+       `probes/onplant.out`, `probes/onX.out`; `fix/dev/RjkPA.out`, `fix/dev/Ao2.out`, primitive assumptions only]:
+       - The decision kind crossed with the path, the pass, the own outcome and the legality (C R20D-1), and the
+         legality of the path (C R20D-3): Rgk k reaches its call on the first pass, on pdfTeX's own path, its own
+         outcome a return, at every legality, so the check's wkj (the conjunct asked off DLine calls only on pdfTeX's own
+         path), wkp (only on the first pass) and wko (only where the own outcome is a return) kept every sentinel true.
+         ONE toy answers them, Sentinels.v §R (h) (l.13162-13694), the check's RjlP over every kind k : DKind: `Rjk k`
+         (l.13192), whose doutD reads the legality (`rjk_dout`, l.13188: at LegalChosen
+         only the first call's own return, so the jump to the second call is LegalAll's alone) and whose dstuck holds at
+         LegalAll only; `Kjk k` (l.13433) a treatment that decides d1. No PASS lists d1 at LegalAll
+         (`dsjk_no_pass`, l.13655), and `dsjk_weak` (l.13667) shows every other
+         conjunct to hold; with `dsjk_kind`, `dsjk_own_clean`, `dsjk_first_clean`, `dsjk_own_halt`
+         (l.13687), `dsjk_no_chosen` (l.13604), `rjk_chosen_sub`
+         (l.13607), `dsjk_chosen_clean` (l.13635: no configuration a
+         LegalChosen run of d1 reaches is dstuck at LegalAll), `dsjk_jump_reach`, `dsjk_runs`. wkj, wkp, wko, wkleg (the
+         conjunct read at LegalChosen off DLine calls) and the check's wlpath (asked only where a LegalChosen run
+         reaches) are refused at `dsjk_no_pass`, wklegall (off DLine calls at LegalAll only) at §R (f)'s `dsk_no_pass`
+         at LegalChosen, each probe compiling on its plant with 27 primitive assumptions and failing on X.
+       - A decision call between the span's return and the split pass's halt (C R20D-2): the check's nocapcall
+         (SplitPass's DRet case reading pdfTeX's run from the return only up to the next decision call) compiled
+         Sentinels.v. §O (h) (l.13695-13897): `Rao2`, an overflow on the split pass after the span's return and after a
+         second decision call; `ao2_pair` (l.13799), `ao2_ret_cap`, `ao2_own_cap`
+         (l.13828), `ao2_cout`, `ao2_no_split` (l.13857, its proof stating the
+         capacity step through the second call itself), `ao2_no_kill` (l.13890). nocapcall is refused
+         at Proofs.v's `nocap_graded_confirm`, then `ao2_ret_cap` and `ao2_no_split`, NocapcallProbeFix.v proving the
+         latter false (27 primitive assumptions), failing on X.
+       - FaithfulCause's comment (C R20D-4; AI0c.v l.613-619): restricted to errors print_err prints; pdftex_fail's
+         "!pdfTeX error: " (pdftexdir/utils.c l.231) and pdftex.web l.19473's `print_nl("! ")` before pdf_error's "ext5"
+         print an error's own line with a '!' first under either form [M: `~/.cache/lp-ai0c/v20/fix/tex/fail/`,
+         -file-line-error, rc 1 each: img.log l.8, obj.log l.8; first_error_block returns each error's own line].
+       - The tables (C R20D-5..8): rows A14-A18, B9 and C4b added; A5, A9 and D6 say "not built in this version"; D2 and
+         D5 are rows without a probe; the header names the four tabulated predicates and the predicates with sentinels
+         but no table. The rows marked NO SENTINEL are A5, A9, A12, C4b, C10, D6 and D7 (§5's tables).
+       - Check.v: 62 new bindings, 9 pins and 53 heads (`~/.cache/lp-ai0c/v20/fix/gen/`), after part 2's 83 (22 pins,
+         61 heads, `~/.cache/lp-ai0c/v20/coq/gen/`); the build's reach check exact (§1's "What the build pins").
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
      (`page_split_needs_dec13`, `body_split_needs_dec13`, Proofs.v l.3066, l.3082); pdfTeX's
      `dret` marks neither, since build_page's entry precedes every D2 test and a pass's first
      boundary precedes every decision [R: dret's prose]. Both lose their meaning. Their
-     definitions stay (AI0c.v l.3788, l.3805), with version 12's statements that use them, under
+     definitions stay (AI0c.v l.3810, l.3827), with version 12's statements that use them, under
      `*12` names (`ObsAdmissible12`, `ObsClosed12`, `Treatment12`, `ai0c_pass12_stmt`,
      `ai0c_kill12_stmt`, `ai0c_kill12_v_stmt`, AI0c.v §10b), and version 12's theorems
      (`kill_of_split`, `kill_of_page_split`, `kill_iff_split`, `graded_functional`,
@@ -2473,7 +2626,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        l.1805), or one page builder entry after a statement body start did (`PageSplit`;
        `treatment_outside_if_page_split`, l.1824; `kill_of_page_split`, l.1881), given
        `page_segments_stmt`'s second conjunct (no hole open at an entry);
-     - the graded outcome (`GradedIn`, AI0c.v l.3776) is the (verdict, cause) the protocol
+     - the graded outcome (`GradedIn`, AI0c.v l.3798) is the (verdict, cause) the protocol
        reaches from a configuration's halt, the later passes pdfTeX's own from the files it
        leaves; it is unique and, from a pass's start, the protocol's (`graded_functional`,
        `graded_from_start`, `graded_protocol`, Proofs.v l.1620, l.1633, l.1649). Version 13's
@@ -2483,8 +2636,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        before `\documentclass`, box 27, LaTeX's `\@arstrutbox`], which is why version 11 added
        `PageSplit`; version 13 has neither, and a decision return is the split point;
      - a split that shows only through a later pass's `.aux` is counted since version 12, and
-       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3280, l.3311, where
-       version 11's first-pass split fails, `fw_no_split11`, l.3330).
+       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3470, l.3501, where
+       version 11's first-pass split fails, `fw_no_split11`, l.3520).
    - **What the KILL measures, and the one grading** (review 6, R6C-3, R6M-4; R5M-2; AI0c.v
      §10c). Version 12's KILL was about what `same_obs` forgets, between the bounds `twin`
      set. Since version 13 the KILL is a DecisionSplit, a property of d and pdfTeX_L alone: it
@@ -2497,7 +2650,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - equality no longer excludes a KILL. Version 13's `kill_never_under_eqL13` (l.3572: under
        equality the KILL's K0 was a treatment) has no version 14 form: a split between pdfTeX's
        own return of a call and another legal decision's halt involves no twin pair, so (LReached,
-       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.5910).
+       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.6100).
        What survives of `kill_needs_twinD13` is `kill_needs_two_outcomes` (Proofs.v l.4758): where
        every call has one outcome no KILL holds, whatever Inv and `same_obs`;
      - equality is not admissible wherever an LReached configuration has a `twinD` that is another
@@ -2509,26 +2662,26 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        stops a trivial PASS under version 14 is CallsCovered and `dout`'s size, not `same_obs`'s
        lower bound (§5);
      - review 6's no-layout KILL (Kill68, Sentinels.v §C) is refuted under version 14's
-       statements by `adm_obs_upper` (`kill68_refuted14`, l.7273), by `adm_inv_upper`
-       (`kill68_not_admissible14`, l.7276) and by the split conjunct (`kill68_no_split14`, l.7279:
+       statements by `adm_obs_upper` (`kill68_refuted14`, l.7463), by `adm_inv_upper`
+       (`kill68_not_admissible14`, l.7466) and by the split conjunct (`kill68_no_split14`, l.7469:
        a toy with no decision call has no DecisionSplit), as version 13's records do
-       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.894, l.898, l.904);
+       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.1084, l.1088, l.1094);
      - `adm_obs_upper` decides no verdict: with it made `True`, version 14's `pass_meaning` and
        `kill_of_decision_split` still build [M: `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`],
        and on §D's relocation toy no weakening of it flips a verdict (`wide_reloc_no_flip`,
-       Sentinels.v l.2011, a version 13 record; version 12's flip, which needs version 12's split
-       conjunct as well, is `wide_reloc_flip12`, l.1943).
+       Sentinels.v l.2201, a version 13 record; version 12's flip, which needs version 12's split
+       conjunct as well, is `wide_reloc_flip12`, l.2133).
 
      PASS and KILL are still claims about ONE (Inv, `same_obs`) and one legality, which part (3)
      commits before any battery is graded; Inv is determined (`inv_determinedL`), so what part
      (3) commits is `same_obs` and `lg`, unless the owner drops `same_obs` (§6). The commitment
      is protocol, not Coq.
-   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.3995) are about ONE treatment, all inside
+   - **PASS (2) and (3)** (`ai0c_pass_stmt`, AI0c.v l.4022) are about ONE treatment, all inside
      `exists K`, with `ObsAdmissible` outside. PASS (2) is no contradiction on the battery.
      PASS (3) asks, for each listed member, `ReachesBody K d`, `LTwinsHalt K d` and a
      verdict. What a PASS member MEANS is `pass_meaning` (`ai0c_pass_meaning`, Proofs.v
      l.4672); `pass_member_has_verdictL` (l.4779) restates the verdict.
-   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.4165): ObsAdmissible, a pinned kernel K0 with no
+   - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.4195): ObsAdmissible, a pinned kernel K0 with no
      observer restriction that decides the document, a DecisionSplit, and every treatment
      Outside on it, the last a theorem of the others. So the KILL fires neither because the
      model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4769), nor because of where
@@ -3988,10 +4141,10 @@ disclosed:
   with context, part 2 (l.8610-8746: `cap_ctx1_msg`, `cap_ctx2_msg`, their CapErr proofs, Ocapx and its pair) and
   part 3 (l.8747-8890: `cap_fle1_msg`, `cap_room1_msg`, their CapErr proofs, Ocapf and its pair); §R (c)
   (l.10561-11031), §R (d) (l.11032-11579), §R (e) (l.11580-12145).
-- **Check.v and its manifests** [M: `~/.cache/lp-ai0c/v19/note/build-cloneB.out`]: {NB} bindings (892 in version
-  18), {NEL} of them eliminators; {NEQ} definitional equations (594); {NST} statements elaborated alone (1486),
-  {NPR} Props and {NTY} Types; {NPIN} pinned names in Check.defs (655); {NB} heads in Check.heads; the pin graph
-  {NPIN} pins, {NEDGE} edges, no cycle, {NAL} aliases. Generated by `~/.cache/lp-ai0c/v19/coq/gen/` (part 2: 87 new,
+- **Check.v and its manifests** [M: `~/.cache/lp-ai0c/v19/note/build-cloneB.out`]: 1009 bindings (892 in version
+  18), 61 of them eliminators; 614 definitional equations (594); 1623 statements elaborated alone (1486),
+  1604 Props and 19 Types; 675 pinned names in Check.defs (655); 1009 heads in Check.heads; the pin graph
+  675 pins, 2028 edges, no cycle, 21 aliases. Generated by `~/.cache/lp-ai0c/v19/coq/gen/` (part 2: 87 new,
   13 pins and 74 heads) and `~/.cache/lp-ai0c/v19/audit/coq/gen/` (part 3: 7 pins, 43 heads); the header's version
   19 paragraphs (l.125-137); the tails l.18445-19606 (part 2) and l.19607-20321 (part 3).
 - **build.sh.** Part 1: the header (l.115-146), git's environment (l.207-212), the token check (l.278-296,
@@ -4005,6 +4158,143 @@ disclosed:
   (l.2004-2024).
 - **mutants/mutants.sh, twin/, h2.sha256, options.allow, gen_loop_table.py, oracle_excerpt.py, LoopTable.v.**
   Unchanged.
+
+**Review 19** (of version 19, `431c597e`): four lenses, in workflow `wf_1787eebc-145` [R:
+`~/.cache/lp-ai0c/v20/BRIEF.md` l.17-18, l.20-47; `~/.cache/lp-ai0c/RESUME.md` l.265-273;
+`~/.cache/lp-ai0c/v19/wf_result.json`, top-level keys `closure`, `killmeaning`, `passmeaning` and `trust`, each
+with its `verdict` and `findings`, extracted by this part to `~/.cache/lp-ai0c/v20/note/r19_findings.txt`]:
+- a closure lens, `~/.cache/lp-ai0c/review19/closure/`;
+- a killmeaning lens, `~/.cache/lp-ai0c/review19/killmeaning/`;
+- a passmeaning lens, `~/.cache/lp-ai0c/review19/passmeaning/`;
+- a trust lens, `~/.cache/lp-ai0c/review19/trust/`.
+
+The closure lens judged version 19 "READY on the closure lens, with two LOW findings and no HIGH or MEDIUM" (R19C-1,
+R19C-2); the killmeaning lens "READY (KILL and kernel-class lens)", with one LOW (R19K-1); the passmeaning lens "READY
+(passmeaning lens). I found no HIGH or MEDIUM, and two LOW" (R19P-1, R19P-2); the trust lens "NOT READY on the trust
+lens. There is one MEDIUM finding (R19T-1) and two LOW findings (R19T-2, R19T-3)" [R: the verdict and severity fields].
+That is 8 findings, 1 MEDIUM and 7 LOW, no two of them one gap, and no lens found a wrong verdict or a fault in the Coq
+[R]; the closure lens found every finding of review 18 CLOSED but R18C-2 (brief §5's evidence, PARTLY: R19C-2), and of
+version 19's design checks B R19D-2 PARTLY (R19C-1) and C R19D-4 disclosed. The brief re-checked R19T-1 (a scratch
+repository whose sub-tree object was overwritten: only `git fsck --full` saw it, `clone --no-local` refused it,
+`clone --shared` checked it out, and a re-hash in perl of each object on the path named it), R19C-1 (HEAD's qcheck.pl
+passed `"${:-coqc}" x.v`, `co${:-qc} x.v` and `co$(print -n qc) x.v`) and R19P-2 (fle.tex under -file-line-error, no
+log line starting with '!'), and read the other five [R: brief "What I re-checked myself"]. The table's 8 rows hold all
+8 findings; the tables after it give the final state of version 19's design checks and version 20's own design checks
+of its parts 1 and 2, with their dispositions. Paths in the tables are under `~/.cache/lp-ai0c/`; the `where` column
+gives this commit's lines.
+
+| finding | what it said | answer in version 20 | where |
+|---|---|---|---|
+| R19T-1 (MEDIUM) a forged sub-tree object in the git store used makes ALL OK, and the reader's protocol, certify bytes under the genuine commit's id | git checks the hash of a commit object and of its root tree when it reads them, not of the sub-trees `ls-tree -r` and `cat-file blob <rev>:<path>` walk through: F2.git, an honest store of the 294 objects the build and the protocol read with 431c597e's ai0c tree (8e8c015e) overwritten by the bytes of a tree whose Proofs.v is not 431c597e's blob, passed the manifest compare, the digest, check-attr, both provenance checks and the reader's protocol, `ALL OK`, rc 0; precondition write access to the store used; not reachable through a commit, a fetch or a `--no-local` clone [M by the reviewer: `review19/trust/forge/build-F2.out`, `diff-base-F2.txt`] | DONE (part 1; the fix part): THE TIE IN PERL (§5 "What ALL OK certifies"). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl reads every object on the path with `git cat-file <type> <id>` and re-hashes it in perl (the SHA-1 of "<type> <length>\0" and the bytes), parses the commit and every tree itself and walks from the root to all of ai0c and to h2/coq's three files (REV), to those three (H2REV) and to `scripts/tools/_oracle.py` (OREV); the manifest is compared with that walk; `git ls-tree -r -z` must print it byte for byte and `git hash-object --no-filters --literally` (git 2.55 reports SHA1_DC) must agree on every object, both belts; h2/coq's provenance is the same tree object in both walks, the oracle excerpt is extracted from the re-hashed blob (no git show); the reader's protocol walks the same way before it writes or checks anything, and the none-mode EXCEPT names its digest mode, not `git ls-tree \| shasum`; the fix part refuses a tree entry name holding a control character and reads h2/coq's tree at its exact path (B R20D-1, B R20D-2, below). Reproduced on 431c597e (version 19's build.sh on F2.git: `ALL OK`, rc 0) and refused by version 20's three scripts in the same copy (`FAIL: the tie: REV 431c597e...`, naming the tree 8e8c015e, whose bytes hash to 19192831) [M: `v20/build/repro/build-F2-431c597e.out`, `build-F2-v20.out`]; rows gforge, gforgeco, gforgedeep, gforgeh2, gforgeorev, gforgeblobh2, gforgeroot and readerforge refused at the tie, gforgecommit where git finds no commit (perl's re-hash naming it too), gforgeblob at the manifest, each naming the object; controls ctlF, cfgco, cfggiven `ALL OK` [M: `v20/build/plants/summary.txt`]; on X, F2 and gforgeX (the forge rebuilt on X) refused at the tie, the new reader refusing gforgeX before writing [M: `v20/evidence/builds/grade_all.tsv`] | build.sh l.185-292 (the threat model, the check table, the tie), l.1091-1203 (walk.pl), l.1205-1232 (tiewalk, tiecross), l.1430-1443 (the manifest against the walk), l.1461-1501 (H2REV), l.1502-1520 (OREV); gen_loop_table.py l.13-26; here §5 "What ALL OK certifies", "The reader's protocol" |
+| R19T-2 (LOW) build.sh runs as `#!/bin/zsh` without -f | zsh ran `$ZDOTDIR/.zshenv` before build.sh's first line, a file that can redefine any command the build runs, which no check sees; the reader's protocol itself used `zsh -f` [M by the reviewer: `review19/trust/zdot/`] | DONE (part 1; the fix part, B R20D-4): `#!/bin/zsh -f` in build.sh and mutants.sh, and the protocol's printed command `zsh -f ./build.sh`; a zsh that read its startup files and left rcs set, any function or alias but zsh's two defaults and (fix part) any disabled builtin, reserved word, alias, function or pattern character are refused at the first lines, as BELTS: a startup file that ran can switch them off, and `zsh build.sh` is outside the threat model (TRUSTED: /bin/zsh started with -f). Row zdot-zsh (`zsh build.sh`) refused at the first line, its sentinel showing the .zshenv ran; cfggiven (`./build.sh` under the same ZDOTDIR) `ALL OK`, the sentinel empty [M: `v20/build/plants/summary.txt`]; `fix/zd/`: rcs refused, `unsetopt rcs; disable exec` refused at the disabled-table check, `unsetopt rcs` alone PASSED (the LIMIT, z_unset) [M: `v20/fix/zd/`]; on X, zdotzsh refused at the first line, zdotok (`./build.sh`) `ALL OK` with no sentinel, review 19's own .zshenv under `zsh build.sh` LIMIT-AS-DISCLOSED (rc 7 before build.sh's first line) and under `./build.sh` not read [M: `v20/evidence/builds/grade_all.tsv`] | build.sh l.1, l.293-315; mutants/mutants.sh l.1, l.55-56 |
+| R19T-3 (LOW) the header says git's config variables are unset; GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM are not | the unset list held GIT_CONFIG_PARAMETERS and GIT_CONFIG_COUNT only; every config the reviewer found only added refusals [R by the reviewer] | DONE (part 1): the build re-executes itself under `/usr/bin/env -i` (no GIT_* variable reaches it), then exports GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, GIT_NO_REPLACE_OBJECTS=1, GIT_NO_LAZY_FETCH=1 and GIT_PAGER=cat, runs every git command as gq (`-c core.fsmonitor=false`), runs no ls-files, diff, diff-tree or show, and lists each git command it runs with the config keys that can steer it; after the tie no config can make it accept bytes that are not the commit's, only refuse or run a program. Rows gcfgfsmon, gcfgtextconv, gcfgfilter and gcfgquote (one repository config with all four, builds cfgco and cfggiven `ALL OK`, every sink empty, PERL5OPT, PERL5LIB and GIT_TRACE set too); gcfglazy refused at H2REV's tie, its sink empty, its contrast without GIT_NO_LAZY_FETCH running the remote's upload-pack; cfgcontrast: version 19's check-attr, ls-files and git diff ran core.fsmonitor's program, its git diff also a filter and a textconv [M: `v20/build/plants/summary.txt`, `v20/build/s/exp/`]; the design check of part 1 ran its build C under a hostile config and environment on 373f8319, every sink empty (`v20/dcheck/build/build-C.typescript`); its port to X (row gcfgall) was NOT RUN (§1's "OPEN") | build.sh l.316-343 (env -i), l.371-403 (git's environment, the command list, gq) |
+| R19C-1 (LOW) the token check misses a Coq command word built by a parameter expansion's literal default or a command substitution | m02 `"${:-coqc}" x.v`, m13 `${(L):-COQC} x.v`, m14 `${:-co}qc x.v`, m15 `co${:-qc} x.v`, m17 `$(print -n co)qc x.v`, m19 `co$(print -n qc) x.v` passed qcheck.pl while zsh ran coqc without -q; row qhole (one such build.sh line) ended `ALL OK EXCEPT` the copy items, the rc file read; build.sh l.297-310 and NOTE said the check read words "as zsh joins and expands" them [M by the reviewer: `review19/closure/qc/`, `rows/build-qhole.out`] | DONE (part 1; the fix part, B R20D-3): every word in command position must be a literal once zsh removes its quotes and backslashes, unless a plain `$NAME` on an allow-list, which is EMPTY; assignments to zsh's tables of functions, aliases, commands and builtins and the commands that rebind words or run strings (alias, hash, enable, disable, functions, autoload, zmodload, eval, source, `.`, setopt, ...) are refused; command position is read after if/elif/while/until/coproc/`-`, zsh's short forms, case arms and (fix part) a redirection and its target, `name() `, and the options of exec, command, builtin, nohup, nice and env (named by a path too); `env -S`, `env -P`, the parameter flag e and glob qualifiers e and + refused. On 438 probes (version 18's 54, version 19's audit's 106 and part 1's 88, review 19 closure's 25, version 20 part 1's 50, the design check's 61 and the fix part's 54) it misses one, r113, a trap's string, disclosed as unseen [M: `v20/fix/qc/probes.summary.txt`]; row qhole refused at the token check, the rc sink empty [M: `v20/build/plants/summary.txt`; on X, `v20/evidence/builds/grade_all.tsv`]; the log prints the allow-list (none), 0 allow-listed and 1219 literal command words, and N 20 3 31. The claims at build.sh's old l.297-310 and at this NOTE's files table, "What the build pins" and "Not claimed" corrected | build.sh l.536-580 (the comment), l.581-1015 (qcheck.pl), l.1016-1036 (its call and the rc line); here §5 "What ALL OK certifies" (the token check) |
+| R19C-2 (LOW) brief §5's evidence still only partly done | version 17's 665 rows not run on the final tree, no version 19 row summary, FRESH run or discrimination table; version 18's three control builds not run; 33 of review 18 closure's 40 Coq plants not layered [R by the reviewer, of NOTE l.592-612] | DONE but for the open rows (brief §5, run on X, the code-final commit, by five agents): all 851 rows have a verdict, 839 as wanted, 12 WRONG (reported, not fixed: §1's "OPEN"), 0 NOT-RUN; FRESH 817 rows equal to a fresh application of their code, the 27 that differ each explained, the 7 qc probe sets checked; the discrimination table regenerated; every Coq plant layered (81 runs of 109 plant texts, no catcher lost against version 19 or version 18), 133 of 136 probe jobs as wanted; the builds of X and review 17's to 19's build rows, 34 rows, 0 WRONG; row gcfgall not run (§7's version 20 block) | here §7's version 20 block |
+| R19K-1 (LOW) the ao70 direction of NoCapOut has no Sentinels.v sentinel | an overflow on the split pass after the span's return (SplitPass's DRet case) was refused only by Proofs.v's `nocap_graded_confirm`: plant K1 (the DRet case made False) met it, three proof shapes and the SplitPass_eq pin, and AoProbe.v's ao70-shaped toy (Rao under Ocap2) made a DecisionSplit at every legality under K1 [M by the reviewer: `review19/killmeaning/plants/K1.layers.txt`, `probes/AoProbe.v`, `probes/NgcProbe.v`] | DONE (part 2; the fix part, C R20D-2): Sentinels.v §O (g), review 19's toy (`Rao`, `Eao`): on d0's first pass pdfTeX's own decision returns with the bit set and the same pass then halts with cap_msg, the other legal decision's pass compiles; `ao_no_split` (no DecisionSplit or DecisionSplitV at any legality on any document, its proof stating the capacity step itself), with `ao_ret_cap`, `ao_own_cap`, `ao_pair` and `ao_no_kill`. K1 (review 19's K1.zsh, run as written) is refused at `ao_ret_cap` and `ao_no_split`, whose statements AoK1Probe20.v proves false under it (primitive assumptions only), failing on the unplanted tree; review 19's AoProbe.v compiles on the plant and fails on X; the fix part's §O (h) (`ao2_no_split`) adds the case of a second decision call before the halt (C R20D-2). On X, K1's layered compile meets `nocap_graded_confirm`, `ao_ret_cap` and `ao_no_split` as its semantic catchers [M: `v20/coq/plants/summary20.txt`; `v20/evidence/coqplants/summary.md`, run K1] | Sentinels.v l.9635-9789 (§O (g); `ao_ret_cap` l.9709, `ao_no_split` l.9752), l.13695-13897 (§O (h)); Check.v l.20334-21234 |
+| R19P-1 (LOW) no sentinel refuses a decision-kind weakening of LTwinsHalt's dstuck conjunct, and NOTE's list leaves it out | every non-False dstuck of Sentinels.v sat at a DLine call; NoD2Probe.v proved all six dstuck sentinels' statements under the conjunct asked only where `dcall R c <> Some DPage` (wnoD2), which drops the page builder's calls, where class (ii)'s chief realistic case lives (l.28368) [M by the reviewer: `review19/passmeaning/probe/NoD2Probe.v`] | DONE (part 2; the fix part, C R20D-1, C R20D-3): Sentinels.v §R (f), `Rgk k`, §Q's Rrg2 with its call and return of the kind k, and `Kgk k`, for EVERY k : DKind: `dsk_no_pass` (no PASS lists ds under Rgk k) and `dsk_weak`; wnoD2 and wnoD3 (`<> Some DSplit`) refused at `dsk_no_pass` (WnoD2Probe20.v, WnoD3Probe20.v); review 19's NoD2Probe.v still compiles on X (its six sentinels stay true under wnoD2, as it said). The fix part's §R (h) (`Rjk k`, `dsjk_no_pass`) crosses the kind with the path, the pass, the own outcome and the legality (wkj, wkp, wko, wkleg; wklegall at `dsk_no_pass`; wlpath, the path's legality); the dimension tables list the kind (A10, A14-A17) [M: `v20/coq/plants/summary20.txt`, `v20/fix/coq/plants/summary_fix.txt`; on X, `v20/evidence/coqplants/summary.md`] | Sentinels.v l.12492-12925 (§R (f); `dsk_no_pass` l.12883, `dsk_weak` l.12904), l.13162-13694 (§R (h); `dsjk_no_pass` l.13655); here §5's dimension table (A) |
+| R19P-2 (LOW) the cause mapping's general statement leaves out file_line_error_style | under -file-line-error (one of _oracle.py's GRADED_FLAGS) print_err prints "<file>:<line>: " in place of "! ", so no line of fle.log starts with '!' and first_error_block returns '' [M by the reviewer: `review19/passmeaning/tex/fle/`] | DONE (part 2; the fix part, C R20D-4): FaithfulCause's comment and §5 "The cause": print_err (pdftex.web l.1887-1889) prints `print_nl("! ")`, web2c's tex.ch prints print_file_line where file_line_error_style_p holds (tex.ch l.808-810), and print_file_line prints "<file>:<line>: " where a named file is open, "! " where none is (tex.ch l.4655-4669); so under the second form, for an error print_err prints, first_error_block returns no line or a '!' line that is no error's; measured: fle.tex (no '!' line), nobye.tex (the fallback, l.8 "! Emergency stop."), ctl.tex (no flag, l.7 "! Undefined control sequence.") [M: `v20/coq/tex/fle/`]; the fix part restricts the statement to errors print_err prints and names pdftex_fail's "!pdfTeX error: " (pdftexdir/utils.c l.231) and pdftex.web l.19473's `print_nl("! ")`, measured img.log and obj.log [M: `v20/fix/tex/fail/`] | AI0c.v l.583-626 (FaithfulCause's comment; l.606-626 version 20's); here §5 "The cause" |
+
+**Version 19's design checks, their final state** (of version 19's parts 1 and 2, `618cd613` and `1f12f987`; the
+table above version 19's "Where version 19 departs" gives part 3's dispositions, with version 19's lines) [R:
+`~/.cache/lp-ai0c/v19/audit/dcheck_dispositions.md`, its "State at the end of this part": all eight verified, seven
+CONFIRMED-fixed, C R19D-4 CONFIRMED and disclosed, none refuted; review 19's closure lens, which found B R19D-1, B
+R19D-3, C R19D-1, C R19D-2, C R19D-3 and C R19D-5 CLOSED, C R19D-4 accurately disclosed and B R19D-2 PARTLY]:
+
+| finding | version 19's disposition | final state in version 20 | where |
+|---|---|---|---|
+| B R19D-1 (MEDIUM) the tree's code runs after the manifest and before stage 0, and the excerpt before its provenance check | CONFIRMED-fixed | CLOSED (review 19); since version 20 the excerpt is extracted from OREV's blob re-hashed by the tie | build.sh l.1502-1520 |
+| B R19D-2 (LOW) the token check misses globbed or brace-expanded Coq command words and quote-split command strings | CONFIRMED-fixed | CLOSED by version 20, part 1 and the fix part (= R19C-1; B R20D-3): every non-literal command word refused | build.sh l.536-1015 |
+| B R19D-3 (LOW) build.sh cites a reader's protocol NOTE §5 did not hold | CONFIRMED-fixed | CLOSED (review 19); §5's block restated for the tie, quoting version 20's reader byte for byte (B R20D-7) | here §5 |
+| C R19D-1 (MEDIUM) CapErr narrowed to context-free errors for every prefix but "! " made no statement false | CONFIRMED-fixed | CLOSED (review 19); the dimension table's C1, C6 | here §5's table (C) |
+| C R19D-2 (LOW) the union of dst1 and wjump1 (wfj1) | CONFIRMED-fixed | CLOSED (review 19); table row A8 | Sentinels.v l.11925-12491 |
+| C R19D-3 (LOW) every toy's dstuck ignored the legality (wleg) | CONFIRMED-fixed | CLOSED (review 19); table rows A11, A17, A18 | Sentinels.v l.11925-12491, l.13162-13694 |
+| C R19D-4 (LOW) capn ties each out name only at the tail "=1]." | CONFIRMED, DISCLOSED (a LIMIT) | DISCLOSED, unchanged: table row C4b, NO SENTINEL, not built in this version (C R20D-5) | build.sh l.182-184; here §5's table (C) |
+| C R19D-5 (LOW) wording | CONFIRMED-fixed | CLOSED (review 19) | AI0c.v l.1651-1658 |
+
+**Version 20's design checks** (of version 20's parts 1 and 2, `5d568ab4` and `373f8319`; two checkers in workflow
+`wf_eb22ea2d-8bc`, a build lens and a Coq lens, whose ids collide, so B R20D-1..7 and C R20D-1..8) [R: the
+dispositions, written by the fix part as it verified and fixed each finding, `~/.cache/lp-ai0c/v20/fix/dcheck_dispositions.md`;
+the checks' scratch `~/.cache/lp-ai0c/v20/dcheck/`]. All fifteen CONFIRMED, none refuted; fourteen fixed in the fix part
+(three with a part disclosed), one deferred to this part:
+
+| finding | what it said | disposition (the fix part) | where |
+|---|---|---|---|
+| B R20D-1 (MEDIUM) `reader.zsh digest` is not injective | walk.pl's name pattern accepted a new-line character, and walk.txt (the digest's text) holds one record per line: the check's commit C, whose ai0c tree names `NOTE.md\n100644 blob 5512bc57…\t<path>/Proofs.v`, made part 1's reader print the digest 12cd745b… of a copy whose Proofs.v is no blob of C, and a none-mode build of that copy end `ALL OK EXCEPT` naming it [M by the check: `v20/dcheck/build/build-A.out`; verified by the fix part, `v20/fix/rows/digest/digest.out`] | CONFIRMED-fixed: walk.pl, in build.sh and the reader byte for byte, refuses a tree entry name holding a control character (a byte below 0x20, or 0x7f), naming the tree and the escaped name; none of the 1315 entries the walks read for X, H2REV and OREV has one. Rows: the new reader's digest mode refuses C and C2, both readers print 373f8319's digest unchanged; gnlname (given mode against C) refused at the tie, naming tree 8d95e4bd [M: `v20/fix/rows/`] | build.sh l.1099-1100, l.1149-1153 |
+| B R20D-2 (LOW) the h2/coq tree check parsed new-line-split T lines | the check's C2 printed a false `the same tree object` for h2/coq [M by the check: `v20/dcheck/build/build-B.out`] | CONFIRMED-fixed: B R20D-1's refusal, and `treeat` takes the one T line whose path is exactly the path asked. Rows gnlh2 (refused at the tie, naming tree 42353615) and treeat's unit test [M: `v20/fix/rows/`] | build.sh l.1469-1491 |
+| B R20D-3 (LOW) token-check command positions | part 1's check missed 24 of the check's 61 probes: a leading redirection (`2>&1 cmd`), `f() cmd`, exec and command with options or `--`, the parameter flag e, env, nice and nohup with options [M by the check: `v20/dcheck/build/qp/`] | CONFIRMED-fixed, one form DISCLOSED: redirections and their targets skipped, `name() ` opens command position, the runners' options read, `env -S`, `env -P`, the flag e and glob qualifiers e and + refused; build.sh's re-exec passes its NAME=VALUE words to zsh, which env would have taken as its command. Every earlier set misses none, the check's 61 one (r113, a trap's string, as disclosed before), the fix part's 54 none [M: `v20/fix/qc/probes.summary.txt`] | build.sh l.558-580, l.581-1015, l.326-338 |
+| B R20D-4 (LOW) the startup refusals can be switched off by a startup file | a .zshenv that unset rcs passed every startup check [M by the check: `v20/dcheck/build/zd/`] | CONFIRMED-fixed (wording, and a further belt); `zsh build.sh` DISCLOSED as outside the model: the header and mutants.sh call them belts, and the dis_ tables must be empty; rows rcs and disable refused, unset PASSED (the LIMIT) [M: `v20/fix/zd/`] | build.sh l.202-213, l.224-230, l.293-315; mutants/mutants.sh l.55-56 |
+| B R20D-5 (LOW) PATH chooses the trusted programs, and the trusted lines showed their own reports | perl's line printed `$^X`, python3's `sys.executable` [R by the check] | CONFIRMED-fixed: each trusted line prints the file PATH finds, that file resolved and its sha256; perl's and python3's own paths must be that file (the same inode); a tool line per program with its sha256; a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted [M: `v20/fix/pathx/`] | build.sh l.409-437, l.1026-1028 |
+| B R20D-6 (LOW) the check table omits checks and cites no row for the config list | no row for the Coq binary checks, HOME or Locate Library; the git row's "every git command" rested on four rows [R by the check] | CONFIRMED-fixed: the rows added, the git row citing the check's build C on 373f8319; its port to X (gcfgall) DEFERRED to §5, and NOT RUN there (§1's "OPEN") | build.sh l.217-283 |
+| B R20D-7 (LOW) NOTE.md §5 at HEAD is version 19's | l.5031 gave the `git ls-tree … \| shasum` digest and l.5112-5123 quoted version 19's reader [R by the check] | DEFERRED to this part, DONE here: §5 restated from `v20/build/note_s5.md`, its reader quoted byte for byte, `cmp`-checked by this part (§5) | here §5 |
+| C R20D-1 (LOW) the decision kind crossed with path, pass and own outcome (and legality) has no sentinel | Rgk k reached its call on the first pass, on pdfTeX's own path, with its own outcome a return, at every legality; the check's wkj, wkp and wko kept every sentinel true [M by the check: `v20/dcheck/coq/plants/`] | CONFIRMED-fixed: Sentinels.v §R (h), `Rjk k` and `Kjk k` for every kind: a dstuck call reached only through a jump that LegalAll's doutD takes and LegalChosen's does not, only on a later pass, only at LegalAll, pdfTeX's own outcome there a halt; `dsjk_no_pass`, `dsjk_weak`; plants wkj, wkp, wko, wkleg refused at `dsjk_no_pass`, wklegall at §R (f)'s `dsk_no_pass`, each probe 27 primitive assumptions on its plant and failing on X [M: `v20/fix/coq/plants/summary_fix.txt`] | Sentinels.v l.13162-13694 (`dsjk_no_pass` l.13655, `dsjk_weak` l.13667) |
+| C R20D-2 (LOW) NoCapOut has no row for a decision call between the return and the halt | the check's nocapcall (SplitPass's DRet case read only up to the next decision call) compiled Sentinels.v [M by the check: `v20/dcheck/coq/plants/nocapcall.layers`] | CONFIRMED-fixed: Sentinels.v §O (h), `Rao2`: `ao2_no_split` (its proof stating the capacity step through the second call), `ao2_pair`, `ao2_ret_cap`, `ao2_own_cap`, `ao2_no_kill`; nocapcall refused at `ao2_ret_cap` and `ao2_no_split`, NocapcallProbeFix.v proving the latter false [M: `v20/fix/coq/plants/`] | Sentinels.v l.13695-13897 (`ao2_no_split` l.13857) |
+| C R20D-3 (LOW) the legality of the pdfTeX_L path has no row | no toy's doutD read the legality [R by the check] | CONFIRMED-fixed: §R (h)'s `rjk_dout` jumps at LegalAll only; `dsjk_chosen_clean`; the check's wlpath refused at `dsjk_no_pass` [M: WlpathProbeFix.v] | Sentinels.v l.13635 |
+| C R20D-4 (LOW) under -file-line-error some errors' own lines still start with '!' | pdftex_fail's "!pdfTeX error: " and pdftex.web l.19473's `print_nl("! ")` [M by the fix part: `v20/fix/tex/fail/`, img.log l.8, obj.log l.8] | CONFIRMED-fixed: FaithfulCause's comment restricted to errors print_err prints, the two sites named (utils.c l.231, pdftex.web l.19473) | AI0c.v l.613-619 |
+| C R20D-5 (LOW) table C's row C4 omits the disclosed C R19D-4 | — | CONFIRMED-fixed: C4 split, C4b NO SENTINEL, not built in this version; extending capn DISCLOSED as not built | Sentinels.v's header; here §5's table (C) |
+| C R20D-6 (LOW) NOTE's no-sentinel lists differ from the tables, and the header's "NOTE.md §5" was false at HEAD | — | CONFIRMED-fixed in Sentinels.v's header; the NOTE's tables and lists DEFERRED to this part, DONE here: every no-sentinel list is A5, A9, A12, C4b, C10, D6, D7 | here §5's tables, §6, "Not claimed" |
+| C R20D-7 (LOW) the header claimed tables for every trusted predicate with sentinels | — | CONFIRMED-fixed: "four trusted predicates", the others with sentinels and no table named; their tables DISCLOSED as not built | Sentinels.v's header; here §5 |
+| C R20D-8 (LOW) some no-sentinel reasons explain only why no existing toy catches it | A5, A9, D6 | CONFIRMED-fixed: A5, A9, D6 reworded ("not built in this version"); D2 and D5 marked as rows without a probe | Sentinels.v's header; here §5's tables |
+
+**Where version 20 departs from a finding's own fix, or from its brief.**
+- **The environment closed by `env -i`** (part 1), beyond the brief's per-family unsets: PERL5OPT, PERL5LIB and
+  PERLIO would run planted code in every perl call, the tie's included (row envperl19: version 19's build loaded a
+  planted module), and DYLD_INSERT_LIBRARIES reaches git and coqc [I]; only a closed list closes the class. The fix
+  part passes the NAME=VALUE words to zsh, not to env (B R20D-3).
+- **h2/coq's provenance by tree-object equality** in both walks (part 1), not git diff or diff-tree, which ran
+  config programs [M: cfgcontrast].
+- **reader.zsh gained a `digest` mode** (part 1), the none-mode EXCEPT's command (brief §1.2).
+- **The tie's functions are tiewalk and tiecross** (part 1): TeX's `tie` program is on PATH, and a function `tie`
+  would have shadowed it on the tool line.
+- **The F control is X's own store** (part 1's `plants/F.git`, 293 objects), not review 19's F.git (431c597e's).
+- **ao_no_split states the capacity step itself** (part 2): its first proof went through a helper that a layered
+  compile let pass once `ao_ret_cap` was admitted.
+- **Rgk is generic over every kind** (part 2), so DSplit is covered by the same theorem; and §R (g), §R (h) and §O (h)
+  and seven more plants beyond the brief, for rows that had no sentinel (parts 2 and fix).
+- **Some sentinels compile once a lemma they rest on is admitted** (part 2): cap_no_split under nocaph,
+  dst_no_pass under wlegall and wownhalt; their probes prove the statements false anyway (shadowed, not lost:
+  `v20/evidence/coqplants/summary.md`).
+- **print_file_line is web2c's tex.ch's, not pdftex.web's**, with a "! " fallback where no named file is open, which
+  the brief's "exactly two forms" left out (part 2); and two sites print a '!' line under either form (the fix part,
+  C R20D-4).
+- **D6 reclassified** (part 2): ChosenSub made True as a whole is refused at `ltwins_halt_mono` [I]; only its dout
+  half has no semantic sentinel.
+- **gcfgall not run** (brief §5): the fix part deferred build C's port to X to the evidence, and no evidence agent
+  ran it.
+- **The BUILDS agent's summary.md was not written**: its session refused the write of a report file; its data are
+  `v20/evidence/builds/rows.tsv`, `grade_all.tsv`, `logs.tsv` and `cmp/`, read by this part.
+- **This part** (brief §6): comments only in the headers of Proofs.v (l.1-4), Holes.v (l.1-8), Split.v (l.1-11) and
+  Toy.v (l.1-7), each in as many lines [M: with comments and strings blanked each file is X's token for token,
+  `~/.cache/lp-ai0c/v20/note/hdr/blank.txt`]; AI0c.v's header already says version 20 (its VERSION 20, PART 2
+  paragraph; the fix part's FaithfulCause change names itself at l.614), so AI0c.v is X's; the review-18 table,
+  review 18's and version 19's design-checks tables and the two paragraphs after them now give version 19's lines, as
+  every earlier review's table gives its version's; version 19's §7 block keeps its lines; the "Other changes in
+  version 19" Check.v line's unfilled counts filled from version 19's candidate log.
+
+**Other changes in version 20.**
+- **AI0c.v.** Comments only [M: identical tokens]: the header (l.7-9, part 2); FaithfulCause's comment (l.606-626;
+  part 2's R19P-2, the fix part's C R20D-4); LTwinsHalt's and DecisionSplit's comments name §R (f), §R (g), §O (g)
+  and the dimension tables (l.4008-4013, l.4172-4175; part 2).
+- **Proofs.v, Holes.v, Split.v, Toy.v.** The headers only (this part).
+- **Sentinels.v.** The header (l.1-192: version 20's paragraphs and the dimension tables, parts 2 and fix); §O (g)
+  (l.9635-9789), §R (f) (l.12492-12925) and §R (g) (l.12926-13161), part 2; §R (h) (l.13162-13694) and §O (h)
+  (l.13695-13897), the fix part.
+- **Check.v and its manifests** [M: `~/.cache/lp-ai0c/v20/note/build-candA.out`]: 1123 bindings (1009 in version 19),
+  61 of them eliminators; 645 definitional equations (614); 1768 statements elaborated alone (1623), 1749
+  Props and 19 Types; 706 pinned names in Check.defs (675); 1123 heads in Check.heads; the pin graph 706
+  pins, 2148 edges, no cycle, 30 aliases. Generated by `~/.cache/lp-ai0c/v20/coq/gen/` (part 2: 22 pins, 61
+  heads) and `~/.cache/lp-ai0c/v20/fix/gen/` (the fix part: 9 pins, 53 heads); the header's version 20 paragraphs
+  (l.138-149); the tails l.20334-21234 (part 2) and l.21235-22036 (the fix part).
+- **build.sh.** Part 1: the first line; the header's threat model, check table and tie (l.185-292); the startup
+  refusals (l.293-315); env -i (l.316-343); git's environment (l.371-403); the trusted lines (l.409-437); the token
+  check (l.536-557, l.581-1015); the tool line (l.1026-1028); walk.pl, tiewalk and tiecross (l.1091-1232); the
+  manifest against the walk (l.1430-1443); H2REV's and OREV's ties (l.1461-1520). The fix part: walk.pl's name
+  refusal (l.1149-1153), treeat (l.1469-1491), the token check's command positions (l.558-580 and in qcheck.pl), the
+  re-exec's arguments (l.326-338), the dis_ tables (l.312-315), the trusted lines' resolved paths (l.409-437), the
+  check table's rows (l.217-283).
+- **gen_loop_table.py.** `--extract REV OUT SRC` reads the blob the tie re-hashed and runs no git (l.13-26; part 1).
+- **mutants/mutants.sh.** `#!/bin/zsh -f` (l.1; part 1); one comment line (l.55-56; the fix part).
+- **twin/, h2.sha256, options.allow, oracle_excerpt.py, LoopTable.v.** Unchanged.
+
 
 ## 3. Map: each definition to its section of AI-scoping.md
 
@@ -4070,14 +4360,14 @@ disclosed:
 - **F9. Where the body starts contradicts itself** (§2.1 against §2.4 (i)-(iii)) [R].
   **Done (reviews 5 to 8):**
   - **The body start is at the latest the last boundary before `\begin{document}`'s `}`
-    is read.** The statement fixes it (`BodyStart`, AI0c.v l.3633). It is any
+    is read.** The statement fixes it (`BodyStart`, AI0c.v l.3655). It is any
     configuration at which the main file's level is at or past the END of the unique
-    literal `\begin{document}` in `d_main` (`body_pos`, l.3425). The main file's level is
+    literal `\begin{document}` in `d_main` (`body_pos`, l.3447). The main file's level is
     the file level directly over the terminal, under any levels above it.
     - **Its first occurrence in a run** is the configuration produced by the step that
       reads the literal's `}`, inside `\begin`'s argument scan. `\begin` is
       `\protected\def\begin#1` (latex.ltx l.15951), and get_x_token calls macro_call before
-      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.3063-3067].
+      it returns (pdftex.web l.9192-9205) [R: review 6, F6-2; AI0c.v l.3085-3089].
     - **So the latest pinned body start is the last boundary before that step.** That is
       the pop of a backed-up `\begin` level, when a preamble command's `\@ifnextchar`
       peeked it (`\@fileswith@ptions` after a package's name, latex.ltx l.19421-19424 [R:
@@ -4113,7 +4403,7 @@ disclosed:
       texmfmp.c's input_line reads them (a BOM is skipped only on Windows) [R].
     - Uniqueness is checked on the text after the first occurrence's end. That is exact,
       since the literal's backslash is only its first byte, so two occurrences cannot
-      overlap (AI0c.v l.3331-3333) [I from R].
+      overlap (AI0c.v l.3353-3355) [I from R].
   - **The literal's column** (review 7, R7F-1; review 8, R8F-3).
     - **Where it can differ.** The column `body_pos` counts in bytes is the column
       BodyStart reads in TeX's buffer, with one exception. On the literal's line, an
@@ -4122,16 +4412,16 @@ disclosed:
       7's `hat1.tex` showed it [M: review 7, `review7/fresh/tex/hat1.log` l.29, l.60]. The
       reduction needs two consecutive equal bytes of catcode 7.
     - **What holds otherwise.** Nothing else moves a position before the literal on its
-      line, given the pinned format and its identity xord [R: AI0c.v l.3102-3119]. Those
+      line, given the pinned format and its identity xord [R: AI0c.v l.3124-3141]. Those
       hold only without a `%&` first line, which can load another format and a TCX [R:
-      AI0c.v l.3111-3114, l.3129-3148].
+      AI0c.v l.3133-3136, l.3151-3170].
     - **So `body_pos` is None** on:
       - (a) two consecutive equal bytes on the literal's line, up to and including its
         first byte;
       - (b) a `%` before it on its line;
       - (c) another spelling `\begin`, separators, `{document}` anywhere in `d_main`;
       - (d) a first line that parse_first_line reads as `%&` (§1.7).
-  - **Evaluated in Coq** [M: AI0c.v l.4649-4728: 29 `Example`s, 28 of `body_pos`, checked
+  - **Evaluated in Coq** [M: AI0c.v l.4679-4758: 29 `Example`s, 28 of `body_pos`, checked
     by `eq_refl` in every build]. Version 7's values beside version 8's are in
     `~/.cache/lp-ai0c/v8/evals/summary.txt`, made by `evals/run.sh` from c5ad1b32's and
     version 8's AI0c.v. Version 8's 21 Examples are unchanged in version 9 and keep their
@@ -4174,21 +4464,21 @@ disclosed:
     - has it twice or more: a commented copy on another line, filecontents, verbatim
       examples of it, or a second literal in leftover text after `\end{document}` (review
       7, R7F-6);
-    - or falls under (a), (b), (c) or (d) (AI0c.v l.3119-3154).
+    - or falls under (a), (b), (c) or (d) (AI0c.v l.3141-3176).
 
     `\begin {document}` compiles [M: review 6, `review6/meaning/tex1/sp.log` l.66, `Output
     written on sp.pdf (1 page`]. How often real documents fall in these classes is
     unmeasured (§6).
-  - **The late-literal residual** (AI0c.v l.3155-3171). A body begun before its literal is
+  - **The late-literal residual** (AI0c.v l.3177-3193). A body begun before its literal is
     reached leaves the pin loose on that document, since no configuration before the body
     is a BodyStart. Examples: a body begun by `\csname document\endcsname`, or by a
     `\begin{document}` in an `\input` file, with the unique literal later in `d_main`,
     after `\end{document}`, never executed.
     - **KILL side: conservative.** A loose pin only admits more treatments, so it makes the
       KILL, which quantifies over every treatment, harder to fire [I from R: AI0c.v
-      l.4170].
+      l.4200].
     - **PASS side.** `ai0c_pass_stmt` asks `ReachesBody` of every listed member: a
-      BodyStart on its first pass and on every pass its kernel may run (l.3664). A kernel
+      BodyStart on its first pass and on every pass its kernel may run (l.3686). A kernel
       that decides the member runs its second pass (`decided_kpass_next`), and Sentinels.v
       §B shows the clause refuting a PASS whose second pass misses the body.
     - **What ReachesBody misses.** It does not exclude a literal the run passes only AFTER
@@ -4197,7 +4487,7 @@ disclosed:
       out of PASS (3)'s members (§6).
     - Version 7's other example, the real begin written `\begin {document}` with the unique
       literal in a later comment (review 7, R7C-2), is GRAY by (c) since version 8.
-  - **The early-literal residual** (AI0c.v l.3172-3182; review 7, R7F-6). A unique literal
+  - **The early-literal residual** (AI0c.v l.3194-3204; review 7, R7F-6). A unique literal
     the run passes BEFORE the real body starts, without executing it.
     - **Where the literal can be:** skipped inside `\iffalse`; in a macro body
       (`\newcommand`, `\typeout`'s text); or in a comment made by a catcode-14 byte other
@@ -4305,7 +4595,7 @@ disclosed:
     whether they reach these sites, and pdfTeX_L runs can reach `pdfshipout`, `makeover` or
     `doextension` [I: review 6, R6M-3 vote 0, as `ai.closure` R7C-1 reports]. The grading
     precondition is therefore a Coq obligation on each member, `LTwinsHalt` (AI0c.v
-    l.3987): every configuration pdfTeX_L reaches on a pass its kernel may run on the
+    l.4014): every configuration pdfTeX_L reaches on a pass its kernel may run on the
     member halts. Part (3) must discharge it for every member it lists (§6). Review 7's
     PASS through a Stuck twin is refuted in the build (Sentinels.v §A, as version 12's record,
     and since version 14, part 2b, ported: a Stuck return reached by the jump refutes every PASS
@@ -4348,18 +4638,18 @@ connect those definitions to the oracle. Their installation labels are trusted a
 
 The corollaries are also trusted to be applied to the oracle whose runs were made on the
 installation it is indexed by. `w_clear`'s file set and the argv appear only in comments.
-The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.285-288), as
+The argv is `-interaction=nonstopmode -halt-on-error main.tex` (AI0c.v l.288-291), as
 `_oracle.py` l.1666 passes it. A wrong one makes the world premise false, which only AI-0c
 part (2)'s differential can detect. The argv names no format, so a `%&` first line can
 still select one (§6).
 
 **The cause.** `FaithfulCause` relates the model's `ErrInfo` to the oracle's
-`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.580-604;
+`first_error_block` by a TRUSTED mapping, which is not the identity (AI0c.v l.583-626;
 review 6, F6-5). `ErrInfo` is the bytes print_err printed, show_context's lines and the
 l.N. `first_error_block` (`_oracle.py` l.2290-2311) is the first log line beginning with
 '!', with up to three more lines. IN GENERAL (version 19, part 2; review 18, R18P-1): the two differ
 wherever pdfTeX writes to the log, before the error, a line that starts with '!' and is no error's,
-and it writes such lines in several ways (AI0c.v l.580-604):
+and it writes such lines in several ways (AI0c.v l.583-626):
 - its RUNAWAY displays: runaway prints "Runaway <kind>?", a line break and the token list from
   column 0 (pdftex.web l.7852-7869) [M: `~/.cache/lp-ai0c/v19/coq/tex/cause/`, plain pdftex
   -interaction=nonstopmode -halt-on-error, rc 1: ra.tex (`\def\g#1;{#1}`, `\g !xx yy`, a blank
@@ -4385,12 +4675,37 @@ and it writes such lines in several ways (AI0c.v l.580-604):
   touched, so no KILL changes; `FaithfulCause` is false on such documents, so only the cause
   corollary is vacuous there.
 
+AND THE ERROR'S OWN LINE NEED NOT START WITH '!' (version 20, part 2; review 19, R19P-2). print_err (pdftex.web
+l.1887-1889) prints `print_nl("! ")` and its message; web2c's tex.ch prints `print_file_line` instead where
+file_line_error_style_p holds (l.808-810, its change of l.806), which `-file-line-error` (one of 15c59737's `_oracle.py`
+GRADED_FLAGS, l.655-656) or the installation's file_line_error_style sets; print_file_line prints "<file>:<line>: " where a
+named source file is open and `print_nl("! ")` only where none is (tex.ch l.4655-4669). So print_err has exactly those two
+forms, and under the second, for an error print_err prints, `first_error_block` (l.2290-2309) returns no line, or a '!' line
+that is no error's, even where nothing precedes the error (AI0c.v l.606-613). Measured [M:
+`~/.cache/lp-ai0c/v20/coq/tex/fle/`, plain pdftex (TeX Live 2026) -interaction=nonstopmode -halt-on-error
+-file-line-error, rc 1 each; `feb.txt`, 15c59737's first_error_block, its text taken from the blob, run on each log]:
+- fle.tex (hello, `\undefinedcs`, `\bye`): no line of fle.log starts with '!'; l.8 `./fle.tex:2: Undefined control
+  sequence.`, l.17 `./fle.tex:2:  ==> Fatal error occurred, no output PDF file produced!`; first_error_block returns '';
+- nobye.tex (hello, no `\bye`): the error is raised after the file has closed, so print_file_line falls back: l.8
+  `! Emergency stop.`, l.13 `!  ==> Fatal error occurred, no output PDF file produced!`; first_error_block returns l.8 with
+  three more lines;
+- ctl.tex, fle.tex run without the flag: l.7 `! Undefined control sequence.`; first_error_block returns it.
+
+Two other sites print an error's own line with a '!' first under either form (version 20, fix part; the design check of
+part 2, C R20D-4; AI0c.v l.613-619): pdftex_fail's `safe_print("!pdfTeX error: ")` (pdftexdir/utils.c l.231) and pdftex.web
+l.19473's `print_nl("! "); print(s); print(" not found.")` before `pdf_error("ext5", ...)` [M:
+`~/.cache/lp-ai0c/v20/fix/tex/fail/`, -file-line-error, rc 1 each: img.tex (`\pdfximage` of a file that is not a PNG),
+img.log l.8 `!pdfTeX error: pdftex (file ./bad.png): libpng: internal error`; obj.tex (`\immediate\pdfobj file
+{nonexist.txt}`), obj.log l.8 `! nonexist.txt not found.`, l.9 `./obj.tex:2: pdfTeX error (ext5): ...`; first_error_block
+returns each error's own line, `feb.txt`]. The model's `e`, which `DecisionSplit` compares, is not touched by either case:
+only the cause corollary is vacuous where the first '!' line is not the error's.
+
 **The protocol loop.** `LoopRel` (the relation) and `retry` (the function) are proved to
 agree for every deterministic pass. That `retry` is `run_to_fixpoint` is checked by
 `LoopTable.v`, on 340 sequences.
 - **Where the expected verdicts come from.** They come from running the oracle's own
   `OracleRun` and `run_to_fixpoint`, verbatim, with the oracle's own `MAX_PASSES` and
-  `PROTOCOL_CLOCK`, on mocked passes (gen_loop_table.py l.18-24; review 6, A6-6).
+  `PROTOCOL_CLOCK`, on mocked passes (gen_loop_table.py l.19-26; review 6, A6-6).
 - **The confirming pass.** A pass past the sequence is Outside with the reason
   `WUndecided`, which every EOut row expects. So the confirming pass's Outside reason is
   checked too (review 6, A6-5; mutant j8).
@@ -4426,15 +4741,15 @@ Their meaning trusts the following:
     loc := p, l.8239).
   - For back_input's, begin_file_reading's and macro levels, it comes from those
     procedures' own assignments (l.8282-8283, l.8324-8328, l.9360).
-- **scan's flag** (AI0c.v l.745-752). It is TRUE iff get_next produced some token of this
+- **scan's flag** (AI0c.v l.767-774). It is TRUE iff get_next produced some token of this
   argument from a file or terminal line during this scan (state ≠ token_list), not from a
   token-list level. Like `scan`, it is trusted until AI-7 defines it against the program
   text. A flag that is false where a token was tokenized lets a `None` declaration and a
   wrong table through. It cannot make a verdict wrong, since the table is admission.
-- **AI-7's `dcall`, `dret` and `dout`** (AI0c.v l.755-1543), below: where the calls and returns
+- **AI-7's `dcall`, `dret` and `dout`** (AI0c.v l.777-1565), below: where the calls and returns
   of the decisions D1-D3 are, and a call's outcomes under legal decisions, its returns and its
   halts.
-- **`d_main`'s binding** (AI0c.v l.274-279; review 6, F6-4). `d_main` is the bytes of the
+- **`d_main`'s binding** (AI0c.v l.277-282; review 6, F6-4). `d_main` is the bytes of the
   file the engine opens for the toplevel name the World's argv gives.
   - Only `body_pos` reads it, so it affects the pin, not the verdict.
   - Nothing in the statements ties it to what kpathsea's lookup of the toplevel name
@@ -4448,8 +4763,8 @@ Their meaning trusts the following:
   every engine, and under it every configuration looks alike (`Toy.v`). So the meaning of
   these claims rests on AI-7's step* being pdfTeX's program, statement by statement.
 
-**What PASS and KILL mean, and what that trusts** (version 19, over versions 18's, 17's, 16's, 15's and 14's;
-review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; version 19's design check of its part 2, C R19D-1..5; review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-3; review 18's design checks; review 16, R16K-1, R16P-1, R16T-1, R16C-1 = R16K-2, R16T-2, R16T-3; review 17's design checks;
+**What PASS and KILL mean, and what that trusts** (version 20, over versions 19's, 18's, 17's, 16's, 15's and 14's;
+review 19, R19K-1, R19P-1, R19P-2; version 20's design check of its part 2, C R20D-1..8; review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; version 19's design check of its part 2, C R19D-1..5; review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-3; review 18's design checks; review 16, R16K-1, R16P-1, R16T-1, R16C-1 = R16K-2, R16T-2, R16T-3; review 17's design checks;
 review 15, R15K-1, R15P-1, R15P-2, R15C-1, R15P-3, R15T-2; review 14, R14P-1, R14P-2, R14K-1, R14K-2,
 R14P-3, R14P-4, R14K-5; review 13, R13P-1, R13T-2, R13P-2, R13P-3, R13K-1; brief §1, §2). Since
 version 15 `dout` is defined by decision, and what is trusted of it is four pieces of its prose
@@ -4460,7 +4775,7 @@ as Coq values since version 17; since version 17 `dstuck` is trusted beside `dou
 mechanism, and Coq checks what it does (below); `twin` is no longer trusted (a definition); `dcall`
 and `dout` are, beside `dret`. The block after the sentinels' one is version 13's, kept for the
 record.
-- **Trusted: where the calls and returns are** (`dcall`, AI0c.v l.776-813; `dret`, l.755-775;
+- **Trusted: where the calls and returns are** (`dcall`, AI0c.v l.798-835; `dret`, l.777-797;
   each beside `pb`): D1 line_break's entry from end_graf and init_math, returning after its last
   statement; D2, inside build_page, the champion test's entry at each legal page breakpoint and
   one insertion's whole-or-split choice, returning at fire_up's call or the statement after the
@@ -4555,8 +4870,15 @@ record.
   pair over them no split and no KILL (`capx_no_split`, `capx_no_kill`));
   and that a free prefix and print_char's substitution are all that printing does to those
   bytes (`caps.txt`'s two `form` lines, l.1888 and l.1621, prose; print_file_line is tex.ch's,
-  l.4655-4668). Wider is conservative: a message holding the bytes after any prefix is excluded,
-  GRAY, never a wrong KILL.
+  l.4655-4669). Wider is conservative: a message holding the bytes after any prefix is excluded,
+  GRAY, never a wrong KILL. Since version 20 (review 19, R19K-1; the design check of part 2, C R20D-2; the dimension table
+  (B)): §O (g)'s `ao_no_split` (an overflow on the split pass after the span's return, review 15's ao70, on Rao under
+  Ocap2) refuses SplitPass's DRet case made False (review 19's K1), and §O (h)'s `ao2_no_split` (the same after a second
+  decision call, on Rao2) SplitPass read only up to the next decision call (nocapcall), each statement false under its
+  plant; nocaph (the DHalt case False) is refused at `cap_nocap_cout`, nocapl and nocapr (one side of the conjunct
+  dropped) at `cap_no_split`, nocapconf (the confirming role only) at `cap2_no_split` [M:
+  `~/.cache/lp-ai0c/v20/coq/plants/summary20.txt`, `~/.cache/lp-ai0c/v20/fix/coq/plants/summary_fix.txt`]; capn's tail
+  (C4b) has no sentinel, not built in this version.
 - **Trusted since version 17: dstuck, the class (ii) mechanism; checked by Coq: what it does**
   (AI0c.v §3, Resumable's `dstuck` and its prose; §10c `LTwinsHalt`; §10e `ChosenSub`; Proofs.v
   `no_pass_of_dstuck`, `ltwins_halt_mono`; Sentinels.v §L's `ct_dstuck`, §Q; review 16's R16P-1;
@@ -4585,7 +4907,16 @@ record.
   later pass, only after two jumps and only at LegalAll; ChosenSub holds, `r2jla_chosen_sub`) refuses
   the conjunct asked on the first pass OR after at most one jump (wfj1, which holds wunion) and the
   conjunct read at LegalChosen whatever the legality (wleg), each statement false under its plant
-  [M: `~/.cache/lp-ai0c/v19/audit/coqplants/`].
+  [M: `~/.cache/lp-ai0c/v19/audit/coqplants/`]. Version 20 (review 19, R19P-1; the design check of part 2, C R20D-1, C
+  R20D-3; the dimension table (A)): §R (f)'s `dsk_no_pass` (a call of EVERY decision kind, DLine, DPage or DSplit)
+  refuses the conjunct asked off page-builder calls (wnoD2) or off vsplit calls (wnoD3); §R (g)'s `dsr_no_pass` (a
+  call reached only on a retry pass, pdfTeX's own decision halting inside the span) the conjunct asked on the first
+  and confirming passes only (wretry), on compiling passes only (wcompile) or at calls whose own outcome is a return
+  (wownret); §R (h)'s `dsjk_no_pass` (a call of every kind reached only through a jump that LegalAll's doutD takes and
+  LegalChosen's does not, on a later pass, at LegalAll, its own outcome a halt) the kind crossed with the path, the
+  pass, the own outcome and the legality (wkj, wkp, wko, wkleg) and the conjunct asked only where a LegalChosen run
+  reaches (wlpath), each statement false under its plant [M: `~/.cache/lp-ai0c/v20/coq/plants/`,
+  `~/.cache/lp-ai0c/v20/fix/coq/plants/`]. Without a sentinel, the table's rows A5, A9 and A12 (§5's tables).
   TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
   realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
   (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
@@ -4600,7 +4931,7 @@ record.
 - **Checked by build.sh since version 17: what Coq reads, as Coq reads it** (review 16, R16T-1,
   R16T-2, R16T-3; brief §3, §4). CapErr's bytes as Coq values (stage 3b, above); every check that
   reads Coq source reads decl.pl's comment-blanked text or Coq's values, or is said safe with why (THE
-  SWEEP, build.sh l.1363-1388: caps.pl, errcite.pl's anchors, the primitive whitelist and mutants.sh's
+  SWEEP, build.sh l.1972-1997: caps.pl, errcite.pl's anchors, the primitive whitelist and mutants.sh's
   four reads converted; the belts, decl.pl, the option scan, checkv.pl, the generated files and
   LoopTable.v's `Example` line safe), so version 11's LIMIT row L_stdlib_whitelist, a comment line
   "Primitive <axiom>" whitelisting an axiom, is now refused at the audit; a citation range counts for
@@ -4647,7 +4978,7 @@ record.
     left out): 28 layout and 8 input-side routines [M: twin/errs.txt; the build's `ok errors:`
     line]. In every copy its first line must name pdftex.web's pinned sha256 and its three set
     lines must be G.roots'; where pdftex.web is found it must be precision_check.py's output byte
-    for byte (build.sh l.959-974, l.1201-1228). Among them: vert_break (error l.27703, the infinite-shrink
+    for byte (build.sh l.1568-1583, l.1810-1837). Among them: vert_break (error l.27703, the infinite-shrink
     error), finite_shrink (l.24472), new_character (char_warning, l.13566), read_font_info (error
     l.13143, l.13236; pdf_error l.13353), pdf_error (succumb, l.15637), auto_expand_font
     (overflow l.17419, l.17446), and the pdf_error sites review 13 listed.
@@ -4659,17 +4990,17 @@ record.
     unbalanced-braces.ch fatal errors (@x l.38, l.75). Found by mapping every change-file block
     that adds such a call to the closure's lines (scratch `~/.cache/lp-ai0c/v14/p3/errs/chmap.py`),
     then read: three candidates were not sites. Nothing checks it; the gscan change-file LIMIT
-    line names it (build.sh l.1238), and its sha256 line shows a change (plant row V14_errs_ch,
+    line names it (build.sh l.1847), and its sha256 line shows a change (plant row V14_errs_ch,
     SHA).
 - **Checked by Coq** (AI0c.v §4, §7-§9, §10b, §10c; Proofs.v):
   - the branching class: a `Branches` case is sound where ONE branch describes the run
-    (`SoundRes`, `BrHolds`, `BrCaps`, AI0c.v l.2563-2612), and the fold over the worklist ends a
+    (`SoundRes`, `BrHolds`, `BrCaps`, AI0c.v l.2585-2634), and the fold over the worklist ends a
     pass as `main` says (Proofs.v l.581); version 13's ends are its one-branch cases;
-  - `doutD` (AI0c.v l.3536): `dout`, the call is a call, a return is a return of the call's kind
-    and keeps what no span writes (`KeepsCall`, l.3522), re-checked against G and the change files
-    (§1.7); `twin` (l.3564) and `twinD` (l.3572) are definitions from outcomes (`COut`, `OwnOut`);
+  - `doutD` (AI0c.v l.3558): `dout`, the call is a call, a return is a return of the call's kind
+    and keeps what no span writes (`KeepsCall`, l.3544), re-checked against G and the change files
+    (§1.7); `twin` (l.3586) and `twinD` (l.3594) are definitions from outcomes (`COut`, `OwnOut`);
   - pdfTeX_L jumps only at calls and ends at R's halts and at DHalt outcomes (`LStep`, `LEnds`,
-    l.3581-3590), and Inv is exactly what it reaches (`inv_determinedL`);
+    l.3603-3612), and Inv is exactly what it reaches (`inv_determinedL`);
   - every call a pass reaches after the body start is a fold state of every kernel run with no
     frame open (`SegEnd`'s and `AtBoundary`'s DecCall, `dec_segments_stmt`, `call_trace`,
     `dec_fold_state`), no decision call precedes a treatment's body start (`DecAfterBody`), and
@@ -4707,7 +5038,7 @@ definitions for its own step* (AI0c.v §3: "The toys' outcomes are instances of 
 relation for their own step*"), so a sentinel shows that a STATEMENT discriminates, not that
 pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence review 13 measured
 (vs1/vs0, fn1/fn0, hy1/hy0, t0/t1, rg0/rg1, ce0/ce1).
-- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5173): the
+- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5363): the
   body start (pc 1, a dispatch point), a decision CALL (pc 2, `dcall` DLine) whose own decision
   returns or halts inside the span, its RETURN (pc 3, `dret` DLine), build_page's entry (pc 4);
   `dout` at the call gives the returns and halts the toy's parameters allow; the call and its
@@ -4719,44 +5050,44 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
 - **What each sentinel refuses, with its weakening** (Sentinels.v; the plant rows that refuse
   each weakening at its sentinel are in §7's discrimination table):
   - §L (a), HaltSpan.v's shape (R13P-1): pdfTeX's own decision halts in the span, another legal
-    one returns and compiles: `hl_split_a` (l.5841), `hl_kill` (l.5873), `hl_no_pass` (l.5935).
-    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.5980), version
+    one returns and compiles: `hl_split_a` (l.6031), `hl_kill` (l.6063), `hl_no_pass` (l.6125).
+    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.6170), version
     13's PASS over the kernel that folds inside the span exactly to the halt. Weakening,
-    CallsCovered dropped: `hl_weak` (l.5946).
+    CallsCovered dropped: `hl_weak` (l.6136).
   - §L (b), t0/t1's shape (R13T-2): pdfTeX's own decision returns and compiles, another halts:
-    `hl_split_b` (l.5809) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
+    `hl_split_b` (l.5999) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
     the same kernel decides d0 READY and `hl_pass13` holds although a legal layout fails. There
-    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.5910): version
+    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.6100): version
     13's `kill_never_under_eqL` has no version 14 form (§1.7).
-  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.6025); weakening, DecCall out of
+  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.6215); weakening, DecCall out of
     SegEnd.
-  - The generic refutations (l.6045-6191), for every World, Layout and Resumable: under version
+  - The generic refutations (l.6235-6381), for every World, Layout and Resumable: under version
     13's class a call with one return that halts at once and one that reaches a page builder
-    entry makes every treatment Outside (`nb_outside_gen`, l.6053); a jump-reached return whose
-    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6136) and breaks
-    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6174).
-  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6382), `cm_no_kill_v` (l.6392), `cm_outside`
-    (l.6395), `cm_gray` (l.6402), `cm_no_split_v` (l.6370); weakening, the strengths conflated.
-  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6647,
-    `rg2_pass` l.6858, a Branches case at the return); weakening, the class back to one-segment
-    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.6660, `rg2_outside13`
-    l.6871, through `nb_outside_gen`) and the KILL without its split conjunct holds
-    (`rg_kill_without_split13` l.6674) where no DecisionSplit does (`rg_no_split` l.6635); and
-    the pass meaning sentinel (`rg2_meaning` l.6893, §D's `reloc_meaning` ported).
+    entry makes every treatment Outside (`nb_outside_gen`, l.6243); a jump-reached return whose
+    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6326) and breaks
+    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6364).
+  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6572), `cm_no_kill_v` (l.6582), `cm_outside`
+    (l.6585), `cm_gray` (l.6592), `cm_no_split_v` (l.6560); weakening, the strengths conflated.
+  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.6837,
+    `rg2_pass` l.7048, a Branches case at the return); weakening, the class back to one-segment
+    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.6850, `rg2_outside13`
+    l.7061, through `nb_outside_gen`) and the KILL without its split conjunct holds
+    (`rg_kill_without_split13` l.6864) where no DecisionSplit does (`rg_no_split` l.6825); and
+    the pass meaning sentinel (`rg2_meaning` l.7083, §D's `reloc_meaning` ported).
   - §A, ported (R13C-1): a Stuck return reached by the jump on d0's first pass refutes every PASS
-    through LTwinsHalt (`sa_twins_halt_fails` l.7065, `sa_no_pass` l.7082) and through
-    CallsCovered (`sa_outside` l.7073); weakening, review 13's lt2 with CallsCovered dropped:
-    `sa_weak` (l.7093). On the same d0 the KILL without its split conjunct holds while no
-    DecisionSplit does (`sa_kill_without_split` l.7168, `sa_no_split` l.7160): the split
+    through LTwinsHalt (`sa_twins_halt_fails` l.7255, `sa_no_pass` l.7272) and through
+    CallsCovered (`sa_outside` l.7263); weakening, review 13's lt2 with CallsCovered dropped:
+    `sa_weak` (l.7283). On the same d0 the KILL without its split conjunct holds while no
+    DecisionSplit does (`sa_kill_without_split` l.7358, `sa_no_split` l.7350): the split
     conjunct's sentinel under version 14's own class.
   - §K, ported (`DecAfterBody` at calls, review 13's dab): a call before the body start, under
     version 13's `DecAfterBody13` a treatment deciding d0 for which `pass_meaning` fails
-    (`k14_weak` l.7556, `k14_meaning_fails` l.7580, `k14_split` l.7539, `k14_kill` l.7588).
-  - §B, §C and §F under version 14's statements (l.7185-7349: `two_pass_refuted14`,
+    (`k14_weak` l.7746, `k14_meaning_fails` l.7770, `k14_split` l.7729, `k14_kill` l.7778).
+  - §B, §C and §F under version 14's statements (l.7375-7539: `two_pass_refuted14`,
     `only_every_pass_fails14`, `kill68_refuted14`, `kill68_not_admissible14`, `kill68_no_split14`,
     `wide_refuted14`, `wide_rest14`) and Split.v's toy (Split.v l.584-719).
 - **Version 15's sentinels** (part 2; review 14, R14C-1, R14C-2, R14K-4; Sentinels.v §H (c)
-  ported, l.7598-7841, §N, l.7842-8157), on the same call family and resting on the same kind of
+  ported, l.7788-8031, §N, l.8032-8347), on the same call family and resting on the same kind of
   instances: §H (c) ported is R12K-1's one-segment EndsAlt shape under version 14's statements
   (Krc14: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`); §N (a) `ChosenSub`'s
   instance (`ct_chosen_sub`, every toy's `dout` ignoring the legality); (b) Lkc, whose returns
@@ -4768,7 +5099,7 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   (`hv_vacuous`). They show that a STATEMENT discriminates (each weakening's measured catch, §7);
   what pdfTeX's `dout` holds is the prose's.
 - **Version 16's sentinels** (parts 1-3; review 15, R15K-1, R15K-2, R15K-3; review 16, R16S-1, R16S-2,
-  R16S-4; brief §1 (b), §6, §9; Sentinels.v §O, l.8159-9007, §P, l.9445-9939), on §L's call family
+  R16S-4; brief §1 (b), §6, §9; Sentinels.v §O, l.8349-9197, §P, l.9790-10284), on §L's call family
   and resting on the same kind of instances: §O, §L's toy under Ocap, whose failing halts carry a
   main-memory overflow's message line, a split at the verdict strength in every conjunct but the
   capacity one in both directions (`cap_pair_a`, own4370's shape, and `cap_pair_b`), so no split
@@ -4789,8 +5120,8 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   the constructed .tex evidence: review 15's own4370/tol200_4370 and ao70/al70, review 16's mp/ and
   own4370nl pairs.
 - **Version 17's sentinels** (parts 1-2; review 16, R16K-1, R16P-1, R16C-1 = R16K-2; review 17's
-  design checks, R17SP-2; brief §1, §2, §4; Sentinels.v §O (c) l.8534-8609, §O (e) l.9008-9222, §O (f)
-  l.9223-9443, §Q l.9943-10013), on §L's call family and resting on the same kind of instances: §O (e),
+  design checks, R17SP-2; brief §1, §2, §4; Sentinels.v §O (c) l.8724-8799, §O (e) l.9198-9412, §O (f)
+  l.9413-9633, §Q l.10288-10358), on §L's call family and resting on the same kind of instances: §O (e),
   review 16's LP.v ported, §L's toy under Ocap2 whose layout B's CONFIRMING pass, pdfTeX's own from the
   files its rc 0 pass 1 wrote, overflows main memory, a DecisionSplit and a DecisionSplitV
   (`lp_split`) and a KILL at both strengths with the pinned kernel `Klp` reading the pass's input
@@ -4806,9 +5137,99 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   `~/.cache/lp-ai0c/v17/p6/probes/results.txt`]. That pdfTeX has such documents is the constructed .tex
   evidence: review 16's lp_own/lp_fire and cs_*, and §O (f)'s rty_own/rty_fire, a real document since
   version 17's part 3 (`~/.cache/lp-ai0c/v17/p6/repro/cases17.md`).
+- **Versions 18's to 20's sentinels** (§1.7's version 18, 19 and 20 bullets; review 17, R17C-1; review 18, R18C-6,
+  R18K-1; review 19, R19K-1, R19P-1; the design checks of versions 19's and 20's parts): §R (a)-(h), the dstuck
+  conjunct's pass, path, number of jumps, legality, decision kind and own outcome; §O (c)'s measured lines with their
+  context and line; §O (g) and §O (h), the ao70 direction and a decision call before the overflow. Each refuses its
+  weakening at a statement the weakening makes false, shown by a probe compiled on the plant with primitive
+  assumptions only and failing on the unplanted tree; on X every plant's layered compile and probe were re-run, no
+  catcher lost [M: `~/.cache/lp-ai0c/v20/evidence/coqplants/summary.md`]. The dimension tables below list every case
+  dimension of four trusted predicates with the sentinel of each, or NO SENTINEL and why.
 - **What Coq does NOT check here.** That pdfTeX's `dout` has outcomes of these shapes is the
   trusted prose (AI0c.v §3) and reviews 13's to 16's measurements; the toys' dispatch, lev,
   scan and pb readers are their own.
+
+**The dimension tables** (version 20; brief §0.3, §4.3; part 2, and the fix part after the design check of part 2,
+C R20D-5..8) [M: the tables are `~/.cache/lp-ai0c/v20/coq/tables.md`, generated with Sentinels.v's header (l.22-192)
+from one source, `~/.cache/lp-ai0c/v20/fix/gen/tables_fix.py`; this part copied them, each row as it is].
+The same tables are Sentinels.v's header comment (version 20, fix part), generated from one source
+(~/.cache/lp-ai0c/v20/fix/gen/tables_fix.py). For four trusted predicates with sentinels (LTwinsHalt's dstuck
+conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items with COut): every case dimension, the weakening it
+allows, the sentinel that refuses that weakening at a statement it makes false (with the probe that proves the
+planted statement false), or NO SENTINEL with the reason. The trusted predicates with sentinels and no table in
+this version: LTwinsHalt's halting conjunct (sa_twins_halt_fails, sa_no_pass), ReachesBody's every-pass clause
+(two_pass_refuted, only_every_pass_fails), TwinsHalt's later pass (late_pass_refuted), ObsAdmissible's upper bound
+(wide_refuted), CallsCovered (hl_weak) and DecAfterBody (k14_meaning_fails).
+[M, vN: path] is a measurement on version N's tree; "this part" is version 20, part 2 (~/.cache/lp-ai0c/v20/coq/plants/summary20.txt),
+"fix part" version 20's fix part (~/.cache/lp-ai0c/v20/fix/coq/plants/summary_fix.txt).
+
+*(A) LTwinsHalt's dstuck conjunct (AI0c.v §10c): ~ dstuck R lg c at every c a pdfTeX_L run of every KPass pass reaches*
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| A1 | the conjunct itself | dropped (version 16's LTwinsHalt) | §Q dst_no_pass, with dst_weak | [M, v17: ~/.cache/lp-ai0c/v17/design/plants/nodstuck_probe, row V17_ltwins_nodstuck] |
+| A2 | pass index: the first pass | asked of the first pass only (review 17's dst1) | §R (a) dsl_no_pass, with dsl_weak, dsl_first_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/Dst1Probe18.v] |
+| A3 | pass index: the confirming pass | not asked on the confirming pass (asked on the loop's passes only, LLoopPass) | §R (c) dsjl_no_pass: every pdfTeX_L pass of d1 under Rjl compiles, so its call, dstuck only on a pass with files, is reached on the confirming pass alone (§R (a)'s dl is not: a pdfTeX_L retry pass of dl reaches its call too) | [M, this part: ~/.cache/lp-ai0c/v20/coq/probes/ConfirmProbe20.v, a definitional probe: the weakening names LLoopPass, defined after LTwinsHalt] |
+| A4 | pass index: a retry pass | not asked on a retry pass (asked on the first pass and on confirming passes only, wretry); or asked only on a pass some pdfTeX_L run of which compiles (wcompile) | §R (g) dsr_no_pass, with dsr_weak, dsr_runs, dsr_first_clean, dsr_no_confirm (new) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/wcompile and its probe; ~/.cache/lp-ai0c/v20/coq/probes/RetryProbe20.v, a definitional probe for wretry, which names LRunsAs] |
+| A5 | pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL about the protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~ LTwinsHalt for one kernel) is not built in this version | [I] |
+| A6 | path: pdfTeX's own steps or doutD jumps | asked on pdfTeX's own path only (review 17's dstown) | §R (b) dsj_no_pass, with dsj_weak, dsj_own_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v] |
+| A7 | path and pass together | asked on the first pass OR on pdfTeX's own path (review 18's wunion) | §R (c) dsjl_no_pass, with dsjl_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/WunionProbe19.v] |
+| A8 | the number of jumps: at most one | asked after at most one jump (wjump1); on the first pass or after at most one jump (wfj1) | §R (d) dsj2_no_pass, with dsj2_weak, dsj2_one_jump_clean; §R (e) dsj2la_no_pass, with dsj2la_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/Jump1Probe19.v; v19 part 3: ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Wfj1Probe.v] |
+| A9 | the number of jumps: at most n, n > 1 fixed | asked after at most n jumps | NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin | [I] |
+| A10 | the decision kind: DLine, DPage, DSplit | asked only where dcall R c <> Some DPage (review 19's wnoD2), or <> Some DSplit (wnoD3), or at DLine calls only | §R (f) dsk_no_pass, for every kind, with dsk_weak, dsk_kind, dsk_only_call (new) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/wnoD2, wnoD3 and their probes] |
+| A11 | the legality | read at LegalChosen whatever the legality (wleg); asked at LegalAll only (wlegall); ChosenSub's dstuck inclusion made True (review 17's csub) | §R (e) dsj2la_no_pass (wleg); §Q dst_no_pass and §R (a) dsl_no_pass at LegalChosen, as every sentinel whose dstuck ignores the legality (wlegall); Proofs.v ltwins_halt_mono (csub) | [M, v19 part 3: ~/.cache/lp-ai0c/v19/audit/coqplants/probes/WlegProbe.v; this part: ~/.cache/lp-ai0c/v20/coq/plants/wlegall and its probe; v18: ~/.cache/lp-ai0c/v18/coq/probes/CsubProbe18.v] |
+| A12 | a call or a return | not asked at a doutD return (review 18's wretexcl) | NO Sentinels.v SENTINEL, none within the prose: dstuck (AI0c.v §3) marks a decision call and a doutD return is a span's return point (dret's prose), so on pdfTeX's Resumable the weakening drops nothing the prose marks; refused at no_pass_of_dstuck (review 18's Rjr, a dstuck return, is outside the prose) | [M, v19: ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v] |
+| A13 | pdfTeX's own outcome at the call: a return or a halt inside the span | asked only where pdfTeX's own outcome is a return (wownret); asked only where it is a halt (wownhalt) | §R (g) dsr_no_pass and §R (b) dsj_no_pass, own halts there (wownret); §Q dst_no_pass and §R (a) dsl_no_pass, own returns there (wownhalt) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/wownret, wownhalt and their probes, each proving both statements false] |
+| A14 | the decision kind crossed with the path | asked at DLine calls, and at other calls only on pdfTeX's own path (wkj) | §R (h) dsjk_no_pass, for every kind (its call is of the kind k, reached only through a jump), with dsjk_weak, dsjk_kind, dsjk_own_clean (version 20, fix part) | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/wkj and its probe] |
+| A15 | the decision kind crossed with the pass | asked at DLine calls, and at other calls only on the first pass (wkp) | §R (h) dsjk_no_pass (its call dstuck only on a pass after the first), with dsjk_first_clean | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/wkp and its probe] |
+| A16 | the decision kind crossed with pdfTeX's own outcome | asked at DLine calls, and at other calls only where pdfTeX's own outcome is a return (wko) | §R (h) dsjk_no_pass (pdfTeX's own outcome at its call a halt), with dsjk_own_halt | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/wko and its probe] |
+| A17 | the decision kind crossed with the legality | asked at DLine calls as LTwinsHalt reads, and at other calls read at LegalChosen whatever the legality (wkleg); at other calls asked at LegalAll only (wklegall) | §R (h) dsjk_no_pass at LegalAll (its call dstuck only at LegalAll), with dsjk_no_chosen, rjk_chosen_sub (wkleg); §R (f) dsk_no_pass at LegalChosen, its dstuck ignoring the legality (wklegall) | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/wkleg, wklegall and their probes] |
+| A18 | the legality of the path: a pdfTeX_L run of LegalChosen or of LegalAll decisions (LReach's lg) | asked only at configurations a pdfTeX_L run of LegalChosen decisions reaches (the design check's wlpath) | §R (h) dsjk_no_pass (its call reached only through a jump that LegalAll's doutD takes and LegalChosen's does not), with dsjk_chosen_clean | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/wlpath and its probe] |
+
+*(B) NoCapOut o /\ NoCapOut o' in DecisionSplit and DecisionSplitV (AI0c.v §10c), with SplitPass: no outcome's split pass has a CapErr first error*
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| B1 | the conjunct | dropped from DecisionSplit and DecisionSplitV | §O cap_no_split, §O (b) cap2_no_split | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_nocap_drop.v] |
+| B2 | both outcomes | NoCapOut o dropped (nocapl), or NoCapOut o' dropped (nocapr) | §O cap_no_split (cap_pair_a and cap_pair_b give the pair in both orders) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocapl, nocapr and their probes] |
+| B3 | which pass: the split pass | the graded (last) pass's first error instead (part 1's ~ CapErrO e /\ ~ CapErrO e') | §O (b) cap2_no_split | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_nocap_last.v] |
+| B4 | a halt inside the span | SplitPass's DHalt case False (nocaph) | §O cap_nocap_cout, on which cap_no_split rests, §O (b) cap2_own_cap, §O (c) capx_nocap_cout and capf_nocap_cout, each a statement the plant makes false | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocaph and its probe, proving cap_nocap_cout's and cap_no_split's statements false] |
+| B5 | a return, then a halt on the same pass | SplitPass's DRet case False (review 19's K1) | §O (g) ao_no_split and ao_ret_cap, with ao_pair, ao_own_cap (new) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/K1 and its probe; review 19: ~/.cache/lp-ai0c/review19/killmeaning/probes/AoProbe.v] |
+| B6 | later passes | read too (version 16's every-pass reading, a widening that loses a genuine KILL): the confirming pass, or the split pass and every retry pass | §O (e) lp_split_pass_clean, lp_split, lp_kill; §O (f) rty_split_pass_clean, rty_split, rty_kill | [M, v17: ~/.cache/lp-ai0c/v17/design/plants/every_pass_probe; ~/.cache/lp-ai0c/v17/coq/plants/V17_retry_only_probe] |
+| B7 | the role | NoCapOut asked in the confirming role only (nocapconf) | §O (b) cap2_no_split and §O (g) ao_no_split (splits of the loop's pass 0) | [M, this part: ~/.cache/lp-ai0c/v20/coq/plants/nocapconf and its probe (cap2_no_split); ao_no_split [I]] |
+| B9 | a decision call between the span's return and the split pass's halt | SplitPass's DRet case reads pdfTeX's run from the return only up to the next decision call (the design check's nocapcall, review 15's R15K-1 shape: search state read later in the same run, after further decisions) | §O (h) ao2_no_split, with ao2_pair, ao2_ret_cap, ao2_own_cap (version 20, fix part) | [M, fix part: ~/.cache/lp-ai0c/v20/fix/coq/plants/nocapcall and its probe] |
+| B8 | the predicate | CapErrO of the split pass's first error | table C |  |
+
+*(C) CapErr (AI0c.v §1): a cumulative capacity's overflow line or read_font_info's room error, by its bytes*
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| C1 | the prefix: any (print_nl's "! ", print_file_line's "<file>:<line>: ") | fixed to "! " (part 1's) | §O (c) cap_fle_caperr, room_fle_caperr, cap_fle1_caperr, capf_no_split; build.sh's capm and capr Examples, over every prefix | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_caperr_anchored.v; v17: ~/.cache/lp-ai0c/v17/coq/plants/V17_room_anchored_probe; v19 part 3: ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Fctx_fctx.v] |
+| C2 | the new-line character: any, or none | none (no substitution) | §O (c) cap_nl_caperr, cap_nle_caperr, room_nlo_caperr, room_nldot_caperr; capm and capr, over every new-line character | [M, v16: P_caperr_nosubst.v; v17: V17_room_nosubst_probe; v19 part 3: Fctx_fctxnl.v] |
+| C3 | the name set, narrowed | a cap name dropped (review 17's capfmx) | capm, one Example per cap line of twin/caps.txt | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/FmProbe18.v; v19: ~/.cache/lp-ai0c/v19/coq/probes/FmxProbe19.v] |
+| C4 | the name set, widened, at the tail "=1]." under the prefix "! " | an out name added (review 18's capwide, capwsave) | capn, one Example per out line of twin/caps.txt | [M, v19: CapwideProbe19.v, CapwsaveProbe19.v] |
+| C4b | the name set, widened, for other tails, prefixes or new-line characters | an out name added for those only | NO SENTINEL, not built in this version (version 19's disclosed C R19D-4): capn states each out name's message line only with the tail "=1]." under "! " and no new-line character; a widening of CapErr is the conservative direction (CapErr enters only through NoCapOut: GRAY, never a wrong KILL); refused by proof shapes and the CapErr_eq pin only | [R: build.sh, capn's generator; I] |
+| C5 | the tail after "=" | narrowed (review 18's capnum2) | capm, over every tail | [M, v19: Num2Probe19.v] |
+| C6 | the context lines | asked to be empty (review 18's ctx); for every prefix but "! " (fctx), its new-line and room forms (fctxnl, fctxroom) | §O (c) cap_ctx1_caperr, cap_ctx2_caperr, capx_no_split; capm and capr, over every context | [M, v19: CtxProbe19.v; v19 part 3: Fctx_fctx.v, Fctx_fctxnl.v, Fctx_fctxroom.v] |
+| C7 | the l.N | asked to be none (line) | §O (c) cap_ctx1_caperr, cap_ctx2_caperr; capm, over every line | [M, v19: LineProbe19.v] |
+| C8 | the room disjunct | dropped; its prefix fixed; its bytes unsubstituted | §O (c) room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr; capr | [M, v17: V17_room_drop_probe, V17_room_anchored_probe, V17_room_nosubst_probe] |
+| C9 | the file_line_error form | as C1 (its prefix is print_file_line's) | as C1; the measured cap_fle_msg and room_fle_msg | as C1 |
+| C10 | the "=" after the name | dropped (a widening) | NO SENTINEL, none can exist on pdfTeX's message set: a widening of CapErr is the conservative direction (GRAY, never a wrong KILL), every capm message keeps holding, and no out name of twin/caps.txt begins with a cap name [R], so every capn message still fails [I]; refused at the CapErr_eq pin only | [R: twin/caps.txt; I] |
+| C11 | the fixed bytes (cap_text, the names, the room text) | any byte changed | capm and capr (each states a whole message line), and build.sh's caps.pl against twin/caps.txt and pdftex.web | [R] |
+
+*(D) doutD's kept items and COut (AI0c.v §10b): the trusted correspondence of a dictated return to pdfTeX's own (versions 15 and 16)*
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| D1 | KeepsCall, item by item | one kept item made True: the dispatch shape, the lev shape, pb, the input stack's shape, hist_ok, \catcode, \endlinechar | §P (a) kd_no_split, kv_no_split, kp_no_split, ks_no_split, kh_no_split; §N (b) kc_no_doutD; §P (a) ke_no_split | [M, v16: ~/.cache/lp-ai0c/v16/coq/plants/probes/P_keep_*.v] |
+| D2 | COut: pdfTeX's own outcome or a doutD one | COut := doutD | §N (c) oo_split, oo_dout_lacks_own | [M, row only: V15_cout_doutD_L4 of ~/.cache/lp-ai0c/v15/plants/summary.txt; no probe was built] |
+| D3 | OwnOut: the first return of the call's kind | any later return of the kind (review 15's W5) | §P (b) tc_own_first, tc_twin_same_pc, tc_adm_same_pc | [M, v16: P_ownout_reach.v] |
+| D4 | DecisionSplit's run: LReach | made Reach | §P (b) tc_split | [M, v16: P_split_reach.v] |
+| D5 | a halt's coverage in OutHolds | made True | §N (d) hv_vacuous | [M, row only: V15_halt_vacuous_L3 of ~/.cache/lp-ai0c/v15/plants/summary.txt; no probe was built] |
+| D6 | ChosenSub, the subset premise of LegalChosen | its dout half made True (version 15's V15_chosensub_true); the whole made True | NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11) | [M, v15: NOTE.md §7; the whole: I, CsubProbe18.v's toy meets the True premise] |
+| D7 | dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec) | [M, v15: NOTE.md §7] |
+
+Rows marked NO SENTINEL (NOTE.md's no-sentinel lists must equal these): A5, A9, A12, C4b, C10, D6, D7.
 
 **What PASS and KILL meant, and what that trusted, in version 13** (review 12, R12C-1 = R12W-1,
 R12W-2..6, R12C-3, R12T-2; brief §2), kept for the record with VERSION 13's line numbers
@@ -4957,7 +5378,7 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
     build logs]. The precision check refuses wrong additions; omissions are refused by the
     G.roots comparison (a routine moved into STOP or out of ROOTS) and by the completeness
     check (a callee dropped any other way).
-  - **LIMITs**, printed by every build (build.sh l.1229-1239): the scan reads pdftex.web alone,
+  - **LIMITs**, printed by every build (build.sh l.1838-1848): the scan reads pdftex.web alone,
     not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand,
     cited in gscan.py) nor the C library its routines call (`pdf_char_used`, written by
     pdftex.h's `pdfmarkchar` from `pdf_print_char`, pdftex.web l.15708, which is ship_out's and
@@ -5014,179 +5435,399 @@ checked that a statement-level step* can meet `lev_coherent_stmt`:
 - every cleanup loop pops one level per iteration;
 - only call statements both pop and push [R].
 
-**What ALL OK certifies** (version 19; review 18, R18T-1 MEDIUM, R18T-2 = R18C-1 = B R18D-1 MEDIUM, B R18D-2 =
-R18C-3, B R18D-3 = R18C-4, B R18D-4 = R18C-5, R18P-3; the design checks of version 19's parts 1 and 2, B R19D-1
-MEDIUM, B R19D-2, B R19D-3; brief §0-§2) [R: build.sh at this commit; M: the rows,
-`~/.cache/lp-ai0c/v19/note/summary19p3.now.txt` (part 3's summary, regenerated by this part), `v18rows/summary.txt`, `~/.cache/lp-ai0c/v19/build/plants/summary.txt`
-and this part's `~/.cache/lp-ai0c/v19/audit/rows/`]. A last line `ALL OK` (or `ALL OK EXCEPT` the named items)
-certifies, exactly:
-- **A MANIFEST.** The (path, git mode, git blob id, sha256) of every file the build reads from the repository:
-  SRCLIST's 28, DOCLIST's NOTE.md and h2/coq's three, 32 entries, computed by build.sh from the very bytes it
-  compiles (the fresh directory's copies of the eight Coq sources, the PS directory's copies of h2/coq's three,
-  every other file as read here), with no git and no filter (the blob id is the SHA-1 of "blob <length>\0" and the
-  bytes; the mode 100755 where the owner may execute), printed in full with one sha256 over the entries sorted by
-  path, each written as `git ls-tree -r` writes it, the DIGEST (build.sh l.725-785). Where git's checkout is this
-  directory, every entry must be HEAD's tree entry (a regular file, mode 100644 or 100755, never a link 120000 or a
-  submodule 160000; the same blob id), every path HEAD's tree holds here an entry, and `git ls-tree -r --full-tree
-  HEAD -- <the four paths> | shasum -a 256` the digest; HEAD's full id is printed (l.814-850). So ALL OK certifies
-  HEAD, not the working tree, whatever an ident, eol, text, filter or working-tree-encoding attribute, a replace
-  ref, or an unstaged or staged edit made of the checkout [M: part 1's rows gident, geol, gdirty, gstaged, greplace,
-  gcase]. In a copy with AI0C_GIT_DIR (a repository, an absolute path) and AI0C_REV (a full 40-hex id) set, the same
-  comparison with that commit's tree, which also answers both provenance commits there [M: gsub, wrongrev,
-  badrev]. In a copy with neither, the last line names the digest and the one command that ties it to a commit.
-  `git check-attr -a` must print nothing for any file the build reads (a belt; the blob compare refuses the bytes an
-  attribute rewrites). At the end every entry is computed again and must be unchanged (l.2527).
-- **No symbolic link.** The build root, every listed path and every directory on it, h2/coq's two directories and
-  three files, and anything under this directory or under h2/coq must not be a link, before any file is read
-  (l.642-652) [M: sym, symcopy, gsym, gsymclone, symdir, symh2]. A hard link is the file itself: its bytes are the
-  manifest's, compared with the commit's blob, and hashed again at the end [M: ghard].
-- **The bytes compiled are the manifest's, and the checks that read source text read them.** The eight Coq sources
-  are copied into a fresh directory, each compared byte for byte with the file hashed; each copy is hashed again
-  immediately before and after its compile and must be its manifest entry's bytes (l.1597-1626; version 19, part
-  3); every later stage loads AI0c from there alone, from a working directory under the build's temporary directory
-  (version 18's fresh-directory checks, unchanged). Once every tree program before stage 1 has run, every source,
-  every fresh copy and the whole manifest are checked again (l.1279), so stage 1's belts, which read the sources
-  here, read the bytes stage 0 compiles.
-- **The tree's own code is BUILD CODE (B R19D-1, MEDIUM, fixed in part 3).** gen_loop_table.py (which runs
-  oracle_excerpt.py's body), twin/gscan.py, twin/precision_check.py and mutants/mutants.sh run inside the build with
-  build.sh's rights: the manifest names their bytes, and ALL OK holds for a commit whose build code the reader
-  trusts, as for build.sh itself; while one runs it can do anything build.sh can, so no check after it vouches for
-  what it did. Version 19's parts 1 and 2 ran the excerpt's code BEFORE its provenance check: the design check's
-  xswap, a committed excerpt that rewrote itself to OREV's text, appended `Print Universes "<sink>/x".` to the fresh
-  copy of Proofs.v and left a daemon that restored both after the compile, built ALL OK in a checkout and in a copy
-  made by the reader's protocol, its file written [M by the check: `~/.cache/lp-ai0c/v19/dcheck/build/e1/`]. Now,
-  where git sees OREV, the excerpt is compared with OREV's text before anything runs it (l.896-925:
-  `gen_loop_table.py --extract`, build code, reads OREV's `_oracle.py` and does not run the committed excerpt), so
-  xswap fails before its first line runs, the sink empty [M: this part's rows xswap and xswapreader]; each tree
-  program runs in a process group of its own and the build fails if a member outlives it (treerun, l.805-813; a
-  process that leaves its group is not seen, build code's own doing); where git does not see OREV the excerpt runs
-  unchecked, as build code, and the EXCEPT item says so.
-- **No command in the sources writes a file or moves the load path, and none runs.** The belts (Cd, Redirect,
-  Extraction, Extract, Universes, LoadPath, ML, besides version 17's), decl.pl with belt0, the option scan, errcite
-  and the cap_ form check run over the sources, and the belts, decl.pl's blanking, belt0's scans and an option scan
-  over h2/coq's three PS copies, all BEFORE stage 0's first coqc (l.1288-1593; brief §2.1): a file-writing command
-  in any of them is refused before it can run [M: part 1's rows puabs, cdabs, h2puabs, h2cdabs, the sink empty
-  after each; version 18's rows aRedirRel, aExtrRel, aSepExtr, aUnivRel, aCdabs, aLoadPath, aMLPath, now refused at
-  the belt, `v18rows/summary.txt`].
-- **Coq is the switch's, with no hidden input.** PATH's coqc and coqchk are the opam switch's bin/, with no
-  `coq_environment.txt` beside either, COQCORELIB the switch's lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT `no`
-  (l.249-263) [M: envtxt, envtxt_ctl]; no rc file: the token check (l.311-555) lexes build.sh and mutants.sh as zsh
-  does and refuses a coqc call whose first argument is not `-q`, a coqchk call of another form, any other Coq
-  executable in code and any in a here-document, and (version 19) the forms zsh reads otherwise: a `#` right after
-  `(` or `|`, a quote or `#` inside `(( ))`, `$'...'`, `$[ ]`, a continuation inside a word, a name spelled through
-  quotes or a backslash, a quoted string beginning with a name (part 1, B R18D-4), and (part 3, B R19D-2) a pattern
-  or brace word in command position that could name a Coq executable (`<dir>/co?c`, `co[q]c`, `coq(c|)`,
-  `co{q,q}c`) and a quoted word whose joined value holds a command line naming one (`zsh -fc 'coq''c x.v'`, `'cd .
-  && coqc x.v'`) [M: `~/.cache/lp-ai0c/v19/audit/qc/probes.new.out`, 106 probes run under zsh -f, no miss]; before
-  the rc test (l.561-566). NOT certified: a call through a variable, eval, another program's own string, or a
-  pattern word that is not in command position (an argument xargs or find -exec would run).
-- **Provenance by full id.** Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` and
-  `15c597379f72c298c59488cc7ef8217e8e9dcf60` (a checkout, or AI0C_GIT_DIR in a copy), h2.sha256 is checked against
-  H2REV's blobs (`git cat-file blob`, no filter), h2/coq's tree against H2REV's (`git diff` in a checkout, `git
-  diff-tree` with AI0C_REV), and oracle_excerpt.py against OREV's text before it runs; the log prints the
-  repository that answered; elsewhere the last line names each as an EXCEPT item (l.852-926).
-- **errcite reads dout's prose only.** Its start marker must lie inside Resumable's declaration, and the log prints
-  the region's first line and length [M: rows E, E_del]; moving the marker up within the declaration still passes,
-  shown only by the printed length.
+**What ALL OK certifies** (version 20; review 19, R19T-1 MEDIUM, R19T-2, R19T-3, R19C-1 LOW; brief §0-§3; the
+design check of part 1, B R20D-1 MEDIUM and B R20D-2..6 LOW, `~/.cache/lp-ai0c/v20/fix/dcheck_dispositions.md`)
+[R: build.sh at e39dddff084fc1cab9bbcbd7d86e46dedc284a85; M: the rows, `~/.cache/lp-ai0c/v20/build/plants/summary.txt`]. A last line `ALL OK`
+(or `ALL OK EXCEPT` the named items) certifies, under the threat model below and nothing more, that this run
+compiled and checked the content of the commit whose full id the log prints. Paths in this block without `~` are under
+`~/.cache/lp-ai0c/v20/build/` (part 1's), but those that begin `fix/` or `dcheck/`, under `~/.cache/lp-ai0c/v20/` (the fix
+part's and the design check of part 1's), and review 19's, under `~/.cache/lp-ai0c/review19/`.
 
-**The reader's protocol** (brief §1.6; B R19D-3, LOW, fixed in part 3). A build.sh that a transformed copy rewrote
-certifies nothing about itself: with `export-subst` on build.sh, a plain archive's build.sh prints `ALL OK` at once
-(part 1's row gsubbuild). So the reader makes the copy from a commit's BLOBS, or checks a copy against them, BEFORE
-running build.sh, with this script (`~/.cache/lp-ai0c/v19/build/reader.zsh`, sha256
-758e3fae020a7be88e8b20d34dcb4ee68371a39b74543e435b2f935240627f7e) [M: part 1's rows cleancheck (a plain archive
-passes the check mode), gsubcheck, gsubbuildcheck, gsubcommentcheck (refused by hash), gsubcopy, gsubbuildcopy
-(refused by attribute before anything is written); part 3's reader-protocol build of `941ee6a3`,
-`~/.cache/lp-ai0c/v19/build-reader-p3.out`, `ALL OK`, rc 0; the NOTE part's candidate `a4c5af06`: copy mode wrote its 297 files, check mode passed its plain `git archive`, rc 0 each, and both copies built, `~/.cache/lp-ai0c/v19/note/reader-copyB.out`, `reader-checkB.out`, `build-readerB.out`, `build-archiveB.out`; the snippet below is that file byte for byte, `cmp`]. Copy mode writes `docs/v27/spike/ai/ai0c` and `docs/v27/spike/h2` from
-the commit's blobs (`git ls-tree -r -z` and `git cat-file blob`, refusing any entry that is not a regular file and
-any git attribute in the commit); check mode compares a copy made otherwise (a `git archive`) file by file with `git
-hash-object --no-filters` and the mode; then the build runs with AI0C_GIT_DIR and AI0C_REV set. A CLONE is checked
-with the check mode on its own directory and built WITHOUT the two variables (build.sh refuses them in a checkout,
-where HEAD is the commit compared).
+*The threat model, a closed list* (build.sh's header, l.185-292):
+- **CERTIFIED OBJECT.** The content of the commit C whose full id the log prints (HEAD in a checkout, AI0C_REV in
+  a copy): the bytes of its blobs under `docs/v27/spike/ai/ai0c` and of `docs/v27/spike/h2/coq`'s Syntax.v, Values.v
+  and Interp.v. A reader reads C's NOTE.md, Check.v and build.sh: a malicious C is certified as what it is (its
+  build code, build.sh, mutants/mutants.sh and the tree's Python programs, runs with build.sh's rights, and the
+  co-located pins are LIMIT lines).
+- **ADVERSARY MAY CONTROL.** Every file of the copy or the checkout (bytes, mode, symbolic and hard links, extra
+  files); the index and the working tree against HEAD; git attributes; git config (system, global, repository,
+  worktree, included, environment); replace refs, grafts, alternates and every byte of the object store; every
+  environment variable (HOME, XDG_*, ZDOTDIR, COQ*, OCAML*, GIT_*, PERL*, PYTHON*, DYLD_*, PATH beyond the programs
+  the log prints, any other); rc files; the current directory.
+- **TRUSTED, NOT CHECKED** (the log prints each with its absolute path and its version or sha256): the OS and its
+  file system, with no process but the build's own writing to the build's files while it runs; /bin/zsh, started
+  with -f, and /etc/zshenv, which zsh reads before build.sh's first line (what it did is outside every check: `zsh
+  build.sh`, which reads the startup files, is outside the model, and the startup refusals are belts);
+  /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal command word of
+  build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the log's `tool` lines). Each is printed as
+  the file PATH finds, that file with every link resolved, and its sha256, and perl's and python3's own reports of
+  their path must be that file (version 20, fix part: B R20D-5). Nothing compares these: **the reader compares the
+  log's `trusted` and `tool` lines with their own installation**. The opam switch's coqc
+  and coqchk and Coq's standard library (stage 4b prints one sha256 over the library files the statements reach,
+  which nothing compares: a LIMIT); SHA-1's second-preimage resistance (git's object ids) and, where C's own author
+  is the adversary, its collision resistance beyond the attacks git's SHA1_DC detects; SHA-256's.
+- An attack that needs a TRUSTED capability is a question of this model, not a fault of the build.
+
+*What each check defeats, and its rows* (the table of build.sh's header):
+
+| check | the adversary's capability it defeats | rows |
+|---|---|---|
+| env -i: the build re-executes itself with PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, passed as zsh's NAME=VALUE arguments (version 20, fix part) and exported by build.sh (zsh sets HOME from the password database) | every environment variable, a program-steering one of any name included (PERL5OPT, PERL5LIB, PERLIO, read by every perl, the tie's included; DYLD_INSERT_LIBRARIES; GIT_*; COQ*, OCAML*) | cfgco, cfggiven (PERL5OPT=-MPlant, PERL5LIB, GIT_TRACE set; sinks empty); envperl19 (CONTRAST: version 19's build ran the plant); the design check's build C (a hostile environment, every sink empty) |
+| `#!/bin/zsh -f` | rc files ($ZDOTDIR/.zshenv, ~/.zshenv) | cfggiven (`./build.sh` under a ZDOTDIR whose .zshenv writes a sentinel: the sentinel empty); `fix/zd/` fflag (the same, the .zshenv also disabling exec) |
+| the rcs refusal, the function and alias refusal, the disabled-table refusal (version 20, fix part): BELTS | a zsh that read its startup files and left rcs set, a function, alias or disabled builtin, reserved word, alias, function or pattern character; a startup file that ran can switch each off (`zsh build.sh` is outside the model) | zdot-zsh (`zsh build.sh` refused at the first line); `fix/zd/`: rcs refused, disable (`unsetopt rcs; disable exec`) refused at the disabled-table check, unset (`unsetopt rcs`) PASSED (the LIMIT) |
+| THE TIE: walk.pl re-hashes every object in perl and walks the trees itself, refusing a tree entry name that holds a control character (version 20, fix part); h2/coq's tree read at its exact path (treeat); git hash-object (SHA1_DC) and git ls-tree -r -z as belts | the object store (a forged sub-tree, tree below ai0c, H2REV or OREV tree, blob the tie reads, commit, root tree), replace refs, grafts, alternates, a promisor's objects, every git read path; a name whose new-line character would read as two records (the digest's, the T lines') | gforge, gforgeco, gforgedeep, gforgeh2, gforgeorev, gforgeblobh2, gforgecommit (+ perl by name), gforgeroot (+ perl by name); readerforge (copy and check); `fix/rows/`: gnlname (the design check's C: the reader's digest mode and the tie in given mode refuse it; version 20 part 1's reader printed the digest of a copy whose Proofs.v is no blob of C), gnlh2 (its C2: refused by the tie), treeat's unit test |
+| the manifest compared with the walk | the copy's or checkout's bytes and modes, a file missing or extra, index and working tree, an attribute that rewrites bytes | gforgeblob (a forged blob read from disk); version 19's gsub, gsubcomment, gident, geol, gdirty, gstaged, wrongrev, ghard, gD |
+| no symbolic link | a link among the files read or the directories that hold them | version 19's sym, gsym, symdir, symh2 |
+| git check-attr -a (a belt) | an attribute on a file read, named | version 19's gattr, gident |
+| git's configuration: GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, -c core.fsmonitor=false on every git command, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat; no git ls-files, diff, diff-tree or show | a repository config that makes a git command run a program or change its output | gcfgfsmon, gcfgtextconv, gcfgfilter, gcfgquote (builds cfgco and cfggiven, ALL OK, sinks empty; cfgcontrast: version 19's commands ran them); gcfglazy (refused, sink empty; its contrast ran the program); the design check of part 1's build C on 373f8319, whose git commands and git environment X keeps (`dcheck/build/build-C.typescript`: every hook and hook.<n>.command, pager.<cmd>, core.pager, include and includeIf of core.fsmonitor, credential, ssh, askpass, gpg, editor and diff.external programs, alternateRefsCommand, upload-pack hooks, a promisor's upload-pack, trace2, aliases, a replace ref, grafts, shallow, info/attributes, core.attributesFile, under a pty: ALL OK, every sink empty; its port to X, row gcfgall, was NOT RUN: §1's "OPEN") |
+| the trusted lines (version 20, fix part): each trusted program the file PATH finds, resolved, with its sha256; perl's $^X and python3's sys.executable that file (the same device and inode); a tool line per program with its sha256 | a PATH wrapper perl or python3 whose own report named the real program | `fix/pathx/`: a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted |
+| PATH's coqc and coqchk the switch's bin/, version 8.18.0, -where the switch's lib/coq; no coq_environment.txt, COQCORELIB, COQ_NATIVE_COMPILER_DEFAULT | a Coq that PATH or its own files redirect | envtxt (the environment file); the bin and -where checks: no row of their own [R] |
+| HOME the password database's (a belt) | a HOME zsh did not set (env -i passes none) | [R] |
+| stage 4a's Locate Library: every AI0c library the fresh directory's file, every PS one the fresh PS directory's | a library loaded from another directory, a stale or committed .vo | D, D3 |
+| the fresh directory, cpok, bytesok, the end re-hash | a file changed after it was hashed; a stale or committed .vo | D, D3; version 19's xswap |
+| treerun's process groups | a tree program's daemon | xdaemon |
+| the source belts, decl.pl, the option scan, errcite and the cap_ form check, before stage 0 | a file-writing or load-path command in a source | puabs, cdabs, h2puabs |
+| the token check | a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own code) | qb1-qb3, qhole; the 323 probes of version 20, part 1, the design check's 61 and the fix part's 54 (`fix/qc/probes.summary.txt`) |
+| -q, the empty XDG directories, the rc test | Coq's rc files | rcq |
+| the provenance checks: h2.sha256 against H2REV's re-hashed blobs, h2/coq's tree object (treeat), the oracle excerpt extracted from OREV's re-hashed blob before anything runs it | a copy of h2/coq or of the oracle that is not the named commits' | gforgeh2, gforgeorev, gforgeblobh2, gnlh2; xswap, noh2 |
+
+*The tie, in perl* (brief §1; review 19, R19T-1 MEDIUM). Version 19 compared the manifest with `git ls-tree -r -z`
+and read H2REV's blobs and OREV's `_oracle.py` with `git cat-file blob <rev>:<path>` and `git show`: git checks
+the hash of a commit and of its root tree when it reads them, not of the sub-trees on the way, so a store whose
+object for ai0c's tree held another tree's bytes built `ALL OK` under the genuine 431c597e with a Proofs.v that is
+not its blob, in a copy the reader's protocol made [M: review 19's `trust/forge/build-F2.out`, reproduced on
+431c597e by this part, `repro/build-F2-431c597e.out`: `ALL OK`, rc 0, the log review 19's but for its time line;
+the same store's ai0c tree, re-hashed in perl, gives 19192831, not 8e8c015e, `STATE.txt` step 2; version 20's build.sh,
+gen_loop_table.py and mutants.sh in that forged copy, against the same store, `FAIL: the tie: REV 431c597e...` naming
+8e8c015e, `repro/build-F2-v20.out`]. Version 20's
+walk.pl (build.sh l.1091-1203, run by tiewalk and tiecross l.1205-1232) reads every object with `git cat-file <type> <id>`, re-hashes it (the SHA-1 of
+"<type> <length>\0" and the raw bytes must be its id; a belt: `git hash-object --no-filters --literally` over the
+same bytes must agree, git's SHA1_DC refusing a known collision attack's blocks), parses the commit's tree line and
+every tree's entries itself, and walks from C's root to all of ai0c and to h2/coq's three files, from H2REV's root
+to its three files and from OREV's root to `scripts/tools/_oracle.py`, reading and re-hashing the four blobs it hands
+to the build. The manifest (the bytes read and compiled here, hashed here) is compared with that walk; `git ls-tree
+-r -z` must print it byte for byte (a belt); h2.sha256 must be H2REV's three blobs' sha256 and C's h2/coq the same
+tree object as H2REV's; the oracle excerpt is extracted from the re-hashed `_oracle.py` and compared before anything
+runs it. The log prints the objects verified per commit (e39dddff084fc1cab9bbcbd7d86e46dedc284a85 11 objects; f4f50725d8850e05f08fce10f4bb0afb6a3d4592 10 objects; 15c597379f72c298c59488cc7ef8217e8e9dcf60 5 objects). Version 20, fix part (the design check of
+part 1, B R20D-1 MEDIUM, B R20D-2 LOW): walk.pl refuses a tree entry name that holds a control character (a byte
+below 0x20, or 0x7f). Before, a name holding a new-line character read as two records in walk.txt, the digest's
+text: the check's commit C, whose ai0c tree names `NOTE.md\n100644 blob 5512bc57…\t<path>/Proofs.v`, made version 20
+part 1's reader print the digest 12cd745b… of a copy whose Proofs.v is no blob of C, and a none-mode build of that
+copy ended `ALL OK EXCEPT` naming it [M: `dcheck/build/build-A.out`; `fix/rows/digest/digest.out`]. It also read as a
+second T line, so the check's C2 printed a false `the same tree object` for h2/coq [M: `dcheck/build/build-B.out`].
+Now the reader's digest mode refuses C and C2, and the build's tie refuses both in given mode, each naming the tree
+[M: `fix/rows/digest/digest.out`, `fix/rows/gnlname/build.out`, `fix/rows/gnlh2/build.out`]. h2/coq's tree is read
+at its exact path (`treeat`) [M: `fix/rows/treeat/treeat.out`]. So git is a byte source only: no git read path,
+no object in the store and no config is trusted; after the tie, config can only make a git command fail (a refusal)
+or run a program, which no git command run here does (rows gcfgfsmon, gcfgtextconv, gcfgfilter, gcfgquote,
+gcfglazy, each sink empty).
+
+*The environment and the shell* (brief §3.1, §3.2). build.sh's first line is `#!/bin/zsh -f`, which keeps zsh's
+startup files from running: that, not a check, is the defence. A zsh that read its startup files and left rcs set is
+refused at the first line, and so is any function or alias but zsh's two defaults (R19T-2: row zdot) and, version 20's
+fix part, any disabled builtin, reserved word, alias, function or pattern character; these are BELTS, which a
+startup file that ran can switch off (B R20D-4: a .zshenv that unsets rcs passes them, `fix/zd/` unset), and `zsh
+build.sh` is outside the model. It then re-executes itself under `/usr/bin/env -i` with PATH, TMPDIR, AI0C_GIT_DIR,
+AI0C_REV and PDFTEX_WEB alone, passed as zsh's NAME=VALUE arguments and exported by build.sh (version 20, fix part:
+they were env's arguments, where env takes the first word without `=` as its command, which the token check could
+not see; zsh sets HOME from the password database), so no variable of any name steers perl (PERL5OPT, PERL5LIB, PERLIO:
+row envperl19, version 19's build ran a planted module in its perl calls), the dynamic loader, git or coqc. git runs
+with GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null (R19T-3), GIT_NO_REPLACE_OBJECTS=1, GIT_NO_LAZY_FETCH=1
+(git 2.55 honours it for cat-file [M: `s/exp/lazytest.zsh`]), GIT_PAGER=cat and `-c core.fsmonitor=false` on every
+command (version 19's check-attr, ls-files, diff and diff-tree ran core.fsmonitor's program, and its git diff a
+tracked h2/coq file's clean filter [M: `s/exp/cfgtest.zsh`; rows cfgco's contrasts]); version 20 runs no ls-files,
+diff, diff-tree or show.
+
+*The token check* (brief §3.3; review 19, R19C-1 LOW; it replaces version 19's "over words as zsh joins and expands
+them" and its list of what the check cannot see). qcheck.pl (build.sh l.581-1015) also refuses every word in command position that is not a
+literal once its quotes and backslashes are removed (no `$`, backtick, unquoted pattern, brace, tilde, `#`, `!` or
+leading `=`), unless it is a plain `$NAME` on an allow-list of build.sh's variables, which is EMPTY; every assignment
+to zsh's tables of functions, aliases, commands or builtins; and the commands alias, unalias, hash, unhash, enable,
+disable, functions, unfunction, autoload, zmodload, eval, source, `.`, emulate, setopt, unsetopt, sched, zle and
+bindkey. The log prints the allow-list, the number of allow-listed non-literal command words (0) and the literal
+command words' count (1219). On 323 probes (version 18's 54, version 19's audit's 106 and part 1's 88, review
+19 closure's 25 with m02, m13, m14, m15, m17 and m19, version 20's 50) it misses none, where version 19's missed 38
+[M: `qc/probes.out`]; row qhole is refused at the token check, the rc sink empty. Version 20, fix part (the design
+check of part 1, B R20D-3 LOW): part 1's check missed 24 of that check's 61 probes [M: `dcheck/build/qp/`]: a leading
+redirection (`2>&1 cmd`, whose `1` it read as a command word), `f() cmd`, exec and command with options or `--`, the
+parameter flag e, and env, nice and nohup with `--`, `-u NAME` or `-i`. Now a redirection and its target are skipped
+before a command word; `name() ` opens command position; exec, command, builtin, nohup, nice and env (each also by a
+path) open it after their own options, every reading of an option's argument taken; `env -S`, `env -P`, the flag e and
+glob qualifiers e and + are refused. On every set above it still misses none, on the check's 61 one (r113, a trap's
+string), on the fix part's 54 none [M: `fix/qc/probes.summary.txt`]. NOT certified: a string another program or the
+shell runs as code (eval's, which it refuses, trap's, `zsh -c`'s, a pipe into zsh), read only for a Coq executable's
+name in its value; a command another program runs from its arguments other than those above (xargs, find -exec,
+perl's exec, sudo, timeout); a literal command word naming a file the script made. The check guards build.sh's own
+edits, not a build.sh written to evade it: build.sh is the certified commit's own code.
+
+*What else ALL OK rests on, unchanged since version 19:* no symbolic link among the files read or the directories
+that hold them; the fresh directory, each copy hashed before and after its compile, bytesok after the tree's
+programs and the end re-hash; treerun's process groups; the source belts, decl.pl, the option scan, errcite and the
+cap_ form check before stage 0's first coqc; the rc test, -q and the empty XDG directories; no coq_environment.txt,
+COQCORELIB and COQ_NATIVE_COMPILER_DEFAULT; git check-attr -a (a belt).
+
+**The reader's protocol** (brief §1.3). A build.sh that a transformed copy rewrote certifies nothing about itself,
+and a copy made through git's unverified read path holds what a forged store says. So the reader makes the copy
+from a commit's blobs, or checks a copy against them, with this script, which walks the commit's objects in perl
+(the same walk.pl, byte for byte, with the fix part's name refusal) before it writes or checks anything and re-hashes
+every file it wrote or found (`~/.cache/lp-ai0c/v20/build/reader.zsh`, sha256 84fcaf52a752e67167185238bb2be06881c3045a9e915dbf3a78c7b96cd95815; part 1's, without the name
+refusal, is kept as `reader.part1.zsh`; the block below is the new file byte for byte, `cmp` [M: the fenced block of this file, extracted, `cmp`-equal to it: `~/.cache/lp-ai0c/v20/build/note_s5.cmp.txt`]). Tested
+[M] with this file (`~/.cache/lp-ai0c/v20/fix/final/`): copy mode of e39dddff084fc1cab9bbcbd7d86e46dedc284a85 from the main repository, built
+`ALL OK` (`~/.cache/lp-ai0c/v20/build-reader-fix.out`); check mode on a plain `git archive` of e39dddff084fc1cab9bbcbd7d86e46dedc284a85
+(`final/reader-check-archive.out`); digest mode printing e39dddff084fc1cab9bbcbd7d86e46dedc284a85's manifest digest 158bd6b3f71e512f3a069c80d2ff196f4fd4fa379f7a6d64b4581d466d7e8d28, the digest the
+worktree build prints (`final/reader-digest.out`); digest mode refusing the design check's C and C2, a name holding a
+new-line character (`fix/rows/digest/digest.out`); row readerforge (part 1's, `plants/gforge/`'s store): copy and check
+refused before writing or checking, naming the forged tree (`final/readerforge.out`). Part 1 tested its reader
+(the same text but the refusal) on review 19's honest `F.git` and on `plants/F.git` (`~/.cache/lp-ai0c/v20/build/`). Then:
+`cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir> AI0C_REV=<commit> zsh -f ./build.sh`. A CLONE is
+checked with the check mode on its own directory and built WITHOUT the two variables (build.sh refuses them in a
+checkout, where HEAD is the commit compared); a none-mode build's EXCEPT item names the digest, which `zsh -f
+reader.zsh digest <git-dir> <commit>` prints for a commit.
 
 ```zsh
 #!/bin/zsh -f
-# The reader's protocol (AI-0c part 1, NOTE.md §5, version 19): the copy that build.sh certifies is made from a
+# The reader's protocol (AI-0c part 1, NOTE.md §5, version 20; its fix part's walk.pl refuses a tree entry name that
+# holds a control character, so that the digest's records are one per line: the design check's R20D-1): the copy that
+# build.sh certifies is made from a
 # commit's BLOBS, or checked against them, BEFORE build.sh runs; never trust a `git archive` or a checkout as it
 # comes, since .gitattributes rewrites their bytes (export-subst, ident, eol, text, filter, working-tree-encoding),
-# build.sh's own included, and a build.sh so rewritten certifies nothing about itself.
-#   reader.zsh copy  <git-dir> <commit, 40 hex> <new directory>  write docs/v27/spike/ai/ai0c and docs/v27/spike/h2
-#                                                                from the commit's blobs (git ls-tree -r -z, git
-#                                                                cat-file blob), refusing a link or a submodule
-#   reader.zsh check <git-dir> <commit, 40 hex> <directory>      check a copy made otherwise (a git archive): every
-#                                                                file is the commit's blob (git hash-object
-#                                                                --no-filters), its mode the commit's, no link, no
-#                                                                file the commit does not hold
-# Both refuse any git attribute on those paths in the commit (git check-attr --source), and on success print the
-# build command, which names the commit: cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir>
-# AI0C_REV=<commit> ./build.sh
+# build.sh's own included, and a build.sh so rewritten certifies nothing about itself; and never trust git's object
+# store: every object on the way is read with git cat-file and re-hashed here in perl, and the trees are walked in
+# perl over those bytes (version 19's protocol read git ls-tree and git cat-file blob <id>, which a forged sub-tree
+# in the store rewrote: review 19's R19T-1).
+#   zsh -f reader.zsh copy   <git-dir> <commit, 40 hex> <new directory>   write docs/v27/spike/ai/ai0c and
+#       docs/v27/spike/h2 from the commit's blobs once every object on the way and every blob is re-hashed (a link,
+#       a submodule or an attribute refused before anything is written), then check what was written
+#   zsh -f reader.zsh check  <git-dir> <commit, 40 hex> <directory>       check a copy made otherwise (a git archive):
+#       every file is the commit's blob (hashed here in perl) with the commit's mode, no link, no other file
+#   zsh -f reader.zsh digest <git-dir> <commit, 40 hex>                   print the digest build.sh prints for that
+#       commit's manifest (the sha256 over the entries of docs/v27/spike/ai/ai0c and h2/coq's three files, each as
+#       git ls-tree -r writes it), from the same walk
+# copy and check refuse any git attribute on those paths in the commit (git check-attr --source, a belt) and on success
+# print the build command, which names the commit: cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir>
+# AI0C_REV=<commit> zsh -f ./build.sh. Like build.sh, the protocol refuses a zsh that read its startup files,
+# re-executes itself under /usr/bin/env -i with PATH and TMPDIR alone, and runs git with no system or global config,
+# no replace ref, no fetch of a missing object, no pager and -c core.fsmonitor=false.
+[[ -o rcs ]] && { print -r -- "reader: zsh read its startup files: run it as zsh -f reader.zsh"; exit 2 }
+if [[ ${1:-} != --env-clean ]]; then
+  ea=(); for k in PATH TMPDIR; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
+  exec /usr/bin/env -i $ea /bin/zsh -f ${0:a} --env-clean "$@"
+fi
+shift
 set -eu
-(( $# == 4 )) || { print -r -- "usage: reader.zsh copy|check <git-dir> <commit> <directory>"; exit 2 }
-mode=$1 G=${2:A} R=$3 D=${4:A}
-[[ $mode == (copy|check) ]] || { print -r -- "reader: the mode is copy or check"; exit 2 }
+eok=(PATH TMPDIR HOME LOGNAME OLDPWD PWD SHLVL)
+enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|eok})
+(( ${#ebad} == 0 )) || { print -r -- "reader: the environment holds ${#ebad} other variables: run it without --env-clean"; exit 2 }
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_PAGER=cat
+mode=${1:-}
+[[ ( $mode == (copy|check) && $# == 4 ) || ( $mode == digest && $# == 3 ) ]] \
+  || { print -r -- "usage: zsh -f reader.zsh copy|check <git-dir> <commit> <directory>, or digest <git-dir> <commit>"; exit 2 }
+G=${2:A} R=$3
 [[ ${#R} == 40 && $R != *[^0-9a-f]* ]] || { print -r -- "reader: the commit must be a full 40-hex id"; exit 1 }
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_REPLACE_REF_BASE
-export GIT_NO_REPLACE_OBJECTS=1
-g() { git --git-dir=$G "$@" }
+g() { git -c core.fsmonitor=false --git-dir=$G "$@" }
 [[ $(g rev-parse --verify --quiet "$R^{commit}") == $R ]] || { print -r -- "reader: $G holds no commit $R"; exit 1 }
-P=(docs/v27/spike/ai/ai0c docs/v27/spike/h2)
 T=$(mktemp -d); trap 'rm -rf $T' EXIT
-g ls-tree -r -z --full-tree $R -- $P > $T/tree.z
-# 1. the commit's entries: regular files only (100644, 100755); a link (120000) or a submodule (160000) is refused
-perl -0ne 'chomp; my ($m, $t, $id, $p) = /\A([0-7]{6}) ([a-z]+) ([0-9a-f]{40})\t(.+)\z/s or die "reader: an ls-tree record of an unexpected form\n";
-  ($t eq "blob" && ($m eq "100644" || $m eq "100755")) or die "reader: in the commit, $p is mode $m ($t), not a regular file: refused\n";
-  ($p !~ m{(?:\A|/)\.\.?(?:/|\z)} && $p !~ m{\A/}) or die "reader: an unsafe path $p\n";
-  print "$m $id $p\n"' $T/tree.z > $T/tree.txt
-n=$(grep -c . $T/tree.txt); (( n > 0 )) || { print -r -- "reader: the commit holds nothing under ${P[*]}"; exit 1 }
-# 2. no git attribute on any of them, in the commit's .gitattributes files, $G/info/attributes or the configured
-#    ones (copy mode: before anything is written; check mode: after the bytes, so that a rewritten file is named)
-attrs() {
-  cut -d' ' -f3- $T/tree.txt | tr '\n' '\0' > $T/paths.z
-  a=$(g check-attr --source=$R -a -z --stdin < $T/paths.z | tr '\0' ' ')
+cat > $T/walk.pl <<'PERL'
+use strict; use warnings; use Digest::SHA ();
+# walk.pl <out dir> <copy dir, or -> <label> <commit id> <spec>... -- <git command>...: THE TIE, in perl. git is a
+# byte source only: every object is read with `git cat-file <type> <id>` (its raw bytes, no filter, no textconv) and
+# re-hashed here, the SHA-1 of "<type> <length>\0" and the bytes, which must be its id (and, a belt, git hash-object
+# --no-filters --literally over the same bytes must agree: git's SHA-1, SHA1_DC where git is built with it, refuses a
+# known collision attack's blocks); the commit's tree line and every tree's entries are parsed here from those bytes
+# (git's tree format, "<mode> <name>\0<20-byte id>": the modes 100644, 100755, 120000, 160000 and 40000 only, names
+# neither empty, ".", "..", ".git" nor holding "/" or (version 20, fix part: the design check's R20D-1) a control
+# character, a byte below 0x20 or 0x7f, sorted as git sorts them, none twice). A spec is d:<path> (a
+# directory: every tree under it read, every entry listed), f:<path> (a file: its entry), x:<path> (a file whose
+# blob is read, re-hashed and written to <copy dir>/<path>) or D:<path> (a directory whose every blob is so
+# written). Prints "W <label> <commit> <root tree>", "T <tree id> <path>" per tree read, "B <blob id> <path>" per
+# blob read, "E <mode> <type> <id> <path>" per entry listed, then "N <label> <objects> <trees> <blobs> <objects git
+# hash-object agreed on>"; writes <out dir>/walk.z, the entries as `git ls-tree -r -z --full-tree <commit> -- <the
+# specs' paths>` prints them (tree order), <out dir>/walk.txt, the same with a newline for each NUL, and <out
+# dir>/paths.z, their paths alone. A refusal prints "X <why, naming the object id>" and exits 1, before anything is
+# written to the copy directory (every blob is read and re-hashed first); a usage error exits 2.
+my ($out, $cdir, $label, $cid, @a) = @ARGV;
+my $i = 0; $i++ while $i < @a && $a[$i] ne '--';
+(defined $cid && $cid =~ /\A[0-9a-f]{40}\z/ && $i < @a && $i > 0 && $i < $#a && -d $out) or exit 2;
+my @spec = @a[0 .. $i - 1]; my @git = @a[$i + 1 .. $#a];
+my (%want, %on, @wl);   # %want: path => d, f, x or D; %on: every directory on the way to one
+for (@spec) {
+  my ($k, $p) = /\A([dfxD]):([^\/\0].*)\z/s or exit 2;
+  ($p !~ m{(?:\A|/)\.\.?(?:/|\z)} && $p !~ m{//|/\z}) or exit 2;
+  exists $want{$p} and exit 2; $want{$p} = $k; push @wl, $p;
+  my $q = $p; while ($q =~ s{/[^/]+\z}{}) { $on{$q} = 1 }
+}
+(grep { /[xD]/ } values %want) and ($cdir ne '-' && -d $cdir || exit 2);
+my ($nt, $nb, $ndc, @E, @rec, @xb, %found) = (0, 0, 0);
+sub refuse { print "X $_[0]\n"; exit 1 }
+sub obj {   # ($type, $id, $what): the object's bytes, re-hashed
+  my ($t, $id, $what) = @_;
+  open(my $h, '-|', @git, 'cat-file', $t, $id) or refuse("git cat-file $t $id could not run ($what)");
+  binmode $h; local $/; my $b = <$h>; $b = '' unless defined $b;
+  close $h or refuse("git cat-file $t $id failed (rc " . ($? >> 8) . "): the store gives no $t $id ($what)");
+  my $h1 = Digest::SHA::sha1_hex("$t " . length($b) . "\0" . $b);
+  $h1 eq $id or refuse("the $t object $id ($what) is not the bytes of $id: they hash to $h1 (a forged or corrupt object in the store)");
+  # a belt (brief §1.4): git's own SHA-1, SHA1_DC where git is built with it (the log prints its build options), which
+  # refuses bytes holding a known SHA-1 collision attack's blocks, must give the same id
+  open my $o, '>:raw', "$out/obj" or refuse("cannot write $out/obj"); print $o $b; close $o or refuse("cannot write $out/obj");
+  open(my $g, '-|', @git, 'hash-object', '--no-filters', '--literally', '-t', $t, "$out/obj") or refuse("git hash-object could not run ($what)");
+  my $h2 = do { local $/; <$g> }; $h2 = '' unless defined $h2; $h2 =~ s{\n\z}{};
+  close $g && $h2 eq $id or refuse("git hash-object --no-filters --literally -t $t gives " . ($h2 eq '' ? 'no id' : $h2) . " (rc " . ($? >> 8) . ") for the bytes of $id ($what): git's SHA-1 (SHA1_DC refuses a collision attack's blocks) does not agree");
+  $ndc++;
+  return $b;
+}
+sub tree {   # ($id, $path): the tree's entries [mode, name, id], each tree re-hashed and parsed
+  my ($tid, $path) = @_; my $w = $path eq '' ? 'the root' : $path;
+  my $b = obj('tree', $tid, "$label tree $w"); $nt++;
+  print "T $tid ", ($path eq '' ? '.' : $path), "\n";
+  my (@e, $prev, %nm); my $at = 0; pos($b) = 0;
+  while ($at < length $b) {
+    $b =~ /\G(100644|100755|120000|160000|40000) ([^\0\/]+)\0(.{20})/gcs
+      or refuse("the tree $tid ($label, $w) is not in git's tree format at byte $at (a mode other than 100644, 100755, 120000, 160000 or 40000, an empty name or one holding /, or no NUL)");
+    my ($m, $n, $id) = ($1, $2, unpack('H*', $3)); $at = pos($b);
+    ($n ne '.' && $n ne '..' && lc($n) ne '.git') or refuse("the tree $tid ($label, $w) holds the name '$n'");
+    # version 20, fix part (the design check's R20D-1 MEDIUM): walk.txt, the digest's text, and the walk's "T" and "E"
+    # lines hold one record per line, so a name holding a new-line character (or any control character) could read as
+    # two records: a commit whose tree held "NOTE.md\n100644 blob <id>\t<path>/Proofs.v" printed the digest of a copy
+    # whose Proofs.v was not its blob
+    if ($n =~ /[\x00-\x1f\x7f]/) { (my $e = $n) =~ s/([\x00-\x1f\x7f\\])/sprintf('\\x%02x', ord $1)/ge; refuse("the tree $tid ($label, $w) holds a name with a control character (a byte below 0x20, or 0x7f): '$e'") }
+    my $k = $m eq '40000' ? "$n/" : $n;
+    (!$nm{$n}++ && (!defined $prev || ($prev cmp $k) < 0)) or refuse("the tree $tid ($label, $w): its entries are not in git's order, or a name repeats ($n)");
+    $prev = $k; push @e, [$m, $n, $id];
+  }
+  return @e;
+}
+sub visit {   # ($tree id, its path, the spec it lies in or '')
+  my ($tid, $path, $in) = @_;
+  for my $e (tree($tid, $path)) {
+    my ($m, $n, $id) = @$e; my $p = $path eq '' ? $n : "$path/$n";
+    my $k = $in || $want{$p} || '';
+    $found{$p} = 1 if !$in && exists $want{$p};
+    if ($k eq 'd' || $k eq 'D') {
+      if ($m eq '40000') { visit($id, $p, $k); next }
+      $in or refuse("$p in $label $cid is mode $m, not a directory (40000)");
+    } elsif ($k eq 'f' || $k eq 'x') {
+      ($m eq '100644' || $m eq '100755') or refuse("$p in $label $cid is mode $m, not a regular file (100644 or 100755)" . ($m eq '40000' ? ': a directory where a file is expected' : ''));
+    } elsif ($on{$p}) {
+      $m eq '40000' or refuse("$p in $label $cid is mode $m, not a directory (40000), on the way to " . join(', ', grep { index($_, "$p/") == 0 } @wl));
+      visit($id, $p, ''); next;
+    } else { next }
+    my $ty = $m eq '160000' ? 'commit' : $m eq '40000' ? 'tree' : 'blob';
+    push @E, "$m $ty $id $p"; push @rec, "$m $ty $id\t$p";
+    push @xb, [$m, $id, $p] if $k eq 'x' || $k eq 'D';
+  }
+}
+my $cb = obj('commit', $cid, "$label commit");
+$cb =~ /\Atree ([0-9a-f]{40})\n/ or refuse("the commit $cid ($label) does not begin with a tree line");
+my $root = $1;
+print "W $label $cid $root\n";
+visit($root, '', '');
+for my $p (@wl) { $found{$p} or refuse("no $p in $label ${cid}'s tree $root") }
+for (@xb) { my ($m) = @$_; ($m eq '100644' || $m eq '100755') or refuse("$_->[2] in $label $cid is mode $m, not a regular file (100644 or 100755): nothing is written") }
+my @bytes;
+for (@xb) { my ($m, $id, $p) = @$_; push @bytes, [obj('blob', $id, "$label blob $p"), $m, $p]; $nb++; print "B $id $p\n" }
+for (@bytes) {   # every blob verified: now the copy is written
+  my ($b, $m, $p) = @$_; my $f = "$cdir/$p"; my $d = $f; $d =~ s{/[^/]+\z}{};
+  my $q = ''; for my $c (split m{/}, substr($d, length($cdir) + 1)) { $q .= "/$c"; my $dd = "$cdir$q"; -d $dd or mkdir $dd or refuse("cannot make $dd") }
+  -e $f || -l $f and refuse("$f exists already");
+  open my $o, '>:raw', $f or refuse("cannot write $f"); print $o $b; close $o or refuse("cannot write $f");
+  chmod($m eq '100755' ? 0755 : 0644, $f) or refuse("cannot chmod $f");
+}
+for ([ 'walk.z', "\0", @rec ], [ 'walk.txt', "\n", @rec ], [ 'paths.z', "\0", map { (split /\t/, $_, 2)[1] } @rec ]) {
+  my ($fn, $t, @l) = @$_; open my $o, '>:raw', "$out/$fn" or exit 2; print $o map { "$_$t" } @l; close $o or exit 2;
+}
+print "E $_\n" for @E;
+unlink "$out/obj";
+print "N $label ", 1 + $nt + $nb, " $nt $nb $ndc\n";
+exit 0;
+PERL
+cat > $T/check.pl <<'PERL'
+use strict; use warnings; use Digest::SHA (); use Fcntl;
+# check.pl <directory> <walk.z> <root>...: every directory from <directory> down to each root is a directory, not a
+# link; every file under each root (as lstat sees it: links, FIFOs and the like included) is one of walk.z's
+# entries, and every entry is a regular file here whose bytes are its blob (the SHA-1 of "blob <length>\0" and the
+# bytes) and whose mode is its mode (100755 where the owner may execute); prints each difference and exits 1
+my ($D, $wz, @roots) = @ARGV;
+open my $z, '<:raw', $wz or exit 2; my $s = do { local $/; <$z> }; close $z; $s = '' unless defined $s;
+my (%want, %here); my $bad = 0;
+for my $r (split /\0/, $s) {
+  my ($m, $t, $id, $p) = $r =~ /\A([0-7]{6}) ([a-z]+) ([0-9a-f]{40})\t(.+)\z/s or do { print "reader: a walk record of an unexpected form\n"; exit 1 };
+  ($t eq 'blob' && ($m eq '100644' || $m eq '100755')) or do { print "reader: in the commit, $p is mode $m ($t), not a regular file: refused\n"; $bad = 1; next };
+  $want{$p} = [$m, $id];
+}
+for my $r (@roots) {
+  my $q = ''; for my $c (split m{/}, $r) { $q .= ($q eq '' ? '' : '/') . $c; my @st = lstat "$D/$q";
+    (@st && -d _ && !-l "$D/$q") or do { print "reader: $q is not a directory here (missing, or a link)\n"; $bad = 1; last } }
+}
+sub tour { my ($rel, $abs) = @_; my @st = lstat $abs or return;
+  if (-l _) { $here{$rel} = 'symbolic link' } elsif (-d _) { opendir my $dh, $abs or die "$abs\n"; tour("$rel/$_", "$abs/$_") for sort grep { $_ ne '.' && $_ ne '..' } readdir $dh; closedir $dh }
+  else { $here{$rel} = -f _ ? 'file' : 'special file' } }
+tour($_, "$D/$_") for @roots;
+for my $p (sort keys %here) { exists $want{$p} or do { print "reader: $p is here, not in the commit\n"; $bad = 1 } }
+for my $p (sort keys %want) {
+  my ($m, $id) = @{$want{$p}}; my $k = $here{$p} // 'missing';
+  $k eq 'file' or do { print "reader: $p is " . ($k eq 'missing' ? 'not here' : "a $k here, not a regular file") . "\n"; $bad = 1; next };
+  sysopen my $h, "$D/$p", O_RDONLY | O_NOFOLLOW or do { print "reader: cannot open $p\n"; $bad = 1; next };
+  my @st = stat $h; binmode $h; my $b = do { local $/; <$h> }; $b = '' unless defined $b; close $h;
+  my $hb = Digest::SHA::sha1_hex("blob " . length($b) . "\0" . $b);
+  $hb eq $id or do { print "reader: $p is blob $hb here, $id in the commit\n"; $bad = 1 };
+  my $hm = ($st[2] & 0100) ? '100755' : '100644';
+  $hm eq $m or do { print "reader: $p has mode $hm here, $m in the commit\n"; $bad = 1 };
+}
+exit $bad;
+PERL
+P=(docs/v27/spike/ai/ai0c docs/v27/spike/h2) PH=docs/v27/spike/h2/coq
+walk() {  # $1 = the copy directory or -, then walk.pl's specs: the tie, in perl (nothing is written on a refusal)
+  local x=$1; shift
+  if ! perl $T/walk.pl $T $x reader $R "$@" -- git -c core.fsmonitor=false --git-dir=$G > $T/walk.out 2>&1; then
+    grep '^X ' $T/walk.out | head -4; grep -q '^X ' $T/walk.out || tail -3 $T/walk.out
+    print -r -- "reader: refused: an object of $R on the way is not the object its id names (re-hashed in perl), or the commit holds what the build cannot read; nothing was written"; exit 1
+  fi
+  nl=(${=${(M)${(f)"$(<$T/walk.out)"}:#N reader *}#N reader })
+}
+if [[ $mode == digest ]]; then
+  walk - d:${P[1]} f:$PH/Syntax.v f:$PH/Values.v f:$PH/Interp.v
+  print -r -- "reader: $R's manifest digest is $(perl -MDigest::SHA -e 'open my $h, "<:raw", $ARGV[0] or exit 2; local $/; print Digest::SHA::sha256_hex(<$h>)' $T/walk.txt) (${nl[1]} objects re-hashed in perl)"
+  exit 0
+fi
+D=${4:A}
+attrs() {  # no git attribute on any of the commit's files there (a belt; git reads the .gitattributes files itself)
+  local a; a=$(g check-attr --source=$R -a -z --stdin < $T/paths.z | tr '\0' ' ')
   [[ -z $a ]] || { print -r -- "reader: a git attribute applies in $R: $a"; print -r -- "reader: refused (an attribute may rewrite a checkout's or an archive's bytes, build.sh's included)"; exit 1 }
 }
-[[ $mode == copy ]] && attrs
 if [[ $mode == copy ]]; then
-  [[ ! -e $D ]] || { print -r -- "reader: $D exists (copy writes a new directory)"; exit 1 }
+  [[ ! -e $D && ! -L $D ]] || { print -r -- "reader: $D exists (copy writes a new directory)"; exit 1 }
+  walk - d:${P[1]} d:${P[2]}   # every object re-hashed and every entry a regular file, before anything is written
+  attrs
   mkdir -p $D
-  # 3. each blob's bytes, as git stores them (cat-file blob: no filter, no textconv), with the commit's mode
-  while IFS=' ' read -r m id p; do
-    mkdir -p $D/${p:h}
-    g cat-file blob $id > $D/$p
-    if [[ $m == 100755 ]]; then chmod 755 $D/$p; else chmod 644 $D/$p; fi
-  done < $T/tree.txt
+  walk $D D:${P[1]} D:${P[2]}   # every blob read and re-hashed again, then written with the commit's mode
+else
+  [[ -d $D ]] || { print -r -- "reader: $D is not a directory"; exit 1 }
+  walk - d:${P[1]} d:${P[2]}
 fi
-# 4. (both modes) the directory holds exactly the commit's files, each its blob and mode, and no link
-( cd $D && print -rl -- ${^P}/**/*(DN^/) ) | LC_ALL=C sort > $T/here.txt
-cut -d' ' -f3- $T/tree.txt | LC_ALL=C sort > $T/want.txt
-cmp -s $T/here.txt $T/want.txt || { diff $T/want.txt $T/here.txt | head -8; print -r -- "reader: $D does not hold exactly the commit's files under ${P[*]}"; exit 1 }
-bad=0
-while IFS=' ' read -r m id p; do
-  [[ -L $D/$p || ! -f $D/$p ]] && { print -r -- "reader: $p is not a regular file here"; bad=1; continue }
-  h=$(g hash-object --no-filters -- $D/$p)
-  [[ $h == $id ]] || { print -r -- "reader: $p is blob $h here, $id in the commit"; bad=1 }
-  if [[ -x $D/$p ]]; then hm=100755; else hm=100644; fi
-  [[ $hm == $m ]] || { print -r -- "reader: $p has mode $hm here, $m in the commit"; bad=1 }
-done < $T/tree.txt
-(( bad == 0 )) || { print -r -- "reader: refused: $D is not $R's blobs"; exit 1 }
+# both modes: the directory holds exactly the commit's files under P, each its blob (re-hashed from the file written
+# or found here) and mode, and no link
+perl $T/check.pl $D $T/walk.z $P || { print -r -- "reader: refused: $D is not $R's blobs"; exit 1 }
 [[ $mode == check ]] && attrs
-print -r -- "reader: $D holds exactly $R's $n files under ${P[*]}, each its blob (git hash-object --no-filters) and mode; no link, no attribute"
-print -r -- "reader: now run: cd $D/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=$G AI0C_REV=$R ./build.sh"
+n=${#${(0)"$(<$T/paths.z)"}}
+print -r -- "reader: $D holds exactly $R's $n files under ${P[*]}, each its blob and mode (re-hashed in perl), no link, no attribute; ${nl[1]} objects of the commit re-hashed in perl, each agreed by git hash-object"
+print -r -- "reader: now run: cd $D/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=$G AI0C_REV=$R zsh -f ./build.sh"
 ```
 
 **The checker.** These are trusted: Coq's kernel and coqchk, at 8.18.0, and the
 implementations of the `Primitive` integers, floats and arrays (the 27 assumptions the
-audit finds [M: §7]).
+audit finds [M: §7]); since version 20 they are items of the threat model's TRUSTED list (above, "What ALL OK
+certifies"), which also names the OS, zsh, perl, python3, git and the hash functions.
 - **Coq's standard library definitions that the statements reach** (version 11; review 10,
   R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
   `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
-  of what the statements mean, and nothing pins them [R: build.sh l.2321-2332].
+  of what the statements mean, and nothing pins them [R: build.sh l.2930-2941].
   - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
     points the XDG data directories (which coqc adds to its load path) at an empty
     directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
-    `lib/coq`, which it prints (build.sh l.184-235) [R].
+    `lib/coq`, which it prints (build.sh l.348-459) [R].
   - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
     libraries the reached `Coq.*` names come from and of every library they load, and of the
-    three `.v` files the primitive whitelist is read from (build.sh l.2321-2365) [R]. Nothing
+    three `.v` files the primitive whitelist is read from (build.sh l.2930-2974) [R]. Nothing
     compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
     reached library's definitions name another library's, the search does not follow them,
     so the line covers what those libraries load, not only the libraries themselves [I].
@@ -5201,7 +5842,7 @@ audit finds [M: §7]).
   - They are pinned by their sha256 in `h2.sha256` before they compile.
   - Wherever git sees `f4f50725`, `h2.sha256` must be that commit's blobs. In the
     repository's own checkout, `git diff f4f50725 -- h2/coq` must also be empty (build.sh
-    l.568-595, l.701-710, l.1595-1612).
+    l.1038-1060, l.1315-1324, l.2204-2221).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
   - Since version 15 (review 14, R14T-1), PS is exactly those three files: they compile alone
@@ -5216,7 +5857,7 @@ audit finds [M: §7]).
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.2029-2319) [I]. A field `Search is:Field` lists is exempt from an
+  constants (build.sh l.2638-2928) [I]. A field `Search is:Field` lists is exempt from an
   equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
   x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
   constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
@@ -5228,7 +5869,7 @@ audit finds [M: §7]).
   clone), with the belt out at the let check, with that out too at the plain-projection
   check (every World field then needs an equation), and end ALL OK only with all three out
   (rows R10T1_mfB, _git, _L2, _L3, _L4) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`].
-- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.2367-2417) trusts Coq's `Scheme`
+- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.2976-3026) trusts Coq's `Scheme`
   command to generate the default scheme of each reached inductive, and Ltac2's
   `Constr.equal` on the two types; it compares types, not bodies, which the eliminator's
   binding then pins [R]. A `Scheme ... Minimality` for a CoInductive does not fail, so it
@@ -5238,7 +5879,8 @@ audit finds [M: §7]).
 **Checked.**
 - That the statements Coq checked are this run's compile of the files whose sha256 the log prints
   (version 18), the bytes of the manifest the log prints, which a commit's tree is compared with where one is visible
-  (version 19; above, "What ALL OK certifies", with what it does not cover).
+  (version 19), each tied to the named commit's objects re-hashed in perl (version 20; above, "What ALL OK certifies",
+  with what it does not cover).
 - `lev`'s depths against the stack's height: `lev_coherent_stmt`, and `HeightStep` on every
   step from Inv.
 - The kernel's pops against `lev` (`popped_exact_stmt`).
@@ -5311,33 +5953,45 @@ audit finds [M: §7]).
   reached inductive's or constructor's type holds a let, and each reached field the
   exemption covers is a plain projection: both checked by stage 4a since version 11, and
   the belt refuses a `:=` in a record, class or inductive declaration other than its own
-  (build.sh l.1322-1540). A reached field that is not a plain projection needs its own
+  (build.sh l.1931-2149). A reached field that is not a plain projection needs its own
   equation.
 
 ## 6. What remains open in these statements
 
-**The owner's decisions, as they now stand** (version 19; brief §6: version 18's, unchanged; version 19
-settles none of them, re-measures (3) on its tree, and corrects (1)'s table, whose D2 (b) row named a parameter that
+**The owner's decisions, as they now stand** (version 20; brief §6: version 19's, unchanged, and the threat model's
+TRUSTED list added to the items settled for the owner to override (9); version 20 settles none of the open ones;
+version 19 settled none of them, re-measured (3) on its tree, and corrected (1)'s table, whose D2 (b) row named a parameter that
 moves nothing at that call (review 18's R18P-2); version 18 re-measured (3) and recorded review 17's confirmation of (6)). Each decision below SELECTS
 among statements that are all proved, or records a measurement; none redesigns anything.
 - OPEN for the owner, each with a recommendation:
   - (1) the legality and, for LegalChosen, its parameter list (axis 1, with what each parameter can
     move per call kind, the table below; since version 19 its D2 (b) row says page_goal moves only the split point);
   - (2) whether a KILL may rest on the cause alone (R12K-2; recommended: yes, below);
-  - (3) whether to drop `same_obs` and `ObsClosed` (re-measured on version 19's tree; recommended: drop, below);
+  - (3) whether to drop `same_obs` and `ObsClosed` (re-measured on version 19's tree, whose AI0c.v and Proofs.v tokens
+    version 20 keeps; recommended: drop, below);
   - (4) whether to keep the numbering LIMIT: font and string numbers, the transcript read back (since
     version 17 with `\tracingstats>1`'s ship_out report), the instances' names and the pool's silent
     bounds, `dout` (f) (ii) ("Font and string numbers", below);
   - (5) the existence residual, `dout` (f)'s one residual of the resolution, disclosed (below);
   - (6) whether a layout made absurd DOWNSTREAM of a call, in an enclosing box, should keep "no
     outcome" as an absurd layout inside the span does (version 17, part 2; review 17's design checks' R17S-1, confirmed by review 17's passmeaning lens as
-    R17P-1 MEDIUM; "An absurd box downstream of the call", below).
+    R17P-1 MEDIUM, R17P-1 = R17S-1; "An absurd box downstream of the call", below).
 - SETTLED here, each with its reason, for the owner to override:
   - (7) the capacity exclusion (version 16; review 15, R15K-1; brief §1 (b)), since version 17 on the
     split pass alone (review 16, R16K-1; brief §1), with its conservative cases;
   - (8) the class (ii) rule (version 17; review 16, R16P-1; brief §0, §2): a dictated run Stuck on
     realistic material makes the document GRAY, one Stuck only because the layout itself is absurd
-    keeps "no outcome".
+    keeps "no outcome";
+  - (9) the threat model's TRUSTED list (version 20; brief §0.2; §5, "What ALL OK certifies"): what ALL OK does not
+    check and the reader must trust, each printed by the build with its absolute path and its version or sha256: the
+    OS and its file system (no other process writing the build's files while it runs); /bin/zsh started with -f, and
+    /etc/zshenv; /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal
+    command word of build.sh and mutants/mutants.sh, and rm; the opam switch's coqc and coqchk and Coq's standard
+    library (one sha256 printed, compared by nothing: a LIMIT); SHA-1's second-preimage resistance and, where the
+    commit's own author is the adversary, its collision resistance beyond what git's SHA1_DC detects; SHA-256's.
+    Reason: each is either the platform the proof runs on or a primitive no build can check from inside; an attack
+    that needs one is a question of the model, not a fault of the build. The owner may move an item out of the list
+    (for example compare the stdlib sha256, or the printed program hashes, with pinned values), at the cost of a pin.
 - Settled by the definition: the too-full page's forced fire (below). What became moot is the last
   item.
 
@@ -5690,7 +6344,7 @@ Each, in this section's order:
     font the P3 boxes are identical]; inside one paragraph holding both fonts, which base font an
     instance is bound to follows the order of the loads, so D1's packed lines could differ too [I,
     not measured]. (4) THE POOL's SILENT BOUNDS: print_char drops a character when the pool is
-    full (l.2223) and show_token_list is bounded by pool_size-pool_ptr (tokens_to_string,
+    full (l.2832) and show_token_list is bounded by pool_size-pool_ptr (tokens_to_string,
     l.15782-15786; the PDF literals, specials, colour stack and `\pdfsetmatrix`), while
     expand_font_name makes the instance's name with no str_room (l.17398-17408): within the
     instances' few tens of bytes of a full pool, a later string is cut short with no error [R].
@@ -5699,7 +6353,7 @@ Each, in this section's order:
     (Doc is bytes); (4) needs a pool within a few tens of bytes of full, which a document past
     AI-5's bound is outside the tier for anyway [I].
   - **The existence residual** (version 16; review 15, R15P-1; review 16's design checks, R16R-1;
-    `dout` (f)'s ONE RESIDUAL, AI0c.v l.1403-1412; (e), l.1188-1190). OPEN, DISCLOSED. `dout` (f)
+    `dout` (f)'s ONE RESIDUAL, AI0c.v l.1425-1434; (e), l.1210-1212). OPEN, DISCLOSED. `dout` (f)
     resolves an error pdfTeX's search raises before it decides BY PROPERTY (every legal decision whose
     dictated run halts with that error is an outcome) and argues that such a decision exists for every
     class of error the search can raise; one case is not covered: where every line pdfTeX's search
@@ -5752,7 +6406,7 @@ Each, in this section's order:
   (`cm_kill`), the verdict-only KILL fails under every pair (`cm_no_kill_v`), and every treatment
   is Outside (`cm_outside`). **So under a verdict-only ruling such documents are GRAY: no PASS can
   list them, since no treatment decides them, and no KILL fires** (`cm_gray`, Sentinels.v
-  l.6402). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
+  l.6592). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
   undecided, outside both answers, and the product reports neither a verdict nor a cause for
   them. That is one more reason for the recommendation above [I].
 - **Drop `same_obs` and `ObsClosed` from PASS and KILL?** (version 14, part 2a; brief §2: record
@@ -5846,7 +6500,7 @@ Each, in this section's order:
   fresh from h2/coq's three files (`meas19.py`)]: the summary is version 18's byte for byte (`diff` empty), so the
   recommendation stands.
   Version 13's item on `adm_obs_upper` (keep the bound, which decides no verdict; §F's
-  `wide_reloc_no_flip`, Sentinels.v l.2011) is subsumed: under version 14 no `same_obs` field is
+  `wide_reloc_no_flip`, Sentinels.v l.2201) is subsumed: under version 14 no `same_obs` field is
   used either, and the recommendation above would retire the bound with the rest.
 - **What became moot** (brief §2, §5, §6, §10):
   - **NoCapOut on every later pass** (version 17; review 16, R16K-1): with the split pass alone,
@@ -5892,7 +6546,7 @@ Each, in this section's order:
     version 13 PASS under version 13's pdfTeX_L (`hl_pass13`, the kernel folding inside the span
     exactly to pdfTeX's own outcome). What `dout` still trusts out is the capacities clause (the
     first item of the next list), printed by the build as a LIMIT line (`dout: LIMIT`, build.sh
-    l.1242-1253).
+    l.1851-1862).
   - **Axis 2, copies of a layout value.** Version 11's and 12's twin agreed with c outside
     node lists, G and O_L, so after a copy of a G value made by other code (a document's
     `\count1=\prevgraf`, an `\edef` of `\the\pagetotal`, pdfTeX's `\pdfobj` numbers) the
@@ -5912,7 +6566,20 @@ Each, in this section's order:
   - **The font-instance capacity clause** is no longer an open choice: AI-5's main-memory
     precedent is applied (below).
 
-**Open in the statements** (version 19).
+**Open in the statements** (version 20).
+- **Not shown by a semantic sentinel, version 20: the dimension tables' rows marked NO SENTINEL** (§5's tables; review
+  19, R19K-1, R19P-1; the design check of part 2, C R20D-1..8): A5, the dstuck conjunct asked on LRunsAs passes only
+  (none about the protocol's outcomes can exist: every theorem reads LTwinsHalt on those passes; a sentinel of
+  sa_twins_halt_fails's form is not built); A9, asked after at most n jumps, n > 1 fixed (a family over n is buildable,
+  not built); A12, not asked at a doutD return (wretexcl: outside dstuck's prose); C4b, CapErr widened by an out name
+  for other tails, prefixes or new-line characters (not built, the conservative direction; C R19D-4); C10, CapErr's
+  "=" after the name dropped (none can exist on pdfTeX's message set, a widening); D6, ChosenSub's dout half made True
+  (not built: no toy has a LegalChosen outcome that is no LegalAll one); D7, `dr_page`'s second conjunct, `dr_call`
+  and `dr_dec` (no meaning theorem uses the first two; no toy holds a hole open across a decision). Version 20 adds
+  the sentinels for the decision kind (R19P-1), the ao70 direction (R19K-1), a retry pass, pdfTeX's own outcome, the
+  kind crossed with path, pass, outcome and legality, the path's legality and a decision call before the overflow;
+  the trusted predicates with sentinels but no table in this version are LTwinsHalt's halting conjunct, ReachesBody's
+  every-pass clause, TwinsHalt's later pass, ObsAdmissible's upper bound, CallsCovered and DecAfterBody (C R20D-7).
 - **Not shown by a semantic sentinel in version 18, and version 19's answers** (review 18's design checks, the sentinels
   lens; §2's second table) [M by the checker: `~/.cache/lp-ai0c/v18/dcheck/coq/plants/`, `probes/`]:
   `LTwinsHalt`'s dstuck conjunct asked of the first pass OR of pdfTeX's own path (wunion), with doutD
@@ -5922,14 +6589,14 @@ Each, in this section's order:
   part 2 answers all but one (§1.7's version 19, part 2 bullet; `~/.cache/lp-ai0c/v19/coq/plants/
   summary19.txt`): wunion and wjump1 are refused at §R (c)'s `dsjl_no_pass` and §R (d)'s
   `dsj2_no_pass`, the CapErr rows at CapsV.v's capm and capn Examples and §O (c)'s context sentinels,
-  each statement false under its plant. STILL WITHOUT A SENTINEL: wretexcl, outside `dstuck`'s prose
+  each statement false under its plant. STILL WITHOUT A SENTINEL in version 19 (version 20's list is the bullet above): wretexcl, outside `dstuck`'s prose
   (a doutD return is no call), and the conjunct asked after at most n jumps for a fixed n > 1 [I].
   Version 19, part 3 answers its design check's three Coq findings (C R19D-1..3): fctx (CapErr narrowed
   to context-free errors for every prefix but "! ") at capm and at §O (c)'s `cap_fle1_caperr` and
   `capf_no_split`, its room variant (fctxroom) at capr and `cap_room1_caperr`, its new-line variant (fctxnl) at
   capm; wfj1 and wleg at §R (e)'s `dsj2la_no_pass`. capn ties each
   out name at the tail "=1]." only (C R19D-4, the conservative direction, a LIMIT line).
-- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.1432-1487, the
+- **Font-expansion capacity: AI-5's main-memory precedent, applied** (AI0c.v l.1454-1509, the
   capacities paragraph) [R+I]. A decision can exhaust font_max, font_mem_size or the pool
   inside its own span (post_line_break's hpack makes a new instance per new ratio). But the
   number of instances has a bound no decision moves: `fix_expand_value` clamps a ratio to the
@@ -5946,7 +6613,7 @@ Each, in this section's order:
   alone is refused only by `pass_meaning`'s proof, then the design proofs' shape and Check.v (no
   toy has a hole open across a decision call or return and no page builder entry; §G shows it
   with `dr_page`'s weakening). Version 14, part 2b: the KILL's split conjunct now has a semantic
-  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7168, beside version
+  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7358, beside version
   13's class's `rg_kill_without_split13`), and so do SegEnd's DecCall (`hl_cross_not_sound`) and
   `DecAfterBody` at calls (`k14_weak`); `KeepsCall` in `doutD` and the legality's width still
   have none (their weakenings are refused by Proofs.v's `catCall_conflict_unsat` and by the
@@ -6197,7 +6864,7 @@ Each, in this section's order:
     differs only in a decision of one line_break call inside a `\vbox`, so each first pass
     (and, the run being the same on every pass, its confirming pass) has graded verdicts that
     differ: VCompiles against VFails 1 false for cp0/cp1, VFails 0 false against VCompiles for
-    ka0/ka1 (`verdict_of`, AI0c.v l.459-460) [I: the twin's run approximated by the other
+    ka0/ka1 (`verdict_of`, AI0c.v l.462-463) [I: the twin's run approximated by the other
     file's]. So both are DecisionSplit candidates at both strengths, where version 12 let a
     treatment decide them by exact layout. Sentinels.v §J is the toy of both shapes.
 
@@ -6257,7 +6924,7 @@ Each, in this section's order:
     - `\documentclass{article}\begin{document}` (`ss`);
     - a literal indented by two spaces or two tabs (one space or one tab is not).
   - **A literal alone** at its line's start is never GRAY by (a) or (b) [I from R: AI0c.v
-    l.3429].
+    l.3451].
   - **Rule (d)** is conservative where the `%&` line names nothing loadable.
   - **A narrower rule (a)** seems possible [I from R: pdftex.web l.8680-8737]. The reduction
     runs only inside the scan of a control-sequence name, after an escape character on the
@@ -6324,6 +6991,484 @@ Each, in this section's order:
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
+**Version 20** (brief §6: §7 regenerated from output files). This block is made from output files only, by
+`~/.cache/lp-ai0c/v20/note/mk7_20.py`; each item names its file. Line numbers inside a row are of the copy the row
+planted (its tree named), not this commit's; brief §5's evidence ran on X (`e39dddff`, the code-final commit), whose
+code files this commit's equal line for line.
+
+**Where this commit ran.** On candidate A (`f6f8e60c`, tree `78d11d1b`, a commit in this part's scratch clone
+`~/.cache/lp-ai0c/v20/note/cand/`, never pushed: this commit's tree but NOTE.md, which is X's there) [M:
+`~/.cache/lp-ai0c/v20/note/`]: the clone (checkout mode, HEAD compared), `build-candA.out`, 193 lines, its last line `ALL OK`, rc=0, 9:30.97 wall, 535.96 s user.
+
+**Against X's worktree build** [M: `~/.cache/lp-ai0c/v20/note/cmpfinal.py` over `~/.cache/lp-ai0c/v20/evidence/builds/rows/worktree/build.out`
+and `build-candA.out`, `cmp-candA.txt`]: 194 lines each; differing: COMMIT 4 (l.40,109,112,190), DIGEST 1 (l.107), HEADER 14 (l.44,45,46,47,79,82,84,85,149,150,151,152,153,155), MODE 5 (l.70,108,110,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28). COMMIT lines differ only where they name the commit (the tie's, the walk's,
+the comparison's, the end's); HEADER lines are the sha256 and manifest lines of Proofs.v, Holes.v, Split.v and Toy.v,
+whose headers this part rewrote, and the compiled .vo of those four and of Sentinels.v and Check.v, which load them;
+no OTHER line.
+
+**X's builds, and the build rows** (the BUILDS agent; its `summary.md` was not written, its session refusing a report
+file) [M: `~/.cache/lp-ai0c/v20/evidence/builds/grade_all.tsv`, `logs.tsv`, `cmp/`]: 34 rows, BASE-OK 5, CONTRAST-OK 1, CONTROL-OK 4, LIMIT-AS-DISCLOSED 1, REFUSED-AT-NAMED-CHECK 23; WRONG 0.
+
+| row | grade | rc | mode | what it got (cut at 160 characters) |
+|---|---|---|---|---|
+| worktree | BASE-OK | 0 | checkout | ALL OK |
+| reader | BASE-OK | 0 | given | ALL OK |
+| archive | BASE-OK | 0 | given | ALL OK |
+| cloneshared | BASE-OK | 0 | checkout | ALL OK |
+| clonenolocal | BASE-OK | 0 | checkout | ALL OK |
+| gctl | CONTROL-OK | 0 | checkout | ALL OK |
+| actl | CONTROL-OK | 0 | none | ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is 158bd6b... |
+| envtxt_ctl | CONTROL-OK | 0 | none | ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is 0bcef48... |
+| zdotok | CONTROL-OK | 0 | given | ALL OK |
+| D | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST |
+| D3 | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST |
+| gD | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: the manifest is not e39dddff084fc1cab9bbcbd7d86e46dedc284a85's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gD3 | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: this directory's tracked files are not exactly the build's SRCLIST and DOCLIST |
+| E | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1) |
+| E_del | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1) |
+| rcq | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| envtxt | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: /Users/dylanpossamai/.cache/lp-ai0c/v20/evidence/builds/rows/envtxt/tree/envbin/coq_environment.txt exists beside coqc, which reads COQLIB, COQCORELIB and... |
+| capfmx | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| capfmxfull | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: CapErr's body does not read twin/caps.txt's capacity names with any prefix, new-line character, tail, context and line: capm does not prove capm_cap_font_... |
+| dst1 | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| dstown | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| csub | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| gsub | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not 21d1f290946e747b81fb4528896d3f873588fcbb's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gsubcomment | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not ff4c9432d3d3458c28c8e2e3e4d57ab72bf9d5e8's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gsubbuild | CONTRAST-OK | 0 | none | ALL OK |
+| sym | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| gsym | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| gsymclone | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| F2 | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV 431c597e8467acc094d47f457e6eb8b4b41ee107: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| gforgeX | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV e39dddff084fc1cab9bbcbd7d86e46dedc284a85: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| qhole | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| zdotzsh | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: zsh read its startup files ($ZDOTDIR/.zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh |
+| zdot19zsh | LIMIT-AS-DISCLOSED | 7 | given | rc=7 |
+| zdot19dot | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not 373f8319551430aef846d1df56a4dc5ad031d90a's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+
+The `ALL OK` logs against each other [M: `~/.cache/lp-ai0c/v20/evidence/builds/cmp/*.txt`, by its `tools/cmplogs2.py`, first line
+each]:
+- actl: 194 lines against 190; differing: MODE 16 (l.ref40,69,ref108,ref109,ref110,ref111,ref112,ref113,ref114,ref115,107,108,109,110,111,187), TIME 1 (l.189), TOPLEVEL 2 (l.11,28)
+- archive-vs-reader: 194 lines against 194; differing: TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- archive: 194 lines against 194; differing: MODE 6 (l.1,70,108,110,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- clonenolocal-vs-cloneshared: 194 lines against 194; differing: MODE 3 (l.108,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- clonenolocal: 194 lines against 194; differing: MODE 3 (l.108,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- cloneshared: 194 lines against 194; differing: MODE 3 (l.108,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- envtxt_ctl-vs-actl: 190 lines against 190; differing: PLANT 9 (l.1,11,17,18,41,85,106,186,187), TIME 1 (l.189), TOPLEVEL 1 (l.28)
+- gctl-vs-cloneshared: 194 lines against 194; differing: MODE 3 (l.108,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- gctl: 194 lines against 194; differing: MODE 3 (l.108,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- reader-vs-part3reader: 194 lines against 194; differing: TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- reader: 194 lines against 194; differing: MODE 6 (l.1,70,108,110,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- worktree-vs-part3worktree: 194 lines against 194; differing: TIME 1 (l.193)
+- zdotok-vs-reader: 194 lines against 194; differing: TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+- zdotok: 194 lines against 194; differing: MODE 6 (l.1,70,108,110,111,113), TIME 1 (l.193), TOPLEVEL 2 (l.11,28)
+
+**What the candidate's log says of version 20's checks** [M: `build-candA.out`, verbatim, a line cut at 400 characters
+marked ...]:
+
+```
+env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL TMPDIR: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossam...
+trusted: zsh 5.9, /bin/zsh (/bin/zsh, sha256 7e5f4afaf7a0ac9bf940cdbbb7ed79698d0cfba93d8d0cf8b7aeeab536914d95), /bin/zsh (ps -o comm), started with -f; /etc/zshenv absent; /usr/bin/env /usr/bin/env (/usr/bin/env, sha256 a1ed0783bf695177dfd2629d8e24c92087498c9d54781a309942fdf11bb03434); the OS Darwin 25.6.0 arm64, the build directory's file system /dev/disk3s5 on /System/Volumes/Data
+trusted: perl /opt/local/bin/perl (/opt/local/bin/perl5.34, sha256 f0414e779a36181d82289ddaa041b6eec8946db50926af70ab49c755ea39e8ee), 5.34.1, its own path /opt/local/bin/perl5.34 (the same file), Digest::SHA 6.02 (/opt/local/lib/perl5/5.34/darwin-thread-multi-2level/Digest/SHA.pm)
+trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3 (/Users/dylanpossamai/miniconda3/bin/python3.13, sha256 7b5d265ae47c86f63770a6c4b0696cdfdb30aa818be9a55028b4c3d5525aac0e), 3.13.5, its own path /Users/dylanpossamai/miniconda3/bin/python3 (the same file)
+trusted: git /opt/homebrew/bin/git (/opt/homebrew/Cellar/git/2.55.0/bin/git, sha256 5f0351f649aa1321345229d5256fc8043517778b134a3b4571ecdc3818f124b2), git version 2.55.0, SHA-1: SHA1_DC
+env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no
+tool: every program PATH finds for a literal command word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (a string): 27 programs (the other words are zsh's builtins, reserved words or functions): /bin/zsh=/bin/zsh /usr/bin/env=/usr/bin/env awk=/usr/bin/awk cat=/bin/cat cmp=/usr/bin/cmp coqc=/Users/dylanpossamai/.opam/l0-testing/bin/coqc coqchk=/Users/dylanpossamai/.opam/l0-...
+rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 31 quoted mentions; every command word a literal: 1219 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78
+ok the tie: f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's commit object and the 10 trees from its root tree to all of docs/v27/spike/ai/ai0c and to h2/coq's three files, 11 objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, SHA-1: SHA1_DC); the walk over them is perl's: 32 entries; git ls-tree -r -z prints exactly that walk (a belt)
+ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)
+ok perl's walk of f6f8e60cee70752798f4dbebe1f8b65bf8ca9361 (HEAD; version 19 read git ls-tree): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)
+manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest 5908ed364e51a611387ac474dafb47beb0a70eda0023a74ff0e6c88f1112b6f9 (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)
+git: the manifest is compared with f6f8e60cee70752798f4dbebe1f8b65bf8ca9361, HEAD of git's checkout here (/Users/dylanpossamai/.cache/lp-ai0c/v20/note/cand)
+ok the manifest is f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's tree as perl's walk reads it (the tie): each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest
+ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's
+ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; f6f8e60cee70752798f4dbebe1f8b65bf8ca9361's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks
+ok the tie: 15c597379f72c298c59488cc7ef8217e8e9dcf60's commit object, 3 trees and scripts/tools/_oracle.py's blob, 5 objects, re-hashed in perl
+ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c597379f72c298c59488cc7ef8217e8e9dcf60:scripts/tools/_oracle.py's code (its blob re-hashed in perl; 15c59737, as its header names it, is that id's prefix), compared before the generator ran it
+caps: LIMIT (NOTE §7): twin/caps.txt changed (with build.sh's pinned counts and keys where its lines or keys change) together with AI0c.v's CapErr bytes and Check.v's pins of them, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)
+ok after the tree's programs (each in a process group of its own, none left a process behind): the 28 sources and the fresh directory's 8 copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes
+ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (280 l.N and 107 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.836, 729 lines, inside Resumable's declaration (Record Resumable l.758, the dout field l.1565)
+caps: AI0c.v's cap_ definitions on the comment-blanked text, matched anywhere: 10 byte lists and cap_names, each of the bracketed form, for exactly twin/caps.txt's names and part definitions (and cap_val, cap_ok_sound_stmt, not CapErr's); their values are stage 3b's
+grep: 11 files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own
+options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecursive Elimination Schemes. in AI0c.v; Set Nonrecursive Elimination Schemes. in Holes.v; Set Nonrecursive Elimination Schemes. in Split.v)
+grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)
+ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it
+coqchk: libraries re-checked; 126 axioms in their closure, all in Coq's standard library
+Check.v: each of the 1768 statements elaborates alone (Stand.v sha256 5645b111728a89ee092ddca5e3c276aa9b027eed2afc1b09e7077a232f36a3c0): 1749 Props, 19 Types (AI0c_conf AI0c_store AI0c_start AI0c_step AI0c_scan AI0c_dout AI0c_k_parse AI0c_k_init_files AI0c_k_a0 AI0c_k_gamma_files AI0c_k_body_start AI0c_k_gamma AI0c_k_occurs AI0c_k_cache AI0c_k_av_gamma AI0c_k_gmean AI0c_k_segend AI0c_dret AI0c_dca...
+Check.v: sha256 82aeacfd036eaeaa32ce11022887a045be5565c2d1e598561e459df5e0f4fd79; Check.heads: sha256 f2878fbbc013ba584bac5ee3cd17831ef390bfe8cc77c6c5df471ec3a83efc39, 1123 heads, exactly Check.v's
+Check.v: 1123 bindings, each head a Constant, 61 of them eliminators; 645 definitional equations; the 706 names they pin are exactly Check.defs's; 875 more AI0c names in their statements, each a Constant, Inductive or Constructor
+Check.v: the pin graph (a pin's statement naming another pin): 706 pins, 2148 edges, no cycle; 30 aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive (constructor Holes_T_eq AI0c.AI0c.LvTerminal, inductive Sentinels_Iloose_eq True, inductive Sentinels_cm_halt_eq False, constructor Sentinels_cm_pout_eq None, inductive Sentinels_cm_r...
+caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the 15 eq_refl Examples of CapsV.v (sha256 814243a214fd6525a5c4303228b0928d8bd224e1d540930482b0d90d03a08e38), 11 cap_ lines, 3 part definitions and cap_names in caps.txt's order
+caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the 11 Examples, one per cap_ line, that its message line "TeX capacity exceeded, sorry [<name>=" after ANY prefix, under ANY new-line character, followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr; and by the one tactic capr, the ro...
+caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the 26 Examples, one per out line, that its message line "! TeX capacity exceeded, sorry [<name>=1].", with any show_context lines and any line, is not CapErr (LIMIT, NOTE §5: each out name is tied at that tail and prefix only, so a CapErr widened by an out nam...
+reach: the search stops at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries, PS.Interp, PS.Syntax, PS.Values
+reach: from Check.v's 1062 statements but its pins, Coq's search reaches 645 AI0c definitions and fixpoints, 61 inductives and records (143 constructors, 94 of the 157 record fields, each a plain projection; no let in their types), none opaque, and stops at 117 names of PS and Coq's library; the 706 definitions, inductives and records are exactly Check.defs's 706 pins (each definition its equation...
+reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it
+stdlib: the search stops at 71 of Coq's names, from 14 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec54450bbf3b46edbf6 over the sorted (path, sha256) of their 214 .vo files and the 3 .v files the primitive whitelist is read from, paths relative to coqc -where
+stdlib: LIMIT (NOTE §7): nothing compares this sha256; a changed library file shows only in it
+schemes: each of the 61 inductives and records the statements reach is pinned by its eliminator binding, and its <I>_ind's type is Constr.equal to the scheme Coq generates for it (19 Prop: Minimality; 42 Type: Induction)
+audit: the Check library's 1768 constants are exactly the bindings checkv.pl parsed
+audit: 4457 constants in the 8 libraries and Check.v's 1998 names, 6455 blocks, 1651 closed; 27 assumptions used, all among the 59 Primitive declarations
+ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest 5908ed364e51a611387ac474dafb47beb0a70eda0023a74ff0e6c88f1112b6f9)
+ALL OK
+```
+
+**The rows** (brief §5: PREP, three chunks, SUMMARY) [M: `~/.cache/lp-ai0c/v20/evidence/summary/totals.txt`, verbatim, generated by
+its `tools/merge.py` from `rows_summary.tsv`; the merged table of every row, each with its own description, is
+`~/.cache/lp-ai0c/v20/evidence/summary/rows_summary.md`, 889 lines, not copied here; the rows themselves are
+`~/.cache/lp-ai0c/v20/plants/rows.tsv`]:
+
+```
+# VERSION 20 SUMMARY totals, X = e39dddff084fc1cab9bbcbd7d86e46dedc284a85 (from rows_summary.tsv; generated by summary/tools/merge.py)
+BARE rows (rows.tsv flag)	78
+BARE rows (rows.tsv flag) WRONG	2
+BARE rows (rows.tsv flag) as-wanted	76
+FRESH DIFF explained	27
+FRESH DIFF explained, class BUILD	8
+FRESH DIFF explained, class COMMIT	4
+FRESH DIFF explained, class COMMIT+PATH	1
+FRESH DIFF explained, class NONDET	1
+FRESH DIFF explained, class PATH	10
+FRESH DIFF explained, class PATH+BUILD	3
+FRESH EQUAL	817
+FRESH qc probe set	7
+INEFF rows (rows.tsv flag)	5
+INEFF rows (rows.tsv flag) as-wanted	5
+LIMIT rows (rows.tsv kind or flag)	21
+LIMIT rows (rows.tsv kind or flag) as-wanted	21
+SHA rows (rows.tsv flag)	10
+SHA rows (rows.tsv flag) as-wanted	10
+WRONG	12
+as-wanted	839
+controls as wanted	11
+kind contrast	6
+kind contrast as-wanted	6
+kind control	12
+kind control WRONG	2
+kind control as-wanted	10
+kind control:reader	1
+kind control:reader as-wanted	1
+kind danger	1
+kind danger as-wanted	1
+kind limit	1
+kind limit as-wanted	1
+kind passes	65
+kind passes as-wanted	65
+kind qc	7
+kind qc as-wanted	7
+kind refused:build	369
+kind refused:build WRONG	2
+kind refused:build as-wanted	367
+kind refused:coq	381
+kind refused:coq WRONG	8
+kind refused:coq as-wanted	373
+kind refused:reader	7
+kind refused:reader as-wanted	7
+kind unit	1
+kind unit as-wanted	1
+layer rows (rows.tsv flag)	201
+layer rows (rows.tsv flag) WRONG	8
+layer rows (rows.tsv flag) as-wanted	193
+mark BARE	78
+mark BARE WRONG	2
+mark BARE as-wanted	76
+mark BARE as-wanted ALL OK (rc 0)	30
+mark BARE as-wanted refused (rc 1)	46
+mark INEFF	4
+mark INEFF as-wanted	4
+mark INEFFENV	1
+mark INEFFENV as-wanted	1
+mark LIMIT	20
+mark LIMIT as-wanted	20
+mark SHA	10
+mark SHA as-wanted	10
+mark git	11
+mark git as-wanted	11
+refused as wanted	747
+refused as wanted (refused:build)	367
+refused as wanted (refused:coq)	373
+refused as wanted (refused:reader)	7
+rows	851
+# per family: rows, as-wanted, WRONG, NOT-RUN
+family p17	683	673	10	0
+family qc	7	7	0	0
+family r19c	38	38	0	0
+family v18	28	26	2	0
+family v19b	66	66	0	0
+family v20p1	18	18	0	0
+family v20p3	11	11	0	0
+# p17 rows as wanted whose rc disagrees with their stage (FAIL: rc 1, ALL OK: rc 0): 0 
+# plant.sh REV= line over the 683 p17 rows (p17.summary.merged.txt):
+REV=e39dddff084fc1cab9bbcbd7d86e46dedc284a85 tree=1f8f65a28222456d7dee66d47c8b418c1c72ed40 rows=683 as-wanted=673 WRONG=10: refused=606, controls ALL OK=3, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=20, INEFF rows ALL OK, log as their control's=4, BARE rows=76 of which ALL OK=30
+```
+
+**The rows not as wanted** (reported, not fixed: brief §5; OPEN, §1's "OPEN") [M: `rows_summary.md`'s "Rows not as wanted",
+verbatim; causes and diagnostics `~/.cache/lp-ai0c/v20/evidence/summary/wrong/WRONG.md`]:
+
+Reported, not fixed (brief §5). Causes and diagnostics: `wrong/WRONG.md`.
+
+| # | id | kind | verdict | wanted | reached | note | cause (wrong/WRONG.md) |
+|---|---|---|---|---|---|---|---|
+| 24 | v18:actl | control | WRONG | ALL OK EXCEPT <PROV> | ALL OK EXCEPT <PROV> |  | A: harness wanted line (v18/run.zsh l.138 rewrites PROV's AI0C_GIT_DIR); the log is X's PROV, rc 0; re-judged with DIR/ only: OK |
+| 36 | p17:V12_pc1_L2 | refused:build+bare | WRONG | FAIL: the Check library's 1437 constants are not the 1436 bindings checkv.pl parsed | FAIL: the Check library's 1769 constants are not the 1768 bindings checkv.pl parsed | summarize: WRONG(BARE) | A: stale count in the wanted line (1437/1436 is version 17's); X's is 1769/1768, the planted Check.hidden_extra named |
+| 325 | p17:R11T_pp1_L2 | refused:build+bare | WRONG | FAIL: the search reached 590 definitions, 61 inductives, 15 fields (of 157) and 117 outside names | FAIL: the search reached 645 definitions, 61 inductives, 15 fields (of 157) and 117 outside names | summarize: WRONG(BARE) | A: stale count in the wanted line (590 is version 17's); X's control reaches 645 |
+| 375 | p17:V16_ownout_reach_L3_v16 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at tc_cout_ret] | FAIL Sentinels.v [at ao_pair, l.9500 of Sentinels.v] | summarize: WRONG(at: wanted tc_cout_ret) | B: first refused at ao_pair (v20 part 2); tc_cout_ret still refuses later (COQ PLANTS run W5, layer 19) |
+| 379 | p17:V16_ownout_reach_L4_v16 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at tc_own_first] | FAIL Sentinels.v [at ao_pair, l.9500 of Sentinels.v] | summarize: WRONG(at: wanted tc_own_first) | B: first refused at ao_pair; tc_own_first still refuses later (W5, layer 20) |
+| 381 | p17:V16_nocap_drop_L6 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at lp_split] | FAIL Sentinels.v [at capx_no_split, l.8759 of Sentinels.v] | summarize: WRONG(at: wanted lp_split) | B: first refused at capx_no_split (v19); lp_split still refuses later (wrong/layers, layer 20) |
+| 405 | p17:V16_caperr_wide_L3 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at save_not_caperr] | FAIL Sentinels.v [at cap_ctx1_caperr, l.8846 of Sentinels.v] | summarize: WRONG(at: wanted save_not_caperr) | B: first refused at cap_ctx1_caperr (v19); save_not_caperr still refuses later (wrong/layers, layer 9) |
+| 423 | p17:V16_nocap_last_L5 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at rty_split] | FAIL Sentinels.v [at capx_no_split, l.8779 of Sentinels.v] | summarize: WRONG(at: wanted rty_split) | B: first refused at capx_no_split; rty_split still refuses later (caplast, layer 13) |
+| 592 | v18:envtxt_ctl | control | WRONG | ALL OK EXCEPT <PROV> | ALL OK EXCEPT <PROV> |  | A: as v18:actl; re-judged: OK |
+| 671 | p17:V16_nocap_last_L4 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at lp_split] | FAIL Sentinels.v [at capx_no_split, l.8779 of Sentinels.v] | summarize: WRONG(at: wanted lp_split) | B: first refused at capx_no_split; lp_split still refuses later (COQ PLANTS run caplast, layer 12) |
+| 677 | p17:V15_halt_vacuous_L4 | refused:coq+layer | WRONG | FAIL Check.v  [at Proofs_lmain] | FAIL Check.v [at OutHolds_eq, l.11649 of Check.v] | summarize: WRONG(at: wanted Proofs_lmain) | B: Check.v's catcher moved from the Proofs_lmain binding to the OutHolds_eq pin; [I] v17's AT an adm arity artefact |
+| 732 | p17:V14_class13_L2 | refused:coq+layer | WRONG | FAIL Sentinels.v  [at stuck_outside_gen] | FAIL Sentinels.v [at krg_obligations, l.6694 of Sentinels.v] | summarize: WRONG(at: wanted stuck_outside_gen) | B, OPEN: stuck_outside_gen (unchanged text) compiles on X under the plant; v17's layer-2 catcher not reached; refused at krg_obligations |
+
+**FRESH** [M: `~/.cache/lp-ai0c/v20/evidence/summary/fresh/FRESH.md`'s "Totals" and "Every difference", verbatim]:
+
+- p17: 683 rows, EQUAL 683 (of them the 11 GIT rows against the cone-mode base), other 0.
+- v18, r19c, v19b, v20p1, v20p3: 161 rows, EQUAL 134 (37 of them after the path rewrite), DIFF 27, every DIFF explained (below): True.
+  - by class: BUILD 8, COMMIT 4, COMMIT+PATH 1, NONDET 1, PATH 10, PATH+BUILD 3. PATH: a hash or committed object of a file that holds the row's absolute path; COMMIT: a plant commit made at run time (its id holds a time; the tree id is compared); BUILD: a file the row's build writes (FRESH runs no build); NONDET: the row's own measurement output (timestamps, git's temporary names).
+- the families' shared directories: v18/sink EQUAL; r19c/outside DIFF; r19c/sink EQUAL (r19c/outside: only PREP's plant inputs (gsub, gsubbuild, gsubcomment, xswap, xdaemon: made by run.zsh's PREPONLY step, not by a row's SETUP, which the fresh application ran alone)).
+- qc: qc:v18: the set's probe files now: 54; lines in qc_v18.out: 54; probe files newer than that output: 0; qc:v19a: the set's probe files now: 106; lines in qc_v19a.out: 106; probe files newer than that output: 0; qc:v19b: the set's probe files now: 88; lines in qc_v19b.out: 88; probe files newer than that output: 0; qc:r19c: the set's probe files now: 25; lines in qc_r19c.out: 25; probe files newer than that output: 0; qc:v20: the set's probe files now: 50; lines in qc_v20.out: 50; probe files newer than that output: 0; qc:r20d: the set's probe files now: 61; lines in qc_r20d.out: 61; probe files newer than that output: 0; qc:v20fix: the set's probe files now: 54; lines in qc_v20fix.out: 54; probe files newer than that output: 0; qc:qcheck.X.pl: EQUAL to a fresh extraction from X's build.sh (cmp; 433 lines).
+
+| row | class | what differs, and the check that explains it |
+|---|---|---|
+| v18:gCdabs | PATH | the committed Proofs.v holds the row's absolute sink path, so HEAD^{tree} and the index's Proofs.v blob differ; both statuses clean; the working Proofs.v equal after the path rewrite, its blob ids f92bc451 (row) and 5f706b10 (fresh) the hashes of the two path-holding files |
+| r19c:cdh2 | PATH | h2.sha256 pins an Interp.v holding an absolute path; Interp.v equal after the path rewrite and the row's pin = sha256 of the rewritten fresh Interp.v |
+| r19c:gsym | PATH | Proofs.v committed as a link (120000) whose text is an absolute path: HEAD^{tree} and the index blob differ (aaa258aa vs 54951586); statuses clean; the link text equal after the path rewrite |
+| r19c:univh2 | PATH | as r19c:cdh2 |
+| v19b:sym | COMMIT+PATH | the row's commit file holds a plant commit made at run time (another commit id); its tree differs only in Proofs.v's 120000 link text, an absolute path (ls-tree diff: one line) |
+| v19b:gsym | PATH | as r19c:gsym (blob 35f3373b vs 93067261) |
+| v19b:gsymclone | PATH | a clone of gsym's repository: as v19b:gsym |
+| v19b:gident | COMMIT | the commit file only: another commit id, the same tree b7c286ec |
+| v19b:geol | COMMIT | the commit file only: the same tree abfbf613 |
+| v19b:gattr | COMMIT | the commit file only: the same tree f4beefb9 |
+| v19b:gcase | COMMIT | the commit file only: the same tree f16b51bc |
+| v19b:h2puabs | PATH | as r19c:cdh2 |
+| v19b:h2cdabs | PATH | as r19c:cdh2 |
+| v19b:puabs_old | BUILD | sink/x, which the contrast's build (d83879f8's build.sh) wrote |
+| v19b:h2puabs_old | PATH+BUILD | as r19c:cdh2; and sink/x, which the contrast's build (d83879f8's build.sh) wrote (the row's tree: SUMMARY's re-run) |
+| v19b:xswap | PATH | the planted excerpt's line-2 sha256 header and LoopTable.v's digest line hash text holding the row's sink path; with the path rewritten the rest is equal and the row's header is the sha256 of the rewritten fresh body |
+| v19b:xswapreader | PATH | as v19b:xswap |
+| v19b:xswapnone | PATH+BUILD | as v19b:xswap; and the build's effects: dlog/daemon.log, and the tree's oracle_excerpt.py is X's genuine excerpt (sha256 fc87aae3), the plant having rewritten itself when the build ran it (the row's design) |
+| v19b:xswap_old | PATH+BUILD | as v19b:xswap; and the contrast build's dlog/daemon.log and sink/x |
+| v20p1:zdotrc | BUILD | sink/zshenv-ran.txt, written by the planted .zshenv when the row ran `zsh build.sh` (replaced by true in the fresh application) |
+| v20p1:cfgcontrast | NONDET | the sinks the row's own git measurements write: equal line for line after the path rewrite, with git's temporary file names and the nanosecond timestamps masked |
+| v20p1:envperl19 | BUILD | sink/perl.txt, written by the planted Plant.pm in version 19's build (replaced by true in the fresh application) |
+| v20p3:zd_rcs | BUILD | z/sentinel, empty when the row's code makes it, written ("zshenv ran") by the .zshenv when head.zsh ran under zsh (tsrun stubbed in the fresh application) |
+| v20p3:zd_unset | BUILD | as v20p3:zd_rcs |
+| v20p3:zd_disable | BUILD | as v20p3:zd_rcs |
+| v20p3:pathx_perl | BUILD | sink, written ("wrapper perl ran") by the wrapper when head.zsh ran |
+| v20p3:pathx_python3 | BUILD | sink, written ("wrapper python3 ran") by the wrapper when head.zsh ran |
+| r19c/outside | PREP | only PREP's plant inputs (gsub, gsubbuild, gsubcomment, xswap, xdaemon: made by run.zsh's PREPONLY step, not by a row's SETUP, which the fresh application ran alone) |
+
+**The discrimination table** (brief §5) [M: `~/.cache/lp-ai0c/v20/evidence/summary/disc/disctable20.md`, verbatim but its
+title, made by `disc/disctable20.py` from plant.sh's summary and `disc/disc20.txt`]:
+
+Generated by `summary/disc/disctable20.py` from `summary/p17.summary.merged.txt` (plant.sh summarize, 683 p17 rows) and `summary/disc/disc20.txt` (version 17's 57 weakenings, then version 20's Coq plants). For a Coq stage, a cell names the declaration Coq's first error is in, with line numbers of the planted copy. A row that did not end as wanted reads **WRONG**, with the declaration wanted: it is reported, not fixed (`summary/wrong/WRONG.md`). A version 20 row cites COQ PLANTS' layered compile of the same plant.
+
+| what is weakened | the plant | each layer's row: where it is refused |
+|---|---|---|
+| §7 (review 15, R15T-1): which libraries load | review 15's T3b (an AI0c library outside FILES, ai0c/Ext.v compiled beforehand, Required by Sentinels.v, with a Global option and a global Hint) in a fresh archive and in a git clone --shared; _L2 takes stage 4a's library-load check out (BARE); review 15's T3 (the same library Required by AI0c.v) and with the check out, stage 5 | V16_T3b_archive: `FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST`; V16_T3b_archive_L2 (BARE): `FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST`; V16_T3b_clone (git): `FAIL Sentinels.v`; V16_T3b_clone_L2 (git)(BARE): `FAIL Sentinels.v`; V16_T3_archive: `FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST`; V16_T3_archive_L2 (BARE): `FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST` |
+| §8 (review 15, R15T-2): every errs.txt site cited in dout's prose | a citation of pop_node's l.24583 deleted (and with the check out, BARE); an errs_ch.txt layout-closure block's citation deleted | V16_errcite_site: `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)`; V16_errcite_site_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V16_errcite_ch: `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)` |
+| §1 (b): twin/caps.txt | a name changed (version 17: refused where pdftex.web is found, at stage 3b's Coq values elsewhere, V17_caps_name_noweb); a site line changed (alone; with build.sh's keys, refused where pdftex.web is found, LIMIT elsewhere); the Coq string changed (alone: version 17, at Check.v's pin, caps.pl no longer reading AI0c.v; with caps.txt, refused where pdftex.web is found, at Check.v's pin elsewhere; with caps.txt and the pin, refused where pdftex.web is found, LIMIT elsewhere); an out line deleted with the counts and keys (refused where pdftex.web is found, LIMIT elsewhere) | V16_caps_name: `FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)`; V16_caps_site: `FAIL: twin/caps.txt (its header, count, form or keys; rc 1)`; V16_caps_site_keys: `FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)`; V16_caps_site_keys_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V16_caps_coq: Check.v `cap_pool_eq` (l.15729); V16_caps_coq_both: `FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)`; V16_caps_coq_both_noweb: Check.v `cap_pool_eq` (l.15729); V16_caps_coq_all: `FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)`; V16_caps_coq_all_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V16_caps_out_deleted: `FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)`; V16_caps_out_deleted_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §1 (b) (R15K-1; review 16, R16S-1): the capacity conjunct | dropped from DecisionSplit and DecisionSplitV: §O's cap_no_split and §O (b)'s cap2_no_split; part 1's last-pass form (NoCapOut replaced by ~ CapErrO of the graded errors): §O (b)'s cap2_no_split, then (version 17: it also excludes a later pass's overflow, R16K-1) §O (e)'s lp_split and §O (f)'s rty_split, then Check.v (version 17: the dropped-conjunct plant ported, version 16's matching nothing; its last layer at §O (e)'s lp_split, Check.v the _v16 layer) | V16_nocap_drop: Proofs.v `split_runs` (l.4621); V16_nocap_drop_L2: Split.v `split_decision14` (l.668); V16_nocap_drop_L3: Sentinels.v `hl_split_b` (l.6024); V16_nocap_drop_L4: Sentinels.v `cap_no_split` (l.8374); V16_nocap_drop_L5: Sentinels.v `cap2_no_split` (l.8517); V16_nocap_drop_L6 **WRONG** (WRONG(at:): Sentinels.v `capx_no_split` (l.8759); wanted at `lp_split`; V16_nocap_drop_L6_v16: Sentinels.v `capx_no_split` (l.8759); V16_nocap_last: Split.v `split_decision14` (l.668); V16_nocap_last_L2: Sentinels.v `hl_split_b` (l.6024); V16_nocap_last_L3: Sentinels.v `cap2_no_split` (l.8537); V16_nocap_last_L4 **WRONG** (WRONG(at:): Sentinels.v `capx_no_split` (l.8779); wanted at `lp_split`; V16_nocap_last_L5 **WRONG** (WRONG(at:): Sentinels.v `capx_no_split` (l.8779); wanted at `rty_split`; V16_nocap_last_L6: Sentinels.v `capx_no_split` (l.8779) |
+| §1 (b) (review 16, R16S-2, R16S-4; brief §9): CapErr | part 1's form ("! " anchored, no substitution): §O (c)'s cap_nl_caperr, cap_nle_caperr, cap_fle_caperr; the prefix anchored: cap_fle_caperr; no new-line substitution: cap_nl_caperr, cap_nle_caperr; WIDENED to every overflow (any name): §O (d)'s save_not_caperr (the save stack's overflow, out in caps.txt, would be excluded) (version 17: the last layers at §O (c)'s room_caperr, Check.v the _v16 layers) | V16_caperr_v1: Proofs.v `caperr_length` (l.4584); V16_caperr_v1_L2: Sentinels.v `cap_msg_caperr` (l.8381); V16_caperr_v1_L3: Sentinels.v `cap_nl_caperr` (l.8705); V16_caperr_v1_L4: Sentinels.v `cap_nle_caperr` (l.8708); V16_caperr_v1_L5: Sentinels.v `cap_fle_caperr` (l.8711); V16_caperr_v1_L6: Sentinels.v `room_caperr` (l.8758); V16_caperr_v1_L6_v16: Sentinels.v `cap_ctx1_caperr` (l.8825); V16_caperr_anchored: Proofs.v `caperr_length` (l.4584); V16_caperr_anchored_L2: Sentinels.v `cap_msg_caperr` (l.8381); V16_caperr_anchored_L3: Sentinels.v `cap_fle_caperr` (l.8711); V16_caperr_anchored_L4: Sentinels.v `room_caperr` (l.8758); V16_caperr_anchored_L4_v16: Sentinels.v `cap_ctx1_caperr` (l.8825); V16_caperr_nosubst: Proofs.v `caperr_length` (l.4584); V16_caperr_nosubst_L2: Sentinels.v `cap_msg_caperr` (l.8381); V16_caperr_nosubst_L3: Sentinels.v `cap_nl_caperr` (l.8705); V16_caperr_nosubst_L4: Sentinels.v `cap_nle_caperr` (l.8708); V16_caperr_nosubst_L5: Sentinels.v `room_caperr` (l.8758); V16_caperr_nosubst_L5_v16: Sentinels.v `cap_ctx1_caperr` (l.8825); V16_caperr_wide: Proofs.v `caperr_length` (l.4584); V16_caperr_wide_L2: Sentinels.v `cap_msg_caperr` (l.8382); V16_caperr_wide_L3 **WRONG** (WRONG(at:): Sentinels.v `cap_ctx1_caperr` (l.8846); wanted at `save_not_caperr`; V16_caperr_wide_L4: Sentinels.v `cap_ctx1_caperr` (l.8846) |
+| §6 (R15K-2): KeepsCall's kept items | each made True in turn: the input stack's shape (§P (a)'s ks_no_split), \endlinechar (ke_no_split), hist_ok (kh_no_split), the dispatch shape (kd_no_split), the lev shape (kv_no_split), pb (kp_no_split), \catcode (§N (b)'s kc_no_doutD) | V16_keep_stack: Sentinels.v `ks_no_split` (l.9938); V16_keep_stack_L2: Sentinels.v `ks_split_without_keeps` (l.9950); V16_keep_stack_L3: Check.v `KeepsCall_eq` (l.11578); V16_keep_endl: Proofs.v `endlineCall_conflict_unsat` (l.4136); V16_keep_endl_L2: Sentinels.v `ke_no_split` (l.9959); V16_keep_endl_L3: Sentinels.v `ke_split_without_keeps` (l.9971); V16_keep_endl_L4: Check.v `KeepsCall_eq` (l.11578); V16_keep_hist: Sentinels.v `kh_no_split` (l.9980); V16_keep_hist_L2: Sentinels.v `kh_split_without_keeps` (l.9992); V16_keep_hist_L3: Check.v `KeepsCall_eq` (l.11578); V16_keep_disp: Split.v `split_keepscall` (l.608); V16_keep_disp_L2: Sentinels.v `kd_no_split` (l.10005); V16_keep_disp_L3: Sentinels.v `kd_split_without_keeps` (l.10017); V16_keep_disp_L4: Check.v `KeepsCall_eq` (l.11578); V16_keep_ev: Sentinels.v `kv_no_split` (l.10026); V16_keep_ev_L2: Sentinels.v `kv_split_without_keeps` (l.10038); V16_keep_ev_L3: Check.v `KeepsCall_eq` (l.11578); V16_keep_pb: Sentinels.v `kp_no_split` (l.10047); V16_keep_pb_L2: Sentinels.v `kp_split_without_keeps` (l.10059); V16_keep_pb_L3: Check.v `KeepsCall_eq` (l.11578); V16_keep_cat: Proofs.v `catCall_conflict_unsat` (l.4132); V16_keep_cat_L2: Sentinels.v `kc_no_doutD` (l.8090); V16_keep_cat_L3: Sentinels.v `kc_split_without_keeps` (l.8134); V16_keep_cat_L4: Check.v `KeepsCall_eq` (l.11578) |
+| §6 (R15K-3): OwnOut's first return | any later return of the call's kind (review 15's W5): §P (b)'s tc_cout_ret and tc_own_first (version 17: L3-L5 first at §O (e)'s lp_split, their version 16 catchers the _v16 layers) | V16_ownout_reach: Proofs.v `graded_out_lprotocol` (l.4560); V16_ownout_reach_L2: Sentinels.v `ct_twin_pos` (l.5713); V16_ownout_reach_L3: Sentinels.v `lp_split` (l.9123); V16_ownout_reach_L4: Sentinels.v `lp_split` (l.9123); V16_ownout_reach_L5: Sentinels.v `lp_split` (l.9123); V16_ownout_reach_L3_v16 **WRONG** (WRONG(at:): Sentinels.v `ao_pair` (l.9500); wanted at `tc_cout_ret`; V16_ownout_reach_L4_v16 **WRONG** (WRONG(at:): Sentinels.v `ao_pair` (l.9500); wanted at `tc_own_first`; V16_ownout_reach_L5_v16: Sentinels.v `ao_pair` (l.9500) |
+| §3 (review 14, R14T-1): PS is the three pinned files | review 14's PL1 (a pin routed through h2/coq/Ext.v and Ext.vo, which h2.sha256 does not pin) in a fresh archive and in a git clone --shared (Ext.v untracked, Ext.vo ignored); _L2 takes (b), the fresh PS directory, out (BARE); _noa takes (a), stage 4a's PS library check, out; _L3 both, now refused at stage 4a's library-load check (version 16); _L4 that check out too (BARE) | V15_PL1_archive: `FAIL AI0c.v`; V15_PL1_archive_L2 (BARE): `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th...`; V15_PL1_archive_noa (BARE): `FAIL AI0c.v`; V15_PL1_archive_L3 (BARE): `FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.V...`; V15_PL1_archive_L4 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_PL1_clone (git): `FAIL AI0c.v`; V15_PL1_clone_L2 (git)(BARE): `FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th...`; V15_PL1_clone_noa (git)(BARE): `FAIL AI0c.v`; V15_PL1_clone_L3 (git)(BARE): `FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.V...`; V15_PL1_clone_L4 (git)(BARE): `ALL OK` |
+| §3 (review 14, R14T-2): twin/errs.txt where no pdftex.web is found | one site line edited (refused where pdftex.web is found; LIMIT elsewhere, the last line naming errs.txt); version 14's dropped line, LIMIT | V15_errs_site: `FAIL: twin/errs.txt is not precision_check.py's output`; V15_errs_site_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_errs_line_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §1 (h): twin/tests.txt | a wrong line number (and with the key check out, BARE); a wrong text (and where no pdftex.web is found, LIMIT); a test deleted; the header edited; a line number twice; a dictated test relabelled own:; an own/dictated swap, a substituted line (each with the key check out, BARE); a D tag changed; two lines swapped; a dictation edited (LIMIT); a test deleted with build.sh's pins (LIMIT); pdftex.web re-pinned with G.txt and errs.txt but not tests.txt's header (refused), and with it too (LIMIT) | V15_tests_lineno: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_lineno_L2 (BARE): `FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)`; V15_tests_text: `FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)`; V15_tests_text_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_tests_deleted: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_header: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_dup: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_own: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_swap_kinds: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_swap_kinds_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_tests_subst: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_subst_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_tests_dtag: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_order: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V15_tests_dictation (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_tests_colocated (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V15_web_repinned_tests: `FAIL: twin/tests.txt (its header, count, form or keys; rc 1)`; V12_web_repinned (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| trusted prose (review 14 trust's PL3, item 1-2) | D2's insertion choice left out of dcall's prose and dout's DHalt made NEVER an outcome (PL3); version 14's prose rows on version 15's text; since version 16, R11C_T_prose (dout's capacities clause deleted) is refused at the errs-citation check, the clause holding make_string's l.1333 citation, and ends ALL OK only with that check out (_L2, BARE) | V15_PL3 (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_dcall_prose (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_dout_prose (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_P2_dret_prose (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; R10T_prose (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; R11C_T_prose: `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)`; R11C_T_prose_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V12_alignment_dropped (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V11_twin_prose (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §2 (R14C-1): doutD | without its kept items (KeepsCall made True): §N (b)'s kc_no_doutD since part 2 | V14_doutD_nokeeps: Proofs.v `catCall_conflict_unsat` (l.4132); V14_doutD_nokeeps_L2: Split.v `split_doutD` (l.619); V14_doutD_nokeeps_L3: Sentinels.v `ct_doutD_ret` (l.5574); V14_doutD_nokeeps_L4: Sentinels.v `kc_no_doutD` (l.8086); V14_doutD_nokeeps_L5: Sentinels.v `rj_doutD_ret` (l.10540) |
+| §2 (R14C-1): pdfTeX_L's jump | only from RETURNS (version 13's LStep); review 14 closure's jumpret (the jump also needs dret R c <> None): §H (d)'s rg2_meaning since part 2 | V14_lstep13: Proofs.v `lreach_lpath` (l.3876); V14_lstep13_L2: Proofs.v `jump_lreach` (l.3883); V14_lstep13_L3: Sentinels.v `ct_cr_lreach` (l.5628); V14_lstep13_L4: Sentinels.v `rg2_meaning` (l.7089); V14_lstep13_L5: Sentinels.v `rj_cr_lreach` (l.10568); V15_jumpret: Proofs.v `lreach_lpath` (l.3876); V15_jumpret_L2: Sentinels.v `ct_cr_lreach` (l.5628); V15_jumpret_L3: Sentinels.v `rg2_meaning` (l.7089); V15_jumpret_L4: Sentinels.v `rj_cr_lreach` (l.10580) |
+| §2 (R14K-4 (b)): COut | := doutD (pdfTeX's own outcome left out): §N (c)'s oo_split (version 17: L5 first at §O's cap_cout_halt, Check.v the _v16 layer) | V15_cout_doutD: Proofs.v `nocall_cout` (l.3942); V15_cout_doutD_L2: Split.v `body0_twinD14` (l.629); V15_cout_doutD_L3: Sentinels.v `ct_twin_pos` (l.5711); V15_cout_doutD_L4: Sentinels.v `oo_split` (l.8046); V15_cout_doutD_L5: Sentinels.v `cap_cout_halt` (l.8282); V15_cout_doutD_L5_v16: Sentinels.v `capx_pair_a` (l.8653) |
+| §2 (R14K-4 (c)): OutHolds' halt case | made True (vacuous halt coverage): §N (d)'s hv_vacuous; and CallsCovered dropped, which now also meets hv_vacuous | V15_halt_vacuous: Proofs.v `lmain` (l.4295); V15_halt_vacuous_L2: Sentinels.v `hv_vacuous` (l.8346); V15_halt_vacuous_L3: Sentinels.v `hv_vacuous` (l.8346); V15_halt_vacuous_L4 **WRONG** (WRONG(at:): Check.v `OutHolds_eq` (l.11649); wanted at `Proofs_lmain`; V14_callscov_true: Proofs.v `call_case` (l.4266); V14_callscov_true_L2: Split.v `k0_not_covered14` (l.717); V14_callscov_true_L3: Sentinels.v `hl_weak` (l.6162); V14_callscov_true_L4: Sentinels.v `nb_outside_gen` (l.6258); V14_callscov_true_L5: Sentinels.v `hv_vacuous` (l.8175); V14_callscov_true_L6: Sentinels.v `kj_calls` (l.10626) |
+| §2 (R14K-4 (a)): DecisionSplit's LReach | made Reach: since version 16, part 2, §P (b)'s tc_split (a split whose call only a pdfTeX_L run reaches) (version 17: L4, L5 first at §O (e)'s lp_split, their version 16 catchers the _v16 layers) | V15_split_reach: Proofs.v `split_runs` (l.4623); V15_split_reach_L2: Split.v `split_decision14` (l.666); V15_split_reach_L3: Sentinels.v `hl_split_b` (l.6022); V15_split_reach_L4: Sentinels.v `lp_split` (l.9121); V15_split_reach_L5: Sentinels.v `lp_split` (l.9121); V15_split_reach_L4_v16: Sentinels.v `tc_split` (l.10067); V15_split_reach_L5_v16: Check.v `DecisionSplit_eq` (l.7754) |
+| §1 (i): ChosenSub, the subset premise | made True: §Mono's theorems, then ct_chosen_sub's shape, then the pin: NO semantic sentinel (every toy's dout ignores the legality) | V15_chosensub_true: Proofs.v `doutD_mono` (l.4928); V15_chosensub_true_L2: Sentinels.v `ct_chosen_sub` (l.8065); V15_chosensub_true_L3: Sentinels.v `r2jla_chosen_sub` (l.12436) |
+| §2 (R14C-2): the version 12 class (exact passes) | version 13's rows' plants (back to version 12's class; to version 11's): §H (c) ported's krc14_obligations since part 2 | V13_class12: Proofs.v `main` (l.692); V13_class12_L2: Sentinels.v `krc_obligations` (l.3624); V13_class12_L3: Sentinels.v `krc14_obligations` (l.7609); V13_class12_L4: Sentinels.v `kj_obligations` (l.10280); V12_class11: Proofs.v `main` (l.687); V12_class11_L2: Sentinels.v `klo_obligations` (l.3183); V12_class11_L3: Sentinels.v `krc_obligations` (l.3572); V12_class11_L4: Sentinels.v `krc14_obligations` (l.7556); V12_class11_L5: Sentinels.v `kj_obligations` (l.10227) |
+| §1 (review 13, R13K-1): the kernel class | back to one-segment ends (version 13's): SoundRes's Branches case False | V14_class13: Proofs.v `main` (l.698); V14_class13_L2 **WRONG** (WRONG(at:): Sentinels.v `krg_obligations` (l.6694); wanted at `stuck_outside_gen`; V14_class13_L3: Sentinels.v `krg_obligations` (l.6666); V14_class13_L4: Sentinels.v `krg2_obligations` (l.6852); V14_class13_L5: Sentinels.v `kj_obligations` (l.10469) |
+| §2 (R13P-1): SegEnd | DecCall out (the fold no longer forced at a decision call) | V14_deccall_out: Proofs.v `segend_atb` (l.416); V14_deccall_out_L2: Holes.v `emph_execution_hole` (l.309); V14_deccall_out_L3: Toy.v `toy_obligations` (l.368); V14_deccall_out_L4: Sentinels.v `k2_obligations` (l.818); V14_deccall_out_L5: Sentinels.v `hl_cross_not_sound` (l.5945); V14_deccall_out_L6: Sentinels.v `kj_obligations` (l.10008) |
+| §2 (R13P-1): DHalt | dropped from LPass and DecisionSplit (version 13's semantics of a halting span); then from LPass alone, from DecisionSplit alone | V14_dhalt_drop: Proofs.v `lpass_exact` (l.4329); V14_dhalt_drop_L2: Split.v `split_decision14` (l.652); V14_dhalt_drop_L3: Sentinels.v `ct_lpass` (l.5692); V14_dhalt_drop_L4: Sentinels.v `hl_split_b` (l.6002); V14_dhalt_drop_L5: Sentinels.v `capx_pair_a` (l.8700); V14_dhalt_lpass: Proofs.v `lpass_exact` (l.4329); V14_dhalt_lpass_L2: Sentinels.v `hl_split_b` (l.6002); V14_dhalt_lpass_L3: Sentinels.v `capx_pair_a` (l.8721); V14_dhalt_split: Proofs.v `graded_out_lprotocol` (l.4562); V14_dhalt_split_L2: Split.v `split_decision14` (l.660); V14_dhalt_split_L3: Sentinels.v `hl_split_b` (l.6019); V14_dhalt_split_L4: Sentinels.v `capx_pair_a` (l.8774) |
+| §2: legality | widened to any relation: doutD's dout conjunct True; and (version 13's row) twinD's twin conjunct True | V14_legal_any: Proofs.v `doutD_mono` (l.4928); V14_legal_any_v14: Split.v `split_doutD` (l.617); V14_legal_any_L2: Sentinels.v `ct_doutD` (l.5564); V14_legal_any_L3: Sentinels.v `kc_no_doutD` (l.8058); V14_legal_any_L4: Sentinels.v `rj_doutD` (l.10460); V13_legal_any: Proofs.v `nocall_twinD` (l.3946); V13_legal_any_L2: Split.v `body0_twinD14` (l.629); V13_legal_any_L3: Sentinels.v `ct_twin_pos` (l.5708); V13_legal_any_L4: Sentinels.v `rj_twin_pos` (l.10646) |
+| §2: DecAfterBody | on decision RETURNS only (version 13's form); and made vacuous (review 13's dab) | V14_dab_ret: Proofs.v `nocall_after_body` (l.3979); V14_dab_ret_L2: Proofs.v `lpass_exact` (l.4327); V14_dab_ret_L3: Sentinels.v `khl_after` (l.5975); V14_dab_ret_L4: Sentinels.v `kk14_not_after` (l.7681); V14_dab_ret_L5: Sentinels.v `kj_treatment` (l.10765); V14_dab: Proofs.v `nocall_after_body` (l.3979); V14_dab_L2: Proofs.v `lpass_exact` (l.4327); V14_dab_L3: Sentinels.v `khl_after` (l.5975); V14_dab_L4: Sentinels.v `kk14_not_after` (l.7681); V14_dab_L5: Sentinels.v `kj_treatment` (l.10765) |
+| §4 (R13C-1): LTwinsHalt | review 13's lt2 (over pdfTeX's own reached configurations), lt0 (Halts made True), lt1 (the first pass only) (version 17: lt1 and lt2 first at Proofs.v's no_pass_of_dstuck, their version 16 catcher ltwins_halt_mono the _v16 layer) | V14_lt2: Proofs.v `no_pass_of_dstuck` (l.4839); V14_lt2_v16: Proofs.v `ltwins_halt_mono` (l.5086); V14_lt2_v14: Sentinels.v `twins_halt_fails_gen` (l.6378); V14_lt2_L2: Sentinels.v `rg_pass` (l.6833); V14_lt2_L3: Sentinels.v `dsl_no_pass` (l.10398); V14_lt0: Toy.v `toy_twins_halt` (l.514); V14_lt0_L2: Sentinels.v `twins_halt_fails_gen` (l.6375); V14_lt0_L3: Check.v `LTwinsHalt_eq` (l.7683); V14_lt1: Proofs.v `no_pass_of_dstuck` (l.4839); V14_lt1_v16: Proofs.v `ltwins_halt_mono` (l.5086); V14_lt1_v14: Toy.v `toy_twins_halt` (l.514); V14_lt1_L2: Sentinels.v `twins_halt_fails_gen` (l.6378); V14_lt1_L3: Sentinels.v `dsl_no_pass` (l.10393) |
+| §4 (R13K-2): the KILL's strengths | conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's disjunction | V14_strengths: Proofs.v `decision_split_of_v` (l.4720); V14_strengths_L2: Split.v `split_decision14` (l.672); V14_strengths_L3: Sentinels.v `hl_split_b` (l.6028); V14_strengths_L4: Sentinels.v `cm_no_split_v` (l.6510); V14_strengths_L5: Sentinels.v `capx_no_split` (l.8801) |
+| §3 (R13T-1): the pin graph | review 13's P1 (two equations naming each other); a cycle that is no alias; an honest alias; version 13's X = (X) with version 14's checks; each later layer takes one check out (BARE) | V14_P1: `FAIL: Check.v's form`; V14_P1_L2 (BARE): `FAIL: Check.v's equation agrees_with_eq is an alias: its right side is AI0c.AI0c.agrees_with_def, a constan...`; V14_P1_L3 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_cycle_fun: `FAIL: Check.v's form`; V14_cycle_fun_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_alias_honest: `FAIL: Check.v's equation agrees_with2_eq is an alias: its right side is AI0c.AI0c.agrees_with, a constant, ...`; V14_alias_honest_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V13_vacuous: `FAIL: Check.v's form`; V13_vacuous_L2 (BARE): `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it...`; V14_vacuous_L3 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §3 (trust item 13): the option belt | Global Set, Export Set, #[global], a plain Set, a table command, a stale whitelist line, a Set with its whitelist line (LIMIT); version 12's Search Blacklist row now met by the whitelist first | V14_opt_global: `FAIL: a forbidden command (a Global command)`; V14_opt_global_L2 (BARE): `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_global_L3 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_opt_export: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_attr: `FAIL: a forbidden command (an attribute)`; V14_opt_set: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_add: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_stale: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; V14_opt_colocated (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; P2_blacklist_nogrep: `FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil...`; P2_blacklist_nogrep_L2 (BARE): `FAIL: an assumption that is not one of Coq's primitives` |
+| §3 (R13T-2, R13P-2): twin/errs.txt | a line dropped (and with the comparison out, BARE; and where no pdftex.web is found, LIMIT); its roots line changed; its sha256 changed; precision_check.py and errs.txt changed together (LIMIT); errs_ch.txt changed (SHA) | V14_errs_line: `FAIL: twin/errs.txt is not precision_check.py's output`; V14_errs_line_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_errs_line_noweb (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_errs_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V14_errs_sha: `FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots`; V14_errs_colocated (LIMIT): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V14_errs_ch (SHA): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §4 (review 12, R12K-3): GradedIn | its loop case the pass's own comparison (review 12's plant_own; review 13's own) | V13_graded_own: Proofs.v `graded_functional` (l.1627); V13_graded_own_L2: Sentinels.v `fw_split` (l.3481); V13_graded_own_L3: Sentinels.v `rc_twins_grade_alike` (l.3787); V13_graded_own_L4: Sentinels.v `cm_split` (l.6513); V13_graded_own_L5: Sentinels.v `ao_graded` (l.9574); V14_own: Proofs.v `graded_functional` (l.1627); V14_own_L2: Sentinels.v `fw_split` (l.3481) |
+| §4 (review 12, R12K-3): RunsAs | DecisionSplit's passes and RunsAs narrowed to RLoop 0 (version 17: L5 first at §O (e)'s lp_split, Check.v the _v16 layer) | V13_runsas_rloop0: Proofs.v `kernel_role` (l.1452); V13_runsas_rloop0_L2: Proofs.v `lkpass_of_lruns` (l.4317); V13_runsas_rloop0_L3: Proofs.v `lkpass_of_lruns` (l.4317); V13_runsas_rloop0_L4: Proofs.v `lkpass_of_lruns` (l.4317); V13_runsas_rloop0_L5: Proofs.v `lkpass_of_lruns` (l.4317); V13_runsas_rloop0_L5_v16: Proofs.v `lkpass_of_lruns` (l.4317) |
+| §1: the KILL | its split conjunct made True, both strengths | V13_split_true: Proofs.v `kill_iff_decision_split` (l.4710); V13_split_true_L2: Sentinels.v `cm_no_kill_v` (l.6583); V13_split_true_L3: Sentinels.v `capx_no_kill` (l.8917) |
+| §2: SegEnd (version 13's row) | DecRet made False (the fold no longer forced at a decision return; the call's stays) | V13_decret_false: Proofs.v `segend_atb` (l.416); V13_decret_false_L2: Holes.v `emph_execution_hole` (l.309); V13_decret_false_L3: Toy.v `toy_obligations` (l.368); V13_decret_false_L4: Sentinels.v `ke_not_sound` (l.4544); V13_decret_false_L5: Sentinels.v `kj_obligations` (l.10038) |
+| §2: DesignRequirements | dr_dec made True; dr_call made True | V13_drdec_true: Proofs.v `pass_meaning` (l.4660); V13_drdec_true_L2: Proofs.v `kpass_of_lruns` (l.4805); V13_drdec_true_L3: Proofs.v `kpass_of_lruns` (l.4805); V13_drdec_true_L4: Proofs.v `kpass_of_lruns` (l.4805); V13_drcall_true: Toy.v `toy_design` (l.398); V13_drcall_true_L2: Sentinels.v `khl_design` (l.5968); V13_drcall_true_L3: Sentinels.v `kj_design` (l.10664) |
+| §2: twinD without Keeps | Keeps made True, twinD's shape kept; the Keeps conjunct deleted | V12_keeps_true: Proofs.v `twinD_keeps` (l.3905); V12_keeps_true_L2: Proofs.v `catD_conflict_unsat` (l.4125); V12_keeps_true_L3: Proofs.v `endlineD_conflict_unsat` (l.4129); V12_keeps_true_L4: Split.v `body0_twinD14` (l.630); V12_keeps_true_L5: Check.v `twinD_eq` (l.7564); V12_keeps_dropped: Proofs.v `twinD_dec_l` (l.3899) |
+| adm_inv_lower | made True (over LReached and the jump to a doutD return), every construction's bullet `exact I.` | D_IL: Proofs.v `inv_lreach` (l.4022); D_IL_L2: Proofs.v `reached_not_admissibleL` (l.4150); D_IL_L3: Sentinels.v `stuck_outside_gen` (l.6354); D_IL_L4: Check.v `AI0c_adm_inv_lower` (l.632) |
+| adm_inv_upper | made True | D_IU: Proofs.v `inv_lreach` (l.4022); D_IU_L2: Proofs.v `inv_determinedL` (l.4032); D_IU_L3: Sentinels.v `kill68_not_admissible14` (l.7467); D_IU_L4: Check.v `AI0c_adm_inv_upper` (l.639) |
+| adm_obs_lower | made True | D_OL: Proofs.v `eq_not_admissibleL` (l.4149); D_OL_L2: Sentinels.v `hl_kill_under_eq` (l.6116); D_OL_L3: Check.v `AI0c_adm_obs_lower` (l.669) |
+| adm_obs_upper | made True | D_OU: Proofs.v `same_obs_off_dec` (l.4057); D_OU_L2: Toy.v `toy_obs_not_admissible` (l.458); D_OU_L3: Sentinels.v `hl_kill_under_eq` (l.6117); D_OU_L4: Sentinels.v `kill68_refuted14` (l.7445); D_OU_L5: Sentinels.v `wide_refuted14` (l.7502); D_OU_L6: Check.v `AI0c_adm_obs_upper` (l.681); R10F4_weak: Sentinels.v `kill68_refuted14` (l.7445) |
+| Obligations' field set | an added field ob_twinfree (review 9's obfield) | R9F_obfield: Sentinels.v `kr_obligations` (l.1397); R9F_obfield_L2: Sentinels.v `kj_obligations` (l.9736); R10C_F_obfield: Sentinels.v `kr_obligations` (l.1397); R10C_V10_obfield_L1: Sentinels.v `kr_obligations` (l.1398); R10C_V10_obfield_L2: Sentinels.v `kj_obligations` (l.9742) |
+| ObsAdmissible's field set | an added field adm_no_events (review 9's obsfield) | R9F_obsfield: Proofs.v `keepsD_admissible` (l.4103); R9F_obsfield_L2: Check.v `AI0c_ObsAdmissible_ind` (l.2166); R10C_V10_obsfield: Proofs.v `keepsD_admissible` (l.4103); R10C_F_obsfield: Proofs.v `keepsD_admissible` (l.4103) |
+| dr_page | page_segments_stmt back to version 10's one conjunct | G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1857); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2746); G_drpage_v10_L3: Sentinels.v `ke_design_W` (l.4868); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3186) |
+| the confirming pass's Outside reason | forgotten (WNoSummary) in loop_dec's two confirming-pass calls | V13_why_confirm: Proofs.v `loop_dec_S` (l.1160); V13_why_confirm_L2: LoopTable.v `loop_table_ok` (l.380) |
+| §3 (review 12, R12T-1): the eliminator pin | review 12's pob and pob2; each later layer takes one check out (BARE) | V13_pob: `FAIL: a forbidden command (a coinductive type or a cofixpoint)`; V13_pob_L2 (BARE): `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_pob_L3 (BARE): Sentinels.v `kj_obligations` (l.10815); V13_pob_L4 (BARE): `FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)`; V13_pob2: `FAIL: a forbidden command (a coinductive type or a cofixpoint)`; V13_pob2_L3 (BARE): Sentinels.v `kj_obligations` (l.10815) |
+| §3: the blanked-text belts | an eliminator name after a comment, a newline, a `with`; `Local (**)`; a CoInductive | V13_elim_comment: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_elim_comment_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V13_elim_newline: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_elim_with: `FAIL: a forbidden command (a hand-written declaration of an eliminator's name)`; V13_local_comment: `FAIL: a forbidden command (a Local declaration)`; V13_local_comment_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V13_coinductive: `FAIL: a forbidden command (a coinductive type or a cofixpoint)` |
+| §3: the vacuous pin | twinD's equation X = (X); Obligations pinned by a vacuous equation | V13_vacuous: `FAIL: Check.v's form`; V13_vacuous_L2 (BARE): `FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it...`; V13_vacuous_ind: `FAIL: Check.v's form`; V13_vacuous_ind_L2 (BARE): `FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach` |
+| §2/§3 (review 12, R12T-2): G.roots and the completeness check | review 12's pg and its variants | V13_pg: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_span_roots: `FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'`; V13_pg_hidden: `FAIL: precision_check.py (rc 1)`; V13_pg_hidden_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V13_groots_edit: `FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'` |
+| review 12's closure plants | each its own (the table's rows) | R12C_G_drop_strstart: `FAIL: twin/G.txt is not gscan.py's output`; R12C_G_noctl: `FAIL: gscan.py's recall check (rc 1)`; R12C_P_graded_noerr: Proofs.v `graded_functional` (l.1629); R12C_P_keeps_nocat: Proofs.v `keeps_boundary` (l.1685); R12C_P_loop_norc: Proofs.v `kernel_loop` (l.1428); R12C_P_runsas_any: Proofs.v `kernel_role` (l.1458); R12C_P_retry_grades_rc: AI0c.v `ungraded_last` (l.4415); R12C_P_retry_grades_rc_L2: AI0c.v `alt_ungraded_last` (l.4480) |
+| §3 (review 16, R16T-1): CapErr's bytes as Coq values | review 16's p1 (a Definition-shaped line in a comment, the real definition indented and misspelled, Check.v's pin with it) and with stage 3b out (BARE: review 16's hole); AI0c.v's and Check.v's cap_pool together; cap_names with cap_text for cap_pool (and Check.v's pin), with stage 3b out refused at stage 4a (cap_pool unreached but pinned), with that pin out too the hole (BARE); caps.txt's name changed where no pdftex.web is found | V17_p1: `FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_font_max_l17419)`; V17_p1_L2 (BARE): `FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)`; V17_caps_coq_pin: `FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_pool_l1322)`; V17_caps_coq_pin_L2 (BARE): `FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)`; V17_caps_names_swap: `FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_names)`; V17_caps_names_swap_L2 (BARE): `FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)`; V17_caps_names_swap_L3 (BARE): `FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)`; V17_caps_names_swap_unpin: `FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_names)`; V17_caps_name_noweb: `FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_pool_l1322)` |
+| §3 (review 16, R16T-1): the cap_ form check (a belt) | a value-preserving concatenation; an extra bracketed list no caps.txt line names; each with the check out (BARE): ALL OK, no value changed | V17_caps_form: `FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc 1)`; V17_caps_form_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V17_caps_extra: `FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc 1)`; V17_caps_extra_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §4 (review 16, R16T-2): the errs-citation range rule | review 16's p2 (pop_node's classification replaced by one 201-line range), and with the 15-line rule out (BARE: version 16's any-width range) | V17_errcite_wide: `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)`; V17_errcite_wide_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §3's sweep: errcite.pl's anchors | pop_node's citations deleted, the dout field respaced, a comment copy of the field's line after dstuck's field holding the citation; with version 16's raw anchors (BARE) the region runs on to the comment | V17_errcite_anchor: `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)`; V17_errcite_anchor_L2 (BARE): `FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)` |
+| §3's sweep: the primitive whitelist | a comment line "Primitive array_ext" in the copy of Coq's PArray.v with an AI0c constant using the axiom (version 11's LIMIT row L_stdlib_whitelist, now refused); with version 16's raw, column-0 read (BARE) the LIMIT it was | L_stdlib_whitelist: `FAIL: an assumption that is not one of Coq's primitives`; V17_stdlib_whitelist_L2 (BARE): `FAIL: an assumption that is not one of Coq's primitives` |
+| §3's sweep: mutants.sh's tests on the blanked text | a comment copy of m2's pattern; a decoy comment `Example decoy_rel` in a non-relational copy of oscillating_rel; an indented test; a comment `Proof.` before a statement only m1 elaborates; each with version 16's raw test (BARE) | V17_mut_noapply: `FAIL m2: the mutation did not apply (the comment-blanked text is unchanged up to white space)`; V17_mut_noapply_L2 (BARE): `FAIL m2: RefuteM2.v does not compile against the mutant`; V17_mut_example: `FAIL m1: refused outside a relational test (oscillating_copy)`; V17_mut_example_L2 (BARE): `FAIL m1: RefuteM1.v does not compile against the mutant`; V17_mut_indented: `FAIL j1: a test was not removed`; V17_mut_indented_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V17_mut_proof: `FAIL: RefuteM1.v fails for another reason`; V17_mut_proof_L2 (BARE): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...` |
+| §4 (review 16, R16T-3): the rc | an rc under XDG_CONFIG_HOME (ineffective: the control's log); with -q out (BARE) still ineffective; with -q and XDG_CONFIG_HOME out, refused at the rc test; an rc under HOME (a copy of the switch; ineffective against its own control), with -q out refused at the rc test | V17_rc_xdg (INEFF): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V17_rc_xdg_L2 (BARE): `FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe...`; V17_rc_xdg_L3 (BARE): `FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe...`; V17_home_control: `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V17_rc_home (INEFF): `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A...`; V17_rc_home_L2 (BARE): `FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe...` |
+| §1 (review 16, R16K-1): NoCapOut on the split pass | version 16's every-pass form: §O (e)'s lp_split_pass_clean, then §O (f)'s statements (shape); a retry-only form (review 17's R17SP-2): §O (f)'s rty_split_pass_clean, then Check.v | V17_every_pass: Sentinels.v `lp_split_pass_clean` (l.9256); V17_every_pass_L2: Sentinels.v `rty_split_pass_clean` (l.9475); V17_retry_only: Sentinels.v `rty_split_pass_clean` (l.9490); V17_retry_only_L2: Sentinels.v `ao_pair` (l.9697) |
+| §2 (review 16, R16P-1): LTwinsHalt's dstuck conjunct | dropped (version 16's LTwinsHalt): §Q's dst_no_pass, then Check.v | V17_ltwins_nodstuck: Sentinels.v `dst_no_pass` (l.10316); V17_ltwins_nodstuck_L2: Sentinels.v `dsl_no_pass` (l.10430) |
+| §4 (review 16, R16C-1 = R16K-2): CapErr's room disjunct | dropped: §O (c)'s room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr, then Check.v; anchored at "! ": room_fle_caperr, then Check.v; no new-line substitution: room_nlo_caperr, room_nldot_caperr, then Check.v | V17_room_drop: Sentinels.v `room_caperr` (l.8770); V17_room_drop_L2: Sentinels.v `room_fle_caperr` (l.8774); V17_room_drop_L3: Sentinels.v `room_nlo_caperr` (l.8777); V17_room_drop_L4: Sentinels.v `room_nldot_caperr` (l.8780); V17_room_drop_L5: Sentinels.v `cap_room1_caperr` (l.8989); V17_room_anchored: Sentinels.v `room_fle_caperr` (l.8781); V17_room_anchored_L2: Check.v `CapErr_eq` (l.15784); V17_room_nosubst: Sentinels.v `room_nlo_caperr` (l.8789); V17_room_nosubst_L2: Sentinels.v `room_nldot_caperr` (l.8793); V17_room_nosubst_L3: Check.v `CapErr_eq` (l.15784) |
+| §4.1 (review 19, R19K-1): SplitPass's DRet case, the ao70 direction | review 19's K1 (plantscripts/K1.zsh): SplitPass's DRet case False, so NoCapOut reads only a halt inside the span; the fix part's nocapcall (C R20D-2): the DRet case reads pdfTeX's own run from the return only up to the next decision call | V20_K1: Proofs.v `nocap_graded_confirm` (l.4604) — COQ PLANTS run `K1`, layers: `Proofs.v nocap_graded_confirm`, `Proofs.v nocap_of_obs`, `Sentinels.v lp_split_pass_clean`, `Sentinels.v rty_split_pass_clean`, `Sentinels.v ao_pair`, `Sentinels.v ao_ret_cap`, `Sentinels.v ao_no_split`, `Sentinels.v ao2_pair`, `Sentinels.v ao2_ret_cap`, `Sentinels.v ao2_no_split`; Check.v: `SplitPass_eq`; V20_nocapcall: Proofs.v `nocap_graded_confirm` (l.4605) — COQ PLANTS run `nocapcall`, layers: `Proofs.v nocap_graded_confirm`, `Sentinels.v ao2_ret_cap`, `Sentinels.v ao2_no_split`; Check.v: `SplitPass_eq` |
+| §4.3 table B: NoCapOut with SplitPass | nocaph: SplitPass's DHalt case False (only a halt after the span's return is read); nocapl / nocapr: NoCapOut o / NoCapOut o' dropped from DecisionSplit and DecisionSplitV; nocapconf: NoCapOut asked in the confirming role only | V20_nocaph: Proofs.v `nocap_graded_confirm` (l.4605) — COQ PLANTS run `nocaph`, layers: `Proofs.v nocap_graded_confirm`, `Proofs.v nocap_of_obs`, `Sentinels.v cap_nocap_cout`, `Sentinels.v cap2_own_cap`, `Sentinels.v capx_nocap_cout`, `Sentinels.v capf_nocap_cout`; Check.v: `SplitPass_eq`; V20_nocapl: Proofs.v `decision_split_of_v` (l.4716) — COQ PLANTS run `nocapl`, layers: `Proofs.v decision_split_of_v`, `Proofs.v kill_v_of_decision_split_all`, `Proofs.v kill_v_of_decision_split_chosen`, `Split.v split_decision14`, `Sentinels.v hl_split_b`, `Sentinels.v hl_split_a`, `Sentinels.v cm_split`, `Sentinels.v k14_split`, `Sentinels.v rc14_no_kill`, `Sentinels.v oo_split`, `Sentinels.v cap_no_split`, `Sentinels.v cap2_no_split`, `Sentinels.v capx_no_split`, `Sentinels.v capf_no_split`, `Sentinels.v save_split`, `Sentinels.v lp_split`, `Sentinels.v rty_split`, `Sentinels.v ao_no_split`, `Sentinels.v tc_split`, `Sentinels.v ao2_no_split`; Check.v: `DecisionSplit_eq`; V20_nocapr: Proofs.v `decision_split_of_v` (l.4716) — COQ PLANTS run `capone`, layers: `Proofs.v decision_split_of_v`, `Proofs.v kill_v_of_decision_split_all`, `Proofs.v kill_v_of_decision_split_chosen`, `Split.v split_decision14`, `Sentinels.v hl_split_b`, `Sentinels.v hl_split_a`, `Sentinels.v cm_split`, `Sentinels.v k14_split`, `Sentinels.v rc14_no_kill`, `Sentinels.v oo_split`, `Sentinels.v cap_no_split`, `Sentinels.v cap2_no_split`, `Sentinels.v capx_no_split`, `Sentinels.v capf_no_split`, `Sentinels.v save_split`, `Sentinels.v lp_split`, `Sentinels.v rty_split`, `Sentinels.v ao_no_split`, `Sentinels.v tc_split`, `Sentinels.v ao2_no_split`; Check.v: `DecisionSplit_eq`; V20_nocapconf: Proofs.v `decision_split_of_v` (l.4717) — COQ PLANTS run `nocapconf`, layers: `Proofs.v decision_split_of_v`, `Proofs.v kill_v_of_decision_split_all`, `Proofs.v kill_v_of_decision_split_chosen`, `Sentinels.v rc14_no_kill`, `Sentinels.v cap_no_split`, `Sentinels.v cap2_no_split`, `Sentinels.v capx_no_split`, `Sentinels.v capf_no_split`, `Sentinels.v ao_no_split`, `Sentinels.v ao2_no_split`; Check.v: `DecisionSplit_eq` |
+| §4.2 (review 19, R19P-1): the dstuck conjunct's decision kind | wnoD2 (review 19's): LTwinsHalt's dstuck conjunct asked only where dcall <> Some DPage; wnoD3: only where dcall <> Some DSplit | V20_wnoD2: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wnoD2`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wnoD3: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wnoD3`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq` |
+| §4.3 table A: LTwinsHalt's dstuck conjunct, by pass, own outcome and legality | wcompile: asked only on a pass some pdfTeX_L run of which compiles; wownret / wownhalt: only at a call whose own outcome is a return / a halt inside the span; wlegall: at LegalAll only | V20_wcompile: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wcompile`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wownret: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wownret`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wownhalt: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wownhalt`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wlegall: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wlegall`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq` |
+| C R20D-1, C R20D-3 (§R (h)): the decision kind crossed with path, pass, own outcome and legality | wkj (KIND x PATH): at DLine calls, at other calls only on pdfTeX's own path; wkp (KIND x PASS): only on the first pass; wko (KIND x OWN OUTCOME): only where pdfTeX's own outcome is a return; wkleg (KIND x LEGALITY): at other calls read at LegalChosen whatever the legality; wklegall: at other calls at LegalAll only; wlpath (PATH LEGALITY): only where a LegalChosen pdfTeX_L run reaches | V20_wkj: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wkj`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wkp: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wkp`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wko: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wko`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wkleg: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wkleg`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wklegall: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wklegall`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; V20_wlpath: Proofs.v `no_pass_of_dstuck` (l.4839) — COQ PLANTS run `wlpath`, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq` |
+
+Weakenings with no semantic sentinel that have plant rows, with version 20's table row for the reason (coq/tables.md):
+
+- ChosenSub made True (brief §1 (i); version 17: both halves): V15_chosensub_true: Proofs.v `doutD_mono` (l.4928); V15_chosensub_true_L2: Sentinels.v `ct_chosen_sub` (l.8065); V15_chosensub_true_L3: Sentinels.v `r2jla_chosen_sub` (l.12436). Table D6 (ChosenSub, the subset premise of LegalChosen): NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11)
+- dr_page back to one conjunct (R14C-1's third item): G_drpage_v10: Proofs.v `treatment_outside_if_page_split` (l.1857); G_drpage_v10_L2: Sentinels.v `page_weak_rest` (l.2746); G_drpage_v10_L3: Sentinels.v `ke_design_W` (l.4868); G_drpage_v10_L4: Check.v `page_segments_stmt_eq` (l.3186). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+- dr_call made True: V13_drcall_true: Toy.v `toy_design` (l.398); V13_drcall_true_L2: Sentinels.v `khl_design` (l.5968); V13_drcall_true_L3: Sentinels.v `kj_design` (l.10664). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+- dr_dec made True: V13_drdec_true: Proofs.v `pass_meaning` (l.4660); V13_drdec_true_L2: Proofs.v `kpass_of_lruns` (l.4805); V13_drdec_true_L3: Proofs.v `kpass_of_lruns` (l.4805); V13_drdec_true_L4: Proofs.v `kpass_of_lruns` (l.4805). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+
+The tables' other no-sentinel rows have no p17 row (disc20.txt names none), each with its table row's evidence column: A5 (pass index: a KPass pass no protocol run makes; evidence [I]); A9 (the number of jumps: at most n, n > 1 fixed; evidence [I]); A12 (a call or a return; evidence [M, v19: ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v]) COQ PLANTS run wretexcl, layers: `Proofs.v no_pass_of_dstuck`, `Proofs.v ltwins_halt_mono`, `Toy.v toy_twins_halt`, `Sentinels.v rg_pass`, `Sentinels.v rg2_pass`, `Sentinels.v only_every_pass_fails14`, `Sentinels.v rc14_pass`, `Sentinels.v dsl_no_pass`, `Sentinels.v dsj_no_pass`, `Sentinels.v dsjl_no_pass`, `Sentinels.v dsj2_no_pass`, `Sentinels.v dsj2la_no_pass`, `Sentinels.v dsk_no_pass`, `Sentinels.v dsr_no_pass`, `Sentinels.v dsjk_no_pass`; Check.v: `LTwinsHalt_eq`; C4b (the name set, widened, for other tails, prefixes or new-line characters; evidence [R: build.sh, capn's generator; I]); C10 (the "=" after the name; evidence [R: twin/caps.txt; I]).
+
+Rows named: 429 (426 distinct); not as wanted: 8: V14_class13_L2, V15_halt_vacuous_L4, V16_caperr_wide_L3, V16_nocap_drop_L6, V16_nocap_last_L4, V16_nocap_last_L5, V16_ownout_reach_L3_v16, V16_ownout_reach_L4_v16
+
+**The Coq plants** (brief §5, COQ PLANTS) [M: `~/.cache/lp-ai0c/v20/evidence/coqplants/summary.md`'s "Totals", its lists and
+its "Table", verbatim; each run's own section, its probes on X and the method are that file's]:
+
+- plants generated on X's AI0c.v: 109 (`gen_py.out`, `gen_r18c.out`, `gen_r19c.out`, `gen/r18x/W6bx`), 81 distinct texts = runs (`plants.tsv`); each run's change equals its earlier plant's (`port_check.txt`)
+- layered compiles finished: 81 of 81 (`plants/<run>.layers`); the control `base` (X unplanted): catchers 0, Check rc=0, CapsV 0 refused
+- runs whose Check.v fails (a pin): 80; runs whose layering stopped at a statement or was truncated: wownproto (statement refused (error above Proof, or already admitted) in ltwins_halt_mono F)
+- classes: no semantic catcher shown 3; semantic [M] 41; semantic [R] only 35; semantic [R], catchers not named 2
+- probes: 71 distinct files (`probes/table.tsv`), 136 jobs (`probes/results.tsv`): AS WANTED 133; NOT AS WANTED 1; RECORDED (no earlier record on an unplanted tree) 2
+- lost catchers compared with version 19: 0 runs (none)
+- lost compared with other earlier records (version 18, version 20 parts): none
+- semantic catchers an earlier record names that X's layered compile does not reach: oo15: ['oo_dout_lacks_own (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14K-4 (b); oo_dout_lacks_own from NOTE R14K-4's row); ctx: ['capx_no_split (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v19 part 2 summary19.txt (CtxProbe19); review 19 closure P_ctx); fctx: ['capf_no_split (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (NOTE C R19D-1 row (Fctx_fctx.v, CapfProbe.v)); line: ['capx_no_split (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v19 part 2 summary19.txt (LineProbe19); review 19 closure P_line); nocaph: ['cap_no_split (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v20 part 2 summary20.txt (NocaphProbe20)); wlegall: ['dst_no_pass (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v20 part 2 summary20.txt (WlegallProbe20)); wownhalt: ['dst_no_pass (not a catcher in any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)'] (v20 part 2 summary20.txt (WownhaltProbe20))
+- runs with a version 19 record: 50 (of which 3 have only stopped, partial version 19 records: W6e2 deccall oo15); with none: 31 (W6f cap0 caplast decret every hv15b jumpret own own2 retryonly roomanch roomnosub strengths K2 nocapcall wkj wkleg wklegall wko wkp wlpath nocapconf nocaph nocapl wcompile wlegall wnoD2 wnoD3 wownhalt wownret W6bx), compared with their version 18 or version 20 part records instead
+- the most layers in one run: 45 (nodhalt); layer_ev.py's cap of 80 was never reached (no TRUNCATED line)
+- the one job NOT AS WANTED: OwnprotoProbe.v on wownproto (review 18's design-check probe). It cannot compile on the plant: "Cannot find a physical path bound to logical path Proofs with prefix AI0c". The plant's layering stops at Proofs.v ltwins_halt_mono, whose STATEMENT no longer typechecks, so no Proofs.vo exists. That is the case in version 19 part 3's and review 18's records too (review 18: the restriction adds E and O to LTwinsHalt's parameters, so it is not a statement-only weakening). On X it fails as it must, and OwnprotoBase.v, its committed-tree twin, is rc 0 on X with primitives only.
+- two probes fail on X by a missing name, not by a proof: EveryProbe.v and RetryProbe.v ("The reference LaterNoCap was not found"). Their plants every and retryonly ADD the definition LaterNoCap, so the statements cannot be stated on X. On the plants they are rc 0 with primitives only.
+- NgcProbe.v Requires AI0c.AoProbe, as review 19 compiled it. `tools/ngc.zsh` compiles AoProbe.v into plants/K1 (rc 0) and then NgcProbe.v (rc 0, primitives only). On X, AoProbe.v itself fails (job p45). So NgcProbe.v is compiled against ws/Xao, a scratch copy of X plus AoProbe.v with ao_split admitted (the only theorem changed; NgcProbe uses only its definitions Eao and Rao). It fails at ngc_false (l.12), whose statement is the negation of Proofs.v nocap_graded_confirm.
+- one probe was written by this agent: `newprobes/P_fctxroomR.v`. Review 19 closure's fctxroom had no probe. P_fctxroomR.v is P_fctxroom2.v with the instance's prefix empty, and it shows capr_room's statement false under the plant (closed under the global context, and it fails on X).
+- [R] classifications carry over to X [I]: with Coq comments blanked, X's AI0c.v, Proofs.v, Holes.v, Toy.v, Split.v and LoopTable.v equal 431c597e's and d83879f8's line for line. Sentinels.v only gains code lines (1272 since 431c597e, 2800 since d83879f8), and CapsV.v is byte-equal to 431c597e's (`tokdiff.txt`) [M]. Every port makes the same change (`port_check.txt`) [M]. For version 16 and 17 records, review 17 and review 18 measured each plant still refused at review 16's semantic catchers [R: v17/ and v18/wf_result.json], and here no catcher of any version 18 or 19 record is lost [M].
+- K1: version 20 part 2 runs review 19's K1.zsh as written (plants20.py), so run K1 is that part's K1 too, and it is compared with v20/coq/plants/K1.layers. In plants.tsv, nocapr (version 20 part 2) and capone (review 18 closure) are one text.
+
+Plants with no semantic catcher shown:
+
+- captail2: review 19 closure: refused only by proof shapes (C R19D-4, disclosed LIMIT, conservative)
+- wjump2: review 19 closure: refused only by proof shapes and at no_pass_of_dstuck, the probes fail on it (disclosed: table row A9, n > 1 jumps)
+- capreord: review 18 design check: no meaning change, only proof shapes and the pin (a control)
+
+| run | members | catchers (layers + CapsV) | Check.v pin | class | semantic catchers | probes on the plant (AS WANTED / jobs) | lost vs v19 |
+|---|---|---|---|---|---|---|---|
+| W1 | r18c:W1 | 3 + 0 | GradedOut_eq | semantic [R] only | [R] cap2_pair | 0 / 0 | none |
+| W3 | r18c:W3 | 14 + 0 | DecisionSplit_eq | semantic [R] only | [R] tc_split | 0 / 0 | none |
+| W5 | r18c:W5 | 32 + 0 | OwnOut_eq | semantic [R] only | [R] tc_cout_ret, tc_own_first, tc_no_split_reach, tc_split | 0 / 0 | none |
+| W6a | r18c:W6a | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kh_no_split | 0 / 0 | none |
+| W6b | r18c:W6b | 26 + 0 | KeepsCall_eq | semantic [R] only | [R] ks_no_split | 0 / 0 | none |
+| W6c | r18c:W6c | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] ke_no_split | 0 / 0 | none |
+| W6d | r18c:W6d | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kp_no_split | 0 / 0 | none |
+| W6e1 | r18c:W6e1 | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] kd_no_split | 0 / 0 | none |
+| W6e2 | r18c:W6e2 | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kv_no_split | 0 / 0 | none |
+| W6f | r18c:W6f | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] kc_no_doutD | 0 / 0 | no v19 record |
+| cap0 | r18c:cap0 | 12 + 0 | DecisionSplit_eq | semantic [R] only | [R] cap_no_split, cap2_no_split | 0 / 0 | no v19 record |
+| capfmx | r18c:capfmx r19c:capfmx v19p2:capfmx v19p3:capfmx | 2 + 2 | CapErr_eq | semantic [M] | capm_cap_font_max_l17419, capm_cap_font_max_l17880 | 4 / 4 | none |
+| caplast | r18c:caplast | 16 + 0 | DecisionSplit_eq | semantic [R] only | [R] cap2_no_split, lp_split, rty_split | 0 / 0 | no v19 record |
+| capmm | r18c:capmm | 8 + 3 | cap_names_eq | semantic [R] only | [R] cap_msg_caperr | 0 / 0 | none |
+| capone | r18c:capone v20p2:nocapr | 20 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none |
+| caproom | r18c:caproom | 14 + 38 | CapErr_eq | semantic [R] only | [R] room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr | 0 / 0 | none |
+| ccdrop | r18c:ccdrop | 16 + 0 | Proofs_lmain | semantic [R] only | [R] krc14_calls, hv_vacuous | 0 / 0 | none |
+| csub | r18c:csub r19c:csub | 4 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none |
+| dab | r18c:dab | 17 + 0 | DecAfterBody_eq | semantic [R] only | [R] khl_after, krc14_treatment | 0 / 0 | none |
+| deccall | r18c:deccall | 37 + 0 | SegEnd_eq | semantic [R], catchers not named | - | 0 / 0 | none |
+| decret | r18c:decret | 37 + 0 | SegEnd_eq | semantic [R], catchers not named | - | 0 / 0 | no v19 record |
+| dst1 | r18c:dst1 r19c:dst1 | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass, no_pass_of_dstuck | 2 / 2 | none |
+| dstown | r18c:dstown r19c:dstown | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsj_no_pass, no_pass_of_dstuck | 2 / 2 | none |
+| every | r18c:every | 16 + 0 | DecisionSplit_eq | semantic [M] | lp_split | 1 / 1 | no v19 record |
+| hv15b | r18c:hv15b | 2 + 0 | Proofs_lmain | semantic [R] only | [R] hv_vacuous | 0 / 0 | no v19 record |
+| jumpret | r18c:jumpret | 25 + 0 | LStep_eq | semantic [R] only | [R] rg2_meaning, tc_split | 0 / 0 | no v19 record |
+| kc15 | r18c:kc15 | 15 + 0 | doutD_eq | semantic [R] only | [R] kc_no_doutD, kx_no_doutD | 0 / 0 | none |
+| lr15 | r18c:lr15 | 14 + 0 | DecisionSplit_eq | semantic [R] only | [R] tc_split | 0 / 0 | none |
+| lt0 | r18c:lt0 | 6 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none |
+| lt1 | r18c:lt1 | 4 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none |
+| lt2 | r18c:lt2 | 4 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none |
+| nodhalt | r18c:nodhalt | 45 + 0 | Proofs_lmain | semantic [R] only | [R] hl_split_a, hl_split_b, cap_pair_a | 0 / 0 | none |
+| nodst | r18c:nodst | 15 + 0 | LTwinsHalt_eq | semantic [R] only | [R] no_pass_of_dstuck | 0 / 0 | none |
+| oo15 | r18c:oo15 | 42 + 0 | COut_eq | semantic [R] only | [R] oo_split | 0 / 0 | none |
+| own | r18c:own | 21 + 0 | Proofs_graded_functional | semantic [R] only | [R] cm_split, cap2_pair, tc_no_split_reach, fw_split, rc_twins_grade_alike | 0 / 0 | no v19 record |
+| own2 | r18c:own2 | 22 + 0 | Proofs_graded_functional | semantic [R] only | [R] cm_split, cap2_pair, tc_no_split_reach, fw_split, rc_twins_grade_alike | 0 / 0 | no v19 record |
+| retryonly | r18c:retryonly | 16 + 0 | DecisionSplit_eq | semantic [M] | rty_split | 1 / 1 | no v19 record |
+| roomanch | r18c:roomanch | 2 + 27 | CapErr_eq | semantic [R] only | [R] room_fle_caperr | 0 / 0 | no v19 record |
+| roomnosub | r18c:roomnosub | 4 + 27 | CapErr_eq | semantic [R] only | [R] room_nlo_caperr | 0 / 0 | no v19 record |
+| strengths | r18c:strengths | 19 + 0 | DecisionSplitV_eq | semantic [R] only | [R] cm_no_split_v, rc14_no_kill | 0 / 0 | no v19 record |
+| capnum2 | r19c:capnum2 v19p2:capnum2 v19p3:capnum2 | 9 + 37 | CapErr_eq | semantic [M] | capm_cap_pool_l1322 | 3 / 3 | none |
+| captail2 | r19c:captail2 | 9 + 37 | CapErr_eq | no semantic catcher shown | - | 0 / 0 | none |
+| capwide.r19c | r19c:capwide | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7128 | 1 / 1 | none |
+| capwsave | r19c:capwsave v19p2:capwsave v19p3:capwsave | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7100, save_not_caperr | 3 / 3 | none |
+| csubown | r19c:csubown v19p3:csubown | 2 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none |
+| ctx | r19c:ctx v19p2:ctx v19p3:ctx | 6 + 38 | CapErr_eq | semantic [M] | cap_ctx1_caperr, cap_ctx2_caperr, capm_cap_main_memory_l3127 | 2 / 2 | none |
+| fctx | r19c:fctx v19p3:fctx | 14 + 38 | CapErr_eq | semantic [M] | cap_fle1_caperr, capm_cap_pool_l1322 | 2 / 2 | none |
+| fctxnl | r19c:fctxnl v19p3:fctxnl | 14 + 38 | CapErr_eq | semantic [M] | capm_cap_pool_l1322 | 1 / 1 | none |
+| fctxroom.r19c | r19c:fctxroom | 7 + 27 | CapErr_eq | semantic [M] | capr_room | 1 / 1 | none |
+| fctxroom2 | r19c:fctxroom2 v19p3:fctxroom | 7 + 27 | CapErr_eq | semantic [M] | capr_room | 1 / 1 | none |
+| line | r19c:line v19p2:line v19p3:line | 6 + 38 | CapErr_eq | semantic [M] | cap_ctx1_caperr, cap_ctx2_caperr, capm_cap_main_memory_l3127 | 2 / 2 | none |
+| wfj1 | r19c:wfj1 v19p3:wfj1 | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsj2la_no_pass | 1 / 1 | none |
+| wjump1 | r19c:wjump1 v19p2:wjump1 v19p3:wjump1 | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsj2_no_pass, no_pass_of_dstuck | 2 / 2 | none |
+| wjump2 | r19c:wjump2 | 15 + 0 | LTwinsHalt_eq | no semantic catcher shown | - | 0 / 0 | none |
+| wleg | r19c:wleg v19p3:wleg | 4 + 0 | LTwinsHalt_eq | semantic [M] | dsj2la_no_pass | 1 / 1 | none |
+| wretexcl | r19c:wretexcl v19p2:wretexcl v19p3:wretexcl | 15 + 0 | LTwinsHalt_eq | semantic [M] | no_pass_of_dstuck | 2 / 2 | none |
+| wunion | r19c:wunion v19p2:wunion v19p3:wunion | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjl_no_pass, no_pass_of_dstuck | 3 / 3 | none |
+| K1 | r19km:K1 | 10 + 0 | SplitPass_eq | semantic [M] | ao_no_split, ao_ret_cap, nocap_graded_confirm | 3 / 3 | none |
+| K2 | r19km:K2 | 14 + 0 | DecisionSplit_eq | semantic [R] only | [R] hl_split_a | 0 / 0 | no v19 record |
+| capwide.v19p2 | v19p2:capwide v19p3:capwide | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7128 | 2 / 2 | none |
+| capnum1 | v19p3:capnum1 | 8 + 37 | CapErr_eq | semantic [R] only | [R] cap_msg_caperr | 0 / 0 | none |
+| capreord | v19p3:capreord | 7 + 0 | CapErr_eq | no semantic catcher shown | - | 0 / 0 | none |
+| csubcall | v19p3:csubcall | 2 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none |
+| wownproto | v19p3:wownproto | 2 + 0 | rc None | semantic [R] only | [R] no_pass_of_dstuck | 0 / 1 | none |
+| nocapcall | v20fix:nocapcall | 3 + 0 | SplitPass_eq | semantic [M] | ao2_no_split | 1 / 1 | no v19 record |
+| wkj | v20fix:wkj | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | no v19 record |
+| wkleg | v20fix:wkleg | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | no v19 record |
+| wklegall | v20fix:wklegall | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | no v19 record |
+| wko | v20fix:wko | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | no v19 record |
+| wkp | v20fix:wkp | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | no v19 record |
+| wlpath | v20fix:wlpath | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | no v19 record |
+| nocapconf | v20p2:nocapconf | 10 + 0 | DecisionSplit_eq | semantic [M] | cap2_no_split | 1 / 1 | no v19 record |
+| nocaph | v20p2:nocaph | 6 + 0 | SplitPass_eq | semantic [M] | cap_nocap_cout | 1 / 1 | no v19 record |
+| nocapl | v20p2:nocapl | 20 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | no v19 record |
+| wcompile | v20p2:wcompile | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsr_no_pass | 1 / 1 | no v19 record |
+| wlegall | v20p2:wlegall | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass | 1 / 1 | no v19 record |
+| wnoD2 | v20p2:wnoD2 | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | no v19 record |
+| wnoD3 | v20p2:wnoD3 | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | no v19 record |
+| wownhalt | v20p2:wownhalt | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass | 1 / 1 | no v19 record |
+| wownret | v20p2:wownret | 15 + 0 | LTwinsHalt_eq | semantic [M] | dsj_no_pass, dsr_no_pass | 1 / 1 | no v19 record |
+| W6bx | r18x:W6bx | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] ks_no_split | 0 / 0 | no v19 record |
+
+Weakenings with no semantic sentinel, and why (version 20: the dimension tables' rows marked NO SENTINEL, verbatim, the
+list every no-sentinel list of this NOTE equals) [M: `~/.cache/lp-ai0c/v20/coq/tables.md`]:
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| A5 | pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL about the protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~ LTwinsHalt for one kernel) is not built in this version | [I] |
+| A9 | the number of jumps: at most n, n > 1 fixed | asked after at most n jumps | NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin | [I] |
+| A12 | a call or a return | not asked at a doutD return (review 18's wretexcl) | NO Sentinels.v SENTINEL, none within the prose: dstuck (AI0c.v §3) marks a decision call and a doutD return is a span's return point (dret's prose), so on pdfTeX's Resumable the weakening drops nothing the prose marks; refused at no_pass_of_dstuck (review 18's Rjr, a dstuck return, is outside the prose) | [M, v19: ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v] |
+| C4b | the name set, widened, for other tails, prefixes or new-line characters | an out name added for those only | NO SENTINEL, not built in this version (version 19's disclosed C R19D-4): capn states each out name's message line only with the tail "=1]." under "! " and no new-line character; a widening of CapErr is the conservative direction (CapErr enters only through NoCapOut: GRAY, never a wrong KILL); refused by proof shapes and the CapErr_eq pin only | [R: build.sh, capn's generator; I] |
+| C10 | the "=" after the name | dropped (a widening) | NO SENTINEL, none can exist on pdfTeX's message set: a widening of CapErr is the conservative direction (GRAY, never a wrong KILL), every capm message keeps holding, and no out name of twin/caps.txt begins with a cap name [R], so every capn message still fails [I]; refused at the CapErr_eq pin only | [R: twin/caps.txt; I] |
+| D6 | ChosenSub, the subset premise of LegalChosen | its dout half made True (version 15's V15_chosensub_true); the whole made True | NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11) | [M, v15: NOTE.md §7; the whole: I, CsubProbe18.v's toy meets the True premise] |
+| D7 | dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec) | [M, v15: NOTE.md §7] |
+
+**Print Assumptions.** This part adds no theorem; the build's audit covers every constant of the eight libraries and Check.v's
+bindings: `audit: 4457 constants in the 8 libraries and Check.v's 1998 names, 6455 blocks, 1651 closed; 27 assumptions used, all among the 59 Primitive declarations` [M: `build-candA.out`].
+
+**Version 19's runs, for comparison** (version 19's line numbers, as version 19's NOTE gave them).
 **Version 19** (brief §6: §7 regenerated from output files). This block is made from output files only, by
 `~/.cache/lp-ai0c/v19/note/mk7_19.py`; each item names its file. Line numbers inside a row are of the copy the row
 planted (its tree named), not this commit's.
@@ -8166,19 +9311,19 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
 
 **What `build.sh` checks**, each stage failing closed (this commit's build.sh: its line numbers are
 this commit's, refreshed by origin commit; the counts quoted in the stages are version 13's
-builds', version 14's to 19's are in their blocks above; version 14's to 19's additions close the list; since version 19
+builds', version 14's to 20's are in their blocks above; version 14's to 20's additions close the list; since version 19
 stage 1 and its h2/coq checks run before stage 0's compiles, which this list still gives under stage 0):
-- **Stage 0, before the numbered stages** (build.sh l.73-1280).
-  - **Coq's library** (l.183-221; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
+- **Stage 0, before the numbered stages** (build.sh l.75-1889).
+  - **Coq's library** (l.347-445; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
     `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` are unset, and `XDG_DATA_HOME` and
     `XDG_DATA_DIRS` point at an empty directory, since coqc adds their `coq/` to its load
     path.
-  - **The Coq version and library** (l.222-234). coqc and coqchk must be 8.18.0, and their
+  - **The Coq version and library** (l.446-458). coqc and coqchk must be 8.18.0, and their
     `-where` must be the opam switch's `lib/coq`, with nothing on stderr; both are printed.
     With the unset taken out, a `COQLIB` pointing at a copy of the library is refused here
     (row R10T2_coqlib_env_BARE); with it in, the same environment leaves the log the
     control's (R10T2_coqlib_env).
-  - **Every source's sha256** (l.619-693; review 8, R8C-2, R8F-4). The log opens with one
+  - **Every source's sha256** (l.1233-1307; review 8, R8C-2, R8F-4). The log opens with one
     `sha256 <file>` line for each of the 23 source files the build reads in the ai0c
     directory: build.sh, the seven libraries' `.v` files, Check.v, Check.heads, Check.defs,
     h2.sha256, the generator, the oracle excerpt, `mutants/mutants.sh`, the three
@@ -8187,7 +9332,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     since version 14, 26, with `options.allow`, `twin/errs.txt` and `twin/errs_ch.txt` [M: the
     sha256 lines of this commit's worktree log]. A missing one fails. So
     no change to a source leaves the log byte for byte the same (plant C_sha_comment).
-  - **The h2 pin** (l.568-595, l.701-710, l.1595-1612; review 7, R7F-3).
+  - **The h2 pin** (l.1038-1060, l.1315-1324, l.2204-2221; review 7, R7F-3).
     - The sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v` are computed with
       perl's Digest::SHA. They must be byte for byte the committed `h2.sha256`, before any
       of the three is compiled, and the three hashes are printed.
@@ -8203,10 +9348,10 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       compiled beforehand, can load as PS: `git diff f4f50725 -- h2/coq` sees tracked files
       only, and `*.vo` is ignored.
     - What a copy cannot check is named on the last line.
-  - **The generator** (l.891-921). `LoopTable.v` must be exactly what `gen_loop_table.py`
+  - **The generator** (l.1502-1530). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
     be exactly that revision's code.
-  - **G** (l.926-974, l.1201-1239; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
+  - **G** (l.1535-1583, l.1810-1848; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
     else the spike's source tree's. Where its sha256 is `twin/pdftex.web.sha256`'s (and
     `twin/G.txt`'s first line names it), gscan.py is re-run into the temporary directory: its
     recall check must pass, `twin/G.txt` must be its output byte for byte, and
@@ -8214,7 +9359,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     line and the last line names `twin/G.txt's provenance` (rows V12_noweb,
     V12_noweb_G_line); since version 15 (review 14, R14T-2) it names `twin/G.txt's,
     twin/errs.txt's and twin/tests.txt's provenance`, every file whose body only pdftex.web
-    checks (row V15_errs_site_noweb). Every build then prints (l.974-984) `gscan: LIMIT (NOTE §7): the scan
+    checks (row V15_errs_site_noweb). Every build then prints (l.1583-1593) `gscan: LIMIT (NOTE §7): the scan
     reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch
     names taken by hand), nor the C library its routines call (pdf_char_used,
     vf_packet_length and the like: C-side state G does not list)` and, since version 13, that
@@ -8234,9 +9379,9 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     G.roots comparison and the completeness check (V13_pg, V13_pg_span, V13_pg_hidden; the
     "Since version 13" bullets below); a planted pdftex.web whose sha256 is re-pinned beside it
     is a LIMIT (V12_web_repinned).
-  - **Every file compiles**, `Check.v` included (build.sh l.1620-1627). So Check.v's bindings are
+  - **Every file compiles**, `Check.v` included (build.sh l.2229-2236). So Check.v's bindings are
     checked before the grep runs.
-- **Stage 1: a grep belt** (build.sh l.1281-1541). It forbids these words in any ai0c file,
+- **Stage 1: a grep belt** (build.sh l.1890-2150). It forbids these words in any ai0c file,
   comments included:
   - `Admitted`, `admit`, `Admit`, `Axiom`(s), `Parameter`(s), `Conjecture`(s), `Module`,
     `Unset`, `bypass_check`, `Blacklist`, `Strategy`, `Opaque` and `Transparent`;
@@ -8245,27 +9390,27 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - any attribute (`#[`) and any `Local` declaration;
   - `Hypothesis` and `Context` in `AI0c.v`;
   - since version 10, any `Scheme` command, and any declaration in an AI0c library of a
-    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.1307-1313): Check.v pins each
+    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.1916-1922): Check.v pins each
     inductive and record by the eliminator Coq generates.
 
   A section variable elsewhere becomes a premise when its Section closes, and Check.v's
   bindings catch that. grep's exit status is checked.
-  - **Since version 11, a declaration scan** (l.1322-1360; review 10, R10T-1). A Record,
+  - **Since version 11, a declaration scan** (l.1931-1969; review 10, R10T-1). A Record,
     Structure, Class, Inductive, CoInductive or Variant command, in any library, must hold
     exactly one `:=`, its own. A manifest field `f : T := t`, a let parameter `(x := t)`, a
     let among a constructor's binders, a `where` notation and a mutual `with` are refused.
     Comments and string literals are skipped as Coq lexes them, and the scan prints
     `file:line:command`. Review 10's mfA, mfB (in an archive and in a git-visible clone) and
     the manifest-only record are refused here (rows R10T1_mfA, _mfB, _mfB_git, _mini).
-- **Stage 2: coqchk** (build.sh l.1648-1678), Coq's independent kernel checker, re-checks every
+- **Stage 2: coqchk** (build.sh l.2257-2287), Coq's independent kernel checker, re-checks every
   library, Check.v's included.
   - Its summary is parsed by a strict grammar. It must have exactly one `* Axioms:` header
     and at least 100 axiom lines, every one fully qualified under `Coq.`, and no line but
     the summary's own.
   - It must report nothing relying on type-in-type, unsafe fixpoints or assumed positivity.
-- **Stage 3: Check.v** (build.sh l.1680-1964; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
+- **Stage 3: Check.v** (build.sh l.2289-2573; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
   R7F-4; review 8, R8C-1, R8F-1, R8C-2; review 9, R9F-1, R9F-3, R9C-F1).
-  - **Its comments** (l.1730-1757; version 12; review 11, R11T-1). checkv.pl strips comments as
+  - **Its comments** (l.2339-2366; version 12; review 11, R11T-1). checkv.pl strips comments as
     Coq lexes them: comments nest, and a string literal is lexed inside a comment as outside
     one, as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between
     them. A string outside every comment is still refused, and an unclosed one fails. Against
@@ -8274,7 +9419,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
     grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
     Review 11's pc1 is refused here, its culprit named (row V12_pc1).
-  - **Its form is parsed** (checkv.pl, l.1737-1912). It must be three preamble lines that
+  - **Its form is parsed** (checkv.pl, l.2346-2521). It must be three preamble lines that
     Import ZArith, List and Uint63 and Require the AI0c libraries without Importing them,
     then nothing but two kinds of binding:
     - `Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.`, each named after
@@ -8300,7 +9445,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - **Locate.** For every name, `Locate` must print exactly one line: `Constant
     AI0c.<File>.<name>` for a head, and Constant, Inductive or Constructor for a name in a
     statement. A Notation or an abbreviation standing in for a theorem fails.
-  - **Each statement elaborated alone** (l.1889-1900, l.1938-1962; R8C-1, R8F-1). checkv.pl
+  - **Each statement elaborated alone** (l.2498-2509, l.2547-2571; R8C-1, R8F-1). checkv.pl
     writes Stand.v, which holds `Definition S_<b> := <statement>.` and then `Definition <b>
     : S_<b> := @<head>.` (or the equation's `fun`) for each binding b, and stage 3 compiles
     it.
@@ -8316,7 +9461,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.2029-2319; version 10, review 9, R9F-1,
+- **Stage 4a: what the statements reach** (build.sh l.2638-2928; version 10, review 9, R9F-1,
   R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
   only, is replaced; version 11, review 10, R10T-1, R10T-3). This stage is computed by Coq.
   - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
@@ -8342,10 +9487,10 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       included, has its equation in Check.v. A record's field is pinned by its record's
       eliminator binding instead, but only (since version 11) when its body, as the one
       delta step gives it, is a plain projection `fun <params> r => match r with <ctor> x1
-      .. xn => xj end` (`plain_proj`, l.2147-2163); a field that is not needs its own equation,
-      and the log names it (`reach: the field ... is not a plain projection`, l.2304).
+      .. xn => xj end` (`plain_proj`, l.2756-2772); a field that is not needs its own equation,
+      and the log names it (`reach: the field ... is not a plain projection`, l.2913).
     - Since version 11, no reached inductive's or constructor's type holds a let (`has_let`,
-      l.2123-2137; the check, l.2186, l.2190). A manifest field is such a let, which conversion
+      l.2732-2746; the check, l.2795, l.2799). A manifest field is such a let, which conversion
       erases where nothing uses it, so the eliminator's binding would not pin its body.
     - Every reached inductive or record has its eliminator binding.
     - So a reached object without a pin fails. A pin of an object the search does not
@@ -8365,16 +9510,16 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - **No section-variable line** (version 11; review 10, R10T-3). Ltac2 requires the search's
     match on a reference to have a `VarRef` arm; it cannot run, since `refs` collects only
     constants, inductives and constructors and the roots are constants of compiled
-    libraries, and were it reached it would stop the search with an error (l.2105-2111,
-    l.2226). Version 10's log check for it, which could not fire, is gone.
-- **Stage 4b: Coq's standard library** (build.sh l.2321-2365; version 11; review 10, R10T-2).
+    libraries, and were it reached it would stop the search with an error (l.2714-2720,
+    l.2835). Version 10's log check for it, which could not fire, is gone.
+- **Stage 4b: Coq's standard library** (build.sh l.2930-2974; version 11; review 10, R10T-2).
   The 65 Coq names stage 4a stops at come from 13 libraries, which load 214 `.vo` files. One
   sha256 is printed over the sorted (path relative to `coqc -where`, sha256) of those 214 and
   of the three `.v` files the primitive whitelist is read from. Nothing compares it, which
   the LIMIT line says: a changed library file shows only in it and in the two `-where`
   lines, since the planted copy lives at another path (rows L_stdlib_changed,
   L_stdlib_whitelist).
-- **Stage 4: the audit** (build.sh l.2419-2508). The eight libraries, Check.v's included, are
+- **Stage 4: the audit** (build.sh l.3028-3117). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
   - `Search _ inside` lists the library's constants. Every entry must have the form
@@ -8384,16 +9529,16 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     fully qualified name.
   - Every assumption used must be, by `About`'s "Expands to", one of the names the installed
     `PrimInt63.v`, `PrimFloat.v` and `PArray.v` declare with `Primitive`.
-  - **Check's constants** (l.2428-2430, l.2470-2484; version 12; review 11, R11T-1). Stage 4's
+  - **Check's constants** (l.3037-3039, l.3079-3093; version 12; review 11, R11T-1). Stage 4's
     audit compares the Check library's `Search _ inside AI0c.Check` entries with the bindings
     checkv.pl parsed (its T and P lines), both ways, and names a constant that is only one of
     them. The log line is `audit: the Check library's 766 constants are exactly the bindings
     checkv.pl parsed`. A guard checks that the comparison covered as many constants as there
-    are bindings (l.2483). With checkv.pl's version 11 stripper back, pc1 is refused here
+    are bindings (l.3092). With checkv.pl's version 11 stripper back, pc1 is refused here
     (V12_pc1_L2), and with the comparison out, by the guard (V12_pc1_L3).
 - **Since version 13** (part 3; review 12, R12T-1, R12T-2; trust inventory item 8), each also a
   plant row (below):
-  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.2367-2417; R12T-1). The inductives
+  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.2976-3026; R12T-1). The inductives
     the eliminator bindings pin must be exactly the inductives and records stage 4a reached (so
     no inductive is pinned by an equation instead of its eliminator, and no `_ind` binding pins a
     definition). Then a file generated in the build's temporary directory runs, for each,
@@ -8411,19 +9556,19 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     for a CoInductive record does not fail [M: same]; so it is the type comparison, not the
     command, that refuses review 12's pob (a CoInductive Obligations with a hand-written
     Obligations_ind of the old type).
-  - **The belts on Coq's lexing** (build.sh l.1317-1321, l.1331-1520; R12T-1). A coinductive type or
+  - **The belts on Coq's lexing** (build.sh l.1926-1930, l.1940-2129; R12T-1). A coinductive type or
     a cofixpoint is refused in every file, comments included (none is used). decl.pl writes each
     file with its comments and strings blanked, newlines kept, and the eliminator-name belt
     (with `with`, a mutual block's second name, among its keywords) and the Local belt run again
     on that text with a regex that may span lines (`belt0`): so `Definition (**) X_ind`,
     `Local (**) Definition` and a newline after the keyword are refused, which the line-based
     grep, needing `[[:space:]]+` on one line, did not see. The messages are the grep's.
-  - **checkv.pl refuses a vacuous equation** (build.sh l.1803-1808; review 12's trust inventory,
+  - **checkv.pl refuses a vacuous equation** (build.sh l.2412-2417; review 12's trust inventory,
     item 8): an equation whose right side names the pinned constant itself pins nothing (`X =
     (X)` holds of every X by `eq_refl`, and so do `X = (fun a => X a)` and the like). None of
     the 378 equations' right sides names its own constant [M: a scan of Check.v]; a fixpoint's
     body names its fix-bound variable, which Coq prints unqualified.
-  - **G's roots pinned, its closure checked complete** (build.sh l.934-974, l.1201-1228; twin/G.roots;
+  - **G's roots pinned, its closure checked complete** (build.sh l.1543-1583, l.1810-1837; twin/G.roots;
     twin/gscan.py l.507-516; twin/precision_check.py l.1-24, l.238-324; R12T-2). The committed
     manifest twin/G.roots (`roots: ...`, `stop: ...`, `input side: ...`) must be G.txt's three
     header lines in every copy (G.txt is committed, so no pdftex.web is needed for it), and
@@ -8436,30 +9581,30 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     `~/.cache/lp-ai0c/v13/p3/gwide/`]. The scan's ROOTS are now the decision spans' routines,
     `line_break` (whose span includes `post_line_break`) and `vert_break`, as brief §2 asked and
     part 2b measured in scratch; D2's choice is code inside `build_page`, read by hand (AI0c.v,
-    KeepsCall's comment since version 14, l.3478-3521, which cites twin/G.txt): 143 routines, 223 globals (208
+    KeepsCall's comment since version 14, l.3500-3543, which cites twin/G.txt): 143 routines, 223 globals (208
     [L], 15 [I]), 4 eqtb sites, recall check passing with 1333 lines checked, precision 926 of
     926 entries and 6 of 6 eqtb sites confirmed [M]. §7's sentence above that the precision check
     refuses "a wrong scan shipped with its own G.txt" held for wrong ADDITIONS only (review 12,
     R12T-2): a scan that omits is refused since this part by the G.roots comparison (a routine
     moved into STOP or out of ROOTS) and by the completeness check (a callee dropped any other
     way).
-  - **The LIMIT lines** (build.sh l.1238-1239): the scan reads pdftex.web alone, not web2c's change
+  - **The LIMIT lines** (build.sh l.1847-1848): the scan reads pdftex.web alone, not web2c's change
     files nor the C library its routines call (pdf_char_used, vf_packet_length: C-side state G
     does not list; part 2b's R12W-3 line), and twin/G.roots, twin/gscan.py and twin/G.txt changed
     together pass (co-located pins; their sha256 lines show it).
-- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.2510-2512).
+- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.3119-3121).
   - Three wrong LoopRels are proved wrong, each refutation failing inside its proof against
     the real file.
   - Eight wrong `retry`s, each well-typed, are refused by the loop table at `loop_table_ok`
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
 - **Version 14's additions** (part 3; review 13, R13T-1, R13T-2, R13P-2; trust item 13):
-  - **The option belt** (stage 1, build.sh l.1521-1541): no Global command anywhere, comments
+  - **The option belt** (stage 1, build.sh l.2130-2150): no Global command anywhere, comments
     blanked (`belt0`), and the option commands (Set, Unset, Test, Add, Remove, with or without
     Local, Global or Export) on the comment-blanked text of every library, sorted, must be byte
     for byte the committed `options.allow` (the three in use), so an added one fails and a
     whitelist line no file holds fails too.
-  - **The pin graph** (stage 3, build.sh l.1823-1853, l.1910-1911, l.1965-1994): checkv.pl builds the
+  - **The pin graph** (stage 3, build.sh l.2432-2462, l.2519-2520, l.2574-2603): checkv.pl builds the
     graph "the statement of pin X names pin Y" (an equation's right side, an eliminator binding's
     statement, its own inductive left out), refuses any cycle with its members named, and prints
     its G line (pins, edges, cycles) and an A line per ALIAS (a right side that is, parentheses
@@ -8467,162 +9612,202 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     alias's head (`Constr.Unsafe.kind` of the elaborated name, in a file it writes) and refuses
     one that is a constant, so a definition is pinned by a text of its body, never by another
     pin's name.
-  - **The error sites** (stage 0, build.sh l.959-974, l.1201-1228): twin/errs.txt's first line must name
+  - **The error sites** (stage 0, build.sh l.1568-1583, l.1810-1837): twin/errs.txt's first line must name
     pdftex.web's pinned sha256 and twin/G.roots, and its three set lines must be G.roots' in every
     copy; where pdftex.web is found, precision_check.py, given a fourth argument, writes the list
     again and it must be twin/errs.txt byte for byte.
-  - **The LIMIT lines** (build.sh l.1238-1274): the change-file line names twin/errs.txt and
+  - **The LIMIT lines** (build.sh l.1847-1883): the change-file line names twin/errs.txt and
     twin/errs_ch.txt; the co-located line names twin/errs.txt and precision_check.py too; and
     `dout: LIMIT` prints the capacities clause that `dout` trusts out (§6).
 - Version 15's additions (review 14, R14P-4, R14T-1, R14T-2; review 15, R15A-2, R15A-5; brief §1 (h),
   §3):
-  - **The test table** (stage 0, build.sh l.975-1204, l.1223-1228). twin/tests.txt's first line must be
+  - **The test table** (stage 0, build.sh l.1584-1813, l.1832-1837). twin/tests.txt's first line must be
     byte for byte the header build.sh writes (pdftex.web's pinned sha256 and the counts tests_n=25,
-    tests_d=20, l.992-994), and the file exactly 25 test lines of the form `D<k> l.<n> <text> |
+    tests_d=20, l.1601-1603), and the file exactly 25 test lines of the form `D<k> l.<n> <text> |
     <dictation>`, 5 of them `own:`, no line number twice and no `|` in a dictation, the sequence of
-    their keys (`D<k>:<n>:dict` or `:own`) exactly tests_keys (l.993), in every copy (tests.pl
-    and its call, l.995-1033); where pdftex.web with the pinned sha256 is found each text must be its line n byte
-    for byte (l.1201-1204); elsewhere the last line names tests.txt with G.txt and errs.txt
-    (l.1223-1228). So a test deleted, added, swapped, relabelled, moved to another line or kind, or
+    their keys (`D<k>:<n>:dict` or `:own`) exactly tests_keys (l.1602), in every copy (tests.pl
+    and its call, l.1604-1642); where pdftex.web with the pinned sha256 is found each text must be its line n byte
+    for byte (l.1810-1813); elsewhere the last line names tests.txt with G.txt and errs.txt
+    (l.1832-1837). So a test deleted, added, swapped, relabelled, moved to another line or kind, or
     the header edited, fails in every copy, and a wrong text where pdftex.web is found; what a
-    test dictates is prose, which the tests LIMIT line says (l.1240) [M: rows V15_tests_*, §7].
-  - **PS, exactly the three pinned files** (stage 0, l.577-590, l.701-710, l.1595-1612; stage 4a, l.2224-2247):
+    test dictates is prose, which the tests LIMIT line says (l.1849) [M: rows V15_tests_*, §7].
+  - **PS, exactly the three pinned files** (stage 0, l.1047-1060, l.1315-1324, l.2204-2221; stage 4a, l.2833-2856):
     above, at "The h2 pin" and stage 4a.
-  - **The LIMIT lines** add tests.txt's (l.1240) and `dout`'s font and string numbers (l.1254-1270),
+  - **The LIMIT lines** add tests.txt's (l.1849) and `dout`'s font and string numbers (l.1863-1879),
     seven in all with stage 4a's and stage 4b's.
 - Version 16's additions (review 15, R15K-1, R15T-1, R15T-2, R15C-2; review 16, R16S-2, R16S-4, R16R-5;
   brief §1 (b), §5, §7, §8):
-  - **The overflow sites** (stage 0, build.sh l.1034-1200, l.1205-1207). twin/caps.txt's first line must
+  - **The overflow sites** (stage 0, build.sh l.1643-1809, l.1814-1816). twin/caps.txt's first line must
     be byte for byte the header build.sh writes (pdftex.web's pinned sha256 and caps_n=43, l.383-385),
     its lines exactly 43 of the form `<key> l.<n> <text> | <why>` with no line number twice, their keys
-    exactly caps_keys (l.1085), each `cap_<name>` line's `overflow("<s>"` string the bytes of AI0c.v's
+    exactly caps_keys (l.1694), each `cap_<name>` line's `overflow("<s>"` string the bytes of AI0c.v's
     `Definition cap_<name>`, each part definition the concatenation of its lines' first strings, the
-    names exactly `cap_names`' entries, in every copy (caps.pl and its call, l.1087-1200); where
+    names exactly `cap_names`' entries, in every copy (caps.pl and its call, l.1696-1809); where
     pdftex.web with the pinned sha256 is found each text must be its line n byte for byte and the
     `cap_` and `out` lines exactly every line of pdftex.web that holds `overflow("` (l.458-460);
-    elsewhere the last line names caps.txt (l.1223-1228). Why a site is in or out is prose, which the
-    caps LIMIT line says (l.1241) [M: rows V16_caps_*, §7]. Since version 17 the bytes are compared as
+    elsewhere the last line names caps.txt (l.1832-1837). Why a site is in or out is prose, which the
+    caps LIMIT line says (l.1850) [M: rows V16_caps_*, §7]. Since version 17 the bytes are compared as
     Coq values, not read from AI0c.v's source (below).
-  - **Every error site cited** (stage 0; since version 17 stage 1, l.1387-1473). errcite.pl requires every site line of
+  - **Every error site cited** (stage 0; since version 17 stage 1, l.1996-2082). errcite.pl requires every site line of
     twin/errs.txt's layout rows to be cited in `dout`'s prose (Resumable's comment, from "DECISION
     OUTCOMES, BY DECISION" to the `dout` field), as l.N or inside a cited range l.A-B, and every
     layout-closure block of twin/errs_ch.txt to be cited by its change file's name and a line inside
     its @x..@z lines, in every copy, printing the counts; a miss fails [M: rows V16_errcite_*, §7]. What
     a site's classification says is prose.
-  - **The test table's header** (l.990-994) names the key-sequence check, with twin/tests.txt's first
+  - **The test table's header** (l.1599-1603) names the key-sequence check, with twin/tests.txt's first
     line (R15C-2).
-  - **Which libraries load** (stage 4a, l.2248-2294). After PSLib.v's Print Libraries, every library
+  - **Which libraries load** (stage 4a, l.2857-2903). After PSLib.v's Print Libraries, every library
     Coq loads with the statements' libraries must be AI0c's FILES or Check, PS.Syntax, PS.Values or
     PS.Interp, or a Coq.* library whose file, by Locate Library in that same context, is a .vo under
     `coqc -where`'s theories, and each of the eleven must load; the count and the list are printed [M:
     rows V16_T3b_*, V16_T3_archive*, §7].
-  - **The LIMIT lines** add caps.txt's (l.1241), and the two `dout` lines say what version 16 changed
-    (l.1242-1270): the capacities clause for the PASS, the KILL side checked in Coq; the numbering
+  - **The LIMIT lines** add caps.txt's (l.1850), and the two `dout` lines say what version 16 changed
+    (l.1851-1879): the capacities clause for the PASS, the KILL side checked in Coq; the numbering
     LIMIT with the transcript, the instances' names and the pool. Eight in all with stage 4a's and
     stage 4b's.
 - Version 17's additions (review 16, R16T-1, R16T-2, R16T-3, R16K-1, R16P-1; review 17's design checks,
   R17SP-1, R17S-2; brief §3, §4):
-  - **No rc file** (before stage 0, l.191-203, l.221, l.559-566; R16T-3). Every coqc of build.sh,
-    mutants.sh (`cq`, mutants.sh l.66) and every generated file passes `-q`; XDG_CONFIG_HOME is the
+  - **No rc file** (before stage 0, l.355-367, l.445, l.1029-1036; R16T-3). Every coqc of build.sh,
+    mutants.sh (`cq`, mutants.sh l.71) and every generated file passes `-q`; XDG_CONFIG_HOME is the
     empty XDG directory; a file compiled first, `Test Printing Width.`, must print Coq's 78, and the
     XDG directory must be empty, dotfiles counted; the header lists the environment items and the rc
     search order [M: rows V17_rc_xdg, V17_rc_home and their layers, §7].
-  - **CapErr's bytes as Coq values** (stage 0 l.1048-1200, stage 3b l.1996-2027; R16T-1). caps.pl reads
+  - **CapErr's bytes as Coq values** (stage 0 l.1657-1809, stage 3b l.2605-2636; R16T-1). caps.pl reads
     twin/caps.txt alone and writes CapsV.v, one eq_refl Example per `cap_` line, one per part
     definition and one for `cap_names` in caps.txt's order; stage 3b compiles it against the
     libraries, refusing a failing Example by name, any output and fewer than 10 Examples [M: rows
     V17_p1, V17_caps_coq_pin, V17_caps_names_swap, V17_caps_name_noweb, §7].
-  - **The cap_ form check** (stage 1, l.1474-1500; R16T-1). On decl.pl's comment-blanked AI0c.v, matched
+  - **The cap_ form check** (stage 1, l.2083-2109; R16T-1). On decl.pl's comment-blanked AI0c.v, matched
     anywhere, every defining command of a `cap_` name must be the bracketed byte list of a name
     caps.txt gives (each once, all of them), `cap_names`' bracketed list, or one of the two `cap_`
     definitions that are not CapErr's [M: rows V17_caps_form, V17_caps_extra, §7].
-  - **The sweep** (l.1363-1388; R16T-1). Every check that reads Coq source reads the blanked text or
+  - **The sweep** (l.1972-1997; R16T-1). Every check that reads Coq source reads the blanked text or
     Coq's values, or is said safe with why: errcite.pl moved to stage 1, its region's anchors on the
-    blanked text (l.1387-1473); the primitive whitelist read from blanked copies of Coq's three primitive
-    files, Module/End nesting checked (l.2431-2447); mutants.sh's four source reads on the blanked text
-    (mutants.sh l.39-92, l.106, l.142-146, l.169-172; build.sh passes decl.pl, l.2512) [M: rows
+    blanked text (l.1996-2082); the primitive whitelist read from blanked copies of Coq's three primitive
+    files, Module/End nesting checked (l.3040-3056); mutants.sh's four source reads on the blanked text
+    (mutants.sh l.39-97, l.111, l.147-151, l.174-177; build.sh passes decl.pl, l.3121) [M: rows
     V17_errcite_anchor, L_stdlib_whitelist (version 11's LIMIT row, now refused), V17_stdlib_whitelist_L2,
     V17_mut_*, §7].
-  - **The range rule** (l.1398-1473; R16T-2). A range l.A-B counts for an error site only when B-A+1<=15;
+  - **The range rule** (l.2007-2082; R16T-2). A range l.A-B counts for an error site only when B-A+1<=15;
     the line prints the counted ranges, the wider ones not counted and the sites a range alone covers
     [M: rows V17_errcite_wide, V17_errcite_wide_L2, §7].
-  - **The LIMIT lines** (l.1238-1274): the capacities line says the KILL side is refused on the split
+  - **The LIMIT lines** (l.1847-1883): the capacities line says the KILL side is refused on the split
     pass only (R16K-1); the numbering line names `\tracingstats>1`'s ship_out report (R17SP-1) and
     prints its backslashes; `dstuck: LIMIT` is new (R17S-2), the class (i)/(ii) split trusted prose
     and the absurd box downstream of a call (R17S-1). Nine in all with stage 4a's and stage 4b's.
 - Version 18's additions (review 17, R17T-1, R17T-2, R17T-3, R17T-4, R17C-2, R17C-3; brief §1, §2, §3):
-  - **The fresh directory** (before stage 0 and stage 0, l.218-219, l.653-697, l.1603-1611, l.1613-1647;
+  - **The fresh directory** (before stage 0 and stage 0, l.442-443, l.1267-1311, l.2212-2220, l.2222-2256;
     R17T-1). The 28 sources hashed, the eight Coq sources copied into `$tmpd/fresh` and compared byte for
     byte, compiled there from it as the working directory, each `.vo` there, no link and newer than
     `$tmpd/start` (sub-second times), its sha256 printed; the fresh and PS directories then hold exactly
     the sources and their compiled forms (micromega's cache allowed) [M: rows Cdabs, aCdabs, gCdabs,
     aRedirRel, aExtrRel, aSepExtr, aUnivRel, §7].
-  - **The listing** (l.659-684; R17T-1). Where git's prefix here is `docs/v27/spike/ai/ai0c/`, `git
+  - **The listing** (l.1273-1298; R17T-1). Where git's prefix here is `docs/v27/spike/ai/ai0c/`, `git
     ls-files -z` must be SRCLIST plus DOCLIST in both directions; elsewhere the directory's own files,
     recursive, dot files included [M: rows D, D3, gD3, aExtraFile, aMissingListed, gTrackedUnlisted,
     gUntrackedListed, §7]. Not: a link (R18D-1) or a working-tree edit (R18D-2), §5.
-  - **Every later stage loads the fresh directory** (l.1652-1655 coqchk from an empty directory, the
-    stage 3 and stage 4 files under `$tmpd`, l.2273-2293 Locate Library naming each AI0c library's
-    fresh `.vo` and each PS library's, l.2448-2500 the audit under `$tmpd/aud`; R17T-1).
-  - **The file-writing and load-path belt** (stage 1, l.1301-1306; R17T-1): Cd, Redirect, Extraction,
+  - **Every later stage loads the fresh directory** (l.2261-2264 coqchk from an empty directory, the
+    stage 3 and stage 4 files under `$tmpd`, l.2882-2902 Locate Library naming each AI0c library's
+    fresh `.vo` and each PS library's, l.3057-3109 the audit under `$tmpd/aud`; R17T-1).
+  - **The file-writing and load-path belt** (stage 1, l.1910-1915; R17T-1): Cd, Redirect, Extraction,
     Extract, Universes, LoadPath, ML, comments included [M: rows aCddot, aRedirAbs, aExtrAbs, aUnivAbs,
     aLoadPath, aMLPath, §7].
-  - **The end checks** (l.2514-2528; R17T-1): no file added to or removed from this directory, every
+  - **The end checks** (l.3123-3137; R17T-1): no file added to or removed from this directory, every
     source and fresh copy still its printed sha256.
-  - **The token check** (before the rc test, l.264-558; R17C-3): every coqc call's first argument `-q`,
+  - **The token check** (before the rc test, l.488-1019; R17C-3): every coqc call's first argument `-q`,
     coqchk only as `--version`, `-where` or `-silent`, no other Coq executable in code and no mention
     in a here-document; 20, 3 and 30 counted, floors 20 and 3 [M: row rcq, `v18/build/qcheck/probes.out`].
-  - **Coq's environment** (l.236-263; R17T-2): no `coq_environment.txt` beside coqc or coqchk, as
+  - **Coq's environment** (l.460-487; R17T-2): no `coq_environment.txt` beside coqc or coqchk, as
     invoked or resolved; COQCORELIB from `coqc -q -config` the switch's, printed;
     COQ_NATIVE_COMPILER_DEFAULT `no` [M: rows envtxt, envtxt_ctl, §7].
-  - **errcite's region** (stage 1, l.1420-1437; R17T-3): the start inside Resumable's declaration, the
+  - **errcite's region** (stage 1, l.2029-2046; R17T-3): the start inside Resumable's declaration, the
     region's first line and length printed [M: rows E, E_del, §7].
-  - **The full ids** (l.584-588, l.854-855, l.896, l.904-910; R17T-4).
-  - **CapErr's body** (stage 0's caps.pl l.1056-1081, l.1141-1185; stage 3b l.1996-2027; R17C-2): one
+  - **The full ids** (l.1054-1058, l.1478-1479, l.1508, l.1514-1516; R17T-4).
+  - **CapErr's body** (stage 0's caps.pl l.1665-1690, l.1750-1794; stage 3b l.2605-2636; R17C-2): one
     `capm` Example per `cap_` line, 11, proved by one fixed tactic; a refused one named [M: capfmx,
     `v18/coq/plants/capfmx_capsv.out`, `v18/coq/fullplant/build-capfmx.out`, §7].
-  - **mutants.sh's `cqv`** (mutants.sh l.67-73; R17T-1): each AI0c.v compile a later step loads must
+  - **mutants.sh's `cqv`** (mutants.sh l.72-78; R17T-1): each AI0c.v compile a later step loads must
     write `./AI0c.vo`.
 
 - Version 19's additions (review 18, R18T-1, R18T-2 = R18C-1, R18C-3, R18C-4, R18C-5, R18C-7, R18K-1, R18P-3; the
   design checks of version 19's parts 1 and 2, B R19D-1, B R19D-2, C R19D-1; brief §0-§3), in the order they run:
-  - **Git asked about this tree only** (before stage 0, l.207-212): the variables that send git to another
-    repository, index or object store, or substitute objects or config, unset; `GIT_NO_REPLACE_OBJECTS=1` [M: row
-    greplace, §7].
-  - **The token check reads words as zsh joins and expands them** (before the rc test, l.278-310, l.311-555): version
+  - **Git asked about this tree only** (before stage 0, l.371-402): the variables that send git to another
+    repository, index or object store, or substitute objects, unset (and, version 19 said, config's, which
+    GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM were not: R19T-3, version 20's block below);
+    `GIT_NO_REPLACE_OBJECTS=1` [M: row greplace, §7].
+  - **The token check reads words as zsh joins them** (version 19; version 20's refusal of every non-literal command word below: R19C-1) (before the rc test, l.502-535, l.581-1016): version
     18's rules, version 18 part 3's verified, and (part 1) `$'...'`, `$[ ]`, a continuation inside a word, a name
     spelled through quotes or a backslash, a quoted string beginning with a name, (part 3) a pattern or brace word in
     command position that could name a Coq executable and a quoted word whose joined value holds a command line
     naming one; 20, 3 and 31 counted [M: rows qplant ... qshc, tg_*; `v19/audit/qc/probes.new.out`, §7].
-  - **Which commit** (l.596-618): checkout mode where git's prefix here is `docs/v27/spike/ai/ai0c/` (the commit
+  - **Which commit** (l.1061-1086): checkout mode where git's prefix here is `docs/v27/spike/ai/ai0c/` (the commit
     HEAD); given mode with AI0C_GIT_DIR (an absolute directory) and AI0C_REV (a full 40-hex id that resolves to
     itself); none mode with neither; either set in a checkout FAILS [M: rows envcheckout, badrev, §7].
-  - **No symbolic link** (l.635-652), before any file is read: the build root, every listed path and every directory
+  - **No symbolic link** (l.1249-1266), before any file is read: the build root, every listed path and every directory
     on it, h2/coq's two directories and three files, and anything under this directory or under h2/coq [M: rows sym,
     symcopy, gsym, gsymclone, symdir, symh2, §7].
-  - **The listing** (l.661-684): in checkout mode HEAD's tree (`git ls-tree -r -z --name-only`), not the index.
-  - **The h2 hash loop** (l.698-710; R18P-3): each hash line appended inside the loop, so a FAIL line reaches the log
+  - **The listing** (l.1275-1298): in checkout mode HEAD's tree, not the index (version 19 read `git ls-tree -r -z
+    --name-only`; version 20 reads perl's walk).
+  - **The h2 hash loop** (l.1312-1324; R18P-3): each hash line appended inside the loop, so a FAIL line reaches the log
     [M: rows h2absent, h2absent1, §7].
-  - **The manifest** (l.711-785): manifest.pl (O_NOFOLLOW; mode, blob id, sha256 of the bytes compiled), 32 entries
-    printed with their digest; **its comparison** (l.814-830) with the commit's tree in checkout and given modes
-    (every entry the tree's, mode 100644 or 100755, every tracked path an entry, `git ls-tree -r --full-tree`'s text
-    hashed to the digest), else an EXCEPT naming the digest and the command; **check-attr** (l.831-847): no attribute
+  - **The manifest** (l.1325-1401): manifest.pl (O_NOFOLLOW; mode, blob id, sha256 of the bytes compiled), 32 entries
+    printed with their digest; **its comparison** (l.1430-1443) with the commit's tree in checkout and given modes
+    (every entry the tree's, mode 100644 or 100755, every tracked path an entry, version 19's `git ls-tree -r --full-tree`'s
+    text, version 20's perl walk, hashed to the digest), else an EXCEPT naming the digest and the command; **check-attr** (l.1444-1460): no attribute
     on any file the build reads [M: rows gsub, gsubcomment, gident, geol, gdirty, gstaged, greplace, ghard, wrongrev,
     gcase, gattr, gsubbuildclone, gsubcommentclone, §7].
-  - **Provenance through AI0C_GIT_DIR** (l.848-890, l.897-926): H2REV's blobs by `git cat-file blob`, h2/coq's tree by
-    `git diff` (checkout) or `git diff-tree` (given); the excerpt compared with OREV's text before anything runs it
+  - **Provenance through AI0C_GIT_DIR** (l.1461-1501, l.1510-1535): H2REV's blobs by `git cat-file blob`, h2/coq's tree by
+    `git diff` (checkout) or `git diff-tree` (given) in version 19, by the tie in version 20 (below); the excerpt compared with OREV's text before anything runs it
     (part 3, B R19D-1) [M: rows xswap, xswapreader, xplain, §7].
-  - **The tree's programs** (l.786-813; part 3, B R19D-1): treerun, each in a process group of its own, the build
-    failing if a member outlives it; bytesok after them (l.1275-1280), every source, fresh copy and manifest entry
+  - **The tree's programs** (l.1402-1429; part 3, B R19D-1): treerun, each in a process group of its own, the build
+    failing if a member outlives it; bytesok after them (l.1884-1889), every source, fresh copy and manifest entry
     again [M: rows xdaemon, xswapnone, §7].
-  - **Stage 1 runs before stage 0's first coqc** (l.1281-1541), and the same source-text checks over h2/coq's three
-    PS copies (l.1542-1593; R18C-4); stage 0's compiles follow (l.1595-1647), each fresh copy hashed before and after
+  - **Stage 1 runs before stage 0's first coqc** (l.1890-2150), and the same source-text checks over h2/coq's three
+    PS copies (l.2151-2202; R18C-4); stage 0's compiles follow (l.2204-2256), each fresh copy hashed before and after
     its compile against its manifest entry (cpok; part 3) [M: rows puabs, cdabs, h2puabs, h2cdabs, the sink empty;
     version 18's belted rows now refused at the belt, §7].
-  - **CapErr on every axis** (stage 0's caps.pl l.1087-1197, stage 3b l.1996-2027; R18C-7, R18K-1, C R19D-1): capm over
+  - **CapErr on every axis** (stage 0's caps.pl l.1696-1806, stage 3b l.2605-2636; R18C-7, R18K-1, C R19D-1): capm over
     the prefix, the new-line character, the tail, the context and the line, one capr Example for the room form, a capn
     Example per `out` line, each form counted [M: the Coq plants' CapsV.v refusals, §1.7, §7].
-  - **The end** (l.2514-2528): the manifest computed again, unchanged.
+  - **The end** (l.3123-3137): the manifest computed again, unchanged.
+
+- Version 20's additions (review 19, R19T-1, R19T-2, R19T-3, R19C-1; the design check of version 20's part 1, B
+  R20D-1..6; brief §0-§3), in the order they run; where a version 19 bullet above names a git command version 20 no
+  longer runs, this block is this commit's build.sh:
+  - **The first line and the startup belts** (l.1, l.293-315; R19T-2, B R20D-4): `#!/bin/zsh -f`; a zsh that read its
+    startup files (rcs set), a function or alias but zsh's two defaults, a disabled builtin, reserved word, alias,
+    function or pattern character: FAIL. Belts: a startup file that ran can switch them off, and `zsh build.sh` is
+    outside the threat model [M: rows zdot-zsh, cfggiven, `fix/zd/`, §7].
+  - **The environment, a closed list** (l.316-343): the build re-executes itself under `/usr/bin/env -i` with PATH,
+    TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, passed as zsh's NAME=VALUE arguments and exported (B R20D-3),
+    and requires its environment to hold those and what zsh sets itself, HOME the password database's [M: rows
+    envperl19 (a contrast), cfgco, cfggiven, §7].
+  - **Git's environment** (l.371-403; R19T-3): GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null,
+    GIT_NO_REPLACE_OBJECTS=1, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat; every git command run as gq, `-c core.fsmonitor=false`;
+    the commands run and the config keys that can steer each, listed; no ls-files, diff, diff-tree or show [M: rows
+    gcfgfsmon, gcfgtextconv, gcfgfilter, gcfgquote, gcfglazy, cfgcontrast, §7].
+  - **The trusted lines** (l.409-437; B R20D-5): zsh, /etc/zshenv, /usr/bin/env, the OS and the build directory's file
+    system, perl and Digest::SHA, python3 and git, each the file PATH finds, resolved, with its sha256, perl's and
+    python3's own paths that same file; git's SHA-1 line (`SHA-1: SHA1_DC`, else a LIMIT line) [M: `fix/pathx/`, §7].
+  - **The token check** (l.536-580, l.581-1015; R19C-1, B R20D-3): every word in command position a literal, the
+    allow-list empty; the tables of functions, aliases, commands and builtins and the commands that rebind words or
+    run strings refused; command position read after redirections, `name() ` and the runners' options; `env -S`,
+    `env -P`, the parameter flag e and glob qualifiers e and + refused; the log prints the allow-list, the non-literal
+    and literal command words' counts and N 20 3 31 (l.1016-1036) [M: row qhole, the probe sets, §7].
+  - **The tool line** (l.1026-1028): every program PATH finds for a literal command word of build.sh and
+    mutants/mutants.sh, and rm, each with its resolved path and sha256.
+  - **THE TIE** (walk.pl l.1091-1203, tiewalk and tiecross l.1205-1232; R19T-1, B R20D-1, B R20D-2): for REV, every
+    object from the commit down to all of ai0c and h2/coq's three files re-hashed in perl, the trees walked by perl,
+    a tree entry name holding a control character refused; `git ls-tree -r -z` must print the walk, `git hash-object
+    --no-filters --literally` must agree on every object (belts); the objects verified printed [M: rows gforge,
+    gforgeco, gforgedeep, gforgecommit, gforgeroot, gnlname, F2, gforgeX, §7].
+  - **The manifest against the walk** (l.1430-1443): every entry the walk's (a regular file, the same mode and blob
+    id), every path the walk holds under ai0c an entry, the walk's records hashing to the digest; in none mode an
+    EXCEPT naming the digest and `zsh -f reader.zsh digest` [M: rows gforgeblob, gD, gsub, gsubcomment, §7].
+  - **H2REV's and OREV's ties** (l.1461-1501, l.1502-1520): H2REV's three blobs re-hashed and h2.sha256 their
+    sha256, REV's h2/coq the same tree object as H2REV's (treeat, l.1469-1476, the exact path); OREV's `_oracle.py`
+    re-hashed, the excerpt extracted from it (gen_loop_table.py `--extract REV OUT SRC`, no git) and compared before
+    anything runs it [M: rows gforgeh2, gforgeblobh2, gforgeorev, gnlh2, xswap, §7].
 
 **Where the plants ran.** The plants and the discrimination chains ran in part 3, on fresh
 copies of its candidate `dbd5f468` (tree `5071ec61`, `b6dd479a`'s but NOTE.md); part 3's three

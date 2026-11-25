@@ -387,8 +387,10 @@ AI0c.Sentinels.Ec
 AI0c.Sentinels.Ec2
 AI0c.Sentinels.Ecm
 AI0c.Sentinels.Edr
+AI0c.Sentinels.Egv
 AI0c.Sentinels.Eh
 AI0c.Sentinels.Ehl
+AI0c.Sentinels.Ejc
 AI0c.Sentinels.Ekc
 AI0c.Sentinels.Elp
 AI0c.Sentinels.Eoo
@@ -470,9 +472,11 @@ AI0c.Sentinels.Rdr
 AI0c.Sentinels.Re
 AI0c.Sentinels.RetBit
 AI0c.Sentinels.Rgk
+AI0c.Sentinels.Rgv
 AI0c.Sentinels.Rh
 AI0c.Sentinels.Rhl
 AI0c.Sentinels.Rj
+AI0c.Sentinels.Rjc
 AI0c.Sentinels.Rjk
 AI0c.Sentinels.Rjl
 AI0c.Sentinels.Rjm
@@ -571,6 +575,9 @@ AI0c.Sentinels.files_lo
 AI0c.Sentinels.fs1
 AI0c.Sentinels.fsA
 AI0c.Sentinels.fsB
+AI0c.Sentinels.gv_cont
+AI0c.Sentinels.gv_fsC
+AI0c.Sentinels.gv_out
 AI0c.Sentinels.hg_twin
 AI0c.Sentinels.hl_c2
 AI0c.Sentinels.hl_c2a
@@ -584,6 +591,11 @@ AI0c.Sentinels.hl_ret
 AI0c.Sentinels.hst
 AI0c.Sentinels.hstep
 AI0c.Sentinels.infixb
+AI0c.Sentinels.jc_c4
+AI0c.Sentinels.jc_cont
+AI0c.Sentinels.jc_dout
+AI0c.Sentinels.jc_pout
+AI0c.Sentinels.jc_x
 AI0c.Sentinels.k14_parse
 AI0c.Sentinels.kc_cont
 AI0c.Sentinels.kc_halt
@@ -615,6 +627,10 @@ AI0c.Sentinels.oaoB
 AI0c.Sentinels.obs_wide
 AI0c.Sentinels.odrA
 AI0c.Sentinels.odrB
+AI0c.Sentinels.ogvA
+AI0c.Sentinels.ogvB
+AI0c.Sentinels.ojcA
+AI0c.Sentinels.ojcB
 AI0c.Sentinels.olpA
 AI0c.Sentinels.olpB
 AI0c.Sentinels.oo_ret

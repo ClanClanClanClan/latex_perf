@@ -3,7 +3,7 @@
 # the globals and eqtb entries that pdfTeX's layout decisions (D1-D3) and their spans assign, with a
 # RECALL check: the scan fails (exit 1) when a ":=" inside a scanned body is blanked by the
 # cleaner without a reason a second, independent lexer confirms, or is left unparsed.
-#   python3 -I gscan.py <pdftex.web> <outdir>
+#   python3 -I -S gscan.py <pdftex.web> <outdir>   (version 21, fix part: build.sh runs every python3 with -I -S)
 # METHOD (so a reader can redo it):
 #  1. LEXING, as TANGLE reads WEB (tangle.web's get_next and skip_comment). pdftex.web is
 #     split into sections (a line starting "@ " or "@*", or a lone "@"). A section's TeX part

@@ -1,7 +1,8 @@
 #!/bin/zsh -f
 # Build AI-0c part 1 with the spike's pinned Coq (8.18.0, opam switch l0-testing) against
 # (Run it as ./build.sh or zsh -f ./build.sh. What ALL OK certifies, and under which threat model: the version 20
-# and version 21 blocks at the end of this header; the earlier versions' blocks are their history.)
+# and version 21 blocks (version 21's fix part included) at the end of this header; the earlier versions' blocks are
+# their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -216,7 +217,16 @@
 #     installation, and the reader compares the trusted and tool lines with it (version 21, review 20's R20T-1: the
 #     program printed is the program run because every PATH element is absolute, refused otherwise before any PATH
 #     program runs, so a command word names the same file from every directory the build runs a command in; a
-#     script's interpreter, its #! line, is printed with it); the opam switch's coqc and coqchk and Coq's standard
+#     script's interpreter, its #! line, is printed with it; version 21, fix part: each program a Mach-O executable or
+#     a #! script whose interpreter is one, refused otherwise, the design check's R21D-6); EACH TRUSTED PROGRAM'S
+#     INSTALLATION (version 21, fix part: the design check's R21D-2): the library directories its search paths name
+#     (perl's @INC, python3 -I -S's sys.path, git's exec-path, findlib.conf's path and destdir) and the modules, helper
+#     programs, plugins and shared libraries it loads from them and through the dynamic loader (the log prints the
+#     search paths, each element absolute, not those files: perl's strict, warnings, Fcntl, Time::HiRes, Config and their
+#     .bundle files, python3's startup modules, git's helpers, Homebrew's libgmp under coqc, libpcre2 and libintl under
+#     git), and each program's files located from the path it is invoked by (python3 must be invoked from its resolved
+#     file's directory, with no pyvenv.cfg there or in its parent; perl is not relocatable; coqc's coq_environment.txt
+#     is refused: the design check's R21D-1); the opam switch's coqc and coqchk and Coq's standard
 #     library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
 #     LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
 #     would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
@@ -254,11 +264,18 @@
 #     sinks empty; on 5d2723b5 ALL OK, the caller's directory's perl run; the other lookups have no channel past env -i
 #     and zsh: relenv (K01)];
 #   [K04] HOME the password database's, an absolute path (a belt: env -i passes no HOME and zsh sets it from that
-#     database) [R: no row];
+#     database) [version 21, fix part: homeenv, build.sh run with --env-clean under an environment whose HOME is
+#     another directory (zsh keeps a HOME it is given), refused here];
 #   [K05] (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and
 #     python3's sys.executable are the file PATH finds (the same device and inode): a PATH wrapper that runs the real
 #     perl or python3, which the programs' own reports named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/:
-#     a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted];
+#     a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted]; version 21, fix part (the design
+#     check of part 1's R21D-1 MEDIUM): a link is accepted only where the program locates no file from the path it is
+#     invoked by (L18): python3 invoked from its resolved file's directory, no pyvenv.cfg there or in its parent, its
+#     prefixes and sys.path its installation's; perl not relocatable: a python3 that a PATH link in a directory holding
+#     pyvenv.cfg made a virtual environment [pyvenv: the design check's plant, on 796b2f8f ALL OK with 14 .pth programs
+#     run, refused before any python3 runs, its sink empty; pylink: a link to python3.13 from another directory,
+#     refused];
 #   [K06] (version 20, fix part: the design check's R20D-6) PATH's coqc and coqchk the switch's bin/ (whence -p), each
 #     version 8.18.0 with -where the switch's lib/coq; no coq_environment.txt beside either, COQCORELIB the switch's
 #     lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT no: a Coq that PATH or its own files redirect [envtxt; the bin and
@@ -268,12 +285,24 @@
 #     spelled through a backslash or an inner quote is refused anywhere in code, a trap's string must be the EXIT
 #     traps' `rm -rf $tmpd` or `rm -rf $tmp`) [qb1-qb3, qhole, version 21's qcase (review 20's plant: a build.sh line
 #     `COQC Rc.v` under a HOME whose .coqrc writes a file: refused at the token check, the rc file not read); the probe
-#     sets, every earlier one (496 probes): ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt];
+#     sets, every earlier one (496 probes): ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt]; version 21, fix part (the
+#     design check's R21D-3, R21D-4, R21D-5): the name tests ignore ASCII case, and a non-ASCII byte in code or in a
+#     literal command word is refused (APFS folds U+212A KELVIN SIGN to k); a quoted string holding a substitution's
+#     text ($(, ${, $[, a backtick, or their escaped forms in double quotes), which zsh runs where it evaluates the
+#     string later (arithmetic, a subscript, a pattern), ${~...} and $~..., let, command -p, a relative command word
+#     holding / outside build.sh's top level and a second top-level cd in build.sh are refused [qarith21: the design
+#     check's row, a build.sh line `x='y[$(... co${:-qc} Rc.v ...)]' ... (( z = x ))` under a HOME whose .coqrc writes
+#     a file, on 796b2f8f ALL OK EXCEPT with the rc file read: refused here, the rc file not read; kelvin, cmdp; the
+#     probe sets, 526 probes with the design check's 15 and this part's 15: ~/.cache/lp-ai0c/v21/fix/build/qc/
+#     probes.summary.txt, no HOLE];
 #   [K08] (version 21, brief §0.2; review 20, R20C-1 LOW) every literal command word judged by the file a path search
 #     finds for it, by device and inode and by sha256, against the switch's Coq executables: a Coq executable run under
 #     another name (case folding, a hard or symbolic link, a copy) [qcaseL2: qcase with the token check's case-folded
 #     test removed, refused here; qlink: a PATH directory whose mycc is a symbolic link to the switch's coqc and a
-#     build.sh line `mycc -q Rc.v`, refused here];
+#     build.sh line `mycc -q Rc.v`, refused here]; version 21, fix part (R21D-4, R21D-5): the case folding APFS applies
+#     beyond ASCII (U+212A to k) is seen here too, by file; a literal command word that is no builtin, reserved word or
+#     function the scripts define (the token check's F lines) and has no file a path search finds is refused, and so is
+#     one whose path names no file (both were skipped silently) [nofile];
 #   [K09] -q, the empty XDG directories and the rc test: Coq's rc files [rcq];
 #   [K10] (version 21, R20T-3: a row the table lacked) the mode checks: AI0C_GIT_DIR or AI0C_REV set in a checkout,
 #     AI0C_GIT_DIR not a directory's absolute path, AI0C_REV not a full 40-hex id, AI0C_GIT_DIR holding no such commit,
@@ -318,18 +347,22 @@
 #   [K17] the fresh directories, cpok, bytesok and the end re-hash: a file changed after it was hashed (bytesok, cpok)
 #     [version 19's xswap], a compile whose output went elsewhere or a file a compile wrote into a fresh directory (each
 #     .vo present and newer than the build's start, each fresh directory exactly the sources and their compiled forms),
-#     a file the build left here (the end) [R: no row reaches these .vo and listing checks on their own, since the
-#     source belts (K19) refuse every Cd, Redirect and Extraction plant first, and D's and D3's stale or committed
-#     Proofs.vo are refused by the listing check (K13); version 20 cited D and D3 here];
+#     a file the build left here (the end) [the source belts (K19) refuse every Cd, Redirect and Extraction plant first,
+#     and D's and D3's stale or committed Proofs.vo are refused by the listing check (K13); version 20 cited D and D3
+#     here; version 21, fix part (the design check's R21D-7): cdup, review 17's Cd plant on a copy whose build.sh has
+#     the Cd belt removed (`Cd "..".` at the end of Proofs.v), refused here, its Proofs.vo written to the fresh
+#     directory's parent; the other checks of this row: R, no row of their own];
 #   [K18] treerun's process groups: a tree program's daemon [xdaemon];
 #   [K19] the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
 #   [K20] the provenance checks (h2.sha256 the pin of the PS copies, h2.sha256 against H2REV's blobs, H2REV's h2/coq tree,
 #     the oracle excerpt against OREV's blob before anything runs it): a copy of h2/coq or of the oracle that is not the
 #     named commits' [xswap, noh2];
-#   [K21] stage 4a's Print Libraries and Locate Library: every library loaded with the statements' is AI0c's, PS's or
-#     Coq's, every AI0c library the fresh directory's file and every PS one the fresh PS directory's: a library loaded
-#     from another directory [R: no row reaches it; version 20 cited D and D3 here, which the listing check (K13)
-#     refuses first];
+#   [K21] stage 4a's Print Libraries and Locate Library, and stage 4b's Lib.v (version 21, fix part: its checks, l.3184-3205
+#     in version 21, were mapped to K22 by failsites.py's catch-all, the design check's R21D-7): every library loaded
+#     with the statements' is AI0c's, PS's or Coq's, every AI0c library the fresh directory's file and every PS one the
+#     fresh PS directory's, every reached library a .vo under the standard library: a library loaded from another
+#     directory [R: no row reaches it, kept so; version 20 cited D and D3 here, which the listing check (K13) refuses
+#     first; a row needs a build.sh whose own stages load another directory, which every earlier check refuses];
 #   [K22] the statement checks (stages 0-4, the mutants, LoopTable.v, twin/'s files, errcite, CapErr's bytes): what ALL
 #     OK says about C's sources (they compile, every cited theorem bound and pinned, the statements reach no unpinned
 #     name, the audit's assumptions Coq's primitives), not a capability of the adversary's list [NOTE.md §7's rows].
@@ -358,7 +391,10 @@
 # Version 21 (brief §0.1, §0.2, §1; review 20: R20T-1 MEDIUM, R20T-2, R20T-3, R20T-4, R20C-1, R20C-3, R20C-4 LOW).
 # Versions 17-20 each met a new case of a class; review 20's MEDIUM is a NAME LOOKUP whose result depends on the current
 # directory (a relative PATH element: R20T-1). Version 21 closes the class: EVERY NAME THE BUILD LOOKS UP RESOLVES TO THE
-# FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY. THE LOOKUP INVENTORY, every lookup by name that build.sh,
+# FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY (version 21, fix part, the design check's R21D-2: that holds for a
+# command word; a module, a helper, a plugin or a shared library is looked up along a SEARCH PATH whose absolute
+# elements the log prints, the files loaded from it being the installation's, TRUSTED: L8, L9, L11, L17). THE LOOKUP
+# INVENTORY, every lookup by name that build.sh,
 # mutants/mutants.sh, gen_loop_table.py, the perl and python helpers here and the reader's protocol make (lookup: who
 # looks up; its path elements, as the log prints them; how it is closed [rows, ~/.cache/lp-ai0c/v21/build/plants/];
 # the same table: ~/.cache/lp-ai0c/v21/build/lookups.txt):
@@ -368,7 +404,9 @@
 #     refused before any program PATH finds runs (build.sh: after the env -i re-exec, which runs /usr/bin/env and
 #     /bin/zsh by their absolute paths, and again after the switch's bin/ is prepended; mutants.sh: at its start, a
 #     belt; the reader: before anything else); assigning PATH empties zsh's hash table [M] [relpath, relempty, reldot,
-#     readerpath];
+#     readerpath]; version 21, fix part (R21D-5): `command -p`, which searches zsh's default path, not PATH, is refused
+#     by the token check, and a literal command word that is no builtin, reserved word or function the scripts define
+#     must have a file a path search finds [cmdp, nofile];
 #   L2 python3's subprocesses: none (the tree's Python programs and the -c helpers spawn no program [R]);
 #   L3 git's helper programs: git; git --exec-path (printed): absolute, refused otherwise; GIT_EXEC_PATH dropped (env -i;
 #     unset -m 'GIT_*') [relenv];
@@ -379,12 +417,17 @@
 #     absolute, refused otherwise before the first module loads (zsh ignores MODULE_PATH in the environment [M]) [relenv];
 #   L7 cd's search, along cdpath: build.sh, mutants.sh, the reader: emptied (its value printed first), and every cd names
 #     an absolute directory ($tmpd/..., $PSD, $AID, ${0:a:h}, mutants.sh's $tmp/...) [relenv: CDPATH];
-#   L8 perl's use, require and do, along @INC (strict, warnings, Digest::SHA, Fcntl, Time::HiRes): every perl; @INC
-#     (printed): absolute and no code reference, refused otherwise, checked before the first module loads; PERL5LIB,
-#     PERLLIB and PERL5OPT dropped (env -i) [relenv];
-#   L9 python3's import, along sys.path: every python3 -I (gen_loop_table.py, twin/gscan.py, twin/precision_check.py, the
-#     -c helpers); sys.path (printed): absolute, refused otherwise (gen_loop_table.py checks it too, and that it runs
-#     under -I); -I: no script directory, no working directory, no user site, no PYTHON* variable [relenv];
+#   L8 perl's use, require and do, along @INC (strict, warnings, Digest::SHA, Fcntl, Time::HiRes, Config): every perl;
+#     @INC, the search path the log prints: absolute and no code reference, refused otherwise, checked before the first
+#     module loads (the module files loaded from it are the installation's, TRUSTED, not printed; version 21, fix part);
+#     perl not relocatable ($Config{userelocatableinc} unset, checked); PERL5LIB, PERLLIB and PERL5OPT dropped (env -i)
+#     [relenv];
+#   L9 python3's import, along sys.path: every python3 -I -S (gen_loop_table.py, twin/gscan.py, twin/precision_check.py,
+#     the -c helpers); sys.path, the search path the log prints: absolute, refused otherwise, and (version 21, fix part)
+#     every element under the installation's prefix, sys.prefix, sys.base_prefix, sys.exec_prefix and sys.base_exec_prefix
+#     the resolved file's installation (gen_loop_table.py checks it too, and that it runs under -I -S); -I: no script
+#     directory, no working directory, no user site, no PYTHON* variable; -S (version 21, fix part, R21D-2): no site, so
+#     no .pth file of the installation's site-packages runs (distutils-precedence.pth did) [relenv; pyvenv];
 #   L10 coqc's and coqchk's load path: -Q $PSD PS and -Q $AID AI0c at every stage, mutants.sh's -Q $PSD PS -Q $PWD AI0c
 #     (version 20 passed stage 0's PS compile -Q . PS and mutants.sh -Q . AI0c), all absolute; the working directory,
 #     which coqc and coqchk add under the empty prefix, and micromega's cache files in it (.lia.cache), always a
@@ -392,24 +435,53 @@
 #     which load nothing, run in the build directory); COQPATH, COQLIB and COQCORELIB unset and dropped, no
 #     coq_environment.txt; the standard library coqc -where's (printed) [relenv: COQPATH; envtxt];
 #   L11 findlib, coqc's plugin loading: OCAMLPATH and OCAMLFIND_CONF unset and dropped; findlib.conf (printed with its
-#     sha256), its path and destdir elements (printed) absolute, refused otherwise, no findlib.conf.d [relenv: OCAMLPATH,
-#     OCAMLFIND_CONF];
+#     sha256), its path and destdir elements, the search path the log prints, absolute, refused otherwise, no
+#     findlib.conf.d (the plugins loaded from it are the installation's, TRUSTED) [relenv: OCAMLPATH, OCAMLFIND_CONF];
 #   L12 mktemp -d's directory: build.sh, mutants.sh, the reader: macOS's per-user temporary directory (confstr
 #     _CS_DARWIN_USER_TEMP_DIR), not TMPDIR [M]; build.sh prints it (the tmp line), each requires it absolute, a
 #     directory and not a link; TMPDIR is no longer kept [relenv: TMPDIR];
 #   L13 a script's interpreter (the kernel's lookup of its #! line): every tool the tool lines print; a script's #! line
 #     and its interpreter (an absolute path, refused otherwise) printed with it (mutants/mutants.sh's #!/bin/zsh -f); the
-#     reader refuses a script among its programs [readerpath];
+#     reader refuses a script among its programs [readerpath]; version 21, fix part (the design check's R21D-6): a file
+#     with neither a Mach-O header nor a #! line is run by zsh and perl with /bin/sh (ENOEXEC), so every trusted and tool
+#     program must be a Mach-O executable or a #! script whose interpreter is one (tchk; version 21's #! test ran inside
+#     a command substitution, where its exit left the build running), and the reader's programs Mach-O executables
+#     [rdcat: the design check's no-#! cat];
 #   L14 a command word holding a /, and every file the build and the tree's programs open by a relative name: the
-#     working directory, which is the build directory for every top-level command (cd ${0:a:h} is the only top-level cd)
-#     and a directory under $tmpd inside each ( cd ... ) [R];
+#     working directory, which is the build directory for every top-level command (cd ${0:a:h} is the only top-level cd:
+#     version 21, fix part, the token check counts it) and a directory under $tmpd inside each ( cd ... ); version 21,
+#     fix part (R21D-5): a command word holding a / outside build.sh's top level must be an absolute path [relsub];
 #   L15 git's repository: the build directory's (checkout mode, rev-parse run from it) or --git-dir=AI0C_GIT_DIR (an
-#     absolute path, refused otherwise); GIT_DIR, GIT_WORK_TREE and every other GIT_* dropped [the mode rows, K10].
+#     absolute path, refused otherwise); GIT_DIR, GIT_WORK_TREE and every other GIT_* dropped [the mode rows, K10];
+#   L16 (version 21, fix part: the design check's R21D-8) pdftex.web: PDFTEX_WEB, kept by env -i, an absolute path
+#     (refused otherwise, before any program PATH finds runs), or the default $HOME/.cache/lp-spike-h1/...; the path is
+#     printed, and a file there must be a regular file, not a link (its bytes pinned by twin/pdftex.web.sha256) [webrel];
+#   L17 (version 21, fix part: R21D-2) the dynamic loader's lookup of each trusted binary's shared libraries: absolute
+#     install names (otool -L [M: ~/.cache/lp-ai0c/v21/fix/build/exp/dyld.txt]); DYLD_* dropped by env -i; the
+#     libraries are the installation's, TRUSTED, not printed [R];
+#   L18 (version 21, fix part: R21D-1) the files a program locates from the path it is INVOKED BY, not from the file it
+#     resolves to: python3's pyvenv.cfg beside it or in its parent (a virtual environment: its home moves the standard
+#     library, its site-packages' .pth files run as code): python3 must be invoked from its resolved file's directory,
+#     with no pyvenv.cfg there or in its parent, refused before any python3 runs; coqc's and coqchk's
+#     coq_environment.txt (K06); perl (not relocatable, checked) and git (exec-path compiled in [M:
+#     ~/.cache/lp-ai0c/v21/fix/build/exp/gitlink.txt]) locate nothing so [pyvenv, pylink].
 # THE COMMAND-WORD RULE (version 21, brief §0.2; review 20, R20C-1 LOW): the token check reads names, and a name is not a
 # file (on APFS, which ignores case, COQC runs coqc; a link or a copy gives coqc another name), so every literal command
 # word is also judged by the file it runs: a path search for it (whence -p, under the absolute PATH) must not find one of
 # the switch's Coq executables (by device and inode, or by sha256), unless the word is coqc or coqchk itself, whose calls
 # the token check reads; its case-folded name test is a second belt [K07, K08].
+# Version 21, fix part (the design check of part 1, R21D-1 MEDIUM, R21D-2 to R21D-8 LOW; their dispositions
+# ~/.cache/lp-ai0c/v21/fix/dcheck_dispositions.txt). The design check met the next case of the lookup class: a program
+# that reads files relative to the path it is INVOKED BY, not to the file it resolves to (python3's pyvenv.cfg: a PATH link
+# to the installation's python3.13 in a directory holding pyvenv.cfg passed K05, every python3 -I ran its .pth programs,
+# and the build ended ALL OK with the genuine digest, R21D-1). Now: L18 (python3 invoked from its resolved file's
+# directory, no pyvenv.cfg there or in its parent, before any python3 runs; its prefixes and sys.path its installation's;
+# every python3 runs with -I -S; perl not relocatable); the TRUSTED installations named with their search paths (L8, L9,
+# L11, L17: R21D-2); the token check's refusals above (R21D-3, R21D-4, R21D-5); every command word a builtin, a
+# function or a file (R21D-5); every printed program a Mach-O executable or a #! script whose interpreter is one, refused
+# outside a command substitution (R21D-6); PDFTEX_WEB an absolute path, its file printed (L16: R21D-8); and the check
+# table's rows reached by rows (K04 homeenv, K17 cdup) or [R] (K21), ~/.cache/lp-ai0c/v21/fix/build/failsites.py naming
+# every FAIL site's row explicitly, with no catch-all (R21D-7).
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files (\$ZDOTDIR/.zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
 # version 21 (brief §0.1): zsh loads a module (zsh/parameter, on the next line) from module_path, which zsh never takes
 # from the environment [M: ~/.cache/lp-ai0c/v21/build/STATE.txt]; its elements must be absolute (the lookup inventory)
@@ -472,6 +544,10 @@ lkabs() {  # $1 = the lookup's name, then its elements: every one must begin wit
 }
 lkabs PATH "${path[@]}"; lkabs fpath "${fpath[@]}"; lkabs module_path "${module_path[@]}"
 cdp0=("${cdpath[@]}"); cdpath=()
+# version 21, fix part (the design check's R21D-8 LOW): PDFTEX_WEB, the one variable env -i keeps that names a file, is a
+# lookup too (L16): set, it must be an absolute path (the file's path and kind are printed where stage 0 reads it)
+[[ -z ${PDFTEX_WEB:-} || $PDFTEX_WEB == /* ]] \
+  || { echo "FAIL: PDFTEX_WEB is '$PDFTEX_WEB', not an absolute path (a relative path names a file that depends on the current directory)"; exit 1; }
 hpw=$(perl -e 'my $h = (getpwuid($<))[7]; print defined $h ? $h : ""')
 [[ -n $hpw && $HOME == $hpw && $HOME == /* ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw (an absolute path)"; exit 1; }
 set -u
@@ -552,45 +628,89 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 # ~/.cache/lp-ai0c/v20/fix/pathx/]. Nothing here compares a sha256 with anything: the reader compares these lines and
 # the tool lines with their own installation (the threat model: TRUSTED, printed)
 tsum() {  # $1 = an absolute path: it, the file it names with every symbolic link resolved, and that file's sha256
-  # version 21 (brief §0.1): and, for a script, its #! line and the interpreter it names (the kernel's lookup of the
-  # #! line: a second program, run with the first, which must be named by an absolute path), that interpreter's own
+  # version 21 (brief §0.1): and, for a script, its #! line and the interpreter it names, that interpreter's own; version
+  # 21, fix part: tsum prints, tchk (below, run outside a command substitution) refuses: an exit inside $(tsum ...) left
+  # the build running
   local hb= hl= hw hi
   if [[ -f ${1:A} ]]; then
     IFS= read -r -k 2 -u 0 hb < ${1:A} 2>/dev/null   # -u 0: read -k reads the terminal otherwise [M]
     if [[ $hb == '#!' ]]; then
       IFS= read -r hl < ${1:A}; hw=(${=${hl#??}}); hi=${hw[1]:-}
-      [[ $hi == /* && -f ${hi:A} ]] || { echo "FAIL: $1 is a script whose #! line names '$hi', not a file's absolute path"; exit 1; }
       print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}); a script: its #! line '$hl', its interpreter $hi (${hi:A}, sha256 $(sha256 ${hi:A})))"
     else print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}))"; fi
   else print -r -- "$1 (not a file)"; fi
 }
+# Version 21, fix part (the design check's R21D-6 LOW): a file the kernel cannot run (no Mach-O header, no #! line) is
+# run by zsh and by perl with /bin/sh (ENOEXEC) [M: ~/.cache/lp-ai0c/v21/dcheck/build/exp/ns/], a second program that
+# version 21's #! test did not see. Every program printed (the trusted and tool lines) must be a Mach-O executable (its
+# first four bytes a thin or universal Mach-O magic: cefaedfe, cffaedfe, feedface, feedfacf, cafebabe, cafebabf), or a
+# #! script whose interpreter, named by an absolute path, is one
+mkind() {  # $1 = a file: exit 0 a Mach-O executable, 1 a #! script, 2 neither, 3 unreadable
+  perl -e 'open my $h, "<:raw", $ARGV[0] or exit 3; my $n = read($h, my $b, 4); defined $n or exit 3;
+    exit 0 if unpack("H*", $b) =~ /\A(?:cefaedfe|cffaedfe|feedface|feedfacf|cafebabe|cafebabf)\z/;
+    exit(substr($b, 0, 2) eq "#!" ? 1 : 2)' -- "$1"
+}
+tchk() {  # $1 = a program's absolute path: refused unless a Mach-O executable or a #! script whose interpreter is one
+  local k hl hw hi
+  [[ $1 == /* && -f ${1:A} ]] || { echo "FAIL: $1 is not a file's absolute path"; exit 1; }
+  mkind ${1:A}; k=$?
+  (( k == 0 )) && return 0
+  (( k == 1 )) || { echo "FAIL: $1 (${1:A}) is neither a Mach-O executable nor a #! script (rc $k): zsh and perl run such a file with /bin/sh, a program no line here prints"; exit 1; }
+  IFS= read -r hl < ${1:A}; hw=(${=${hl#??}}); hi=${hw[1]:-}
+  [[ $hi == /* && -f ${hi:A} ]] || { echo "FAIL: $1 is a script whose #! line names '$hi', not a file's absolute path"; exit 1; }
+  mkind ${hi:A} || { echo "FAIL: $1 is a script whose interpreter $hi (${hi:A}) is not a Mach-O executable"; exit 1; }
+}
 pp=$(whence -p perl) || { echo "FAIL: PATH finds no perl"; exit 1; }
 yp=$(whence -p python3) || { echo "FAIL: PATH finds no python3"; exit 1; }
 gp=$(whence -p git) || { echo "FAIL: PATH finds no git"; exit 1; }
+for x in /bin/zsh /usr/bin/env $pp $yp $gp; do tchk $x; done
+# Version 21, fix part (the design check's R21D-1 MEDIUM): python3 READS FILES RELATIVE TO THE PATH IT IS INVOKED BY,
+# not only to the file it resolves to: a pyvenv.cfg beside it or in its parent makes it a virtual environment, whose
+# site-packages' .pth files every python3 -I runs as code and whose home key moves the standard library itself [M:
+# ~/.cache/lp-ai0c/v21/fix/build/exp/venv/: a home naming another directory loaded its os.py under -I -S] (the design
+# check's pyvenv: a PATH link to the installation's python3.13 in a directory holding pyvenv.cfg passed K05, ran 14
+# .pth programs and ended ALL OK). So, BEFORE ANY python3 RUNS: python3 as PATH finds it must lie in the directory of
+# the file it resolves to (a link from another directory is refused: every file python3's startup locates from the path
+# it is invoked by is then the installation's, TRUSTED), and no pyvenv.cfg may be in that directory or its parent; after
+# K05, its prefixes must be the resolved file's installation (the directory above its bin/) and every sys.path element
+# under it. Every python3 runs with -I -S: no site, so no .pth file of the installation's site-packages runs either
+# (the design check's R21D-2: distutils-precedence.pth). perl is not relocatable ($Config{userelocatableinc} unset,
+# checked below), git's exec-path is compiled in [M: ~/.cache/lp-ai0c/v21/fix/build/exp/gitlink.txt] and coqc's
+# coq_environment.txt is refused beside it as invoked (K06)
+[[ ${yp:h:A} == ${yp:A:h} ]] \
+  || { echo "FAIL: python3 as PATH finds it, $yp, is not in the directory of the file it resolves to, ${yp:A} (python3 reads files relative to the path it is invoked by: a pyvenv.cfg there makes it a virtual environment)"; exit 1; }
+for f in ${yp:h}/pyvenv.cfg ${yp:h:h}/pyvenv.cfg; do
+  [[ -e $f || -L $f ]] && { echo "FAIL: $f exists: python3 ($yp) would run as a virtual environment (its home moves the standard library; its site-packages' .pth files run as code)"; exit 1; }
+done
 perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[0] && $a[1] == $b[1]) ? 0 : 1)' -- $pp \
   || { echo "FAIL: perl's own path, $(perl -e 'print $^X'), is not the file PATH finds for perl, $pp (a program PATH finds runs another perl)"; exit 1; }
-python3 -I -c 'import os, sys; a = os.stat(sys.executable); b = os.stat(sys.argv[1]); sys.exit(0 if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) else 1)' $yp \
-  || { echo "FAIL: python3's own path, $(python3 -I -c 'import sys; print(sys.executable)'), is not the file PATH finds for python3, $yp (a program PATH finds runs another python3)"; exit 1; }
-# version 21 (brief §0.1): perl's @INC (use and require: strict, warnings, Digest::SHA, Fcntl, Time::HiRes, before the
-# first of them loads), python3 -I's sys.path (import; -I: no script directory, no working directory, no user site, no
-# PYTHON* variable) and git's exec-path (the directory of its helper programs) are lookup paths: each element must be
-# an absolute path (in @INC, no code reference either), and each is printed (PERL5LIB, PERLLIB, PERL5OPT, PYTHONPATH
-# and GIT_EXEC_PATH never reach them: env -i)
+python3 -I -S -c 'import os, sys; a = os.stat(sys.executable); b = os.stat(sys.argv[1]); sys.exit(0 if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) else 1)' $yp \
+  || { echo "FAIL: python3's own path, $(python3 -I -S -c 'import sys; print(sys.executable)'), is not the file PATH finds for python3, $yp (a program PATH finds runs another python3)"; exit 1; }
+python3 -I -S -c 'import os, sys; r = os.path.realpath; p = r(sys.argv[1]); sys.exit(0 if all(r(x) == p for x in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix)) and all(r(e) == p or r(e).startswith(p + "/") for e in sys.path) else 1)' ${yp:A:h:h} \
+  || { echo "FAIL: python3's prefixes or sys.path are not its installation's, ${yp:A:h:h} ($(python3 -I -S -c 'import sys; print(sys.prefix, sys.base_prefix, sys.path)'))"; exit 1; }
+# version 21 (brief §0.1): perl's @INC (use and require: strict, warnings, Digest::SHA, Fcntl, Time::HiRes, Config, before
+# the first of them loads), python3 -I -S's sys.path (import; -I: no script directory, no working directory, no user site,
+# no PYTHON* variable; -S: no site) and git's exec-path (the directory of its helper programs) are lookup paths: each
+# element must be an absolute path (in @INC, no code reference either), and each is printed (PERL5LIB, PERLLIB, PERL5OPT,
+# PYTHONPATH and GIT_EXEC_PATH never reach them: env -i). They are SEARCH PATHS: the log prints them, not the module
+# files loaded from them (the installation's, TRUSTED: the design check's R21D-2)
 pinc=$(perl -e 'my @b = grep { ref $_ || !m{\A/} } @INC; print join(" ", map { ref $_ ? "(a code reference)" : "$_" } @INC); exit(@b ? 1 : 0)') \
   || { echo "FAIL: perl's @INC holds an element that is not an absolute path ($pinc): every element of a lookup path must begin with /"; exit 1; }
-ysp=$(python3 -I -c 'import sys; print(" ".join(sys.path)); sys.exit(1 if [p for p in sys.path if not p.startswith("/")] else 0)') \
-  || { echo "FAIL: python3 -I's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
+perl -MConfig -e 'exit($Config{userelocatableinc} ? 1 : 0)' \
+  || { echo "FAIL: perl is built relocatable (userelocatableinc): its @INC depends on the path it is invoked by"; exit 1; }
+ysp=$(python3 -I -S -c 'import sys; print(" ".join(sys.path)); sys.exit(1 if [p for p in sys.path if not p.startswith("/")] else 0)') \
+  || { echo "FAIL: python3 -I -S's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
 gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { echo "FAIL: git --exec-path"; exit 1; }
 zp=$(ps -o comm= -p $$ 2>/dev/null)
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then ze="sha256 $(sha256 /etc/zshenv)"; else ze=absent; fi
 echo "trusted: zsh $ZSH_VERSION, $(tsum /bin/zsh), ${zp:-?} (ps -o comm), started with -f; /etc/zshenv $ze; /usr/bin/env $(tsum /usr/bin/env); the OS $(uname -srm), the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
-echo "trusted: perl $(tsum $pp), $(perl -MDigest::SHA -e 'printf "%vd, its own path %s (the same file), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}')"
-echo "trusted: python3 $(tsum $yp), $(python3 -I -c 'import sys; print(sys.version.split()[0] + ", its own path " + sys.executable + " (the same file)")')"
+echo "trusted: perl $(tsum $pp), $(perl -MDigest::SHA -e 'printf "%vd, its own path %s (the same file), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}'), not relocatable"
+echo "trusted: python3 $(tsum $yp), $(python3 -I -S -c 'import sys; print(sys.version.split()[0] + ", its own path " + sys.executable + " (the same file), its prefix " + sys.prefix)'), invoked from its own directory, no pyvenv.cfg"
 gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
 echo "trusted: git $(tsum $gp), $(gq --version), ${gbo[1]:-no SHA-1 line in git version --build-options}"
 [[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
   || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
-echo "lookup: perl's @INC ($pinc), python3 -I's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path"
+echo "lookup: perl's @INC ($pinc), python3 -I -S's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path (search paths: the modules loaded from them are the installation's, TRUSTED)"
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
@@ -771,6 +891,19 @@ echo "lookup: findlib.conf $(tsum $flc): ${(j:; :)${(f)flv}}, every element an a
 # assembles from several arguments (`{ print -n co; print qc x.v } | zsh`), a command another program runs from its own
 # code or arguments (a wrapper script, xargs, find -exec, perl's exec), and a file the script itself makes while it runs
 # (a link to coqc made after the tool lines): it guards build.sh's own edits (the certified commit's code).
+# Version 21, fix part (the design check of part 1, R21D-3, R21D-4, R21D-5 LOW): version 21 dropped from this list version
+# 20's "a string the shell itself runs as code", and zsh's own evaluation of a parameter's VALUE ran a coqc without -q
+# past the check (`x='y[$(co${:-qc} x.v)]'; (( z = x ))`, and so [[ $x -eq 1 ]], typeset -i, $(( x )), ${y[x]}, let,
+# ${(P)n}, for (( )), repeat x and ${~x}: the design check's 10 probes and its row qarith21, ALL OK EXCEPT with the rc
+# file read). Now a quoted string in code holding a substitution's text ($(, ${, $[ or a backtick; in double quotes
+# their escaped forms), which is text where it is written and code where zsh evaluates the value later, is refused,
+# and so are ${~...} and $~... (GLOB_SUBST), let, command -p (zsh's default path), a non-ASCII byte in code or in a
+# literal command word (its name tests read ASCII, and APFS folds U+212A KELVIN SIGN to k: `coqch<U+212A>` ran coqchk,
+# which the by-file check refused as well), a relative command word holding / outside build.sh's top level, and a
+# second top-level cd in build.sh. Function names are printed (F lines) for the by-file check. On every probe set (526:
+# the 496 above, the design check's 15, this part's 15) it misses none, where 001ef1c4's check misses 12 [M:
+# ~/.cache/lp-ai0c/v21/fix/build/qc/probes.summary.txt]. What it still does not see, added to the list above: a VALUE
+# zsh evaluates that comes from data at run time (a file, a program's output) rather than from a string written here.
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
 # qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints "W <word>" per distinct literal
@@ -819,7 +952,7 @@ my $pre_ok; $pre_ok = sub {  # is the command position after this text (a line's
   }
   return 0;
 };
-my ($nc, $nk, $nm, @bad) = (0, 0, 0); my (%cw, $nnl, $ncw);
+my ($nc, $nk, $nm, @bad) = (0, 0, 0); my (%cw, $nnl, $ncw, %fn, $tcd);
 # version 20, fix part (R20D-3): the parameter flag e runs the value's substitutions as code (`${(e):-'$(cmd)'}`); a
 # flag group is read as zsh reads it (g, I, j, s, Z and _ take one delimited argument, l and r up to three)
 my $flag_e = sub {   # ($text, $at): at $at a "${"; 1 if its flag group holds e, 2 if the group cannot be read, else 0
@@ -847,7 +980,7 @@ my $flag_e = sub {   # ($text, $at): at $at a "${"; 1 if its flag group holds e,
 my @ALLOW = ();   # version 20: build.sh's variables that may name a command (none: every command is named literally)   # version 20: the literal command words; the allow-listed non-literal ones
 for my $f (@ARGV) {
   open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
-  my $n = length $s; my @x = ('c') x $n; my @inb;   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
+  my $n = length $s; my @x = ('c') x $n; my @inb; my %nasc; my $lnof0 = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
   my @st = (['top', 0]); my @pend; my $i = 0;
   while ($i < $n) {
     my $c = substr($s, $i, 1); my $two = substr($s, $i, 2); my $k = $st[-1][0];
@@ -904,10 +1037,21 @@ for my $f (@ARGV) {
       if ($k ne 'brc' && $c eq '#' && ($i == 0 || substr($s, $i - 1, 1) =~ /[\s;&|(]/)) {
         while ($i < $n && substr($s, $i, 1) ne "\n") { $x[$i++] = 'm' } next;
       }
-      if ($c eq '\\') { $i += 2; next }
+      # version 21, fix part: a backslash-escaped character is part of its word, as zsh reads it (`binding\ *)`, a case
+      # pattern, was read as the command word `binding`, which the by-file check now refuses as naming no file); a
+      # continuation (a backslash before a new-line) is not
+      if ($c eq '\\') { $x[$i + 1] = 'q' if $i + 1 < $n && substr($s, $i + 1, 1) ne "\n"; $i += 2; next }
       if ($c eq "'") {
+        my $q0 = $i;
         $x[$i++] = 'q'; while ($i < $n && substr($s, $i, 1) ne "'") { $x[$i++] = 'q' }
-        $i < $n or exit 2; $x[$i++] = 'q'; next;
+        $i < $n or exit 2; $x[$i++] = 'q';
+        # version 21, fix part (the design check's R21D-3 LOW): a quoted string holding a substitution's text ($(, ${, $[ or
+        # a backtick) is text now, but zsh runs it where it evaluates the string later: a parameter's value read as
+        # arithmetic (`(( z = x ))`, `[[ $x -eq 1 ]]`, `${y[x]}`, `let`, `repeat x`, a numeric argument), as a subscript or,
+        # with ${~x}, as a pattern whose qualifiers run code (`x='y[$(cmd)]'`: the check's qarith21 ran a coqc without -q).
+        # No such string is in code here (strings another program runs as its own code included)
+        push @bad, "$f:" . $lnof0->($q0) . ": a quoted string holding a substitution's text (\$(, \${, \$[ or a backtick), which zsh runs where it evaluates the string later (arithmetic, a subscript, a pattern): " . substr($s, $q0, 50) if substr($s, $q0, $i - $q0) =~ /\$[(\[{]|`/;
+        next;
       }
       if ($c eq '"') { $x[$i++] = 'q'; push @st, ['dq', 0]; next }
       if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
@@ -915,8 +1059,13 @@ for my $f (@ARGV) {
       if ($two eq '${') {
         my $fe = $flag_e->($s, $i);
         push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": " . ($fe == 1 ? "the parameter flag e (it runs the value's substitutions as code)" : "a parameter flag group not read here") if $fe;
+        push @bad, "$f:" . $lnof0->($i) . ": \${~...} (GLOB_SUBST: the value read as a pattern, whose glob qualifiers run code; the design check's R21D-3)" if substr($s, $i + 2, 1) eq '~';
         $x[$i + 1] = 'c'; $i += 2; push @st, ['brc', 0]; next;
       }
+      if ($two eq '$~') { push @bad, "$f:" . $lnof0->($i) . ": \$~... (GLOB_SUBST: the value read as a pattern; the design check's R21D-3)"; $i += 2; next }
+      # version 21, fix part (the design check's R21D-4 LOW): a non-ASCII byte in code is refused: the name tests here read
+      # ASCII, and APFS folds some non-ASCII letters to ASCII ones (U+212A KELVIN SIGN to k: `coqch\x{212A}` ran coqchk)
+      if (ord($c) > 127) { push @bad, "$f:" . $lnof0->($i) . ": a non-ASCII byte in code (a file system that folds case can fold it to an ASCII letter; the token check reads ASCII)" unless $nasc{"$f:" . $lnof0->($i)}++; $i++; next }
       if ($k ne 'brc' && $two eq '<<' && substr($s, $i, 3) ne '<<<') {
         pos($s) = $i;
         $s =~ /\G<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([A-Za-z0-9_]+))/gc or exit 2;
@@ -928,6 +1077,9 @@ for my $f (@ARGV) {
     }
     # inside double quotes ('dq') or a ${...} inside them ('dbr'): quoted text, but $(...) is code
     $x[$i] = 'q';
+    # version 21, fix part (R21D-3): an escaped substitution's text (\$(, \${, \$[, \`) is text now and code where zsh
+    # evaluates the string later, as a single-quoted one (above)
+    push @bad, "$f:" . $lnof0->($i) . ": a quoted string holding an escaped substitution's text (\\\$(, \\\${, \\\$[ or \\`), which zsh runs where it evaluates the string later" if substr($s, $i, 3) =~ /\A\\\$[(\[{]/ || substr($s, $i, 2) eq "\\`";
     if ($c eq '\\') { $x[$i + 1] = 'q' if $i + 1 < $n; $i += 2; next }
     if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
     if ($two eq '$[') { push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": an arithmetic \$[ ] (not lexed here; write \$(( )))"; $i += 2; next }
@@ -948,8 +1100,10 @@ for my $f (@ARGV) {
     if ($two eq '${') {
       my $fe = $flag_e->($s, $i);
       push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": " . ($fe == 1 ? "the parameter flag e (it runs the value's substitutions as code)" : "a parameter flag group not read here") if $fe;
+      push @bad, "$f:" . $lnof0->($i) . ": \${~...} (GLOB_SUBST: the value read as a pattern, whose glob qualifiers run code; the design check's R21D-3)" if substr($s, $i + 2, 1) eq '~';
       $x[$i + 1] = 'q'; $i += 2; push @st, ['dbr', 0]; next;
     }
+    if ($two eq '$~') { push @bad, "$f:" . $lnof0->($i) . ": \$~... (GLOB_SUBST; the design check's R21D-3)"; $i += 2; next }
     if ($k eq 'dq' && $c eq '"') { pop @st; $i++; next }
     if ($k eq 'dbr') {
       if ($c eq '"') { push @st, ['dq', 0] }
@@ -1148,15 +1302,30 @@ for my $f (@ARGV) {
     my $pe = $l - 1; $pe-- while $pe >= $bol && substr($sk, $pe, 1) =~ /\s/;
     my $cmdpos = $pre_ok->($pre) || ($ctx[$l] eq 'K' && $pre =~ /\)\s*\z/) || ($pe >= $bol && $gclose[$pe]) || $pre =~ /(?:\A|\s)repeat\s+\S+\s*\z/;
     next unless $cmdpos;
+    if ($word eq 'command') {   # version 21, fix part (the design check's R21D-5 LOW): command -p searches zsh's default path, not PATH
+      my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
+      for my $o (split ' ', $rest) { last if $o eq '--' || $o !~ /\A-/; if ($o =~ /p/) { push @bad, "$f:" . $lnof->($l) . ": command -p (it searches zsh's default path, not PATH, for the command: the file the tool lines print is not the one run): not used here"; last } }
+    }
     next if $RES{$word};
     if ($word =~ /\A([A-Za-z_][A-Za-z0-9_]*)(?:\[.*?\])?\+?=/) {   # an assignment, unless to zsh's tables of what a word runs
       push @bad, "$f:" . $lnof->($l) . ": an assignment to zsh's table of functions, aliases, commands or builtins (it changes what a command word runs): $word" if $1 =~ /\A(?:functions|aliases|galiases|saliases|commands|builtins|dis_functions|dis_aliases|dis_galiases|dis_saliases|dis_builtins|reswords|dis_reswords|functions_source|options)\z/;
       next;
     }
     my $after = substr($sk, $j); next if $ctx[$l] eq 'K' && $after =~ /\A[ \t]*\)/;   # a case pattern
-    next if $after =~ /\A[ \t]*\([ \t]*\)/;   # a function's definition
+    if ($after =~ /\A[ \t]*\([ \t]*\)/) { my $fv = $lit->($word); $fn{$fv} = 1 if defined $fv; next }   # a function's definition (version 21, fix part: its name printed, an F line)
     my $v = $lit->($word);
-    if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey)\z/) {
+    # version 21, fix part (the design check's R21D-4 LOW): a literal command word holding a byte outside printable ASCII
+    # is refused (APFS folds U+212A KELVIN SIGN to k, and so runs coqchk for `coqch\x{212A}`, which the ASCII name tests
+    # passed; the command-word rule, by file, refused it too)
+    if (defined $v && $v =~ /[^\x21-\x7e]/) { push @bad, "$f:" . $lnof->($l) . ": a command word holding a byte outside printable ASCII (a file system that folds case can fold it to an ASCII letter): $word"; next }
+    # version 21, fix part (the design check's R21D-5 LOW): a command word holding a / runs the file that path names from
+    # the working directory, which is the build directory only at build.sh's top level (its one top-level cd, counted
+    # below): elsewhere (a subshell, a $(...), mutants.sh) it must be an absolute path
+    if (defined $v && $v =~ m{/} && $v !~ m{\A/} && ($ctx[$l] ne 'T' || $f !~ m{(?:\A|/)build\.sh\z})) {
+      push @bad, "$f:" . $lnof->($l) . ": a relative path as a command word outside build.sh's top level (where it runs depends on a cd the by-file check does not see): $word"; next;
+    }
+    $tcd++ if defined $v && $v eq 'cd' && $ctx[$l] eq 'T' && $f =~ m{(?:\A|/)build\.sh\z};
+    if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey|let)\z/) {
       push @bad, "$f:" . $lnof->($l) . ": a command that changes what a later command word runs, or runs a string as code ($v): not used here"; next;
     }
     if (defined $v && $v eq 'trap') {   # version 21 (review 20's r113: `trap 'co${:-qc} x.v' EXIT`): a trap's string is code
@@ -1212,14 +1381,18 @@ for my $nm (@ALLOW) {
   my @as; for my $f (@ARGV) { open my $h, '<:raw', $f or exit 2; local $/; my $t = <$h>; close $h; push @as, $t =~ /(?:\A|[\s;&|(])\Q$nm\E=(\S*)/g }
   (@as == 1 && $as[0] =~ m{\A/?[A-Za-z0-9_./-]+\z} && $as[0] !~ /(?<![A-Za-z0-9_])$X\z/) or push @bad, "the allow-listed variable $nm is not assigned exactly once to a literal that names no Coq executable";
 }
+# version 21, fix part (R21D-5): build.sh's one top-level cd is its first, `cd ${0:a:h}`, so its top-level relative command
+# words run from the build directory, where the by-file check resolves them
+push @bad, "build.sh holds " . ($tcd // 0) . " top-level cd commands, not exactly one (cd \${0:a:h})" if grep({ m{(?:\A|/)build\.sh\z} } @ARGV) && ($tcd // 0) != 1;
 if (@bad) { print "BAD $_\n" for @bad; exit 1 }
 print "W $_\n" for sort keys %cw;
+print "F $_\n" for sort keys %fn;
 print "L ", ($nnl // 0), " ", ($ncw // 0), " allow-list: ", (@ALLOW ? join(' ', @ALLOW) : '(none)'), "\n";
 print "N $nc $nk $nm\n"; exit 0;
 PERL
 qc=$(perl $tmpd/qcheck.pl build.sh mutants/mutants.sh); rc=$?
 (( rc == 0 )) || { print -r -- "$qc" | head -8; echo "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc $rc)"; exit 1; }
-ql=(${=${(M)${(f)qc}:#N *}#N }); qn=(${=${(M)${(f)qc}:#L *}#L }); qw=(${${(M)${(f)qc}:#W *}#W })
+ql=(${=${(M)${(f)qc}:#N *}#N }); qn=(${=${(M)${(f)qc}:#L *}#L }); qw=(${${(M)${(f)qc}:#W *}#W }); qf=(${${(M)${(f)qc}:#F *}#F })
 (( ${#ql} == 3 && ql[1] >= 20 && ql[2] >= 3 )) || { print -r -- "$qc"; echo "FAIL: the token check read ${ql[1]:-no} coqc and ${ql[2]:-no} coqchk calls (at least 20 and 3)"; exit 1; }
 (( ${#qn} >= 4 && ${#qw} >= 20 )) || { print -r -- "$qc" | tail -3; echo "FAIL: the token check printed no count of command words"; exit 1; }
 # version 20 (brief §2): every program PATH finds for a literal command word of build.sh and mutants/mutants.sh
@@ -1228,8 +1401,9 @@ tl=(); for w in ${(u)qw} rm; do
   if [[ $w == */* ]]; then tl+=("$w=${w:a}"); elif [[ $(whence -w -- $w) == *": command" ]]; then tl+=("$w=$(whence -p -- $w)"); fi
 done
 echo "tool: every program PATH finds for a literal command word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (a string): ${#tl} programs (the other words are zsh's builtins, reserved words or functions): ${tl[*]}"
-# version 20, fix part (R20D-5): each, with the file it names resolved and its sha256 (TRUSTED, printed; nothing compares them)
-for x in $tl; do echo "tool: ${x%%=*} $(tsum ${x#*=})"; done
+# version 20, fix part (R20D-5): each, with the file it names resolved and its sha256 (TRUSTED, printed; nothing compares them);
+# version 21, fix part (R21D-6): each a Mach-O executable or a #! script whose interpreter is one (tchk)
+for x in $tl; do tchk ${x#*=}; echo "tool: ${x%%=*} $(tsum ${x#*=})"; done
 # Version 21 (brief §0.2; review 20, R20C-1 LOW): EVERY COMMAND WORD IS JUDGED BY THE FILE IT RUNS, not by its
 # spelling. The token check reads names, and a name is not a file: on this case-insensitive file system (APFS) a
 # build.sh line `... COQC Rc.v` ran coqc without -q while the check passed it and the log said -q on every coqc call
@@ -1241,16 +1415,24 @@ for x in $tl; do echo "tool: ${x%%=*} $(tsum ${x#*=})"; done
 # the line below lists them): a word whose file is one of them must be coqc or coqchk itself, the names whose calls
 # the token check reads (coqc's -q first, coqchk's three forms); any other word is refused. The token check's
 # case-folded name test is a second belt.
-cwf=(); for w in ${(u)qw} rm; do
-  if [[ $w == */* ]]; then cwf+=("$w" "${w:a}"); else cwx=$(whence -p -- $w) && cwf+=("$w" "$cwx"); fi
+# Version 21, fix part (the design check's R21D-5 LOW): a word whose path search found no file was skipped silently. Now
+# every literal command word is a builtin or reserved word (whence -w), a function the scripts define (the token check's
+# F lines), or a file a path search finds (a word with a / is a path: an absolute one, or at build.sh's top level, whose
+# one cd is to the build directory, relative to it); any other is refused, since it would run a file made after this check
+cwf=(); cwnf=(); for w in ${(u)qw} rm; do
+  if [[ $w == */* ]]; then cwf+=("$w" "${w:a}")
+  elif [[ $(whence -w -- $w) == *": "(builtin|reserved) ]] || (( ${qf[(Ie)$w]} )); then :
+  elif cwx=$(whence -p -- $w); then cwf+=("$w" "$cwx")
+  else cwnf+=("$w"); fi
 done
+(( ${#cwnf} == 0 )) || { echo "FAIL: a literal command word of build.sh or mutants/mutants.sh names no builtin, no function the scripts define and no file a path search finds: ${cwnf[*]} (a file made later would run under it)"; exit 1; }
 cwo=$(perl -MDigest::SHA -e 'my ($bin, @p) = @ARGV; my ($C, $K) = map { "co" . "q" . $_ } ("c", "chk");
   opendir my $d, $bin or exit 2; my @cx = sort grep { /\Acoq/i && -f "$bin/$_" } readdir $d; closedir $d;
   my (%di, %sh, @bad);
   sub sh { my $h = Digest::SHA->new(256); $h->addfile($_[0], "b"); $h->hexdigest }
   for my $c (@cx) { my @s = stat "$bin/$c" or exit 2; $di{"$s[0] $s[1]"} = $c; $sh{sh("$bin/$c")} = $c }
   my $n = 0;
-  while (@p) { my ($w, $f) = splice @p, 0, 2; my @s = stat $f or next; next unless -f _; $n++;
+  while (@p) { my ($w, $f) = splice @p, 0, 2; my @s = stat $f; unless (@s && -f _) { push @bad, "$w ($f) is no file"; next } $n++;
     my $c = $di{"$s[0] $s[1]"} // $sh{sh($f)}; next unless defined $c;
     push @bad, "$w ($f) is the switch\x27s $c" unless $w eq $c && ($c eq $C || $c eq $K) }
   print "X ", scalar(@cx), " ", join(" ", @cx), "\n", "N $n\n"; print "BAD $_\n" for @bad; exit(@bad ? 1 : 0)' -- $HOME/.opam/l0-testing/bin "${cwf[@]}"); rc=$?
@@ -1658,7 +1840,7 @@ treerun() {  # $1 = the output file, then the command (a tree program)
   perl -e 'setpgrp(0, 0) or die "setpgrp: $!\n"; exec @ARGV or die "exec: $!\n"' "$@" > $o 2>&1 < /dev/null &
   pg=$!; wait $pg; rc=$?
   pgrep -g $pg > $tmpd/treerun.left 2>&1; prc=$?
-  local what=${${(M)@:#*.py}[1]:-$1}   # the tree program's file (the command, python3 -I <file> ...)
+  local what=${${(M)@:#*.py}[1]:-$1}   # the tree program's file (the command, python3 -I -S <file> ...)
   (( prc == 1 )) || { cat $tmpd/treerun.left | head -3; echo "FAIL: a process of ${what:t}'s group outlived it, or pgrep could not run (pgrep rc $prc): a tree program must leave no process behind"; exit 1; }
   return $rc
 }
@@ -1753,7 +1935,7 @@ if gq $HA cat-file -e "$OREV^{commit}" 2>/dev/null; then
   tiecross OREV $OREV $tmpd/w.or scripts/tools/_oracle.py -- $HA
   tn=(${=tien[OREV]})
   echo "ok the tie: $OREV's commit object, ${tn[2]} trees and scripts/tools/_oracle.py's blob, ${tn[1]} objects, re-hashed in perl"
-  treerun $tmpd/extract.out python3 -I gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py $tmpd/w.or/x/scripts/tools/_oracle.py \
+  treerun $tmpd/extract.out python3 -I -S gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py $tmpd/w.or/x/scripts/tools/_oracle.py \
     || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
     || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV (compared before anything runs it)"; exit 1; }
@@ -1763,7 +1945,7 @@ else
   echo "git: no repository here sees $OREV"
   oexc="NOT CHECKED here: that oracle_excerpt.py is the oracle's code (it ran unchecked, as build code)"
 fi
-treerun $tmpd/gen.out python3 -I gen_loop_table.py $tmpd/LoopTable.v \
+treerun $tmpd/gen.out python3 -I -S gen_loop_table.py $tmpd/LoopTable.v \
   || { cat $tmpd/gen.out | tail -3; echo "FAIL: gen_loop_table.py"; exit 1; }
 cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
 echo "ok LoopTable.v is gen_loop_table.py's output; $oexc"
@@ -1786,6 +1968,13 @@ echo "ok LoopTable.v is gen_loop_table.py's output; $oexc"
 # other way fails too. Only G.roots, gscan.py and G.txt changed together pass: a LIMIT (NOTE
 # §7), like every co-located pin, which the three sha256 lines show.
 web=${PDFTEX_WEB:-$HOME/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web}
+# version 21, fix part (the design check's R21D-8 LOW: L16): the path is printed, and a file there must be a regular file,
+# not a link (its bytes are then pinned by twin/pdftex.web.sha256, below)
+wsrc=${PDFTEX_WEB:+PDFTEX_WEB}; [[ -n $wsrc ]] || wsrc="the default path, PDFTEX_WEB unset"
+if [[ -e $web || -L $web ]]; then
+  [[ -f $web && ! -L $web ]] || { echo "FAIL: pdftex.web's path $web ($wsrc) is not a regular file, or is a link"; exit 1; }
+  echo "pdftex.web: $web ($wsrc), a regular file, not a link"
+else echo "pdftex.web: $web ($wsrc): no file there"; fi
 wl=$(<twin/pdftex.web.sha256); wsha=${wl%%  *}
 [[ ${#wsha} == 64 && $wsha != *[^0-9a-f]* && $wl == "$wsha  pdftex.web" ]] \
   || { echo "FAIL: twin/pdftex.web.sha256 is not one line '<sha256>  pdftex.web'"; exit 1; }
@@ -2049,12 +2238,12 @@ if [[ -f $web && $(sha256 $web) == $wsha ]]; then
   ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.web $tmpd/caps.names.web $web); rc=$?
   (( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc $rc)"; exit 1; }
   echo "ok twin/caps.txt's $ct"
-  treerun $tmpd/gscan.out python3 -I twin/gscan.py $web $tmpd/gscan; rc=$?; gs=$(<$tmpd/gscan.out)
+  treerun $tmpd/gscan.out python3 -I -S twin/gscan.py $web $tmpd/gscan; rc=$?; gs=$(<$tmpd/gscan.out)
   (( rc == 0 )) && [[ ${${(f)gs}[-1]} == "RECALL PASS" ]] \
     || { print -r -- "$gs" | tail -3; echo "FAIL: gscan.py's recall check (rc $rc)"; exit 1; }
   cmp -s $tmpd/gscan/G.txt twin/G.txt \
     || { diff twin/G.txt $tmpd/gscan/G.txt | head -5; echo "FAIL: twin/G.txt is not gscan.py's output"; exit 1; }
-  treerun $tmpd/precision.out python3 -I twin/precision_check.py $web $tmpd/gscan/G.json twin/G.roots $tmpd/gscan/errs.txt; rc=$?; pc=$(<$tmpd/precision.out)
+  treerun $tmpd/precision.out python3 -I -S twin/precision_check.py $web $tmpd/gscan/G.json twin/G.roots $tmpd/gscan/errs.txt; rc=$?; pc=$(<$tmpd/precision.out)
   (( rc == 0 )) && [[ $(print -r -- "$pc" | grep -c ' confirmed, 0 not$') == 2 ]] \
     && [[ $(print -r -- "$pc" | grep -c "^completeness: .*, 0 differences from G.json's closure$") == 1 ]] \
     && [[ $(print -r -- "$pc" | grep -c '^errors: [0-9]* layout routines and [0-9]* input-side routines call ') == 1 ]] \

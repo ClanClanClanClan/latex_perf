@@ -1,14 +1,14 @@
-(* AI-0c part 1, version 20 (version 19's but for this header; version 19 was version 18's but for its header; version 18 was
-   version 17's but for its header; version 17 was version 16's but for its header and Rsplit's dstuck field, fun _ _ => False;
-   version 16 was version 15's but for its header and split_decision14's proof, NoCapOut by nocap_of_obs; version 15 was version
-   14's but for the header). Version 14, part 2b: the toy is also stated under VERSION 14's statements (at the end:
-   split_decision14, split_kill14, split_no_pass14, the lower bounds split_eq_not_admissible14 and
-   split_reached_not_admissible14, no_kill_under_eq14, and k0_not_covered14 for k0_treatment_eq), its call being its return.
-   Version 14, part 2a: VERSION 13 RECORDS. Every statement here is version 13's, under its *13 name (AI0c.v §10d; twinD13,
-   LReached13, DecisionSplit13, Treatment13, DesignRequirements13), and the toy's Resumable makes its decision return its own
-   call (dcall = dret, the version 13 jump being from a return) with dout its version 13 twin (bit_twin) as returns and no halt
-   (twin13 = bit_twin); part 2b states it under version 14 as well (above). Nothing else changed but the proof steps the new
-   conjuncts ask (Keeps' dcall).
+(* AI-0c part 1, version 21 (version 20's but for this header; version 20 was version 19's but for its header; version 19
+   was version 18's but for its header; version 18 was version 17's but for its header; version 17 was version 16's but for
+   its header and Rsplit's dstuck field, fun _ _ => False; version 16 was version 15's but for its header and
+   split_decision14's proof, NoCapOut by nocap_of_obs; version 15 was version 14's but for the header). Version 14, part 2b:
+   the toy is also stated under VERSION 14's statements (at the end: split_decision14, split_kill14, split_no_pass14, the
+   lower bounds split_eq_not_admissible14 and split_reached_not_admissible14, no_kill_under_eq14, and k0_not_covered14 for
+   k0_treatment_eq), its call being its return. Version 14, part 2a: VERSION 13 RECORDS. Every statement here is version
+   13's, under its *13 name (AI0c.v §10d; twinD13, LReached13, DecisionSplit13, Treatment13, DesignRequirements13), and the
+   toy's Resumable makes its decision return its own call (dcall = dret, the version 13 jump being from a return) with dout
+   its version 13 twin (bit_twin) as returns and no halt (twin13 = bit_twin); part 2b states it under version 14 as well
+   (above). Nothing else changed but the proof steps the new conjuncts ask (Keeps' dcall).
    Version 13 (part 2b; review 12, brief §2): the toy under pdfTeX_L. The body start
    (pc 1) is the toy's decision return (dret DLine), so twin0 is a twinD13 of body0, the other
    decision of the same call; Isplit is what pdfTeX_L reaches (LReached13), obs_split is twinD13 there

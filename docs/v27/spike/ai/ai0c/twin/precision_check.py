@@ -21,7 +21,7 @@
 #      can raise an error, which under -halt-on-error halts the run inside the span (a DHalt
 #      outcome of AI0c.v's dout), not a definition; the change files' sites, which this script
 #      does not read, are twin/errs_ch.txt's, listed by hand.
-#   python3 -I precision_check.py <pdftex.web> <G.json> <G.roots> [<errs.txt>]
+#   python3 -I -S precision_check.py <pdftex.web> <G.json> <G.roots> [<errs.txt>]   (version 21, fix part: -I -S)
 import re, sys, json, hashlib
 W, GJ, GR = sys.argv[1], sys.argv[2], sys.argv[3]
 EO = sys.argv[4] if len(sys.argv) > 4 else None

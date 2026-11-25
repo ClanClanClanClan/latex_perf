@@ -1,6 +1,19 @@
 (* AI-0c part 1, version 21: SENTINELS (reviews 8-20, the design checks of version 19's parts 1 and 2, in §O (c)'s
-   version 19, part 3 block and §R (e), and of version 20's part 2, in §R (h) and §O (h); review 20's, in §O (i) to
-   (k) and §R (i), (j)). What each section PROVES is said below, and no more is claimed here.
+   version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
+   §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j)). What each section PROVES is said below, and no more is
+   claimed here.
+   VERSION 21, FIX PART (the design check of part 2, C R21D-1 MEDIUM, C R21D-2 to C R21D-6 LOW; their dispositions
+   ~/.cache/lp-ai0c/v21/fix/dcheck_dispositions.txt): at the end, §O (l): a split call reached ONLY THROUGH A JUMP, its
+   own outcome overflowing and its doutD outcome compiling, for every kind of the jump's call (Rjc kj; jc_no_split,
+   jc_no_kill, with jc_pair, jc_not_reach4), which NoCapOut asked only at calls pdfTeX's own steps reach (the check's
+   B20) makes false; §O (m): an outcome whose split pass overflows and which is GRADED VCompiles, its retry compiling
+   (Rgv; gv_no_split, gv_no_kill, with gv_graded, gv_pair), which NoCapOut asked only of outcomes graded as failing
+   (B22v) makes false; §O (n): §O (e)'s lp_split with CapErrO's None case stated in its own proof (lpn_split), which
+   that case made True (C12) makes false. The tables' rows B20, B22 and C12 gain those sentinels and their probes; the
+   jump counts map 0 and 1 to A6 and n > 1 to A8 (A9, a cut inside the cell n > 1, is beyond the derivation); B20 and
+   B21 are split by the cells no toy covers (B20b, B21b, B21c: NO SENTINEL, with the reason); A20 and A21 say that their
+   weakenings change LTwinsHalt's arguments; B9 says each case is crossed at one representative value; the
+   derivation rule is stated in full below and the script prints every skip. The three sections are at the end.
    VERSION 21, PART 2 (review 20, R20K-1, R20K-2, R20K-3, R20P-1, R20P-2, R20P-3 LOW; brief §0.3, §2): at the end,
    §O (i): an overflow on the split pass after the span's return and after one event of EVERY KIND, at a decision call
    of every kind (Rao3 k; ao3_no_split, ao3_no_kill, with ao3_pair, ao3_events, ao3_own_cap), which SplitPass read
@@ -25,8 +38,9 @@
    cell it prints (derive/out/cells.tsv) is mapped onto a row below (gen/tables21.py map, exit 0: no cell unmapped, no
    rule unused, and no row of (A), (B) or (C) that no cell maps but A1 and B1, the conjunct dropped whole, and the
    rows marked beyond the derivation, an earlier round's cross of two axes or widening). A weakening outside the
-   derivation is refused by the predicate's Check.v pin and by the Proofs.v theorem its row names. (D) is not derived
-   in this version (brief §0.3 lists three predicates).
+   derivation is refused by the predicate's Check.v pin and by proof shapes, and no Proofs.v statement is shown false
+   by it (the fix part: the design check's C R21D-4, its SCANT and nocapprovR; this part said "by the Proofs.v theorem
+   its row names", which was not measured). (D) is not derived in this version (brief §0.3 lists three predicates).
    VERSION 20, FIX PART (the design check of version 20's part 2, its R20D-1 to R20D-8, all LOW; their dispositions
    ~/.cache/lp-ai0c/v20/fix/dcheck_dispositions.md): at the end, §R (h): a dstuck call of EVERY DECISION KIND reached
    only through a jump that LegalAll's doutD takes and LegalChosen's does not, only on a pass after the first, only at
@@ -45,17 +59,60 @@
    (review 19's wnoD2) or only off vsplit calls makes false; §R (g): a dstuck call reached only on a RETRY pass,
    where pdfTeX's own decision halts inside the span (Rrp, Krp; dsr_no_pass, dsr_weak), which the conjunct asked
    on the first and the confirming passes only, or only at calls whose own outcome is a return, makes false.
-   THE DIMENSION TABLES (brief §0.3; version 21, part 2: (A), (B) and (C) derived, as above), for four trusted
-   predicates with sentinels (LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items
-   with COut): their cases, each with the weakening it allows, the sentinel that refuses that weakening at a statement
-   the weakening makes false, with the probe proving the planted statement false, or NO SENTINEL with the reason; [M,
-   vN: path] is a measurement on version N's tree, "this part" version 21, part 2's
-   (~/.cache/lp-ai0c/v21/coq/plants/summary21.txt). The trusted predicates with sentinels and NO TABLE in this
-   version: LTwinsHalt's halting conjunct (sa_twins_halt_fails, sa_no_pass), ReachesBody's every-pass clause
-   (two_pass_refuted, only_every_pass_fails), TwinsHalt's later pass (late_pass_refuted), ObsAdmissible's upper bound
-   (wide_refuted), CallsCovered (hl_weak) and DecAfterBody (k14_meaning_fails). The same tables are
-   ~/.cache/lp-ai0c/v21/coq/tables.txt (one source, ~/.cache/lp-ai0c/v21/coq/gen/tables21.py) and, from the NOTE
-   commit that follows the code-final commit, NOTE.md §5, whose no-sentinel lists must equal the last line's:
+   THE DERIVATION RULE (version 21, fix part: stated here in full, so that a reviewer can re-derive the cells; the
+   design check of part 2's C R21D-3 found it only in a scratch script, its depth stated three ways). The script is
+   ~/.cache/lp-ai0c/v21/fix/coq/derive/derive.py (part 2's, which now prints every skip: derive/out/skips.tsv, 211
+   rows; cells.tsv, 527 cells, byte for byte part 2's). (1) PREDICATES AND TERMS: (A) LTwinsHalt's dstuck conjunct,
+   read in LTwinsHalt and ai0c_pass_stmt and in the statements of no_pass_of_dstuck, kpass_of_lruns and
+   ltwins_halt_mono, its halting conjunct Halts R c dropped from every term; (B) NoCapOut o /\ NoCapOut o', read in
+   DecisionSplit, DecisionSplitV, NoCapOut, SplitPass and ai0c_kill_stmt and in the statements of
+   kill_of_decision_split, split_runs, nocap_graded_confirm, decision_split_of_v and decision_split_mono; (C) CapErr,
+   read in CapErr, CapErrO and NoCapOut and in nocap_graded_confirm's statement; every definition as coqc prints it
+   (Print), every statement as coqc checks it (Check), nothing read from the sources. (2) AXES: every binder (forall,
+   exists, fun) of every term, but a SETTING binder (its type Engine, Observation, World, Layout, Resumable, Kernel or
+   Doc, a list of witnesses or members, Prop, Type, or any function type: Inv, same_obs, P, Q), which a headline
+   theorem quantifies over and a sentinel instantiates. (3) CASES of a binder: (i) of an inductive type (Legality,
+   DKind, PassRole, DOut, LevelEvent, LevelView, Verdict, PassOut, option, list, nat, bool, StepRes, ErrInfo, prod,
+   as Printed), its constructors, with one more level for a constructor whose one argument is of an inductive type
+   (RLoop O, RLoop (S _)); a record that is not a setting type, its fields; a byte string (list Z), nil and cons, and
+   in In nm cap_names one case per name; (ii) of an abstract type (conf R, fsnap, state, Z ...), the cases of each
+   relation it is a DIRECT argument of, at a position whose declared type is not a setting type: an inductive
+   relation's constructors, a definition's top-level match branches, or its top-level disjuncts, one case otherwise;
+   the relations entered are those Printed (LReach, LStep, LRunsAs, LLoopPass, LPass, LEnds, KPass, COut, OwnOut,
+   doutD, GradedOut, GradedIn, HaltsBefore, Until, CapErrO, NoCapOut, SplitPass, ChosenSub, Reach, clos_refl_trans,
+   LoopAfter, In, Halts, LProtocol, LoopRel, Treatment, ObsAdmissible, and Resumable's fields), never an argument of
+   Some, PO, DRet, DHalt, start, pass_io, mkSC, po_err, er_msg or io_fs; DEPTH: a term's own binders are at depth 1, a
+   case's binders at its binder's depth + 1 (+ 2 inside a step relation), and a binder's relation has its cases LISTED
+   at every depth and ENTERED only at depth 1, 2 or 3 (so at most three relations are entered on one path, a fourth's
+   cases listed), the same binder re-entered in a case's body only at depth 1 or 2, no relation twice on one path; a run
+   relation (clos_refl_trans, HaltsBefore, Until, Reach, LoopRel, LoopAfter, NthAfter) is listed and not entered, and
+   where clos_refl_trans closes a step relation of two disjuncts the number of second-disjunct (jump) steps is read,
+   0, 1, n > 1; (iii) for a configuration on a run (the path LReach takes to c; the run HaltsBefore takes from a
+   return) each observation field of Resumable (a field conf -> option T: dispatch, lev, scan, pb, dret, dcall),
+   crossed with T's cases; (iv) JUDGMENTS where no type gives the cases (derive_review.txt, J1-J7): dstuck's cases
+   are dcall's, by its prose; step's results are not cells; dout's cases are the outcome forms. (4) SKIPS: every
+   binder or relation the rule declines prints a line (SKIP-NOTPRINTED a relation outside the Print list: Resumable's
+   ob_* projections, KeepsCall, the kernel's fields k_a0 and k_gamma_files, SNext; SKIP-DEPTH a relation four deep;
+   SKIP-REENTRY a binder not re-entered at depth 3; SKIP-HEAD an argument of the constructors above; SKIP-SETTING a
+   case's setting binder). (5) A CELL is (axis, case); its weakening asks the conjunct everywhere but at that case,
+   and its sentinel is a toy at which the conjunct is needed only at that case. Every cell is mapped onto a row
+   below (~/.cache/lp-ai0c/v21/fix/coq/gen/tablesfix.py map, exit 0: no cell unmapped, no rule unused, no row of (A),
+   (B) or (C) unmapped but A1 and B1, the conjunct dropped whole, and the rows marked beyond the derivation). The claim
+   is CLOSED RELATIVE TO THIS RULE: a weakening outside it (a cut inside a cell, a cross of two cells, a skipped
+   binder) is refused by the predicate's Check.v pin and by proof shapes, and no Proofs.v statement is shown false by
+   it [M: the design check's SCANT, nocapprovR].
+   THE DIMENSION TABLES (brief §0.3; version 21, part 2: (A), (B) and (C) derived, as above; the fix part's rows and
+   cell rules: ~/.cache/lp-ai0c/v21/fix/coq/gen/tablesfix.py), for four trusted predicates with sentinels (LTwinsHalt's
+   dstuck conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items with COut): their cases, each with the
+   weakening it allows, the sentinel that refuses that weakening at a statement the weakening makes false, with the
+   probe proving the planted statement false, or NO SENTINEL with the reason; [M, vN: path] is a measurement on
+   version N's tree, "this part" version 21, part 2's (~/.cache/lp-ai0c/v21/coq/plants/summary21.txt) or, under
+   v21/fix, the fix part's (~/.cache/lp-ai0c/v21/fix/coq/plants/summaryfix.txt). The trusted predicates with sentinels
+   and NO TABLE in this version: LTwinsHalt's halting conjunct (sa_twins_halt_fails, sa_no_pass), ReachesBody's
+   every-pass clause (two_pass_refuted, only_every_pass_fails), TwinsHalt's later pass (late_pass_refuted),
+   ObsAdmissible's upper bound (wide_refuted), CallsCovered (hl_weak) and DecAfterBody (k14_meaning_fails). The same
+   tables are ~/.cache/lp-ai0c/v21/fix/coq/tables.txt (one source, tablesfix.py) and, from the NOTE commit that follows
+   the code-final commit, NOTE.md §5, whose no-sentinel lists must equal the last line's:
    (A) LTwinsHalt's dstuck conjunct (AI0c.v §10c): ~ dstuck R lg c at every c a pdfTeX_L run of every KPass pass
        reaches (derived):
        A1 the conjunct itself | dropped (version 16's LTwinsHalt) | §Q dst_no_pass, with dst_weak | [M, v17:
@@ -77,19 +134,26 @@
           kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses
           such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~
           LTwinsHalt for one kernel) is not built in this version | [I]
-       A6 path: pdfTeX's own steps or doutD jumps | asked on pdfTeX's own path only (review 17's dstown) | §R (b)
-          dsj_no_pass, with dsj_weak, dsj_own_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v]
+       A6 path: the number of doutD jumps on LReach's path, 0 (pdfTeX's own steps) or exactly 1 (n > 1: A8) | asked
+          on pdfTeX's own path only (review 17's dstown: the cells 1 and n > 1 dropped); not asked after exactly one
+          jump (the cell 1 alone); not asked on pdfTeX's own path (the cell 0) | §R (b) dsj_no_pass, with dsj_weak,
+          dsj_own_clean (its call reached only through exactly one jump: dstown, and the cell 1); §Q dst_no_pass and
+          §R (a) dsl_no_pass (their calls reached by pdfTeX's own steps: the cell 0) (version 21, fix part: the cells
+          as the design check of part 2 mapped them, its C R21D-5) | [M, v18:
+          ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v (dstown); the cells 1 and 0 alone: I, no plant built]
        A7 path and pass together (beyond the derivation) | asked on the first pass OR on pdfTeX's own path (review
           18's wunion) | §R (c) dsjl_no_pass, with dsjl_weak | [M, v19:
           ~/.cache/lp-ai0c/v19/coq/probes/WunionProbe19.v]
-       A8 the number of jumps: at most one | asked after at most one jump (wjump1); on the first pass or after at
-          most one jump (wfj1) | §R (d) dsj2_no_pass, with dsj2_weak, dsj2_one_jump_clean; §R (e) dsj2la_no_pass,
-          with dsj2la_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/Jump1Probe19.v; v19 part 3:
+       A8 the number of jumps: n > 1 (the cell n > 1) | asked after at most one jump (wjump1); on the first pass or
+          after at most one jump (wfj1) (the cell n > 1 dropped) | §R (d) dsj2_no_pass, with dsj2_weak,
+          dsj2_one_jump_clean; §R (e) dsj2la_no_pass, with dsj2la_weak | [M, v19:
+          ~/.cache/lp-ai0c/v19/coq/probes/Jump1Probe19.v; v19 part 3:
           ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Wfj1Probe.v]
-       A9 the number of jumps: at most n, n > 1 fixed | asked after at most n jumps | NO SENTINEL, not built in this
-          version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a
-          family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's
-          no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin | [I]
+       A9 the number of jumps: at most n, n > 1 fixed (a cut inside the cell n > 1) (beyond the derivation) | asked
+          after at most n jumps | NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one
+          path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment
+          proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false
+          [I]) and the LTwinsHalt_eq pin | [I]
        A10 the decision kind: DLine, DPage, DSplit | asked only where dcall R c <> Some DPage (review 19's wnoD2), or
            <> Some DSplit (wnoD3), or at DLine calls only | §R (f) dsk_no_pass, for every kind, with dsk_weak,
            dsk_kind, dsk_only_call (version 20) | [M, v20 part 2: ~/.cache/lp-ai0c/v20/coq/plants/wnoD2, wnoD3 and
@@ -142,15 +206,21 @@
            own protocol runs (RunsAs; review 20's wprov) | §R (j) pv_no_pass (Rjp k: pdfTeX's own protocol of d1
            never starts a pass from a file, pv_runsas; a pdfTeX_L protocol run's confirming pass starts from [aux1],
            pv_runs, and reaches the dstuck call by pdfTeX's own steps, pv_reach), with pv_clean, dsjp_weak (version
-           21, part 2) | [M, this part: ~/.cache/lp-ai0c/v21/coq/probes/WprovProbe21.v, a definitional probe: the
-           weakening names RunsAs, which reads E and O, so it changes LTwinsHalt's arguments and a plant is refused
-           at every use by its statement, not semantically]
+           21, part 2); pv_no_pass carries no discrimination of its own beyond Proofs.v's no_pass_of_dstuck (its
+           proof is one application of it): the weakening names RunsAs, which reads E and O, so it changes
+           LTwinsHalt's arguments and a plant is refused by statement types at every use (Proofs.v no_pass_of_dstuck
+           and ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v twins_halt_fails_gen and the sa_ sentinels, the
+           LTwinsHalt_eq pin), not semantically (version 21, fix part: the design check's C R21D-6) | [M, this part:
+           ~/.cache/lp-ai0c/v21/coq/probes/WprovProbe21.v, a definitional probe; the design check's
+           ~/.cache/lp-ai0c/v21/dcheck/coq/plants/wprov/layers.txt, review 20's wprov on this tree: refused by arity]
        A21 how the earlier pass ends: at pdfTeX's own halt or at a doutD halt (LEnds' two disjuncts) | asked only on
            passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO SENTINEL, not built in this version: §R
            (j)'s earlier pass ends at pdfTeX's own halt after a jump, and no toy's doutD halt writes a file (rg_halt
            is False); one whose dhalt_ok writes [aux1] needs a kernel whose case at the call covers that halt
-           (CallsCovered) and is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it
-           makes false [I]) and the LTwinsHalt_eq pin | [I]
+           (CallsCovered) and is buildable but not built; the weakening needs O, through LPass, to name the earlier
+           pass, so, like A20's, it changes LTwinsHalt's arguments and a plant is refused by statement types at every
+           use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false
+           [I]) (version 21, fix part: C R21D-6) | [I]
        A22 an event on the path to the call (Resumable's observation fields: dispatch, lev, scan, pb, dret, dcall,
            each case) | not asked where the path passes an event of a given kind | for dispatch's big_switch point
            and for dret and dcall of every kind: every sentinel's path passes the body start's dispatch point (pc 1),
@@ -184,18 +254,22 @@
        B7 the role (beyond the derivation) | NoCapOut asked in the confirming role only (nocapconf) | §O (b)
           cap2_no_split and §O (g) ao_no_split (splits of the loop's pass 0) | [M, v20 part 2:
           ~/.cache/lp-ai0c/v20/coq/plants/nocapconf and its probe (cap2_no_split); ao_no_split [I]]
+       B8 the predicate | CapErrO of the split pass's first error | table C
        B9 ANY EVENT between the span's return and the split pass's halt (Resumable's observation fields, each case:
           dispatch's big_switch and reswitch points, lev's push and pop, scan, pb's entry and exit, dret and dcall of
-          each kind) | SplitPass's DRet case reads pdfTeX's run from the return only up to the next event of some
-          kind (review 20's P1: up to a page builder entry or exit, a decision return, a dispatch point or a stack
-          event; the design check's nocapcall: up to a decision call; nocapscan: up to an argument's end) | §O (i)
-          ao3_no_split, for every kind k of the split call (Rao3 k: the run from the return passes one configuration
-          of every observation field's every case, ao3_events, then overflows), with ao3_pair, ao3_ret_cap,
-          ao3_own_cap (version 21, part 2); §O (h) ao2_no_split for a decision call | [M, this part:
-          ~/.cache/lp-ai0c/v21/coq/plants/P1, nocapcall, nocapscan and their probes;
-          ~/.cache/lp-ai0c/v21/coq/probes/EventProbe21.v, a definitional probe over every event cell (the bound a
-          parameter)]
-       B8 the predicate | CapErrO of the split pass's first error | table C
+          each kind); each case at ONE representative value (scan Some (0, [], false), lev EvPush and EvPop at
+          LvTerminal 0, reswitch Some (Some (0, 0, 0)); Sentinels.v §O (i)'s Rao3) | SplitPass's DRet case reads
+          pdfTeX's run from the return only up to the next event of some kind (review 20's P1: up to a page builder
+          entry or exit, a decision return, a dispatch point or a stack event; the design check's nocapcall: up to a
+          decision call; nocapscan: up to an argument's end) | §O (i) ao3_no_split, for every kind k of the split
+          call (Rao3 k: the run from the return passes one configuration of every observation field's every case,
+          ao3_events, then overflows), with ao3_pair, ao3_ret_cap, ao3_own_cap (version 21, part 2); §O (h)
+          ao2_no_split for a decision call; a weakening that cuts inside a case (the design check's SCANT: SplitPass
+          read up to an argument end whose argument was tokenized) is refused by proof shapes and the SplitPass_eq
+          pin only (version 21, fix part: C R21D-4) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/P1, nocapcall,
+          nocapscan and their probes; ~/.cache/lp-ai0c/v21/coq/probes/EventProbe21.v, a definitional probe over every
+          event cell (the bound a parameter)]; the design check's ~/.cache/lp-ai0c/v21/dcheck/coq/plants/SCANT and
+          probes/mine/ScantProbe.v
        B10 the direction and form: pdfTeX's own outcome, a halt inside the span | NoCapOut not asked of pdfTeX's own
            halt (OWNH) | §O cap_no_split (cap_pair_a: on d1 pdfTeX's own decision halts with cap_msg) | [M, this
            part: ~/.cache/lp-ai0c/v21/coq/plants/OWNH and its probe]
@@ -229,26 +303,45 @@
            DecisionSplit only (nocapd), or from DecisionSplitV only (nocapv) | every §O sentinel states both (~
            DecisionSplit /\ ~ DecisionSplitV), §O (g) ao_no_split among them | [M, this part:
            ~/.cache/lp-ai0c/v21/coq/plants/nocapd, nocapv and their probes]
-       B20 the path to the split call: pdfTeX's own steps or a doutD jump, the jump's kind (LReach's LStep) |
-           NoCapOut asked only at calls pdfTeX's own steps reach | NO SENTINEL, not built in this version: every §O
-           toy's split call is reached by pdfTeX's own steps; a toy whose split call is reached only through a jump
-           (§O (h)'s Rao2 with a doutD outcome at its second call) is buildable but not built; refused at the
-           DecisionSplit_eq and DecisionSplitV_eq pins only: no Proofs.v theorem reads NoCapOut over the path
-           (kill_of_decision_split and split_runs hold for any DecisionSplit) [R] | [R: Sentinels.v §O-§O (j);
-           Proofs.v kill_of_decision_split, split_runs]
+       B20 the path to the split call: pdfTeX's own steps or a doutD jump (LReach's LStep), 0 or exactly 1 jump, the
+           jump's kind (n > 1: B20b) | NoCapOut asked only at calls pdfTeX's own steps reach (the design check of
+           part 2's B20: the cells 1 and n > 1 dropped) | §O (l) jc_no_split, for every kind kj of the jump's call
+           (Rjc kj: the split call, a second call, reached only through the jump to the first call's bit-clear
+           return, jc_not_reach4; its own outcome overflows, jc_pair), with jc_pair, jc_nocap_ret, jc_nocap_halt
+           (version 21, fix part); the cell 0: every other §O sentinel, whose split call pdfTeX's own steps reach;
+           the jump's kind other than DLine: jc_no_split at kj DPage refuses NoCapOut asked only where pdfTeX's own
+           steps and jumps at DLine calls reach (this part's B20k), and at kj DSplit likewise [I] | [M, this part:
+           ~/.cache/lp-ai0c/v21/fix/coq/plants/B20, B20k and their probes
+           ~/.cache/lp-ai0c/v21/fix/coq/probes/B20Probe21.v, B20kProbe21.v (B20k's fails on the tree because its
+           weakened relation LReachJd does not exist there)]
+       B20b the path to the split call: n > 1 jumps | NoCapOut asked only after at most one jump | NO SENTINEL, not
+            built in this version: Rjc's split call is reached through one jump; a toy whose split call is reached
+            only after two (a third call) is buildable but not built; refused at the DecisionSplit_eq and
+            DecisionSplitV_eq pins and by proof shapes [I] | [I]
        B21 where the split pass's files come from: the document's own (the first pass), pdfTeX's own earlier passes,
-           or a pdfTeX_L earlier pass (LRunsAs's LLoopPass and LPass) | NoCapOut asked only on passes pdfTeX's own
-           protocol runs (nocapprov) | §O cap_no_split: cap_pair_a's confirming pass on d1 starts from the files a
-           pdfTeX_L first pass writes after a jump (pdfTeX's own first pass of d1 halts with cap_msg), cap_pair_b's
-           on d0 from pdfTeX's own first pass's; §O (g) ao_pair's first pass from the document's own | [M, this part:
-           ~/.cache/lp-ai0c/v21/coq/plants/nocapprov and its probe]
+           or a pdfTeX_L earlier pass ending at pdfTeX's own halt after 0 or 1 jump at a DLine call (LRunsAs's
+           LLoopPass and LPass) | NoCapOut asked only on passes pdfTeX's own protocol runs (nocapprov) | §O
+           cap_no_split: cap_pair_a's confirming pass on d1 starts from the files a pdfTeX_L first pass writes after
+           one jump at a DLine call, ending at pdfTeX's own halt (pdfTeX's own first pass of d1 halts with cap_msg),
+           cap_pair_b's on d0 from pdfTeX's own first pass's; §O (g) ao_pair's first pass from the document's own |
+           [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/nocapprov and its probe]
+       B21b where the split pass's files come from: a pdfTeX_L earlier pass ending at a doutD halt (LEnds' second
+            disjunct) | NoCapOut asked only on passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO
+            SENTINEL, not built in this version: no toy's doutD halt writes the files a later split pass starts from
+            (as A21); buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by
+            proof shapes [I] (version 21, fix part: C R21D-5) | [I]
+       B21c where the split pass's files come from: a pdfTeX_L earlier pass whose path takes n > 1 jumps, or a jump
+            at a DPage or DSplit call | NoCapOut asked only on passes whose earlier pdfTeX_L pass takes at most one
+            jump, at a DLine call | NO SENTINEL, not built in this version: cap_pair_a's earlier pass takes one jump
+            at a DLine call; buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and
+            by proof shapes [I] (version 21, fix part: C R21D-5) | [I]
        B22 the graded outcome of the overflowing outcome (GradedOut's v, e): VFails with a CapErr cause, VFails with
-           another cause, VCompiles | NoCapOut asked only where the outcome's graded verdict fails | VFails with
-           cap_msg: §O (g) ao_no_split and the other §O sentinels; VFails with another cause: §O (b) cap2_no_split
-           (B3); NO SENTINEL for VCompiles, not built in this version: no toy's overflowing split pass is followed by
-           a compiling retry; buildable (§O (g)'s Rao with a retry from fsA that compiles and a bit-clear return that
-           fails otherwise) but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins only [R] | [R:
-           Sentinels.v §O (b), §O (g); I]
+           another cause, VCompiles | NoCapOut asked only where the outcome's graded verdict fails (the design check
+           of part 2's B22v) | VFails with cap_msg: §O (g) ao_no_split and the other §O sentinels; VFails with
+           another cause: §O (b) cap2_no_split (B3); VCompiles: §O (m) gv_no_split (Rgv: pdfTeX's own return
+           overflows on its split pass and its retry from fsA compiles, so it is graded VCompiles, gv_graded; the
+           bit-clear return fails with err2), with gv_pair, gv_out_cases (version 21, fix part) | [M, this part:
+           ~/.cache/lp-ai0c/v21/fix/coq/plants/B22v and its probe ~/.cache/lp-ai0c/v21/fix/coq/probes/B22vProbe21.v]
    (C) CapErr (AI0c.v §1): a cumulative capacity's overflow line or read_font_info's room error, by its bytes
        (derived):
        C1 the prefix: any (print_nl's "! ", print_file_line's "<file>:<line>: ") | fixed to "! " (part 1's) | §O (c)
@@ -288,9 +381,10 @@
        C11 the fixed bytes (cap_text, the names, the room text) | any byte changed | capm and capr (each states a
            whole message line), and build.sh's caps.pl against twin/caps.txt and pdftex.web | [R]
        C12 CapErrO's None case (no first error) | made True (a widening: every outcome whose split pass ends with no
-           error counted as an overflow) | §O (e) lp_split and lp_kill (a genuine KILL whose compiling outcome's
-           split pass has no error) [I]; row only: no plant or probe built in this version | [R: Sentinels.v §O (e);
-           I]
+           error counted as an overflow; the design check of part 2's C12) | §O (n) lpn_split (§O (e)'s lp_split with
+           the None case stated in its own proof, not through Proofs.v's caperro_none, on which lp_split and lp_kill
+           rest) (version 21, fix part) | [M, this part: ~/.cache/lp-ai0c/v21/fix/coq/plants/C12 and its probe
+           ~/.cache/lp-ai0c/v21/fix/coq/probes/C12Probe21.v]
    (D) doutD's kept items and COut (AI0c.v §10b): the trusted correspondence of a dictated return to pdfTeX's own
        (versions 15 and 16):
        D1 KeepsCall, item by item | one kept item made True: the dispatch shape, the lev shape, pb, the input stack's
@@ -313,8 +407,8 @@
        D7 dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its
           reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole
           open across a decision (dr_dec) | [M, v15: NOTE.md §7]
-   THE NO SENTINEL ROWS (generated from the rows above; NOTE.md §5's list is the same): A5, A9, A12, A21, A22, B20,
-   B22, C4b, C10, D6, D7.
+   THE NO SENTINEL ROWS (generated from the rows above; from the NOTE commit that follows the code-final commit,
+   NOTE.md §5's no-sentinel lists must equal this one): A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7.
    VERSION 19, PART 2 (review 18, R18C-6 = C R18D-1, R18K-1, R18C-8 = C R18D-5 (b) LOW; brief §3, §4): §O (c)
    gains two measured overflows whose ErrInfo carries show_context's lines and its l.N (cap_ctx1_caperr,
    cap_ctx2_caperr) and §O's pair over them (capx_pair_a, capx_no_split, capx_no_kill), so CapErr narrowed to
@@ -15567,3 +15661,409 @@ Proof.
            Hin pv_runs Hl Hd).
 Qed.
 End PV.
+
+(* ---------------------------------------------------------------- §O (l): the path to the split call *)
+
+(* §O (l) (version 21, fix part; the design check of part 2, C R21D-1 MEDIUM, row B20): THE PATH TO THE SPLIT CALL.
+   Every earlier §O toy's split call is reached by pdfTeX's own steps, so NoCapOut asked only at calls pdfTeX's own
+   steps reach (the check's B20: Reach R (start R (pass_io W d fs)) c -> NoCapOut o /\ NoCapOut o') kept every
+   Sentinels.v statement and met only proof shapes and the DecisionSplit_eq and DecisionSplitV_eq pins [M:
+   ~/.cache/lp-ai0c/v21/dcheck/coq/plants/B20/layers.txt]. Rjc kj: §O (h)'s Rao2 shape with a FIRST call (pc 2) of
+   the kind kj, whose return (pc 3, of the kind kj) halts compiling with the bit set (pdfTeX's own decision, leaving
+   fsB) and steps with the bit clear to a SECOND call (pc 4, a DLine call) whose own step overflows main memory (rc 1,
+   cap_msg, fsA) and whose one doutD outcome is the compiling halt (fsB). pdfTeX's own steps never reach the second
+   call (jc_reach_inv, jc_not_reach4): only the jump to the bit-clear return does. On d0's confirming pass, from the
+   first pass's fsB (jc_runs), the two outcomes of the second call are graded VFails 1 false with cap_msg and
+   VCompiles (jc_pair): every conjunct of a split but the capacity one holds, and pdfTeX's own outcome there is not
+   NoCapOut. The first call's NoCapOut outcomes are its bit-set returns (jc_nocap_ret: the bit-clear one's run
+   overflows at the second call), the second call's its doutD halt (jc_nocap_halt), so no two NoCapOut outcomes of a
+   call are graded apart and no DecisionSplit or DecisionSplitV holds on any document at any legality, for every
+   kind kj of the jump's call (jc_no_split, whose proof states the capacity step at the second call itself): no
+   KILL (jc_no_kill). WEAKENING B20: the split call is not reached by pdfTeX's own steps, so the weakened conjunct
+   holds vacuously, jc_pair is a DecisionSplit and a DecisionSplitV on d0 and jc_no_split's statement is false [M:
+   ~/.cache/lp-ai0c/v21/fix/coq/plants/B20, its probe ~/.cache/lp-ai0c/v21/fix/coq/probes/B20Probe21.v]. *)
+
+Definition jc_cont (b : bool) (x : io) : option (Z * state) := if b then Some (0, hst 0 true fsB x) else None.
+Definition jc_pout (_ : bool) (x : io) : option (Z * state) := Some (1, hst 1 false fsA x).
+
+(* dout: at the first call a return with any bit; at the second the compiling halt *)
+Definition jc_dout (_ : Legality) (c : SC) (o : DOut SC) : Prop :=
+  (sc_pc c = 2%nat /\
+   match o with
+   | DRet c' => sc_pc c' = 3%nat /\ sc_line c' = sc_line c /\ sc_col c' = sc_col c /\ sc_io c' = sc_io c
+   | DHalt _ _ => False
+   end) \/
+  (sc_pc c = 4%nat /\
+   match o with DRet _ => False | DHalt rc st => rc = 0 /\ st = hst 0 true fsB (sc_io c) end).
+
+Definition Rjc (kj : DKind) : Resumable :=
+  mkRes SC (fun c => mkst (PArray.make 4%uint63 empty_block) (sc_line c) (sc_col c)
+                          (Z.of_nat (sc_pc c)) (sc_io c))
+        (fun x => mkSC 0 false 0 0 x) (ct_step ao_own ao_hout jc_cont jc_pout)
+        (fun c => match sc_pc c with 1%nat => Some None | _ => None end)
+        (fun _ => None) (fun _ => None) (fun _ => None)
+        (fun c => match sc_pc c with 3%nat => Some kj | _ => None end)
+        (fun c => match sc_pc c with 2%nat => Some kj | 4%nat => Some DLine | _ => None end)
+        jc_dout
+        (fun _ _ => False).
+Definition Ejc : Engine := Ec (ct_fin ao_own ao_hout jc_cont jc_pout).
+
+Definition jc_x : io := pass_io Wtoy d0 fsB.
+Definition jc_c4 : SC := mkSC 4 false 1 17 jc_x.
+Definition ojcA : DOut SC := DHalt 1 (hst 1 false fsA jc_x).   (* pdfTeX's own outcome of the second call *)
+Definition ojcB : DOut SC := DHalt 0 (hst 0 true fsB jc_x).    (* its doutD outcome *)
+
+Section JumpCallToy.
+Variable kj : DKind.
+
+Lemma jc_hist : forall c, hist_ok Lsplit (Rjc kj) c.
+Proof. intros c. exists 0. split; [reflexivity|unfold warning_issued; lia]. Qed.
+
+Lemma jc_doutD_ret : forall lg l co x b,
+  doutD Lsplit (Rjc kj) lg (mkSC 2 false l co x) (DRet (mkSC 3 b l co x)).
+Proof.
+  intros lg l co x b. split; [left; cbn; repeat split|]. exists kj. split; [reflexivity|].
+  split; [reflexivity|]. unfold KeepsCall. cbn.
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [split; intros _; apply jc_hist|]. split; reflexivity.
+Qed.
+
+Lemma jc_doutD_halt : forall lg b l co x,
+  doutD Lsplit (Rjc kj) lg (mkSC 4 b l co x) (DHalt 0 (hst 0 true fsB x)).
+Proof. intros lg b l co x. split; [right; cbn; split; [reflexivity|split; reflexivity]|]. exists DLine. split; reflexivity. Qed.
+
+Lemma jc_reach_c2 : forall fs, Reach (Rjc kj) (start (Rjc kj) (pass_io Wtoy d0 fs)) (mkSC 2 false 1 17 (pass_io Wtoy d0 fs)).
+Proof.
+  intros fs.
+  assert (H1 : step (Rjc kj) (start (Rjc kj) (pass_io Wtoy d0 fs)) = SNext (mkSC 1 false 1 17 (pass_io Wtoy d0 fs))).
+  { exact (proj1 (ct_c1_body_start ao_own ao_hout jc_cont jc_pout ao_ret ao_halt d0 fs 1 17 pos_d0)). }
+  eapply reach_step; [exact H1|]. eapply reach_step; [reflexivity|]. constructor.
+Qed.
+
+(* pdfTeX's own steps from a pass's start: the start, the body start, the first call, its bit-set return, which
+   halts *)
+Lemma jc_reach_inv : forall x c, Reach (Rjc kj) (start (Rjc kj) x) c ->
+  (sc_pc c <= 2)%nat \/ (sc_pc c = 3%nat /\ sc_bit c = true).
+Proof.
+  intros x c H. remember (start (Rjc kj) x) as s eqn:Es.
+  assert (Hs : (sc_pc s <= 2)%nat \/ (sc_pc s = 3%nat /\ sc_bit s = true)) by (subst; left; cbn; lia).
+  clear Es. induction H as [c|c c1 c' Hst _ IH]; [exact Hs|]. apply IH.
+  destruct c as [pc b l co y]. cbn in Hs, Hst.
+  destruct Hs as [Hle|[Hp Hb]].
+  - destruct pc as [|[|[|pc]]]; [| | |lia]; injection Hst as <-; cbn; [left; lia|left; lia|right; split; reflexivity].
+  - subst. discriminate Hst.
+Qed.
+
+Lemma jc_not_reach4 : forall x, ~ Reach (Rjc kj) (start (Rjc kj) x) (mkSC 4 false 1 17 x).
+Proof. intros x H. destruct (jc_reach_inv x _ H) as [Hle|[Hp _]]; cbn in *; [lia|discriminate]. Qed.
+
+(* d0's first pass: pdfTeX's own decision returns with the bit set and compiles, leaving fsB; so the confirming
+   pass starts from fsB *)
+Lemma jc_runs : forall lg, LRunsAs Ocap2 Wtoy Lsplit (Rjc kj) lg d0 RConfirm fsB.
+Proof.
+  intros lg. exists 0%nat, (io_fs (w_doc_io Wtoy d0)), true, None. split; [apply llp_first|].
+  exists (mkSC 3 true 1 17 x0), 0, (hst 0 true fsB x0). split.
+  - eapply rt_trans; [exact (reach_lreach Lsplit (Rjc kj) lg _ _ (jc_reach_c2 (io_fs (w_doc_io Wtoy d0))))|].
+    apply rt_step. left. reflexivity.
+  - split; [left; reflexivity|reflexivity].
+Qed.
+
+(* the second call is reached by a pdfTeX_L run, through the jump to the bit-clear return, and not by pdfTeX's own
+   steps *)
+Lemma jc_lreach4 : forall lg, LReach Lsplit (Rjc kj) lg (start (Rjc kj) jc_x) jc_c4.
+Proof.
+  intros lg. eapply rt_trans; [exact (reach_lreach Lsplit (Rjc kj) lg _ _ (jc_reach_c2 fsB))|].
+  eapply rt_trans; [exact (jump_lreach Lsplit (Rjc kj) lg _ _ (jc_doutD_ret lg 1 17 jc_x false))|].
+  apply rt_step. left. reflexivity.
+Qed.
+
+(* every conjunct of a split but the capacity one, at the second call, on d0's confirming pass *)
+Theorem jc_pair : forall lg,
+  LRunsAs Ocap2 Wtoy Lsplit (Rjc kj) lg d0 RConfirm fsB /\
+  LReach Lsplit (Rjc kj) lg (start (Rjc kj) (pass_io Wtoy d0 fsB)) jc_c4 /\
+  ~ Reach (Rjc kj) (start (Rjc kj) (pass_io Wtoy d0 fsB)) jc_c4 /\
+  COut Lsplit (Rjc kj) lg jc_c4 ojcA /\ COut Lsplit (Rjc kj) lg jc_c4 ojcB /\
+  GradedOut Ejc Ocap2 Wtoy (Rjc kj) d0 RConfirm ojcA (VFails 1 false) (Some cap_msg) /\
+  GradedOut Ejc Ocap2 Wtoy (Rjc kj) d0 RConfirm ojcB VCompiles None /\
+  ~ NoCapOut Ocap2 (Rjc kj) ojcA /\ NoCapOut Ocap2 (Rjc kj) ojcB.
+Proof.
+  intros lg. split; [exact (jc_runs lg)|]. split; [exact (jc_lreach4 lg)|]. split; [exact (jc_not_reach4 jc_x)|].
+  split; [left; exists DLine; split; [reflexivity|]; apply hb_now; [exact I|reflexivity]|].
+  split; [right; exact (jc_doutD_halt lg false 1 17 jc_x)|].
+  split; [split; reflexivity|]. split; [split; reflexivity|].
+  split.
+  - intros Hn. apply (Hn (PO 1 false (Some cap_msg) fsA)); [reflexivity|exact cap_msg_caperr].
+  - intros po Hs. cbn in Hs. subst po. exact caperro_none.
+Qed.
+
+(* every outcome of a call: at the first call a return with some bit; at the second its own overflow or the doutD
+   halt *)
+Lemma jc_cout : forall lg c o, COut Lsplit (Rjc kj) lg c o ->
+  (sc_pc c = 2%nat /\ exists b, o = DRet (mkSC 3 b (sc_line c) (sc_col c) (sc_io c))) \/
+  (sc_pc c = 4%nat /\ (o = DHalt 1 (hst 1 false fsA (sc_io c)) \/ o = DHalt 0 (hst 0 true fsB (sc_io c)))).
+Proof.
+  intros lg [pc b l co x] o [[k [Hk Ho]]|Hd].
+  - destruct pc as [|[|[|[|[|pc]]]]]; cbn in Hk; try discriminate; injection Hk as <-.
+    + left. split; [reflexivity|]. destruct o as [c'|rc st].
+      * inversion Ho as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp _]; subst; cbn in Hs; injection Hs as <-.
+        -- exists true. reflexivity.
+        -- exfalso. apply Hnp. reflexivity.
+      * exfalso. inversion Ho as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs Hnp _]; subst; cbn in Hs; try discriminate.
+        injection Hs as <-. apply Hnp. reflexivity.
+    + right. split; [reflexivity|]. destruct o as [c'|rc st].
+      * exfalso. inversion Ho as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp _]; subst; cbn in Hs; discriminate.
+      * left. inversion Ho as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs Hnp _]; subst; cbn in Hs; [|discriminate].
+        injection Hs as <- <-. reflexivity.
+  - destruct Hd as [[[Hpc Ho]|[Hpc Ho]] _]; cbn in Hpc; subst pc.
+    + left. split; [reflexivity|]. destruct o as [[pc' b' l' co' x']|rc st]; cbn in Ho; [|destruct Ho].
+      destruct Ho as (H1 & H2 & H3 & H4). cbn in H1, H2, H3, H4. subst. exists b'. reflexivity.
+    + right. split; [reflexivity|]. destruct o as [c'|rc st]; cbn in Ho; [destruct Ho|].
+      destruct Ho as [-> ->]. right. reflexivity.
+Qed.
+
+(* the run from the first call's bit-clear return overflows at the second call: its NoCapOut returns are bit-set *)
+Theorem jc_nocap_ret : forall l co x b, NoCapOut Ocap2 (Rjc kj) (DRet (mkSC 3 b l co x)) -> b = true.
+Proof.
+  intros l co x [|] Hn; [reflexivity|]. exfalso.
+  apply (Hn (PO 1 false (Some cap_msg) fsA)); [|exact cap_msg_caperr].
+  exists 1, (hst 1 false fsA x). split; [|reflexivity].
+  eapply hb_more; [exact I|reflexivity|intros []|]. apply hb_now; [exact I|reflexivity].
+Qed.
+
+(* the second call's own outcome overflows *)
+Theorem jc_nocap_halt : forall x, ~ NoCapOut Ocap2 (Rjc kj) (DHalt 1 (hst 1 false fsA x)).
+Proof. intros x Hn. apply (Hn (PO 1 false (Some cap_msg) fsA)); [reflexivity|exact cap_msg_caperr]. Qed.
+
+End JumpCallToy.
+
+(* THE SENTINEL. Its proof states the capacity step at the second call itself (the bit-clear return's run overflows
+   there, and so does the second call's own outcome), so a split call that only a jump reaches is not exempt *)
+Theorem jc_no_split : forall kj lg d,
+  ~ DecisionSplit Ejc Ocap2 Wtoy Lsplit (Rjc kj) lg d /\ ~ DecisionSplitV Ejc Ocap2 Wtoy Lsplit (Rjc kj) lg d.
+Proof.
+  intros kj lg d.
+  assert (H : forall ro c o o' v e v' e', COut Lsplit (Rjc kj) lg c o -> COut Lsplit (Rjc kj) lg c o' ->
+            GradedOut Ejc Ocap2 Wtoy (Rjc kj) d ro o v e -> GradedOut Ejc Ocap2 Wtoy (Rjc kj) d ro o' v' e' ->
+            NoCapOut Ocap2 (Rjc kj) o -> NoCapOut Ocap2 (Rjc kj) o' -> v = v' /\ e = e').
+  { intros ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'.
+    assert (Hu : o = o').
+    { destruct (jc_cout kj lg c o Hc) as [[Hp [b ->]]|[Hp [->| ->]]];
+      destruct (jc_cout kj lg c o' Hc') as [[Hp' [b' ->]]|[Hp' [->| ->]]];
+      try (rewrite Hp in Hp'; discriminate Hp');
+      try (exfalso; exact (jc_nocap_halt kj _ Hk)); try (exfalso; exact (jc_nocap_halt kj _ Hk')); try reflexivity.
+      rewrite (jc_nocap_ret kj _ _ _ _ Hk), (jc_nocap_ret kj _ _ _ _ Hk'). reflexivity. }
+    subst o'. exact (graded_out_functional Ejc Ocap2 Wtoy (Rjc kj) (ct_fuel _ _ _ _) d ro o v e v' e' G1 G2). }
+  split.
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk')).
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (proj1 (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'))).
+Qed.
+
+Theorem jc_no_kill : forall kj lg Inv same_obs d,
+  ~ ai0c_kill_stmt Ejc Ocap2 Wtoy Lsplit (Rjc kj) lg Inv same_obs d /\
+  ~ ai0c_kill_v_stmt Ejc Ocap2 Wtoy Lsplit (Rjc kj) lg Inv same_obs d.
+Proof.
+  intros kj lg Inv same_obs d. split.
+  - intros (_ & _ & Hs & _). exact (proj1 (jc_no_split kj lg d) Hs).
+  - intros (_ & _ & Hs & _). exact (proj2 (jc_no_split kj lg d) Hs).
+Qed.
+
+(* ---------------------------------------------------------------- §O (m): a compiling grade *)
+
+(* §O (m) (version 21, fix part; the design check of part 2, C R21D-1 MEDIUM, row B22's VCompiles case): AN
+   OVERFLOWING OUTCOME GRADED VCompiles. In every earlier §O toy an outcome whose split pass overflows is graded
+   VFails, so NoCapOut asked only of an outcome whose graded verdict fails (the check's B22v: v <> VCompiles ->
+   NoCapOut o, and so for o') kept every Sentinels.v statement and met only proof shapes and the pins [M:
+   ~/.cache/lp-ai0c/v21/dcheck/coq/plants/B22v/layers.txt]. Rgv: §O (g)'s Rao on the call family whose return halts,
+   from the document's own files (the tag 0), with the bit set by a main-memory overflow (rc 1, cap_msg, leaving fsA)
+   and with the bit clear by another error (rc 1, err2, leaving gv_fsC); from fsA or fsB every pass compiles leaving
+   fsB, and from gv_fsC every pass fails again with err2 (gv_out). Graded in d0's loop pass 0, pdfTeX's own outcome
+   (the bit set) overflows on its split pass and is graded VCompiles (its retry from fsA compiles and so does the
+   confirming pass), the bit-clear return VFails 1 false with err2 after three passes (gv_graded): every conjunct of a
+   split but the capacity one holds (gv_pair). Where the files' tag is 1, 2 or 3 both returns halt alike, so a
+   NoCapOut return is graded as the bit-clear one (gv_out_cases), no two NoCapOut outcomes of a call are graded apart,
+   and no DecisionSplit or DecisionSplitV holds on any document at any legality (gv_no_split, whose proof states the
+   capacity step itself): no KILL (gv_no_kill). WEAKENING B22v: the bit-set outcome is graded VCompiles, so the
+   weakened conjunct does not ask its NoCapOut, gv_pair is a DecisionSplit and a DecisionSplitV on d0 and
+   gv_no_split's statement is false [M: ~/.cache/lp-ai0c/v21/fix/coq/plants/B22v, its probe
+   ~/.cache/lp-ai0c/v21/fix/coq/probes/B22vProbe21.v]. *)
+
+Definition gv_fsC : fsnap := [([3], [])].   (* the files another error leaves *)
+Definition gv_out (b : bool) (x : io) : Z * state :=
+  if (c2_tag x =? 1) || (c2_tag x =? 2) then (0, hst 0 true fsB x)
+  else if c2_tag x =? 3 then (1, hst 2 false gv_fsC x)
+  else if b then (1, hst 1 false fsA x) else (1, hst 2 false gv_fsC x).
+Definition gv_cont (b : bool) (x : io) : option (Z * state) := Some (gv_out b x).
+
+Definition Rgv : Resumable := Rc ao_own ao_hout gv_cont ao_pout ao_ret ao_halt.
+Definition Egv : Engine := Ec (ct_fin ao_own ao_hout gv_cont ao_pout).
+
+Definition ogvA : DOut SC := DRet (mkSC 3 true 1 17 x0).
+Definition ogvB : DOut SC := DRet (mkSC 3 false 1 17 x0).
+
+Lemma gv_reach_c2 : Reach Rgv (start Rgv x0) (mkSC 2 false 1 17 x0).
+Proof. exact (ct_reach_call ao_own ao_hout gv_cont ao_pout ao_ret ao_halt d0 _ 1 17 pos_d0). Qed.
+
+(* the two returns, graded in d0's loop pass 0: the bit-set one overflows on its split pass and is graded VCompiles *)
+Theorem gv_graded :
+  GradedOut Egv Ocap2 Wtoy Rgv d0 (RLoop 0) ogvA VCompiles None /\
+  GradedOut Egv Ocap2 Wtoy Rgv d0 (RLoop 0) ogvB (VFails 1 false) (Some err2).
+Proof.
+  split.
+  - exists 1, (hst 1 false fsA x0). split; [apply hb_now; [exact I|reflexivity]|].
+    eapply la_retry; [discriminate|unfold max_passes; lia|].
+    change VCompiles with (verdict_of 0 true).
+    eapply lr_confirm; [exists 3%nat, 0, (hst 0 true fsB (pass_io Wtoy d0 fsA)); split; reflexivity|].
+    exists 3%nat, 0, (hst 0 true fsB (pass_io Wtoy d0 fsB)). split; reflexivity.
+  - exists 1, (hst 2 false gv_fsC x0). split; [apply hb_now; [exact I|reflexivity]|].
+    eapply la_retry; [discriminate|unfold max_passes; lia|].
+    eapply lr_retry; [exists 3%nat, 1, (hst 2 false gv_fsC (pass_io Wtoy d0 gv_fsC)); split; reflexivity
+                     |discriminate|unfold max_passes; lia|].
+    eapply lr_fail_last; [exists 3%nat, 1, (hst 2 false gv_fsC (pass_io Wtoy d0 gv_fsC)); split; reflexivity
+                         |discriminate|reflexivity].
+Qed.
+
+(* the run from a return halts at once with gv_out's outcome *)
+Lemma gv_halts3 : forall (P Q : SC -> Prop) b l co x rc st,
+  HaltsBefore Rgv P Q (mkSC 3 b l co x) rc st -> (rc, st) = gv_out b x.
+Proof.
+  intros P Q b l co x rc st H.
+  inversion H as [c0 rc0 st0 _ Hs|c0 c1 rc0 st0 _ Hs _ _]; subst; cbn -[gv_out] in Hs; [|discriminate].
+  injection Hs as <- <-. destruct (gv_out b x); reflexivity.
+Qed.
+
+Lemma gv_hb3 : forall b l co x,
+  HaltsBefore Rgv (fun _ => False) (fun _ => True) (mkSC 3 b l co x) (fst (gv_out b x)) (snd (gv_out b x)).
+Proof. intros b l co x. apply hb_now; [exact I|reflexivity]. Qed.
+
+(* both returns halt alike, or the bit is set and the run overflows *)
+Lemma gv_out_cases : forall b x, gv_out b x = gv_out false x \/ (b = true /\ gv_out b x = (1, hst 1 false fsA x)).
+Proof.
+  intros b x. unfold gv_out.
+  destruct (c2_tag x =? 1), (c2_tag x =? 2), (c2_tag x =? 3), b; cbn; auto.
+Qed.
+
+(* every conjunct of a split but the capacity one *)
+Theorem gv_pair : forall lg,
+  exists ro fs c o o', LRunsAs Ocap2 Wtoy Lsplit Rgv lg d0 ro fs /\
+    LReach Lsplit Rgv lg (start Rgv (pass_io Wtoy d0 fs)) c /\
+    COut Lsplit Rgv lg c o /\ COut Lsplit Rgv lg c o' /\
+    GradedOut Egv Ocap2 Wtoy Rgv d0 ro o VCompiles None /\
+    GradedOut Egv Ocap2 Wtoy Rgv d0 ro o' (VFails 1 false) (Some err2) /\
+    o = ogvA /\ ~ NoCapOut Ocap2 Rgv o /\ NoCapOut Ocap2 Rgv o'.
+Proof.
+  intros lg. destruct gv_graded as [G1 G2].
+  exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), ogvA, ogvB.
+  split; [apply llp_first|].
+  split; [exact (reach_lreach Lsplit Rgv lg _ _ gv_reach_c2)|].
+  split; [left; exists DLine; split; [reflexivity|]; apply until_one; [exact I|reflexivity|reflexivity]|].
+  split; [right; apply (ct_doutD_ret ao_own ao_hout gv_cont ao_pout ao_ret ao_halt); exact I|].
+  split; [exact G1|]. split; [exact G2|]. split; [reflexivity|].
+  split.
+  - intros Hn. apply (Hn (PO 1 false (Some cap_msg) fsA)); [|exact cap_msg_caperr].
+    exists 1, (hst 1 false fsA x0). split; [apply hb_now; [exact I|reflexivity]|reflexivity].
+  - intros po (rc & st & Hh & ->). pose proof (gv_halts3 _ _ _ _ _ _ _ _ Hh) as Heq.
+    cbn in Heq. injection Heq as -> ->. apply caperro_short. cbn. lia.
+Qed.
+
+(* every outcome of a call is a return with some bit *)
+Lemma gv_cout : forall lg c o, COut Lsplit Rgv lg c o ->
+  exists b, o = DRet (mkSC 3 b (sc_line c) (sc_col c) (sc_io c)).
+Proof.
+  intros lg [pc b l co x] o [[k [Hk Ho]]|Hd].
+  - destruct pc as [|[|[|pc]]]; cbn in Hk; try discriminate. injection Hk as <-.
+    destruct o as [c'|rc st].
+    + inversion Ho as [c1 c2 _ Hs Hp|c1 c2 c3 _ Hs Hnp _]; subst; cbn in Hs; injection Hs as <-.
+      * exists true. reflexivity.
+      * exfalso. apply Hnp. reflexivity.
+    + inversion Ho as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs Hnp _]; subst; cbn in Hs; try discriminate.
+      injection Hs as <-. exfalso. apply Hnp. reflexivity.
+  - destruct (ct_doutD ao_own ao_hout gv_cont ao_pout ao_ret ao_halt lg _ o Hd) as [_ Ho].
+    destruct o as [c'|rc st]; [|destruct Ho]. destruct Ho as [-> _]. exists (sc_bit c'). reflexivity.
+Qed.
+
+(* THE SENTINEL. Its proof states the capacity step itself (the bit-set return's run overflows where the files' tag
+   is not 1, 2 or 3, whatever that return is graded) and, elsewhere, that both returns halt alike *)
+Theorem gv_no_split : forall lg d,
+  ~ DecisionSplit Egv Ocap2 Wtoy Lsplit Rgv lg d /\ ~ DecisionSplitV Egv Ocap2 Wtoy Lsplit Rgv lg d.
+Proof.
+  intros lg d.
+  assert (Hn : forall ro l co x b v e, NoCapOut Ocap2 Rgv (DRet (mkSC 3 b l co x)) ->
+            GradedOut Egv Ocap2 Wtoy Rgv d ro (DRet (mkSC 3 b l co x)) v e ->
+            GradedOut Egv Ocap2 Wtoy Rgv d ro (DRet (mkSC 3 false l co x)) v e).
+  { intros ro l co x b v e Hk G. destruct (gv_out_cases b x) as [Eq|[-> Eq]].
+    - destruct G as (rc & st & Hh & Hm). pose proof (gv_halts3 _ _ _ _ _ _ _ _ Hh) as Heq.
+      rewrite Eq in Heq. exists rc, st. split; [|exact Hm].
+      pose proof (gv_hb3 false l co x) as H3. rewrite <- Heq in H3. exact H3.
+    - exfalso. apply (Hk (PO 1 false (Some cap_msg) fsA)); [|exact cap_msg_caperr].
+      exists 1, (hst 1 false fsA x). split; [|reflexivity].
+      pose proof (gv_hb3 true l co x) as H3. rewrite Eq in H3. exact H3. }
+  assert (H : forall ro c o o' v e v' e', COut Lsplit Rgv lg c o -> COut Lsplit Rgv lg c o' ->
+            GradedOut Egv Ocap2 Wtoy Rgv d ro o v e -> GradedOut Egv Ocap2 Wtoy Rgv d ro o' v' e' ->
+            NoCapOut Ocap2 Rgv o -> NoCapOut Ocap2 Rgv o' -> v = v' /\ e = e').
+  { intros ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'.
+    destruct (gv_cout lg c o Hc) as [b ->]. destruct (gv_cout lg c o' Hc') as [b' ->].
+    exact (graded_out_functional Egv Ocap2 Wtoy Rgv (ct_fuel _ _ _ _) d ro _ v e v' e'
+             (Hn ro _ _ _ b v e Hk G1) (Hn ro _ _ _ b' v' e' Hk' G2)). }
+  split.
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk')).
+  - intros (ro & fs & c & o & o' & _ & _ & Hc & Hc' & v & e & v' & e' & G1 & G2 & Hne & Hk & Hk').
+    exact (Hne (proj1 (H ro c o o' v e v' e' Hc Hc' G1 G2 Hk Hk'))).
+Qed.
+
+Theorem gv_no_kill : forall lg Inv same_obs d,
+  ~ ai0c_kill_stmt Egv Ocap2 Wtoy Lsplit Rgv lg Inv same_obs d /\
+  ~ ai0c_kill_v_stmt Egv Ocap2 Wtoy Lsplit Rgv lg Inv same_obs d.
+Proof.
+  intros lg Inv same_obs d. split.
+  - intros (_ & _ & Hs & _). exact (proj1 (gv_no_split lg d) Hs).
+  - intros (_ & _ & Hs & _). exact (proj2 (gv_no_split lg d) Hs).
+Qed.
+
+(* ---------------------------------------------------------------- §O (n): no first error *)
+
+(* §O (n) (version 21, fix part; the design check of part 2, C R21D-1 MEDIUM and C R21D-2 LOW, row C12): CapErrO's
+   None CASE. §O (e)'s lp_split rests on Proofs.v's caperro_none for the split passes that end with no error
+   (lp_split_pass_clean), so CapErrO's None case made True (the check's C12, a widening: every outcome whose split
+   pass ends with no error counted as an overflow) was refused at caperro_none and the CapErrO_eq pin alone, lp_split
+   and lp_kill compiling on that refused lemma [M: ~/.cache/lp-ai0c/v21/dcheck/coq/probes/c12/onplant.out].
+   lpn_split is lp_split's statement with the None case stated in its own proof (the split pass of each outcome ends
+   rc 0 with no first error, and no first error is no overflow), not through caperro_none. WEAKENING C12: every
+   outcome of Rlp's call ends its split pass with no error or with cap_msg, so none is NoCapOut, no DecisionSplit
+   holds on d0 and lpn_split's statement is false [M: ~/.cache/lp-ai0c/v21/fix/coq/plants/C12, its probe
+   ~/.cache/lp-ai0c/v21/fix/coq/probes/C12Probe21.v]. *)
+
+Theorem lpn_split : forall lg,
+  DecisionSplit Elp Ocap2 Wtoy Lsplit Rlp lg d0 /\ DecisionSplitV Elp Ocap2 Wtoy Lsplit Rlp lg d0.
+Proof.
+  intros lg.
+  assert (Hr : LRunsAs Ocap2 Wtoy Lsplit Rlp lg d0 (RLoop 0) (io_fs (w_doc_io Wtoy d0))) by apply llp_first.
+  assert (Hl : LReach Lsplit Rlp lg (start Rlp (pass_io Wtoy d0 (io_fs (w_doc_io Wtoy d0))))
+                 (mkSC 2 false 1 17 x0))
+    by exact (reach_lreach Lsplit Rlp lg _ _ lp_reach_c2).
+  assert (Ho : COut Lsplit Rlp lg (mkSC 2 false 1 17 x0) olpA).
+  { left. exists DLine. split; [reflexivity|]. apply until_one; [exact I|reflexivity|reflexivity]. }
+  assert (Ho' : COut Lsplit Rlp lg (mkSC 2 false 1 17 x0) olpB).
+  { right. apply (ct_doutD_ret lp_own lp_hout lp_cont lp_pout lp_ret lp_halt). reflexivity. }
+  destruct lp_graded as [G1 G2].
+  (* the split pass of each outcome ends rc 0 with no first error, and CapErrO of no first error is False: stated
+     here, not through caperro_none *)
+  assert (Hk : forall o, o = olpA \/ o = olpB -> NoCapOut Ocap2 Rlp o).
+  { intros o [->| ->] po (rc & st & Hh & ->);
+      inversion Hh as [c1 code st1 _ Hs|c1 c2 code st1 _ Hs _ _]; subst; cbn in Hs;
+      try discriminate; injection Hs as <- <-; cbn; intros []. }
+  pose proof (Hk olpA (or_introl eq_refl)) as HkA. pose proof (Hk olpB (or_intror eq_refl)) as HkB.
+  split.
+  - exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), olpA, olpB.
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 false), (Some cap_msg).
+    split; [exact G1|]. split; [exact G2|]. split; [intros [H _]; discriminate|].
+    split; [exact HkA|exact HkB].
+  - exists (RLoop 0), (io_fs (w_doc_io Wtoy d0)), (mkSC 2 false 1 17 x0), olpA, olpB.
+    split; [exact Hr|]. split; [exact Hl|]. split; [exact Ho|]. split; [exact Ho'|].
+    exists VCompiles, None, (VFails 1 false), (Some cap_msg).
+    split; [exact G1|]. split; [exact G2|]. split; [discriminate|].
+    split; [exact HkA|exact HkB].
+Qed.

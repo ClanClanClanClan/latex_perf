@@ -4,6 +4,8 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 21 (review 20, R20P-3 LOW; brief §2.1): comments only, no statement: dstuck's comment (§3) names every toy
+   whose dstuck is not empty; LTwinsHalt's and DecisionSplit's name Sentinels.v §O (i), (j), (k) and §R (i), (j).
    VERSION 20, PART 2 (review 19, R19K-1, R19P-1, R19P-2 LOW; brief §4): comments only, no statement: FaithfulCause's
    comment names file_line_error_style's prefix (R19P-2); LTwinsHalt's and DecisionSplit's name Sentinels.v §R (f),
    §R (g) and §O (g) and the dimension tables in Sentinels.v's header (R19P-1, R19K-1).
@@ -36,18 +38,16 @@
    (b)'s "no outcome"; ChosenSub (§10e) gains dstuck's inclusion. dout (b)'s exception rewritten by the search's
    classes (i) and (ii) (~/.cache/lp-ai0c/v17/design/stuck/inventory.md), correcting "never wrongly decided" and
    moving l.28316's h out of the dictated-only examples.
-   VERSION 16, PART 2 (review 16's design checks: R16S-1 HIGH, R16S-2, R16S-3 MEDIUM, R16S-4,
-   R16S-5, R16R-1..5 LOW; review 15, R15C-2, R15K-2, R15K-3; brief §5, §6): DecisionSplit's and
-   DecisionSplitV's capacity conjunct is NoCapOut (§10c), over EVERY pass of each graded
-   continuation (the split pass and LaterPass's, §1), where part 1 read the graded, last pass's,
-   first error alone (R16S-1); CapErr leaves the prefix free and compares its fixed bytes after
-   print_char's new-line substitution (nl_subst; R16S-2, R16S-4), so cap_prefix and
-   cap_room_prefix are cap_text and cap_room_text; dout's prose: (b) the count-scaled insertion
-   sums (R16R-3), (c) finite_shrink's error and the first error on δ (R16R-2), two unreachable
-   instance-load checks marked (R16R-5), \ignoreprimitiveerror named (R16R-4), (f) the instances
-   read by NAME (tfm_lookup and copy_expand_params' rebinding; R16S-3) and the pool's silent
-   bounds (R16S-5) added to what persists and to the LIMIT, the existence argument's post-break
-   case and edges (R16R-1). Sentinels.v §O (b), §O (c) and §P are the new sentinels.
+   VERSION 16, PART 2 (review 16's design checks: R16S-1 HIGH, R16S-2, R16S-3 MEDIUM, R16S-4, R16S-5, R16R-1..5 LOW;
+   review 15, R15C-2, R15K-2, R15K-3; brief §5, §6): DecisionSplit's and DecisionSplitV's capacity conjunct is
+   NoCapOut (§10c), over EVERY pass of each graded continuation (the split pass and LaterPass's, §1), where part 1
+   read the graded, last pass's, first error alone (R16S-1); CapErr leaves the prefix free and compares its fixed
+   bytes after print_char's new-line substitution (nl_subst; R16S-2, R16S-4), so cap_prefix and cap_room_prefix are
+   cap_text and cap_room_text; dout's prose: (b) the count-scaled insertion sums (R16R-3), (c) finite_shrink's error
+   and the first error on δ (R16R-2), two unreachable instance-load checks marked (R16R-5), \ignoreprimitiveerror
+   named (R16R-4), (f) the instances read by NAME (tfm_lookup and copy_expand_params' rebinding; R16S-3) and the
+   pool's silent bounds (R16S-5) added to what persists and to the LIMIT, the existence argument's post-break case and
+   edges (R16R-1). Sentinels.v §O (b), §O (c) and §P are the new sentinels.
    VERSION 16, PART 1 (review 15, R15K-1 HIGH, R15P-1, R15P-2, R15C-1, R15P-3, R15T-2; brief §1-§4,
    §8): CapErr and CapErrO (§1), a cumulative capacity's overflow or read_font_info's room error,
    by the message line's bytes (er_msg's comment made exact); DecisionSplit and DecisionSplitV

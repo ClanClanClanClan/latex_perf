@@ -52,7 +52,8 @@
 # command moving coqc's output, fails there instead of at the later step's Require).
 # Version 20 (brief §3.1): build.sh runs this file by its first line, which starts zsh with -f, so zsh reads no
 # startup file before it (version 19's `#!/bin/zsh` ran ~/.zshenv here, which could define a function coqc); a
-# zsh that read its startup files is refused; the environment is build.sh's (env -i).
+# zsh that read its startup files is refused where it left rcs set (a belt: a startup file that ran can unset it;
+# version 20, fix part, the design check's R20D-4); the environment is build.sh's (env -i).
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
 set -u
 here=${0:a:h}

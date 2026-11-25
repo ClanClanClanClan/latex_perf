@@ -201,10 +201,14 @@
 #     programs the log prints, and any other); rc files; the current directory.
 #   TRUSTED, NOT CHECKED (the log prints each with its absolute path and its version or sha256): the OS and its file
 #     system, with no process but the build's own writing to the build's files while it runs; /bin/zsh, started with
-#     -f, and /etc/zshenv, which zsh reads before any line here (what it did is outside every check below);
+#     -f, and /etc/zshenv, which zsh reads before any line here (what it did is outside every check below: `zsh
+#     build.sh`, which reads the startup files, is outside the model, and the startup refusals below are belts);
 #     /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal command
-#     word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the "tool" line, which the token
-#     check's list of command words feeds); the opam switch's coqc and coqchk and Coq's standard
+#     word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the "tool" lines, which the token
+#     check's list of command words feeds); each of these programs as PATH finds it, printed with the file it resolves
+#     to and that file's sha256 (version 20, fix part: the design check's R20D-5; perl's and python3's own reports of
+#     their path must be that file), which nothing compares: the reader compares the trusted and tool lines with their
+#     own installation; the opam switch's coqc and coqchk and Coq's standard
 #     library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
 #     LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
 #     would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
@@ -217,13 +221,24 @@
 #     (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
 #     COQ*, OCAML*) [cfgco and cfggiven: PERL5OPT=-MPlant, PERL5LIB, GIT_TRACE, the sinks empty; envperl19: version
 #     19's build ran the planted module in its perl calls];
-#   zsh -f, the rcs refusal, the function and alias refusal: rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [zdot-zsh: `zsh
-#     build.sh` refused at the first line; cfggiven: ./build.sh under the same ZDOTDIR, its sentinel empty];
+#   zsh -f (the first line): rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [cfggiven: ./build.sh under a ZDOTDIR whose
+#     .zshenv writes a sentinel, the sentinel empty; ~/.cache/lp-ai0c/v20/fix/zd/ fflag: the same, the .zshenv
+#     also disabling exec]; the rcs refusal, the function and alias refusal and (version 20, fix part, R20D-4) the
+#     disabled-table refusal: BELTS against a zsh that read its startup files (outside the model: a startup file that
+#     ran can switch each off) [zdot-zsh: `zsh build.sh` refused at the first line; zd/ rcs refused at the rcs check,
+#     disable (`unsetopt rcs; disable exec`) refused at the disabled-table check, unset (`unsetopt rcs`) PASSED: the
+#     LIMIT];
 #   THE TIE (perl's walk, below): the object store, replace refs, grafts, alternates, a promisor's objects and
 #     every git read path: every object from the named commit down to each file the build reads is re-hashed in
 #     perl and the walk is perl's [gforge, gforgeco, gforgedeep, gforgeh2, gforgeorev, gforgeblobh2, gforgecommit,
 #     gforgeroot; readerforge for the reader's protocol; gforgeblob, a forged blob the build reads from disk, is
-#     refused by the manifest]; git hash-object over the same bytes, SHA1_DC where git is
+#     refused by the manifest]; and (version 20, fix part: the design check's R20D-1 MEDIUM, R20D-2 LOW) a tree entry
+#     name holding a control character, which walk.txt (the digest's text) and the walk's T lines would read as two
+#     records [gnlname: the check's commit C, whose ai0c tree names "NOTE.md\n100644 blob <id>\t<path>/Proofs.v",
+#     refused by the reader's digest mode (version 20, part 1's reader printed the digest of a copy whose Proofs.v is
+#     no blob of C) and by the tie in given mode; gnlh2: the check's C2, a T line for h2/coq forged by such a name,
+#     refused by the tie; ~/.cache/lp-ai0c/v20/fix/rows/]; h2/coq's tree is read at its exact path (treeat); git
+#     hash-object over the same bytes, SHA1_DC where git is
 #     built with it: a known SHA-1 collision attack's blocks (a belt); git ls-tree -r -z equal to perl's walk (a belt);
 #   the manifest compared with the walk: the copy's or checkout's bytes and modes, a file missing or extra, the index
 #     and the working tree, an attribute that rewrites bytes (export-subst, ident, eol, text, filter,
@@ -235,14 +250,33 @@
 #     a repository config that makes a git command run a program or change its output [gcfgfsmon, gcfgtextconv,
 #     gcfgfilter and gcfgquote: core.fsmonitor, a textconv and a filter driver (each a sink program) and
 #     core.quotePath=false, in the builds cfgco (a checkout) and cfggiven (AI0C_GIT_DIR), ALL OK, the sinks empty;
-#     gcfglazy: a promisor remote's upload-pack, refused, its sink empty]; after the tie no config can make the build accept bytes that are not C's: it can
-#     only make a git command fail, or run a program, which these exclude for every git command run here;
+#     gcfglazy: a promisor remote's upload-pack, refused, its sink empty; and the design check of part 1's build C, on
+#     373f8319, whose git commands and git environment this commit keeps (~/.cache/lp-ai0c/v20/dcheck/build/
+#     build-C.typescript: checkout mode under a pty, the repository's config setting every hook and hook.<n>.command,
+#     pager.<cmd> and core.pager, core.fsmonitor through include and includeIf, credential, ssh, askpass, gpg, editor
+#     and diff.external programs, alternateRefsCommand, upload-pack hooks, a promisor remote's upload-pack, trace2
+#     targets and aliases, with a replace ref to a forged ai0c tree, grafts, shallow, info/attributes and
+#     core.attributesFile and a hostile environment: ALL OK on the genuine blobs, every sink empty)]; after the tie no
+#     config can make the build accept bytes that are not C's: it can only make a git command fail, or run a program,
+#     which these exclude for every git command run here;
 #   the fresh directory, cpok, bytesok and the end re-hash: a file changed after it was hashed, a stale or committed
 #     .vo [D, D3; version 19's xswap];
 #   treerun's process groups: a tree program's daemon [xdaemon];
 #   the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
 #   the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own
-#     code, not a defence against a malicious C) [qb1-qb3, qhole; the probe sets];
+#     code, not a defence against a malicious C) [qb1-qb3, qhole; the probe sets: ~/.cache/lp-ai0c/v20/fix/qc/
+#     probes.summary.txt];
+#   (version 20, fix part: the design check's R20D-5) perl's $^X and python3's sys.executable the file PATH finds
+#     (the same device and inode): a PATH wrapper that runs the real perl or python3, which the programs' own reports
+#     named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/: a wrapper perl and a wrapper python3
+#     refused, a symbolic link to perl accepted];
+#   (version 20, fix part: the design check's R20D-6, rows the table lacked) PATH's coqc and coqchk the switch's bin/
+#     (whence -p), each version 8.18.0 with -where the switch's lib/coq: a Coq that PATH or its own files redirect
+#     [the -where and bin checks: no row of their own, [R] here; with no coq_environment.txt beside either,
+#     COQCORELIB the switch's lib/coq-core and COQ_NATIVE_COMPILER_DEFAULT no: envtxt]; HOME the password database's
+#     (a belt: env -i passes no HOME and zsh sets it from that database); stage 4a's Locate Library, every AI0c
+#     library the fresh directory's file and every PS one the fresh PS directory's: a library loaded from another
+#     directory, a stale or committed .vo [D, D3];
 #   -q, the empty XDG directories and the rc test: Coq's rc files [rcq]; no coq_environment.txt, COQCORELIB, native:
 #     the switch's environment file [envtxt];
 #   the provenance checks (h2.sha256 against H2REV's blobs, H2REV's h2/coq tree, the oracle excerpt against OREV's
@@ -260,28 +294,48 @@
 # `#!/bin/zsh`, so zsh ran $ZDOTDIR/.zshenv (~/.zshenv) before this file's first line, a channel no check here sees
 # once it ran (it could define a function coqc that drops -q). The first line now starts zsh with -f (./build.sh;
 # or run zsh -f ./build.sh), which reads /etc/zshenv alone (TRUSTED); a zsh that read its startup files (`zsh
-# build.sh`, `source build.sh`) is refused here, and so is any function or alias but zsh's two defaults
-# (run-help=man, which-command=whence) and any global or suffix alias (a belt: under -f only /etc/zshenv could
-# define one; zsh/parameter, which holds those tables, loads when they are read, under -f too [M]).
+# build.sh`, `source build.sh`) is refused here where it left the option rcs set, and so is any function or alias but
+# zsh's two defaults (run-help=man, which-command=whence) and any global or suffix alias (under -f only /etc/zshenv
+# could define one; zsh/parameter, which holds those tables, loads when they are read, under -f too [M]). Version 20,
+# fix part (the design check's R20D-4): these are BELTS, not the defence: a startup file that ran can unset rcs,
+# disable a builtin or a reserved word (`disable exec` made `exec` run PATH's program of that name) or undo any check
+# here before this line [M: ~/.cache/lp-ai0c/v20/dcheck/build/zd/]; only the -f of the first line keeps startup
+# files from running, and `zsh build.sh` is outside the threat model (TRUSTED: /bin/zsh started with -f). They also
+# refuse a disabled builtin, reserved word, alias, function or pattern character (zsh/parameter's dis_ tables) [M:
+# ~/.cache/lp-ai0c/v20/fix/zd/].
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files (\$ZDOTDIR/.zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
 (( ${+functions} && ${+aliases} && ${+galiases} && ${+saliases} )) \
   || { echo "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
 zal=(); for k in ${(ok)aliases}; do zal+=("$k=${aliases[$k]}"); done
 [[ ${(j: :)zal} == "run-help=man which-command=whence" && -z ${(k)functions}${(k)galiases}${(k)saliases} ]] \
   || { echo "FAIL: a function or alias is defined before build.sh's first line (functions: ${(k)functions}; aliases: ${(j: :)zal}; global: ${(k)galiases}; suffix: ${(k)saliases})"; exit 1; }
+(( ${+dis_builtins} && ${+dis_reswords} && ${+dis_aliases} && ${+dis_galiases} && ${+dis_saliases} && ${+dis_functions} && ${+dis_patchars} )) \
+  || { echo "FAIL: zsh/parameter's tables of disabled builtins, reserved words, aliases, functions and pattern characters are not available"; exit 1; }
+[[ -z ${(k)dis_builtins}${(k)dis_reswords}${(k)dis_aliases}${(k)dis_galiases}${(k)dis_saliases}${(k)dis_functions}${(j::)dis_patchars} ]] \
+  || { echo "FAIL: a builtin, reserved word, alias, function or pattern character is disabled before build.sh's first line (builtins: ${(k)dis_builtins}; reserved words: ${(k)dis_reswords}; pattern characters: ${(j: :)dis_patchars})"; exit 1; }
 # Version 20 (brief §0.2): THE ENVIRONMENT IS A CLOSED LIST. Every program here reads variables of its own (perl
 # PERL5OPT, PERL5LIB and PERLIO, which would run planted code in every perl here, the tie's included; the dynamic
 # loader DYLD_INSERT_LIBRARIES; git GIT_*; coqc COQ* and OCAML*; and more), so the build re-executes itself once,
-# as `/usr/bin/env -i <PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB, those set> /bin/zsh -f build.sh
-# --env-clean`, and then requires its environment to hold those and what zsh sets itself (HOME, from the password
-# database, LOGNAME, OLDPWD, PWD, SHLVL) alone, HOME the password database's. PATH stays the caller's (the log
-# prints every program it finds); TMPDIR holds the build's temporary directory (printed).
+# as `/usr/bin/env -i /bin/zsh -f build.sh --env-clean <NAME=VALUE for PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and
+# PDFTEX_WEB, those set>`, exports each NAME=VALUE argument (no other is taken), and then requires its environment
+# to hold those and what zsh sets itself (HOME, from the password database, LOGNAME, OLDPWD, PWD, SHLVL) alone, HOME
+# the password database's. PATH stays the caller's (the log prints every program it finds); TMPDIR holds the build's
+# temporary directory (printed). Version 20, fix part (the design check's R20D-3): the NAME=VALUE words were env's
+# arguments before /bin/zsh, where env takes the first word without "=" as its command, so the token check, which
+# cannot see a variable's value, read `$ea` as env's command word; they are zsh's arguments now.
 ekeep=(PATH TMPDIR AI0C_GIT_DIR AI0C_REV PDFTEX_WEB)
 if [[ ${1:-} != --env-clean ]]; then
   ea=(); for k in $ekeep; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
-  exec /usr/bin/env -i $ea /bin/zsh -f ${0:a} --env-clean
+  exec /usr/bin/env -i /bin/zsh -f ${0:a} --env-clean $ea
   echo "FAIL: build.sh could not re-execute itself under /usr/bin/env -i"; exit 1
 fi
+shift
+for a in "$@"; do
+  k=${a%%=*}
+  [[ $a == *=* ]] && (( ${ekeep[(Ie)$k]} )) \
+    || { echo "FAIL: build.sh --env-clean takes NAME=VALUE arguments for ${ekeep[*]} alone, not $a: run build.sh without --env-clean"; exit 1; }
+  export "$a"
+done
 eown=(HOME LOGNAME OLDPWD PWD SHLVL)
 enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
 (( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own (${(o)ebad[*]}): run build.sh without --env-clean"; exit 1; }
@@ -354,14 +408,30 @@ sha256() {  # $1 = a file, or - for stdin
 }
 # Version 20 (brief §2): the TRUSTED items, each printed with its absolute path and its version (the threat model,
 # above); the tool line below the token check names every other program PATH finds for a command word here
-echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(o)enow}}: PATH=$PATH; HOME=$HOME, the password database's; TMPDIR=${TMPDIR:-(unset)}"
+echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}}: PATH=$PATH; HOME=$HOME, the password database's; TMPDIR=${TMPDIR:-(unset)}"
+# Version 20, fix part (the design check's R20D-5 LOW): each trusted program is printed as the file PATH finds (whence
+# -p), that file with every symbolic link resolved and its sha256, and perl's $^X and python3's sys.executable, the
+# programs' own reports, must be that same file (the same device and inode): a PATH wrapper that runs the real perl or
+# python3 reported the real one's path while PATH ran the wrapper [M: ~/.cache/lp-ai0c/v20/dcheck/build/pathx/;
+# ~/.cache/lp-ai0c/v20/fix/pathx/]. Nothing here compares a sha256 with anything: the reader compares these lines and
+# the tool lines with their own installation (the threat model: TRUSTED, printed)
+tsum() {  # $1 = an absolute path: it, the file it names with every symbolic link resolved, and that file's sha256
+  if [[ -f ${1:A} ]]; then print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}))"; else print -r -- "$1 (not a file)"; fi
+}
+pp=$(whence -p perl) || { echo "FAIL: PATH finds no perl"; exit 1; }
+yp=$(whence -p python3) || { echo "FAIL: PATH finds no python3"; exit 1; }
+gp=$(whence -p git) || { echo "FAIL: PATH finds no git"; exit 1; }
+perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[0] && $a[1] == $b[1]) ? 0 : 1)' -- $pp \
+  || { echo "FAIL: perl's own path, $(perl -e 'print $^X'), is not the file PATH finds for perl, $pp (a program PATH finds runs another perl)"; exit 1; }
+python3 -I -c 'import os, sys; a = os.stat(sys.executable); b = os.stat(sys.argv[1]); sys.exit(0 if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) else 1)' $yp \
+  || { echo "FAIL: python3's own path, $(python3 -I -c 'import sys; print(sys.executable)'), is not the file PATH finds for python3, $yp (a program PATH finds runs another python3)"; exit 1; }
 zp=$(ps -o comm= -p $$ 2>/dev/null)
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then ze="sha256 $(sha256 /etc/zshenv)"; else ze=absent; fi
-echo "trusted: zsh $ZSH_VERSION, ${zp:-?} (ps -o comm), started with -f; /etc/zshenv $ze; /usr/bin/env; the OS $(uname -srm), the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
-echo "trusted: perl $(perl -MDigest::SHA -e 'printf "%s %vd, Digest::SHA %s (%s)", $^X, $^V, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}')"
-echo "trusted: python3 $(python3 -I -c 'import sys; print(sys.executable, sys.version.split()[0])')"
+echo "trusted: zsh $ZSH_VERSION, $(tsum /bin/zsh), ${zp:-?} (ps -o comm), started with -f; /etc/zshenv $ze; /usr/bin/env $(tsum /usr/bin/env); the OS $(uname -srm), the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
+echo "trusted: perl $(tsum $pp), $(perl -MDigest::SHA -e 'printf "%vd, its own path %s (the same file), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}')"
+echo "trusted: python3 $(tsum $yp), $(python3 -I -c 'import sys; print(sys.version.split()[0] + ", its own path " + sys.executable + " (the same file)")')"
 gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
-echo "trusted: git $(whence -p git), $(gq --version), ${gbo[1]:-no SHA-1 line in git version --build-options}"
+echo "trusted: git $(tsum $gp), $(gq --version), ${gbo[1]:-no SHA-1 line in git version --build-options}"
 [[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
   || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
 H2=../../h2/coq
@@ -485,6 +555,29 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # executable's name in its value; a command another program runs from its arguments (xargs, find -exec, nice -n N,
 # env -S); and a literal command word naming a file the script made (a link to coqc). It guards build.sh's own
 # edits, not a build.sh written to evade it: build.sh is the certified commit's own code (the threat model).
+# Version 20, fix part (the design check of part 1, R20D-3 LOW): command positions the check did not recognize let a
+# built Coq name run without -q while it exited 0 [M: ~/.cache/lp-ai0c/v20/dcheck/build/qp/]: a leading redirection
+# (`2>&1 cmd`, `>out cmd`, `x=1 >out cmd`, `{ >&2 cmd }`: the `1` of `2>&1` was read as a command word), a function
+# whose body is a simple command (`f() cmd`, `TRAPEXIT() cmd`), exec and command with options or -- (`exec -a x cmd`,
+# `exec -c`, `exec -l`, `exec --`, `command --`), the parameter flag e (`${(e):-'$(cmd)'}`, which runs a string as
+# code), and env, nice and nohup with --, env -u NAME and env -i. Now: a redirection's operator (an fd number or
+# {name}, < > >> <> >& <& &> >| >! <<< << and their forms) and its target are skipped before a command word, the
+# target is no command word and an fd number before an operator no word; `name() ` (one or more names) opens command
+# position; exec (-c, -l, -a NAME, --), command (-p, -v, -V, --), builtin (--), nohup (--), nice (-n N, -N,
+# --adjustment=N, --) and env (-i, -, -0, -v, -u NAME, -P PATH, -C DIR, -S STRING, --, NAME=VALUE words), each also
+# named by a path (/usr/bin/env), open command position after their options, every reading of an option's argument
+# taken; env -S (a string run as a command line) and env -P (another path searched) are refused; a parameter flag group
+# holding e (read as zsh reads flags: g, I, j, s, Z, _ take one delimited argument, l and r up to three) and a glob
+# qualifier group holding e or + (a parenthesized group in code that ends a word and holds no |) are refused. So
+# build.sh's re-exec passes its NAME=VALUE words to zsh, not to env (above: env takes the first word without "=" as
+# its command, and the check cannot see `$ea`'s value). On every earlier probe set (version 18's 54, version 19's
+# audit's 106 and part 1's 88, review 19 closure's 25, version 20 part 1's 50) it misses none, on the design check's
+# 61 one, r113 (`trap 'cmd' EXIT`, a trap's string, which it still does not read), and on this part's 54 none, where
+# version 20, part 2's check missed 24 and 27 [M: ~/.cache/lp-ai0c/v20/fix/qc/probes.summary.txt]. What it still does
+# not see: a string the shell or another program runs as code (eval's, which it refuses, trap's, zsh -c's, a pipe into
+# zsh: it reads their values only for a Coq executable's name), and a command another program runs from its
+# arguments other than those above (xargs, find -exec, perl's exec, sudo, timeout: treerun runs the tree's programs
+# so, through perl).
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
 # qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints "W <word>" per distinct literal
@@ -494,17 +587,67 @@ use strict; use warnings;
 # built from pieces.
 my ($C, $K) = map { 'co' . 'q' . $_ } ('c', 'chk');
 my $X = qr/co[q](?:c|chk|top|idetop|worker|native|dep|workmgr)(?:\.(?:byte|opt))?/;
+# version 20, fix part (the design check of part 1, R20D-3 LOW): a word, its quotes kept; and each precommand modifier
+# or program that runs its arguments, with the words its options may take before the command (each reading of an
+# option's argument is taken: the word after the option and the word after its argument are both command positions)
+my $WD = qr/(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'";&|()<>])+/;
+my $AS = qr/['"]?[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s;&|()<>])*/;
+my %RUNOPT = (
+  'exec'    => qr/(?:\s+(?:-[cl]*a(?:\s+$WD|$WD)|-[cl]+|--))*/,   # zsh: -c, -l, -a argv0
+  'command' => qr/(?:\s+(?:-[pvV]+|--))*/,
+  'builtin' => qr/(?:\s+--)?/,
+  'nohup'   => qr/(?:\s+--)?/,
+  'nice'    => qr/(?:\s+(?:-n(?:\s+$WD|$WD)|-[0-9]+|--adjustment=$WD|--))*/,
+  'env'     => qr/(?:\s+(?:-[i0v]*[uPCS](?:\s+$WD|$WD)|-[i0v]+|-|--|$AS))*/,   # name=value words included
+);
 my $pre_ok; $pre_ok = sub {  # is the command position after this text (a line's start up to a word)?
   my $p = shift; $p =~ s/\s+\z//;
-  1 while $p =~ s/(?:\A|(?<=\s))[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"])*\s*\z//;
+  # version 20, fix part: a redirection's operator: its target comes next, no command word
+  return 0 if $p =~ /(?:[<>]|[<>]&|>\||>!|>&\||>&!|<<-)\z/;
+  # assignments and (version 20, fix part) whole redirections before the command word: an fd number or {name}, the
+  # operator, its target (`2>&1 cmd`, `>out cmd`, `x=1 >out cmd`, `{ >&2 cmd }`)
+  1 while $p =~ s/(?:\A|(?<=\s))[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=(?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"])*\s*\z//
+       || $p =~ s/(?:\A|(?<=[\s;&|(){}!]))(?:[0-9]+|\{[A-Za-z_][A-Za-z0-9_]*\})?(?:&>>|&>|>>&!|>>&\||>>&|>>!|>>\||>>|>&!|>&\||>&|<&|<<<|<<-|<<|<>|>!|>\||<|>)\s*$WD\s*\z//;
   $p =~ s/\s+\z//;
   return 1 if $p eq '' || $p =~ /[;&|({!]\z/;
+  # version 20, fix part: `name() command`, `name () command` and `n1 n2 () command` define functions whose body is
+  # that command (`TRAPEXIT() cmd` too), when the first name is in command position
+  return $pre_ok->(substr($p, 0, $-[0])) if $p =~ /(?:\A|(?<=\s))[^\s;&|(){}<>'"]+(?:\s+[^\s;&|(){}<>'"]+)*\s*\(\s*\)\z/;
   # a reserved word or precommand modifier that is itself in command position (version 20: also if, elif, while,
   # until, nocorrect, coproc and -; and the word must itself be in command position, so `echo nice x` is not)
-  return $pre_ok->(substr($p, 0, $-[1])) if $p =~ /(?:\A|(?<=\s))(do|then|else|if|elif|while|until|time|exec|command|builtin|noglob|nocorrect|nohup|nice|env|coproc|-)\z/;
+  return $pre_ok->(substr($p, 0, $-[1])) if $p =~ /(?:\A|(?<=\s))(do|then|else|if|elif|while|until|time|noglob|nocorrect|coproc|-)\z/;
+  # version 20, fix part: exec, command, builtin, nohup, nice and env with their options (and env's name=value words
+  # and --), each also named by a path (/usr/bin/env)
+  for my $r (sort keys %RUNOPT) {
+    return $pre_ok->(substr($p, 0, $-[1])) if $p =~ /(?:\A|(?<=\s))((?:[^\s;&|()<>'"]*\/)?\Q$r\E)$RUNOPT{$r}\z/;
+  }
   return 0;
 };
 my ($nc, $nk, $nm, @bad) = (0, 0, 0); my (%cw, $nnl, $ncw);
+# version 20, fix part (R20D-3): the parameter flag e runs the value's substitutions as code (`${(e):-'$(cmd)'}`); a
+# flag group is read as zsh reads it (g, I, j, s, Z and _ take one delimited argument, l and r up to three)
+my $flag_e = sub {   # ($text, $at): at $at a "${"; 1 if its flag group holds e, 2 if the group cannot be read, else 0
+  my ($s, $i) = @_; my $n = length $s;
+  return 0 unless substr($s, $i + 2, 1) eq '(';
+  my $q = $i + 3; my %cl = ('(' => ')', '[' => ']', '{' => '}', '<' => '>');
+  while ($q < $n) {
+    my $ch = substr($s, $q, 1);
+    return 0 if $ch eq ')';
+    return 1 if $ch eq 'e';
+    if ($ch =~ /[gIjlrsZ_]/) {
+      my $na = ($ch eq 'l' || $ch eq 'r') ? 3 : 1; $q++;
+      my $d = substr($s, $q, 1); return 2 if $d eq '';
+      my $c = $cl{$d} // $d;
+      for my $k (1 .. $na) {
+        last if $k > 1 && substr($s, $q, 1) ne $d;
+        my $e = index($s, $c, $q + 1); return 2 if $e < 0; $q = $e + 1;
+      }
+      next;
+    }
+    $q++;
+  }
+  return 2;
+};
 my @ALLOW = ();   # version 20: build.sh's variables that may name a command (none: every command is named literally)   # version 20: the literal command words; the allow-listed non-literal ones
 for my $f (@ARGV) {
   open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
@@ -573,7 +716,11 @@ for my $f (@ARGV) {
       if ($c eq '"') { $x[$i++] = 'q'; push @st, ['dq', 0]; next }
       if ($c eq '`') { push @bad, "$f: a backtick command substitution (not lexed here; write \$(...))"; $i++; next }
       if ($two eq '$(') { $x[$i + 1] = 'c'; $i += 2; push @st, ['par', 0]; next }
-      if ($two eq '${') { $x[$i + 1] = 'c'; $i += 2; push @st, ['brc', 0]; next }
+      if ($two eq '${') {
+        my $fe = $flag_e->($s, $i);
+        push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": " . ($fe == 1 ? "the parameter flag e (it runs the value's substitutions as code)" : "a parameter flag group not read here") if $fe;
+        $x[$i + 1] = 'c'; $i += 2; push @st, ['brc', 0]; next;
+      }
       if ($k ne 'brc' && $two eq '<<' && substr($s, $i, 3) ne '<<<') {
         pos($s) = $i;
         $s =~ /\G<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([A-Za-z0-9_]+))/gc or exit 2;
@@ -602,7 +749,11 @@ for my $f (@ARGV) {
       }
     }
     if ($two eq '$(') { $x[$i] = $x[$i + 1] = 'c'; $i += 2; push @st, ['par', 0]; next }
-    if ($two eq '${') { $x[$i + 1] = 'q'; $i += 2; push @st, ['dbr', 0]; next }
+    if ($two eq '${') {
+      my $fe = $flag_e->($s, $i);
+      push @bad, "$f:" . (1 + (() = substr($s, 0, $i) =~ /\n/g)) . ": " . ($fe == 1 ? "the parameter flag e (it runs the value's substitutions as code)" : "a parameter flag group not read here") if $fe;
+      $x[$i + 1] = 'q'; $i += 2; push @st, ['dbr', 0]; next;
+    }
     if ($k eq 'dq' && $c eq '"') { pop @st; $i++; next }
     if ($k eq 'dbr') {
       if ($c eq '"') { push @st, ['dq', 0] }
@@ -750,6 +901,20 @@ for my $f (@ARGV) {
       if ($c eq ')') { if ($ty =~ /[APL]/ && !--$cs[-1][1]) { my $g = $cs[-1][3]; pop @cs; $gclose[$j] = 1 if $g } next }
     }
   }
+  # version 20, fix part (R20D-3): a glob qualifier e or + runs code (`*(e:'cmd':)`, `*(+fn)`): a parenthesized group in
+  # code that ends a word (after a word character, not $( <( >( =( (( or a word-initial subshell or array), holds
+  # no | (an alternation) and holds e or +, is refused
+  for my $j (1 .. $n - 1) {
+    next unless $x[$j] eq 'c' && substr($sk, $j, 1) eq '(' && $ctx[$j] =~ /[TPKL]/;
+    next if substr($sk, $j - 1, 1) =~ /[\s;&|(!<>=\$\{]/;
+    my ($d, $e) = (0, -1);
+    for my $q ($j .. $n - 1) { next unless $x[$q] eq 'c'; my $ch = substr($sk, $q, 1); if ($ch eq '(') { $d++ } elsif ($ch eq ')') { unless (--$d) { $e = $q; last } } }
+    next if $e < 0;
+    next unless $e + 1 >= $n || substr($sk, $e + 1, 1) =~ /[\s;&|)<>]/;
+    my $in = substr($sk, $j + 1, $e - $j - 1);
+    next if $in =~ /\|/;
+    push @bad, "$f:" . $lnof->($j) . ": a glob qualifier e or + (it runs code): (" . substr($in, 0, 40) . ")" if $in =~ /[e+]/;
+  }
   my $lit = sub {   # the word's value once quotes and backslashes are removed, or undef if it holds an expansion
     my $w = shift; my ($v, $k, $L) = ('', 0, length $w);
     while ($k < $L) {
@@ -779,6 +944,7 @@ for my $f (@ARGV) {
     my $l = $j; $j++ while $j < $n && !$sep->($j);
     next unless $ctx[$l] =~ /[TPK]/;
     my $word = substr($sk, $l, $j - $l);
+    next if $word =~ /\A(?:[0-9]+|\{[A-Za-z_][A-Za-z0-9_]*\})\z/ && $j < $n && substr($sk, $j, 1) =~ /[<>]/;   # version 20, fix part: an fd number
     my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0; $bol = $copen[$l] if $copen[$l] > $bol; my $pre = substr($sk, $bol, $l - $bol);
     my $pe = $l - 1; $pe-- while $pe >= $bol && substr($sk, $pe, 1) =~ /\s/;
     my $cmdpos = $pre_ok->($pre) || ($ctx[$l] eq 'K' && $pre =~ /\)\s*\z/) || ($pe >= $bol && $gclose[$pe]) || $pre =~ /(?:\A|\s)repeat\s+\S+\s*\z/;
@@ -794,7 +960,14 @@ for my $f (@ARGV) {
     if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey)\z/) {
       push @bad, "$f:" . $lnof->($l) . ": a command that changes what a later command word runs, or runs a string as code ($v): not used here"; next;
     }
-    if (defined $v) { $ncw++; $cw{$v} = 1; next }
+    if (defined $v && $v =~ m{(?:\A|/)env\z}) {   # version 20, fix part: env -S runs a string as a command line, env -P searches another path
+      my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
+      for my $o (split ' ', $rest) {
+        last if $o eq '--' || ($o !~ /\A-/ && $o !~ /=/);
+        if ($o =~ /\A-[^-=]*[SP]/) { push @bad, "$f:" . $lnof->($l) . ": env -S or -P (a string run as a command line, or another path searched for the command): not used here"; last }
+      }
+    }
+    if (defined $v) { $ncw++; $cw{$v} = 1 unless $v =~ /\A-/; next }   # (version 20, fix part: an option word after a runner is no program)
     my ($nm) = $word =~ /\A"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?\z/;
     if (defined $nm && grep { $_ eq $nm } @ALLOW) { push @nonlit, $word; next }
     push @bad, "$f:" . $lnof->($l) . ": a word in command position that is not a literal (an expansion, a substitution or a pattern: only a literal word, or a plain \$NAME on the allow-list, may name a command): $word";
@@ -851,6 +1024,8 @@ tl=(); for w in ${(u)qw} rm; do
   if [[ $w == */* ]]; then tl+=("$w=${w:a}"); elif [[ $(whence -w -- $w) == *": command" ]]; then tl+=("$w=$(whence -p -- $w)"); fi
 done
 echo "tool: every program PATH finds for a literal command word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (a string): ${#tl} programs (the other words are zsh's builtins, reserved words or functions): ${tl[*]}"
+# version 20, fix part (R20D-5): each, with the file it names resolved and its sha256 (TRUSTED, printed; nothing compares them)
+for x in $tl; do echo "tool: ${x%%=*} $(tsum ${x#*=})"; done
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
@@ -921,7 +1096,8 @@ use strict; use warnings; use Digest::SHA ();
 # --no-filters --literally over the same bytes must agree: git's SHA-1, SHA1_DC where git is built with it, refuses a
 # known collision attack's blocks); the commit's tree line and every tree's entries are parsed here from those bytes
 # (git's tree format, "<mode> <name>\0<20-byte id>": the modes 100644, 100755, 120000, 160000 and 40000 only, names
-# neither empty, ".", "..", ".git" nor holding "/", sorted as git sorts them, none twice). A spec is d:<path> (a
+# neither empty, ".", "..", ".git" nor holding "/" or (version 20, fix part: the design check's R20D-1) a control
+# character, a byte below 0x20 or 0x7f, sorted as git sorts them, none twice). A spec is d:<path> (a
 # directory: every tree under it read, every entry listed), f:<path> (a file: its entry), x:<path> (a file whose
 # blob is read, re-hashed and written to <copy dir>/<path>) or D:<path> (a directory whose every blob is so
 # written). Prints "W <label> <commit> <root tree>", "T <tree id> <path>" per tree read, "B <blob id> <path>" per
@@ -970,6 +1146,11 @@ sub tree {   # ($id, $path): the tree's entries [mode, name, id], each tree re-h
       or refuse("the tree $tid ($label, $w) is not in git's tree format at byte $at (a mode other than 100644, 100755, 120000, 160000 or 40000, an empty name or one holding /, or no NUL)");
     my ($m, $n, $id) = ($1, $2, unpack('H*', $3)); $at = pos($b);
     ($n ne '.' && $n ne '..' && lc($n) ne '.git') or refuse("the tree $tid ($label, $w) holds the name '$n'");
+    # version 20, fix part (the design check's R20D-1 MEDIUM): walk.txt, the digest's text, and the walk's "T" and "E"
+    # lines hold one record per line, so a name holding a new-line character (or any control character) could read as
+    # two records: a commit whose tree held "NOTE.md\n100644 blob <id>\t<path>/Proofs.v" printed the digest of a copy
+    # whose Proofs.v was not its blob
+    if ($n =~ /[\x00-\x1f\x7f]/) { (my $e = $n) =~ s/([\x00-\x1f\x7f\\])/sprintf('\\x%02x', ord $1)/ge; refuse("the tree $tid ($label, $w) holds a name with a control character (a byte below 0x20, or 0x7f): '$e'") }
     my $k = $m eq '40000' ? "$n/" : $n;
     (!$nm{$n}++ && (!defined $prev || ($prev cmp $k) < 0)) or refuse("the tree $tid ($label, $w): its entries are not in git's order, or a name repeats ($n)");
     $prev = $k; push @e, [$m, $n, $id];
@@ -1285,6 +1466,14 @@ fi
 # them (version 19 compared them with git diff in a checkout, the working tree, and git diff-tree in a copy, both of
 # which trusted git's reading of the trees and ran core.fsmonitor's program)
 HA=(); [[ $gmode == given ]] && HA=($GA)
+# version 20, fix part (the design check's R20D-2 LOW): the id of the one tree a walk read at EXACTLY that path, from
+# its "T <id> <path>" lines (version 20, part 2 matched the pattern "T * <path>" on new-line-split lines, which a
+# name holding a new-line character fooled; walk.pl now refuses such a name, and the path is compared whole)
+treeat() {  # $1 = a walk's out.txt, $2 = a path
+  local l ids=()
+  for l in ${(f)"$(<$1)"}; do [[ ${l[1,2]} == "T " && ${l[43]} == " " && ${l[44,-1]} == "$2" ]] && ids+=(${l[3,42]}); done
+  (( ${#ids} == 1 )) && print -r -- ${ids[1]}
+}
 if gq $HA cat-file -e "$H2REV^{commit}" 2>/dev/null; then
   if [[ $gmode == given ]]; then echo "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
   else echo "git: the repository that sees $H2REV here is $(gq rev-parse --show-toplevel 2>&1) (git rev-parse --show-toplevel)"; fi
@@ -1295,9 +1484,9 @@ if gq $HA cat-file -e "$H2REV^{commit}" 2>/dev/null; then
   cmp -s $tmpd/h2.git h2.sha256 \
     || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq (its three blobs, re-hashed in perl)"; exit 1; }
   tn=(${=tien[H2REV]})
-  h2t=${${(M)${(f)"$(<$tmpd/w.h2/out.txt)"}:#T * $PH}#T }; h2t=${h2t%% *}
+  h2t=$(treeat $tmpd/w.h2/out.txt $PH)
   if [[ $gmode != none ]]; then
-    rvt=${${(M)${(f)"$(<$tmpd/w.rev/out.txt)"}:#T * $PH}#T }; rvt=${rvt%% *}
+    rvt=$(treeat $tmpd/w.rev/out.txt $PH)
     [[ ${#h2t} == 40 && $rvt == $h2t ]] \
       || { echo "FAIL: $REV's h2/coq is the tree ${rvt:-?}, $H2REV's is ${h2t:-?} (both re-hashed in perl): not the same"; exit 1; }
     echo "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; $REV's h2/coq is $H2REV's: the same tree object $h2t in both walks"

@@ -381,6 +381,7 @@ AI0c.Sentinels.CR2
 AI0c.Sentinels.CR2la
 AI0c.Sentinels.DesignRequirementsW
 AI0c.Sentinels.Eao
+AI0c.Sentinels.Eao2
 AI0c.Sentinels.Ec
 AI0c.Sentinels.Ec2
 AI0c.Sentinels.Ecm
@@ -417,6 +418,7 @@ AI0c.Sentinels.Khl
 AI0c.Sentinels.Khv
 AI0c.Sentinels.Khx
 AI0c.Sentinels.Kj
+AI0c.Sentinels.Kjk
 AI0c.Sentinels.Kjl
 AI0c.Sentinels.Kk
 AI0c.Sentinels.Kk14
@@ -453,6 +455,7 @@ AI0c.Sentinels.PageSplit11
 AI0c.Sentinels.R2j
 AI0c.Sentinels.R2jla
 AI0c.Sentinels.Rao
+AI0c.Sentinels.Rao2
 AI0c.Sentinels.Rb
 AI0c.Sentinels.Rc
 AI0c.Sentinels.Rc2
@@ -463,6 +466,7 @@ AI0c.Sentinels.Rgk
 AI0c.Sentinels.Rh
 AI0c.Sentinels.Rhl
 AI0c.Sentinels.Rj
+AI0c.Sentinels.Rjk
 AI0c.Sentinels.Rjl
 AI0c.Sentinels.Rk
 AI0c.Sentinels.Rkc
@@ -488,6 +492,8 @@ AI0c.Sentinels.ai0c_killW_stmt
 AI0c.Sentinels.ai0c_kill_stmt11
 AI0c.Sentinels.ai0c_passW_stmt
 AI0c.Sentinels.ai0c_pass_stmt11
+AI0c.Sentinels.ao2_cont
+AI0c.Sentinels.ao2_pout
 AI0c.Sentinels.ao_cont
 AI0c.Sentinels.ao_halt
 AI0c.Sentinels.ao_hout
@@ -581,6 +587,8 @@ AI0c.Sentinels.lp_pout
 AI0c.Sentinels.lp_ret
 AI0c.Sentinels.lp_tagf
 AI0c.Sentinels.lstep
+AI0c.Sentinels.oao2A
+AI0c.Sentinels.oao2B
 AI0c.Sentinels.oaoA
 AI0c.Sentinels.oaoB
 AI0c.Sentinels.obs_wide
@@ -620,6 +628,7 @@ AI0c.Sentinels.rg_pout
 AI0c.Sentinels.rg_ret
 AI0c.Sentinels.rgl_cont
 AI0c.Sentinels.rgl_pout
+AI0c.Sentinels.rjk_dout
 AI0c.Sentinels.room_fle_msg
 AI0c.Sentinels.room_msg
 AI0c.Sentinels.room_nldot_msg

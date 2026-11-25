@@ -609,8 +609,15 @@ Definition FaithfulEngine (E : Engine) (O : Observation) (W : World) (inst : Ins
    -file-line-error (one of 15c59737's _oracle.py GRADED_FLAGS, l.655) or the installation's
    file_line_error_style sets; print_file_line prints "<file>:<line>: " where a named source file is open and
    print_nl("! ") only where none is (tex.ch l.4655-4669). So print_err has exactly those two forms, and under
-   the second first_error_block returns no line, or a '!' line that is no error's, even where nothing
-   precedes the error. Measured [M: ~/.cache/lp-ai0c/v20/coq/tex/fle/, plain pdftex -interaction=nonstopmode
+   the second, for an error print_err prints, first_error_block returns no line, or a '!' line that is no
+   error's, even where nothing precedes the error. Two other sites print an error's own line with a '!' first
+   under either form (version 20, fix part; the design check of part 2, R20D-4): pdftex_fail's "!pdfTeX error: "
+   (pdftexdir/utils.c l.231) and pdftex.web l.19473's print_nl("! ") before pdf_error's "ext5" [M:
+   ~/.cache/lp-ai0c/v20/fix/tex/fail/, -file-line-error, rc 1 each: img.tex (\pdfximage of a file that is not
+   a PNG), img.log l.8 "!pdfTeX error: pdftex (file ./bad.png): libpng: internal error"; obj.tex
+   (\immediate\pdfobj file {nonexist.txt}), obj.log l.8 "! nonexist.txt not found.", l.9 "./obj.tex:2: pdfTeX
+   error (ext5): ..."; first_error_block returns each error's own line, feb.txt]. Measured [M:
+   ~/.cache/lp-ai0c/v20/coq/tex/fle/, plain pdftex -interaction=nonstopmode
    -halt-on-error -file-line-error, rc 1 each; feb.txt, 15c59737's first_error_block run on each log]: fle.tex
    (hello, \undefinedcs, \bye): no line of fle.log starts with '!' (l.8 "./fle.tex:2: Undefined control
    sequence.", l.17 the fatal-error line with the same prefix), and first_error_block returns ''; nobye.tex

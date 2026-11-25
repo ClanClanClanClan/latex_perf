@@ -54,7 +54,16 @@
 # startup file before it (version 19's `#!/bin/zsh` ran ~/.zshenv here, which could define a function coqc); a
 # zsh that read its startup files is refused where it left rcs set (a belt: a startup file that ran can unset it;
 # version 20, fix part, the design check's R20D-4); the environment is build.sh's (env -i).
+# Version 21 (brief §0.1; review 20, R20T-1 MEDIUM): every lookup path's elements absolute, as build.sh requires (a
+# belt: build.sh runs this file with its own PATH, refused there if one element is not absolute): PATH, fpath and
+# module_path before any program PATH finds runs, and cdpath emptied; every coqc call names its directories by
+# absolute paths (-Q $PSD PS -Q $PWD AI0c; version 20 passed -Q . AI0c), and coqc's working directory, which coqc puts
+# on its load path too, is always a directory made under mktemp -d's
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
+for lk in path fpath module_path; do
+  for e in "${(@P)lk}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: $lk holds the element '$e', not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
+done
+cdpath=()
 set -u
 here=${0:a:h}
 PSD=${1:-}
@@ -64,11 +73,13 @@ DECL=${2:-}
 [[ -n $DECL && $DECL == /* && -f $DECL ]] \
   || { echo "FAIL: mutants.sh takes build.sh's decl.pl as its second argument (an absolute path)"; exit 1; }
 cd $here/..
+[[ $HOME == /* ]] || { echo "FAIL: mutants.sh: HOME is not an absolute path"; exit 1; }
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
+[[ $tmp == /* && -d $tmp && ! -L $tmp ]] || { echo "FAIL: mutants.sh: mktemp -d's directory $tmp is not an absolute path to a directory (not a link)"; exit 1; }
 fail=0
-cq() { coqc -q -Q $PSD PS -Q . AI0c "$@"; }
+cq() { coqc -q -Q $PSD PS -Q $PWD AI0c "$@"; }
 cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile wrote ./AI0c.vo
   : > $tmp/before || return 1
   cq AI0c.v || return 1

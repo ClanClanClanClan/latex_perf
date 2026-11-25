@@ -1,7 +1,7 @@
 #!/bin/zsh -f
 # Build AI-0c part 1 with the spike's pinned Coq (8.18.0, opam switch l0-testing) against
 # (Run it as ./build.sh or zsh -f ./build.sh. What ALL OK certifies, and under which threat model: the version 20
-# block at the end of this header; the earlier versions' blocks are their history.)
+# and version 21 blocks at the end of this header; the earlier versions' blocks are their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -197,38 +197,89 @@
 #   ADVERSARY MAY CONTROL: every file of the copy or the checkout (bytes, mode, symbolic and hard links, extra
 #     files); the index and the working tree against HEAD; git attributes; git config (system, global, repository,
 #     worktree, included, environment); replace refs, grafts, alternates and every byte of the object store; every
-#     environment variable (HOME, XDG_*, ZDOTDIR, COQ*, OCAML*, GIT_*, PERL*, PYTHON*, DYLD_*, PATH beyond the
-#     programs the log prints, and any other); rc files; the current directory.
+#     environment variable (HOME, XDG_*, ZDOTDIR, COQ*, OCAML*, GIT_*, PERL*, PYTHON*, DYLD_*, TMPDIR, FPATH, CDPATH,
+#     PATH beyond the programs the log prints, and any other: version 21, a PATH with an element that is not an
+#     absolute path is refused); rc files; the current directory, and every directory a relative lookup element
+#     would name from it (version 21: none is read).
 #   TRUSTED, NOT CHECKED (the log prints each with its absolute path and its version or sha256): the OS and its file
-#     system, with no process but the build's own writing to the build's files while it runs; /bin/zsh, started with
+#     system, with no process but the build's own writing, while it runs, to the build's files, the copy, or any
+#     directory a lookup path names (version 21: PATH's, fpath's, module_path's, perl's @INC, python3's sys.path, git's
+#     exec-path, findlib.conf's path and destdir, the -Q directories, the per-user temporary directory: the lookup
+#     inventory below); /bin/zsh, started with
 #     -f, and /etc/zshenv, which zsh reads before any line here (what it did is outside every check below: `zsh
 #     build.sh`, which reads the startup files, is outside the model, and the startup refusals below are belts);
 #     /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal command
 #     word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the "tool" lines, which the token
 #     check's list of command words feeds); each of these programs as PATH finds it, printed with the file it resolves
 #     to and that file's sha256 (version 20, fix part: the design check's R20D-5; perl's and python3's own reports of
-#     their path must be that file), which nothing compares: the reader compares the trusted and tool lines with their
-#     own installation; the opam switch's coqc and coqchk and Coq's standard
+#     their path must be that file), which nothing compares: the printed absolute programs ARE the reader's
+#     installation, and the reader compares the trusted and tool lines with it (version 21, review 20's R20T-1: the
+#     program printed is the program run because every PATH element is absolute, refused otherwise before any PATH
+#     program runs, so a command word names the same file from every directory the build runs a command in; a
+#     script's interpreter, its #! line, is printed with it); the opam switch's coqc and coqchk and Coq's standard
 #     library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
 #     LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
 #     would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
 #     git's SHA1_DC detects (a belt, below); SHA-256's (the manifest's sha256 lines and its digest). An attack that
 #     needs one of these capabilities is a question of this model, not a fault of the build.
-# What each check defeats (check: the adversary's capability it defeats [rows, ~/.cache/lp-ai0c/v20/build/plants/
-# for version 20's, earlier versions' as NOTE.md §7 cites them]):
-#   env -i (the build re-executes itself with PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone; zsh sets
-#     HOME from the password database): every environment variable, a program-steering one of any name included
-#     (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
+# What each check defeats (check: the adversary's capability it defeats [rows: ~/.cache/lp-ai0c/v21/build/plants/ for
+# version 21's, ~/.cache/lp-ai0c/v20/build/plants/ for version 20's, earlier versions' as NOTE.md §7 cites them]).
+# Version 21 (review 20, R20T-3 = R20C-3 LOW: version 20's table had no row for the listing check, which is what refused
+# D and D3, cited D and D3 under two checks they never reach, and had no row for the mode checks): each row has an id
+# [Knn], and ~/.cache/lp-ai0c/v21/build/failsites.py lists every FAIL site of this file's code and maps it to one id; the
+# table must name exactly the ids the sites map to, each with at least one site, except K16, a setting with no FAIL
+# site of its own (its output: ~/.cache/lp-ai0c/v21/build/failsites.txt):
+#   [K01] env -i (the build re-executes itself with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, version 21: no
+#     TMPDIR; zsh sets HOME from the password database): every environment variable, a program-steering one of any name
+#     included (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
 #     COQ*, OCAML*) [cfgco and cfggiven: PERL5OPT=-MPlant, PERL5LIB, GIT_TRACE, the sinks empty; envperl19: version
-#     19's build ran the planted module in its perl calls];
-#   zsh -f (the first line): rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [cfggiven: ./build.sh under a ZDOTDIR whose
+#     19's build ran the planted module in its perl calls; version 21's relenv: PERL5LIB, PERLLIB, PERL5OPT, PYTHONPATH,
+#     PYTHONSTARTUP, FPATH, CDPATH, MODULE_PATH, COQPATH, OCAMLPATH, OCAMLFIND_CONF, GIT_EXEC_PATH and TMPDIR, each a
+#     RELATIVE path naming a planted directory, dropped, every sink empty];
+#   [K02] zsh -f (the first line): rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [cfggiven: ./build.sh under a ZDOTDIR whose
 #     .zshenv writes a sentinel, the sentinel empty; ~/.cache/lp-ai0c/v20/fix/zd/ fflag: the same, the .zshenv
 #     also disabling exec]; the rcs refusal, the function and alias refusal and (version 20, fix part, R20D-4) the
 #     disabled-table refusal: BELTS against a zsh that read its startup files (outside the model: a startup file that
 #     ran can switch each off) [zdot-zsh: `zsh build.sh` refused at the first line; zd/ rcs refused at the rcs check,
 #     disable (`unsetopt rcs; disable exec`) refused at the disabled-table check, unset (`unsetopt rcs`) PASSED: the
 #     LIMIT];
-#   THE TIE (perl's walk, below): the object store, replace refs, grafts, alternates, a promisor's objects and
+#   [K03] (version 21, brief §0.1; review 20, R20T-1 MEDIUM) every lookup path's elements absolute (the lookup
+#     inventory below): PATH, fpath and module_path before any program PATH finds runs (module_path before zsh loads its
+#     first module) and PATH again after the switch's bin/ is prepended, perl's @INC, python3 -I's sys.path, git's
+#     exec-path, findlib.conf's path and destdir (and no findlib.conf.d), mktemp -d's directory, a tool's #! interpreter
+#     (an absolute path, printed with the tool): a directory that depends on the current directory [relpath: review
+#     20's plant, its relative element naming nothing from the build directory and its perl from $tmpd/blank: refused at
+#     the PATH check, its sink EMPTY; on 5d2723b5 ALL OK with a Proofs.vo compiled from bytes that are not the
+#     commit's blob; relempty (an empty element: "::", a leading and a trailing ":"), reldot ("."): refused, their
+#     sinks empty; on 5d2723b5 ALL OK, the caller's directory's perl run; the other lookups have no channel past env -i
+#     and zsh: relenv (K01)];
+#   [K04] HOME the password database's, an absolute path (a belt: env -i passes no HOME and zsh sets it from that
+#     database) [R: no row];
+#   [K05] (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and
+#     python3's sys.executable are the file PATH finds (the same device and inode): a PATH wrapper that runs the real
+#     perl or python3, which the programs' own reports named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/:
+#     a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted];
+#   [K06] (version 20, fix part: the design check's R20D-6) PATH's coqc and coqchk the switch's bin/ (whence -p), each
+#     version 8.18.0 with -where the switch's lib/coq; no coq_environment.txt beside either, COQCORELIB the switch's
+#     lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT no: a Coq that PATH or its own files redirect [envtxt; the bin and
+#     -where checks: no row of their own, [R]];
+#   [K07] the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own
+#     code, not a defence against a malicious C; version 21: every name test ignores case, a Coq executable's name
+#     spelled through a backslash or an inner quote is refused anywhere in code, a trap's string must be the EXIT
+#     traps' `rm -rf $tmpd` or `rm -rf $tmp`) [qb1-qb3, qhole, version 21's qcase (review 20's plant: a build.sh line
+#     `COQC Rc.v` under a HOME whose .coqrc writes a file: refused at the token check, the rc file not read); the probe
+#     sets, every earlier one (496 probes): ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt];
+#   [K08] (version 21, brief §0.2; review 20, R20C-1 LOW) every literal command word judged by the file a path search
+#     finds for it, by device and inode and by sha256, against the switch's Coq executables: a Coq executable run under
+#     another name (case folding, a hard or symbolic link, a copy) [qcaseL2: qcase with the token check's case-folded
+#     test removed, refused here; qlink: a PATH directory whose mycc is a symbolic link to the switch's coqc and a
+#     build.sh line `mycc -q Rc.v`, refused here];
+#   [K09] -q, the empty XDG directories and the rc test: Coq's rc files [rcq];
+#   [K10] (version 21, R20T-3: a row the table lacked) the mode checks: AI0C_GIT_DIR or AI0C_REV set in a checkout,
+#     AI0C_GIT_DIR not a directory's absolute path, AI0C_REV not a full 40-hex id, AI0C_GIT_DIR holding no such commit,
+#     a checkout with no HEAD commit: a copy or a checkout tied to a commit other than the one the log names [modeco,
+#     modedir, modehex, modenone];
+#   [K11] THE TIE (perl's walk, below): the object store, replace refs, grafts, alternates, a promisor's objects and
 #     every git read path: every object from the named commit down to each file the build reads is re-hashed in
 #     perl and the walk is perl's [gforge, gforgeco, gforgedeep, gforgeh2, gforgeorev, gforgeblobh2, gforgecommit,
 #     gforgeroot; readerforge for the reader's protocol; gforgeblob, a forged blob the build reads from disk, is
@@ -238,20 +289,25 @@
 #     refused by the reader's digest mode (version 20, part 1's reader printed the digest of a copy whose Proofs.v is
 #     no blob of C) and by the tie in given mode; gnlh2: the check's C2, a T line for h2/coq forged by such a name,
 #     refused by the tie; ~/.cache/lp-ai0c/v20/fix/rows/]; h2/coq's tree is read at its exact path (treeat); git
-#     hash-object over the same bytes, SHA1_DC where git is
-#     built with it: a known SHA-1 collision attack's blocks (a belt); git ls-tree -r -z equal to perl's walk (a belt);
-#   the manifest compared with the walk: the copy's or checkout's bytes and modes, a file missing or extra, the index
-#     and the working tree, an attribute that rewrites bytes (export-subst, ident, eol, text, filter,
+#     hash-object over the same bytes, SHA1_DC where git is built with it: a known SHA-1 collision attack's blocks (a
+#     belt); git ls-tree -r -z equal to perl's walk (a belt);
+#   [K12] no symbolic link: a link among the files read or the directories that hold them [sym, gsym, symdir, symh2];
+#   [K13] (version 21, R20T-3 = R20C-3: a row the table lacked) the listing check: in a checkout the files HEAD's tree
+#     holds in this directory, in a copy the files this directory holds, exactly SRCLIST's and DOCLIST's, each source
+#     present: an extra, stale or committed file, or a listed one missing [D (review 17's: a copy holding version 17's
+#     compiled files) and D3 (a committed Proofs.vo): "here, not listed by the build (SRCLIST or DOCLIST): Proofs.vo";
+#     gD3, aExtraFile, gTrackedUnlisted];
+#   [K14] the manifest compared with the walk: the copy's or checkout's bytes and modes, a file missing or extra, the
+#     index and the working tree, an attribute that rewrites bytes (export-subst, ident, eol, text, filter,
 #     working-tree-encoding) [version 19's gsub, gsubcomment, gident, geol, gdirty, gstaged, wrongrev, ghard, gD];
-#   no symbolic link: a link among the files read or the directories that hold them [sym, gsym, symdir, symh2];
-#   git check-attr -a (a belt): an attribute on a file the build reads, named [gattr, gident];
-#   git's configuration (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, -c core.fsmonitor=false on every git
-#     command, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat, and no git command that applies a filter, a textconv or a diff):
-#     a repository config that makes a git command run a program or change its output [gcfgfsmon, gcfgtextconv,
-#     gcfgfilter and gcfgquote: core.fsmonitor, a textconv and a filter driver (each a sink program) and
-#     core.quotePath=false, in the builds cfgco (a checkout) and cfggiven (AI0C_GIT_DIR), ALL OK, the sinks empty;
-#     gcfglazy: a promisor remote's upload-pack, refused, its sink empty; and the design check of part 1's build C, on
-#     373f8319, whose git commands and git environment this commit keeps (~/.cache/lp-ai0c/v20/dcheck/build/
+#   [K15] git check-attr -a (a belt): an attribute on a file the build reads, named [gattr, gident];
+#   [K16] git's configuration, a setting with no FAIL site of its own (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null,
+#     -c core.fsmonitor=false on every git command, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat, and no git command that applies
+#     a filter, a textconv or a diff): a repository config that makes a git command run a program or change its output
+#     [gcfgfsmon, gcfgtextconv, gcfgfilter and gcfgquote: core.fsmonitor, a textconv and a filter driver (each a sink
+#     program) and core.quotePath=false, in the builds cfgco (a checkout) and cfggiven (AI0C_GIT_DIR), ALL OK, the sinks
+#     empty; gcfglazy: a promisor remote's upload-pack, refused, its sink empty; and the design check of part 1's build
+#     C, on 373f8319, whose git commands and git environment this commit keeps (~/.cache/lp-ai0c/v20/dcheck/build/
 #     build-C.typescript: checkout mode under a pty, the repository's config setting every hook and hook.<n>.command,
 #     pager.<cmd> and core.pager, core.fsmonitor through include and includeIf, credential, ssh, askpass, gpg, editor
 #     and diff.external programs, alternateRefsCommand, upload-pack hooks, a promisor remote's upload-pack, trace2
@@ -259,28 +315,24 @@
 #     core.attributesFile and a hostile environment: ALL OK on the genuine blobs, every sink empty)]; after the tie no
 #     config can make the build accept bytes that are not C's: it can only make a git command fail, or run a program,
 #     which these exclude for every git command run here;
-#   the fresh directory, cpok, bytesok and the end re-hash: a file changed after it was hashed, a stale or committed
-#     .vo [D, D3; version 19's xswap];
-#   treerun's process groups: a tree program's daemon [xdaemon];
-#   the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
-#   the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own
-#     code, not a defence against a malicious C) [qb1-qb3, qhole; the probe sets: ~/.cache/lp-ai0c/v20/fix/qc/
-#     probes.summary.txt];
-#   (version 20, fix part: the design check's R20D-5) perl's $^X and python3's sys.executable the file PATH finds
-#     (the same device and inode): a PATH wrapper that runs the real perl or python3, which the programs' own reports
-#     named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/: a wrapper perl and a wrapper python3
-#     refused, a symbolic link to perl accepted];
-#   (version 20, fix part: the design check's R20D-6, rows the table lacked) PATH's coqc and coqchk the switch's bin/
-#     (whence -p), each version 8.18.0 with -where the switch's lib/coq: a Coq that PATH or its own files redirect
-#     [the -where and bin checks: no row of their own, [R] here; with no coq_environment.txt beside either,
-#     COQCORELIB the switch's lib/coq-core and COQ_NATIVE_COMPILER_DEFAULT no: envtxt]; HOME the password database's
-#     (a belt: env -i passes no HOME and zsh sets it from that database); stage 4a's Locate Library, every AI0c
-#     library the fresh directory's file and every PS one the fresh PS directory's: a library loaded from another
-#     directory, a stale or committed .vo [D, D3];
-#   -q, the empty XDG directories and the rc test: Coq's rc files [rcq]; no coq_environment.txt, COQCORELIB, native:
-#     the switch's environment file [envtxt];
-#   the provenance checks (h2.sha256 against H2REV's blobs, H2REV's h2/coq tree, the oracle excerpt against OREV's
-#     blob before anything runs it): a copy of h2/coq or of the oracle that is not the named commits' [xswap, noh2].
+#   [K17] the fresh directories, cpok, bytesok and the end re-hash: a file changed after it was hashed (bytesok, cpok)
+#     [version 19's xswap], a compile whose output went elsewhere or a file a compile wrote into a fresh directory (each
+#     .vo present and newer than the build's start, each fresh directory exactly the sources and their compiled forms),
+#     a file the build left here (the end) [R: no row reaches these .vo and listing checks on their own, since the
+#     source belts (K19) refuse every Cd, Redirect and Extraction plant first, and D's and D3's stale or committed
+#     Proofs.vo are refused by the listing check (K13); version 20 cited D and D3 here];
+#   [K18] treerun's process groups: a tree program's daemon [xdaemon];
+#   [K19] the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
+#   [K20] the provenance checks (h2.sha256 the pin of the PS copies, h2.sha256 against H2REV's blobs, H2REV's h2/coq tree,
+#     the oracle excerpt against OREV's blob before anything runs it): a copy of h2/coq or of the oracle that is not the
+#     named commits' [xswap, noh2];
+#   [K21] stage 4a's Print Libraries and Locate Library: every library loaded with the statements' is AI0c's, PS's or
+#     Coq's, every AI0c library the fresh directory's file and every PS one the fresh PS directory's: a library loaded
+#     from another directory [R: no row reaches it; version 20 cited D and D3 here, which the listing check (K13)
+#     refuses first];
+#   [K22] the statement checks (stages 0-4, the mutants, LoopTable.v, twin/'s files, errcite, CapErr's bytes): what ALL
+#     OK says about C's sources (they compile, every cited theorem bound and pinned, the statements reach no unpinned
+#     name, the audit's assumptions Coq's primitives), not a capability of the adversary's list [NOTE.md §7's rows].
 # THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
 # every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
 # <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
@@ -303,7 +355,65 @@
 # files from running, and `zsh build.sh` is outside the threat model (TRUSTED: /bin/zsh started with -f). They also
 # refuse a disabled builtin, reserved word, alias, function or pattern character (zsh/parameter's dis_ tables) [M:
 # ~/.cache/lp-ai0c/v20/fix/zd/].
+# Version 21 (brief §0.1, §0.2, §1; review 20: R20T-1 MEDIUM, R20T-2, R20T-3, R20T-4, R20C-1, R20C-3, R20C-4 LOW).
+# Versions 17-20 each met a new case of a class; review 20's MEDIUM is a NAME LOOKUP whose result depends on the current
+# directory (a relative PATH element: R20T-1). Version 21 closes the class: EVERY NAME THE BUILD LOOKS UP RESOLVES TO THE
+# FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY. THE LOOKUP INVENTORY, every lookup by name that build.sh,
+# mutants/mutants.sh, gen_loop_table.py, the perl and python helpers here and the reader's protocol make (lookup: who
+# looks up; its path elements, as the log prints them; how it is closed [rows, ~/.cache/lp-ai0c/v21/build/plants/];
+# the same table: ~/.cache/lp-ai0c/v21/build/lookups.txt):
+#   L1 a command word (zsh's search, its hash table and whence -p; perl's exec, system and open '-|', which walk.pl's git
+#     and treerun's programs use; the programs git itself runs): build.sh, mutants.sh, walk.pl, treerun, the reader;
+#     PATH (the env line; the reader's first line): every element absolute, an empty element, "." or a relative one
+#     refused before any program PATH finds runs (build.sh: after the env -i re-exec, which runs /usr/bin/env and
+#     /bin/zsh by their absolute paths, and again after the switch's bin/ is prepended; mutants.sh: at its start, a
+#     belt; the reader: before anything else); assigning PATH empties zsh's hash table [M] [relpath, relempty, reldot,
+#     readerpath];
+#   L2 python3's subprocesses: none (the tree's Python programs and the -c helpers spawn no program [R]);
+#   L3 git's helper programs: git; git --exec-path (printed): absolute, refused otherwise; GIT_EXEC_PATH dropped (env -i;
+#     unset -m 'GIT_*') [relenv];
+#   L4 zsh's . and source, along PATH for a name without /: none (the token check refuses both words) [R];
+#   L5 autoload, along fpath: none (the token check refuses autoload; no function is defined before the first line);
+#     fpath printed, its elements absolute, refused otherwise (FPATH, which zsh reads [M], is dropped by env -i) [relenv];
+#   L6 a zsh module (zsh/parameter, which loads when its tables are read; zmodload is refused): module_path (printed):
+#     absolute, refused otherwise before the first module loads (zsh ignores MODULE_PATH in the environment [M]) [relenv];
+#   L7 cd's search, along cdpath: build.sh, mutants.sh, the reader: emptied (its value printed first), and every cd names
+#     an absolute directory ($tmpd/..., $PSD, $AID, ${0:a:h}, mutants.sh's $tmp/...) [relenv: CDPATH];
+#   L8 perl's use, require and do, along @INC (strict, warnings, Digest::SHA, Fcntl, Time::HiRes): every perl; @INC
+#     (printed): absolute and no code reference, refused otherwise, checked before the first module loads; PERL5LIB,
+#     PERLLIB and PERL5OPT dropped (env -i) [relenv];
+#   L9 python3's import, along sys.path: every python3 -I (gen_loop_table.py, twin/gscan.py, twin/precision_check.py, the
+#     -c helpers); sys.path (printed): absolute, refused otherwise (gen_loop_table.py checks it too, and that it runs
+#     under -I); -I: no script directory, no working directory, no user site, no PYTHON* variable [relenv];
+#   L10 coqc's and coqchk's load path: -Q $PSD PS and -Q $AID AI0c at every stage, mutants.sh's -Q $PSD PS -Q $PWD AI0c
+#     (version 20 passed stage 0's PS compile -Q . PS and mutants.sh -Q . AI0c), all absolute; the working directory,
+#     which coqc and coqchk add under the empty prefix, and micromega's cache files in it (.lia.cache), always a
+#     directory the build made under $tmpd and cd'd to by its absolute path (coqc's --version, -where and -config,
+#     which load nothing, run in the build directory); COQPATH, COQLIB and COQCORELIB unset and dropped, no
+#     coq_environment.txt; the standard library coqc -where's (printed) [relenv: COQPATH; envtxt];
+#   L11 findlib, coqc's plugin loading: OCAMLPATH and OCAMLFIND_CONF unset and dropped; findlib.conf (printed with its
+#     sha256), its path and destdir elements (printed) absolute, refused otherwise, no findlib.conf.d [relenv: OCAMLPATH,
+#     OCAMLFIND_CONF];
+#   L12 mktemp -d's directory: build.sh, mutants.sh, the reader: macOS's per-user temporary directory (confstr
+#     _CS_DARWIN_USER_TEMP_DIR), not TMPDIR [M]; build.sh prints it (the tmp line), each requires it absolute, a
+#     directory and not a link; TMPDIR is no longer kept [relenv: TMPDIR];
+#   L13 a script's interpreter (the kernel's lookup of its #! line): every tool the tool lines print; a script's #! line
+#     and its interpreter (an absolute path, refused otherwise) printed with it (mutants/mutants.sh's #!/bin/zsh -f); the
+#     reader refuses a script among its programs [readerpath];
+#   L14 a command word holding a /, and every file the build and the tree's programs open by a relative name: the
+#     working directory, which is the build directory for every top-level command (cd ${0:a:h} is the only top-level cd)
+#     and a directory under $tmpd inside each ( cd ... ) [R];
+#   L15 git's repository: the build directory's (checkout mode, rev-parse run from it) or --git-dir=AI0C_GIT_DIR (an
+#     absolute path, refused otherwise); GIT_DIR, GIT_WORK_TREE and every other GIT_* dropped [the mode rows, K10].
+# THE COMMAND-WORD RULE (version 21, brief §0.2; review 20, R20C-1 LOW): the token check reads names, and a name is not a
+# file (on APFS, which ignores case, COQC runs coqc; a link or a copy gives coqc another name), so every literal command
+# word is also judged by the file it runs: a path search for it (whence -p, under the absolute PATH) must not find one of
+# the switch's Coq executables (by device and inode, or by sha256), unless the word is coqc or coqchk itself, whose calls
+# the token check reads; its case-folded name test is a second belt [K07, K08].
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files (\$ZDOTDIR/.zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
+# version 21 (brief §0.1): zsh loads a module (zsh/parameter, on the next line) from module_path, which zsh never takes
+# from the environment [M: ~/.cache/lp-ai0c/v21/build/STATE.txt]; its elements must be absolute (the lookup inventory)
+for e in "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: module_path holds the element '$e', not an absolute path: zsh would load its modules from a directory that depends on the current directory"; exit 1; }; done
 (( ${+functions} && ${+aliases} && ${+galiases} && ${+saliases} )) \
   || { echo "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
 zal=(); for k in ${(ok)aliases}; do zal+=("$k=${aliases[$k]}"); done
@@ -316,14 +426,18 @@ zal=(); for k in ${(ok)aliases}; do zal+=("$k=${aliases[$k]}"); done
 # Version 20 (brief §0.2): THE ENVIRONMENT IS A CLOSED LIST. Every program here reads variables of its own (perl
 # PERL5OPT, PERL5LIB and PERLIO, which would run planted code in every perl here, the tie's included; the dynamic
 # loader DYLD_INSERT_LIBRARIES; git GIT_*; coqc COQ* and OCAML*; and more), so the build re-executes itself once,
-# as `/usr/bin/env -i /bin/zsh -f build.sh --env-clean <NAME=VALUE for PATH, TMPDIR, AI0C_GIT_DIR, AI0C_REV and
+# as `/usr/bin/env -i /bin/zsh -f build.sh --env-clean <NAME=VALUE for PATH, AI0C_GIT_DIR, AI0C_REV and
 # PDFTEX_WEB, those set>`, exports each NAME=VALUE argument (no other is taken), and then requires its environment
 # to hold those and what zsh sets itself (HOME, from the password database, LOGNAME, OLDPWD, PWD, SHLVL) alone, HOME
-# the password database's. PATH stays the caller's (the log prints every program it finds); TMPDIR holds the build's
-# temporary directory (printed). Version 20, fix part (the design check's R20D-3): the NAME=VALUE words were env's
+# the password database's. PATH stays the caller's (the log prints every program it finds; version 21: every element
+# absolute). Version 20 kept TMPDIR too and said it held the build's temporary directory "(printed)": it did not
+# (macOS's mktemp -d ignores TMPDIR, review 20's R20T-4), and no line printed that directory; version 21 keeps no
+# TMPDIR (no program here was shown to need one: python3's tempfile, perl's File::Temp and OCaml's temporary files,
+# which would read it, are not used) and prints the directory mktemp -d made (below). Version 20, fix part (the design
+# check's R20D-3): the NAME=VALUE words were env's
 # arguments before /bin/zsh, where env takes the first word without "=" as its command, so the token check, which
 # cannot see a variable's value, read `$ea` as env's command word; they are zsh's arguments now.
-ekeep=(PATH TMPDIR AI0C_GIT_DIR AI0C_REV PDFTEX_WEB)
+ekeep=(PATH AI0C_GIT_DIR AI0C_REV PDFTEX_WEB)
 if [[ ${1:-} != --env-clean ]]; then
   ea=(); for k in $ekeep; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
   exec /usr/bin/env -i /bin/zsh -f ${0:a} --env-clean $ea
@@ -339,12 +453,32 @@ done
 eown=(HOME LOGNAME OLDPWD PWD SHLVL)
 enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
 (( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own (${(o)ebad[*]}): run build.sh without --env-clean"; exit 1; }
+# Version 21 (brief §0.1; review 20, R20T-1 MEDIUM): EVERY LOOKUP PATH ABSOLUTE, checked here, before any program PATH
+# finds has run (so far only /usr/bin/env and /bin/zsh, by their absolute paths). zsh (each command word, whence -p, its
+# hash table), perl's exec and system, python3 and git's helpers search PATH's elements in order, and an empty
+# element, "." or any element not beginning with / names a directory that depends on the current directory: version
+# 20 printed each program as whence -p found it from the build directory and then ran perl and grep from
+# $tmpd/blank, $tmpd/blankh2, $PSD, $tmpd/prim and mutants.sh's directories, where review 20's relative element
+# named its own perl (R20T-1: a Proofs.vo compiled from bytes that are not the commit's blob, ALL OK, every trusted
+# and tool line naming the real programs). So PATH, fpath and module_path must hold absolute elements alone
+# (fpath's are read by autoload alone, which the token check refuses, and no function is defined: a belt), and cdpath
+# is emptied (every cd here names an absolute directory). Assigning PATH, as the prepend below does, empties zsh's
+# command hash table [M: ~/.cache/lp-ai0c/v21/build/STATE.txt], and no command word was looked up before it.
+lkabs() {  # $1 = the lookup's name, then its elements: every one must begin with /
+  local w=$1 e; shift
+  for e in "$@"; do
+    [[ $e == /* ]] || { echo "FAIL: $w holds the element '$e', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that depends on it): every element of a lookup path must begin with /"; exit 1; }
+  done
+}
+lkabs PATH "${path[@]}"; lkabs fpath "${fpath[@]}"; lkabs module_path "${module_path[@]}"
+cdp0=("${cdpath[@]}"); cdpath=()
 hpw=$(perl -e 'my $h = (getpwuid($<))[7]; print defined $h ? $h : ""')
-[[ -n $hpw && $HOME == $hpw ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw"; exit 1; }
+[[ -n $hpw && $HOME == $hpw && $HOME == /* ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw (an absolute path)"; exit 1; }
 set -u
 cd ${0:a:h}
 here=$PWD
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
+lkabs PATH "${path[@]}"
 # Since version 11 (review 10, R10T-2): the definitions of Coq's standard library that the
 # statements reach are part of what they mean (stage 4a stops at them), so coqc and coqchk
 # must load the opam switch's library and no other. COQLIB, COQCORELIB and COQPATH (which
@@ -408,7 +542,9 @@ sha256() {  # $1 = a file, or - for stdin
 }
 # Version 20 (brief §2): the TRUSTED items, each printed with its absolute path and its version (the threat model,
 # above); the tool line below the token check names every other program PATH finds for a command word here
-echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}}: PATH=$PATH; HOME=$HOME, the password database's; TMPDIR=${TMPDIR:-(unset)}"
+echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}}: PATH=$PATH; HOME=$HOME, the password database's"
+zml=(); for k in ${(ok)modules}; do [[ ${modules[$k]} == loaded ]] && zml+=($k); done   # sorted by name
+echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version 21: an empty, \".\" or relative element is refused before any PATH program runs); fpath (${fpath[*]}) and module_path (${module_path[*]}) absolute, zsh's loaded modules ${zml[*]}; cdpath emptied (it was (${cdp0[*]}))"
 # Version 20, fix part (the design check's R20D-5 LOW): each trusted program is printed as the file PATH finds (whence
 # -p), that file with every symbolic link resolved and its sha256, and perl's $^X and python3's sys.executable, the
 # programs' own reports, must be that same file (the same device and inode): a PATH wrapper that runs the real perl or
@@ -416,7 +552,17 @@ echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}
 # ~/.cache/lp-ai0c/v20/fix/pathx/]. Nothing here compares a sha256 with anything: the reader compares these lines and
 # the tool lines with their own installation (the threat model: TRUSTED, printed)
 tsum() {  # $1 = an absolute path: it, the file it names with every symbolic link resolved, and that file's sha256
-  if [[ -f ${1:A} ]]; then print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}))"; else print -r -- "$1 (not a file)"; fi
+  # version 21 (brief §0.1): and, for a script, its #! line and the interpreter it names (the kernel's lookup of the
+  # #! line: a second program, run with the first, which must be named by an absolute path), that interpreter's own
+  local hb= hl= hw hi
+  if [[ -f ${1:A} ]]; then
+    IFS= read -r -k 2 -u 0 hb < ${1:A} 2>/dev/null   # -u 0: read -k reads the terminal otherwise [M]
+    if [[ $hb == '#!' ]]; then
+      IFS= read -r hl < ${1:A}; hw=(${=${hl#??}}); hi=${hw[1]:-}
+      [[ $hi == /* && -f ${hi:A} ]] || { echo "FAIL: $1 is a script whose #! line names '$hi', not a file's absolute path"; exit 1; }
+      print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}); a script: its #! line '$hl', its interpreter $hi (${hi:A}, sha256 $(sha256 ${hi:A})))"
+    else print -r -- "$1 (${1:A}, sha256 $(sha256 ${1:A}))"; fi
+  else print -r -- "$1 (not a file)"; fi
 }
 pp=$(whence -p perl) || { echo "FAIL: PATH finds no perl"; exit 1; }
 yp=$(whence -p python3) || { echo "FAIL: PATH finds no python3"; exit 1; }
@@ -425,6 +571,16 @@ perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[
   || { echo "FAIL: perl's own path, $(perl -e 'print $^X'), is not the file PATH finds for perl, $pp (a program PATH finds runs another perl)"; exit 1; }
 python3 -I -c 'import os, sys; a = os.stat(sys.executable); b = os.stat(sys.argv[1]); sys.exit(0 if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) else 1)' $yp \
   || { echo "FAIL: python3's own path, $(python3 -I -c 'import sys; print(sys.executable)'), is not the file PATH finds for python3, $yp (a program PATH finds runs another python3)"; exit 1; }
+# version 21 (brief §0.1): perl's @INC (use and require: strict, warnings, Digest::SHA, Fcntl, Time::HiRes, before the
+# first of them loads), python3 -I's sys.path (import; -I: no script directory, no working directory, no user site, no
+# PYTHON* variable) and git's exec-path (the directory of its helper programs) are lookup paths: each element must be
+# an absolute path (in @INC, no code reference either), and each is printed (PERL5LIB, PERLLIB, PERL5OPT, PYTHONPATH
+# and GIT_EXEC_PATH never reach them: env -i)
+pinc=$(perl -e 'my @b = grep { ref $_ || !m{\A/} } @INC; print join(" ", map { ref $_ ? "(a code reference)" : "$_" } @INC); exit(@b ? 1 : 0)') \
+  || { echo "FAIL: perl's @INC holds an element that is not an absolute path ($pinc): every element of a lookup path must begin with /"; exit 1; }
+ysp=$(python3 -I -c 'import sys; print(" ".join(sys.path)); sys.exit(1 if [p for p in sys.path if not p.startswith("/")] else 0)') \
+  || { echo "FAIL: python3 -I's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
+gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { echo "FAIL: git --exec-path"; exit 1; }
 zp=$(ps -o comm= -p $$ 2>/dev/null)
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then ze="sha256 $(sha256 /etc/zshenv)"; else ze=absent; fi
 echo "trusted: zsh $ZSH_VERSION, $(tsum /bin/zsh), ${zp:-?} (ps -o comm), started with -f; /etc/zshenv $ze; /usr/bin/env $(tsum /usr/bin/env); the OS $(uname -srm), the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
@@ -434,11 +590,20 @@ gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
 echo "trusted: git $(tsum $gp), $(gq --version), ${gbo[1]:-no SHA-1 line in git version --build-options}"
 [[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
   || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
+echo "lookup: perl's @INC ($pinc), python3 -I's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path"
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
 tmpd=$(mktemp -d) || exit 1
 trap 'rm -rf $tmpd' EXIT
+# version 21 (review 20, R20T-4 LOW): the build's temporary directory is mktemp -d's: on macOS a new directory in the
+# per-user temporary directory, confstr(_CS_DARWIN_USER_TEMP_DIR), not TMPDIR (`env -i TMPDIR=<dir> mktemp -d` made it
+# there [M: ~/.cache/lp-ai0c/v21/build/STATE.txt]); version 20's header said TMPDIR held it "(printed)", and nothing
+# printed it. It must be an absolute path to a directory of this user's that is not a link, and it is printed (so this
+# line differs from run to run)
+[[ $tmpd == /* && -d $tmpd && ! -L $tmpd && -O $tmpd ]] \
+  || { echo "FAIL: mktemp -d's directory $tmpd is not an absolute path to a directory of this user's (not a link)"; exit 1; }
+echo "tmp: the build's temporary directory is $tmpd (mktemp -d's, in the per-user temporary directory $(getconf DARWIN_USER_TEMP_DIR 2>/dev/null); the build keeps no TMPDIR)"
 # version 18 (R17T-1): the build's start, which every compiled .vo must postdate
 : > $tmpd/start || exit 1
 mkdir $tmpd/xdg || exit 1
@@ -485,6 +650,19 @@ cclw=$HOME/.opam/l0-testing/lib/coq-core
   || { print -rl -- ${(M)${(f)cfg}:#COQCORELIB=*}; echo "FAIL: coqc -config's COQCORELIB is not the opam switch's lib/coq-core"; exit 1; }
 [[ ${(j: :)cnd} == no ]] || { echo "FAIL: coqc -config's COQ_NATIVE_COMPILER_DEFAULT is ${(j: :)cnd}, not no"; exit 1; }
 echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
+# Version 21 (brief §0.1): findlib, which coqc's plugin loading uses (linked into coqc, its configuration file compiled
+# in as the switch's lib/findlib.conf; an OCAMLFIND_CONF naming a missing file made coqc fail with findlib's "Config
+# file not found" [M: ~/.cache/lp-ai0c/v21/build/exp/fl/]), looks plugins up along OCAMLPATH, which is unset (and env -i
+# drops it, and OCAMLFIND_CONF), and findlib.conf's path and destdir: each element must be an absolute path, and no
+# findlib.conf.d is read (none may exist). Its ocamlc, ocamlopt, ocamldep and ocamldoc lines name programs that
+# ocamlfind runs only to compile, which nothing here does (native compilation is off, Extraction TestCompile belted)
+flc=$HOME/.opam/l0-testing/lib/findlib.conf
+[[ -f $flc && ! -L $flc && ! -e $flc.d && ! -L $flc.d ]] \
+  || { echo "FAIL: the switch's $flc is not a regular file, or a $flc.d exists beside it"; exit 1; }
+flv=$(perl -e 'open my $h, "<", $ARGV[0] or exit 2; my (@v, $n); while (<$h>) { next unless /\A\s*(path|destdir)\s*=\s*"([^"]*)"\s*\z/; my ($k, $l) = ($1, $2); $n++; push @v, map { "$k $_" } split /:/, $l, -1 } print "$_\n" for @v; exit($n ? 0 : 1)' -- $flc) \
+  || { echo "FAIL: the switch's findlib.conf names no path or destdir"; exit 1; }
+flvv=("${(@f)flv}"); lkabs "findlib.conf's path and destdir" "${(@)flvv#* }"
+echo "lookup: findlib.conf $(tsum $flc): ${(j:; :)${(f)flv}}, every element an absolute path; no findlib.conf.d; OCAMLPATH and OCAMLFIND_CONF unset"
 # Version 18 (review 17, R17C-3): THE TOKEN CHECK. Version 17's rc test (below) compiles its own file
 # with -q, so it sees no rc whatever another call does, and nothing checked the other calls (review
 # 17's rcq: stage 0's compile without -q read a planted .coqrc, and the log still said "-q on every
@@ -578,6 +756,21 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # zsh: it reads their values only for a Coq executable's name), and a command another program runs from its
 # arguments other than those above (xargs, find -exec, perl's exec, sudo, timeout: treerun runs the tree's programs
 # so, through perl).
+# Version 21 (brief §0.2; review 20, R20C-1 LOW): it compared names case-sensitively, and the file system ignores case:
+# COQC, Coqc, coqC, an absolute path ending in /COQC, COQTOP, `exec COQC` and a function calling COQC ran coqc without
+# -q while it exited 0 (review 20's probes c01-c06 and n50), and review 20's qcase, a build.sh line running COQC under a
+# HOME whose .coqrc wrote a file, ended ALL OK EXCEPT with the rc file read. Now every name test ignores case and a name
+# in another case is refused; a Coq executable's name spelled through a backslash or a quote inside its word is refused
+# anywhere in code, not only in command position (review 20's n12, `print co\qc x.v | /bin/zsh -f`); and a trap's string
+# must be one of the two EXIT traps' (`rm -rf $tmpd`, mutants.sh's `rm -rf $tmp`), since a trap runs it as code (the
+# design check's r113, `trap 'co${:-qc} x.v' EXIT`). And every literal command word is judged by the FILE it runs (the
+# command-word rule, above, and the line after the tool lines): a link, a hard link or a copy of a Coq executable under
+# another name is refused there. On every earlier probe set (version 20's 323, the design check's 61, the fix part's 54,
+# review 20 closure's 58: 496) it misses none, where 5d2723b5's check missed 9 (r113, c01-c06, n12, n50) [M:
+# ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt]. What it still does not see: a string another program runs as code or
+# assembles from several arguments (`{ print -n co; print qc x.v } | zsh`), a command another program runs from its own
+# code or arguments (a wrapper script, xargs, find -exec, perl's exec), and a file the script itself makes while it runs
+# (a link to coqc made after the tool lines): it guards build.sh's own edits (the certified commit's code).
 cat > $tmpd/qcheck.pl <<'PERL'
 use strict; use warnings;
 # qcheck.pl <script>...: prints one BAD line per refused word and exits 1, or prints "W <word>" per distinct literal
@@ -586,7 +779,10 @@ use strict; use warnings;
 # No word of this here-document names a Coq executable (the check refuses one here): the names are
 # built from pieces.
 my ($C, $K) = map { 'co' . 'q' . $_ } ('c', 'chk');
-my $X = qr/co[q](?:c|chk|top|idetop|worker|native|dep|workmgr)(?:\.(?:byte|opt))?/;
+# version 21 (brief §0.2; review 20, R20C-1 LOW): every name test ignores case (a case-insensitive file system runs
+# the Coq executable for its name in capitals, or in any mix of cases): a second belt to the test by file in build.sh
+# (after this check)
+my $X = qr/co[q](?:c|chk|top|idetop|worker|native|dep|workmgr)(?:\.(?:byte|opt))?/i;
 # version 20, fix part (the design check of part 1, R20D-3 LOW): a word, its quotes kept; and each precommand modifier
 # or program that runs its arguments, with the words its options may take before the command (each reading of an
 # option's argument is taken: the word after the option and the word after its argument are both command positions)
@@ -778,6 +974,9 @@ for my $f (@ARGV) {
     next unless $dw =~ /\A$X\z/;
     my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
     push @bad, "$f:" . $lnof->($l) . ": a Coq executable's name spelled through quoting or a backslash in command position: $word" if $pre_ok->(substr($sk, $bol, $l - $bol));
+    # version 21 (review 20's n12: `print co\qc x.v | /bin/zsh -f`): such a spelling anywhere in code, where a pipe into
+    # a shell or eval could run it, unless the whole word is one quoted name (a mention: `"coqc"`, `'coqchk'`)
+    push @bad, "$f:" . $lnof->($l) . ": a Coq executable's name spelled through a backslash or a quote inside the word (a shell it is piped into runs it): $word" if !$pre_ok->(substr($sk, $bol, $l - $bol)) && $word !~ /\A(['"])$X\1\z/;
   }
   # version 19, part 3 (B R19D-2 LOW): zsh EXPANDS an unquoted pattern (? * [...] (...) and extendedglob's # ^ ~)
   # or brace ({a,b}, {1..3}) in a word, so `<dir>/co?c x.v`, `co[q]c`, `coq(c|)`, `co*c` and `co{q,q}c` in command
@@ -840,7 +1039,7 @@ for my $f (@ARGV) {
     my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
     if ($gl && $word !~ /\A(?:\[\[|\]\]|\(\(?|\)\)?|\{|\}|!)\z/ && $word !~ /\A[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/ && $pre_ok->(substr($sk, $bol, $l - $bol))) {
       for my $nm (@XN) {
-        if ($nm =~ /\A(?:$re)\z/) { push @bad, "$f:" . $lnof->($l) . ": a word in command position whose pattern or brace expansion could name a Coq executable ($nm), its last path component's pattern: $word"; last }
+        if ($nm =~ /\A(?:$re)\z/i) { push @bad, "$f:" . $lnof->($l) . ": a word in command position whose pattern or brace expansion could name a Coq executable ($nm), its last path component's pattern: $word"; last }
       }
     }
     if ($hq) {
@@ -960,6 +1159,10 @@ for my $f (@ARGV) {
     if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey)\z/) {
       push @bad, "$f:" . $lnof->($l) . ": a command that changes what a later command word runs, or runs a string as code ($v): not used here"; next;
     }
+    if (defined $v && $v eq 'trap') {   # version 21 (review 20's r113: `trap 'co${:-qc} x.v' EXIT`): a trap's string is code
+      my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
+      $rest =~ /\A[ \t]+'rm -rf \$tmpd?'[ \t]+EXIT[ \t]*\z/ or push @bad, "$f:" . $lnof->($l) . ": a trap whose string is not 'rm -rf \$tmpd' or 'rm -rf \$tmp' with EXIT (a trap runs its string as code, which this check does not read): trap" . substr($rest, 0, 60);
+    }
     if (defined $v && $v =~ m{(?:\A|/)env\z}) {   # version 20, fix part: env -S runs a string as a command line, env -P searches another path
       my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
       for my $o (split ' ', $rest) {
@@ -986,6 +1189,7 @@ for my $f (@ARGV) {
       my $bol = $l > 0 ? rindex($sk, "\n", $l - 1) + 1 : 0;
       unless ($pre_ok->(substr($sk, $bol, $l - $bol))) { push @bad, "$f:$ln: not in command position (an indirect use): " . substr($sk, $bol, $r - $bol); pos($sk) = $save; next }
       my ($arg) = substr($sk, $r) =~ /\A[ \t]+(\S+)/; $arg //= '';
+      if ($w ne lc $w) { push @bad, "$f:$ln: a Coq executable's name in another case, $w (a file system that ignores case runs " . lc($w) . ": review 20's R20C-1)"; pos($sk) = $save; next }
       if ($w eq $C) { $nc++; $arg eq '-q' or push @bad, "$f:$ln: the first argument is '$arg', not -q: " . substr($sk, $bol, $r - $bol + 40) }
       elsif ($w eq $K) { $nk++; $arg =~ /\A(?:--version|-where|-silent)\z/ or push @bad, "$f:$ln: the first argument is '$arg', not --version, -where or -silent" }
       else { push @bad, "$f:$ln: another Coq executable: $w" }
@@ -1026,6 +1230,36 @@ done
 echo "tool: every program PATH finds for a literal command word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (a string): ${#tl} programs (the other words are zsh's builtins, reserved words or functions): ${tl[*]}"
 # version 20, fix part (R20D-5): each, with the file it names resolved and its sha256 (TRUSTED, printed; nothing compares them)
 for x in $tl; do echo "tool: ${x%%=*} $(tsum ${x#*=})"; done
+# Version 21 (brief §0.2; review 20, R20C-1 LOW): EVERY COMMAND WORD IS JUDGED BY THE FILE IT RUNS, not by its
+# spelling. The token check reads names, and a name is not a file: on this case-insensitive file system (APFS) a
+# build.sh line `... COQC Rc.v` ran coqc without -q while the check passed it and the log said -q on every coqc call
+# (review 20's qcase: ALL OK EXCEPT with the rc file read); a hard or symbolic link, or a copy, gives coqc another
+# name too. So every literal command word the token check printed, and rm, is resolved by a path search (whence -p,
+# under the absolute PATH: the file zsh, perl's exec and git run for that word from every directory; a word with a /
+# is that path, resolved against the build directory, where it runs) and compared, by device and inode and by
+# sha256, with each Coq executable of the switch's bin/ (every file there whose name begins with coq, in any case;
+# the line below lists them): a word whose file is one of them must be coqc or coqchk itself, the names whose calls
+# the token check reads (coqc's -q first, coqchk's three forms); any other word is refused. The token check's
+# case-folded name test is a second belt.
+cwf=(); for w in ${(u)qw} rm; do
+  if [[ $w == */* ]]; then cwf+=("$w" "${w:a}"); else cwx=$(whence -p -- $w) && cwf+=("$w" "$cwx"); fi
+done
+cwo=$(perl -MDigest::SHA -e 'my ($bin, @p) = @ARGV; my ($C, $K) = map { "co" . "q" . $_ } ("c", "chk");
+  opendir my $d, $bin or exit 2; my @cx = sort grep { /\Acoq/i && -f "$bin/$_" } readdir $d; closedir $d;
+  my (%di, %sh, @bad);
+  sub sh { my $h = Digest::SHA->new(256); $h->addfile($_[0], "b"); $h->hexdigest }
+  for my $c (@cx) { my @s = stat "$bin/$c" or exit 2; $di{"$s[0] $s[1]"} = $c; $sh{sh("$bin/$c")} = $c }
+  my $n = 0;
+  while (@p) { my ($w, $f) = splice @p, 0, 2; my @s = stat $f or next; next unless -f _; $n++;
+    my $c = $di{"$s[0] $s[1]"} // $sh{sh($f)}; next unless defined $c;
+    push @bad, "$w ($f) is the switch\x27s $c" unless $w eq $c && ($c eq $C || $c eq $K) }
+  print "X ", scalar(@cx), " ", join(" ", @cx), "\n", "N $n\n"; print "BAD $_\n" for @bad; exit(@bad ? 1 : 0)' -- $HOME/.opam/l0-testing/bin "${cwf[@]}"); rc=$?
+cwn=${${(M)${(f)cwo}:#N *}#N }; cwc=(${=${(M)${(f)cwo}:#X *}#X })
+if (( rc != 0 )) || [[ $cwn != <1-> ]] || (( ${#cwc} < 3 )); then
+  print -rl -- ${(M)${(f)cwo}:#BAD *} | head -5
+  echo "FAIL: a literal command word runs a Coq executable of the switch under another name (its file, by device and inode or by sha256: the token check reads the calls of coqc and coqchk by those names alone), or the comparison could not run (rc $rc)"; exit 1
+fi
+echo "command words: the $cwn files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's ${cwc[1]} Coq executables (${cwc[2,-1]}): none is one but coqc's and coqchk's, under those names"
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
@@ -1041,9 +1275,10 @@ exc=()   # what this copy cannot check; the last line names each
 #    pinned, BEFORE it is compiled, by its sha256 in the committed h2.sha256, which must be
 #    byte for byte the three lines `<sha256>  <File>.v` built here. Wherever git can see
 #    f4f50725 (the commit whose h2/coq AI0c.v was written against), h2.sha256 must also be
-#    the hashes of f4f50725's three blobs, and in this repository's own checkout of the
-#    ai0c directory `git diff f4f50725 -- h2/coq` must be empty, over tracked files that
-#    include the three (a pathspec that matched nothing would pass vacuously).
+#    the hashes of f4f50725's three blobs, and (version 20: the tie; version 21 rewords version 19's
+#    `git diff f4f50725 -- h2/coq`, which no line runs since version 20, review 20's R20C-4) where a
+#    commit is compared, REV's h2/coq must be the same tree object as H2REV's, both re-hashed in perl
+#    (treeat, below), so every file under it is f4f50725's, the three among them.
 #    Since version 15 (review 14, R14T-1): PS is EXACTLY the three pinned files. They are copied
 #    into a fresh directory $PSD under $tmpd, the COPIES are hashed against h2.sha256 and
 #    compiled there, and every -Q ... PS of every coqc and coqchk call, at every stage and in
@@ -2205,7 +2440,7 @@ echo "grep: h2/coq's ${#H2F} files (the PS directory's copies, before stage 0 co
 # PS directory
 for f in Syntax Values Interp; do
   cpok $PSD/$f.v $PH/$f.v before
-  ( cd $PSD && coqc -q -Q . PS $f.v ) || { echo "FAIL $f.v"; exit 1; }
+  ( cd $PSD && coqc -q -Q $PSD PS $f.v ) || { echo "FAIL $f.v"; exit 1; }   # version 21: -Q names $PSD, not .
   cpok $PSD/$f.v $PH/$f.v after
   echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory; the copy its manifest entry's bytes before and after)"
 done
@@ -2952,7 +3187,7 @@ done
 libs=(${(ou)libs})
 { print -r -- "Require ${libs[*]}."; print -r -- "Print Libraries." } > $tmpd/Lib.v
 lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: the reached libraries do not load"; exit 1; }
-[[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
+[[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; echo "FAIL: Print Libraries' output (the reached libraries of Coq's)"; exit 1; }
 loaded=(${(f)"$(print -r -- "$lb" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
 (( ${#loaded} == ${#${(f)lb}} - 1 && ${#loaded} >= ${#libs} )) || { echo "FAIL: Print Libraries listed ${#loaded} libraries in $(( ${#${(f)lb}} - 1 )) lines"; exit 1; }
 for l in $libs; do (( ${loaded[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loaded"; exit 1; }; done

@@ -10,11 +10,12 @@ confirming pass is Outside is checked too: review 6, A6-5), so a loop that runs 
 too many, reports another pass's result, or drops an Outside pass's reason, disagrees with
 some row.
 
-    ./gen_loop_table.py [OUT]              # from the committed excerpt; OUT defaults to
+    python3 -I gen_loop_table.py [OUT]     # from the committed excerpt; OUT defaults to
                                            # LoopTable.v
-    ./gen_loop_table.py --extract REV OUT SRC  # re-extract the excerpt from SRC, the bytes
-                                               # of REV:scripts/tools/_oracle.py (build.sh
-                                               # writes them from the blob it re-hashed)
+    python3 -I gen_loop_table.py --extract REV OUT SRC  # re-extract the excerpt from SRC,
+                                               # the bytes of REV:scripts/tools/_oracle.py
+                                               # (build.sh writes them from the blob it
+                                               # re-hashed)
 
 The excerpt, oracle_excerpt.py, holds the oracle's MAX_PASSES, PROTOCOL_CLOCK, OracleRun
 (with its decorator) and run_to_fixpoint VERBATIM (ast.get_source_segment, the method
@@ -24,13 +25,25 @@ oracle's own (review 6, A6-6), and every mocked pass must receive it. Path and d
 are the standard library's, as the oracle imports them. Neither generating nor extracting runs
 git (version 20: --extract read `git show REV:...` until version 19); build.sh re-extracts and
 compares wherever git can see the revision, from the blob its perl walk re-hashed.
+
+Version 21 (brief §0.1): its lookups are python3's module search (sys.path) and the files it opens by
+name, oracle_excerpt.py (relative to the working directory, which build.sh's treerun makes the build
+directory) and its arguments; it runs no program. It must run under python3 -I (no script directory, no
+working directory, no user site, no PYTHON* variable on sys.path), and every element of sys.path must be
+an absolute path, checked here before any other module is imported (build.sh prints python3 -I's
+sys.path).
 """
+import sys
+
+if not sys.flags.isolated or [p for p in sys.path if not p.startswith("/")]:
+    sys.exit("gen_loop_table.py: run it as python3 -I gen_loop_table.py: sys.path must hold absolute paths alone, "
+             f"not {sys.path!r}")
+
 import ast
 import dataclasses
 import hashlib
 import itertools
 import pathlib
-import sys
 import textwrap
 
 EXCERPT = "oracle_excerpt.py"

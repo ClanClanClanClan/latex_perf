@@ -159,7 +159,12 @@
    (Rjc kj: a split call reached only through a jump at a call of every kind; jc_no_split, jc_no_kill, jc_pair,
    jc_not_reach4), §O (m) (Rgv: an overflowing outcome graded VCompiles; gv_no_split, gv_no_kill, gv_graded, gv_pair)
    and §O (n) (lpn_split: lp_split with CapErrO's None case stated in its proof), with every definition and lemma
-   they rest on; ~/.cache/lp-ai0c/v21/fix/coq/gen/ (genfix.py, specfix.txt, newfix.out, splice_checkfix.py). *)
+   they rest on; ~/.cache/lp-ai0c/v21/fix/coq/gen/ (genfix.py, specfix.txt, newfix.out, splice_checkfix.py).
+   VERSION 22, PART 2 (review 21, R21K-1 LOW; brief §2.1, §2.6): adds at the end Sentinels.v §O (o) (the family Rpo
+   out k, whose path to the split call and whose earlier passes' paths pass every observation field's every case, and
+   its members Rpp k and Rpq k; pp_no_split, pq_no_split, pp_no_kill, pq_no_kill, po_no_split, po_no_kill, with
+   pp_pair_retry, pp_pair_confirm, pq_pair_confirm2, po_events, po_lreach_mid), with every definition and lemma they
+   rest on; ~/.cache/lp-ai0c/v22/coq/gen/ (gen22.py, spec22.txt, new22.out, splice_check22.py). *)
 From Coq Require Import ZArith List Uint63.
 From AI0c Require AI0c Proofs Holes Toy Split Sentinels LoopTable.
 Import ListNotations.
@@ -24286,3 +24291,1077 @@ Definition Sentinels_lpn_split :
          AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Elp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
          AI0c.Sentinels.Rlp lg AI0c.Split.d0
   := @AI0c.Sentinels.lpn_split.
+(* Version 22, part 2 (review 21, R21K-1 LOW): Sentinels.v §O (o) (pp_no_split, pq_no_split, pp_no_kill, pq_no_kill,
+   for every kind of the split call; po_no_split, po_no_kill for every halting outcome with their three properties),
+   with every definition and lemma they rest on; by ~/.cache/lp-ai0c/v22/coq/gen/ (gen22.py, spec22.txt, new22.out,
+   splice_check22.py). *)
+Definition Sentinels_fsD_eq :
+  @AI0c.Sentinels.fsD =
+  ([([4%Z], [])])
+  := eq_refl.
+Definition Sentinels_pp_out_eq : forall (b : bool) (x : PS.Values.io),
+  @AI0c.Sentinels.pp_out b x =
+  (if (AI0c.Sentinels.c2_tag x =? 2)%Z
+   then (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsB x)
+   else
+    if b
+    then (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)
+    else
+     if (AI0c.Sentinels.c2_tag x =? 0)%Z
+     then (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsD x)
+     else (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsB x))
+  := fun b x => eq_refl.
+Definition Sentinels_pq_out_eq : forall (b : bool) (x : PS.Values.io),
+  @AI0c.Sentinels.pq_out b x =
+  (if (AI0c.Sentinels.c2_tag x =? 2)%Z
+   then (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsB x)
+   else
+    if b
+    then (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)
+    else
+     if ((AI0c.Sentinels.c2_tag x =? 0)%Z || (AI0c.Sentinels.c2_tag x =? 1)%Z)%bool
+     then (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsD x)
+     else (0%Z, AI0c.Sentinels.hst 0 true AI0c.Sentinels.fsB x))
+  := fun b x => eq_refl.
+Definition Sentinels_po_step_eq : forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (c : AI0c.Split.SC),
+  @AI0c.Sentinels.po_step out c =
+  (match AI0c.Split.sc_pc c with
+   | 0 =>
+       AI0c.AI0c.SNext
+         {|
+           AI0c.Split.sc_pc := 1;
+           AI0c.Split.sc_bit := false;
+           AI0c.Split.sc_line := fst (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_col := snd (AI0c.Split.pos_of (PS.Values.io_stdin (AI0c.Split.sc_io c)));
+           AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |}
+   | S n =>
+       let pc := S n in
+       if pc <? 14
+       then
+        AI0c.AI0c.SNext
+          {|
+            AI0c.Split.sc_pc := S pc;
+            AI0c.Split.sc_bit := AI0c.Split.sc_bit c;
+            AI0c.Split.sc_line := AI0c.Split.sc_line c;
+            AI0c.Split.sc_col := AI0c.Split.sc_col c;
+            AI0c.Split.sc_io := AI0c.Split.sc_io c
+          |}
+       else
+        if pc =? 14
+        then
+         AI0c.AI0c.SNext
+           {|
+             AI0c.Split.sc_pc := 15;
+             AI0c.Split.sc_bit := true;
+             AI0c.Split.sc_line := AI0c.Split.sc_line c;
+             AI0c.Split.sc_col := AI0c.Split.sc_col c;
+             AI0c.Split.sc_io := AI0c.Split.sc_io c
+           |}
+        else
+         if pc =? 15
+         then
+          AI0c.AI0c.SHalted (fst (out (AI0c.Split.sc_bit c) (AI0c.Split.sc_io c)))
+            (snd (out (AI0c.Split.sc_bit c) (AI0c.Split.sc_io c)))
+         else AI0c.AI0c.SStuck PS.Values.StFuel (AI0c.Split.halt_st (AI0c.Split.sc_io c))
+   end)
+  := fun out c => eq_refl.
+Definition Sentinels_po_dispatch_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.po_dispatch c =
+  (if AI0c.Split.sc_pc c =? 3
+   then Some None
+   else if AI0c.Split.sc_pc c =? 4 then Some (Some (0%Z, 0%Z, 0%Z)) else None)
+  := fun c => eq_refl.
+Definition Sentinels_po_lev_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.po_lev c =
+  (if AI0c.Split.sc_pc c =? 5
+   then Some (AI0c.AI0c.EvPush AI0c.AI0c.LvTerminal 0)
+   else if AI0c.Split.sc_pc c =? 6 then Some (AI0c.AI0c.EvPop AI0c.AI0c.LvTerminal 0) else None)
+  := fun c => eq_refl.
+Definition Sentinels_po_scan_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.po_scan c =
+  (if AI0c.Split.sc_pc c =? 7 then Some (0%Z, [], false) else None)
+  := fun c => eq_refl.
+Definition Sentinels_po_pb_eq : forall c : AI0c.Split.SC,
+  @AI0c.Sentinels.po_pb c =
+  (if AI0c.Split.sc_pc c =? 1
+   then Some true
+   else if AI0c.Split.sc_pc c =? 2 then Some false else None)
+  := fun c => eq_refl.
+Definition Sentinels_po_dret_eq : forall (k : AI0c.AI0c.DKind) (c : AI0c.Split.SC),
+  @AI0c.Sentinels.po_dret k c =
+  (if AI0c.Split.sc_pc c =? 9
+   then Some AI0c.AI0c.DLine
+   else
+    if AI0c.Split.sc_pc c =? 11
+    then Some AI0c.AI0c.DPage
+    else
+     if AI0c.Split.sc_pc c =? 13
+     then Some AI0c.AI0c.DSplit
+     else if AI0c.Split.sc_pc c =? 15 then Some k else None)
+  := fun k c => eq_refl.
+Definition Sentinels_po_dcall_eq : forall (k : AI0c.AI0c.DKind) (c : AI0c.Split.SC),
+  @AI0c.Sentinels.po_dcall k c =
+  (if AI0c.Split.sc_pc c =? 8
+   then Some AI0c.AI0c.DLine
+   else
+    if AI0c.Split.sc_pc c =? 10
+    then Some AI0c.AI0c.DPage
+    else
+     if AI0c.Split.sc_pc c =? 12
+     then Some AI0c.AI0c.DSplit
+     else if AI0c.Split.sc_pc c =? 14 then Some k else None)
+  := fun k c => eq_refl.
+Definition Sentinels_po_dout_eq : forall (_wc1 : AI0c.AI0c.Legality) (c : AI0c.Split.SC)
+         (o : AI0c.AI0c.DOut AI0c.Split.SC),
+  @AI0c.Sentinels.po_dout _wc1 c o =
+  (AI0c.Split.sc_pc c = 14 /\
+   match o with
+   | AI0c.AI0c.DRet c' =>
+       AI0c.Split.sc_pc c' = 15 /\
+       AI0c.Split.sc_line c' = AI0c.Split.sc_line c /\
+       AI0c.Split.sc_col c' = AI0c.Split.sc_col c /\ AI0c.Split.sc_io c' = AI0c.Split.sc_io c
+   | AI0c.AI0c.DHalt _wc1 _wc2 => False
+   end)
+  := fun _wc1 c o => eq_refl.
+Definition Sentinels_Rpo_eq : forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind),
+  @AI0c.Sentinels.Rpo out k =
+  ({|
+     AI0c.AI0c.conf := AI0c.Split.SC;
+     AI0c.AI0c.store :=
+       fun c : AI0c.Split.SC =>
+       {|
+         PS.Values.heap := PArray.make 4 PS.Values.empty_block;
+         PS.Values.hp := AI0c.Split.sc_line c;
+         PS.Values.fp := AI0c.Split.sc_col c;
+         PS.Values.fsp := Z.of_nat (AI0c.Split.sc_pc c);
+         PS.Values.st_io := AI0c.Split.sc_io c
+       |};
+     AI0c.AI0c.start :=
+       fun x : PS.Values.io =>
+       {|
+         AI0c.Split.sc_pc := 0;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 0;
+         AI0c.Split.sc_col := 0;
+         AI0c.Split.sc_io := x
+       |};
+     AI0c.AI0c.step := AI0c.Sentinels.po_step out;
+     AI0c.AI0c.dispatch := AI0c.Sentinels.po_dispatch;
+     AI0c.AI0c.lev := AI0c.Sentinels.po_lev;
+     AI0c.AI0c.scan := AI0c.Sentinels.po_scan;
+     AI0c.AI0c.pb := AI0c.Sentinels.po_pb;
+     AI0c.AI0c.dret := AI0c.Sentinels.po_dret k;
+     AI0c.AI0c.dcall := AI0c.Sentinels.po_dcall k;
+     AI0c.AI0c.dout := AI0c.Sentinels.po_dout;
+     AI0c.AI0c.dstuck := fun (_wc1 : AI0c.AI0c.Legality) (_wc2 : AI0c.Split.SC) => False
+   |})
+  := fun out k => eq_refl.
+Definition Sentinels_po_pout_eq : forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (b : bool) (x : PS.Values.io),
+  @AI0c.Sentinels.po_pout out b x =
+  (Some (out b x))
+  := fun out b x => eq_refl.
+Definition Sentinels_Epo_eq : forall out : bool -> PS.Values.io -> Z * PS.Values.state,
+  @AI0c.Sentinels.Epo out =
+  (AI0c.Sentinels.Ec
+     (AI0c.Sentinels.ct_fin AI0c.Sentinels.ao_own AI0c.Sentinels.ao_hout AI0c.Sentinels.ao2_cont
+        (AI0c.Sentinels.po_pout out)))
+  := fun out => eq_refl.
+Definition Sentinels_x0A_eq :
+  @AI0c.Sentinels.x0A =
+  (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 AI0c.Sentinels.fsA)
+  := eq_refl.
+Definition Sentinels_x0D_eq :
+  @AI0c.Sentinels.x0D =
+  (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 AI0c.Sentinels.fsD)
+  := eq_refl.
+Definition Sentinels_Rpp_eq : forall k : AI0c.AI0c.DKind,
+  @AI0c.Sentinels.Rpp k =
+  (AI0c.Sentinels.Rpo AI0c.Sentinels.pp_out k)
+  := fun k => eq_refl.
+Definition Sentinels_Epp_eq :
+  @AI0c.Sentinels.Epp =
+  (AI0c.Sentinels.Epo AI0c.Sentinels.pp_out)
+  := eq_refl.
+Definition Sentinels_Rpq_eq : forall k : AI0c.AI0c.DKind,
+  @AI0c.Sentinels.Rpq k =
+  (AI0c.Sentinels.Rpo AI0c.Sentinels.pq_out k)
+  := fun k => eq_refl.
+Definition Sentinels_Epq_eq :
+  @AI0c.Sentinels.Epq =
+  (AI0c.Sentinels.Epo AI0c.Sentinels.pq_out)
+  := eq_refl.
+Definition Sentinels_po_events :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (b : bool) (l co : Z) (x : PS.Values.io),
+         AI0c.AI0c.pb (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 1;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some true /\
+         AI0c.AI0c.pb (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 2;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some false /\
+         AI0c.AI0c.dispatch (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 3;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some None /\
+         AI0c.AI0c.dispatch (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 4;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some (Some (0%Z, 0%Z, 0%Z)) /\
+         AI0c.AI0c.lev (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 5;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some (AI0c.AI0c.EvPush AI0c.AI0c.LvTerminal 0) /\
+         AI0c.AI0c.lev (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 6;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some (AI0c.AI0c.EvPop AI0c.AI0c.LvTerminal 0) /\
+         AI0c.AI0c.scan (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 7;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some (0%Z, [], false) /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 8;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DLine /\
+         AI0c.AI0c.dret (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 9;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DLine /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 10;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DPage /\
+         AI0c.AI0c.dret (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 11;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DPage /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 12;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DSplit /\
+         AI0c.AI0c.dret (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 13;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some AI0c.AI0c.DSplit /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} = Some k
+  := @AI0c.Sentinels.po_events.
+Definition Sentinels_po_step_late :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (pc : nat) (b : bool) (l co : Z)
+         (x : PS.Values.io),
+         1 <= pc ->
+         AI0c.AI0c.step (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := pc;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} =
+         (if pc <? 14
+         then
+         AI0c.AI0c.SNext
+         {|
+         AI0c.Split.sc_pc := S pc;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |}
+         else
+         if pc =? 14
+         then
+         AI0c.AI0c.SNext
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |}
+         else
+         if pc =? 15
+         then AI0c.AI0c.SHalted (fst (out b x)) (snd (out b x))
+         else AI0c.AI0c.SStuck PS.Values.StFuel (AI0c.Split.halt_st x))
+  := @AI0c.Sentinels.po_step_late.
+Definition Sentinels_po_hist :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (c : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k)),
+         AI0c.AI0c.hist_ok AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) c
+  := @AI0c.Sentinels.po_hist.
+Definition Sentinels_po_doutD_ret :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (l co : Z)
+         (x : PS.Values.io) (b : bool),
+         AI0c.AI0c.doutD AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |})
+  := @AI0c.Sentinels.po_doutD_ret.
+Definition Sentinels_po_start_step :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (fs : AI0c.AI0c.fsnap),
+         AI0c.AI0c.step (AI0c.Sentinels.Rpo out k)
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpo out k) (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) =
+         AI0c.AI0c.SNext
+         {|
+         AI0c.Split.sc_pc := 1;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+  := @AI0c.Sentinels.po_start_step.
+Definition Sentinels_po_reach_mid :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (j m : nat) (b : bool) (l co : Z)
+         (x : PS.Values.io),
+         1 <= m ->
+         m + j <= 14 ->
+         AI0c.AI0c.Reach (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := m;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |}
+         {|
+         AI0c.Split.sc_pc := m + j;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |}
+  := @AI0c.Sentinels.po_reach_mid.
+Definition Sentinels_po_lreach_mid :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (fs : AI0c.AI0c.fsnap)
+         (n : nat),
+         1 <= n ->
+         n <= 14 ->
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpo out k) (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs))
+         {|
+         AI0c.Split.sc_pc := n;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |} /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         {|
+         AI0c.Split.sc_pc := n;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+  := @AI0c.Sentinels.po_lreach_mid.
+Definition Sentinels_po_reach_call :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (fs : AI0c.AI0c.fsnap),
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpo out k) (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs))
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+  := @AI0c.Sentinels.po_reach_call.
+Definition Sentinels_po_hb15 :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (b : bool) (l co : Z) (x : PS.Values.io),
+         AI0c.AI0c.HaltsBefore (AI0c.Sentinels.Rpo out k)
+         (fun _wc1 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => False)
+         (fun _wc2 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => True)
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} (fst (out b x)) (snd (out b x))
+  := @AI0c.Sentinels.po_hb15.
+Definition Sentinels_po_halts15 :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (P Q : AI0c.Split.SC -> Prop) (b : bool)
+         (l co : Z) (x : PS.Values.io) (rc : Z) (st : PS.Values.state),
+         AI0c.AI0c.HaltsBefore (AI0c.Sentinels.Rpo out k) P Q
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |} rc st -> (rc, st) = out b x
+  := @AI0c.Sentinels.po_halts15.
+Definition Sentinels_po_dcall_cases :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (c : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k))
+         (k' : AI0c.AI0c.DKind),
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k) c = Some k' ->
+         AI0c.Split.sc_pc c = 8 /\ k' = AI0c.AI0c.DLine \/
+         AI0c.Split.sc_pc c = 10 /\ k' = AI0c.AI0c.DPage \/
+         AI0c.Split.sc_pc c = 12 /\ k' = AI0c.AI0c.DSplit \/ AI0c.Split.sc_pc c = 14 /\ k' = k
+  := @AI0c.Sentinels.po_dcall_cases.
+Definition Sentinels_po_cout :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality)
+         (c : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k))
+         (o : AI0c.AI0c.DOut (AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k))),
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg c o ->
+         (AI0c.Split.sc_pc c = 8 \/ AI0c.Split.sc_pc c = 10 \/ AI0c.Split.sc_pc c = 12) /\
+         o =
+         AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := S (AI0c.Split.sc_pc c);
+         AI0c.Split.sc_bit := AI0c.Split.sc_bit c;
+         AI0c.Split.sc_line := AI0c.Split.sc_line c;
+         AI0c.Split.sc_col := AI0c.Split.sc_col c;
+         AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |} \/
+         AI0c.Split.sc_pc c = 14 /\
+         (exists b : bool,
+         o =
+         AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := b;
+         AI0c.Split.sc_line := AI0c.Split.sc_line c;
+         AI0c.Split.sc_col := AI0c.Split.sc_col c;
+         AI0c.Split.sc_io := AI0c.Split.sc_io c
+         |})
+  := @AI0c.Sentinels.po_cout.
+Definition Sentinels_po_ret_cap :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)) ->
+         forall (l co : Z) (x : PS.Values.io),
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         ~
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpo out k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |})
+  := @AI0c.Sentinels.po_ret_cap.
+Definition Sentinels_po_clear_nocap :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         exists fs : AI0c.AI0c.fsnap, out false x = (0%Z, AI0c.Sentinels.hst 0 true fs x)) ->
+         forall (l co : Z) (x : PS.Values.io),
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpo out k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := l;
+         AI0c.Split.sc_col := co;
+         AI0c.Split.sc_io := x
+         |})
+  := @AI0c.Sentinels.po_clear_nocap.
+Definition Sentinels_po_no_split :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)) ->
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x = 2%Z -> out true x = out false x) ->
+         forall (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.DecisionSplit (AI0c.Sentinels.Epo out) AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg d /\
+         ~
+         AI0c.AI0c.DecisionSplitV (AI0c.Sentinels.Epo out) AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg d
+  := @AI0c.Sentinels.po_no_split.
+Definition Sentinels_po_pass0_own :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)) ->
+         forall lg : AI0c.AI0c.Legality,
+         AI0c.AI0c.LPass AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpo out k) lg AI0c.Split.d0
+         (PS.Values.io_fs (AI0c.AI0c.w_doc_io AI0c.Toy.Wtoy AI0c.Split.d0))
+         (AI0c.AI0c.PO 1 false (Some AI0c.Sentinels.cap_msg) AI0c.Sentinels.fsA)
+  := @AI0c.Sentinels.po_pass0_own.
+Definition Sentinels_po_pass_jump :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state)
+         (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (fs fs' : AI0c.AI0c.fsnap),
+         out false (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs) =
+         (0%Z, AI0c.Sentinels.hst 0 true fs' (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) ->
+         AI0c.AI0c.LPass AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpo out k) lg AI0c.Split.d0 fs (AI0c.AI0c.PO 0 true None fs')
+  := @AI0c.Sentinels.po_pass_jump.
+Definition Sentinels_po_pair_at :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)) ->
+         (forall x : PS.Values.io,
+         exists fs : AI0c.AI0c.fsnap, out false x = (0%Z, AI0c.Sentinels.hst 0 true fs x)) ->
+         forall (lg : AI0c.AI0c.Legality) (fs fs' : AI0c.AI0c.fsnap),
+         AI0c.Sentinels.c2_tag (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs) <> 2%Z ->
+         out false (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs) =
+         (0%Z, AI0c.Sentinels.hst 0 true fs' (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) ->
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpo out k) (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs))
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |} /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}) /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}) /\
+         ~
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpo out k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}) /\
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpo out k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |}) /\
+         AI0c.AI0c.HaltsBefore (AI0c.Sentinels.Rpo out k)
+         (fun _wc1 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => False)
+         (fun _wc2 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => True)
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |} 1
+         (AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA
+         (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) /\
+         AI0c.AI0c.HaltsBefore (AI0c.Sentinels.Rpo out k)
+         (fun _wc3 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => False)
+         (fun _wc4 : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) => True)
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |} 0 (AI0c.Sentinels.hst 0 true fs' (AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs)) /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpo out k)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.AI0c.pass_io AI0c.Toy.Wtoy AI0c.Split.d0 fs
+         |} = Some k
+  := @AI0c.Sentinels.po_pair_at.
+Definition Sentinels_po_no_kill :
+         forall (out : bool -> PS.Values.io -> Z * PS.Values.state) (k : AI0c.AI0c.DKind),
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)) ->
+         (forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x = 2%Z -> out true x = out false x) ->
+         forall (lg : AI0c.AI0c.Legality)
+         (Inv : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) -> Prop)
+         (same_obs : AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) ->
+         AI0c.AI0c.conf (AI0c.Sentinels.Rpo out k) -> Prop)
+         (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.ai0c_kill_stmt (AI0c.Sentinels.Epo out) AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg Inv same_obs d /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt (AI0c.Sentinels.Epo out) AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpo out k) lg Inv same_obs d
+  := @AI0c.Sentinels.po_no_kill.
+Definition Sentinels_pp_out_cap :
+         forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         AI0c.Sentinels.pp_out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)
+  := @AI0c.Sentinels.pp_out_cap.
+Definition Sentinels_pp_out_clear :
+         forall x : PS.Values.io,
+         exists fs : AI0c.AI0c.fsnap,
+         AI0c.Sentinels.pp_out false x = (0%Z, AI0c.Sentinels.hst 0 true fs x)
+  := @AI0c.Sentinels.pp_out_clear.
+Definition Sentinels_pp_out_two :
+         forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x = 2%Z ->
+         AI0c.Sentinels.pp_out true x = AI0c.Sentinels.pp_out false x
+  := @AI0c.Sentinels.pp_out_two.
+Definition Sentinels_pq_out_cap :
+         forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x <> 2%Z ->
+         AI0c.Sentinels.pq_out true x = (1%Z, AI0c.Sentinels.hst 1 false AI0c.Sentinels.fsA x)
+  := @AI0c.Sentinels.pq_out_cap.
+Definition Sentinels_pq_out_clear :
+         forall x : PS.Values.io,
+         exists fs : AI0c.AI0c.fsnap,
+         AI0c.Sentinels.pq_out false x = (0%Z, AI0c.Sentinels.hst 0 true fs x)
+  := @AI0c.Sentinels.pq_out_clear.
+Definition Sentinels_pq_out_two :
+         forall x : PS.Values.io,
+         AI0c.Sentinels.c2_tag x = 2%Z ->
+         AI0c.Sentinels.pq_out true x = AI0c.Sentinels.pq_out false x
+  := @AI0c.Sentinels.pq_out_two.
+Definition Sentinels_pp_no_split :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.DecisionSplit AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpp k) lg d /\
+         ~
+         AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpp k) lg d
+  := @AI0c.Sentinels.pp_no_split.
+Definition Sentinels_pp_no_kill :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality)
+         (Inv : AI0c.AI0c.conf (AI0c.Sentinels.Rpp k) -> Prop)
+         (same_obs : AI0c.AI0c.conf (AI0c.Sentinels.Rpp k) ->
+         AI0c.AI0c.conf (AI0c.Sentinels.Rpp k) -> Prop)
+         (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpp k) lg Inv same_obs d /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg Inv same_obs d
+  := @AI0c.Sentinels.pp_no_kill.
+Definition Sentinels_pq_no_split :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality) (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.DecisionSplit AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg d /\
+         ~
+         AI0c.AI0c.DecisionSplitV AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg d
+  := @AI0c.Sentinels.pq_no_split.
+Definition Sentinels_pq_no_kill :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality)
+         (Inv : AI0c.AI0c.conf (AI0c.Sentinels.Rpq k) -> Prop)
+         (same_obs : AI0c.AI0c.conf (AI0c.Sentinels.Rpq k) ->
+         AI0c.AI0c.conf (AI0c.Sentinels.Rpq k) -> Prop)
+         (d : AI0c.AI0c.Doc),
+         ~
+         AI0c.AI0c.ai0c_kill_stmt AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg Inv same_obs d /\
+         ~
+         AI0c.AI0c.ai0c_kill_v_stmt AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         AI0c.Split.Lsplit (AI0c.Sentinels.Rpq k) lg Inv same_obs d
+  := @AI0c.Sentinels.pq_no_kill.
+Definition Sentinels_pp_pair_retry :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality),
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpp k) lg AI0c.Split.d0 (AI0c.AI0c.RLoop 1) AI0c.Sentinels.fsA /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpp k) AI0c.Sentinels.x0A)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |} /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpp k) AI0c.Split.d0 (AI0c.AI0c.RLoop 1)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) (AI0c.AI0c.VFails 1 false) (Some AI0c.Sentinels.cap_msg) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpp k) AI0c.Split.d0 (AI0c.AI0c.RLoop 1)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) AI0c.AI0c.VCompiles None /\
+         ~
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpp k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) /\
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpp k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |}) /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpp k)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0A
+         |} = Some k
+  := @AI0c.Sentinels.pp_pair_retry.
+Definition Sentinels_pp_pair_confirm :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality),
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpp k) lg AI0c.Split.d0 AI0c.AI0c.RConfirm AI0c.Sentinels.fsD /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpp k) AI0c.Sentinels.x0D)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |} /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpp k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpp k) AI0c.Split.d0 AI0c.AI0c.RConfirm
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) (AI0c.AI0c.VFails 1 false) (Some AI0c.Sentinels.cap_msg) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epp AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpp k) AI0c.Split.d0 AI0c.AI0c.RConfirm
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) AI0c.AI0c.VCompiles None /\
+         ~
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpp k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpp k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpp k)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |} = Some k
+  := @AI0c.Sentinels.pp_pair_confirm.
+Definition Sentinels_pq_pair_confirm2 :
+         forall (k : AI0c.AI0c.DKind) (lg : AI0c.AI0c.Legality),
+         AI0c.AI0c.LLoopPass AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg AI0c.Split.d0 1 AI0c.Sentinels.fsA /\
+         AI0c.AI0c.LPass AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg AI0c.Split.d0 AI0c.Sentinels.fsA
+         (AI0c.AI0c.PO 0 true None AI0c.Sentinels.fsD) /\
+         AI0c.AI0c.LRunsAs AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy AI0c.Split.Lsplit
+         (AI0c.Sentinels.Rpq k) lg AI0c.Split.d0 AI0c.AI0c.RConfirm AI0c.Sentinels.fsD /\
+         AI0c.AI0c.LReach AI0c.Split.Lsplit (AI0c.Sentinels.Rpq k) lg
+         (AI0c.AI0c.start (AI0c.Sentinels.Rpq k) AI0c.Sentinels.x0D)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |} /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpq k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.COut AI0c.Split.Lsplit (AI0c.Sentinels.Rpq k) lg
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpq k) AI0c.Split.d0 AI0c.AI0c.RConfirm
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) (AI0c.AI0c.VFails 1 false) (Some AI0c.Sentinels.cap_msg) /\
+         AI0c.AI0c.GradedOut AI0c.Sentinels.Epq AI0c.Sentinels.Ocap2 AI0c.Toy.Wtoy
+         (AI0c.Sentinels.Rpq k) AI0c.Split.d0 AI0c.AI0c.RConfirm
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) AI0c.AI0c.VCompiles None /\
+         ~
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpq k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := true;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.NoCapOut AI0c.Sentinels.Ocap2 (AI0c.Sentinels.Rpq k)
+         (AI0c.AI0c.DRet
+         {|
+         AI0c.Split.sc_pc := 15;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |}) /\
+         AI0c.AI0c.dcall (AI0c.Sentinels.Rpq k)
+         {|
+         AI0c.Split.sc_pc := 14;
+         AI0c.Split.sc_bit := false;
+         AI0c.Split.sc_line := 1;
+         AI0c.Split.sc_col := 17;
+         AI0c.Split.sc_io := AI0c.Sentinels.x0D
+         |} = Some k
+  := @AI0c.Sentinels.pq_pair_confirm2.

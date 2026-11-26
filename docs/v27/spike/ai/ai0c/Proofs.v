@@ -1,15 +1,15 @@
-(* AI-0c part 1, version 21 (version 20's but for this header; version 20 was version 19's, and version 19 version
-   18's, but for their headers). Version 18, part 2 (review 17, R17C-1 = R17K-1 = R17P-5): a treatment that decides d
-   runs every pass of every pdfTeX_L protocol run of d (lkernel_loop, lkpass_of_lruns, kpass_of_lruns), so
-   no_pass_of_dstuck is stated over every such pass (LRunsAs) and every pdfTeX_L-reached call, not d's first pass
-   alone (version 17's form, through decided_kpass, is its case RLoop 0). Version 17 (review 16, R16K-1, R16P-1):
-   NoCapOut reads the split pass alone, so version 16's laterpass_pass, looprel_laterpass and loopafter_laterpass are
-   dropped with LaterPass and nocap_graded is restated for the confirming role (nocap_graded_confirm); the PASS's
-   dstuck member condition: no_pass_of_dstuck (through decided_kpass), and ltwins_halt_mono carries LTwinsHalt's
-   dstuck conjunct under ChosenSub's second half. Version 16 (review 15, R15K-1; review 16, R16S-1): the capacity
-   conjunct's lemmas, before split_runs (caperro_none, nl_subst_length, caperr_length, caperro_short, nocap_of_obs);
-   split_runs, decision_split_of_v and kill_needs_two_outcomes carry the new conjunct. Version 15, part 2: THE
-   MONOTONICITY under
+(* AI-0c part 1, version 22 (version 21's but for this header; version 21 was version 20's, version 20 version
+   19's, and version 19 version 18's, but for their headers). Version 18, part 2 (review 17, R17C-1 = R17K-1 =
+   R17P-5): a treatment that decides d runs every pass of every pdfTeX_L protocol run of d (lkernel_loop,
+   lkpass_of_lruns, kpass_of_lruns), so no_pass_of_dstuck is stated over every such pass (LRunsAs) and every
+   pdfTeX_L-reached call, not d's first pass alone (version 17's form, through decided_kpass, is its case RLoop
+   0). Version 17 (review 16, R16K-1, R16P-1): NoCapOut reads the split pass alone, so version 16's
+   laterpass_pass, looprel_laterpass and loopafter_laterpass are dropped with LaterPass and nocap_graded is
+   restated for the confirming role (nocap_graded_confirm); the PASS's dstuck member condition: no_pass_of_dstuck
+   (through decided_kpass), and ltwins_halt_mono carries LTwinsHalt's dstuck conjunct under ChosenSub's second
+   half. Version 16 (review 15, R15K-1; review 16, R16S-1): the capacity conjunct's lemmas, before split_runs
+   (caperro_none, nl_subst_length, caperr_length, caperro_short, nocap_of_obs); split_runs, decision_split_of_v
+   and kill_needs_two_outcomes carry the new conjunct. Version 15, part 2: THE MONOTONICITY under
    ChosenSub (§Mono, at the end): LegalChosen's pdfTeX_L runs, passes and protocol runs are LegalAll's,
    so the PASS meaning, a Treatment, LTwinsHalt and the nine ObsAdmissible fields that bound nothing
    from above carry down, the splits and KILLs up. Nothing admitted, no Obligation added.

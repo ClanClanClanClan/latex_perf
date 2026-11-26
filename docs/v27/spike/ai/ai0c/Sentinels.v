@@ -13,6 +13,16 @@
    a return alone, R21K-1), match patterns' variables walked as binders, and the cells version 21's mapping sent to
    NOAXIS judged by the rule's stated judgment J8 (R21P-1); the tables gain A23, B23, B24, B24b and B25, A22 and B9
    are restated, and A6 cites review 21's probes for its cells 0 and 1. The section is at the end of the file.
+   VERSION 22, FIX PART (the design check of part 2, C R22D-1, C R22D-2, C R22D-4 LOW; their dispositions
+   ~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt): this header only, no statement: the derivation rule says which
+   relations rule (ii) enters (through a binder of abstract type, so GradedOut and GradedIn are Printed and never
+   entered) and which are run relations (those whose one case's head is a generic one: LReach and LProtocol), as the
+   script applies it (C R22D-1, C R22D-4); the self-test's COVERAGE: every application of a run relation to a
+   configuration in the definitions the tables' terms apply is walked, or the same application as one walked
+   (GradedIn's from a return is SplitPass's), and the declines of a relation entered above on the same path are SKIP
+   lines of their own, SKIP-TWICE (~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py: cells.tsv equal to part 2's); and J8a
+   names the realistic cases it sets aside, which no sentinel refutes (C R22D-2, an owner item; the tables' J8a line from
+   ~/.cache/lp-ai0c/v22/fix/coq/gen/tables22fix.py, its map equal to part 2's but for that text: cellmap.fix.tsv).
    VERSION 21, FIX PART (the design check of part 2, C R21D-1 MEDIUM, C R21D-2 to C R21D-6 LOW; their dispositions
    ~/.cache/lp-ai0c/v21/fix/dcheck_dispositions.txt): at the end, §O (l): a split call reached ONLY THROUGH A JUMP, its
    own outcome overflowing and its doutD outcome compiling, for every kind of the jump's call (Rjc kj; jc_no_split,
@@ -75,7 +85,8 @@
    THE DERIVATION RULE (version 22: as version 21's fix part stated it, with rule (iii) applied at every configuration
    a run relation binds, match patterns' variables walked, and the judgment J8 stated; review 21's R21K-1, R21P-1).
    The script is ~/.cache/lp-ai0c/v22/coq/derive/derive.py (out/: cells.tsv 825 cells, relbound.tsv, skips.tsv,
-   derivation.txt with its SELF-TEST). (1) PREDICATES AND TERMS: (A) LTwinsHalt's dstuck conjunct, read in LTwinsHalt
+   derivation.txt with its SELF-TEST); version 22, fix part: ~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py, its cells.tsv
+   and relbound.tsv equal to part 2's, its skips.tsv with the 20 SKIP-TWICE lines (257), its self-test with the COVERAGE. (1) PREDICATES AND TERMS: (A) LTwinsHalt's dstuck conjunct, read in LTwinsHalt
    and ai0c_pass_stmt and in the statements of no_pass_of_dstuck, kpass_of_lruns and ltwins_halt_mono, its halting
    conjunct Halts R c dropped from every term; (B) NoCapOut o /\ NoCapOut o', read in DecisionSplit, DecisionSplitV,
    NoCapOut, SplitPass and ai0c_kill_stmt and in the statements of kill_of_decision_split, split_runs,
@@ -91,16 +102,19 @@
    is not a setting type, its fields; a byte string (list Z), nil and cons, and in In nm cap_names one case per name;
    (ii) of an abstract type (conf R, fsnap, state, Z ...), the cases of each relation it is a DIRECT argument of, at a
    position whose declared type is not a setting type: an inductive relation's constructors, a definition's top-level
-   match branches, or its top-level disjuncts, one case otherwise; the relations entered are those Printed (LReach,
-   LStep, LRunsAs, LLoopPass, LPass, LEnds, KPass, COut, OwnOut, doutD, GradedOut, GradedIn, HaltsBefore, Until,
-   CapErrO, NoCapOut, SplitPass, ChosenSub, Reach, clos_refl_trans, LoopAfter, In, Halts, LProtocol, LoopRel,
-   Treatment, ObsAdmissible, and Resumable's fields), never an argument of Some, PO, DRet, DHalt, start, pass_io,
-   mkSC, po_err, er_msg or io_fs; DEPTH: a term's own binders are at depth 1, a case's binders at its binder's depth
+   match branches, or its top-level disjuncts, one case otherwise; the relations Printed are LReach, LStep, LRunsAs,
+   LLoopPass, LPass, LEnds, KPass, COut, OwnOut, doutD, GradedOut, GradedIn, HaltsBefore, Until, CapErrO, NoCapOut,
+   SplitPass, ChosenSub, Reach, clos_refl_trans, LoopAfter, In, Halts, LProtocol, LoopRel, Treatment, ObsAdmissible and
+   Resumable's fields, and a relation is ENTERED ONLY THROUGH A BINDER OF ABSTRACT TYPE that is its direct argument
+   (version 22, fix part, C R22D-1: so GradedOut and GradedIn, whose arguments d, ro, o, v and e are settings or of
+   inductive type, are Printed and never entered; their one run application is covered below), never through an
+   argument of Some, PO, DRet, DHalt, start, pass_io, mkSC, po_err, er_msg or io_fs; DEPTH: a term's own binders are at depth 1, a case's binders at its binder's depth
    + 1 (+ 2 inside a step relation), and a binder's relation has its cases LISTED at every depth and ENTERED only at
    depth 1, 2 or 3 (so at most three relations are entered on one path, a fourth's cases listed), the same binder
    re-entered in a case's body only at depth 1 or 2, no relation twice on one path; a run relation (clos_refl_trans,
-   HaltsBefore, Until, Reach, LoopRel, LoopAfter, NthAfter, and every Printed relation whose one case applies one of
-   them: LReach) is listed and not entered, and where clos_refl_trans closes a step relation of two disjuncts the
+   HaltsBefore, Until, Reach, LoopRel, LoopAfter, NthAfter, and every Printed relation whose one case IS an application
+   of one of them, its head, version 22, fix part, C R22D-4: LReach and LProtocol; a relation whose one case applies one
+   under its existentials, LPass, OwnOut, GradedIn or Halts, is not one) is listed and not entered, and where clos_refl_trans closes a step relation of two disjuncts the
    number of second-disjunct (jump) steps is read, 0, 1, n > 1; (iii) for EVERY CONFIGURATION A RUN RELATION BINDS (a
    binder of type conf R that is a direct argument of a run relation), at that binder's path and in every predicate
    alike (version 22): each observation field of Resumable (a field conf -> option T: dispatch, lev, scan, pb, dret,
@@ -111,12 +125,19 @@
    cases are the outcome forms; and J8 (version 22), a binder whose cells are listed but which is NOT AN AXIS OF THE
    TABLE, found by the script in three cases: J8a, a binder that occurs in its case only as an argument of PO (an
    earlier pass's pdf and err, which LPass equates to that pass's halting state's; the predicate reads an earlier pass
-   through the files it leaves and how it ends, which are axes); J8b, the bound configuration of a run relation's
+   through the files it leaves and how it ends, which are axes; version 22, fix part, C R22D-2: the judgment SETS ASIDE
+   realistic cases that no sentinel refutes, an earlier pass that fails and writes a PDF, as pdfTeX in nonstopmode does
+   at an error, exit status 1 and a PDF written, and one that ends 0 and writes none: every failing halting state of
+   this file's toys has pdf false, hst 1 false 130 times and hst 2 false 14 times [M], so NoCapOut asked only after an
+   earlier pass whose pdf is false, which drops it on a retry after a failing pass that wrote a PDF, makes no sentinel
+   false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10)); J8b, the bound configuration of a run relation's
    predicate argument (OwnOut's fun y => dret R y = Some k, k the call's kind: it ranges over that run's
    configurations, which (iii) crosses on the run's own axis); J8c, a term an earlier table lists, read again in a
    later one (NoCapOut and nocap_graded_confirm, (B)'s, read in (C)): its binders are the earlier table's axes.
    (4) SKIPS: every binder or relation the rule declines prints a line (SKIP-NOTPRINTED a relation outside the Print
-   list: Resumable's ob_* projections, KeepsCall, the kernel's fields k_a0 and k_gamma_files, SNext; SKIP-DEPTH a
+   list: Resumable's ob_* projections, KeepsCall, the kernel's fields k_a0 and k_gamma_files, SNext; SKIP-TWICE, version
+   22, fix part (C R22D-4), a relation entered above on the same path, not entered again: 20, why a retry pass's earlier
+   pass has its own path as an axis and the pass before it has none, while RConfirm's two earlier passes have; SKIP-DEPTH a
    relation four deep; SKIP-REENTRY a binder not re-entered at depth 3; SKIP-HEAD an argument of the constructors
    above; SKIP-SETTING a case's setting binder; SKIP-PATTERN a match whose variables cannot be typed). (5) A CELL is
    (axis, case); its weakening asks the conjunct everywhere but at that case, and its sentinel is a toy at which the
@@ -126,7 +147,12 @@
    the rows marked beyond the derivation). The SELF-TEST (derive.py, exit 1 on a failure) lists every relation-bound
    configuration binder with the run relation that binds it and the axes it got, and checks that every application
    of a run relation to a configuration binder in a walked term has one axis per observation field with that field's
-   cases, and that no observation axis lies elsewhere. The claim is CLOSED RELATIVE TO THIS RULE: a weakening outside
+   cases, and that no observation axis lies elsewhere; and (version 22, fix part, C R22D-1) its COVERAGE: in the 31
+   Printed definitions the tables' terms apply, transitively and through every argument (each table's dropped conjunct
+   aside), the 8 applications of a run relation to a configuration are walked at their own definition (7) or are the
+   same application as one walked (1: GradedIn's HaltsBefore R (fun _ => False) (fun _ => True) c rc st, from
+   GradedOut's DRet c', is SplitPass's DRet application from the same c' of the same o, whose axis B9 is; R's step is a
+   function, so the two runs pass the same configurations), none neither. The claim is CLOSED RELATIVE TO THIS RULE: a weakening outside
    it (a cut inside a cell, a cross of two cells, a skipped binder, a J8 cell) is refused by the predicate's Check.v
    pin and by proof shapes, and no Proofs.v statement is shown false by it [M: version 21's design check's SCANT,
    nocapprovR].
@@ -489,10 +515,12 @@
    THE J8 JUDGMENTS (version 22: the rule's judgment, applied by derive.py; their cells are listed in cells.tsv and
    are no table's axes): J8a: an earlier pass's outcome value (pdf, err), which occurs in its case only as an
    argument of PO; the predicate reads an earlier pass through the files it leaves and how it ends (A20, A21; B21,
-   B21b, B21c) (48 cells); J8b: OwnOut's stopping test's bound configuration (fun y => dret R y = Some k, k the
-   call's kind), which ranges over the configurations of OwnOut's run, crossed on that run's own axis (B25); its kind
-   is the call's (B17) (12 cells); J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C) for
-   CapErrO of the split pass's first error (B8) (9 cells).
+   B21b, B21c); version 22, fix part (C R22D-2): it sets aside realistic cases no sentinel refutes, an earlier pass
+   that fails and writes a PDF and one that ends 0 and writes none, an owner item (NOTE.md §6 (10)) (48 cells); J8b:
+   OwnOut's stopping test's bound configuration (fun y => dret R y = Some k, k the call's kind), which ranges over
+   the configurations of OwnOut's run, crossed on that run's own axis (B25); its kind is the call's (B17) (12 cells);
+   J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C) for CapErrO of the split pass's first
+   error (B8) (9 cells).
    THE NO SENTINEL ROWS (generated from the rows above; from the NOTE commit that follows the code-final commit,
    NOTE.md §5's no-sentinel lists must equal this one): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10,
    D6, D7.

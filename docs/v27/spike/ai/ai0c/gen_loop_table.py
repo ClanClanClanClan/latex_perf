@@ -35,6 +35,11 @@ imports any module itself; the modules python3's own startup imports before its 
 the standard library's) are the installation's, TRUSTED (build.sh prints python3 -I -S's sys.path and checks
 it is the installation's: the design check's R21D-2; version 21's text said "before any other module is
 imported", which startup's imports made false).
+
+Version 22 (brief §0, rule 1; review 21, R21T-1, R21T-2): build.sh runs this file with the python3 it resolved,
+stat-ed, hashed and printed before any program ran (its pin line), by that file's own path, whose prefix must be
+the one python3's bytes hold (so the standard library python3's startup reads is the installation's, not a
+hard link's or a copy's directory's); and the census (build.sh's lookup row L19) logged no program this file runs.
 """
 import sys
 

@@ -59,8 +59,17 @@
 # module_path before any program PATH finds runs, and cdpath emptied; every coqc call names its directories by
 # absolute paths (-Q $PSD PS -Q $PWD AI0c; version 20 passed -Q . AI0c), and coqc's working directory, which coqc puts
 # on its load path too, is always a directory made under mktemp -d's
+# Version 22 (brief §0 rule 1; review 21, R21T-1 MEDIUM): PRINT BEFORE RUN, RUN WHAT WAS PRINTED. build.sh resolves, prints
+# and pins every program it and this file run before the first one runs (its pin lines), and passes its table as $3 (one line
+# "<name> <resolved file>" per name). Before this file runs any program, each of its nine names (cp cut grep mkdir mktemp perl
+# rm sed coqc, its literal command words that are no builtin or function, and rm, which its EXIT trap runs) must be in that
+# table and a fresh search of PATH's elements here must find a file that resolves to the pinned one; zsh's command table is
+# then pinned to those files (hash), so every program here runs by build.sh's printed file, and build.sh's end re-check
+# refuses a pinned file or a PATH directory changed while this file ran. This file no longer prepends the switch's bin/ to
+# PATH (version 21 did, a second PATH assignment): build.sh's PATH holds it first. zsh's here-document files are under its
+# mktemp -d directory (TMPPREFIX), though this file writes none.
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
-for lk in path fpath module_path; do
+for lk in "path" "fpath" "module_path"; do
   for e in "${(@P)lk}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: $lk holds the element '$e', not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
 done
 cdpath=()
@@ -68,16 +77,31 @@ set -u
 here=${0:a:h}
 PSD=${1:-}
 DECL=${2:-}
+PINS=${3:-}
 [[ -n $PSD && $PSD == /* && -f $PSD/Syntax.vo && -f $PSD/Values.vo && -f $PSD/Interp.vo ]] \
   || { echo "FAIL: mutants.sh takes the PS directory build.sh compiled (an absolute path holding Syntax.vo, Values.vo and Interp.vo)"; exit 1; }
 [[ -n $DECL && $DECL == /* && -f $DECL ]] \
   || { echo "FAIL: mutants.sh takes build.sh's decl.pl as its second argument (an absolute path)"; exit 1; }
+[[ -n $PINS && $PINS == /* && -f $PINS ]] \
+  || { echo "FAIL: mutants.sh takes build.sh's table of pinned programs as its third argument (an absolute path)"; exit 1; }
 cd $here/..
 [[ $HOME == /* ]] || { echo "FAIL: mutants.sh: HOME is not an absolute path"; exit 1; }
-export PATH=$HOME/.opam/l0-testing/bin:$PATH
+typeset -A pin
+for l in ${(f)"$(<$PINS)"}; do pin[${l%% *}]=${l#* }; done
+mh=()
+for w in "coqc" cp cut grep mkdir mktemp perl rm sed; do
+  r=${pin[$w]:-}; f=
+  for d in $path; do [[ -f $d/$w && -x $d/$w ]] && { f=$d/$w; break; }; done
+  [[ $r == /* && -n $f && ${f:A} == $r ]] \
+    || { echo "FAIL: mutants.sh: a fresh search of PATH finds ${f:-no file} for $w here, not build.sh's pinned ${r:-(none)}"; exit 1; }
+  mh+=("$w=$r")
+done
+hash -- "${mh[@]}"
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 [[ $tmp == /* && -d $tmp && ! -L $tmp ]] || { echo "FAIL: mutants.sh: mktemp -d's directory $tmp is not an absolute path to a directory (not a link)"; exit 1; }
+TMPPREFIX=$tmp/zsh
+echo "ok mutants.sh: its ${#mh} programs are build.sh's pinned files (a fresh search of PATH here finds each), run by those files (zsh's table)"
 fail=0
 cq() { coqc -q -Q $PSD PS -Q $PWD AI0c "$@"; }
 cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile wrote ./AI0c.vo
@@ -85,7 +109,7 @@ cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile w
   cq AI0c.v || return 1
   [[ -f AI0c.vo && ! -L AI0c.vo ]] \
     && perl -MTime::HiRes=stat -e 'my @a = stat $ARGV[0] or exit 2; my @b = stat $ARGV[1] or exit 2; exit($a[9] > $b[9] ? 0 : 1)' -- AI0c.vo $tmp/before \
-    || { echo "FAIL: AI0c.v compiled in ${PWD:t}, but this compile wrote no ./AI0c.vo"; return 1; }
+    || { print -r -- "FAIL: AI0c.v compiled in ${PWD:t}, but this compile wrote no ./AI0c.vo"; return 1; }
 }
 errline() { print -r -- "$1" | grep -m1 -oE 'line [0-9]+' | grep -oE '[0-9]+'; }
 blank() {  # $1 = a .v file; prints the path of its comment-blanked text (decl.pl's), or fails

@@ -4,6 +4,16 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 23, FIX PART (the design check of part 2, C R23D-1 MEDIUM, C R23D-2 to C R23D-5 LOW;
+   ~/.cache/lp-ai0c/v23/fix/dcheck_dispositions.txt): comments only, no statement: the boxes part 2 named as GRAY past
+   2^31 sp that READ THEIR OWN HEIGHT (framed's, shaded's and leftbar's \MakeFramed box, framed.sty l.379; mdframed;
+   beamer's allowframebreaks frame) are KILL from 2^30 sp, about half that size, and past 2^31 sp too; the GRAY ones are
+   boxes no code reads (a plain \vbox, a breakable tcolorbox); floats, a [c] tabular's cell (e-TeX's \dimexpr: "Arithmetic
+   overflow", pdftex.web l.38965, l.39140-39147) and a box shipped at its natural size ("Huge page", l.15058-15062, which
+   pdf_ship_out runs, l.19152-19154) join the KILL band; multicols leaves it; owner item (6) does not reach the KILL band
+   (dout (b), dstuck's comment, §8; ~/.cache/lp-ai0c/v23/coq/sumsites.tsv, regenerated: 22 sites; measured cases
+   ~/.cache/lp-ai0c/v23/fix/tex/); dout (f) (ii): a one-layout pair is any two decisions with equal h and B that differ in
+   π, and a record without a fire also sets best_page_break, best_size and best_ins_ptr, which fire_up alone reads (C R23D-5).
    VERSION 23, PART 2 (review 22, R22P-1 MEDIUM, R22P-2, R22K-1, R22K-3, R22V-P1 LOW; brief §0 rule 4, §2.1-§2.3):
    comments only, no statement: dout (b)'s class (i) text, dstuck's comment and §8's class limits restated from the
    SUM SITES of pdftex.web (~/.cache/lp-ai0c/v23/coq/sumsites.tsv, each with what bounds it under a legal layout and
@@ -1045,6 +1055,16 @@ Record Resumable : Type := mkRes {
      l.10437-10438, l.10628), a halting outcome, so a KILL at both legalities, not GRAY [M:
      ~/.cache/lp-ai0c/review22/verify/pass/tex/poster/mp_500_all, mp_700_all, mp_900_all; my
      ~/.cache/lp-ai0c/v23/coq/tex/band/: rc 1 at 23998.0pt and 23994.94444pt, rc 0 when \the prints them].
+     VERSION 23, FIX PART (the design check of part 2, C R23D-1 MEDIUM, C R23D-2, C R23D-3 LOW): so do framed's,
+     shaded's and leftbar's \MakeFramed box (framed.sty l.379, \ifdim\dimen@>\ht\@tempboxa), mdframed and
+     beamer's allowframebreaks frame, which read their own height, and a float (\@largefloatcheck); a [c]
+     tabular's or a \parbox's default position sums \ht0+\dp0 in e-TeX's \dimexpr, which halts at "Arithmetic
+     overflow" once the SUM passes max_dimen (l.38965-38972, add_or_sub l.39140-39147); and a box shipped at its
+     natural size halts at "Huge page cannot be shipped out" (l.15058-15062, which pdf_ship_out runs,
+     l.19152-19154): each a KILL from 2^30 sp, and past 2^31 sp too, since its legal layouts change its height a
+     line at a time, so one of them lies between 2^30 and 2^31 sp and halts there [I] [M:
+     ~/.cache/lp-ai0c/v23/fix/tex/: fr_all_900, sh_all_900, lb_all_900, md_all_900, bmp_all_1000, fg_all_1100,
+     tab_all_1100, hp_all_1200 rc 1, each own layout rc 0; fr_all_800 rc 0, the onset near 2^30 sp].
      (ii) AN INTERMEDIATE COMPUTATION ON REALISTIC MATERIAL, which can leave the range while every
      line, box and page of the layout stays inside it: D2 (b)'s split's count-scaled room
      w:=x_over_n(w,count(n))*1000 (l.28368), computed before vert_break whatever q is, so that where
@@ -1079,14 +1099,18 @@ Record Resumable : Type := mkRes {
      those lines (build_page's sums, l.28220, l.28251), sums past 2^31 sp
      leaves pdfTeX's own continuation Stuck at an LReached configuration, so LTwinsHalt fails (and
      where one call's return alone makes the box absurd, every treatment is Outside: Sentinels.v,
-     stuck_outside_gen): no PASS at either legality, GRAY unless a KILL rests on other outcomes,
+     stuck_outside_gen): no PASS at either legality, GRAY unless a KILL rests on other outcomes (version 23,
+     fix part: a KILL does where code reads the box's height, framed's \MakeFramed box among them, from 2^30 sp:
+     class (i) above; GRAY where nothing reads it, a plain \vbox),
      although the material is what pdfTeX's own run packs into that box and only that layout
      inflates it [M: one \vbox of 3000 words at \baselineskip=12pt,
      ~/.cache/lp-ai0c/v17/coq/dcheck/vbox/: pdfTeX's own 215 lines, 2574.94444pt; one word a line,
      \hsize=0pt standing for B = every legal breakpoint, 3000 lines, -29541.05556pt, C wrapping;
      review 17's ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/: framed.sty's \MakeFramed box with 1800
      words, 4 pages under pdfTeX's own layout, -31929.84921pt under B and under \hsize=0pt alone, a
-     dimen dout (e)'s list holds, so at LegalChosen too]. Not made "no outcome": the fold's
+     dimen dout (e)'s list holds, so at LegalChosen too (version 23, fix part: that measurement replaced
+     \fb@put@frame by a message, so it never ran framed's read of the height, which halts from 2^30 sp:
+     ~/.cache/lp-ai0c/v23/fix/tex/fr_all_900)]. Not made "no outcome": the fold's
      soundness makes every configuration a continuing branch describes halt (Proofs.v, main;
      stuck_outside_gen), so admitting a non-halting continuation is a change to what a treatment
      proves, not a trusted field [R]; the owner's item (NOTE.md §6; build.sh's dstuck LIMIT line).
@@ -1404,9 +1428,12 @@ Record Resumable : Type := mkRes {
      differ in h are TWO LAYOUTS by (b), since L(h) keeps the hyphenated words' discretionaries in the packed
      lines, which a later \unhbox or re-break reads with no transcript [M: review 22's
      ~/.cache/lp-ai0c/review22/killmeaning/tex/hdisc: (P1,false,B) rc 0, (P2,true,B) rc 1 at its re-break, the
-     content streams byte-equal]; the one-layout pair is (P1,false,B) against (P2,false,B). And D2 (a)'s record
-     is one: a decision that records p without firing and one that does not record it differ, until a later
-     record overwrites it, only in least_page_cost, which \tracingpages's '#' prints (l.28290), so the
+     content streams byte-equal]; a one-layout pair is any two decisions with equal h and B that differ in π
+     ((P1,false,B) against (P2,false,B), and (P1,true,B) against (P2,true,B): version 23, fix part, C R23D-5,
+     where part 2 said "the" pair). And D2 (a)'s record is one: a decision that records p without firing and
+     one that does not record it differ in what a record sets (l.28265-28270): least_page_cost, which
+     \tracingpages's '#' prints (l.28290), and best_page_break, best_size and best_ins_ptr, which fire_up alone
+     reads; so they are one layout where a later record overwrites those three before a fire, and there the
      transcript read back splits two legal decisions of one layout at a page-builder call too [M: review 22's
      verification, ~/.cache/lp-ai0c/review22/verify/kill/tex/recpg: a stand-in, the PDFs byte-identical, the log
      read back rc 0 against rc 1]. D1's other differences are unread: the
@@ -1685,7 +1712,8 @@ Record Resumable : Type := mkRes {
      parameter [R]; pdfTeX's own run compiles [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/: 4000
      words of 24.75003pt, rc 0 in 286 lines, and the same words in one \hbox, wd -32071.87793pt,
      C wrapping]. INSIDE A \vbox it is not unaffected: an every-breakpoint layout of the same
-     material can make the box absurd downstream of the call, where this field does not reach
+     material can make the box absurd downstream of the call (GRAY where no code reads the box, a KILL from
+     2^30 sp where code reads it, framed's \MakeFramed box among them: version 23, fix part, §8), where this field does not reach
      (dout (b)'s last sentence; §8's class limits; review 17's R17S-1: in a \vbox the same 4000
      words are 286 lines, 3426.94444pt, under pdfTeX's own layout and -17541.05556pt, C wrapping,
      under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). NOR IN THE
@@ -2411,12 +2439,13 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      layout reaches, or a loop that ends only for some layouts (an output routine re-contributing
      material for some page breaks). Version 17's part 1 called the box sum's material one "no
      pdfTeX run packs together": WRONG (review 17's R17S-1 MEDIUM): in an enclosing \vbox (framed,
-     shaded and leftbar's \MakeFramed, mdframed, a breakable tcolorbox, beamer's allowframebreaks)
-     the material is pdfTeX's own, packed into that box by pdfTeX's own run too, and only the layout
+     shaded and leftbar's \MakeFramed, mdframed, a breakable tcolorbox, beamer's allowframebreaks;
+     version 23, fix part: of these, all but the tcolorbox READ their own height and are KILL, not
+     GRAY, below) the material is pdfTeX's own, packed into that box by pdfTeX's own run too, and only the layout
      inflates the box past 2^31 sp, at about 2731 lines at a 12pt \baselineskip (to the
      every-breakpoint layout, between 1200 and 1800 words of LaTeX article prose in one framed box,
      between 800 and 1000 under \linespread{2} [M: review 17's ~/.cache/lp-ai0c/v17/dcheck/stuck/
-     vbox/results: fr_allbp_1200 22134.94444pt, fr_allbp_1800 -31929.84921pt, fr_hs0_ls2_800
+     vbox/ (its logs; version 23, fix part: "results" named no file there): fr_allbp_1200 22134.94444pt, fr_allbp_1800 -31929.84921pt, fr_hs0_ls2_800
      29766.15079pt, fr_hs0_ls2_1000 -27897.05556pt; ~/.cache/lp-ai0c/v17/coq/dcheck/vbox/: one
      paragraph of 3000 words, -29541.05556pt]). Such a document has no PASS at either legality
      (\hsize=0pt alone, a listed
@@ -2446,7 +2475,26 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      own layout does not have, so a DecisionSplit (NoCapOut holds: the message is no CapErr's), a KILL at
      both legalities, not GRAY [M: ~/.cache/lp-ai0c/review22/verify/pass/tex/poster/mp_500_all, mp_700_all,
      mp_900_all; ~/.cache/lp-ai0c/v23/coq/tex/band/results.txt]. The owner's item (6), widened to a box or a
-     page (NOTE.md §6).
+     page (NOTE.md §6). VERSION 23, FIX PART (the design check of part 2, C R23D-1 MEDIUM, C R23D-2 to C R23D-4
+     LOW): THE BOXES ABOVE THAT CODE READS ARE KILL, NOT GRAY. framed's, shaded's and leftbar's \MakeFramed box
+     reads its height (framed.sty l.379, \ifdim\dimen@>\ht\@tempboxa), mdframed through \dimexpr\ht
+     \mdf@splitbox@one+\dp..., beamer's allowframebreaks through \ht\beamer@splitbox; each halts at "Dimension
+     too large" from 2^30 sp, about 1365 lines at 12pt (framed: 900 words at \hsize=0pt, 17622.94pt, its own
+     layout two pages, rc 0), half the 2731 lines above; and past 2^31 sp it is a KILL too, not GRAY, since its
+     legal layouts change its height a line at a time, so one lies in the band and halts at the read [I]. So do
+     a float (\@largefloatcheck's \ht\@currbox), a [c] tabular's p cell and a \parbox's default position (e-TeX's
+     \dimexpr\ht0+\dp0, its depth capped at \boxmaxdepth by vpackage, l.21290: "Arithmetic overflow" once the
+     sum passes max_dimen, l.38965-38972, l.39140-39147), and a box shipped at its natural size (preview,
+     standalone, a plain \shipout\vbox: "Huge page cannot be shipped out", l.15058-15062, which pdf_ship_out
+     runs, l.19152-19154; LaTeX's and plain's output routines ship boxes packed to fixed sizes) [M:
+     ~/.cache/lp-ai0c/v23/fix/tex/: fr_all_900, sh_all_900, lb_all_900, md_all_900, bmp_all_1000, fg_all_1100,
+     tab_all_1100, hp_all_1200, rc 1 each, each own layout rc 0]. The GRAY examples are boxes NO CODE READS:
+     R17P-1's plain \vbox, and a breakable tcolorbox (TL2026's 6.10.0: rc 0 from 900 to 3000 words at \hsize=0pt,
+     the stand-in effective [M: tcp_all_900-3000, tcdbg2]); multicols' balancing is no band example (in the band
+     the page fires at its end penalty before the balance reads a band value, rc 0 [M: mc_all_1200; review 22's
+     calibrate band_results.txt]). The owner's item (6), "no outcome" for an absurd box or page, does NOT reach
+     the KILL band: a band layout is not absurd, and its halt is an outcome, so those KILLs stand whatever (6)
+     decides (NOTE.md §6).
    - A DICTATED RUN STUCK INSIDE ITS SPAN (version 17; review 16, R16P-1 MEDIUM): it is no outcome at
      all (dout (b)'s exception). Version 16 said that where pdfTeX's own run was Stuck there too,
      LTwinsHalt failed and the document was GRAY, and left the other case unsaid: where pdfTeX's own

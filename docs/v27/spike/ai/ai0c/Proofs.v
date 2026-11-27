@@ -1,5 +1,6 @@
-(* AI-0c part 1, version 22 (version 21's but for this header; version 21 was version 20's, version 20 version
-   19's, and version 19 version 18's, but for their headers). Version 18, part 2 (review 17, R17C-1 = R17K-1 =
+(* AI-0c part 1, version 23 (version 22's but for this header and two comments, the PASS meaning's, which say
+   "every legal layout that has an outcome", review 22's R22P-2; version 22 was version 21's, version 21 version
+   20's, version 20 version 19's, and version 19 version 18's, but for their headers). Version 18, part 2 (review 17, R17C-1 = R17K-1 =
    R17P-5): a treatment that decides d runs every pass of every pdfTeX_L protocol run of d (lkernel_loop,
    lkpass_of_lruns, kpass_of_lruns), so no_pass_of_dstuck is stated over every such pass (LRunsAs) and every
    pdfTeX_L-reached call, not d's first pass alone (version 17's form, through decided_kpass, is its case RLoop
@@ -3474,7 +3475,8 @@ Proof.
   - intros v1 e1 v2 e2 H1 H2. destruct (Hall _ _ H1) as [-> ->]. destruct (Hall _ _ H2) as [-> ->]. auto.
 Qed.
 
-(* So a PASS member's verdict is the graded outcome of every legal layout: what PASS (3) asks
+(* So a PASS member's verdict is the graded outcome of every legal layout that has an outcome (dout (b)'s
+   absurd layouts and (g)'s capacity-exceeding ones aside; version 23: review 22, R22P-2): what PASS (3) asks
    of each member is what pass_meaning13 needs, so ai0c_pass13_stmt means it. *)
 Theorem ai0c_pass_meaning13 : forall battery members,
   ai0c_pass13_stmt E O W L R lg Inv same_obs battery members ->
@@ -4668,7 +4670,8 @@ Proof.
   - intros v1 e1 v2 e2 H1 H2. destruct (Hall _ _ H1) as [-> ->]. destruct (Hall _ _ H2) as [-> ->]. auto.
 Qed.
 
-(* So a PASS member's verdict is the graded outcome of every legal layout. *)
+(* So a PASS member's verdict is the graded outcome of every legal layout that has an outcome (dout (b)'s
+   absurd layouts and (g)'s capacity-exceeding ones aside; version 23: review 22, R22P-2). *)
 Theorem ai0c_pass_meaning : forall battery members,
   ai0c_pass_stmt E O W L R lg Inv same_obs battery members ->
   exists K : Kernel L R, Treatment E O W L R lg Inv same_obs K /\

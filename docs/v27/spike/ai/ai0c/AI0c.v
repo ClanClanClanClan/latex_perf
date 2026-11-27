@@ -4,6 +4,15 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 23, PART 2 (review 22, R22P-1 MEDIUM, R22P-2, R22K-1, R22K-3, R22V-P1 LOW; brief §0 rule 4, §2.1-§2.3):
+   comments only, no statement: dout (b)'s class (i) text, dstuck's comment and §8's class limits restated from the
+   SUM SITES of pdftex.web (~/.cache/lp-ai0c/v23/coq/sumsites.tsv, each with what bounds it under a legal layout and
+   the step that makes R Stuck there): the main vertical list's current page sums an every-breakpoint layout's lines
+   past 2^31 sp wherever no legal page breakpoint separates them (build_page's l.28220, its too-full fire tested only
+   at legal breakpoints, l.28254), GRAY at both legalities as an enclosing box is (R22P-1); a box or a page whose
+   dimension LaTeX code reads through scan_dimen gives a KILL from 2^30 sp (l.10425-10426), not GRAY (R22V-P1); the
+   Legality comment's LegalAll sentence sets (g)'s capacity exception aside (R22P-2); dout (f) (ii): h's pair is two
+   layouts, and D2 (a)'s record without a fire splits two legal decisions of one layout (R22K-1, R22K-3).
    VERSION 22 (review 21, R21K-1, R21K-2, R21P-2, R21P-3 LOW; brief §2.1-§2.5): comments only, no statement:
    dout (f) (ii)'s transcript LIMIT also splits two legal decisions of one layout (R21K-2); dout (e)'s D3 is
    moved by no listed parameter (R21P-2); the Legality comment says no int32 operation (R21P-3);
@@ -707,7 +716,9 @@ Inductive DKind : Type := DLine | DPage | DSplit.
      point, D3's split point), each giving the outcome of its DICTATED run: pdfTeX's own span code
      with the document's own values, each choosing test of twin/tests.txt taking the outcome δ
      dictates (dout (b), (c)). Its outcomes are the D1-D3 layouts with their halts, each whose
-     dictated run R's arithmetic computes (dout (b)'s exception: no int32 operation out of range).
+     dictated run R's arithmetic computes (dout (b)'s exception: no int32 operation out of range), (g)'s capacity
+     exception aside (version 23: review 22, R22P-2: (g) trusts OUT of the PASS an outcome that exceeds AI-5's
+     capacities where pdfTeX's own outcome of the call does not).
    - LegalChosen (dout (e)): the dictated runs of the decisions in ChosenDec(c), the legal
      decisions pdfTeX's own code arrives at from c with the owner's listed parameters (NOTE.md
      §6) set to some values, the run under those values serving only to name the decision, and,
@@ -1012,10 +1023,28 @@ Record Resumable : Type := mkRes {
      size of it at least 2^31 sp), material no pdfTeX run packs into one line, box or page: it KEEPS
      "no outcome", since pdfTeX's own run on that material never makes the sum and no verdict of a
      pdfTeX run depends on the dropped layout [I]. A paragraph of total natural width past 32768pt is
-     the case: its one-line layout has no outcome, and IN THE MAIN VERTICAL LIST the document is
-     unaffected [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/: rc 0, 286 lines; the same 4000 words in
-     one \hbox, wd -32071.87793pt, C wrapping]; INSIDE A BOX it can be GRAY, the rule stopping at
-     the span (the last sentence of this exception; version 17, part 2: review 17's R17S-1).
+     the case: its one-line layout has no outcome, and IN THE MAIN VERTICAL LIST, WHERE A LEGAL PAGE
+     BREAKPOINT SEPARATES ITS LINES, the document is unaffected [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/:
+     rc 0, 286 lines; the same 4000 words in one \hbox, wd -32071.87793pt, C wrapping]; INSIDE A BOX it can
+     be GRAY, the rule stopping at the span (the last sentence of this exception; version 17, part 2: review
+     17's R17S-1). VERSION 23 (review 22, R22P-1 MEDIUM: version 22 said the main vertical list unaffected
+     without that condition; the sum sites, ~/.cache/lp-ai0c/v23/coq/sumsites.tsv): the main vertical list's
+     current page is summed like a box wherever no legal page breakpoint separates the lines (one paragraph
+     or one list under samepage or \interlinepenalty>=10000: a penalty of 10000 or more is no breakpoint,
+     pdftex.web l.28203 and l.28254, nor the glue after it, l.28197), since build_page adds each line at
+     l.28220 (page_total:=page_total+page_depth+height(p)) and tests for a too-full page only at a legal
+     breakpoint (l.28254, l.28299, l.28273); past 2^31 sp R is Stuck there, in pdfTeX's own continuation
+     [M: ~/.cache/lp-ai0c/v23/coq/toy/SumSites.v, bp0_stuck: the translated statement, Values.v's arith
+     AStuck StOverflow], so such a document is GRAY at both legalities, as inside a box [M: review 22's
+     ~/.cache/lp-ai0c/review22/passmeaning/tex/nobp/ (the same 4000 words under \interlinepenalty=10000 at
+     \hsize=0pt, pagetotal -17538.0pt, C wrapping, never fired) and the A0 posters
+     ~/.cache/lp-ai0c/review22/verify/pass/tex/poster4/G_9x60_1500 and poster5/KL_8x52_f1050 (own layout rc
+     0 on one page, no overfull box; every breakpoint -30915.16pt and -32709.19pt, C wrapping)]; and a box
+     or a page whose dimension LaTeX code reads through scan_dimen (minipage's and \parbox's \ht into a
+     dimen, \pagetotal into a dimen) halts at "Dimension too large" once it reaches 2^30 sp (l.10425-10426,
+     l.10437-10438, l.10628), a halting outcome, so a KILL at both legalities, not GRAY [M:
+     ~/.cache/lp-ai0c/review22/verify/pass/tex/poster/mp_500_all, mp_700_all, mp_900_all; my
+     ~/.cache/lp-ai0c/v23/coq/tex/band/: rc 1 at 23998.0pt and 23994.94444pt, rc 0 when \the prints them].
      (ii) AN INTERMEDIATE COMPUTATION ON REALISTIC MATERIAL, which can leave the range while every
      line, box and page of the layout stays inside it: D2 (b)'s split's count-scaled room
      w:=x_over_n(w,count(n))*1000 (l.28368), computed before vert_break whatever q is, so that where
@@ -1045,7 +1074,9 @@ Record Resumable : Type := mkRes {
      fold's GRAY class (§8's class limits), not this one, EVEN WHERE IT IS ABSURD: the rule above
      stops at the span (version 17, part 2: review 17's R17S-1 MEDIUM, DISCLOSED, a LIMIT): a layout
      whose lines are each in range but whose enclosing \vbox, packed after the last call's return
-     (vpackage's sums, pdftex.web l.21317, l.21323-21324, from package, l.29861), sums past 2^31 sp
+     (vpackage's sums, pdftex.web l.21317, l.21323-21324, from package, l.29861), or (version 23: review
+     22's R22P-1) whose main vertical list's current page, where no legal page breakpoint separates
+     those lines (build_page's sums, l.28220, l.28251), sums past 2^31 sp
      leaves pdfTeX's own continuation Stuck at an LReached configuration, so LTwinsHalt fails (and
      where one call's return alone makes the box absurd, every treatment is Outside: Sentinels.v,
      stuck_outside_gen): no PASS at either legality, GRAY unless a KILL rests on other outcomes,
@@ -1367,8 +1398,18 @@ Record Resumable : Type := mkRes {
      and the names and the pool in part 2 (build.sh's dout LIMIT line; NOTE.md §6), under which a document
      can show a DecisionSplit between OwnOut and δ_own's dictated outcome on ONE layout, a KILL for a reason
      other than layout. VERSION 22 (review 21, R21K-2): through the decision's own trace read back (the pass
-     π, l.25447-25453; h where no hyphen break is taken) the same LIMIT also splits TWO LEGAL DECISIONS OF
-     ONE LAYOUT [M: ~/.cache/lp-ai0c/v22/coq/tex/pi]; NOTE.md §6 (4). D1's other differences are unread: the
+     π, l.25447-25453) the same LIMIT also splits TWO LEGAL DECISIONS OF
+     ONE LAYOUT [M: ~/.cache/lp-ai0c/v22/coq/tex/pi]; NOTE.md §6 (4). VERSION 23 (review 22, R22K-1, R22K-3):
+     version 22 also named "h where no hyphen break is taken", which is no such channel: two decisions that
+     differ in h are TWO LAYOUTS by (b), since L(h) keeps the hyphenated words' discretionaries in the packed
+     lines, which a later \unhbox or re-break reads with no transcript [M: review 22's
+     ~/.cache/lp-ai0c/review22/killmeaning/tex/hdisc: (P1,false,B) rc 0, (P2,true,B) rc 1 at its re-break, the
+     content streams byte-equal]; the one-layout pair is (P1,false,B) against (P2,false,B). And D2 (a)'s record
+     is one: a decision that records p without firing and one that does not record it differ, until a later
+     record overwrites it, only in least_page_cost, which \tracingpages's '#' prints (l.28290), so the
+     transcript read back splits two legal decisions of one layout at a page-builder call too [M: review 22's
+     verification, ~/.cache/lp-ai0c/review22/verify/kill/tex/recpg: a stand-in, the PDFs byte-identical, the log
+     read back rc 0 against rc 1]. D1's other differences are unread: the
      search's demerits (0 in the dictated run, l.25300), its dead globals, and, for π=P2 or P3, the first
      pass pdfTeX's own made and dropped where \pretolerance>=0 and, for π=P3, a P2 iteration run to the end
      (hyphenate leaves an already hyphenated word as it is, l.26246, l.26272-26280). AN ERROR AFTER THE
@@ -1634,7 +1675,9 @@ Record Resumable : Type := mkRes {
      operands c's alone), and what is bounded by construction (hyphenation's and the trie's indices,
      counters, single characters' protrusion and expansion amounts, badness, l.2482-2493, and the
      demerits, which a dictated run never computes, l.25227 and l.25284 dictated, d:=0 at l.25300). IN
-     THE MAIN VERTICAL LIST, where the page builder's forced too-full fire bounds every page ((a)),
+     THE MAIN VERTICAL LIST, WHERE A LEGAL PAGE BREAKPOINT SEPARATES ITS LINES (the page builder's
+     forced too-full fire, (a), bounds the page only there: it is tested only where pi<inf_penalty,
+     pdftex.web l.28254; version 23, review 22's R22P-1 MEDIUM: version 22 said it bounds every page),
      A PARAGRAPH WHOSE TOTAL NATURAL WIDTH PASSES 32768pt IS UNAFFECTED: its one-line layout (B the
      final break alone) is Stuck at D1's
      class (i) sums, its one line past 2^31 sp, so it is absurd and not dstuck; every other D1
@@ -1645,7 +1688,18 @@ Record Resumable : Type := mkRes {
      material can make the box absurd downstream of the call, where this field does not reach
      (dout (b)'s last sentence; §8's class limits; review 17's R17S-1: in a \vbox the same 4000
      words are 286 lines, 3426.94444pt, under pdfTeX's own layout and -17541.05556pt, C wrapping,
-     under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). TRUSTED, like dout:
+     under every breakpoint, ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own and lpv_allbp). NOR IN THE
+     MAIN VERTICAL LIST WHERE NO LEGAL PAGE BREAKPOINT SEPARATES ITS LINES (version 23: review 22's
+     R22P-1; one paragraph or one list under samepage or \interlinepenalty>=10000): build_page adds every
+     line at l.28220 and l.28251 with no test, so the same every-breakpoint layout makes the PAGE absurd
+     downstream of the call, as it makes the box [M: review 22's ~/.cache/lp-ai0c/review22/passmeaning/tex/nobp/:
+     the same 4000 words under \interlinepenalty=10000, 286 lines and 3430.0pt under pdfTeX's own layout,
+     4000 lines and pagetotal -17538.0pt at \hsize=0pt, C wrapping, the page never fired]. Every site where a
+     legal layout's sizes are summed into an int32, or a box's or the page's dimension is scanned from one,
+     with what bounds it under a legal layout and the step that makes R Stuck there (h2/coq Values.v's
+     arith, an int32 OAdd out of range AStuck StOverflow, through Interp.v's EBin and SAsg), computed on toy
+     states for the translated statements of l.28220, l.28251, l.28227-28228, l.21317 and l.21050
+     (~/.cache/lp-ai0c/v23/coq/toy/SumSites.v): ~/.cache/lp-ai0c/v23/coq/sumsites.tsv. TRUSTED, like dout:
      AI-7 defines it against the program text; Coq sees only that
      the PASS refuses it (LTwinsHalt) and that LegalChosen's dstuck calls are LegalAll's (ChosenSub).
      The toys' dstuck is their own (VERSION 21, PART 2: the list restated, review 20's R20P-3): every toy
@@ -2347,7 +2401,9 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      fails there (§10c, DecisionSplit's comment). GRAY because of it: YES, by design (F21: a
      Stuck run is not graded). After version 15's dout no outcome follows a stale or unset
      pointer (R14P-2, R14K-2), no demerits are summed in a dictated run (R15CH-2) and no
-     LegalAll page grows past pdfTeX's own bound (R15A-1, R15CH-1), so what can still cause it
+     LegalAll page grows past pdfTeX's own bound AT A LEGAL PAGE BREAKPOINT (R15A-1, R15CH-1: the
+     forced too-full fire is tested only there, pdftex.web l.28254; between two legal breakpoints a page
+     has no bound under any layout, pdfTeX's own included: version 23, review 22's R22P-1), so what can still cause it
      is a layout under which the run AFTER a return reaches a configuration R does not step: an
      int32 overflow computed on that layout downstream (a box or a page sum of the layout's lines,
      or an insertion class's count-scaled sum, which pdfTeX's own run can make too: dout (b),
@@ -2368,7 +2424,29 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      it stops at the span, since the fold's soundness makes every configuration a continuing
      branch describes halt (Proofs.v, main) and admitting a non-halting one would change what a
      treatment proves. DISCLOSED, a LIMIT, the owner's item (build.sh's dstuck LIMIT line; NOTE.md
-     §6).
+     §6). VERSION 23 (review 22, R22P-1 MEDIUM, R22V-P1 LOW; the sum sites, each with what bounds it under a
+     legal layout and the step that makes R Stuck there: ~/.cache/lp-ai0c/v23/coq/sumsites.tsv): A BOX OR A
+     PAGE. The same holds of the MAIN VERTICAL LIST's current page wherever one unbreakable run of lines (one
+     paragraph or one list under samepage or \interlinepenalty>=10000, a penalty of 10000 or more being no
+     page breakpoint, pdftex.web l.28203, l.28254) plus the page so far passes 2^31 sp under some legal
+     layout: build_page adds every line at l.28220 and its glue at l.28251, tests for a too-full page only
+     at a legal breakpoint (l.28254, l.28299, l.28273), and R is Stuck at l.28220's sum [M:
+     ~/.cache/lp-ai0c/v23/coq/toy/SumSites.v: the translated statement, Stuck at 32760pt+2pt+10pt, in range at
+     exactly 2^31-1 sp], so such a document too has no PASS at either legality. On ordinary formats only an
+     own layout already past its page reaches it; on large-format multi-column pages (A0 posters) a
+     non-defective document does [M: review 22's ~/.cache/lp-ai0c/review22/passmeaning/tex/nobp/ and
+     ~/.cache/lp-ai0c/review22/verify/pass/tex/esc/, poster4/G_9x60_1500 (three columns, 579 words, the
+     samepage list's own layout 9695.68pt of 9930.84pt, rc 0 on one page; every breakpoint -30915.16pt, C
+     wrapping) and poster5/KL_8x52_f1050 (455 words, 9337.62pt of 9965.84pt; -32709.19pt)]. Between 2^30
+     and 2^31 sp nothing is Stuck and the sum raises nothing: a box or a page nothing reads there compiles
+     [M: ~/.cache/lp-ai0c/review22/verify/calibrate/tex/band_results.txt: h0_band500-900, h3_band300-700,
+     G2_band3-7 rc 0], while one whose dimension LaTeX code reads through scan_dimen (minipage's and
+     \parbox's \ht into a dimen, \pagetotal into a dimen) halts at "Dimension too large" from 2^30 sp
+     (l.10425-10426, l.10437-10438, l.10628; under -halt-on-error, rc 1 and no PDF), a halting outcome the
+     own layout does not have, so a DecisionSplit (NoCapOut holds: the message is no CapErr's), a KILL at
+     both legalities, not GRAY [M: ~/.cache/lp-ai0c/review22/verify/pass/tex/poster/mp_500_all, mp_700_all,
+     mp_900_all; ~/.cache/lp-ai0c/v23/coq/tex/band/results.txt]. The owner's item (6), widened to a box or a
+     page (NOTE.md §6).
    - A DICTATED RUN STUCK INSIDE ITS SPAN (version 17; review 16, R16P-1 MEDIUM): it is no outcome at
      all (dout (b)'s exception). Version 16 said that where pdfTeX's own run was Stuck there too,
      LTwinsHalt failed and the document was GRAY, and left the other case unsaid: where pdfTeX's own
@@ -2377,9 +2455,11 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      the document still decided. Version 17 classes the run by its layout (Resumable's dstuck): if
      the layout is ABSURD, some line, box, page or insertion box of it past 2^31 sp (class (i), e.g.
      the one-line layout of a paragraph wider than 32768pt in all), it keeps no outcome and the
-     document is UNAFFECTED where nothing downstream packs that layout's lines past 2^31 sp, as in
-     the main vertical list [M: ~/.cache/lp-ai0c/v17/design/tex/longpar/] (inside a \vbox it can be
-     GRAY through the continuation: the bullet above, R17S-1); otherwise (class (ii): a
+     document is UNAFFECTED where nothing downstream sums that material's lines past 2^31 sp under
+     another legal layout, as in the main vertical list where legal page breakpoints separate them [M:
+     ~/.cache/lp-ai0c/v17/design/tex/longpar/] (inside a \vbox, and in the main vertical list where only
+     penalties of 10000 or more separate them, it can be GRAY through the continuation, and a box or page
+     LaTeX code reads can KILL from 2^30 sp: the bullet above, R17S-1, R22P-1, R22V-P1); otherwise (class (ii): a
      count-scaled room or height, a negative \splitmaxdepth's per-node term, an expansion ratio on
      an almost unstretchable line, a parameter sum) the call is dstuck, LTwinsHalt refuses it, and
      no PASS lists the document: GRAY unless a KILL rests on the outcomes that exist (a sound KILL:

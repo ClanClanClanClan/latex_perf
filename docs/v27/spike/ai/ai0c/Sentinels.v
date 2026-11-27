@@ -1,7 +1,14 @@
-(* AI-0c part 1, version 22: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
+(* AI-0c part 1, version 23: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
    version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
    §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j); review 21's, in §O (o)). What each section PROVES is
    said below, and no more is claimed here.
+   VERSION 23, PART 2 (review 22, R22K-2, VK-1, R22C-5 LOW; brief §2.5, §2.6): this header only, no statement: J8a's
+   text, in the rule and in the tables' J8a line, restated (a retry pass's earlier pass with pdf true cannot occur
+   under -halt-on-error; a confirming pass's is refuted by cap_no_split, review 22's J8aProbe.v; the case set aside
+   with no sentinel is a confirming pass after an earlier pass that ended 0 and wrote no PDF; the toys' halting
+   states tallied by exit status, ~/.cache/lp-ai0c/v23/coq/j8a/tally.py); rows B23, B24 and B24b cite their probe
+   files under probes/src/, where they are. The tables are ~/.cache/lp-ai0c/v23/coq/gen/tables23.py's rendering,
+   its map equal to version 22's but for J8a's text (gen/mapcmp.txt).
    VERSION 22, PART 2 (review 21, R21K-1, R21P-1 LOW; brief §0.4, §2.1): at the end, §O (o): an overflow on a split
    pass whose PATH TO THE SPLIT CALL, and whose EARLIER PASSES' PATHS, pass one configuration of every observation
    field's every case, pb Some true first (the family Rpo out k and its members Rpp k and Rpq k; pp_no_split,
@@ -125,12 +132,22 @@
    cases are the outcome forms; and J8 (version 22), a binder whose cells are listed but which is NOT AN AXIS OF THE
    TABLE, found by the script in three cases: J8a, a binder that occurs in its case only as an argument of PO (an
    earlier pass's pdf and err, which LPass equates to that pass's halting state's; the predicate reads an earlier pass
-   through the files it leaves and how it ends, which are axes; version 22, fix part, C R22D-2: the judgment SETS ASIDE
-   realistic cases that no sentinel refutes, an earlier pass that fails and writes a PDF, as pdfTeX in nonstopmode does
-   at an error, exit status 1 and a PDF written, and one that ends 0 and writes none: every failing halting state of
-   this file's toys has pdf false, hst 1 false 130 times and hst 2 false 14 times [M], so NoCapOut asked only after an
-   earlier pass whose pdf is false, which drops it on a retry after a failing pass that wrote a PDF, makes no sentinel
-   false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10)); J8b, the bound configuration of a run relation's
+   through the files it leaves and how it ends, which are axes; VERSION 23 (review 22, R22K-2, VK-1 LOW: version 22's
+   fix part, C R22D-2, said the judgment sets aside a realistic failing earlier pass that writes a PDF, which no
+   sentinel refutes, and tallied the toys' failing states incompletely): of the pdf cases, (a) a RETRY pass's earlier
+   pass with pdf true cannot occur under the protocol: a retry follows a pass that ended with a non-zero status
+   (LLoopPass's llp_next), and under -halt-on-error a failing pass writes no PDF (web2c's tex.ch l.879-895: error sets
+   history:=fatal_error_stop and calls jump_out; pdftex.web l.33436-33439: close_files_and_terminate then removes the
+   PDF file), so the realistic case version 22 named is not one [M: ~/.cache/lp-ai0c/v23/coq/tex/band/results.txt,
+   every rc 1 run without a PDF]; (b) a CONFIRMING pass's earlier pass with pdf true is refuted by cap_no_split, §O:
+   NoCapOut asked only after an earlier pass whose pdf is false makes its statement false, cap_pair_a's earlier pass
+   ending PO 0 true None [] [M: review 22's ~/.cache/lp-ai0c/review22/killmeaning/coq/probe/J8aProbe.v,
+   j8a_confirm_split, rc 0 on the tree with Coq's primitives only, and j8a_tree_refuses]; (c) the case SET ASIDE
+   with no sentinel is a confirming pass after an earlier pass that ended 0 and wrote NO PDF: every rc-0 halting
+   state of this file's toys has pdf true and every rc-1 one pdf false [M: ~/.cache/lp-ai0c/v23/coq/j8a/tally.txt:
+   rc 0 with pdf false 0 times, rc 1 with pdf true 0 times, over every (rc, hst ...), DHalt rc (hst ...) and exists
+   rc, (hst ...) of this file], so NoCapOut dropped on a confirming pass whose earlier pass wrote no PDF makes no
+   sentinel false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10)); J8b, the bound configuration of a run relation's
    predicate argument (OwnOut's fun y => dret R y = Some k, k the call's kind: it ranges over that run's
    configurations, which (iii) crosses on the run's own axis); J8c, a term an earlier table lists, read again in a
    later one (NoCapOut and nocap_graded_confirm, (B)'s, read in (C)): its binders are the earlier table's axes.
@@ -420,23 +437,25 @@
            configuration of every observation field's every case, pb Some true first, before the split call,
            po_events, po_lreach_mid; its splits pp_pair_retry, pp_pair_confirm, pq_pair_confirm2) (version 22); for
            dispatch's big_switch point also every other §O sentinel, whose split call follows the body start's
-           dispatch point | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PP and its probe
-           ~/.cache/lp-ai0c/v22/coq/probes/PPProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v and
-           PathProbe22.v, definitional probes]
+           dispatch point | [M, version 22, part 2: ~/.cache/lp-ai0c/v22/coq/plants/PP and its probe
+           ~/.cache/lp-ai0c/v22/coq/probes/src/PPProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/src/EventProbe22.v and
+           PathProbe22.v, definitional probes; version 23: the probe files are under probes/src/, review 22's R22C-5]
        B24 an event on the path of the EARLIER PASS whose files the split pass starts from (rule (iii), version 22,
            at LPass's c_e in LReach, under LLoopPass's llp_next for a retry pass and under RConfirm's LPass for the
            confirming pass) | NoCapOut asked only where that earlier pass's path passes no configuration of a given
            case | §O (o) pp_no_split: pp_pair_retry (the retry pass from fsA after pdfTeX's own first pass,
            po_pass0_own, whose path passes every event), pp_pair_confirm (the confirming pass from fsD after a
            pdfTeX_L first pass that jumps to the bit-clear return, po_pass_jump, whose path passes every event)
-           (version 22) | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PE and its probe
-           ~/.cache/lp-ai0c/v22/coq/probes/PEProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v]
+           (version 22) | [M, version 22, part 2: ~/.cache/lp-ai0c/v22/coq/plants/PE and its probe
+           ~/.cache/lp-ai0c/v22/coq/probes/src/PEProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/src/EventProbe22.v;
+           version 23: the probe files are under probes/src/, review 22's R22C-5]
        B24b an event on the path of the pass BEFORE THAT, for the confirming pass (rule (iii), version 22, at LPass's
             c_e in LReach under RConfirm's LLoopPass's llp_next) | NoCapOut asked only where that pass's path passes
             no configuration of a given case | §O (o) pq_no_split: pq_pair_confirm2 (the confirming pass from fsD
             after pdfTeX's own first pass, whose path passes every event, and a pdfTeX_L retry pass from fsA that
-            jumps) (version 22) | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PE2 and its probe
-            ~/.cache/lp-ai0c/v22/coq/probes/PE2Probe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v]
+            jumps) (version 22) | [M, version 22, part 2: ~/.cache/lp-ai0c/v22/coq/plants/PE2 and its probe
+            ~/.cache/lp-ai0c/v22/coq/probes/src/PE2Probe22.v; ~/.cache/lp-ai0c/v22/coq/probes/src/EventProbe22.v;
+            version 23: the probe files are under probes/src/, review 22's R22C-5]
        B25 an event on pdfTeX's OWN RUN THROUGH THE SPAN (rule (iii), version 22, at OwnOut's c in Until, from the
            call to its return, and in HaltsBefore, from the call to a halt inside the span) | NoCapOut asked only
            where pdfTeX's own run from the call passes no configuration of a given case | for the run to a return:
@@ -515,12 +534,17 @@
    THE J8 JUDGMENTS (version 22: the rule's judgment, applied by derive.py; their cells are listed in cells.tsv and
    are no table's axes): J8a: an earlier pass's outcome value (pdf, err), which occurs in its case only as an
    argument of PO; the predicate reads an earlier pass through the files it leaves and how it ends (A20, A21; B21,
-   B21b, B21c); version 22, fix part (C R22D-2): it sets aside realistic cases no sentinel refutes, an earlier pass
-   that fails and writes a PDF and one that ends 0 and writes none, an owner item (NOTE.md §6 (10)) (48 cells); J8b:
-   OwnOut's stopping test's bound configuration (fun y => dret R y = Some k, k the call's kind), which ranges over
-   the configurations of OwnOut's run, crossed on that run's own axis (B25); its kind is the call's (B17) (12 cells);
-   J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C) for CapErrO of the split pass's first
-   error (B8) (9 cells).
+   B21b, B21c); version 23 (review 22, R22K-2, VK-1: version 22's fix part, C R22D-2, said a failing earlier pass
+   that writes a PDF is a realistic case no sentinel refutes): a retry pass's earlier pass with pdf true cannot occur
+   under the protocol, since it ended with a non-zero status and under -halt-on-error a failing pass writes no PDF
+   (pdftex.web l.33436-33439; tex.ch l.879-895); a confirming pass's earlier pass with pdf true is refuted by
+   cap_no_split (its cap_pair_a's earlier pass ends PO 0 true: review 22's J8aProbe.v); the case set aside with no
+   sentinel is a confirming pass after an earlier pass that ended 0 and wrote no PDF, every rc-0 halting state of
+   this file's toys having pdf true and every rc-1 one pdf false (~/.cache/lp-ai0c/v23/coq/j8a/tally.txt), an owner
+   item (NOTE.md §6 (10)) (48 cells); J8b: OwnOut's stopping test's bound configuration (fun y => dret R y = Some k,
+   k the call's kind), which ranges over the configurations of OwnOut's run, crossed on that run's own axis (B25);
+   its kind is the call's (B17) (12 cells); J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C)
+   for CapErrO of the split pass's first error (B8) (9 cells).
    THE NO SENTINEL ROWS (generated from the rows above; from the NOTE commit that follows the code-final commit,
    NOTE.md §5's no-sentinel lists must equal this one): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10,
    D6, D7.

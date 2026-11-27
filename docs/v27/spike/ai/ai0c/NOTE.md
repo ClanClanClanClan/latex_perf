@@ -1,4 +1,4 @@
-# AI-0c part 1: the Coq statements, mapped and audited (version 21)
+# AI-0c part 1: the Coq statements, mapped and audited (version 22)
 
 **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
@@ -10,7 +10,7 @@ arguments (§2.2), and output-routine summaries keyed by read set (§2.4, §3.3)
 `Interp.v`'s types with `step*` as a parameter" (`b3828c3b:docs/v27/spike/AI-scoping.md`,
 row AI-0c of §8.2).
 
-**What version 21 says, in two sentences** (§1.7; version 17's, checked against version 21's Coq [R: the definitions, read again by version 21's NOTE part, `~/.cache/lp-ai0c/v21/note/hdr/two_sentences.txt`; M: with comments and strings blanked, AI0c.v's tokens are `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v21/note/hdr/stmt_unchanged.txt`]: `ai0c_pass_stmt`, `LTwinsHalt`, `pass_meaning_stmt`, `pass_meaning`, `DecisionSplit`, `DecisionSplitV`, `COut`, `SplitPass`, `NoCapOut`, `CapErr`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt` and `kill_of_decision_split`, none of which versions 18 to 21 change). PASS(d): under an admissible (Inv,
+**What version 22 says, in two sentences** (§1.7; version 17's, checked against version 22's Coq [R: the definitions, read again by version 22's NOTE part at X's lines, `~/.cache/lp-ai0c/v22/note/hdr/two_sentences.txt`; M: with comments and strings blanked, AI0c.v's tokens are `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v22/note/hdr/stmt_unchanged.txt`]: `ai0c_pass_stmt`, `LTwinsHalt`, `pass_meaning_stmt`, `pass_meaning`, `DecisionSplit`, `DecisionSplitV`, `COut`, `SplitPass`, `NoCapOut`, `CapErr`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt` and `kill_of_decision_split`, none of which versions 18 to 22 change). PASS(d): under an admissible (Inv,
 `same_obs`), a treatment that contradicts no grade of the battery decides d (and PASS (3) asks that
 d's passes reach the body start, that every pdfTeX_L configuration on them halts, and, since
 version 17, that none is a decision call where a legal layout that is not absurd has a dictated run
@@ -39,7 +39,7 @@ and reports the cause beside it, and both strengths of the KILL are stated: `ai0
 (the verdicts differ), each with the same capacity conjunct.
 
 Tags: [R] read at the cited place, [M] measured (a build, a Coq proof that compiles, a log),
-[I] inferred. Line numbers are those of the committed files, except in fourteen places of §2:
+[I] inferred. Line numbers are those of the committed files, except in fifteen places of §2:
 the review-6 table and the two paragraphs after it give version 7's (`c5ad1b32`), the
 review-7 table and the two paragraphs after it give version 8's (`7cd9f262`), the
 review-8 table and the two paragraphs after it give version 9's (`70f631a3`), the
@@ -49,26 +49,29 @@ review-11 table and the two paragraphs after it give version 12's (`b9a10b55`), 
 review-12 table and the two paragraphs after it give version 13's (`032e05d6`), the
 review-13 table and the two paragraphs after it give version 14's (`341c8617`), the
 review-14 table, review 15's design-checks table and the two paragraphs after them give version 15's (`ccb65f59`), the review-15 table, review 16's design-checks table and the two paragraphs
-after them give version 16's (`137a8d91`), the review-16 table, review 17's design-checks table and the two paragraphs after them give version 17's (`c97e1c87`), the review-17 table, review 18's design-checks table and the two paragraphs after them give version 18's (`d83879f8`), the review-18 table, the final state of review 18's design checks, version 19's design-checks table and the two paragraphs after them give version 19's (`431c597e`), and the review-19 table, the final state of version 19's design checks, version 20's design-checks table and the two paragraphs after them give version 20's (`5d2723b5`); §5's block on version 13's meaning and §7's
+after them give version 16's (`137a8d91`), the review-16 table, review 17's design-checks table and the two paragraphs after them give version 17's (`c97e1c87`), the review-17 table, review 18's design-checks table and the two paragraphs after them give version 18's (`d83879f8`), the review-18 table, the final state of review 18's design checks, version 19's design-checks table and the two paragraphs after them give version 19's (`431c597e`), the review-19 table, the final state of version 19's design checks, version 20's design-checks table and the two paragraphs after them give version 20's (`5d2723b5`), and the review-20 table, the final state of version 20's design checks, version 21's design-checks table and the two paragraphs after them give version 21's (`67f8bdf6`); §5's block on version 13's meaning and §7's
 version 13 blocks also give version 13's, §7's version 14 block version 14's, its version 15 block version
-15's, its version 16 block version 16's, its version 17 block version 17's, its version 18 block version 18's, its version 19 block version 19's and its version 20 block version 20's, as each says. Every other
-line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version 21, as in versions 14 to
-20: every citation of the refreshed regions names `5d2723b5`'s tree (version 20's NOTE part refreshed them to X =
-`e39dddff`'s, whose code files `5d2723b5`'s equal line for line, and version 21's parts 1, 2 and fix did not edit NOTE.md),
-so each is read at `5d2723b5` and mapped to version 21's X (`e05a6da5`, whose files this commit's equal but NOTE.md) by
+15's, its version 16 block version 16's, its version 17 block version 17's, its version 18 block version 18's, its version 19 block version 19's, its version 20 block version 20's and its version 21 block version 21's, as each says. Every other
+line of this tree's files that this NOTE cites was refreshed BY ORIGIN COMMIT in version 22, as in versions 14 to
+21: every citation of the refreshed regions names `67f8bdf6`'s tree (version 21's NOTE part refreshed them to X =
+`e05a6da5`'s, whose code files `67f8bdf6`'s equal line for line, and version 22's parts 1, 2 and fix did not edit NOTE.md),
+so each is read at `67f8bdf6` and mapped to version 22's X (`294aea49`, whose files this commit's equal but NOTE.md) by
 `git diff -U0`'s hunks; a citation of a declaration is set to that declaration's line now, preferred over the hunk map
-where the two disagree, also where the identifier stands on the line before (version 20's §1.7 bullets wrap them); the
-rest was resolved by hand, among them citations whose context named another file (a far context reading Proofs.v,
-tests.txt, caps.txt or build.sh for a Sentinels.v, build.sh or AI0c.v line), Sentinels.v's section lines, and the
-mutants/ row of the files table, whose citations version 20 had mapped by AI0c.v's hunks [M:
-`~/.cache/lp-ai0c/v21/note/cites/`: `cites21.py`, `decl21.py`, `apply21.py`, `skipped21.py`, `skipmap21.py` and
-`verify21.py`, version 20's tools with this NOTE's regions and the one origin, `wrapdecl21.py` (the wrapped
-declarations) and `manual21.json`; every change, 633, in `applied.log`, 112 of them by declaration and 34 by hand; §6's
+where the two disagree, also where the identifier stands on the line before or across a clause; the rest was resolved
+by hand, among them the ranges whose ends lie in a changed block of build.sh (the environment block, the lookup checks,
+the tool lines, version 21's tsum and tchk, which version 22's pin stage replaced) or Sentinels.v's header (the
+derivation rule and the tables, which version 22 restated), Sentinels.v's section lines, the mutants/ row of the files
+table (its citations are mutants.sh's, which the far context reads as build.sh's and AI0c.v's: set from mutants.sh's own
+hunks in `edit22a.py`), and one pdftex.web line that
+versions 19 to 21 had mis-mapped by build.sh's hunks (print_char's dropped character, §6, pdftex.web l.1643, cited as
+l.2223, l.2832 and l.3256 in turn) [M: `~/.cache/lp-ai0c/v22/note/cites/`: `cites22.py`, `decl22.py`, `apply22.py`,
+`skipped22.py`, `skipmap22.py`, `verify22.py` and `wrapdecl22.py`, version 21's tools with this NOTE's regions and the one
+origin, and `manual22.json`; every change, 502, in `applied.log`, 130 of them by declaration and 59 by hand; §6's
 IN/OUT overflow lists of pdftex.web lines and §1.7's quoted plant rows (`summary19.txt`, the planted copies' lines) left
 as they are, and so are citations of a log's or a C file's lines]. A line number inside a plant's culprit, or in
 §7's discrimination and plant tables, is of the planted copy (§7): version 17's plant candidate `f747d650` for version
-17's rows, the tree each row names for version 18's to 20's, and X for version 21's. Only NOTE.md changed in this part
-(review 20, R20C-5: X carries every code-file change of version 21, header comments included). Every
+17's rows, the tree each row names for version 18's to 21's, and X for version 22's. Only NOTE.md changed in this part
+(brief §3: X carries every code-file change of version 22, header comments included). Every
 pdftex.web line is of
 `~/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web` (sha256 `38537f10...`, as `twin/G.txt`'s
 first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
@@ -77,19 +80,19 @@ first line and `twin/pdftex.web.sha256` give it) [M: `shasum -a 256`].
 
 | file | what it holds |
 |---|---|
-| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones. Version 15: `dout` is ONE declarative definition BY DECISION (§3, the prose before the field, items (a)-(h): the decisions as data with their legality, each decision's DICTATED run over `twin/tests.txt`'s tests, the outcomes and their error sites, LegalAll, LegalChosen through ChosenDec, pdfTeX's own outcome, the capacities, the test table), and §10e states `ChosenSub`, the subset premise; no version 14 statement changed. Version 16: §1 states `CapErr` and `CapErrO` (a cumulative capacity's overflow or read_font_info's room error, by the message line's bytes after any prefix and print_char's new-line substitution, `nl_subst`), `po_err` and `LaterPass`; §10c `SplitPass`, `GradedPass` and `NoCapOut`, and `DecisionSplit` and `DecisionSplitV` end in `NoCapOut d ro o /\ NoCapOut d ro o'`, the one statement change; `dout`'s prose (b), (c), (e), (f) and (g) corrected (review 15). Version 17: `NoCapOut O R o` reads the split pass alone (§10c `SplitPass`; `GradedPass` and `LaterPass` dropped); Resumable gains the trusted field `dstuck` (§3, its prose beside `dout`'s), §10c's `LTwinsHalt` its conjunct `~ dstuck R lg c` and §10e's `ChosenSub` dstuck's inclusion; `dout`'s prose (b) classed by the search's two classes, (c), (e), (f) and (g) corrected (review 16; review 17's design checks); `cap_names` in twin/caps.txt's order. Version 18: no statement changes; CapErr's comment names CapsV.v's capm Examples, FaithfulCause's pdfTeX's own tracing lines as a third case of the cause mapping, Legality's (e)'s widening, and §10c is cited where `LTwinsHalt`, `ObsAdmissible` and `Treatment` are. Version 19: no statement changes; CapErr's comment names the capm, capn and capr Examples over every axis, FaithfulCause's states the cause mapping's difference generally (any line pdfTeX prints that starts with '!' before the error), `dout` (e)'s D2 (b) says page_goal moves only the split point, dstuck's prose names §R (c)-(e)'s toys, LTwinsHalt's comment §R (c)'s and (d)'s sentinels. Version 20: no statement changes; FaithfulCause's comment states print_err's two forms, `print_nl("! ")` and, under file_line_error_style, print_file_line's "<file>:<line>: " (part 2), and names the two other sites whose error line starts with '!' under either form (the fix part); LTwinsHalt's and DecisionSplit's comments name §R (f), §R (g), §O (g) and the dimension tables. Version 21: no statement changes; dstuck's comment names every toy whose dstuck is not `fun _ _ => False` (review 20, R20P-3), LTwinsHalt's, SplitPass's and DecisionSplit's comments name §O (i)-(k), §R (i), §R (j) and the derived tables (part 2), and the header's version 21 block (the fix part) |
-| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements. Version 15: §Mono, the monotonicity under `ChosenSub` (`doutD_mono` to `lrunsas_mono`, `pass_meaning_mono`, `pass_meaning_mono_runs`, `treatment_mono`, `calls_covered_mono`, `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`, `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`, `pass_excludes_kill_chosen`); no version 14 proof changed. Version 16: the capacity conjunct's lemmas (`caperro_none`, `nl_subst_length`, `caperr_length`, `caperro_short`, `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass`, `nocap_graded`, `nocap_of_obs`), and `split_runs`, `decision_split_of_v` and `kill_needs_two_outcomes` given the conjunct. Version 17: `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass` and `nocap_graded` dropped, `nocap_graded_confirm` (the confirming role) in their place; `no_pass_of_dstuck`; `ltwins_halt_mono` given the `dstuck` conjunct. Version 18: `lkernel_loop`, `lkpass_of_lruns` and `kpass_of_lruns` (a treatment that decides d runs every pass of every pdfTeX_L protocol run of d), and `no_pass_of_dstuck` over every such pass. Unchanged in versions 19 to 21 but for its header |
-| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence. Unchanged in versions 15 and 16 but for its header; in version 17 the trace's Resumable gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 21 but for its header |
-| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality. Unchanged in versions 15 and 16 but for its header; in version 17 its Resumable gains `dstuck` (`fun _ _ => False`) and `toy_twins_halt` the trivial conjunct; unchanged in versions 18 to 21 but for its header |
-| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.584-719): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements). Unchanged in version 15 but for its header; in version 16 `split_decision14`'s proof gives the capacity conjunct (`nocap_of_obs`); in version 17 `Rsplit` gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 21 but for its header |
-| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 21's: §O (i), an overflow after one configuration of every observation field's every case on the split pass after the span's return (`ao3_no_split`, `ao3_no_kill`, on `Rao3 k` for every kind k), §O (j), a doutD return not pdfTeX's own then an overflow (`dr_no_split`, on `Rdr`), §O (k), the split on a retry pass (`ao_pair_retry`), §R (i), a dstuck call reached through a jump at a call of every kind (`dsjm_no_pass`, `dsjm_weak`, on `Rjm kj ks`), and §R (j), one whose later pass starts from files only a pdfTeX_L earlier pass writes (`pv_no_pass`, on `Rjp k`; part 2); §O (l), a split call reached only through a jump (`jc_no_split`, on `Rjc kj`), §O (m), an overflowing outcome graded VCompiles (`gv_no_split`, on `Rgv`), and §O (n), CapErrO's None case stated in its own proof (`lpn_split`; the fix part); the header's DERIVATION RULE and the tables DERIVED by it for LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass and CapErr, with doutD's kept items and COut kept, not derived (§5). Version 20's: §O (g), an overflow on the split pass after the span's return, review 15's ao70 (`ao_no_split`, `ao_no_kill`, with `ao_pair`, `ao_ret_cap` and `ao_own_cap`, on `Rao`; part 2), and §O (h), the same after a second decision call (`ao2_no_split`, `ao2_no_kill`, on `Rao2`; the fix part); §R (f), a dstuck call of every decision kind (`dsk_no_pass`, `dsk_weak`, on `Rgk k` and `Kgk k`), §R (g), one reached only on a retry pass, pdfTeX's own decision halting inside the span (`dsr_no_pass`, `dsr_weak`, on `Rrp` and `Krp`; part 2), and §R (h), one of every kind reached only through a jump LegalAll's doutD takes and LegalChosen's does not, on a later pass, at LegalAll, its own outcome a halt (`dsjk_no_pass`, `dsjk_weak`, on `Rjk k` and `Kjk k`; the fix part); the header's DIMENSION TABLES of LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items with COut (§5). Version 19's: §O (c)'s measured lines WITH their show_context lines and l.N, ctx1.log's and ctx2.log's (`cap_ctx1_caperr`, `cap_ctx2_caperr`; part 2) and fle1.log's and room1.log's (`cap_fle1_caperr`, `cap_room1_caperr`; part 3), with §O's pair over the first and the third (`capx_no_split`, `capx_no_kill`; `capf_no_split`, `capf_no_kill`); §R (c), a dstuck call reached only on a later pass AND only through a jump (`dsjl_no_pass`, `dsjl_weak`, on `Rjl` and `Kjl`), §R (d), one reached only after two jumps (`dsj2_no_pass`, `dsj2_weak`, `dsj2_one_jump_clean`, on `R2j` and `K2j`), and §R (e), one reached only on a later pass, after two jumps and at LegalAll (`dsj2la_no_pass`, `dsj2la_weak`, on `R2jla` and `K2jla`). Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, with `dsl_weak` and `dsl_first_clean`, on RG's `Krg` and `dl`, §L's `ct_dstuck` gaining the byte 76 on a pass whose files are not empty), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, with `dsj_weak` and `dsj_own_clean`, on `Rj` and `Kj`). Version 17's, on §L's family: §O (e), a later (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel `Klp`), refusing version 16's every-pass reading at `lp_split_pass_clean`; §O (f), its twin on a retry pass (`rty_split`, `rty_kill`, `Krty`); §O's `cap_no_split` through `cap_cout_halt` and `cap_nocap_cout`; §O (c)'s room-error lines (`room_caperr`, `room_fle_caperr`, `room_nlo_caperr`, `room_nldot_caperr`); §Q, a `dstuck` call has no PASS (`dst_no_pass`, `dst_weak`), on §L's `ct_dstuck`; every toy Resumable's `dstuck`. Version 16's, on §L's family: §O, a split only a cumulative capacity's overflow makes (`cap_no_split`, `cap_no_kill`, `cap_gray`), (b) its two-pass case (`cap2_no_split`), (c) the measured message lines are `CapErr`'s, (d) a stack's overflow is not (`save_not_caperr`, `save_split`); §P (a) each of KeepsCall's kept items in turn (`ks_`, `ke_`, `kh_`, `kd_`, `kv_`, `kp_no_split`), (b) two calls of one kind in one pass (`tc_split`, `tc_own_first`); the split proofs given the conjunct. Version 15's, on the same family: §H (c) ported (review 14's RcPort14.v, R12K-1's one-segment EndsAlt shape under version 14's statements: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`) and §N (`ChosenSub`'s instance, `ct_chosen_sub`; the kept items, `kc_no_doutD`, `kc_no_split`; a `dout` lacking pdfTeX's own outcome, `oo_split`; vacuous halt coverage, `hv_vacuous`), and `rg2_meaning` with its jumps written out. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
+| [`AI0c.v`](AI0c.v) | the statements, the named protocol tests (24 functional, eight of them since version 13 for sets of alternatives, and 9 relational), and 29 tests in §11: 28 of `body_pos` and one of the literal's bytes. Every statement is a `Definition` of a `Prop`. Its records have eliminators (Set Nonrecursive Elimination Schemes), which Check.v binds, as Holes.v's and Split.v's do. Version 14: the kernel class is the BRANCHING class (§7 `Branch`, `Res`'s `Branches`; §8 the fold's worklist of `Item`s, `br_items`, `br_leaves`, `pass_of_leaves`; §9 `BrHolds`, `BrCaps`), over version 13's alternative-outcome class (§7 `Alt`, `EndsAlt`; §8 `Decision`, `agree`, `over_alts`, `loop_dec`); decisions are taken at their CALLS: Resumable's trusted fields `dret` and `dcall` mark a decision span's returns and calls and `dout` (replacing version 13's `twin`) gives a call's OUTCOMES, returns and halts (§3, `DOut`, with the parameter `Legality`); the fold is forced at calls (§4 `DecCall`; §9 `SegEnd`, `dec_segments_stmt`, `call_segments_stmt` as `dr_call`); §10b states `KeepsCall`, `doutD`, `OwnOut`, `COut`, `twin` and `twinD` as definitions, and pdfTeX_L (`LStep` from calls, `LEnds`, `LReach`); §10c the two meanings over call outcomes (`CallsCovered`, `Treatment`, `pass_meaning_stmt`, `GradedOut`, `DecisionSplit`, `DecisionSplitV`, `ai0c_kill_stmt`, `ai0c_kill_v_stmt`); §10d version 13's statements as `*13` records (`DesignRequirements13`, `twinD13`, `LStep13`, `Treatment13`, ...), §10b version 12's as `*12` ones. Version 15: `dout` is ONE declarative definition BY DECISION (§3, the prose before the field, items (a)-(h): the decisions as data with their legality, each decision's DICTATED run over `twin/tests.txt`'s tests, the outcomes and their error sites, LegalAll, LegalChosen through ChosenDec, pdfTeX's own outcome, the capacities, the test table), and §10e states `ChosenSub`, the subset premise; no version 14 statement changed. Version 16: §1 states `CapErr` and `CapErrO` (a cumulative capacity's overflow or read_font_info's room error, by the message line's bytes after any prefix and print_char's new-line substitution, `nl_subst`), `po_err` and `LaterPass`; §10c `SplitPass`, `GradedPass` and `NoCapOut`, and `DecisionSplit` and `DecisionSplitV` end in `NoCapOut d ro o /\ NoCapOut d ro o'`, the one statement change; `dout`'s prose (b), (c), (e), (f) and (g) corrected (review 15). Version 17: `NoCapOut O R o` reads the split pass alone (§10c `SplitPass`; `GradedPass` and `LaterPass` dropped); Resumable gains the trusted field `dstuck` (§3, its prose beside `dout`'s), §10c's `LTwinsHalt` its conjunct `~ dstuck R lg c` and §10e's `ChosenSub` dstuck's inclusion; `dout`'s prose (b) classed by the search's two classes, (c), (e), (f) and (g) corrected (review 16; review 17's design checks); `cap_names` in twin/caps.txt's order. Version 18: no statement changes; CapErr's comment names CapsV.v's capm Examples, FaithfulCause's pdfTeX's own tracing lines as a third case of the cause mapping, Legality's (e)'s widening, and §10c is cited where `LTwinsHalt`, `ObsAdmissible` and `Treatment` are. Version 19: no statement changes; CapErr's comment names the capm, capn and capr Examples over every axis, FaithfulCause's states the cause mapping's difference generally (any line pdfTeX prints that starts with '!' before the error), `dout` (e)'s D2 (b) says page_goal moves only the split point, dstuck's prose names §R (c)-(e)'s toys, LTwinsHalt's comment §R (c)'s and (d)'s sentinels. Version 20: no statement changes; FaithfulCause's comment states print_err's two forms, `print_nl("! ")` and, under file_line_error_style, print_file_line's "<file>:<line>: " (part 2), and names the two other sites whose error line starts with '!' under either form (the fix part); LTwinsHalt's and DecisionSplit's comments name §R (f), §R (g), §O (g) and the dimension tables. Version 21: no statement changes; dstuck's comment names every toy whose dstuck is not `fun _ _ => False` (review 20, R20P-3), LTwinsHalt's, SplitPass's and DecisionSplit's comments name §O (i)-(k), §R (i), §R (j) and the derived tables (part 2), and the header's version 21 block (the fix part). Version 22: no statement changes; dout (f) (ii)'s transcript LIMIT also splits two legal decisions of one layout (review 21, R21K-2), dout (e)'s D3 is moved by no listed parameter (R21P-2), the Legality comment says no int32 operation (R21P-3), LTwinsHalt's and DecisionSplit's comments name §O (o) and rule (iii) as now applied (R21K-1), and the header's version 22 block (part 2) |
+| [`Proofs.v`](Proofs.v) | §10's theorems, proved from the Obligations for every Engine, Observation, World, Layout, Resumable and Kernel. Version 14: the fold over the worklist (`main`, `main_trace_at`, `main_trace`, `kpass_exact`), version 13's ends as the one-branch cases (`sound_one_branch`, `res_one_branch`, `fold_one_path`, `decide_one_path`), the loop's decision over sets of alternatives (`loop_dec_S`, `over_alts_iff`, `cont_uniform`, `retry_sound`, `decider_exact`, `kernel_loop`, `kernel_role`), and the block "version 14: decision calls": `call_trace`, `call_case`, `res_branch_cover`, `lmain`, `lpass_exact`, `lloop_sound`, `dec_fold_state` at calls, `graded_out_lprotocol`, `split_runs`, THE PASS MEANING THEOREM `pass_meaning` (every treatment, every admissible (Inv, `same_obs`), every legality), the KILL route `kill_of_decision_split` at both strengths and legalities with no Obligation added, `kill_needs_two_outcomes`, `pass_excludes_kill`, ObsAdmissible under the jump satisfiable (`lreached_admissible`, `keepsD_admissible`) with Inv determined (`inv_determinedL`) and review 11's premise unsatisfiable (`catD_conflict_unsat`, `catCall_conflict_unsat`), `nocall_*`, `call_segend`. Version 13's pdfTeX_L block is kept under `*13` names, version 12's theorems about the `*12` statements. Version 15: §Mono, the monotonicity under `ChosenSub` (`doutD_mono` to `lrunsas_mono`, `pass_meaning_mono`, `pass_meaning_mono_runs`, `treatment_mono`, `calls_covered_mono`, `ltwins_halt_mono`, `adm_mono`, `adm_both_reach`, `adm_both_twin`, `decision_split_mono`, `decision_split_v_mono`, `kill_mono`, `kill_v_mono`, `pass_stmt_mono`, `pass_excludes_kill_chosen`); no version 14 proof changed. Version 16: the capacity conjunct's lemmas (`caperro_none`, `nl_subst_length`, `caperr_length`, `caperro_short`, `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass`, `nocap_graded`, `nocap_of_obs`), and `split_runs`, `decision_split_of_v` and `kill_needs_two_outcomes` given the conjunct. Version 17: `laterpass_pass`, `looprel_laterpass`, `loopafter_laterpass` and `nocap_graded` dropped, `nocap_graded_confirm` (the confirming role) in their place; `no_pass_of_dstuck`; `ltwins_halt_mono` given the `dstuck` conjunct. Version 18: `lkernel_loop`, `lkpass_of_lruns` and `kpass_of_lruns` (a treatment that decides d runs every pass of every pdfTeX_L protocol run of d), and `no_pass_of_dstuck` over every such pass. Unchanged in versions 19 to 22 but for its header |
+| [`Holes.v`](Holes.v) | eight situations: the scoping's holes stated; `\emph` and `\textbf` in the order LaTeX runs them; version 5's None dodge refused; a scan delimited by `\everyeof`'s list (test 7); and `Some n` naming a token-list re-scan (test 8). A trace has no node lists and no decision, so its `dret` and `dcall` are None and its `dout` empty (version 14; version 13's `twin` was equality): its own instance of the abstract fields, not pdfTeX_L's. It states no observer equivalence. Unchanged in versions 15 and 16 but for its header; in version 17 the trace's Resumable gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 22 but for its header |
+| [`Toy.v`](Toy.v) | a toy on which every Obligation, every DesignRequirement and version 14's Treatment (`DecAfterBody` at calls and `CallsCovered`, both from `nocall_*`, the toy having no decision call) hold together, at either legality, with PASS (`toy_pass`), no KILL and `toy_pass_meaning`: version 14's statements are satisfiable together. Its `dret` and `dcall` are None and its `dout` empty (the toy's own instance), so pdfTeX_L is its step and its one admissible pair is the reached configurations with equality. Unchanged in versions 15 and 16 but for its header; in version 17 its Resumable gains `dstuck` (`fun _ _ => False`) and `toy_twins_halt` the trivial conjunct; unchanged in versions 18 to 22 but for its header |
+| [`Split.v`](Split.v) | a toy whose io keeps the main file's text, as pdfTeX's does, its body start a decision call that is its own return (`dcall` = `dret`, `dout` its `bit_twin` as returns). Under version 14's statements (Split.v l.584-719): d0's graded outcome depends on the decision (`split_decision14`), the KILL fires at either legality without a treatment examined (`split_kill14`) and no PASS lists d0 (`split_no_pass14`); equality and pdfTeX's own reached set are not admissible (`split_eq_not_admissible14`, `split_reached_not_admissible14`); and no version 14 treatment covers a call that is its own return (`k0_not_covered14`). Above that block, version 13's theorems as version 13 records (`*13` statements). Unchanged in version 15 but for its header; in version 16 `split_decision14`'s proof gives the capacity conjunct (`nocap_of_obs`); in version 17 `Rsplit` gains `dstuck` (`fun _ _ => False`); unchanged in versions 18 to 22 but for its header |
+| [`Sentinels.v`](Sentinels.v) | the sentinels, each a Coq theorem bound in Check.v. Version 22's: §O (o), an overflow on a split pass whose path to the split call, and whose earlier passes' paths, pass one configuration of every observation field's every case, pb Some true first (`po_no_split`, `po_no_kill`, on the family `Rpo out k`; its members `Rpp k` and `Rpq k`, `pp_no_split`, `pq_no_split`, with `pp_pair_retry`, `pp_pair_confirm`, `pq_pair_confirm2`; part 2); the header's derivation rule with rule (iii) applied at every configuration a run relation binds and the judgment J8 stated (part 2), its entry condition, run-relation criterion, COVERAGE and SKIP-TWICE (the fix part), and the tables' rows A23, B23, B24, B24b and B25 (§5). Version 21's: §O (i), an overflow after one configuration of every observation field's every case on the split pass after the span's return (`ao3_no_split`, `ao3_no_kill`, on `Rao3 k` for every kind k), §O (j), a doutD return not pdfTeX's own then an overflow (`dr_no_split`, on `Rdr`), §O (k), the split on a retry pass (`ao_pair_retry`), §R (i), a dstuck call reached through a jump at a call of every kind (`dsjm_no_pass`, `dsjm_weak`, on `Rjm kj ks`), and §R (j), one whose later pass starts from files only a pdfTeX_L earlier pass writes (`pv_no_pass`, on `Rjp k`; part 2); §O (l), a split call reached only through a jump (`jc_no_split`, on `Rjc kj`), §O (m), an overflowing outcome graded VCompiles (`gv_no_split`, on `Rgv`), and §O (n), CapErrO's None case stated in its own proof (`lpn_split`; the fix part); the header's DERIVATION RULE and the tables DERIVED by it for LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass and CapErr, with doutD's kept items and COut kept, not derived (§5). Version 20's: §O (g), an overflow on the split pass after the span's return, review 15's ao70 (`ao_no_split`, `ao_no_kill`, with `ao_pair`, `ao_ret_cap` and `ao_own_cap`, on `Rao`; part 2), and §O (h), the same after a second decision call (`ao2_no_split`, `ao2_no_kill`, on `Rao2`; the fix part); §R (f), a dstuck call of every decision kind (`dsk_no_pass`, `dsk_weak`, on `Rgk k` and `Kgk k`), §R (g), one reached only on a retry pass, pdfTeX's own decision halting inside the span (`dsr_no_pass`, `dsr_weak`, on `Rrp` and `Krp`; part 2), and §R (h), one of every kind reached only through a jump LegalAll's doutD takes and LegalChosen's does not, on a later pass, at LegalAll, its own outcome a halt (`dsjk_no_pass`, `dsjk_weak`, on `Rjk k` and `Kjk k`; the fix part); the header's DIMENSION TABLES of LTwinsHalt's dstuck conjunct, NoCapOut with SplitPass, CapErr, and doutD's kept items with COut (§5). Version 19's: §O (c)'s measured lines WITH their show_context lines and l.N, ctx1.log's and ctx2.log's (`cap_ctx1_caperr`, `cap_ctx2_caperr`; part 2) and fle1.log's and room1.log's (`cap_fle1_caperr`, `cap_room1_caperr`; part 3), with §O's pair over the first and the third (`capx_no_split`, `capx_no_kill`; `capf_no_split`, `capf_no_kill`); §R (c), a dstuck call reached only on a later pass AND only through a jump (`dsjl_no_pass`, `dsjl_weak`, on `Rjl` and `Kjl`), §R (d), one reached only after two jumps (`dsj2_no_pass`, `dsj2_weak`, `dsj2_one_jump_clean`, on `R2j` and `K2j`), and §R (e), one reached only on a later pass, after two jumps and at LegalAll (`dsj2la_no_pass`, `dsj2la_weak`, on `R2jla` and `K2jla`). Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, with `dsl_weak` and `dsl_first_clean`, on RG's `Krg` and `dl`, §L's `ct_dstuck` gaining the byte 76 on a pass whose files are not empty), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, with `dsj_weak` and `dsj_own_clean`, on `Rj` and `Kj`). Version 17's, on §L's family: §O (e), a later (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel `Klp`), refusing version 16's every-pass reading at `lp_split_pass_clean`; §O (f), its twin on a retry pass (`rty_split`, `rty_kill`, `Krty`); §O's `cap_no_split` through `cap_cout_halt` and `cap_nocap_cout`; §O (c)'s room-error lines (`room_caperr`, `room_fle_caperr`, `room_nlo_caperr`, `room_nldot_caperr`); §Q, a `dstuck` call has no PASS (`dst_no_pass`, `dst_weak`), on §L's `ct_dstuck`; every toy Resumable's `dstuck`. Version 16's, on §L's family: §O, a split only a cumulative capacity's overflow makes (`cap_no_split`, `cap_no_kill`, `cap_gray`), (b) its two-pass case (`cap2_no_split`), (c) the measured message lines are `CapErr`'s, (d) a stack's overflow is not (`save_not_caperr`, `save_split`); §P (a) each of KeepsCall's kept items in turn (`ks_`, `ke_`, `kh_`, `kd_`, `kv_`, `kp_no_split`), (b) two calls of one kind in one pass (`tc_split`, `tc_own_first`); the split proofs given the conjunct. Version 15's, on the same family: §H (c) ported (review 14's RcPort14.v, R12K-1's one-segment EndsAlt shape under version 14's statements: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`) and §N (`ChosenSub`'s instance, `ct_chosen_sub`; the kept items, `kc_no_doutD`, `kc_no_split`; a `dout` lacking pdfTeX's own outcome, `oo_split`; vacuous halt coverage, `hv_vacuous`), and `rg2_meaning` with its jumps written out. Version 14's, on a toy family with distinct calls and returns (§L: a halting span in both directions, the forced fold at a call; §M: a cause-only split, GRAY under a verdict-only ruling; §H (d): RG.v and RG2.v, a Branches case deciding d0, the pass meaning sentinel; §A ported: a Stuck return reached by the jump, and the KILL's split conjunct; §K ported: a call before the body start), and §B, §C, §F under version 14's statements (§5). Version 13's sections are kept as version 13 records (`*13` statements; each toy's decision return its own call, `dout` its version 13 twin as returns): C (Kill68's no-layout KILL refuted three ways), D (a PASS over a non-trivial twin and version 13's pass meaning sentinel `reloc_meaning`), F (no weakening of `adm_obs_upper` flips a verdict: `wide_reloc_no_flip`), G (a DecisionSplit at the page builder entry), H (a) lo0's and (c) review 12's Rc.v shape, H (b) a split through the second pass's files, I (cq0's shape), J (review 12's EscapeK.v and cp0/cp1 shape) and K; A, B and E as version 12's. Which weakening each catches is measured (§7's discrimination table) |
 | [`LoopTable.v`](LoopTable.v) | the protocol loop on all 340 pass sequences of length 1 to 4. The expected values were generated by [`gen_loop_table.py`](gen_loop_table.py), which runs the oracle's own code, held verbatim in [`oracle_excerpt.py`](oracle_excerpt.py) |
-| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); since version 15 `mutants.sh` takes build.sh's fresh PS directory as its argument (l.37-38, l.69-72); since version 17 also build.sh's decl.pl, its four source reads on the comment-blanked text, and `-q` on every coqc (l.39-108, l.82); since version 18 `cqv` requires each AI0c.v compile that a later step loads to write `./AI0c.vo` (l.83-89); since version 20 it runs as `#!/bin/zsh -f` (l.1); since version 21 every element of PATH, fpath and module_path must be absolute and cdpath is emptied (a belt; build.sh refuses them first), HOME must be absolute, mktemp's directory is checked, and every coqc names its directories by absolute paths, `-Q $PSD PS -Q $PWD AI0c` (l.57-66, l.76, l.80, l.82) |
-| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`; version 15's: `~/.cache/lp-ai0c/v15/coq/gen/`; version 16's: `~/.cache/lp-ai0c/v16/coq/gen/`, `coq/gen2/`, `p3/gen/`; version 17's: `~/.cache/lp-ai0c/v17/coq/gen/`, `coq/gen2/`; version 18's: `~/.cache/lp-ai0c/v18/coq/gen/`; version 19's: `~/.cache/lp-ai0c/v19/coq/gen/`, `~/.cache/lp-ai0c/v19/audit/coq/gen/`; version 20's: `~/.cache/lp-ai0c/v20/coq/gen/`, `~/.cache/lp-ai0c/v20/fix/gen/`; version 21's: `~/.cache/lp-ai0c/v21/coq/gen/`, `~/.cache/lp-ai0c/v21/fix/coq/gen/`). 1258 bindings, 61 of them eliminators, and 687 definitional equations: 1945 statements (1926 Props, 19 Types), pinning 748 names (version 20: 1123 bindings, 61 eliminators, 645 equations, 1768 statements, 706 pins) [M: X's log, `~/.cache/lp-ai0c/v21/evidence/builds/rows/worktree/build.out`] |
-| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (1258; 1123 at version 20), one per line, which stage 3 compares exactly |
-| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (748; 706 at version 20), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
+| [`mutants/`](mutants/) | eleven wrong protocol loops, each refused at the expected check; since version 13 j1-j8 change `loop_dec`'s exact-end branch, and the loop table refuses each with the same number of wrong rows as version 12's (`mutants.sh` l.31-36); since version 15 `mutants.sh` takes build.sh's fresh PS directory as its argument (l.37-38, l.78-82); since version 17 also build.sh's decl.pl, its four source reads on the comment-blanked text, and `-q` on every coqc (l.39-132, l.106); since version 18 `cqv` requires each AI0c.v compile that a later step loads to write `./AI0c.vo` (l.107-113); since version 20 it runs as `#!/bin/zsh -f` (l.1); since version 21 every element of PATH, fpath and module_path must be absolute and cdpath is emptied (a belt; build.sh refuses them first), HOME must be absolute, mktemp's directory is checked, and every coqc names its directories by absolute paths, `-Q $PSD PS -Q $PWD AI0c` (l.57-61, l.71-75, l.88, l.102, l.106); since version 22 it takes build.sh's table of pinned programs as its third argument, checks each of its nine names against it by a fresh search of PATH and pins zsh's command table to those files, and no longer prepends the switch's bin/ to PATH (l.62-70, l.80, l.85-99) |
+| [`Check.v`](Check.v) | every theorem the answers cite, bound to its full statement by its fully qualified name; the record fields the statements use, with their types; the eliminator of every inductive and record the statements reach, with its full type; and a definitional equation for every definition they reach, computational ones and the toys' included, Coq's Print turned into Check.v's form by the generators its header names (version 13's: `~/.cache/lp-ai0c/v13/p1/gen/`, `p2a/`, `p2b/gen/`; version 14's: `~/.cache/lp-ai0c/v14/p1/gen/`, `p2a/gen/`, `p2b/gen/`; version 15's: `~/.cache/lp-ai0c/v15/coq/gen/`; version 16's: `~/.cache/lp-ai0c/v16/coq/gen/`, `coq/gen2/`, `p3/gen/`; version 17's: `~/.cache/lp-ai0c/v17/coq/gen/`, `coq/gen2/`; version 18's: `~/.cache/lp-ai0c/v18/coq/gen/`; version 19's: `~/.cache/lp-ai0c/v19/coq/gen/`, `~/.cache/lp-ai0c/v19/audit/coq/gen/`; version 20's: `~/.cache/lp-ai0c/v20/coq/gen/`, `~/.cache/lp-ai0c/v20/fix/gen/`; version 21's: `~/.cache/lp-ai0c/v21/coq/gen/`, `~/.cache/lp-ai0c/v21/fix/coq/gen/`; version 22's: `~/.cache/lp-ai0c/v22/coq/gen/`). 1290 bindings, 61 of them eliminators, and 707 definitional equations: 1997 statements (1978 Props, 19 Types), pinning 768 names (version 21: 1258 bindings, 61 eliminators, 687 equations, 1945 statements, 748 pins) [M: X's log, `~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`] |
+| [`Check.heads`](Check.heads) | the sorted heads of Check.v's bindings (1290; 1258 at version 21), one per line, which stage 3 compares exactly |
+| [`Check.defs`](Check.defs) | the sorted names Check.v pins, each definition's equation and each inductive's or record's eliminator binding (768; 748 at version 21), one per line, which stage 3 compares exactly. Stage 4a checks they are exactly what the statements reach |
 | [`h2.sha256`](h2.sha256) | the sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v`, checked before they are compiled; since version 15 copied into a fresh directory, the copies hashed and compiled there, so PS is exactly these three files; since version 19 the three are entries of the manifest (their mode, blob id and sha256), compared with the commit's tree where it is visible, and every source-text check reads them before stage 0 compiles them; since version 20 h2.sha256 must be H2REV's three blobs' sha256, those blobs re-hashed in perl with every tree on their path, and the commit's h2/coq the same tree object as H2REV's |
-| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; since version 15 checks `twin/tests.txt` (its header, form and pinned key sequence in every copy, each text byte for byte against pdftex.web where it is found) and compiles PS in a fresh directory holding only h2.sha256's three files; since version 16 checks `twin/caps.txt` (its header, count, keys and bytes against AI0c.v's `CapErr` in every copy, each text and the overflow sites' completeness against pdftex.web where it is found) and that every error site of `twin/errs.txt`'s layout rows and `twin/errs_ch.txt`'s layout-closure blocks is cited in `dout`'s prose; since version 17 compares CapErr's bytes with twin/caps.txt's as Coq VALUES (CapsV.v, stage 3b), refuses a `cap_` definition of the comment-blanked AI0c.v not of the bracketed form, reads every source-reading check on the blanked text or Coq's values, counts a citation range only when at most 15 lines wide, and runs every coqc with `-q` and an empty XDG_CONFIG_HOME, a compiled Test showing no rc was read; prints the LIMIT lines (the scan's two, tests.txt's, caps.txt's, `dout`'s capacities clause and its font and string numbers, since version 17 `dstuck`'s); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach (a reached PS name only in PS.Syntax, PS.Values or PS.Interp, since version 15; every library Coq loads with the statements' libraries AI0c's, those three or Coq's own, since version 16) and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads; since version 18 it compiles the Coq sources in a fresh directory and loads them from there alone, requires the directory's files to be exactly those it lists, `-q` on every coqc call (a token check), no `coq_environment.txt`, errcite's start inside Resumable and the full provenance ids, and checks at the end that it wrote nothing here (§5, "What ALL OK certifies"); since version 19 ALL OK certifies a MANIFEST, the (path, git mode, blob id, sha256) of the 32 files it reads, computed from the bytes compiled, compared with HEAD's tree in a checkout and with AI0C_REV's in AI0C_GIT_DIR in a copy (else an EXCEPT naming its digest), no symbolic link anywhere it reads, no git attribute, both provenance commits answered through AI0C_GIT_DIR, the oracle excerpt compared with OREV's text before it runs, each tree program in a process group of its own, every source-text check before stage 0's first coqc and over h2/coq's three files too, the token check over words as zsh joins them, and CapsV.v's capm, capr and capn Examples on every axis CapErr reads (§5; the reader's protocol, §5, makes or checks the copy before it runs); since version 20 THE TIE, every object from the named commit down to each file the build reads re-hashed in perl and the trees walked by perl, the manifest compared with that walk, for REV, H2REV and OREV; the threat model in its header as three closed lists, every check mapped to the capability it defeats; `#!/bin/zsh -f` and the startup belts; the re-execution under `/usr/bin/env -i`; git's system and global config off and every git command run with `-c core.fsmonitor=false`; every trusted program printed with its resolved path and sha256; and the token check refusing every word in command position that is not a literal (§5); since version 21 EVERY NAME IT LOOKS UP RESOLVES TO THE FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY (every lookup path's elements absolute, checked before any program PATH finds runs, the eighteen lookups of its inventory printed or neutralized, python3 invoked from its resolved file's directory with no pyvenv.cfg, every printed program a Mach-O executable or a #! script whose interpreter is one), EVERY COMMAND WORD JUDGED BY THE FILE IT RUNS (by device, inode and sha256 against the switch's Coq executables), the build's temporary directory printed, and the check table's rows K01-K22 with every FAIL site mapped to one (§5) |
+| [`build.sh`](build.sh) | builds everything with Coq's library taken from the opam switch only; compares `twin/G.roots` with `twin/G.txt`'s and `twin/errs.txt`'s headers and, where pdftex.web with the pinned sha256 is found, re-runs `twin/gscan.py` (its recall check), compares `twin/G.txt` byte for byte, runs the precision and completeness checks and compares `twin/errs.txt` with precision_check.py's output; since version 15 checks `twin/tests.txt` (its header, form and pinned key sequence in every copy, each text byte for byte against pdftex.web where it is found) and compiles PS in a fresh directory holding only h2.sha256's three files; since version 16 checks `twin/caps.txt` (its header, count, keys and bytes against AI0c.v's `CapErr` in every copy, each text and the overflow sites' completeness against pdftex.web where it is found) and that every error site of `twin/errs.txt`'s layout rows and `twin/errs_ch.txt`'s layout-closure blocks is cited in `dout`'s prose; since version 17 compares CapErr's bytes with twin/caps.txt's as Coq VALUES (CapsV.v, stage 3b), refuses a `cap_` definition of the comment-blanked AI0c.v not of the bracketed form, reads every source-reading check on the blanked text or Coq's values, counts a citation range only when at most 15 lines wide, and runs every coqc with `-q` and an empty XDG_CONFIG_HOME, a compiled Test showing no rc was read; prints the LIMIT lines (the scan's two, tests.txt's, caps.txt's, `dout`'s capacities clause and its font and string numbers, since version 17 `dstuck`'s); refuses CoInductive, CoFixpoint and `cofix` anywhere, runs the eliminator-name and Local belts again on the comment-blanked text, and refuses any Global command and any option command `options.allow` does not list; elaborates each Check.v statement alone, reading its comments as Coq lexes them, and refuses a vacuous equation, any cycle in the pin graph and any equation that is an alias of a constant; computes in Coq what the statements reach (a reached PS name only in PS.Syntax, PS.Values or PS.Interp, since version 15; every library Coq loads with the statements' libraries AI0c's, those three or Coq's own, since version 16) and fails on a reached object without its pin, a pin of an unreached one, a let in a reached inductive's type or a reached field that is not a plain projection; requires every pinned eliminator to be the scheme Coq generates (stage 4c); prints one sha256 over the standard library's files the statements reach; and runs the audit (§7). Its log opens with `coqc -where`, `coqchk -where` and the sha256 of every source file it reads; since version 18 it compiles the Coq sources in a fresh directory and loads them from there alone, requires the directory's files to be exactly those it lists, `-q` on every coqc call (a token check), no `coq_environment.txt`, errcite's start inside Resumable and the full provenance ids, and checks at the end that it wrote nothing here (§5, "What ALL OK certifies"); since version 19 ALL OK certifies a MANIFEST, the (path, git mode, blob id, sha256) of the 32 files it reads, computed from the bytes compiled, compared with HEAD's tree in a checkout and with AI0C_REV's in AI0C_GIT_DIR in a copy (else an EXCEPT naming its digest), no symbolic link anywhere it reads, no git attribute, both provenance commits answered through AI0C_GIT_DIR, the oracle excerpt compared with OREV's text before it runs, each tree program in a process group of its own, every source-text check before stage 0's first coqc and over h2/coq's three files too, the token check over words as zsh joins them, and CapsV.v's capm, capr and capn Examples on every axis CapErr reads (§5; the reader's protocol, §5, makes or checks the copy before it runs); since version 20 THE TIE, every object from the named commit down to each file the build reads re-hashed in perl and the trees walked by perl, the manifest compared with that walk, for REV, H2REV and OREV; the threat model in its header as three closed lists, every check mapped to the capability it defeats; `#!/bin/zsh -f` and the startup belts; the re-execution under `/usr/bin/env -i`; git's system and global config off and every git command run with `-c core.fsmonitor=false`; every trusted program printed with its resolved path and sha256; and the token check refusing every word in command position that is not a literal (§5); since version 21 EVERY NAME IT LOOKS UP RESOLVES TO THE FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY (every lookup path's elements absolute, checked before any program PATH finds runs, the eighteen lookups of its inventory printed or neutralized, python3 invoked from its resolved file's directory with no pyvenv.cfg, every printed program a Mach-O executable or a #! script whose interpreter is one), EVERY COMMAND WORD JUDGED BY THE FILE IT RUNS (by device, inode and sha256 against the switch's Coq executables), the build's temporary directory printed, and the check table's rows K01-K22 with every FAIL site mapped to one (§5); since version 22 PRINT BEFORE RUN, RUN WHAT WAS PRINTED, REFUSE ANY CHANGE BY THE END (every program of the pinned word list resolved, stat-ed, hashed and printed before the first program that is not a zsh builtin runs, run only by that file, no launcher, and every name, pinned file and PATH directory checked again at the tool lines and at the end), the lookups and temporary files of the programs it runs found by CENSUS (zsh's here-document files and the children's TMPDIR in its own directory), the token check closed relative to a DERIVED list of zsh's transformations, and the check table's rows K01-K26, each row's text holding its checks (§5) |
 | [`twin/gscan.py`](twin/gscan.py) | reads pdftex.web as TANGLE does (control texts blanked before braces, macros expanded) and writes G, the globals and eqtb entries that the decision spans' routines (since version 13 `line_break` and `vert_break`) and every routine they call assign, outside allocation; fails on its own RECALL check; method in its header (§5). G is evidence of what a decision span writes, against which `KeepsCall` is checked, not a definition |
 | [`twin/G.txt`](twin/G.txt) | gscan.py's output: 143 routines (124 layout, 19 input side), 223 of 568 globals (208 [L], 15 [I]), 4 eqtb assignment sites, each global with its declaration and assignment lines [M: its header]; build.sh re-runs the scan and compares this file byte for byte where pdftex.web with the pinned sha256 is found, else prints a LIMIT line |
 | [`twin/G.roots`](twin/G.roots) | version 13: the committed manifest of the scan's ROOTS, STOP and INPUT sets, which must be G.txt's and (version 14) errs.txt's three header lines in every copy, and from which precision_check.py's completeness check starts |
@@ -642,90 +645,135 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     table (B) closed only a decision call between the return and the split pass's halt (R20K-1), had no direction axis
     (R20K-2) and no row for the split's pass (R20K-3); table (A) left out the kind of the call the path jumps at
     (R20P-1) and where a later pass's files come from (R20P-2); AI0c.v's dstuck comment was stale (R20P-3).
-- **Version 21 answers all 15** (§2's review 20 table), and the fourteen findings of the design checks of its parts 1 and
-  2 (B R21D-1..8, C R21D-1..6; §2), by THREE RULES (brief §0): close two CLASSES, and make the tables derivable. (1)
-  EVERY NAME THE BUILD LOOKS UP RESOLVES TO THE FILE THE LOG PRINTS, THE SAME FROM EVERY DIRECTORY: every element of
-  every lookup path absolute (an empty element, "." or a relative one refused before any program PATH finds runs),
-  printed or neutralized, in a LOOKUP INVENTORY of eighteen lookups (§5); a program that locates files from the path
-  it is invoked by (python3's pyvenv.cfg, the design check's B R21D-1 MEDIUM) refused unless invoked from its resolved
-  file's directory; each trusted program's installation named TRUSTED. (2) EVERY COMMAND WORD IS JUDGED BY THE FILE IT
-  RUNS, not by its spelling: resolved by `whence -p` and compared by device, inode and sha256 with the switch's Coq
-  executables (§5). (3) THE DIMENSION TABLES ARE DERIVED, not enumerated: one axis per binder of each predicate and of
-  each headline theorem's statement that uses it, as coqc prints them, crossed with its type's constructors or the
-  cases of the relations it is a direct argument of; every one of the 527 cells mapped onto a row with a sentinel and
-  its probe, or NO SENTINEL with the reason; the claim is CLOSED RELATIVE TO THIS DERIVATION, whose rule Sentinels.v's
-  header and §5 state (§5). Version 21's workflow is `wf_ac3e6791-5a4` [R: `~/.cache/lp-ai0c/RESUME.md` l.295]. Part 1
-  (`001ef1c4`; brief §0.1, §0.2, §1; build.sh, mutants/mutants.sh, gen_loop_table.py): the lookup checks and the
-  inventory L1-L15; the reader printing its programs and checking $^X; `$tmpd` printed and TMPDIR dropped; the command
-  word by file (K08) and case-insensitive names; the check table's ids K01-K22, every FAIL site mapped. Part 2
-  (`796b2f8f`; brief §0.3, §2; Sentinels.v, Check.v and its manifests, AI0c.v comments): the derivation, 527 cells, and
-  the tables derived from it; §O (i) (every event between the return and the overflow), §O (j) (the direction), §O (k)
-  (the split's pass), §R (i) (the kind of the jump's call), §R (j) (the provenance of a pass's files); AI0c.v's dstuck
-  comment. The fix part (`e05a6da5`, X, the CODE-FINAL commit: every code-file change of version 21, header comments
-  included; the design checks of parts 1 and 2): python3's invocation path, perl not relocatable and the TRUSTED
-  installations (L16-L18; B R21D-1, B R21D-2, B R21D-8); the token check's substitution text, non-ASCII bytes, command
-  -p and every command word a file (B R21D-3..5); every printed program Mach-O (B R21D-6); the check table with no
-  catch-all (B R21D-7); §O (l), §O (m), §O (n) (C R21D-1); the derivation rule in Sentinels.v's header and the map's
-  rows (C R21D-2..6); the version lines of AI0c.v, Proofs.v, Holes.v, Split.v and Toy.v (R20C-5). This part (brief §4):
-  NOTE.md alone. The meaning statements are version 17's: versions 18 to 21 change no statement and version 21 no proof
-  of `pass_meaning` or `kill_of_decision_split` [M: with comments and strings blanked, the final AI0c.v's tokens are
-  `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v21/note/hdr/stmt_unchanged.txt`].
-  - **Brief §3's evidence, on X** (`e05a6da5`, the code-final commit; this commit's files equal X's but NOTE.md), run by
-    seven agents (PREP, three chunks, COQ PLANTS, BUILDS, SUMMARY), each in its own scratch, at most two builds at a time [M: the output files named here; §7's
-    version 21 block]:
-    - ROWS: 926 rows, every one with a verdict: 920 as wanted, 6 WRONG, 0 NOT-RUN
-      (`~/.cache/lp-ai0c/v21/evidence/summary/totals.txt`; version 20's port (851), version 21's parts and design checks
-      (62) and review 20's reproducers (13), ported to X by PREP with the harness's faults fixed as a class,
-      `~/.cache/lp-ai0c/v21/plants/rows.tsv`, `counts.txt`, `phtest.txt`); the runner's verdicts, plant.sh's summarize and
-      the three chunk agents' tables disagree on no row (`crosscheck.txt`);
-    - FRESH: 876 rows equal to a fresh application of their code, 50 that differ each explained (a plant commit made
-      at run time, a row's own absolute path, what a row's build wrote, a row's own measurements), the 11 qc probe sets
-      checked by count and sha256 (`~/.cache/lp-ai0c/v21/evidence/summary/fresh/FRESH.txt`);
-    - the discrimination table regenerated (`~/.cache/lp-ai0c/v21/evidence/summary/disc/disctable21.txt`): `Rows named: 464 (447 distinct; 21 of them version 21's Coq plants); not as wanted: 2: V17_rc_home, V17_rc_xdg`,
-      the two the INEFF rows below;
-    - COQ PLANTS: 135 plant texts, 101 distinct runs (version 20's 81 and 20 new), each with a layered
-      compile on X's sources, and the control; no catcher lost against version 20's records, nor against version 19's or
-      the other earlier ones; 198 probe jobs, 195 AS WANTED, 1 NOT AS WANTED (OwnprotoProbe.v on wownproto,
-      whose layering stops at Proofs.v, as in versions 18 to 20), 2 only recorded; every version 21 plant
-      semantic [M] at its named sentinel (`~/.cache/lp-ai0c/v21/evidence/coqplants/summary.txt`);
-    - BUILDS: 51 rows, 5 builds of X (the worktree, a reader-protocol copy, a plain archive checked by the
-      reader, `git clone --shared`, `git clone --no-local`) `ALL OK`, 5 controls as wanted (gcfgall, version 20's
-      design check's build C under a hostile config and environment, among them: its sink 0 bytes, no trace file),
-      39 plants refused at the check that names them, 1 contrast and 1 limit as disclosed, WRONG 0
-      (`~/.cache/lp-ai0c/v21/evidence/builds/grade_all.tsv`, `summary.txt`); the `ALL OK` logs equal X's worktree log but
-      for the lines that name the mode, the time, the toplevel and the temporary directory, and gcfgall's eight lines of
-      git's own advice on the planted info/grafts (`cmp/`).
-  - **OPEN: what version 21's evidence did not settle** (brief §3: a WRONG row is reported, not fixed, and goes to the
-    verifiers as an open finding) [M: `~/.cache/lp-ai0c/v21/evidence/summary/wrong/WRONG.txt`, `causes.tsv`,
-    `ineff_diag.txt`]:
-    - **6 rows WRONG, each a harness fault; every build behaved as wanted.** Five INEFF rows (p17:R10T2_coqlib_env,
-      p17:V17_rc_xdg, p17:R11C_T_env, p17:V17_rc_home, p17:L_stdlib_changed): each line got is `ALL OK EXCEPT` the
-      provenance items, as wanted, but plant.sh's INEFF comparison of the log with its control's was not ported to X's
-      two new log lines: the `tmp:` line, which names mktemp -d's new directory in every run (version 21 part 1, R20T-4),
-      and, for L_stdlib_changed, the `pdftex.web:` line, which names how the path was given (the fix part's B R21D-8;
-      that row sets PDFTEX_WEB itself); with those lines masked each log equals its control's (D=0). One contrast,
-      v21p1:relpath_5d (the relpath plant on 5d2723b5): its build ended `ALL OK`, rc 0, and its log names the forged
-      Proofs.vo's sha256 ccaec2b9, as wanted, but the family's `run()` helper (`~/.cache/lp-ai0c/v21/plants/v21p1/rows.zsh`
-      l.44) deletes `*.vo` under `${b:h}`, which for this row's `b=./build.sh` is the runner's own directory, so the
-      sink's copy of Proofs.vo was gone when the second judge line read it. Re-judging the five INEFF logs needs no
-      rebuild; relpath_5d needs a re-run once its helper is fixed.
-    - 34 Coq plant runs are shown semantic by an earlier record alone, and 2 by one that names no catcher; 3 have no
-      semantic catcher shown (captail2, the disclosed C R19D-4; wjump2, row A9; capreord, a control); four probes fail on
-      X by a missing name, not by a proof step (EveryProbe and RetryProbe: LaterNoCap; WjkProbe21: LReachJw;
-      B20kProbe21: LReachJd) [M: `coqplants/summary.txt`].
-    - [I], no plant: `jc_no_split` at kj = DSplit, and A6's cells 1 and 0 alone; K21's and K06's bin and -where checks
-      [R] with no row; gcfgall's eight lines of git's grafts advice show that a repository can add git's own stderr to
-      the log before the last line (an observation of the BUILDS agent, not a WRONG row: the last line is build.sh's).
-    - A stale path in a comment of X: build.sh l.670 (and the fix part's dispositions) name the venv experiment
-      `~/.cache/lp-ai0c/v21/fix/build/exp/venv/`, which does not exist; it is `~/.cache/lp-ai0c/v21/fix/exp/venv/` [M: ls]. A
-      comment only; this part changes NOTE.md alone, so it is left for the next version.
-  - **Version 21 has not been reviewed.** Its design checks read parts 1 and 2 (fourteen findings, all answered in the
-    fix part); the fix part's changes and this part's are unchecked (review 21 pending).
+- **Version 21 answered all 15** (§2's review 20 table; `67f8bdf6`; its builds: `~/.cache/lp-ai0c/v21/`, rc=0 in each: the
+  worktree, a reader-protocol copy and a `--shared` clone of `67f8bdf6` [M: `~/.cache/lp-ai0c/v21/note/STATE.txt` step 10]),
+  and the fourteen findings of its design checks (B R21D-1..8, C R21D-1..6), by three rules: close two CLASSES (every name
+  the build looks up resolves to the file the log prints, the same from every directory; every command word judged by the
+  file it runs) and make the tables derivable. Part 1 (`001ef1c4`) made every lookup path absolute with a LOOKUP
+  INVENTORY; part 2 (`796b2f8f`) DERIVED the dimension tables from the binders and added §O (i)-(k), §R (i), §R (j); the
+  fix part (`e05a6da5`, version 21's X) python3's invocation path, the Mach-O rule and §O (l)-(n); the NOTE part
+  (`67f8bdf6`) the NOTE. Its evidence on X: 926 rows, 920 as wanted, 6 WRONG, each a harness fault [M:
+  `~/.cache/lp-ai0c/v21/evidence/summary/totals.txt`]. Its point (3), "every one of the 527 cells mapped onto a row with a
+  sentinel and its probe, or NO SENTINEL with the reason", was not true: 458 were, and 69 went to NOAXIS, a hand judgment
+  the rule did not state (review 21's R21P-1; version 22 states it as the rule's J8, §5).
+- **Review 21 found no fault in the Coq and no wrong verdict, and judged version 21 NOT READY in one of its four
+  lenses** (`67f8bdf6`), in workflow `wf_ac3e6791-5a4`, the version 21 workflow's four verifiers [R:
+  `~/.cache/lp-ai0c/RESUME.md` l.305-307; `~/.cache/lp-ai0c/v21/wf_result.json`, its top-level `closure`,
+  `killmeaning`, `passmeaning` and `trust`, their verdict and severity fields; its scratch `~/.cache/lp-ai0c/review21/`].
+  - The closure lens: "READY on the closure lens. I found no HIGH and no MEDIUM finding, and three LOW findings"
+    (R21C-1..3).
+  - The killmeaning lens: "READY on the KILL lens ... I found nothing HIGH or MEDIUM and three LOW findings" (R21K-1..3).
+  - The passmeaning lens: "READY on the PASS-meaning and dout lens, with 3 LOW findings and no HIGH or MEDIUM"
+    (R21P-1..3).
+  - The trust lens: "NOT READY on the trust lens. There is one MEDIUM finding (R21T-1) and five LOW findings (R21T-2 to
+    R21T-6). No PASS or KILL verdict is wrong at HEAD, and the headline statements have not changed".
+
+  That is 15 findings: 1 MEDIUM and 14 LOW, no HIGH. The closure, killmeaning and passmeaning lenses' own builds of a
+  copy of `67f8bdf6` made from its blobs ended `ALL OK`, rc 0, digest `06e3c7da` [R: each lens's verdict]. They are:
+  - **A planted program ran before the log printed any program, then deleted itself** (R21T-1, MEDIUM). build.sh's first
+    PATH program, `hpw=$(perl ...)` at its l.551, ran before any line printed a program; a planted perl in an absolute
+    PATH directory unlinked itself on that call, so every later lookup and every trusted and tool line named the
+    installation's perl, while the planted perl's daemon swapped coqc's open Proofs.v: `ALL OK`, rc 0, the Proofs.vo
+    holding `r21t_forged_not_the_blob` [M by the reviewer: `~/.cache/lp-ai0c/review21/trust/selfdel/`]. A program the
+    build runs is the build's own process, so the TRUSTED clause did not exclude its writes; NOTE §5 said the printed
+    programs were the ones run.
+  - **Low:** a hard link to python3.13 in another PATH directory passed K05 and L18, every python3 -I -S running that
+    directory's encodings (R21T-2); the $^X self-report checks were answered by the program under test, review 21's Mach-O
+    wrapper perl passing the reader's check mode of a copy whose build.sh printed `ALL OK` (R21T-3); zsh's here-document
+    files under TMPPREFIX=/tmp/zsh were in no inventory (R21T-4); coqc's psatz runs csdpcert, which runs csdp along PATH
+    through /bin/sh, a lookup no line printed (R21T-5); the check table's text named neither tchk's Mach-O check nor
+    PDFTEX_WEB's two checks (R21T-6); build.sh's header cited the superseded checker and a missing file (R21C-1); printf -v
+    escapes and the (#) flag still built a coqc call without -q past the token check, the row qprintf `ALL OK EXCEPT`
+    with the rc file read (R21C-2); brief §3 still PARTLY met, WRONG 6 and one rc cell wrong (R21C-3); table (B) had no
+    axis for the path LReach takes to the split call, review 21's PathProbe.v weakening it with every sentinel true
+    (R21K-1); the transcript LIMIT also splits two legal decisions of one layout (R21K-2); NOTE said the KILL never fires
+    for a reason other than a legal decision (R21K-3); 69 cells went to NOAXIS (R21P-1); dout (e) and NOTE §6 said
+    \splitmaxdepth moves D3 (R21P-2); the Legality comment narrowed dout (b)'s exception to int32 sums (R21P-3).
+- **Version 22 answers all 15** (§2's review 21 table), and the six findings of the design checks of its parts 1 and 2 (B
+  R22D-1, B R22D-2, C R22D-1..4; §2), by FIVE RULES (brief §0): close three CLASSES, and apply the derivation uniformly.
+  (1) PRINT BEFORE RUN, RUN WHAT WAS PRINTED, REFUSE ANY CHANGE BY THE END: every program the build runs resolved, stat-ed,
+  hashed and printed before the first program that is not a zsh builtin runs, run only by that file, and every name,
+  pinned file and PATH directory checked again at the tool lines and at the end, so "what the log prints is not what ran"
+  is closed in time as well as in space; the design check of part 1 met its next case, a LAUNCHER whose path and sha256
+  are the OS's (B R22D-1 MEDIUM: Apple's /usr/bin/git), and the fix part refuses every launcher (§5). (2) EVERY LOOKUP AND
+  EVERY TEMPORARY FILE A PROGRAM THE BUILD RUNS MAKES IS FOUND BY CENSUS: a full build with a logging shim for every
+  name of every other PATH directory but the 25 pinned ones logged 0 calls on X; zsh's here-document files and the children's temporary files are under the build's
+  own directory (§5). (3) THE TOKEN CHECK IS CLOSED RELATIVE TO A DERIVED LIST of zsh 5.9's transformations, derived from
+  its manual pages, completed in the fix part (B R22D-2): 616 items, 641 probes, no HOLE but one disclosed class (§5). (4)
+  THE DERIVATION RULE IS APPLIED THE SAME WAY TO EVERY BINDER: rule (iii) at every configuration a run relation binds,
+  NOAXIS stated as the rule's judgment J8, the tables' new rows and §O (o)'s sentinels (§1.7, §5). (5) HARNESS COMPARISONS
+  NORMALIZE EVERY VARYING LINE CLASS, DERIVED FROM build.sh's print sites (§7). Version 22's workflow is
+  `wf_3527fe95-21d` [R: `~/.cache/lp-ai0c/RESUME.md` l.308]. Part 1 (`fdb5e85e`; brief §0 rules 1-3, §1; build.sh,
+  mutants/mutants.sh, gen_loop_table.py): the pin stage, the re-checks, HOME by zsh, the installation's directory, the
+  self-reports as belts, the TRUSTED sentence restated; TMPPREFIX, the children's TMPDIR, psatz belted, the census, L19-L21;
+  the transformation table derived and the token check closed relative to it; K23-K25, K03's Mach-O and PDFTEX_WEB checks,
+  each row's text matched; the header's scratch paths checked. Part 2 (`0424fd23`; brief §0 rule 4, §2; Sentinels.v,
+  Check.v and its manifests, AI0c.v comments): rule (iii) uniform with its self-test, J8, 825 cells, the rows A23, B23,
+  B24, B24b, B25; §O (o); dout (f) (ii)'s two-decision reach, D3 moved by no listed parameter, "no int32 operation".
+  The fix part (`294aea49`, X, the CODE-FINAL commit: every code-file change of version 22, header comments included; the
+  design checks of parts 1 and 2): no pinned program a launcher (K26, L22; the reader likewise); the token check's
+  derivation completed (every builtin, every brace form, every assignment target; PATH, path and TMPPREFIX read-only);
+  Sentinels.v's header (rule (ii)'s entry condition, the run-relation criterion, the self-test's COVERAGE, SKIP-TWICE, J8a's
+  cases). This part (brief §4): NOTE.md alone. The meaning statements are version 17's: versions 18 to 22 change no
+  statement and version 22 no proof of `pass_meaning` or `kill_of_decision_split` [M: with comments and strings blanked,
+  X's AI0c.v's tokens are `c97e1c87`'s and Proofs.v's `d83879f8`'s, `~/.cache/lp-ai0c/v22/note/hdr/stmt_unchanged.txt`].
+  - **Brief §3's evidence, on X** (`294aea49`, the code-final commit; this commit's files equal X's but NOTE.md), run by
+    seven agents (PREP, three chunks, COQ PLANTS, BUILDS, SUMMARY), each in its own scratch, at most two builds at a time
+    [M: the output files named here; §7's version 22 block]:
+    - ROWS: 966 rows, every one with a verdict: 965 as wanted, 1 WRONG, 0 NOT-RUN
+      (`~/.cache/lp-ai0c/v22/evidence/summary/totals.txt`; version 21's port (926), version 22's parts (29) and review
+      21's reproducers (11), ported to X by PREP with the harness's faults fixed as a class,
+      `~/.cache/lp-ai0c/v22/plants/rows.tsv`, `counts.txt`, `pre/selftests22.txt`); the runner's verdicts, plant.sh's
+      summarize and the three chunk agents' tables disagree on no row (`crosscheck.txt`); every rc cell read from its row's
+      own log, 945 equal to it, 20 rows with no build log, 1 DIFF (`rccheck.tsv`);
+    - FRESH: 899 rows equal to a fresh application of their code, 67 that differ each explained, 0 unexplained, the
+      18 qc probe sets checked by count and sha256 (`~/.cache/lp-ai0c/v22/evidence/summary/fresh/FRESH.txt`);
+    - the discrimination table regenerated (`~/.cache/lp-ai0c/v22/evidence/summary/disc/disctable22.txt`): `Rows named: 467 (450 distinct; 3 of them version 22's Coq plants); not as wanted: 0`;
+    - COQ PLANTS: 145 plant texts, 111 distinct runs (version 21's 101 and 10 new: PP, PE, PE2, the design
+      check's five, Cell0, Cell1), each with a layered compile on X's sources, and the control; no catcher lost against
+      version 21's records, nor against version 20's, version 19's or the other earlier ones; 225 probe jobs,
+      222 AS WANTED, 1 NOT AS WANTED (OwnprotoProbe.v on wownproto, whose layering stops at Proofs.v, as in
+      versions 18 to 21), 2 only recorded; every version 22 plant semantic [M] at its named sentinel
+      (`~/.cache/lp-ai0c/v22/evidence/coqplants/summary.txt`);
+    - BUILDS: 65 rows, 5 builds of X (the worktree, a reader-protocol copy, a plain archive checked by the
+      reader, `git clone --shared`, `git clone --no-local`) `ALL OK`, 5 controls as wanted (gcfgall, the census
+      among them), 50 plants refused at the check that names them, 1 contrast and 4 limits as disclosed
+      (machowrap, machowrapreader, prepre, zdot19zsh), WRONG 0 (`~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv`,
+      `summary.txt`); the `ALL OK` logs equal X's worktree log, through the derived line classes, D=0, but gcfgall's eight
+      lines of git's own advice on the planted info/grafts and prepre's four of MacPorts' git (`cmp/`).
+  - **OPEN: what version 22's evidence did not settle** (brief §3: a WRONG row is reported, not fixed, and goes to the
+    verifiers as an open finding) [M: `~/.cache/lp-ai0c/v22/evidence/summary/wrong/WRONG.txt`, `causes.tsv`,
+    `xshim0424_measure.txt`]:
+    - **1 row WRONG, a harness fault; X is not implicated.** v22b:xshim0424, the contrast that ports the design check's
+      xshim2 to 0424fd23 (wanted: `ALL OK EXCEPT`, /usr/bin/git pinned and run): the row's code (`v22/plants/v22b/rows.zsh`
+      l.248) runs it under `PATH=/usr/bin:$PATH`, which puts every /usr/bin program first, so 0424fd23's build pinned
+      python3 as /usr/bin/python3 too and stopped at its own K24 check (`FAIL: python3, run as /usr/bin/python3, would take
+      /usr as its prefix ...`, rc 1) before git ran; the judge's post line tested only that the git pin line exists. The
+      design check's xshim2, with only a directory holding `git -> /usr/bin/git` in front, ended `ALL OK EXCEPT`, rc 0, in
+      the design check's scratch [M]; the X-side row v22b:xshim, under the same PATH, is refused at the pin stage as wanted.
+      The port that shows the contrast was not run (a WRONG row is reported, not fixed).
+    - One rc cell of the merged table wrong: v20p3:digest's cell 0 is its part 1 contrast's log's, the runner's rcread
+      taking the first log in glob order; its refusal's log says rc=1, and chunk 3's table holds 1 (`rccheck.tsv`).
+    - [M] by the BUILDS agent, for the verifiers: a program's stderr that reaches the log uncaptured is a varying line class
+      the print-site derivation does not see (gcfgall's eight `hint:` lines, from `git rev-parse` at build.sh l.2182); and
+      no row reaches build.sh l.1163-1164's coq_environment.txt check (K06) on X, which runs coqc by its resolved file in
+      the switch's bin/: a reaching row needs a plant in the switch, which the brief forbids.
+    - Disclosed, no row: the token check's one HOLE, t06 (an arithmetic assignment of a number into zsh's command table runs
+      a file of the working directory the script made, or that a checkout holds beside the listed files); a Mach-O wrapper
+      outside the OS that answers the self-report belts (machowrap: printed with its own path and sha256, the threat model's
+      defence); A23 (refused by arity) and B25 (NO SENTINEL but for the call's own dcall and dret and a DLine call's own
+      halt) without a sentinel; J8a's realistic cases (C R22D-2), an owner item (§6 (10)).
+    - 34 Coq plant runs are shown semantic by an earlier record alone, and 2 by one that names no catcher; 3
+      have no semantic catcher shown (captail2, the disclosed C R19D-4; wjump2, row A9; capreord, a control); five probes
+      fail on X by a missing name, not by a proof step (EveryProbe and RetryProbe: LaterNoCap; WjkProbe21: LReachJw;
+      B20kProbe21: LReachJd; Cell1PlantProbe22: LReachJ, the name its plant adds) [M: `coqplants/summary.txt`].
+  - **Version 22 has not been reviewed.** Its design checks read parts 1 and 2 (six findings, all answered in the fix
+    part, C R22D-3 by this part); the fix part's changes and this part's are unchecked (review 22 pending).
   - It is machine-checked with the spike's pinned Coq 8.18.0 by `./build.sh` (§7), on X, whose files this commit's equal
-    but NOTE.md: X's worktree build (`~/.cache/lp-ai0c/v21/evidence/builds/rows/worktree/build.out`), `ALL OK`, rc=0,
-    18:29.51 wall, 837.84 s user, and the BUILDS agent's other builds of X, each `ALL OK` or, in none mode, `ALL OK EXCEPT`
-    the copy's items [M: `~/.cache/lp-ai0c/v21/evidence/builds/grade_all.tsv`]. The final commit's own builds are
-    this part's report's, not this NOTE's: a NOTE that quoted them would change the manifest they print.
+    but NOTE.md: X's worktree build (`~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`), `ALL OK`, rc=0,
+    17:40.68 wall, 897.97 s user, and the BUILDS agent's other builds of X, each `ALL OK` or, in none mode, `ALL OK EXCEPT`
+    the copy's items [M: `~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv`]. The final commit's own builds are this
+    part's report's, not this NOTE's: a NOTE that quoted them would change the manifest they print.
 
   What the build proves and checks:
   - §10's theorems hold for every instantiation that meets the Obligations. The headline
@@ -736,7 +784,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     return of a legal decision's dictated run, or an end at that run's halt, on every pass, with
     LoopRel's continuation) has the graded outcome (v, e), and they all have one (`pass_meaning`,
     for every treatment, every admissible pair and every legality; `ai0c_pass_meaning` for every
-    member a PASS lists). Unchanged in versions 17 to 21; what version 17 changed is PASS (3)'s member condition (`LTwinsHalt`'s `~ dstuck`, below), version 18 how far Coq proves its refusal reaches, and versions 19 to 21 the sentinels that show it (§R (c)-(j), below).
+    member a PASS lists). Unchanged in versions 17 to 22; what version 17 changed is PASS (3)'s member condition (`LTwinsHalt`'s `~ dstuck`, below), version 18 how far Coq proves its refusal reaches, and versions 19 to 22 the sentinels that show it (§R (c)-(j), below) and the tables that list its dimensions (§5).
   - **A KILL is a split between two outcomes of a decision call, never resting on a cumulative
     capacity's overflow on the split pass, by definition** (§1.7). `ai0c_kill_stmt` holds
     ObsAdmissible, the K0 conjunct and `DecisionSplit` d: two outcomes of one decision call reached on
@@ -774,11 +822,15 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     every observation field's every case, for every kind of the split call (`ao3_no_split`; review 20's R20K-1), §O (j), a
     doutD return that is not pdfTeX's own (`dr_no_split`; R20K-2), §O (k), the split on a retry pass (`ao_pair_retry`;
     R20K-3), §O (l), a split call reached only through a jump (`jc_no_split`), §O (m), an overflowing outcome graded
-    VCompiles (`gv_no_split`), and §O (n), CapErrO's None case (`lpn_split`; C R21D-1), the derived table (B), §5.
+    VCompiles (`gv_no_split`), and §O (n), CapErrO's None case (`lpn_split`; C R21D-1); since version 22 §O (o), an overflow
+    on a split pass whose path to the split call and whose earlier passes' paths pass one configuration of every
+    observation field's every case (`po_no_split`, `pp_no_split`, `pq_no_split`; review 21's R21K-1), so NoCapOut asked only
+    where the path passes no page builder entry (review 21's DSP), or only where an earlier pass's path passes none, makes a
+    theorem false; the derived table (B), §5.
   - **No PASS where a realistic legal layout has no outcome** (version 17; review 16, R16P-1; §1.7,
     §5, §6). `LTwinsHalt` asks every pdfTeX_L configuration of a member's passes to halt and not to
     be `dstuck`, so a reached call where some legal decision's dictated run is Stuck in R on
-    material that is not absurd has no PASS at either legality (`no_pass_of_dstuck`, since version 18 over every pass of every pdfTeX_L protocol run of the member and every configuration a pdfTeX_L run of it reaches, through `kpass_of_lruns`; §Q's `dst_no_pass`, with `dst_weak` showing every other PASS conjunct to hold, and since version 18 §R's `dsl_no_pass`, a call dstuck on the confirming pass only, and `dsj_no_pass`, one reached only through a doutD jump, each with its witness, and since version 19 §R (c)'s `dsjl_no_pass`, a later pass AND a jump, §R (d)'s `dsj2_no_pass`, two jumps, and §R (e)'s `dsj2la_no_pass`, a later pass, two jumps and LegalAll at once, and since version 20 §R (f)'s `dsk_no_pass`, a call of every decision kind, §R (g)'s `dsr_no_pass`, one reached only on a retry pass, and §R (h)'s `dsjk_no_pass`, one of every kind reached only through a jump LegalAll's doutD alone takes, on a later pass, at LegalAll, and since version 21 §R (i)'s `dsjm_no_pass`, one reached through a jump at a call of every kind (review 20's R20P-1), and §R (j)'s `pv_no_pass`, one whose later pass starts from files only a pdfTeX_L earlier pass writes (R20P-2); the derived table (A), §5); `ChosenSub` carries
+    material that is not absurd has no PASS at either legality (`no_pass_of_dstuck`, since version 18 over every pass of every pdfTeX_L protocol run of the member and every configuration a pdfTeX_L run of it reaches, through `kpass_of_lruns`; §Q's `dst_no_pass`, with `dst_weak` showing every other PASS conjunct to hold, and since version 18 §R's `dsl_no_pass`, a call dstuck on the confirming pass only, and `dsj_no_pass`, one reached only through a doutD jump, each with its witness, and since version 19 §R (c)'s `dsjl_no_pass`, a later pass AND a jump, §R (d)'s `dsj2_no_pass`, two jumps, and §R (e)'s `dsj2la_no_pass`, a later pass, two jumps and LegalAll at once, and since version 20 §R (f)'s `dsk_no_pass`, a call of every decision kind, §R (g)'s `dsr_no_pass`, one reached only on a retry pass, and §R (h)'s `dsjk_no_pass`, one of every kind reached only through a jump LegalAll's doutD alone takes, on a later pass, at LegalAll, and since version 21 §R (i)'s `dsjm_no_pass`, one reached through a jump at a call of every kind (review 20's R20P-1), and §R (j)'s `pv_no_pass`, one whose later pass starts from files only a pdfTeX_L earlier pass writes (R20P-2); the derived table (A), since version 22 with rule (iii) at every configuration a run relation binds, an earlier pass's path among them (A23, NO SENTINEL, refused by arity), §5); `ChosenSub` carries
     `dstuck` to LegalAll and `ltwins_halt_mono` the conjunct to LegalChosen. A KILL resting on the
     outcomes that exist stays sound: a DecisionSplit is two protocol runs that end. WHICH runs are
     Stuck on realistic material is `dstuck`'s trusted prose (a LIMIT line), its evidence the
@@ -799,7 +851,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     through ChosenDec, with ONE parameter list and what each parameter can move per call kind, (f)
     pdfTeX's own outcome, its decision's dictated outcome but where the search's persisting state is
     read (by a cumulative capacity on the split pass, excluded in Coq; by font and string numbers,
-    the transcript read back, since version 17 with `\tracingstats>1`'s ship_out report, the
+    the transcript read back, since version 17 with `\tracingstats>1`'s ship_out report, since version 22 splitting two
+    legal decisions of one layout through the decision's own trace (review 21's R21K-2), the
     instances' names and the pool's silent bounds, a LIMIT), and the resolution: every legal decision
     whose dictated run halts where pdfTeX's search raises an error before deciding, (g) the
     capacities, for the PASS, (h) the test table. `twin/tests.txt`'s header, form and key sequence
@@ -834,7 +887,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     (`inv_determinedL`); ObsAdmissible is satisfiable (`lreached_admissible`,
     `keepsD_admissible`); review 11's CatConflict premise is unsatisfiable for twins and for a
     call and its return. The meaning theorems and their monotonicity carries use ObsAdmissible's
-    Inv fields only, neither `ObsClosed` nor a `same_obs` field (re-measured on version 19's tree by version 17's plants, `~/.cache/lp-ai0c/v19/note/meas/summary.txt`, version 18's result byte for byte, on an AI0c.v and a Proofs.v whose tokens versions 20 and 21 keep; an owner decision, §6).
+    Inv fields only, neither `ObsClosed` nor a `same_obs` field (re-measured on version 19's tree by version 17's plants, `~/.cache/lp-ai0c/v19/note/meas/summary.txt`, version 18's result byte for byte, on an AI0c.v and a Proofs.v whose tokens versions 20 to 22 keep; an owner decision, §6).
   - A treatment's body starts no later than the last boundary before the step that reads
     the `}` of the main file's unique literal `\begin{document}`. That is before `\begin`'s
     body, `\document`, the .aux read and the hooks (§1.7, F9).
@@ -852,7 +905,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     configuration of its passes halts and, since version 17, is no `dstuck` call (`LTwinsHalt`). A kernel that decides a document runs its
     second pass (`decided_kpass_next`). `LTwinsHalt` is carried twice: on the passes a deciding
     treatment folds, `CallsCovered` refutes what it refutes (version 14, part 2b, [I], §6).
-  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 21's: §O (i) refuses review 20's P1, version 20's design check's nocapcall and part 2's nocapscan and nocapkind; §O (j) review 20's DIR; §O (g) review 20's RTY and part 2's OWNR, nocapfirst, nocaplegall, nocaplegch, nocapd and nocapv, §O's cap_no_split part 2's DIRH, OWNH, nocapconfx and nocapprov; §R (i) review 20's wjk; §O (l) the design check of part 2's B20 and the fix part's B20k, §O (m) the check's B22v, §O (n) its C12; review 20's wprov is refused by statement types at every use of LTwinsHalt, and a definitional probe proves §R (j)'s `pv_no_pass` false under it; each at a statement the weakening makes false (§1.7's version 21 bullets); the weakenings with no semantic sentinel are exactly the derived tables' NO SENTINEL rows, A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7 (§5). Version 20's: §O (g) refuses review 19's K1 and §O (h) the design check's nocapcall; §R (f) refuses wnoD2 and wnoD3, §R (g) wcompile, wownret and wretry, §R (h) wkj, wkp, wko, wkleg and wlpath, §R (f) wklegall; nocaph, nocapl, nocapr and nocapconf meet §O's and §O (b)'s sentinels, wownhalt and wlegall §Q's and §R (a)'s, each at a statement the weakening makes false (§1.7's version 20 bullets); the weakenings with no semantic sentinel were then exactly the dimension tables' NO SENTINEL rows, A5, A9, A12, C4b, C10, D6 and D7. Version 19's: §O (c)'s context lines and pairs refuse review 18's ctx and line and the design check's fctx, fctxnl and fctxroom, with CapsV.v's capm and capr Examples; CapsV.v's capn Examples refuse capwide and capwsave, its capm Examples capfmx and capnum2; §R (c) refuses wunion, §R (d) wjump1, §R (e) wfj1 and wleg, each at a statement the weakening makes false (§1.7's version 19 bullets); wretexcl has no sentinel, outside `dstuck`'s prose. Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, `dsl_weak`, `dsl_first_clean`), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, `dsj_weak`, `dsj_own_clean`), refusing review 17's dst1 and dstown at statements those weakenings make false, as `ltwins_halt_mono` refuses csub, each shown by a probe (§7); the weakenings review 18's design check combined are not covered (§6). Version 17's: §O (e), a later
+  - **The sentinels discriminate** (Sentinels.v, Split.v; §5, §7). Version 22's: §O (o) refuses review 21's DSP and DSPV (plant PP), the earlier-pass weakenings PE and PE2 and the design check of part 2's five plants at `po_no_split`, each at a statement the weakening makes false (§1.7's version 22 bullets); the weakenings with no semantic sentinel are exactly the derived tables' NO SENTINEL rows, A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7, beside the J8 cells, which the rule judges no axis (§5). Version 21's: §O (i) refuses review 20's P1, version 20's design check's nocapcall and part 2's nocapscan and nocapkind; §O (j) review 20's DIR; §O (g) review 20's RTY and part 2's OWNR, nocapfirst, nocaplegall, nocaplegch, nocapd and nocapv, §O's cap_no_split part 2's DIRH, OWNH, nocapconfx and nocapprov; §R (i) review 20's wjk; §O (l) the design check of part 2's B20 and the fix part's B20k, §O (m) the check's B22v, §O (n) its C12; review 20's wprov is refused by statement types at every use of LTwinsHalt, and a definitional probe proves §R (j)'s `pv_no_pass` false under it; each at a statement the weakening makes false (§1.7's version 21 bullets); the weakenings with no semantic sentinel were then the derived tables' NO SENTINEL rows, A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7, and, outside them, table (B)'s path to the split call (review 21's R21K-1) and the 69 NOAXIS cells (R21P-1). Version 20's: §O (g) refuses review 19's K1 and §O (h) the design check's nocapcall; §R (f) refuses wnoD2 and wnoD3, §R (g) wcompile, wownret and wretry, §R (h) wkj, wkp, wko, wkleg and wlpath, §R (f) wklegall; nocaph, nocapl, nocapr and nocapconf meet §O's and §O (b)'s sentinels, wownhalt and wlegall §Q's and §R (a)'s, each at a statement the weakening makes false (§1.7's version 20 bullets); the weakenings with no semantic sentinel were then exactly the dimension tables' NO SENTINEL rows, A5, A9, A12, C4b, C10, D6 and D7. Version 19's: §O (c)'s context lines and pairs refuse review 18's ctx and line and the design check's fctx, fctxnl and fctxroom, with CapsV.v's capm and capr Examples; CapsV.v's capn Examples refuse capwide and capwsave, its capm Examples capfmx and capnum2; §R (c) refuses wunion, §R (d) wjump1, §R (e) wfj1 and wleg, each at a statement the weakening makes false (§1.7's version 19 bullets); wretexcl has no sentinel, outside `dstuck`'s prose. Version 18's: §R (a), a `dstuck` call reached only on the confirming pass (`dsl_no_pass`, `dsl_weak`, `dsl_first_clean`), and §R (b), one reached only through a doutD jump (`dsj_no_pass`, `dsj_weak`, `dsj_own_clean`), refusing review 17's dst1 and dstown at statements those weakenings make false, as `ltwins_halt_mono` refuses csub, each shown by a probe (§7); the weakenings review 18's design check combined are not covered (§6). Version 17's: §O (e), a later
     (confirming) pass's overflow, the layout's, a KILL (`lp_split`, `lp_kill`, with the pinned kernel
     `Klp`), which version 16's every-pass reading refuses at `lp_split_pass_clean`; §O (f), its twin
     on a retry pass (`rty_split`, `rty_kill`, with `Krty`), refused by a split-and-retry reading at
@@ -899,23 +952,25 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     the `\everyeof` escape and the `Some n` re-scan dodge are refused (`Holes.v` tests 6-8).
   - The Obligations, the DesignRequirements and the Treatment can hold together, with PASS, no
     KILL and the pass meaning, at either legality (`Toy.v`).
-  - **What the build pins** [M: X's log, `~/.cache/lp-ai0c/v21/evidence/builds/rows/worktree/build.out`; this commit's files equal X's but NOTE.md]:
+  - **What the build pins** [M: X's log, `~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`; this commit's files equal X's but NOTE.md]:
     - Coq's library is the opam switch's: `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH`
       and `OCAMLFIND_CONF` are unset, and `coqc -where` and `coqchk -where` must be the
       switch's `lib/coq`, which the log prints. Since version 17 (R16T-3) coqc reads no rc file:
       every coqc of build.sh, mutants.sh and the generated files passes `-q`, XDG_CONFIG_HOME is the
-      empty directory, and a file compiled first must show Coq's default (since version 18 checked by a token check, since version 20 refusing every word in command position that is not a literal, since version 21 with every command word judged by its file too: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 35 quoted mentions; every command word a literal: 1307 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`; `command words: the 28 files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's 18 Coq executables (coq-tex coq_makefile coqc coqc.byte coqchk coqdep coqdoc coqidetop.byte coqidetop.opt coqnative coqpp coqtimelog2html coqtop coqtop.byte coqtop.opt coqwc coqworker.opt coqworkmgr): none is one but coqc's and coqchk's, under those names`); and since version 18 (R17T-2) no `coq_environment.txt` is beside coqc or coqchk and COQCORELIB is the switch's (`env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no`); and since version 20 the build runs under `/usr/bin/env -i` with a closed list of variables (`env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossamai/.loc...`), since version 21 every lookup path's elements absolute (`lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())`) and its temporary directory printed (`tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.aCD5ZuFjFa (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/; the build keeps no TMPDIR)`).
+      empty directory, and a file compiled first must show Coq's default (since version 18 checked by a token check, since version 20 refusing every word in command position that is not a literal, since version 21 with every command word judged by its file too, since version 22 closed relative to a derived list of zsh's transformations, every program pinned before it runs: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 42 quoted mentions; every command word a literal: 1387 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`; `command words: the 29 files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's 18 Coq executables (coq-tex coq_makefile coqc coqc.byte coqchk coqdep coqdoc coqidetop.byte coqidetop.opt coqnative coqpp coqtimelog2html coqtop coqtop.byte coqtop.opt coqwc coqworker.opt coqworkmgr): none is one but coqc's and coqchk's, under those names`); and since version 18 (R17T-2) no `coq_environment.txt` is beside coqc or coqchk and COQCORELIB is the switch's (`env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no`); and since version 20 the build runs under `/usr/bin/env -i` with a closed list of variables (`env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossamai/.loc...`), since version 21 every lookup path's elements absolute (`lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())`) and its temporary directory printed, since version 22 with zsh's here-document files and its children's TMPDIR inside it (`tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/`).
     - `h2/coq`'s three files are pinned by sha256 before they compile, and PS is EXACTLY those
       three: they are copied into a fresh directory, the copies hashed and compiled there, the
-      directory checked to hold nothing else, and every `-Q ... PS` names it; since version 19 they are manifest entries, read by every source-text check before stage 0 compiles them (`grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)`), and since version 20 H2REV's blobs, re-hashed by the tie (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; e05a6da5c7d3d9072997b1305afe3f3867f05098's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`). Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` (since version 18 by its full id, the answering repository printed), the pin is checked against that commit. coqchk re-checks every library:
+      directory checked to hold nothing else, and every `-Q ... PS` names it; since version 19 they are manifest entries, read by every source-text check before stage 0 compiles them (`grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)`), and since version 20 H2REV's blobs, re-hashed by the tie (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; 294aea49985e85ef257d382b9a85040f0d4ba98a's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`). Where git sees `f4f50725d8850e05f08fce10f4bb0afb6a3d4592` (since version 18 by its full id, the answering repository printed), the pin is checked against that commit. coqchk re-checks every library:
       126 axioms in their closure, all in Coq's standard library.
     - **ALL OK certifies a MANIFEST tied to the commit in perl** (version 19; review 18, R18T-1, R18T-2 = R18C-1, R18C-3;
-      version 20, review 19's R19T-1; §5 "What ALL OK certifies"): `manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest cd4170637e9009a6f565c4966077d16aed0da9ced1763ce3462ada714dbd457b (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)`; no symbolic link (`ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)`); the tie, every
-      object from the commit down re-hashed in perl and the trees walked by perl (`ok the tie: e05a6da5c7d3d9072997b1305afe3f3867f05098's commit object and the 10 trees from its root tree to all of docs/v27/spike/ai/ai0c and to h2/coq's three files, 11 objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, SHA-1: SHA1_DC); the walk over them is perl's: 32 entries; git ls-tree -r -z prints exactly that walk (a belt)`); the listing from that walk
-      (`ok perl's walk of e05a6da5c7d3d9072997b1305afe3f3867f05098 (HEAD; version 19 read git ls-tree): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)`); in a checkout the manifest compared with the walk (`ok the manifest is e05a6da5c7d3d9072997b1305afe3f3867f05098's tree as perl's walk reads it (the tie): each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest`), no git attribute (`ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and e05a6da5c7d3d9072997b1305afe3f3867f05098's`), H2REV's and OREV's ties
-      (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; e05a6da5c7d3d9072997b1305afe3f3867f05098's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`; `ok the tie: 15c597379f72c298c59488cc7ef8217e8e9dcf60's commit object, 3 trees and scripts/tools/_oracle.py's blob, 5 objects, re-hashed in perl`); in a plain archive the last line names the digest and `zsh -f reader.zsh digest`; at the end (`ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest cd4170637e9009a6f565c4966077d16aed0da9ced1763ce3462ada714dbd457b)`).
-      Since version 21 (review 20, R20T-1) the files the log prints are the files run: every lookup path's elements
-      absolute before any program PATH finds runs, the eighteen lookups of the inventory printed or neutralized (§5).
+      version 20, review 19's R19T-1; §5 "What ALL OK certifies"): `manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest ed683eb167d775cdf33431a220bdeff5558e9704ccf06e6e73ed4e1f95579d60 (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)`; no symbolic link (`ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)`); the tie, every
+      object from the commit down re-hashed in perl and the trees walked by perl (`ok the tie: 294aea49985e85ef257d382b9a85040f0d4ba98a's commit object and the 10 trees from its root tree to all of docs/v27/spike/ai/ai0c and to h2/coq's three files, 11 objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, SHA-1: SHA1_DC); the walk over them is perl's: 32 entries; git ls-tree -r -z prints exactly that walk (a belt)`); the listing from that walk
+      (`ok perl's walk of 294aea49985e85ef257d382b9a85040f0d4ba98a (HEAD; version 19 read git ls-tree): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)`); in a checkout the manifest compared with the walk (`ok the manifest is 294aea49985e85ef257d382b9a85040f0d4ba98a's tree as perl's walk reads it (the tie): each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest`), no git attribute (`ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and 294aea49985e85ef257d382b9a85040f0d4ba98a's`), H2REV's and OREV's ties
+      (`ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; 294aea49985e85ef257d382b9a85040f0d4ba98a's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks`; `ok the tie: 15c597379f72c298c59488cc7ef8217e8e9dcf60's commit object, 3 trees and scripts/tools/_oracle.py's blob, 5 objects, re-hashed in perl`); in a plain archive the last line names the digest and `zsh -f reader.zsh digest`; at the end (`ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest ed683eb167d775cdf33431a220bdeff5558e9704ccf06e6e73ed4e1f95579d60)`).
+      Since version 21 (review 20, R20T-1) every lookup path's elements are absolute before any program PATH finds runs;
+      since version 22 (review 21, R21T-1) every program of the pinned word list is printed before the first program that
+      is not a zsh builtin runs, runs only by the printed file, is no launcher, and is checked again at the end with every
+      PATH directory (`pin: at the end every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every one of the 28 pinned files has its start's zstat record and sha256, and every PATH directory its start's listing (sha256 7b52c0c7531de0ad0a183fc4d9de6d1ec3e3428b36a9efdb319e25d51cbe5294)`): the program printed is the program run, in the sense §5 states.
     - **The compile is this run's, of the manifest's bytes** (version 18; review 17, R17T-1; version 19, B R19D-1): the
       fresh directory, every later stage loading it alone (`ok the fresh directory holds only the build's 8 Coq sources (AI0c.v Proofs.v Holes.v Toy.v Split.v Sentinels.v LoopTable.v Check.v), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone`; `ok the fresh directory holds exactly the 8 sources, their 8 .vo, .vos, .vok, .glob and .aux files and micromega's .lia.cache, the PS directory its three and their compiled forms: no compile wrote another file into either`), each copy hashed before and after its compile;
       the tree's programs in process groups of their own, the bytes checked after them (`ok after the tree's programs (each in a process group of its own, none left a process behind): the 28 sources and the fresh directory's 8 copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes`); the belt on the
@@ -935,19 +990,19 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       or PS.Interp, or a Coq.* library found as a .vo under `coqc -where`'s theories, and each of the
       eleven loads (`libraries: Coq loads 272 libraries with the statements' libraries, 11 of them AI0c's and PS's (PS.Syntax, PS.Values, PS.Interp, AI0c.AI0c, AI0c.Proofs, AI0c.Holes, AI0c.Toy, AI0c.Split, AI0c.Sentinels, AI0c.LoopTable, AI0c.Check) and 261 Coq's, each from a .vo under coqc -where's theories; no other; by Locate Library each of the 8 AI0c libraries is the fresh directory's .vo and each of the 3 PS libraries the fresh PS directory's`). Since version 17 (R16T-1's sweep) every check that reads Coq
       source reads the comment-blanked text or Coq's values, or is said safe, with why (AI0c.v §1's
-      comment; build.sh l.2396-2421): the primitive whitelist among them, so version 11's LIMIT row
+      comment; build.sh l.3098-3123): the primitive whitelist among them, so version 11's LIMIT row
       L_stdlib_whitelist is now refused at the audit.
-    - `Check.v` binds 1258 heads: cited theorems, tests, sentinels, record fields, and 61
-      eliminators. With its 687 definitional equations, each of its 1945 statements (1926 Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
+    - `Check.v` binds 1290 heads: cited theorems, tests, sentinels, record fields, and 61
+      eliminators. With its 707 definitional equations, each of its 1997 statements (1978 Props, 19 Types) is first elaborated ALONE, with no head in sight, so no hole, untyped
       binder or unfixed implicit argument can be filled from the head's type. Its comments are
       read as Coq lexes them; an equation whose right side names its own pinned constant is
-      refused, and so is any cycle in the pin graph (748 pins, 2303 edges, no cycle) and any
-      alias of a constant (30 aliases, each to a constructor or an inductive). The heads must
-      be exactly `Check.heads` (1258), and the 748 pinned names exactly `Check.defs`.
-    - Coq then computes what the statements mean (stage 4a): from Check.v's 1197 statements but its pins, its search reaches 687 AI0c definitions and fixpoints and 61
+      refused, and so is any cycle in the pin graph (768 pins, 2347 edges, no cycle) and any
+      alias of a constant (31 aliases, each to a constructor or an inductive). The heads must
+      be exactly `Check.heads` (1290), and the 768 pinned names exactly `Check.defs`.
+    - Coq then computes what the statements mean (stage 4a): from Check.v's 1229 statements but its pins, its search reaches 707 AI0c definitions and fixpoints and 61
       inductives and records (143 constructors, 94 of the 157
       record fields, each a plain projection, no let in their types), none opaque, and stops at
-      117 names of PS and Coq's library. Those are exactly the 748 pins. A reached PS
+      117 names of PS and Coq's library. Those are exactly the 768 pins. A reached PS
       name must be in PS.Syntax, PS.Values or PS.Interp: `reach: the search stops at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries, PS.Interp, PS.Syntax, PS.Values`.
     - Stage 4c: each of the 61 inductives and records is pinned by its eliminator binding,
       and its `_ind`'s type is `Constr.equal` to the scheme Coq generates (19 Prop:
@@ -966,7 +1021,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       layout and 8 input-side routines calling an error routine). Since version 16 every
       site line of errs.txt's layout rows, and every layout-closure block of errs_ch.txt, must be
       cited in `dout`'s prose, since version 17 at stage 1 on the comment-blanked text and a range
-      counted only when at most 15 lines wide (`ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (280 l.N and 107 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.836, 729 lines, inside Resumable's declaration (Record Resumable l.758, the dout field l.1565)`). Where pdftex.web is not found, the last line names
+      counted only when at most 15 lines wide (`ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (281 l.N and 109 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.836, 729 lines, inside Resumable's declaration (Record Resumable l.758, the dout field l.1565)`). Where pdftex.web is not found, the last line names
       G.txt's, errs.txt's, tests.txt's and caps.txt's provenance. The log prints 9 LIMIT
       lines: the scan and errs.txt read pdftex.web alone (not web2c's change files, whose error
       sites twin/errs_ch.txt lists by hand, nor the C library its routines call); G's and errs.txt's
@@ -979,11 +1034,11 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
       instances' names and pool; `dstuck`'s class (i)/(ii) split, trusted prose, with the absurd box
       downstream of a call (since version 17); an object changed together with its pin; the standard
       library's sha256.
-    - The log opens with the sha256 of every source file it reads (28 lines), and since version 19 prints the manifest's 32 entries and its digest; since version 20 it opens with the closed environment, every trusted program and every program PATH finds for a command word, each with its resolved path and sha256, and git's SHA-1 line; since version 21 with the lookup lines (PATH's element count, fpath, module_path, cdpath, perl's @INC, python3 -I -S's sys.path, git's exec-path, findlib.conf), each script's #! interpreter, the temporary directory, the command-word line and pdftex.web's path.
-    - The audit runs Print Assumptions on each of the 4811 constants Coq lists in the eight libraries and on Check.v's 2175 names, by fully qualified name (6986 blocks, 1696 closed). Every assumption used is one of the names Coq's three primitive files
+    - The log opens with the sha256 of every source file it reads (28 lines), and since version 19 prints the manifest's 32 entries and its digest; since version 20 it opens with the closed environment, every trusted program and every program PATH finds for a command word, each with its resolved path and sha256, and git's SHA-1 line; since version 21 with the lookup lines (PATH's element count, fpath, module_path, cdpath, perl's @INC, python3 -I -S's sys.path, git's exec-path, findlib.conf), each script's #! interpreter, the temporary directory, the command-word line and pdftex.web's path; since version 22 the 28 pin lines (each program's name, PATH answer, resolved file, device, inode, link count, mode, size, sha256 and kind) come before the first program that is not a zsh builtin runs, with the PATH directories' listing, and the log ends with the tool lines' and the end's re-checks (§5).
+    - The audit runs Print Assumptions on each of the 4915 constants Coq lists in the eight libraries and on Check.v's 2227 names, by fully qualified name (7142 blocks, 1723 closed). Every assumption used is one of the names Coq's three primitive files
       declare with `Primitive` (27 of their 59), the whitelist read from their
-      comment-blanked copies since version 17. The Check library's 1945 constants must be exactly the bindings checkv.pl parsed.
-  - **Version 17's 665 planted rows ended as wanted, on version 17's plant candidate** (§7's version 17 block; ported to version 19 and NOOP-checked on its tree, but not run, §7's version 19 block; ported to version 20's code-final commit X and run there with version 20's 18 Coq plant rows, 673 of those 683 rows as wanted and 10 WRONG, §7's version 20 block; ported to version 21's X and run there with version 21's 21 Coq plant rows, 699 of those 704 rows as wanted and 5 WRONG, each a harness fault, §1's "OPEN", §7's version 21 block; not ported to version 18, whose audit failed; version 18's own rows, part 1's 28 full builds, part 2's coqc-only plants and capfmx as a full build, are §7's version 18 block) [M: `~/.cache/lp-ai0c/v17/plants/summary.txt`, of
+      comment-blanked copies since version 17. The Check library's 1997 constants must be exactly the bindings checkv.pl parsed.
+  - **Version 17's 665 planted rows ended as wanted, on version 17's plant candidate** (§7's version 17 block; ported to version 19 and NOOP-checked on its tree, but not run, §7's version 19 block; ported to version 20's code-final commit X and run there with version 20's 18 Coq plant rows, 673 of those 683 rows as wanted and 10 WRONG, §7's version 20 block; ported to version 21's X and run there with version 21's 21 Coq plant rows, 699 of those 704 rows as wanted and 5 WRONG, each a harness fault, §7's version 21 block; ported to version 22's X and run there with version 22's 3 Coq plant rows, 707 of those 707 rows as wanted and 0 WRONG, §7's version 22 block; not ported to version 18, whose audit failed; version 18's own rows, part 1's 28 full builds, part 2's coqc-only plants and capfmx as a full build, are §7's version 18 block) [M: `~/.cache/lp-ai0c/v17/plants/summary.txt`, of
     part 3's plant candidate `f747d650`, whose build inputs this commit's equal line by line with
     comments blanked, every `.v` file in as many lines, `~/.cache/lp-ai0c/v17/p7/cmp/cmpstrip17_f747d650.txt`]: its
     last line reads `REV=f747d650 tree=f313ef737136f18a203a3cc045536cb297568ff5 rows=665 as-wanted=665 WRONG=0: refused=591, controls ALL OK=3, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=22, INEFF rows ALL OK, log as their control's=2, BARE rows=78 of which ALL OK=37`. Version 16's 599 rows are ported among them (one, V16_nocap_drop, whose
@@ -1057,39 +1112,49 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
     visible, ALL OK certifies the manifest, whose digest the last line names with the command that ties it to a
     commit. Nor that build code (gen_loop_table.py, twin/*.py, mutants/mutants.sh) did only what it says: the
     manifest names its bytes, and ALL OK holds for a commit whose build code the reader trusts (B R19D-1, §5); nor a
-    Coq call the token check cannot see (a string the shell or another program runs as code; a command another program
-    runs from its arguments; a literal command word naming a file the script made; since version 21's fix part, a value zsh
+    Coq call the token check cannot see (since version 22 its derived table's own list, build.sh l.732-740: a value from run-time
+    data zsh evaluates, even where that data reproduces text written in build.sh; a string the shell or another program runs as code; a command another program
+    runs from its arguments; a file the script makes, or one a checkout holds beside the listed files, that a command runs, t06's arithmetic assignment of a number into zsh's command table among them; version 21's list: a literal command word naming a file the script made; since version 21's fix part, a value zsh
     evaluates that comes from run-time data).
   - That ALL OK holds against an adversary with a capability of the threat model's TRUSTED list (§5): the OS and its file
-    system (no process but the build's own writing, while it runs, to the build's files, the copy, or any directory a
-    lookup path names: since version 21), /bin/zsh started with -f and /etc/zshenv, /usr/bin/env, perl and Digest::SHA,
-    python3, git, the programs the tool lines print, each trusted program's installation (since version 21: the library
-    directories its search paths name and the modules, helpers, plugins and shared libraries it loads from them and
-    through the dynamic loader, printed as search paths, not file by file), the opam switch's Coq and its standard
-    library, SHA-1's second-preimage resistance (and, where the commit's own author is the adversary, its collision
-    resistance beyond what git's SHA1_DC detects) and SHA-256's. Such an attack is a question of the model, not a fault
-    of the build; and nothing in the build compares the log's trusted and tool lines with the reader's installation: the
-    printed absolute programs ARE the reader's installation, and the reader does. Nor that `zsh build.sh`, which reads
-    zsh's startup files, runs the build as written: it is outside the model, its refusals belts (B R20D-4).
+    system (since version 22 with /sbin/sha256 and zsh/stat's zstat; no process but the build's own and its programs'
+    writing, while it runs, to the build's files, the copy, the build's own temporary directory, or any directory a lookup
+    path names), /bin/zsh started with -f and /etc/zshenv, /usr/bin/env, perl and Digest::SHA, python3, git, every program
+    of the pinned word list (each printed before it runs, run by the printed file, no launcher, checked again at the end:
+    version 22), each trusted program's installation (the library directories its search paths name and the modules,
+    helpers, plugins and shared libraries it loads from them and through the dynamic loader, printed as search paths, not
+    file by file; a child program's own lookups by name measured by the census, not checked by the build), the opam
+    switch's Coq and its standard library, SHA-1's second-preimage resistance (and, where the commit's own author is the
+    adversary, its collision resistance beyond what git's SHA1_DC detects) and SHA-256's. Such an attack is a question of
+    the model, not a fault of the build; and nothing in the build compares the log's pin, trusted and tool lines with the
+    reader's installation: the printed programs ARE the reader's installation, and the reader does. A program that answers
+    the self-report belts itself (version 22's machowrap) is printed with its own path and sha256 and passes them: the
+    printed path and sha256 are the defence. Nor that `zsh build.sh`, which reads zsh's startup files, runs the build as
+    written: it is outside the model, its refusals belts (B R20D-4).
   - That every weakening of a tabulated trusted predicate has a semantic sentinel: the claim is CLOSED RELATIVE TO THE
-    DERIVATION (§5's derived tables, the rule stated there and in Sentinels.v's header), and the rows marked NO SENTINEL
-    are A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7 (each with its reason in §5's tables: A5, none about the protocol's outcomes can exist; A9, a family over n
-    jumps, buildable, not built; A12, outside dstuck's prose; A21, an earlier pass ending at a doutD halt, buildable, not
-    built, refused by arity; A22, lev, scan, pb and reswitch events on the path to a dstuck call, not built; B20b, B21b and
-    B21c, a split call after n > 1 jumps, an earlier pass ending at a doutD halt, an earlier pass with n > 1 jumps or a
-    jump at a DPage or DSplit call, buildable, not built; C4b, an out name for other tails, the conservative direction; C10,
-    none can exist on pdfTeX's message set; D6, ChosenSub's dout half, not built; D7, no meaning theorem uses them); nor
-    that a weakening outside the derivation (a cut inside a cell, as the design check's SCANT, a cross of two cells, a
-    skipped binder) meets more than the predicate's Check.v pin and proof shapes: no Proofs.v statement is shown false by
-    one (C R21D-4); nor that the four tables are every trusted predicate with sentinels: LTwinsHalt's halting conjunct,
-    ReachesBody's every-pass clause, TwinsHalt's later pass, ObsAdmissible's upper bound, CallsCovered and DecAfterBody
-    have sentinels and no table (C R20D-7), and table (D) is kept, not derived.
-  - That brief §3's evidence is complete for version 21: 6 rows are WRONG, each a harness fault on a build that
-    behaved as wanted (five INEFF comparisons not ported to X's two new log lines, one contrast whose helper deleted its
-    sink's .vo: OPEN, §1's "OPEN"), 34 of the Coq plants' runs are shown semantic by an earlier record alone and 2 by
-    one that names no catcher (§7).
-  - Version 21 has not been reviewed: its design checks read parts 1 and 2 (fourteen findings, all answered in the fix
-    part); the fix part and this part are unchecked (review 21 pending).
+    DERIVATION (§5's derived tables, the rule stated there and in Sentinels.v's header, rule (iii) applied at every
+    configuration a run relation binds since version 22), and the rows marked NO SENTINEL are A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7 (each with its reason
+    in §5's tables: A5, none about the protocol's outcomes can exist; A9, a family over n jumps, buildable, not built; A12,
+    outside dstuck's prose; A21, an earlier pass ending at a doutD halt, buildable, not built, refused by arity; A22, lev,
+    scan, pb and reswitch events on the path to a dstuck call, not built; A23, an earlier pass's path, refused by arity;
+    B20b, B21b and B21c, a split call after n > 1 jumps, an earlier pass ending at a doutD halt, an earlier pass with n > 1
+    jumps or a jump at a DPage or DSplit call, buildable, not built; B25, pdfTeX's own run through the span, buildable,
+    not built, but for the call's own dcall and dret and a DLine call's own halt; C4b, an out name for other tails, the
+    conservative direction; C10, none can exist on pdfTeX's message set; D6, ChosenSub's dout half, not built; D7, no
+    meaning theorem uses them); nor that a J8 cell (an earlier pass's pdf and err; OwnOut's stopping test's bound
+    configuration; table (B)'s terms read in (C)), which the rule judges no axis, has one: J8a sets aside realistic cases
+    no sentinel refutes (C R22D-2, an owner item, §6 (10)); nor that a weakening outside the derivation (a cut inside a cell,
+    as the design check's SCANT, a cross of two cells, a skipped binder) meets more than the predicate's Check.v pin and
+    proof shapes: no Proofs.v statement is shown false by one (C R21D-4); nor that the four tables are every trusted
+    predicate with sentinels: LTwinsHalt's halting conjunct, ReachesBody's every-pass clause, TwinsHalt's later pass,
+    ObsAdmissible's upper bound, CallsCovered and DecAfterBody have sentinels and no table (C R20D-7), and table (D) is
+    kept, not derived.
+  - That brief §3's evidence is complete for version 22: 1 row is WRONG, a harness fault on a build that behaved as
+    wanted (v22b:xshim0424, its port's PATH: OPEN, §1's "OPEN"), one rc cell of the merged table is wrong (v20p3:digest),
+    34 of the Coq plants' runs are shown semantic by an earlier record alone and 2 by one that names no catcher, and no
+    row reaches build.sh's coq_environment.txt check (K06) on X (§7).
+  - Version 22 has not been reviewed: its design checks read parts 1 and 2 (six findings, all answered in the fix part or
+    this one); the fix part and this part are unchecked (review 22 pending).
 
 
 ## 1. The design, in seven points
@@ -1233,15 +1298,18 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
    split refusing in Coq any pair either of whose graded continuations has a cumulative capacity's
    overflow as a pass's first error (review 15, R15K-1; review 16, R16S-1; brief §0, §1); version 17
    keeps them again, the exclusion narrowed to the SPLIT PASS (review 16, R16K-1) and the PASS refused
-   where a realistic legal layout has no outcome (`dstuck`; review 16, R16P-1; brief §0); versions 18 to 21 keep them
+   where a realistic legal layout has no outcome (`dstuck`; review 16, R16P-1; brief §0); versions 18 to 22 keep them
    unchanged, version 18 proving the dstuck refusal on every pass of every pdfTeX_L protocol run (review 17, R17C-1) and
    version 19 adding the sentinels that show it for the union of two weakenings, for two jumps and for the legality,
    and CapErr's measured lines with their context and line (review 18, R18C-6, R18K-1; C R19D-1..3), and version 20
    the sentinels that show them for every decision kind, a retry pass, a jump only LegalAll takes, the ao70 direction
    and a decision call before the overflow, with the dimension tables (review 19, R19K-1, R19P-1; C R20D-1..3), and version
    21 those for every event before the overflow, the direction, the split's pass, the kind of a jump's call, a later
-   pass's provenance, a split call reached only through a jump, a compiling grade and CapErrO's None case, with the tables
-   DERIVED from the predicates' binders (review 20, R20K-1..3, R20P-1..3; C R21D-1..6). A treatment
+   pass's provenance, a split call reached only through a jump, a compiling grade and CapErrO's None case, with the tables DERIVED from the
+   predicates' binders (review 20, R20K-1..3, R20P-1..3; C R21D-1..6), and version 22 those for every event on the path to
+   the split call and on an earlier pass's path, two passes back included (Sentinels.v §O (o): `pp_no_split`,
+   `pq_no_split`), with the derivation's rule (iii) applied the same way to every configuration a run relation binds and
+   its NOAXIS cells judged by a stated judgment, J8 (review 21, R21K-1, R21P-1). A treatment
    (`Treatment Inv same_obs K`, AI0c.v l.3991) is a kernel that meets the Obligations and the
    DesignRequirements, is pinned, has γ, occurrence predicate and cached keys closed under
    `same_obs` on `Inv` toward every configuration from which some pdfTeX_L run ends
@@ -1344,20 +1412,20 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        in a loop role it does not, by design (version 16's `nocap_graded`, over every role, was the
        over-wide exclusion). It is decided on the toys by `nocap_of_obs` (l.4608). A document whose
        only splits carry such an error on their split pass is GRAY (Sentinels.v §O's `cap_gray`,
-       l.8743; §O (b)'s `cap2_no_split`, l.8870: the overflow on the split pass, carried to later
+       l.8858; §O (b)'s `cap2_no_split`, l.8985: the overflow on the split pass, carried to later
        passes by its files, still no KILL, R16S-1 closed). THE SENTINELS OF THE READING, each refusing
        a weakening at a semantic statement [M: version 17's coqc-only plants, each with a probe
        proving the planted statement false, `~/.cache/lp-ai0c/v17/design/plants/summary.txt` and
        `~/.cache/lp-ai0c/v17/coq/plants/summary.txt`]:
-       - §O (e)'s `lp_kill` (l.9618), review 16's LP.v ported: a KILL whose layout B's CONFIRMING
+       - §O (e)'s `lp_kill` (l.9733), review 16's LP.v ported: a KILL whose layout B's CONFIRMING
          pass, pdfTeX's own from the files its rc 0 pass 1 wrote, overflows main memory; version
-         16's every-pass reading is refused at `lp_split_pass_clean` (l.9471; plant V17_every_pass);
-       - §O (f)'s `rty_kill` (l.9840), version 17 part 2's twin on a RETRY pass (review 17's
+         16's every-pass reading is refused at `lp_split_pass_clean` (l.9586; plant V17_every_pass);
+       - §O (f)'s `rty_kill` (l.9955), version 17 part 2's twin on a RETRY pass (review 17's
          R17SP-2): both split passes fail rc 1 with a one-byte error, the retry pass from layout B's
          files overflows main memory, from A's it compiles; a reading over the split pass and every
          retry pass after it (`LaterPass` without `lap_confirm`), which compiled through LoopTable.v
          and was refused only at Check.v's `DecisionSplit_eq` pin, is refused at
-         `rty_split_pass_clean` (l.9697; plant V17_retry_only); its kernel `Krty` (l.9738) reads the
+         `rty_split_pass_clean` (l.9812; plant V17_retry_only); its kernel `Krty` (l.9853) reads the
          pass's input files with guards (t, b), "the files' tag is t" read as b;
        - §O (c)'s measured lines: the main-memory overflow under a `\newlinechar` and under
          file_line_error_style (version 16, part 2), and since version 17's part 2 read_font_info's
@@ -1425,7 +1493,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      `nocall_after_body`, Proofs.v l.3975); the KILL's K0 need not. Sentinels.v §K, ported, shows
      the clause discriminates: under version 13's form (`DecAfterBody13`, at returns) a kernel
      deciding a call before its body start is a treatment and `pass_meaning` fails for it
-     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.7965, l.7989).
+     (`k14_weak`, `k14_meaning_fails`, Sentinels.v l.8080, l.8104).
    - **Inv and the bounds are under pdfTeX_L.** `ObsAdmissible` (AI0c.v l.3925) keeps version
      13's eleven fields over version 14's `twinD` and `LReached`, with Inv closed under the JUMP
      (`adm_inv_lower`: a `doutD` return of an LReached call is in Inv):
@@ -1669,10 +1737,10 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          can run out (`WFuel`) on a document with many such decisions.
      - **Its sentinel** (part 2b): RG.v and RG2.v are ported as Sentinels.v §H (d), where a
        `Branches` case at the return decides d0 under version 14's class (`rg_pass`, `rg2_pass`,
-       Sentinels.v l.7056, l.7267) and, under version 13's class (no cached `Branches` case,
-       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.7069,
-       l.7280, through `nb_outside_gen`, l.6462) and the KILL without its split conjunct holds
-       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.7083, l.7044);
+       Sentinels.v l.7171, l.7382) and, under version 13's class (no cached `Branches` case,
+       `CacheNoBranches`), every treatment is Outside (`rg_outside13`, `rg2_outside13`, l.7184,
+       l.7395, through `nb_outside_gen`, l.6577) and the KILL without its split conjunct holds
+       where no DecisionSplit does (`rg_kill_without_split13`, `rg_no_split`, l.7198, l.7159);
        its plant row V14_class13 is refused at `main`, then `stuck_outside_gen`, `krg_obligations`,
        `krg2_obligations` and Check.v (§7). The split conjunct is kept.
    - **Decision calls: the jump starts at the call** (version 14, part 2a; review 13, R13P-1
@@ -2100,20 +2168,20 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      KILL is to be reported with its strength. Version 14 keeps both over call outcomes, and
      Sentinels.v §M (ce0/ce1's shape; review 13, R13K-2) tells them apart: the cause-strength
      KILL holds, the verdict-only one fails, every treatment is Outside (`cm_kill`,
-     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6791-6811).
-   - **Sentinels.v §H (c)** (l.3751-4138) ports review 12's Rc.v. On `out_rc` (l.3775), a
+     `cm_no_kill_v`, `cm_outside`, `cm_gray`, Sentinels.v l.6906-6926).
+   - **Sentinels.v §H (c)** (l.3866-4253) ports review 12's Rc.v. On `out_rc` (l.3890), a
      pass from no files ends rc 0 with a PDF or rc 1 with an error by the bit layout sets,
      writes the aux file either way, and every pass from the aux file compiles.
-     - `Krc` (l.3785) ends the first pass with TWO exact alternatives and never reads the bit.
+     - `Krc` (l.3900) ends the first pass with TWO exact alternatives and never reads the bit.
        It is a treatment that decides d0, outside version 12's class (`rc_treatment`,
-       l.4056), PASS holds on [d0] (`rc_pass`, l.4076), and d0 has no DecisionSplit and is a
-       KILL under no pair (`rc_no_kill`, l.4084).
+       l.4171), PASS holds on [d0] (`rc_pass`, l.4191), and d0 has no DecisionSplit and is a
+       KILL under no pair (`rc_no_kill`, l.4199).
      - The weakenings: under version 12's class (no set of alternatives, a premise) every
        treatment is Outside on d0, since two pdfTeX_L runs of the first pass differ in whether
-       rc is 0 (`rc_v12_outside`, l.4092, through Proofs.v's `outside_if_first_rc_differs`,
+       rc is 0 (`rc_v12_outside`, l.4207, through Proofs.v's `outside_if_first_rc_differs`,
        l.3733, since version 14 `outside_if_first_rc_differs13`), so the PASS is lost; with version 12's KILL form too (no split conjunct) the
-       KILL holds with `K0rc` (Sentinels.v l.3894), the pinned kernel that reads the bit
-       (`rc_kill12`, l.4104). `rc_summary` (l.4122) collects all of it, at either legality.
+       KILL holds with `K0rc` (Sentinels.v l.4009), the pinned kernel that reads the bit
+       (`rc_kill12`, l.4219). `rc_summary` (l.4237) collects all of it, at either legality.
      - Measured (§7): the class made version 12's is refused, once Proofs.v's ten theorems
        that read it are out of the way, at §H (c)'s `krc_obligations` (row V13_class12_L2),
        then at Check.v's `SoundRes_eq`.
@@ -2180,16 +2248,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      | Section | Version 13 result | Weakening, and what it gives | Replaces |
      |---|---|---|---|
      | Split.v | `split_decision` l.468, `split_kill` l.503 (both strengths), `split_no_pass` l.514 | under `eq`: `no_kill_under_eq` l.554; `split_eq_not_admissible` l.561, `split_reached_not_admissible` l.575 | same discrimination, over twinD and LReached |
-     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.1303), by `adm_inv_upper` (`kill68_not_admissible` l.1307) and by the split conjunct (`kill68_no_split` l.1313); `kill68_rest` l.1456 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
-     | D (relocation) | `kr_treatment` l.1803, `reloc_pass` l.1817, `reloc_no_kill` l.1834 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1844: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
-     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.2245, `wide_rest` l.2259 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.2417 and `wide_reloc_no_flip` l.2420 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.2352) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
-     | G (page split) | `page_first_boundary` l.2865 (the body start has no twinD), `page_split` l.2886 (DecisionSplit at the entry), `page_kill` l.2904 | `page_weak_rest` l.2930, `page_dec_kill_refuted` l.2976: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
-     | H (a) lo0 | `lo_treatment` l.3478, `lo_pass` l.3497, `lo_no_kill` l.3505 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3513, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3525); with version 12's KILL form, a KILL (`lo_v11_kill` l.3534) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
-     | H (b) second pass | `fw_split` l.3689 (RLoop 0), `fw_kill` l.3720 | version 11's first-pass split misses it (`fw_no_split11` l.3739, over the canonical pair) | same |
-     | H (c) Rc.v | `rc_treatment` l.4056, `rc_pass` l.4076, `rc_no_kill` l.4084 | version 12's class: Outside (`rc_v12_outside` l.4092, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.4104); `rc_summary` l.4122 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
-     | I (cq0) | `cq_admissible` l.4516, `cq_no_twin_after` l.4519 (no twinD after the \catcode change), `cq_twin_before` l.4522, `cq_page_split` l.4530, `cq_kill` l.4553 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.4236 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
-     | J (EscapeK.v, cp0/cp1) | `e_split` l.4790, `e_kill` l.4929, `e_no_pass` l.4946; review 12's Ke fails the Obligations (`ke_not_sound` l.4980: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.5007 to `ai0c_killW_stmt` l.5057: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.5163, `e_no_kill_W` l.5178, and `pass_meaning` is false for it (`e_meaning_fails_W` l.5187); without γ's closure: `e_meaning_needs_closed` l.5201 | new (R12C-1 = R12W-1) |
-     | K (decision before the body) | `k_split` l.5444, `k_kill` l.5467 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.5478), and `pass_meaning` is false for it (`k_meaning_fails` l.5516) | new (part 2a's DecAfterBody) |
+     | C (Kill68) | refuted by `adm_obs_upper` (`kill68_refuted` l.1418), by `adm_inv_upper` (`kill68_not_admissible` l.1422) and by the split conjunct (`kill68_no_split` l.1428); `kill68_rest` l.1571 | either upper bound alone made `True` no longer gives the KILL | the split conjunct: a toy with no decision return has no twinD [R: `kill68_no_split`] |
+     | D (relocation) | `kr_treatment` l.1918, `reloc_pass` l.1932, `reloc_no_kill` l.1949 (any pair); **the pass meaning sentinel** `reloc_meaning` l.1959: two different pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to twin0, which pdfTeX never reaches), `pass_meaning` applied | its weakenings are in §J and §K, where the alternatives disagree | version 12's `reloc_pass12`, `reloc_no_kill12` kept |
+     | F (wider equivalence) | Split.v's toy: `wide_refuted` l.2360, `wide_rest` l.2374 (changes no verdict, as in version 11); D's toy: `wide_reloc_refuted` l.2532 and `wide_reloc_no_flip` l.2535 | `adm_obs_upper := True` flips NOTHING: d0 is a PASS member, so it has no DecisionSplit and is a KILL under no pair (`pass_excludes_kill`, whose proof does not use `adm_obs_upper` [M: `~/.cache/lp-ai0c/v13/p2b/plant_obsup/result.txt`]); the version-12 flip needs version 12's split conjunct as well (`wide_reloc_flip12` l.2467) | NOT kept: brief §2 asked that the weakening still flip a verdict; under version 13 it cannot (§6) |
+     | G (page split) | `page_first_boundary` l.2980 (the body start has no twinD), `page_split` l.3001 (DecisionSplit at the entry), `page_kill` l.3019 | `page_weak_rest` l.3045, `page_dec_kill_refuted` l.3091: with `dr_page` at version 10's AND `dr_dec` dropped, K1p (a hole open across the entry) decides d0 and `pass_meaning` is false for it | dr_page alone no longer flips: `pass_meaning` rests on `dr_dec` (Proofs.v `lmain`), and here the decision return is the entry, so either catches K1p |
+     | H (a) lo0 | `lo_treatment` l.3593, `lo_pass` l.3612, `lo_no_kill` l.3620 | version 11's class: every such treatment Outside (`lo_v11_outside` l.3628, via `outside_if_first_triple_differs`), so the PASS is lost (`lo_v11_no_pass` l.3640); with version 12's KILL form, a KILL (`lo_v11_kill` l.3649) | the flip is now PASS to none (version 13's KILL holds DecisionSplit, which fails) |
+     | H (b) second pass | `fw_split` l.3804 (RLoop 0), `fw_kill` l.3835 | version 11's first-pass split misses it (`fw_no_split11` l.3854, over the canonical pair) | same |
+     | H (c) Rc.v | `rc_treatment` l.4171, `rc_pass` l.4191, `rc_no_kill` l.4199 | version 12's class: Outside (`rc_v12_outside` l.4207, via `outside_if_first_rc_differs`); both weakenings: the KILL (`rc_kill12` l.4219); `rc_summary` l.4237 | version 12's `rc_kill12` restated over version 13's Treatment with the class as a premise |
+     | I (cq0) | `cq_admissible` l.4631, `cq_no_twin_after` l.4634 (no twinD after the \catcode change), `cq_twin_before` l.4637, `cq_page_split` l.4645, `cq_kill` l.4668 (KILL, no PASS) | version 11's bounds: nothing admissible (`cq_no_admissible11`, unchanged); `cat_conflictD_unsat` l.4351 | "abstraction at the last aligned point before the change" is no longer needed: the decision return is a forced fold and the change is downstream of it |
+     | J (EscapeK.v, cp0/cp1) | `e_split` l.4905, `e_kill` l.5044, `e_no_pass` l.5061; review 12's Ke fails the Obligations (`ke_not_sound` l.5095: its Post must stop at the decision return) | version 12's fold points (`SegEndW` l.5122 to `ai0c_killW_stmt` l.5172: DecRet out of SegEnd, no `dr_dec`): Ke is a treatment, `e_pass_W` l.5278, `e_no_kill_W` l.5293, and `pass_meaning` is false for it (`e_meaning_fails_W` l.5302); without γ's closure: `e_meaning_needs_closed` l.5316 | new (R12C-1 = R12W-1) |
+     | K (decision before the body) | `k_split` l.5559, `k_kill` l.5582 | without `DecAfterBody`: Kk meets everything else and decides d0 (`k_weak_rest` l.5593), and `pass_meaning` is false for it (`k_meaning_fails` l.5631) | new (part 2a's DecAfterBody) |
 
      The toy of §J realizes both of review 12's shapes: from build_page's entry on the store holds
      a copy of the bit (cp0's `\count9=\prevgraf`) and the kept `\catcode64` shows it (ka0's
@@ -2328,14 +2396,14 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        file system that only a NON-initial abstract file state may describe
        (`decided_kpass_next`, Proofs.v l.2098; review 8, R8F-4).
        `pass_members_reach_body` (Proofs.v l.2181) writes the every-pass clause out where
-       Check.v binds it (Check.v l.493; review 8, R8C-2's fix).
-     - **The clause bites** (Sentinels.v §B, l.945-1163). Take a two-pass toy whose first
+       Check.v binds it (Check.v l.498; review 8, R8C-2's fix).
+     - **The clause bites** (Sentinels.v §B, l.1060-1278). Take a two-pass toy whose first
        pass reaches its body start and whose twins halt. Its second pass, from the one file
        its first pass writes, never reaches a BodyStart.
        - Its PASS is refuted for every Inv, `same_obs` and battery (`two_pass_refuted`,
-         Sentinels.v l.1125).
+         Sentinels.v l.1240).
        - Its kernel K2 is a treatment that decides it, under an admissible pair, and only
-         the every-pass clause fails (`only_every_pass_fails`, l.1141).
+         the every-pass clause fails (`only_every_pass_fails`, l.1256).
        - Under review 8's plantK (KPass narrowed to the kernel's initial abstract files),
          `decided_kpass_next` no longer compiles. With it removed, a scratch file proves
          that toy's PASS on Coq's primitives only [M: `~/.cache/lp-ai0c/v9/narrow/`:
@@ -2377,27 +2445,27 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        all of them, and `pass_meaning` covers every pdfTeX_L run of its protocol. A kernel that
        decides d runs d's first pass (`decided_kpass`, Proofs.v l.2077) and its second
        (`decided_kpass_next`, l.2098), so LTwinsHalt always covers both.
-     - **The sentinels** (Sentinels.v §A, l.651-944, and §E, l.1873-2190) refute a PASS by
-       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.917;
-       `only_twins_halt_fails`, l.928) and by its every-pass clause (§E: `late_pass_refuted`,
-       l.2158; `only_late_twins_fail`, l.2169), as version 12's records (`ai0c_pass12_stmt`,
+     - **The sentinels** (Sentinels.v §A, l.766-1059, and §E, l.1988-2305) refute a PASS by
+       version 12's TwinsHalt on the first pass (§A: `stuck_pass_refuted`, l.1032;
+       `only_twins_halt_fails`, l.1043) and by its every-pass clause (§E: `late_pass_refuted`,
+       l.2273; `only_late_twins_fail`, l.2284), as version 12's records (`ai0c_pass12_stmt`,
        `TwinsHalt`): their toys have no decision call, so under later statements their twins
        vanish [I]. Version 14, part 2b, ports §A with a toy whose Stuck return is reached by the
        jump (review 13, R13C-1): every kernel deciding d0 breaks LTwinsHalt
-       (`sa_twins_halt_fails`, Sentinels.v l.7474, through `twins_halt_fails_gen`, l.6583;
-       `sa_no_pass`, l.7491), every treatment is Outside through CallsCovered too (`sa_outside`,
-       l.7482, through `stuck_outside_gen`, l.6545), and only review 13's lt2 with CallsCovered
-       dropped admits the PASS (`sa_weak`, l.7502); §B is ported (`two_pass_refuted14`,
-       `only_every_pass_fails14`, l.7637, l.7650); §E stays version 12's record (§6).
-     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.1465-1872; version 10; review 9,
+       (`sa_twins_halt_fails`, Sentinels.v l.7589, through `twins_halt_fails_gen`, l.6698;
+       `sa_no_pass`, l.7606), every treatment is Outside through CallsCovered too (`sa_outside`,
+       l.7597, through `stuck_outside_gen`, l.6660), and only review 13's lt2 with CallsCovered
+       dropped admits the PASS (`sa_weak`, l.7617); §B is ported (`two_pass_refuted14`,
+       `only_every_pass_fails14`, l.7752, l.7765); §E stays version 12's record (§6).
+     - **A PASS over a non-trivial twin** (Sentinels.v §D, l.1580-1987; version 10; review 9,
        R9F-1), under version 13's statements. Split.v's configurations, but the bit is an
        allocation effect that decides nothing; the body start is a decision return, and its
        twin, which no run of the toy's step reaches, halts. Version 13's kernel `Kr` is a
-       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1803), PASS holds on d0
-       (`reloc_pass`, l.1817), and d0 is a KILL under no pair (`reloc_no_kill`, l.1834).
-       Version 13's pass meaning sentinel `reloc_meaning` (l.1844) shows two different version
+       treatment that decides d0 (`kr_treatment`, Sentinels.v l.1918), PASS holds on d0
+       (`reloc_pass`, l.1932), and d0 is a KILL under no pair (`reloc_no_kill`, l.1949).
+       Version 13's pass meaning sentinel `reloc_meaning` (l.1959) shows two different version
        13 pdfTeX_L runs of d0's first pass (pdfTeX's own, and the jump to the twin) and applies
-       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.7302). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
+       `pass_meaning13` to them; version 14's is §H (d)'s `rg2_meaning` (l.7417). So ObsAdmissible's fields do not make PASS impossible where `twin` is not
        equality, and an Obligations field that would (review 9's obfield) breaks this
        section's `kr_obligations` (§7).
      - **Per member.** LTwinsHalt is per member and on the member's own passes, where the
@@ -2415,7 +2483,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        (class (i)), keeps `dout` (b)'s "no outcome". A reached dstuck call has no PASS
        (`no_pass_of_dstuck`, Proofs.v l.4833), and `ChosenSub`'s second half (AI0c.v l.4343)
        carries the conjunct to LegalChosen (`ltwins_halt_mono`, Proofs.v l.5086). §Q's
-       `dst_no_pass` (Sentinels.v l.10533) is its sentinel, `dst_weak` (l.10561) showing every
+       `dst_no_pass` (Sentinels.v l.10648) is its sentinel, `dst_weak` (l.10676) showing every
        other PASS conjunct to hold, so the conjunct dropped is refused there (plant
        V17_ltwins_nodstuck). A KILL resting on the outcomes that exist stays sound: a
        DecisionSplit is two pdfTeX_L protocol runs that end with different outcomes (`split_runs`,
@@ -2442,23 +2510,23 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          passes. The proof supports exactly the pdfTeX_L protocol's passes: a KPass file system that
          no protocol run reaches is refused by `LTwinsHalt` for the kernel whose pass it is, but no
          statement over every kernel can name it [I];
-       - Sentinels.v §R (l.10579): (a) a dstuck call reached ONLY ON THE CONFIRMING PASS. §L's
-         `ct_dstuck` (l.5577) also holds at the call of a document whose text holds the byte 76 on
+       - Sentinels.v §R (l.10694): (a) a dstuck call reached ONLY ON THE CONFIRMING PASS. §L's
+         `ct_dstuck` (l.5692) also holds at the call of a document whose text holds the byte 76 on
          a pass whose files are not empty, so on no first pass that starts from no file (the byte is
          read from the document's text, the files only tested for being there: review 18's R18D-5 (b));
          on §H (d)'s RG toy (`Rrg`, `Krg`) `dl`'s first pass starts from no file and compiles,
-         writing the aux file (`dsl_pass1`, l.10623), its confirming pass's call is dstuck
-         (`dsl_at_call`, l.10638) and no configuration of its first pass is (`dsl_first_clean`,
-         l.10642). No PASS lists dl (`dsl_no_pass`, l.10649, proved from `LTwinsHalt` and
-         `kpass_of_lruns` directly), and `dsl_weak` (l.10678) shows every other conjunct to hold;
-         (b) a dstuck call reached ONLY THROUGH A doutD JUMP. `Rj` (l.10700), the call family's steps
+         writing the aux file (`dsl_pass1`, l.10738), its confirming pass's call is dstuck
+         (`dsl_at_call`, l.10753) and no configuration of its first pass is (`dsl_first_clean`,
+         l.10757). No PASS lists dl (`dsl_no_pass`, l.10764, proved from `LTwinsHalt` and
+         `kpass_of_lruns` directly), and `dsl_weak` (l.10793) shows every other conjunct to hold;
+         (b) a dstuck call reached ONLY THROUGH A doutD JUMP. `Rj` (l.10815), the call family's steps
          with rg2's functions and a second decision call at pc 4, where no decision but pdfTeX's
          own has an outcome and `dstuck` holds; on d1 pdfTeX's own decision clears the bit and the
          return halts, so pc 4 is reached only after the jump to the return with the bit set
-         (`dsj_jump_reach`, l.11072) and never by pdfTeX's own steps, on any pass
-         (`dsj_own_clean`, l.11054). `Kj` (l.10936), Krg2's kernel over Rj, is a treatment that
-         decides d1 (`kj_treatment`, l.11039). No PASS lists d1 (`dsj_no_pass`, l.11086), and
-         `dsj_weak` (l.11109) shows every other conjunct to hold;
+         (`dsj_jump_reach`, l.11187) and never by pdfTeX's own steps, on any pass
+         (`dsj_own_clean`, l.11169). `Kj` (l.11051), Krg2's kernel over Rj, is a treatment that
+         decides d1 (`kj_treatment`, l.11154). No PASS lists d1 (`dsj_no_pass`, l.11201), and
+         `dsj_weak` (l.11224) shows every other conjunct to hold;
        - each weakening is now refused at a statement it makes false [M:
          `~/.cache/lp-ai0c/v18/coq/plants/*.layers`, `~/.cache/lp-ai0c/v18/coq/probes/`]: dst1 first
          at Proofs.v `no_pass_of_dstuck` and then at §R's `dsl_no_pass`, whose statements
@@ -2479,25 +2547,25 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        but wretexcl is refused at a sentinel whose statement it makes false: a probe compiled against
        the plant proves the negation with primitive assumptions only, and fails on the unplanted tree
        [M: `~/.cache/lp-ai0c/v19/coq/plants/summary19.txt`, `plants/<row>.layers`, `probes/`].
-       - Sentinels.v §R (c) (l.11125) is version 18 part 3's uncommitted hunk, verified: its text is
+       - Sentinels.v §R (c) (l.11240) is version 18 part 3's uncommitted hunk, verified: its text is
          review 18's generated Rjl (`~/.cache/lp-ai0c/v18/dcheck/coq/tools/mkrjl.py`, its
          WunionProbe.v) but for the sentinel and its witness [M: `v19/coq/cmp/`], it compiles, and its
          comment now cites this part's probe (part 3's cited directory holds only cap probes [M]).
-         `Rjl` (l.11149) is Rj whose returns and halts write the aux file and whose second call (pc 4)
-         is dstuck on a pass whose files are not empty; `Kjl` (l.11385) is a treatment that decides d1
-         READY (`kjl_treatment`, l.11488). On d1 pc 4 is reached only through the jump
-         (`dsjl_jump_reach`, l.11557; `dsjl_own_clean`, l.11515) and is dstuck only on the confirming
-         pass, which starts from [aux1] (`dsjl_runs`, l.11546; `dsjl_first_clean`, l.11533). No PASS
-         lists d1 (`dsjl_no_pass`, l.11568, proved from `LTwinsHalt` and `kpass_of_lruns` directly).
+         `Rjl` (l.11264) is Rj whose returns and halts write the aux file and whose second call (pc 4)
+         is dstuck on a pass whose files are not empty; `Kjl` (l.11500) is a treatment that decides d1
+         READY (`kjl_treatment`, l.11603). On d1 pc 4 is reached only through the jump
+         (`dsjl_jump_reach`, l.11672; `dsjl_own_clean`, l.11630) and is dstuck only on the confirming
+         pass, which starts from [aux1] (`dsjl_runs`, l.11661; `dsjl_first_clean`, l.11648). No PASS
+         lists d1 (`dsjl_no_pass`, l.11683, proved from `LTwinsHalt` and `kpass_of_lruns` directly).
          wunion is refused there and at `no_pass_of_dstuck`, both statements false under it
-         (WunionProbe19.v: the PASS on [d1] from `dsjl_weak`, l.11580).
-       - §R (d) (l.11596) is new: `R2j` (l.11644), its own steps and dout (`r2_step`, `r2_dout`), three
-         decision calls in a row, pdfTeX's own run Erg2's; `K2j` (l.11911), Kj with one call and return
-         more, a treatment that decides d1 READY (`k2j_treatment`, l.12031). On d1 the third call (pc 6),
-         where dstuck holds, is reached by the jumps at both earlier calls (`dsj2_jump_reach`, l.12088),
-         on every pass, and never with at most one jump (`dsj2_one_jump_clean`, l.12049). No PASS lists
-         d1 (`dsj2_no_pass`, l.12106). wjump1 is refused there and at `no_pass_of_dstuck`, both false
-         under it (Jump1Probe19.v, from `dsj2_weak`, l.12129). A conjunct asked after at most n jumps,
+         (WunionProbe19.v: the PASS on [d1] from `dsjl_weak`, l.11695).
+       - §R (d) (l.11711) is new: `R2j` (l.11759), its own steps and dout (`r2_step`, `r2_dout`), three
+         decision calls in a row, pdfTeX's own run Erg2's; `K2j` (l.12026), Kj with one call and return
+         more, a treatment that decides d1 READY (`k2j_treatment`, l.12146). On d1 the third call (pc 6),
+         where dstuck holds, is reached by the jumps at both earlier calls (`dsj2_jump_reach`, l.12203),
+         on every pass, and never with at most one jump (`dsj2_one_jump_clean`, l.12164). No PASS lists
+         d1 (`dsj2_no_pass`, l.12221). wjump1 is refused there and at `no_pass_of_dstuck`, both false
+         under it (Jump1Probe19.v, from `dsj2_weak`, l.12244). A conjunct asked after at most n jumps,
          n > 1 fixed, has no sentinel here (n + 1 calls in a row would give one) [I].
        - wretexcl (the conjunct not asked at a configuration that is a doutD return) has NO SENTINEL,
          and the discrimination table lists it so, with this reason: `dstuck`'s prose (AI0c.v §3)
@@ -2507,7 +2575,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          (review 18's Rjr, RetexclProbe.v) is outside that prose. It is refused at `no_pass_of_dstuck`
          (whose statement review 18's probe proves false under it) and by proof shapes and the
          `LTwinsHalt_eq` pin [M: `plants/wretexcl.layers`].
-       - CapErr, build.sh's stage 3b (l.3029-3060; caps.pl l.2120): each capm Example is now `forall (rest : list Z)
+       - CapErr, build.sh's stage 3b (l.3734-3765; caps.pl l.2811): each capm Example is now `forall (rest : list Z)
          (ctx : list (list Z)) (ln : option Z), CapErr (mkErr ([<prefix, cap_text, name, "=">] ++ rest)
          ctx ln)`, so a tail narrowed for some name (capnum2), or CapErr asked of an empty context
          (review 18's ctx) or of no line (line), is refused at a statement it makes false; and each of
@@ -2517,14 +2585,14 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          there. Version 18 part 3's caps.pl hunks, verified: the out-line parse and capn kept as
          written; capm's free tail kept and extended to the context and the line (R18K-1); all 52
          Examples compile against the unplanted tree [M: `v19/coq/caps/run_base19/`].
-       - Sentinels.v §O (c) (l.9019): two measured overflows whose first error carries show_context's
+       - Sentinels.v §O (c) (l.9134): two measured overflows whose first error carries show_context's
          lines and its l.N, from this part's own tiny files [M: `~/.cache/lp-ai0c/v19/coq/tex/ctx/`,
-         plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: `cap_ctx1_msg` (l.9041;
+         plain pdftex -interaction=nonstopmode -halt-on-error, rc 1 each]: `cap_ctx1_msg` (l.9156;
          ctx1.log l.7-11, main memory exceeded inside an `\hbox`, two levels, l.2) and `cap_ctx2_msg`
-         (l.9055; ctx2.log l.7-13, the strings', three levels, l.3), each CapErr (`cap_ctx1_caperr`,
-         `cap_ctx2_caperr`); and §O's pair over `Ocapx` (l.9086), whose failing halts' first error is
-         ctx1's: everything a split needs but the conjunct, on d1 (`capx_pair_a`, l.9092), and no split
-         and no KILL (`capx_no_split`, l.9129; `capx_no_kill`, l.9146). ctx and line are refused at these
+         (l.9170; ctx2.log l.7-13, the strings', three levels, l.3), each CapErr (`cap_ctx1_caperr`,
+         `cap_ctx2_caperr`); and §O's pair over `Ocapx` (l.9201), whose failing halts' first error is
+         ctx1's: everything a split needs but the conjunct, on d1 (`capx_pair_a`, l.9207), and no split
+         and no KILL (`capx_no_split`, l.9244; `capx_no_kill`, l.9261). ctx and line are refused at these
          and at every capm Example; CtxProbe19.v and LineProbe19.v prove `capx_no_split` false under
          each (the d1 pair IS a DecisionSplit: review 15's own4370 shape, R15K-1).
        - the rows, one line each (`plants/summary19.txt`: row | plant | layered refusals, then the
@@ -2550,16 +2618,16 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          `pre = "! " \/ er_context e = []` (context-free errors under any other prefix, file_line_error_style's
          among them), kept every refused statement true. Now each capm Example is `forall (nl : option Z) (pre
          rest : list Z) (ctx : list (list Z)) (ln : option Z), CapErr (mkErr (pre ++ nl_subst nl [<cap_text, name,
-         "=">] ++ rest) ctx ln)`, one `capr_room` Example states the room form so (build.sh l.2176-2185, tactic
-         l.2202), and stage 3b counts each form (l.3037-3057); Sentinels.v §O (c) part 3 (l.9156-9299) adds two
+         "=">] ++ rest) ctx ln)`, one `capr_room` Example states the room form so (build.sh l.2867-2876, tactic
+         l.2893), and stage 3b counts each form (l.3742-3762); Sentinels.v §O (c) part 3 (l.9271-9414) adds two
          measured files of part 3's own [M: `~/.cache/lp-ai0c/v19/audit/tex/fle/`, rc 1 each]: fle1.log l.8-12,
          "./fle1.tex:2: TeX capacity exceeded, sorry [main memory size=5000000]." under `-file-line-error`, with
-         the macro level and the file level (`cap_fle1_msg`, l.9182, Some 2), and room1.log l.7-15, "! Font
+         the macro level and the file level (`cap_fle1_msg`, l.9297, Some 2), and room1.log l.7-15, "! Font
          \x=cmr10 at 0.13658pt not loaded: Not enough room left." with three macro levels and the file level
-         (`cap_room1_msg`, l.9196, Some 3), each CapErr (`cap_fle1_caperr`, l.9220; `cap_room1_caperr`, l.9226),
-         and §O's pair over `Ocapf` (l.9230), fle1's ErrInfo as the failing halts' first error: everything a split
-         needs but the conjunct (`capf_pair_a`, l.9236), no split and no KILL (`capf_no_split`, l.9274;
-         `capf_no_kill`, l.9291). fctx is refused at the capm Examples (Fctx_fctx.v: `capm_cap_pool_l1322`'s
+         (`cap_room1_msg`, l.9311, Some 3), each CapErr (`cap_fle1_caperr`, l.9335; `cap_room1_caperr`, l.9341),
+         and §O's pair over `Ocapf` (l.9345), fle1's ErrInfo as the failing halts' first error: everything a split
+         needs but the conjunct (`capf_pair_a`, l.9351), no split and no KILL (`capf_no_split`, l.9389;
+         `capf_no_kill`, l.9406). fctx is refused at the capm Examples (Fctx_fctx.v: `capm_cap_pool_l1322`'s
          statement false, closed under the global context) and at `cap_fle1_caperr` and `capf_no_split`
          (CapfProbe.v, 27 primitive assumptions); fctxnl (the same under a new-line character) and fctxroom (the
          room disjunct asked of an empty context) at capm and at `capr_room`, each probe closed, each failing on
@@ -2568,20 +2636,20 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        - A later pass, two jumps and the legality at once (C R19D-2, C R19D-3): the union of the first-pass and
          one-jump weakenings (wfj1) kept §Q's and §R (a)-(d)'s statements true, and no toy's dstuck read the
          legality, so the conjunct read at LegalChosen whatever the legality (wleg) kept all of Sentinels.v true.
-         ONE toy answers both, §R (e) (Sentinels.v l.12144-12709), the check's R2jl with a legality conjunct:
-         `R2jla` (l.12188), whose dstuck is `fun lg c => lg = LegalAll /\ sc_pc c = 6 /\ io_fs (sc_io c) <> []`,
-         its third call reached only after two jumps (`dsj2la_jump_reach`, l.12632; `dsj2la_one_jump_clean`,
-         l.12593) and dstuck only on a later pass (`dsj2la_runs`, l.12666; `dsj2la_first_clean`, l.12657) and at
-         LegalAll (`dsj2la_at_call`, l.12646; at LegalChosen none, `dsj2la_no_chosen`, l.12650, so ChosenSub
-         holds, `r2jla_chosen_sub`, l.12653); `K2jla` (l.12455) a treatment that decides d1 READY. No PASS lists
-         d1 at LegalAll (`dsj2la_no_pass`, l.12673, from `LTwinsHalt` and `kpass_of_lruns` directly), and
-         `dsj2la_weak` (l.12695) shows every other conjunct to hold. wfj1 and wleg are refused there, Wfj1Probe.v
+         ONE toy answers both, §R (e) (Sentinels.v l.12259-12824), the check's R2jl with a legality conjunct:
+         `R2jla` (l.12303), whose dstuck is `fun lg c => lg = LegalAll /\ sc_pc c = 6 /\ io_fs (sc_io c) <> []`,
+         its third call reached only after two jumps (`dsj2la_jump_reach`, l.12747; `dsj2la_one_jump_clean`,
+         l.12708) and dstuck only on a later pass (`dsj2la_runs`, l.12781; `dsj2la_first_clean`, l.12772) and at
+         LegalAll (`dsj2la_at_call`, l.12761; at LegalChosen none, `dsj2la_no_chosen`, l.12765, so ChosenSub
+         holds, `r2jla_chosen_sub`, l.12768); `K2jla` (l.12570) a treatment that decides d1 READY. No PASS lists
+         d1 at LegalAll (`dsj2la_no_pass`, l.12788, from `LTwinsHalt` and `kpass_of_lruns` directly), and
+         `dsj2la_weak` (l.12810) shows every other conjunct to hold. wfj1 and wleg are refused there, Wfj1Probe.v
          and WlegProbe.v proving its statement false under each (27 primitive assumptions, no admitted lemma),
          each failing on the unplanted tree; for wleg `dsj2la_no_pass` is Sentinels.v's only catcher. One toy
          refuses dst1, dstown, wunion, wjump1, wfj1 and wleg at one sentinel.
        - capn's tail (C R19D-4): each out name is tied at the tail "=1]." under the prefix "! " only; a CapErr
          widened by an out name for another tail meets only proof shapes and the `CapErr_eq` pin. DISCLOSED as a
-         LIMIT (build.sh l.183-184 and stage 3b's capn line, l.3060): conservative, CapErr entering the KILL only
+         LIMIT (build.sh l.183-184 and stage 3b's capn line, l.3765): conservative, CapErr entering the KILL only
          through NoCapOut, so a wider CapErr drops KILLs and never makes one.
        - the rows, from the dispositions and the probes' run logs: wfj1 | the conjunct asked on the first pass or
          after at most one jump | refused at `dsj2la_no_pass`, after no_pass_of_dstuck, ltwins_halt_mono,
@@ -2596,11 +2664,11 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        against the unplanted tree proves the sentinel's statement false under the weakened definitions [M:
        `~/.cache/lp-ai0c/v20/coq/plants/summary20.txt`, `plants/<row>.layers`, `probes/onplant.out`, `probes/onX.out`,
        `probes/single/`; re-run on X by the evidence's COQ PLANTS, `~/.cache/lp-ai0c/v20/evidence/coqplants/summary.md`]:
-       - Sentinels.v §O (g) (l.9854), after §O (f): review 15's ao70 shape on the call family under Ocap2, from review
-         19's AoProbe.v: `Rao` (l.9882), `ao_graded` (l.9891), `ao_pair`
-         (l.9907), `ao_ret_cap` (l.9928), `ao_own_cap`
-         (l.9937), `ao_cout` (l.9941), `ao_halts3` (l.9957),
-         `ao_no_split` (l.9971), `ao_no_kill` (l.10000). On d0's first pass
+       - Sentinels.v §O (g) (l.9969), after §O (f): review 15's ao70 shape on the call family under Ocap2, from review
+         19's AoProbe.v: `Rao` (l.9997), `ao_graded` (l.10006), `ao_pair`
+         (l.10022), `ao_ret_cap` (l.10043), `ao_own_cap`
+         (l.10052), `ao_cout` (l.10056), `ao_halts3` (l.10072),
+         `ao_no_split` (l.10086), `ao_no_kill` (l.10115). On d0's first pass
          pdfTeX's own decision returns with the bit set and the same pass then halts with cap_msg; the other legal
          decision's pass compiles; no DecisionSplit or DecisionSplitV holds on any document at any legality. K1 (SplitPass's
          DRet case False, review 19's K1.zsh run as written) is refused at `ao_ret_cap` and `ao_no_split` (both false under
@@ -2608,19 +2676,19 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          §O (f)'s `rty_split_pass_clean` and `ao_pair` (proof shapes: under K1 every return is NoCapOut, so their
          statements stay true). A first version of `ao_no_split` went through a helper lemma and compiled once
          `ao_ret_cap` was admitted in the layered compile; its proof now states the capacity step itself.
-       - §R (f) (l.12711): `Rgk` (l.12729), `Kgk` (l.12970), `kgk_treatment`
-         (l.13074), `kgk_decides` (l.12992), `dsk_kind`
-         (l.13089), `dsk_reach` (l.13092), `dsk_at_call` (l.13098),
-         `dsk_only_call` (l.13142), `dsk_no_pass` (l.13102), `dsk_weak`
-         (l.13123). The first call of ds is a call of kind k, reached by pdfTeX's own run, where dstuck
+       - §R (f) (l.12711): `Rgk` (l.12844), `Kgk` (l.13085), `kgk_treatment`
+         (l.13189), `kgk_decides` (l.13107), `dsk_kind`
+         (l.13204), `dsk_reach` (l.13207), `dsk_at_call` (l.13213),
+         `dsk_only_call` (l.13257), `dsk_no_pass` (l.13217), `dsk_weak`
+         (l.13238). The first call of ds is a call of kind k, reached by pdfTeX's own run, where dstuck
          holds (ds's byte 83), the only kind of configuration where it holds. wnoD2 and wnoD3 are refused at `dsk_no_pass`
          (WnoD2Probe20.v at k = DPage, WnoD3Probe20.v at k = DSplit); every other dstuck sentinel is refused there by
          proof shape (its call a DLine call).
-       - §R (g) (l.13145): `Rrp` (l.13174), `Krp` (l.13186), `krp_treatment`
-         (l.13269), `dsr_runs` (l.13289), `dsr_no_confirm`
-         (l.13311), `dsr_first_clean` (l.13318), `dsr_cout_halt`
-         (l.13325), `dsr_own_halt` (l.13335), `dsr_no_pass`
-         (l.13339), `dsr_weak` (l.13363). On §R (a)'s dl pdfTeX's own decision halts
+       - §R (g) (l.13260): `Rrp` (l.13289), `Krp` (l.13301), `krp_treatment`
+         (l.13384), `dsr_runs` (l.13404), `dsr_no_confirm`
+         (l.13426), `dsr_first_clean` (l.13433), `dsr_cout_halt`
+         (l.13440), `dsr_own_halt` (l.13450), `dsr_no_pass`
+         (l.13454), `dsr_weak` (l.13478). On §R (a)'s dl pdfTeX's own decision halts
          inside the span at every call (rc 1, the aux file written), so the loop's second pass, a retry pass, starts from
          the aux file and its call is dstuck; nothing on the first pass is, and no protocol run has a confirming pass.
          Refused there: wcompile and wownret (plants, WcompileProbe20.v, WownretProbe20.v, the latter also proving §R
@@ -2631,7 +2699,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          other dimensions: nocaph (SplitPass's DHalt case False) at `cap_nocap_cout`, on which `cap_no_split` rests
          (NocaphProbe20.v proves both false), nocapl and nocapr (one side of the conjunct dropped) at `cap_no_split`,
          nocapconf (asked in the confirming role only) at `cap2_no_split`.
-       - THE DIMENSION TABLES (brief §0.3, §4.3), Sentinels.v's header (l.104-411), the same rows as §5's: (A)
+       - THE DIMENSION TABLES (brief §0.3, §4.3), Sentinels.v's header (l.159-526), the same rows as §5's: (A)
          LTwinsHalt's dstuck conjunct, (B) NoCapOut with SplitPass, (C) CapErr, (D) doutD's kept items and COut.
        - FaithfulCause's comment (AI0c.v l.606-613; R19P-2): print_err's two forms, `print_nl("! ")` and, under
          file_line_error_style, web2c's print_file_line, with its "! " fallback where no named file is open (§5, "The
@@ -2643,24 +2711,24 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          legality of the path (C R20D-3): Rgk k reaches its call on the first pass, on pdfTeX's own path, its own
          outcome a return, at every legality, so the check's wkj (the conjunct asked off DLine calls only on pdfTeX's own
          path), wkp (only on the first pass) and wko (only where the own outcome is a return) kept every sentinel true.
-         ONE toy answers them, Sentinels.v §R (h) (l.13381-13913), the check's RjlP over every kind k : DKind: `Rjk k`
-         (l.13411), whose doutD reads the legality (`rjk_dout`, l.13407: at LegalChosen
+         ONE toy answers them, Sentinels.v §R (h) (l.13496-14028), the check's RjlP over every kind k : DKind: `Rjk k`
+         (l.13526), whose doutD reads the legality (`rjk_dout`, l.13522: at LegalChosen
          only the first call's own return, so the jump to the second call is LegalAll's alone) and whose dstuck holds at
-         LegalAll only; `Kjk k` (l.13652) a treatment that decides d1. No PASS lists d1 at LegalAll
-         (`dsjk_no_pass`, l.13874), and `dsjk_weak` (l.13886) shows every other
+         LegalAll only; `Kjk k` (l.13767) a treatment that decides d1. No PASS lists d1 at LegalAll
+         (`dsjk_no_pass`, l.13989), and `dsjk_weak` (l.14001) shows every other
          conjunct to hold; with `dsjk_kind`, `dsjk_own_clean`, `dsjk_first_clean`, `dsjk_own_halt`
-         (l.13906), `dsjk_no_chosen` (l.13823), `rjk_chosen_sub`
-         (l.13826), `dsjk_chosen_clean` (l.13854: no configuration a
+         (l.14021), `dsjk_no_chosen` (l.13938), `rjk_chosen_sub`
+         (l.13941), `dsjk_chosen_clean` (l.13969: no configuration a
          LegalChosen run of d1 reaches is dstuck at LegalAll), `dsjk_jump_reach`, `dsjk_runs`. wkj, wkp, wko, wkleg (the
          conjunct read at LegalChosen off DLine calls) and the check's wlpath (asked only where a LegalChosen run
          reaches) are refused at `dsjk_no_pass`, wklegall (off DLine calls at LegalAll only) at §R (f)'s `dsk_no_pass`
          at LegalChosen, each probe compiling on its plant with 27 primitive assumptions and failing on X.
        - A decision call between the span's return and the split pass's halt (C R20D-2): the check's nocapcall
          (SplitPass's DRet case reading pdfTeX's run from the return only up to the next decision call) compiled
-         Sentinels.v. §O (h) (l.13914-14116): `Rao2`, an overflow on the split pass after the span's return and after a
-         second decision call; `ao2_pair` (l.14018), `ao2_ret_cap`, `ao2_own_cap`
-         (l.14047), `ao2_cout`, `ao2_no_split` (l.14076, its proof stating the
-         capacity step through the second call itself), `ao2_no_kill` (l.14109). nocapcall is refused
+         Sentinels.v. §O (h) (l.14029-14231): `Rao2`, an overflow on the split pass after the span's return and after a
+         second decision call; `ao2_pair` (l.14133), `ao2_ret_cap`, `ao2_own_cap`
+         (l.14162), `ao2_cout`, `ao2_no_split` (l.14191, its proof stating the
+         capacity step through the second call itself), `ao2_no_kill` (l.14224). nocapcall is refused
          at Proofs.v's `nocap_graded_confirm`, then `ao2_ret_cap` and `ao2_no_split`, NocapcallProbeFix.v proving the
          latter false (27 primitive assumptions), failing on X.
        - FaithfulCause's comment (C R20D-4; AI0c.v l.613-619): restricted to errors print_err prints; pdftex_fail's
@@ -2669,7 +2737,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
          -file-line-error, rc 1 each: img.log l.8, obj.log l.8; first_error_block returns each error's own line].
        - The tables (C R20D-5..8): rows A14-A18, B9 and C4b added; A5, A9 and D6 say "not built in this version"; D2 and
          D5 are rows without a probe; the header names the four tabulated predicates and the predicates with sentinels
-         but no table. The rows marked NO SENTINEL are A5, A9, A12, C4b, C10, D6 and D7 (§5's tables).
+         but no table. The rows marked NO SENTINEL were then A5, A9, A12, C4b, C10, D6 and D7 (version 22's list, §5's tables).
        - Check.v: 62 new bindings, 9 pins and 53 heads (`~/.cache/lp-ai0c/v20/fix/gen/`), after part 2's 83 (22 pins,
          61 heads, `~/.cache/lp-ai0c/v20/coq/gen/`); the build's reach check exact (§1's "What the build pins").
      - **Version 21, part 2: the dimension tables derived, and review 20's six LOW findings on them** (R20K-1..3,
@@ -2681,43 +2749,44 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        `~/.cache/lp-ai0c/v21/coq/plants/summary21.txt`, `semantic21.tsv`, `probes/*Probe21.v`; re-run on X by the
        evidence's COQ PLANTS, `~/.cache/lp-ai0c/v21/evidence/coqplants/summary.txt`, each run semantic [M] at its
        sentinel]:
-       - R20K-1, any event between the span's return and the split pass's halt: §O (i) (l.14118): `Rao3 k`
-         (l.14177), whose run from the return passes one configuration of every observation field's every
-         case (`ao3_events`, l.14194) and then overflows; `ao3_no_split` (l.14374:
-         every kind k of the split call, every legality, every document), `ao3_pair` (l.14339),
-         `ao3_ret_cap` (l.14360), `ao3_no_kill` (l.14405). Plants P1 (review
+       - R20K-1, any event between the span's return and the split pass's halt: §O (i) (l.14233): `Rao3 k`
+         (l.14292), whose run from the return passes one configuration of every observation field's every
+         case (`ao3_events`, l.14309) and then overflows; `ao3_no_split` (l.14489:
+         every kind k of the split call, every legality, every document), `ao3_pair` (l.14454),
+         `ao3_ret_cap` (l.14475), `ao3_no_kill` (l.14520). Plants P1 (review
          20's), nocapcall and nocapscan are refused at `ao3_ret_cap` and `ao3_no_split`, nocapkind (NoCapOut at DLine calls
          only) at `ao3_no_split` at k = DPage; EventProbe21.v proves `ao3_no_split`'s statement false with SplitPass read
          up to each of the 13 event cells (14 blocks, all primitive). Rows B9 (restated) and B17.
-       - R20K-2, the direction: §O (j) (l.14416): `Rdr` (l.14435), pdfTeX's own return compiling,
-         the bit-set doutD return not its own (`dr_not_own`, l.14448) and overflowing; `dr_no_split`
-         (l.14532), `dr_pair` (l.14477). Plant DIR (review 20's) is refused at
+       - R20K-2, the direction: §O (j) (l.14531): `Rdr` (l.14550), pdfTeX's own return compiling,
+         the bit-set doutD return not its own (`dr_not_own`, l.14563) and overflowing; `dr_no_split`
+         (l.14647), `dr_pair` (l.14592). Plant DIR (review 20's) is refused at
          `dr_no_split`; the direction crossed with the form, rows B10-B13: DIRH and OWNH at `cap_no_split`, OWNR at
          `ao_no_split`.
-       - R20K-3, the split's pass: §O (k) (l.14570): `ao_pair_retry` (l.14582), the split
+       - R20K-3, the split's pass: §O (k) (l.14685): `ao_pair_retry` (l.14697), the split
          on d0's pass 1 from fsA, pdfTeX's own overflow's files. Plants RTY (review 20's) and nocapfirst refused at
          `ao_no_split`, nocapconfx at `cap_no_split`; rows B14-B16.
-       - R20P-1, the kind of the call the path jumps at: §R (i) (l.14620): `Rjm kj ks` (l.14641),
+       - R20P-1, the kind of the call the path jumps at: §R (i) (l.14735): `Rjm kj ks` (l.14756),
          for every kind kj of the jump's call and ks of the dstuck call (§R (h)'s `Rjk k` is `Rjm DLine k` but for the
-         names); `dsjm_no_pass` (l.15104), `dsjm_weak` (l.15116),
-         `dsjm_jump_kind` (l.15134), `dsjm_kind` (l.15137). Plant wjk (review
+         names); `dsjm_no_pass` (l.15219), `dsjm_weak` (l.15231),
+         `dsjm_jump_kind` (l.15249), `dsjm_kind` (l.15252). Plant wjk (review
          20's) is refused at `dsjm_no_pass`; row A19. WjkProbe21.v fails on the tree because the weakened definition it
          names does not exist there, not by a proof step [M].
-       - R20P-2, the provenance of a later pass's files: §R (j) (l.15148): `Rjp k` (l.15175),
-         review 20's JpProbe toy without its plant; `pv_no_pass` (l.15656), `pv_runsas`
-         (l.15615), `pv_runs` (l.15642), `pv_clean` (l.15625),
-         `dsjp_weak` (l.15578). The weakening reads RunsAs, which names E and O, so a plant changes
+       - R20P-2, the provenance of a later pass's files: §R (j) (l.15263): `Rjp k` (l.15290),
+         review 20's JpProbe toy without its plant; `pv_no_pass` (l.15771), `pv_runsas`
+         (l.15730), `pv_runs` (l.15757), `pv_clean` (l.15740),
+         `dsjp_weak` (l.15693). The weakening reads RunsAs, which names E and O, so a plant changes
          LTwinsHalt's arguments and is refused by statement types at every use: WprovProbe21.v, a definitional probe, proves
          `pv_no_pass`'s statement false under it (2 blocks, all primitive). Rows A20, and A21 (an earlier pass ending at a
          doutD halt: NO SENTINEL).
        - R20P-3: AI0c.v's dstuck comment (l.1651-1662) names every toy whose dstuck is not `fun _ _ => False`:
          `ct_dstuck` (§L, §Q, §R (a); §R (f)'s Rgk k and §R (g)'s Rrp), Rj, Rjl, R2j; three that read the legality,
-         R2jla, Rjk k and Rjm kj ks; and Rjp k (its first call). LTwinsHalt's comment (l.4016-4022) and SplitPass's and
-         DecisionSplit's (l.4183-4189) name the new sections; comments only.
+         R2jla, Rjk k and Rjm kj ks; and Rjp k (its first call). LTwinsHalt's comment (l.4015-4020) and SplitPass's and
+         DecisionSplit's (l.4180-4185) name the new sections; comments only.
        - THE DERIVATION and the tables (brief §0.3): `~/.cache/lp-ai0c/v21/coq/derive/derive.py`, from coqc's Print and
          Check output of the three predicates and the headline theorems that use them: 527 cells (A 199, B 295, C 33),
          byte for byte the same on part 1's tree and on part 2's commit; the hand review of its seven judgments
-         (`derive_review.txt`, J1-J7, M1-M7); every cell mapped onto a row (`gen/tables21.py map`, exit 0); the tables in
+         (`derive_review.txt`, J1-J7, M1-M7); every cell mapped (`gen/tables21.py map`, exit 0), 458 onto a row and 69 to NOAXIS, a
+         hand judgment the rule did not state (review 21's R21P-1; version 22's J8, below); the tables in
          Sentinels.v's header and §5, generated from one source.
        - Review 20's own probes, run unchanged on the tree and on its plants P1, DIR and RTY (but two import lines):
          PageBoundProbe, DirProbe and RetrySplitProbe compile on their plants and fail on the tree; Rao3Sentinel and
@@ -2734,23 +2803,84 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        - B20, NoCapOut asked only at calls pdfTeX's own steps reach (C R21D-1): §O (l) (l.15665): `Rjc kj`
          (l.15699), for every kind kj of the jump's call: the split call, a second call, reached only through
          the jump to the first call's bit-clear return, its own outcome overflowing; `jc_no_split`
-         (l.15841), `jc_pair` (l.15781). Plant B20 refused at `jc_no_split`, and
+         (l.15956), `jc_pair` (l.15896). Plant B20 refused at `jc_no_split`, and
          the fix part's B20k (jumps at DLine calls only) there at kj = DPage; kj = DSplit [I]. Row B20; B20b (n > 1 jumps)
          NO SENTINEL.
        - B22v, NoCapOut asked only of an outcome whose graded verdict fails (C R21D-1): §O (m) (l.15872): `Rgv`
-         (l.15899), pdfTeX's own return overflowing on its split pass while its retry from fsA compiles, so
-         it is graded VCompiles (`gv_graded`, l.15909); `gv_no_split` (l.15988),
+         (l.16014), pdfTeX's own return overflowing on its split pass while its retry from fsA compiles, so
+         it is graded VCompiles (`gv_graded`, l.16024); `gv_no_split` (l.16103),
          with `gv_pair` and `gv_out_cases`. Plant B22v refused at `gv_no_split`; row B22.
        - C12, CapErrO's None case made True (C R21D-1, C R21D-2): §O (n) (l.16025): `lpn_split`
-         (l.16038), §O (e)'s `lp_split` with the None case stated in its own proof, not through
+         (l.16153), §O (e)'s `lp_split` with the None case stated in its own proof, not through
          Proofs.v's `caperro_none`. Plant C12 refused at `caperro_none` and `lpn_split`; row C12.
-       - The derivation rule stated in full in Sentinels.v's header (l.62-103; C R21D-3); derive.py prints every skip
+       - The derivation rule stated in full in Sentinels.v's header (l.85-158; C R21D-3); derive.py prints every skip
          (211); the sub-cases and crosses outside the derivation said to meet the pins and proof shapes only (C R21D-4;
          SCANT DISCLOSED); the jump counts mapped onto A6 and A8, A9 BEYOND, B20 and B21 split into B20b, B21b and B21c, NO
-         SENTINEL (C R21D-5); A20's and A21's arity sentence (C R21D-6). The rows marked NO SENTINEL are A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7 (§5's
-         tables).
+         SENTINEL (C R21D-5); A20's and A21's arity sentence (C R21D-6). The rows marked NO SENTINEL were then A5, A9, A12, A21,
+         A22, B20b, B21b, B21c, C4b, C10, D6, D7 (version 22's list adds A23 and B25, §5's tables).
        - Check.v: 40 new items, 16 pins and 24 heads (`~/.cache/lp-ai0c/v21/fix/coq/gen/`), after part 2's 137; the
          build's reach check exact (§1's "What the build pins").
+     - **Version 22, part 2: the derivation rule applied the same way to every binder, and review 21's KILL and PASS
+       findings** (R21K-1..3, R21P-1..3 LOW; brief §0 rule 4, §2). The new section is at the end of Sentinels.v, the body
+       above it unchanged [M: with comments blanked, Sentinels.v only gains tokens, `~/.cache/lp-ai0c/v22/note/hdr/stmt_unchanged.txt`;
+       part 2's `~/.cache/lp-ai0c/v22/coq/plants/summary22.txt`; re-run on X by the evidence's COQ PLANTS,
+       `~/.cache/lp-ai0c/v22/evidence/coqplants/summary.txt`, each run semantic [M] at its sentinel]:
+       - R21K-1, table (B) had no axis for the path LReach takes to the split call: version 21's derive.py applied rule
+         (iii) once per table, by hand (its l.471-476), so review 21's PathProbe.v weakened DecisionSplit and
+         DecisionSplitV (NoCapOut asked only where no page builder entry lies on the path to the split call, DSP and
+         DSPV) with every sentinel true. Version 22's derive.py (`~/.cache/lp-ai0c/v22/coq/derive/derive.py`; the fix
+         part's, `~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py`, X's) gives the observation axes to every `conf R` binder
+         that is a direct argument of a run relation, the run relations read from the Print list, and walks match
+         patterns' variables as binders; its self-test lists the 21 relation-bound binders with their axes (`relation-bound configuration binders (one axis per field for each application of a run relation): 21; observation fields dispatch (2), lev (2), scan (1), pb (2), dret (3), dcall (3); cells per binder 13`). §O (o)
+         (l.16186): the family `Rpo out k` (l.16273), whose path to the split call, at pc 14, passes one
+         configuration of each of the 13 observation cases, pb Some true first, at pc 1 (new_graf's build_page,
+         pdftex.web l.29937: "if nest_ptr=1 then build_page"), and whose earlier passes' paths pass them too
+         (`po_events`, l.16296; `po_lreach_mid`, l.16350); `po_no_split`
+         (l.16442) and `po_no_kill` (l.16529), generic over the halting outcome; its
+         members `Rpp k` (l.16541) and `Rpq k` (l.16543), with `pp_no_split`
+         (l.16566), `pp_no_kill` (l.16569), `pq_no_split`
+         (l.16573), `pq_no_kill` (l.16576); the splits `pp_pair_retry`
+         (l.16586: the retry pass from fsA after pdfTeX's own first pass), `pp_pair_confirm`
+         (l.16614: the confirming pass from fsD after a pdfTeX_L first pass that jumps) and
+         `pq_pair_confirm2` (l.16638: the confirming pass after two passes). Plants PP (review
+         21's DSP and DSPV planted), PE (NoCapOut weakened on the earlier pass's path) and PE2 (on the path of the pass
+         before it) are refused at `po_no_split`: PPProbe22.v, PEProbe22.v and PE2Probe22.v compile on their plants (every
+         Print Assumptions block Coq's 27 primitives) and fail on the tree; PathProbe22.v (review 21's DSP verbatim) proves
+         `pp_no_split`'s statement false under it, definitionally, on the tree; EventProbe22.v proves every cell of B23,
+         B24 and B24b, 52 theorems, 56 blocks primitive; review 21's own PathProbe.v, unchanged, still compiles on the tree
+         (every OTHER §O sentinel holds for DSP, as review 21 found). On X, PP, PE, PE2 and the design check's five Coq
+         plants each have 28 layered catchers ending with `po_no_split` and the pin DecisionSplit_eq [M: COQ PLANTS].
+         Rows B23 (the path to the split call), B24 (the earlier pass's path), B24b (the pass before it), each with its
+         sentinel; B25 (pdfTeX's own run through the span) and A23 (an earlier pass's path, refused by arity) NO SENTINEL;
+         A22 and B9 restated as rule (iii)'s cells. AI0c.v's LTwinsHalt comment (l.4020-4022) and DecisionSplit's
+         (l.4186-4189) name §O (o) and rule (iii); comments only.
+       - R21P-1, 69 of version 21's 527 cells went to NOAXIS, a hand judgment the rule did not state: the rule's J8, applied
+         by derive.py (`J8 judgments: 69 cells (J8a 48, J8b 12, J8c 9; by table A J8a 24, B J8a 24, B J8b 12, C J8c 9)`), exactly version 21's NOAXIS cells; version 21's "every cell is mapped onto a row"
+         sentences restated (Sentinels.v l.58-61 for version 21's, l.144-146 for version 22's; this NOTE's §1, §5); A6's
+         cells 0 and 1 cite review 21's Cell0Probe.v and Cell1Probe.v, re-run on version 22's tree (rc 0, every block
+         primitive), and on X the COQ PLANTS agent planted their weakened LTwinsHalt bodies (Cell0, Cell1: 16 layered
+         catchers each, semantic at `no_pass_of_dstuck`, Cell1 also at `dsj_no_pass`) [M: COQ PLANTS].
+       - R21K-2, the transcript LIMIT also splits two legal decisions of one layout: dout (f) (ii) says so (AI0c.v
+         l.1352-1376, with pdftex.web l.25447-25453), and build.sh's dout LIMIT line and its comment (l.2994-2999); review
+         21's tex/pi re-run [M: `~/.cache/lp-ai0c/v22/coq/tex/pi`: p1b rc 1, "! the log says firstpass.", no PDF; p2b rc 0
+         with a PDF; the page streams of p1c, p2c and p2b byte-identical, sha256 e89295ff...]; dropping π as decision data
+         is the owner's item (§6 (4)), not done. R21K-3: §1.7's "nor for a reason other than a legal decision" qualified by
+         that LIMIT (below, §1.7's "The KILL" bullet). R21P-2: dout (e)'s D3 is moved by no listed parameter (AI0c.v l.1191-1194;
+         §6's table row). R21P-3: the Legality comment says "no int32 operation out of range", dout (b)'s words (AI0c.v
+         l.710). Every pdftex.web line new in version 22 printed and read against its prose (l.25445-25453, l.27588,
+         l.27694-27703, l.27740-27749, l.29935-29939, l.30030-30033, and every line that reads split_max_depth) [M:
+         `~/.cache/lp-ai0c/v22/note/web/printed22.txt`; part 2's `~/.cache/lp-ai0c/v22/coq/pdftex_lines.txt`].
+       - Check.v: 52 new bindings, 20 pins and 32 heads (`~/.cache/lp-ai0c/v22/coq/gen/`; Check.v l.163-168 and the tail
+         from l.24294); the build's reach check exact (§1's "What the build pins").
+     - **Version 22, the fix part: the design check of part 2** (C R22D-1..4 LOW; their dispositions
+       `~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt`): Sentinels.v's header only, no statement: rule (ii)'s entry
+       condition (a relation is entered only through a binder of abstract type, so GradedOut and GradedIn are Printed and
+       never entered), the run-relation criterion as the code applies it (LReach and LProtocol), the self-test's COVERAGE
+       (8 applications of a run relation to a configuration in the 31 definitions the tables' terms apply: 7 walked, 1 the
+       same as one walked, GradedIn's from a return being SplitPass's) and SKIP-TWICE (C R22D-1, C R22D-4; Sentinels.v
+       l.16-26, l.108-117, l.137-140, l.150-155); J8a's text names the realistic cases it sets aside, which no sentinel
+       refutes (C R22D-2, an owner item, §6 (10); Sentinels.v l.126-133, l.516-519); NOTE.md (C R22D-3) is this part's.
+       The rows marked NO SENTINEL are A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7 (§5's tables).
    - **BodySplit and PageSplit are retired from the KILL** (version 13, part 2a). Under version
      13's bounds a PageSplit needs a page builder entry that is also a decision return, and a
      BodySplit needs every boundary of its pass where a body could start to be one
@@ -2779,8 +2909,8 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        before `\documentclass`, box 27, LaTeX's `\@arstrutbox`], which is why version 11 added
        `PageSplit`; version 13 has neither, and a decision return is the split point;
      - a split that shows only through a later pass's `.aux` is counted since version 12, and
-       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3689, l.3720, where
-       version 11's first-pass split fails, `fw_no_split11`, l.3739).
+       version 13 keeps it (Sentinels.v §H (b): `fw_split`, `fw_kill`, l.3804, l.3835, where
+       version 11's first-pass split fails, `fw_no_split11`, l.3854).
    - **What the KILL measures, and the one grading** (review 6, R6C-3, R6M-4; R5M-2; AI0c.v
      §10c). Version 12's KILL was about what `same_obs` forgets, between the bounds `twin`
      set. Since version 13 the KILL is a DecisionSplit, a property of d and pdfTeX_L alone: it
@@ -2793,7 +2923,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
      - equality no longer excludes a KILL. Version 13's `kill_never_under_eqL13` (l.3572: under
        equality the KILL's K0 was a treatment) has no version 14 form: a split between pdfTeX's
        own return of a call and another legal decision's halt involves no twin pair, so (LReached,
-       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.6319).
+       eq) can be admissible while the KILL holds (Sentinels.v §L, `hl_kill_under_eq`, l.6434).
        What survives of `kill_needs_twinD13` is `kill_needs_two_outcomes` (Proofs.v l.4758): where
        every call has one outcome no KILL holds, whatever Inv and `same_obs`;
      - equality is not admissible wherever an LReached configuration has a `twinD` that is another
@@ -2805,15 +2935,15 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        stops a trivial PASS under version 14 is CallsCovered and `dout`'s size, not `same_obs`'s
        lower bound (§5);
      - review 6's no-layout KILL (Kill68, Sentinels.v §C) is refuted under version 14's
-       statements by `adm_obs_upper` (`kill68_refuted14`, l.7682), by `adm_inv_upper`
-       (`kill68_not_admissible14`, l.7685) and by the split conjunct (`kill68_no_split14`, l.7688:
+       statements by `adm_obs_upper` (`kill68_refuted14`, l.7797), by `adm_inv_upper`
+       (`kill68_not_admissible14`, l.7800) and by the split conjunct (`kill68_no_split14`, l.7803:
        a toy with no decision call has no DecisionSplit), as version 13's records do
-       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.1303, l.1307, l.1313);
+       (`kill68_refuted`, `kill68_not_admissible`, `kill68_no_split`, l.1418, l.1422, l.1428);
      - `adm_obs_upper` decides no verdict: with it made `True`, version 14's `pass_meaning` and
        `kill_of_decision_split` still build [M: `~/.cache/lp-ai0c/v14/p2a/plants/summary.txt`],
        and on §D's relocation toy no weakening of it flips a verdict (`wide_reloc_no_flip`,
-       Sentinels.v l.2420, a version 13 record; version 12's flip, which needs version 12's split
-       conjunct as well, is `wide_reloc_flip12`, l.2352).
+       Sentinels.v l.2535, a version 13 record; version 12's flip, which needs version 12's split
+       conjunct as well, is `wide_reloc_flip12`, l.2467).
 
      PASS and KILL are still claims about ONE (Inv, `same_obs`) and one legality, which part (3)
      commits before any battery is graded; Inv is determined (`inv_determinedL`), so what part
@@ -2827,8 +2957,12 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
    - **The KILL** (`ai0c_kill_stmt`, AI0c.v l.4209): ObsAdmissible, a pinned kernel K0 with no
      observer restriction that decides the document, a DecisionSplit, and every treatment
      Outside on it, the last a theorem of the others. So the KILL fires neither because the
-     model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4769), nor because of where
-     the body starts, nor for a reason other than a legal decision.
+      model has no verdict on d (`kill_has_verdictL`, Proofs.v l.4769), nor because of where
+      the body starts, nor, but under `dout` (f) (ii)'s disclosed LIMIT, for a reason other than a legal
+      decision: through font and string numbers, the transcript read back, the instances' names and the pool, a
+      document can show a DecisionSplit on ONE layout, between OwnOut and δ_own's dictated outcome, or, through the
+      decision's own trace, between two legal decisions (the pass π and h; review 21's R21K-2 and R21K-3, version 22)
+      (§6 (4)).
    - **GRAY by construction** (R5C-6). These kinds of document are neither PASS members nor
      KILL witnesses:
      - one the model is Stuck on (`pass_member_has_verdictL`, `kill_has_verdictL`);
@@ -4585,6 +4719,158 @@ part, C R21D-4 with a part DISCLOSED:
 - **twin/'s other files, h2.sha256, options.allow, oracle_excerpt.py, LoopTable.v.** Unchanged.
 
 
+**Review 21** (of version 21, `67f8bdf6`): four lenses, the version 21 workflow's verifiers, in workflow `wf_ac3e6791-5a4`
+[R: `~/.cache/lp-ai0c/v22/BRIEF.md` l.18-20; `~/.cache/lp-ai0c/RESUME.md` l.305-307;
+`~/.cache/lp-ai0c/v21/wf_result.json`, top-level keys `closure`, `killmeaning`, `passmeaning` and `trust`, each
+with its `verdict` and `findings`, extracted by this part to `~/.cache/lp-ai0c/v22/note/r21_findings.txt`]:
+- a closure lens, `~/.cache/lp-ai0c/review21/closure/`;
+- a killmeaning lens, `~/.cache/lp-ai0c/review21/killmeaning/`;
+- a passmeaning lens, `~/.cache/lp-ai0c/review21/passmeaning/`;
+- a trust lens, `~/.cache/lp-ai0c/review21/trust/`.
+
+The closure lens judged version 21 "READY on the closure lens. I found no HIGH and no MEDIUM finding, and three LOW
+findings" (R21C-1..3); the killmeaning lens "READY on the KILL lens ... I found nothing HIGH or MEDIUM and three LOW
+findings" (R21K-1..3); the passmeaning lens "READY on the PASS-meaning and dout lens, with 3 LOW findings and no HIGH or
+MEDIUM" (R21P-1..3); the trust lens "NOT READY on the trust lens. There is one MEDIUM finding (R21T-1) and five LOW
+findings (R21T-2 to R21T-6). No PASS or KILL verdict is wrong at HEAD, and the headline statements have not changed"
+[R: the verdict and severity fields]. That is 15 findings, 1 MEDIUM and 14 LOW, no HIGH; no lens found a wrong verdict
+or a fault in the Coq [R]. The closure, killmeaning and passmeaning lenses' own builds of a copy of `67f8bdf6` made from
+its blobs ended `ALL OK`, rc 0, digest `06e3c7da`, the trust lens's baseline `ALL OK`, rc 0 [R: each verdict]. The
+closure lens found every finding of review 20 CLOSED but R20C-2 (PARTLY: R21C-3), and of version 21's design checks B
+R21D-3 PARTLY (R21C-2), B R21D-7 CLOSED in its fix with the header citation left wrong (R21C-1) and the rest CLOSED (the
+table after the next). The brief re-checked all fifteen, eleven of them by measurement [M] (R21T-1's selfdel, R21T-2's
+pyhard, R21T-3's machowrap, R21T-4's TMPPREFIX, R21T-5's csdp sink, R21C-1's paths, R21C-2's probes and qprintf, R21C-3's
+rows_summary.tsv, R21K-1's PathProbe.v, R21K-2's tex/pi, R21P-1's cellmap.tsv) and read the four others, R21T-6, R21K-3,
+R21P-2 and R21P-3 [R: brief "What I re-checked myself"]. The table's 15 rows hold all 15 findings; the tables after it give the final state of version 21's
+design checks and version 22's own design checks of its parts 1 and 2, with their dispositions. Paths in the tables are
+under `~/.cache/lp-ai0c/`; the `where` column gives this commit's lines (X's, line for line).
+
+| finding | what it said | answer in version 22 | where |
+|---|---|---|---|
+| R21T-1 (MEDIUM) a planted PATH program runs before the log prints any program, then deletes itself; the trusted and tool lines name the installation's programs while the planted perl's daemon makes coqc compile a Proofs.v that is not the commit's blob: ALL OK | build.sh's first PATH program, `hpw=$(perl ...)` at l.551 (67f8bdf6), ran before any line printed a program and before the switch's bin/ was prepended; ps, uname, df, awk, mktemp, getconf, head and qcheck's perl too; a planted perl in an absolute PATH directory unlinked itself on that call, every later lookup found the installation's perl, and its daemon swapped coqc's open Proofs.v [M by the reviewer: `review21/trust/selfdel/`, `ALL OK`, rc 0, the forged Proofs.vo holding `r21t_forged_not_the_blob`; reproduced on 67f8bdf6 by part 1, `v22/build/plants/selfdel67/build-selfdel67.out`, `ALL OK`, its sink one call from l.551 then "unlinked"] | DONE (part 1, rule 1; the fix part, K26): PRINT BEFORE RUN, RUN WHAT WAS PRINTED, REFUSE ANY CHANGE BY THE END: every name of the pinned word list, compared with the token check's command words, found by a fresh search of PATH and by `whence -p` (which must agree), stat-ed by zstat, hashed by /sbin/sha256 (the OS's, by its absolute path) and printed, with /bin/zsh, /usr/bin/env and /sbin/sha256, before the first program that is not a zsh builtin runs; zsh's command table pinned to those files after the last PATH assignment, PATH and path read-only (the fix part); walk.pl's git and treerun's python3 given absolute paths; mutants.sh pins its nine names from build.sh's table; every name, pinned file and PATH directory checked again at the tool lines and at the end; HOME checked by zsh's tilde expansion; the TRUSTED sentence restated so "the program printed is the program run" is claimed only in the form the code makes true. On X [M: BUILDS]: selfdel (review 21's plant) and selfrep refused at the pin stage (a #! script is a launcher), selfdelw and selfrepw (Mach-O plants that unlink or replace themselves) printed with their own sha256 and refused at the tool lines, prepre (a planted perl in a private copy of a PATH directory before the switch's bin/) every call after the pin lines, LIMIT as disclosed; census 0 calls | build.sh l.205-256 (TRUSTED), l.633-649, l.806-811 (HOME), l.883-1051 (the pin stage, pinchk), l.2079-2096 (the tool lines), l.4267-4271 (the end); K23 l.434-446; mutants/mutants.sh l.62-104; reader.zsh (§5) |
+| R21T-2 (LOW) a hard link to python3.13 in another absolute PATH directory passes K05 and L18; every python3 -I -S runs that directory's ../lib/python3.13/encodings/__init__.py while the trusted line prints the installation's sha256 and "(the same file)" | L18 refused symbolic links only [M by the reviewer: `review21/trust/pyhard/`, the hard link's link count 2, the sink 8 runs of the planted encodings, gen_loop_table.py --extract and twin/gscan.py among them] | DONE (part 1): the brief's second option, the program's directory its installation's: coqc's and coqchk's the switch's bin/ by device and inode, python3's prefix (the directory above its bin/) a NUL-terminated string its own bytes hold (K24); the brief's link-count rule measured and set aside (coqc 2 links, python3.13 3, every extra link a scratch row's; a copy, pycopy, link count 1, does what the hard link does). On X [M: BUILDS]: pyhard (review 21's plant, read only in place) and pycopy refused before any python3 runs, the sink empty; pyhard67 on 67f8bdf6 `ALL OK`, the planted encodings run 8 times (part 1) | build.sh l.994-1000, l.1052-1101 (l.1063, K24's refusal); K24 l.447-452; L18 l.570-578 |
+| R21T-3 (LOW) the $^X self-report checks (build.sh K05, the reader's l.66) are answered by the program under test: a Mach-O wrapper perl passes the reader's check mode of a copy whose build.sh is `echo ALL OK`; only its printed path and sha256 show it | [M by the reviewer: `review21/trust/machowrap/`: the reader printed `program perl .../machowrap/bin/perl (..., sha256 593a671c...)`, "holds exactly 67f8bdf6...'s 297 files", rc 0; the tree's build.sh printed `ALL OK`] | DONE (part 1): the self-reports are BELTS, printed "(its own report)", not "(the same file)"; the header, the reader's header and §5 say the defence against a program that answers the check itself is the printed path and sha256. On X [M: BUILDS]: machowrap printed with its own path and sha256, `ALL OK`, LIMIT as disclosed; machowrapreader: the reader prints the wrapper and passes the tampered copy, LIMIT as disclosed | build.sh l.233-236 (TRUSTED), K05 l.303-316, l.1095-1096 (the trusted lines); reader.zsh's header (§5) |
+| R21T-4 (LOW) the lookup inventory and the TRUSTED directories omit zsh's here-document directory: every here-document of build.sh passes through a file under TMPPREFIX=/tmp/zsh | [M by the reviewer: `review21/trust/exp/tmpprefix/`: under `env -i /bin/zsh -f` TMPPREFIX is /tmp/zsh; with it a missing directory, a here-document fails; build.sh has 14 here-documents, walk.pl's among them] | DONE (part 1, rule 2): TMPPREFIX=$tmpd/zsh before the first here-document, which the token check refuses before it, and every here-document must feed `cat >`; read-only after its assignment (the fix part); the reader's and mutants.sh's under their own mktemp -d directories; L20 and K25. Rows tmpprefix (the caller's TMPPREFIX does not reach the build) and tmpprefix_zsh (zsh's behaviour) on X (the chunks, §7) | build.sh l.1122-1123; L20 l.594-597; K25 l.453-457; the TRUSTED paragraph l.209-211 |
+| R21T-5 (LOW) a lookup the inventory does not name: coqc's micromega psatz runs the switch's csdpcert, which runs `csdp` along PATH through /bin/sh with work files in /tmp; no line prints csdp | [M by the reviewer: `review21/trust/exp/csdp/`: sink two `csdp ran: ... /tmp/sos*.dat-s`, cwd /tmp; csdp not installed] | DONE (part 1, rule 2): found by CENSUS, not by reading: a full build with a logging shim for every name of every other PATH directory, 0 calls on X (three census builds of X, §5); the psatz micro-census logs 2 calls of csdp from sh; psatz belted (K19), its cache files refused (K17); the children's TMPDIR=$tmpd/tmp, which moves csdpcert's work files and csdp's working directory (L21); L19's inventory row. Rows census, csdp and csdp_micro on X (the chunks, §7) | build.sh l.579-604 (L19-L21), l.1125, l.3053-3056 and l.3308 (the psatz belts); K17 l.409-417, K19 l.419-421 |
+| R21T-6 (LOW) the check table's text does not list tchk's Mach-O check (L13, R21D-6) or PDFTEX_WEB's absolute-path and regular-file checks (L16, R21D-8) | `failsitesfix.py` mapped them to K03 by message, and K03's text named neither [M by the reviewer: `review21/trust/failsites.head.txt`] | DONE (part 1; the fix part): K03 names the Mach-O, webrel and weblink checks (and, since the fix part, the launcher test, K26); `failsites22.py` and its successor `failsites22fix.py` match each row's TEXT against the checks mapped to it: on X 302 sites, 55 checks, 26 rows, 0 differences [M: this part's re-run, `v22/note/allok/failsites.rerun.txt`] | build.sh l.259-466 (K03 l.286-299) |
+| R21C-1 (LOW) build.sh's header cites the superseded failsites checker and a file that does not exist | l.239-241 (67f8bdf6) cited part 1's catch-all checker, l.483 a `fix/build/failsites.py` that does not exist; the venv and ns paths of other comments were stale [M by the reviewer: `review21/closure/fs/`] | DONE (part 1; the fix part): the header cites the checker that is run, with its output file; the stale paths corrected or gone; every scratch path a comment of build.sh, mutants.sh or gen_loop_table.py cites exists (part 1's `checkpaths22.py`: on X 75 paths, 0 missing [M: `v22/note/allok/checkpaths.rerun.txt`]) | build.sh l.262-271 |
+| R21C-2 (LOW) B R21D-3's class (a value zsh evaluates later) is closed only for literal substitution text: printf -v escapes and ${(#)} character codes still run coqc without -q past the token check | probes m20, m22, m23, m25 HOLEs; row qprintf `ALL OK EXCEPT`, the rc file read [M by the reviewer: `review21/closure/qc/mine21/`, `rows/qc/qprintf/`] | DONE (part 1, rule 3; completed in the fix part, B R22D-2): the token check closed RELATIVE TO A DERIVED LIST of zsh 5.9's transformations (`v22/fix/build/derive/derive_qc.py`: 616 items, 409 refused, 207 allowed, 0 unclassified, qcheck's sets equal to its table): printf, print's and echo's escapes where their output becomes a value, the flags # % g p q V ~ _, every literal $ but in an external program's arguments, [[ ]], a here-document body or an EXIT trap, 122 parameters whose values can hold one, expansions that assign, every builtin but 21, brace character ranges, 123 protected assignment targets; m20, m22, m23, m25 and qprintf22 refused; 641 probes, no HOLE but t06, disclosed [M: `v22/fix/build/qc/all.X.out`] | build.sh l.660-740 (the table; what the check still does not see l.732-740), qcheck.pl l.1313-2072; K07 l.321-359 |
+| R21C-3 (LOW) brief §3 still only PARTLY met: WRONG 6, not 0, from harness faults of a new form; one rc cell wrong | 926 rows, 920 as wanted, 6 WRONG: five INEFF comparisons that did not mask the tmp: (and pdftex.web:) line, and run() deleting relpath_5d's sink; v21fx:rdcat's rc cell 1, its log rc=2 [M by the reviewer: `review21/closure/spot/spot2.txt`] | PARTLY (brief §0 rule 5, §3): the harness faults fixed AS A CLASS: the varying line classes DERIVED from X's build.sh's print sites (441 sites, 113 classes, 104 matchable, each masked by the self-test), every log comparison of the evidence through them (one comparator, `tools/cmplog.py`); run()'s find under the row's own build directory, relpath_5d re-run (its sink holds the forged Proofs.vo); the rc cells read from the logs. On X: 966 rows, 965 as wanted, 1 WRONG (v22b:xshim0424: the row's port's PATH, a harness fault of a new form, X not implicated), and one rc cell wrong (v20p3:digest, the runner's first log in glob order; 945 cells equal to their row's log, 20 rows
+with no build log): OPEN, §1 | `v22/plants/tools/varclasses.py`, `cmplog.py`, `vctest.txt`; `v22/evidence/summary/totals.txt`, `wrong/` |
+| R21K-1 (LOW) table (B) lacks the rule's axis "events on the path LReach takes to the split call", and no sentinel refuses a weakening along it | version 21's derive.py l.472-475 gave predicate B only the run from a return; DecisionSplit binds c by LReach [M by the reviewer: `review21/killmeaning/work/AI/PathProbe.v`, DSP and DSPV, rc 0 on the tree, every block primitive] | DONE (part 2; the fix part, C R22D-1, C R22D-4): rule (iii) applied by the same code at every configuration a run relation binds, in every predicate (21 binders, the self-test PASS, its COVERAGE: 8 applications, 7 walked, 1 the same as one walked); rows B23, B24, B24b (each with its sentinel), B25 (NO SENTINEL but for the call's own dcall and dret and a DLine call's own halt), A23 (NO SENTINEL, refused by arity); §O (o)'s `Rpo out k` and its members (`po_no_split`, `pp_no_split`, `pq_no_split`) refuse review 21's DSP (plant PP) and the earlier-pass weakenings (PE, PE2) semantically | `v22/fix/coq/derive/derive.py`; Sentinels.v l.5-26, l.85-158, l.159-526, l.16186-16664 (§O (o)); Check.v l.163-168, l.24294-25367; AI0c.v l.4020-4022, l.4186-4189 (comments) |
+| R21K-2 (LOW) the transcript LIMIT also splits two legal decisions of one layout that differ only in the pass (and h), not only OwnOut against its own decision's dictated outcome | [M by the reviewer: `review21/killmeaning/tex/pi`: p1b rc 1 "! the log says firstpass.", p2b rc 0 with a PDF, p1c's and p2c's page streams byte-identical; R: pdftex.web l.25447-25453] | DONE (part 2): said in dout (f) (ii), build.sh's dout LIMIT line and its comment, and §6 (4), with the measured case re-run [M: `v22/coq/tex/pi`]; dropping π as decision data listed as the owner's item, not done | AI0c.v l.1352-1376; build.sh l.2994-2999; here §6 (4) and "Font and string numbers" |
+| R21K-3 (LOW) NOTE says the KILL never fires "for a reason other than a legal decision", which the disclosed LIMIT contradicts | NOTE l.2829-2831 (67f8bdf6) against AI0c.v dout (f) (ii) [R] | DONE (this part): qualified by the dout (f) (ii) LIMIT, citing §6 (4) | here §1.7 ("The KILL" bullet) |
+| R21P-1 (LOW) 69 derived cells go to NOAXIS, a hand judgment the stated rule lacks, so the "every cell is a row" sentences over-claim | 69 of 527 cells NOAXIS (table A 24, B 36, C 9); Sentinels.v l.38, l.98 and NOTE.md l.655 and l.5522 (67f8bdf6) said every cell was mapped onto a row [M by the reviewer: `v21/fix/coq/derive/out/cellmap.tsv`] | DONE (part 2; the fix part, C R22D-2): the NOAXIS judgment stated as the rule's J8 (J8a 48, J8b 12, J8c 9), applied by derive.py, exactly version 21's NOAXIS set; the closure sentences restated in Sentinels.v and here; A6 cites review 21's Cell0Probe.v and Cell1Probe.v, re-run, and on X their cells are plants (Cell0, Cell1); J8a's realistic cases named, an owner item | Sentinels.v l.58-61, l.123-146, l.192 (A6), l.515-523 (the J8 judgments); here §1, §1.7, §5 |
+| R21P-2 (LOW) dout (e) and NOTE §6 say \splitmaxdepth moves D3's decision, but vert_break's d is bound before the D3 call | vert_break's d is bound at pdftex.web l.27742, before the call at its entry (l.27588); split_max_depth is read at l.27742, l.27749 and l.30032 only [R by the reviewer, pdftex.web printed] | DONE (part 2; this part): no listed parameter moves a D3 decision (d and h bound at l.27742 before the call; \ignoreprimitiveerror, l.27694, decides only whether its error halts), in AI0c.v's dout (e) and here §6's table row and its "So any list moves ..." sentence [M: `v22/note/web/printed22.txt`] | AI0c.v l.1191-1194; here §6 |
+| R21P-3 (LOW) the Legality comment narrows dout (b)'s exception to int32 sums | AI0c.v l.709-710 against l.994 ("ANY int32 OPERATION") [R] | DONE (part 2): "no int32 operation out of range", dout (b)'s words | AI0c.v l.710 |
+
+**Version 21's design checks, their final state** (of version 21's parts 1 and 2, `001ef1c4` and `796b2f8f`; the table
+of version 21's design checks above gives the fix part's dispositions, with version 21's lines) [R:
+`~/.cache/lp-ai0c/v21/fix/dcheck_dispositions.txt`: all fourteen CONFIRMED and fixed in version 21's fix part, C R21D-4
+with a part DISCLOSED; review 21's closure lens, which found B R21D-1, B R21D-2, B R21D-4..6, B R21D-8 and C R21D-1..6
+CLOSED, B R21D-3 PARTLY (R21C-2) and B R21D-7 CLOSED in its fix with the header citation left wrong (R21C-1)]:
+
+| finding | version 21's disposition | final state in version 22 | where |
+|---|---|---|---|
+| B R21D-1 (MEDIUM) python3 through a PATH link in a pyvenv.cfg directory runs .pth code | CONFIRMED-fixed | CLOSED (review 21 [M]: pyvenv, pyvenvcopy, pyvenvpar, pylink refused before any python3 runs); version 22 widens it to a hard link and a copy (R21T-2, K24) | build.sh l.1052-1101; L18 l.570-578 |
+| B R21D-2 (LOW) "every name resolves to the printed file" holds for command words only | CONFIRMED-fixed | CLOSED (review 21 [R]); version 22 measures a child's lookups by census (L19, R21T-5) | build.sh l.205-256; L8, L9, L11, L17, L19 |
+| B R21D-3 (LOW) zsh's evaluation of a parameter's value runs a coqc without -q past the token check | CONFIRMED-fixed | PARTLY (review 21: R21C-2); CLOSED relative to the derived table by version 22 (rule 3; B R22D-2): 641 probes, no HOLE but t06, disclosed | build.sh l.660-740, l.1313-2072 |
+| B R21D-4 (LOW) the name tests ignore ASCII case only | CONFIRMED-fixed | CLOSED (review 21 [M]: kelvin) | qcheck.pl l.1313-2072 |
+| B R21D-5 (LOW) command -p; a relative word with / in a subshell; a word with no file | CONFIRMED-fixed | CLOSED (review 21 [M]: cmdp, nofile, relsub); on X qcaseL2nh and qlinknh refused at the word-with-no-file check (BUILDS) | qcheck.pl l.1313-2072 |
+| B R21D-6 (LOW) an executable text file with no #! line runs under /bin/sh | CONFIRMED-fixed | CLOSED (review 21 [M]); since version 22 at the pin stage, and a #! script itself refused as a launcher (K26) | build.sh l.963-982 (pinone) |
+| B R21D-7 (LOW) failsites.py's catch-all; K04, K17, K21 without rows | CONFIRMED-fixed | CLOSED in its fix, the header's citation left wrong (review 21: R21C-1); CLOSED by version 22 part 1 (the checker cited is the one run; each row's text matched, R21T-6) | build.sh l.259-466 |
+| B R21D-8 (LOW) PDFTEX_WEB a lookup the inventory omits | CONFIRMED-fixed | CLOSED (review 21 [M]: webrel, weblink, homeenv); K03 names its checks (R21T-6) | build.sh l.802-805; L16 l.564-566 |
+| C R21D-1 (MEDIUM) B20, B22's VCompiles case and C12 without a semantic sentinel | CONFIRMED-fixed (§O (l), (m), (n)) | CLOSED (review 21 [M]: C12 at `lpn_split`, B20 at `jc_no_split`); on X re-run, no catcher lost (COQ PLANTS) | Sentinels.v §O (l)-(n) |
+| C R21D-2 (LOW) C12 neither a sentinel nor NO SENTINEL; the header's "NOTE.md §5's list is the same" false at HEAD | CONFIRMED-fixed | CLOSED (review 21 [M]); version 22's lists, generated: A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7 | Sentinels.v l.524-526; here §5, §6, "Not claimed" |
+| C R21D-3 (LOW) the derivation rule not re-derivable from committed text | CONFIRMED-fixed | CLOSED (review 21 [M]: derive.py on HEAD's tree gives cells.tsv and skips.tsv byte for byte); version 22 restates the rule (rule (iii) uniform, J8, the self-test and its COVERAGE, SKIP-TWICE) | Sentinels.v l.85-158 |
+| C R21D-4 (LOW) sub-cases and crosses outside the derivation | CONFIRMED-fixed (wording), SCANT DISCLOSED | CLOSED (wording), SCANT DISCLOSED (review 21) | Sentinels.v l.155-158 |
+| C R21D-5 (LOW) jump counts mapped off; B21 over-broad | CONFIRMED-fixed | CLOSED (review 21 [M]) | Sentinels.v l.159-526 |
+| C R21D-6 (LOW) wprov refused by arity; A21's sentence | CONFIRMED-fixed (wording) | CLOSED (review 21 [M]); A23 refused by arity likewise | Sentinels.v l.159-526 (rows A20, A21, A23) |
+
+**Version 22's design checks** (of version 22's parts 1 and 2, `fdb5e85e` and `0424fd23`; two checkers in workflow
+`wf_3527fe95-21d` [R: `~/.cache/lp-ai0c/RESUME.md` l.308], a build-trust lens and a derivation lens, whose ids collide,
+so B R22D-1..2 and C R22D-1..4) [R: the dispositions, written by the fix part as it verified and fixed each finding,
+`~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt`; the checks' scratch `~/.cache/lp-ai0c/v22/dcheck/`]. All six CONFIRMED,
+none refuted; four fixed in the fix part, C R22D-2 DISCLOSED as an owner item and C R22D-3 deferred to this part:
+
+| finding | what it said | disposition (the fix part) | where |
+|---|---|---|---|
+| B R22D-1 (MEDIUM) the pinned /usr/bin/git is a launcher | Apple's /usr/bin/git, an xcrun shim printed with the OS's path and sha256, runs the git the per-user temporary directory's xcrun_db names, a program the log does not print; the check's xshim2 on 0424fd23 ended `ALL OK EXCEPT` with it pinned, and its probe made the shim exec a sink [M by the check: `v22/dcheck/build/rows/xshim2/`] | CONFIRMED-fixed AS A CLASS (launchers, not git alone): /usr/bin/git, /usr/bin/python3 and /usr/bin/make are one file of 78 names linking /usr/lib/libxcselect.dylib, and 107 OS files name that library, of the pinned names git and python3 (python3's refused already, by accident, K24); a #! script (a version manager's shim reads files of the current directory) is the other kind. No pinned program may be a launcher: a #! script, or a Mach-O file whose bytes, read by zsh (zsh/mapfile), name libxcselect, refused at the pin stage before any program runs; the reader likewise. Rows [M]: xshim22 refused at the pin stage, rc 1; xshimreader refused by the fixed reader, rc 2; on X BUILDS' xshim and xshimreader likewise; the chunks' contrast port xshim0424 is WRONG (§1's "OPEN") | build.sh l.932 (zsh/mapfile), l.963-982 (pinone), K26 l.458-466, L22 l.605-615, L13 l.551-557, L18 l.570-578, the TRUSTED paragraph l.237-240; `v22/fix/build/reader.zsh` |
+| B R22D-2 (LOW) brace character ranges create a $ or a backtick; an indirect PATH assignment passes the check | probes b01-b03 HOLEs; row qbrace read the rc file [M by the check] | CONFIRMED-fixed, and the class wider: builtins that print shell state (which, whence -f and -c, type -f, where, set, typeset -p and -m, local -p) and assignments through a name the check does not read (zsh's command table set to a Coq executable run as cat; PATH through a composed name): 24 HOLEs of 641 probes on 0424fd23's check. Now derived: every builtin (111, 21 allowed in their forms), every brace form, 123 protected assignment targets; PATH, path and TMPPREFIX read-only after their fixed assignments; one item allowed and disclosed, an arithmetic assignment of a number (t06). 641 probes: 433 ok, 207 conservative, 1 HOLE (t06). Rows qbrace22 and qcmdtab22 refused at the token check, the rc file not read; qcmdtab0424 on 0424fd23 `ALL OK EXCEPT`, the rc file read | qcheck.pl l.1394-1401, l.1797-1851, l.1995-2045; build.sh l.1009-1012, l.1123; the transformation table's fix-part block l.703-731, l.732-740; K07 l.346-359, L1 l.513-516; `v22/fix/build/derive/` |
+| C R22D-1 (LOW) rule (iii) claims every run-bound configuration, but GradedIn's run is never reached | [R by the check] | CONFIRMED-fixed: rule (ii)'s entry condition stated (a relation entered only through a binder of abstract type: GradedOut and GradedIn never are); the self-test's COVERAGE (31 definitions, 8 applications: 7 walked, 1 the same, GradedIn's being SplitPass's); cells.tsv, relbound.tsv and coq_print.txt byte for byte part 2's | Sentinels.v l.16-26, l.108-111, l.150-155; `v22/fix/coq/derive/derive.py` |
+| C R22D-2 (LOW) J8a sets aside an earlier pass's pdf and err; a retry after a failing pass that wrote a PDF has no sentinel | [M by the check] | DISCLOSED, an owner item (§6 (10)): every failing halting state in the toys has pdf false (hst 1 false 130 times, hst 2 false 14 times [M]); J8a's text names the cases it sets aside, in the rule and the tables' J8a line (`v22/fix/coq/gen/tables22fix.py`, its map equal to part 2's but for that text) | Sentinels.v l.126-133, l.516-519 |
+| C R22D-3 (LOW) NOTE.md at HEAD is version 21's | — | DEFERRED to this part (after X only NOTE.md changes), with the mechanical checks the fix part listed: the no-sentinel lists equal Sentinels.v's, §6's D3 row and its sentence agree with AI0c.v l.1191-1194, AI0c.v l.1366's pointer to §6 (4) holds, every line citation refreshed from X: DONE here | this NOTE |
+| C R22D-4 (LOW) the run-relation criterion is worded loosely; the "not entered again" declines are no SKIP lines | [M by the check] | CONFIRMED-fixed: the criterion as the code applies it (a Printed relation whose one case IS an application of a generic run relation: LReach and LProtocol); SKIP-TWICE lines (20; skips.tsv 257 rows) | Sentinels.v l.114-117, l.137-140; derive.py |
+
+**Where version 22 departs from a finding's own fix, or from its brief.**
+- **Rule 1's hard-link rule** (part 1): the brief's second option (the program's directory its installation's), not "refuse
+  a link count above 1": the installation's own coqc and python3.13 have extra links that scratch rows left, which that
+  rule would refuse, and a copy does what a hard link does (§5).
+- **The census leaves out the 25 pinned names** (part 1): a shim of one would itself be the pinned program and fail the
+  self-report belts; a child's lookup of one finds the pinned file, which the re-checks cover [I]; a name in the switch's
+  bin/ cannot be intercepted without a plant there, which the brief forbids. A census that also shims the pinned names
+  was not done.
+- **Concatenation and joins are not refused** (part 1): the closure works by keeping every `$` out of values built from
+  text written in build.sh (part 1's p01 and p02, HOLEs on 67f8bdf6, are refused so); run-time data that copies written
+  text is the class the check does not see, which the header says.
+- **The pre-prepend route** (part 1): version 21's second route needs a perl in the switch's bin/, which holds none [M];
+  in version 22 no program runs before the last PATH assignment, so it is closed by construction; row prepre (a private
+  copy of a PATH directory before the switch's bin/) shows every call after the pin lines.
+- **The temporary-file listing is a measurement in the census rows, not a FAIL inside build.sh** (part 1): other
+  processes keep writing to /tmp and the per-user temporary directory.
+- **Match patterns' variables walked as binders** (part 2): without it rule (iii) reaches SplitPass's c' only by the
+  per-table exception; 47 cells, each mapped like its quantified sibling; several rule (iii) axes share one run relation's
+  application; ONE toy family (`Rpo out k`) covers all 13 cases, its big_switch dispatch at pc 3; J8 rather than mapping
+  the J8a cells onto rows (a J8a weakening refused only by DecisionSplit_eq's and DecisionSplitV_eq's pins); some AI0c.v
+  comment blocks re-wrapped up to 124 characters to keep its line numbers; build.sh grew by 5 comment lines at the dout
+  LIMIT (part 2).
+- **The fix part** beyond the design checks' suggested fixes: B R22D-1 fixed for every launcher (libxcselect files and #!
+  scripts), not only git; B R22D-2 beyond brace ranges and PATH (every builtin, every assignment target, the run-time
+  read-only belts); C R22D-2 disclosed, not given a new toy (J8a is a judgment of the derivation rule, among the decisions
+  settled for the owner to override). Its first commit (970e4736) said the design check's qbrace row ended `ALL OK
+  EXCEPT`; it ended FAIL, the rc file read; the fix part stopped its builds, corrected the comments, re-ran every check
+  and build and amended X once.
+- **The evidence** (brief §3): PRE stopped at the rc line for 118 p17 rows whose later code is equivalent
+  (`plants/xdiff_code.txt`); no new hard link to python3.13 (other builds re-check its link count and ctime), so pyhard
+  reads review 21's plant in place and the contrast is pycopy67, a copy; review 21's selfdel daemon isolated to its own
+  build; K06 (coq_environment.txt) unreachable on X without a plant in the switch (envtxt and envtxt_ctl refused at the
+  switch-path check instead, envtxt_ctl no longer a control); qcaseL2 and qlink refused by the protected-name guard on
+  their HOME= prefix (the BUILDS agent's qcaseL2nh and qlinknh reach the word-with-no-file check); the COQ PLANTS agent
+  copied X with the fix part's reader and added the design check's five Coq plants and Cell0, Cell1; the BUILDS agent
+  added nine rows; FRESH stubbed two v20p1 contrasts' git commands (the rule against git in a plant clone without its
+  guards).
+- **This part** (brief §4): NOTE.md alone changed, committed in the worktree itself; the final builds' logs differ from
+  X's in the derived varying line classes, in NOTE.md's manifest line and in the two lines that print the manifest's
+  digest, a function of that line (§7's version 22 block and this part's report).
+
+**Other changes in version 22.**
+- **AI0c.v.** Comments only [M: identical tokens, `~/.cache/lp-ai0c/v22/note/hdr/stmt_unchanged.txt`; its 4772 lines]: the
+  header's version 22 block (l.7-10); the Legality comment's "no int32 operation" (l.710; R21P-3); dout (e)'s D3 (l.1191-1194;
+  R21P-2); dout (f) (ii)'s transcript LIMIT (l.1352-1376; R21K-2); LTwinsHalt's comment (l.4020-4022) and DecisionSplit's
+  (l.4186-4189; R21K-1); some blocks re-wrapped in as many lines (part 2).
+- **Proofs.v, Holes.v, Split.v, Toy.v.** The version line of each header, in as many lines (part 2).
+- **Sentinels.v.** The header (version 22's paragraphs l.5-26, the derivation rule l.85-158, the derived tables l.159-526,
+  the J8 judgments l.515-523, THE NO SENTINEL ROWS l.524-526; parts 2 and fix); §O (o) (l.16186-16664, part 2).
+- **Check.v and its manifests** [M: `~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`, X's]: 1290 bindings
+  (1258 in version 21), 61 of them eliminators; 707 definitional equations (687); 1997 statements elaborated
+  alone (1945), 1978 Props and 19 Types; 768 pinned names in Check.defs (748); 1290 heads in Check.heads;
+  the pin graph 768 pins, 2347 edges, no cycle, 31 aliases. Generated by `~/.cache/lp-ai0c/v22/coq/gen/` (part 2:
+  52 items, 20 pins and 32 heads); the header's version 22 paragraph (l.163-168); the tail l.24294-25367 (part 2).
+- **build.sh.** Part 1: the TRUSTED paragraph (l.205-256), the check table's rule 1-3 text (l.259-466: K03, K05, K07, K17,
+  K19 extended, K23-K25 new), the lookup inventory's L1, L12, L13, L18 extended and L19-L21 new (l.500-604), version 22's
+  block (l.633-649), the transformation table (l.660-702), HOME by zsh (l.806-811), the pin stage (l.883-1051), TMPPREFIX
+  and TMPDIR (l.1122-1125), the token check's rule 3 block, the tool lines against the pinned word list (l.2079-2096), the
+  psatz belts (l.3053-3056, l.3308), mutants.sh given pins.txt (l.4250), the end re-check (l.4267-4271). Part 2: the dout
+  LIMIT line's comment (l.2994-2998). The fix part: its block (l.650-659), K26 and L22 (l.458-466, l.605-615), the launcher
+  test (l.932, l.963-982), PATH and path read-only (l.1009-1012), TMPPREFIX read-only (l.1123), the transformation table's
+  fix-part block and what the check still does not see (l.703-740), the token check's derived sets and checks (l.1394-1401,
+  l.1797-1851, l.1995-2045).
+- **gen_loop_table.py.** Its docstring's version 22 paragraph (l.39-42; part 1), no code change.
+- **mutants/mutants.sh.** The version 22 comment (l.62-70), the pinned table as its third argument (l.80, l.85-86), its
+  nine names checked against it and zsh's command table pinned (l.89-99), TMPPREFIX (l.103), PATH no longer prepended
+  (part 1).
+- **twin/'s files, h2.sha256, options.allow, oracle_excerpt.py, LoopTable.v.** Unchanged.
+
 ## 3. Map: each definition to its section of AI-scoping.md
 
 | `AI0c.v` (§) | definitions | AI-scoping.md |
@@ -5052,8 +5338,8 @@ Their meaning trusts the following:
   every engine, and under it every configuration looks alike (`Toy.v`). So the meaning of
   these claims rests on AI-7's step* being pdfTeX's program, statement by statement.
 
-**What PASS and KILL mean, and what that trusts** (version 21, over versions 20's, 19's, 18's, 17's, 16's, 15's and 14's;
-review 20, R20K-1..3, R20P-1..3; version 21's design check of its part 2, C R21D-1..6; review 19, R19K-1, R19P-1, R19P-2; version 20's design check of its part 2, C R20D-1..8; review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; version 19's design check of its part 2, C R19D-1..5; review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-3; review 18's design checks; review 16, R16K-1, R16P-1, R16T-1, R16C-1 = R16K-2, R16T-2, R16T-3; review 17's design checks;
+**What PASS and KILL mean, and what that trusts** (version 22, over versions 21's, 20's, 19's, 18's, 17's, 16's, 15's and 14's;
+review 21, R21K-1..3, R21P-1..3; version 22's design check of its part 2, C R22D-1..4; review 20, R20K-1..3, R20P-1..3; version 21's design check of its part 2, C R21D-1..6; review 19, R19K-1, R19P-1, R19P-2; version 20's design check of its part 2, C R20D-1..8; review 18, R18C-6, R18C-7, R18K-1, R18P-1, R18P-2; version 19's design check of its part 2, C R19D-1..5; review 17, R17C-1 = R17K-1 = R17P-5, R17C-2, R17K-3; review 18's design checks; review 16, R16K-1, R16P-1, R16T-1, R16C-1 = R16K-2, R16T-2, R16T-3; review 17's design checks;
 review 15, R15K-1, R15P-1, R15P-2, R15C-1, R15P-3, R15T-2; review 14, R14P-1, R14P-2, R14K-1, R14K-2,
 R14P-3, R14P-4, R14K-5; review 13, R13P-1, R13T-2, R13P-2, R13P-3, R13K-1; brief §1, §2). Since
 version 15 `dout` is defined by decision, and what is trusted of it is four pieces of its prose
@@ -5181,7 +5467,14 @@ record.
   of an outcome whose graded verdict fails (B22v), and §O (n)'s `lpn_split` CapErrO's None case made True (C12), each
   statement false under its plant [M: `~/.cache/lp-ai0c/v21/coq/plants/summary21.txt`,
   `~/.cache/lp-ai0c/v21/fix/coq/plants/summaryfix.txt`; on X `~/.cache/lp-ai0c/v21/evidence/coqplants/summary.txt`];
-  without a sentinel, the derived table's rows B20b, B21b, B21c and C4b (§5's tables).
+  without a sentinel, the derived table's rows B20b, B21b, B21c and C4b (§5's tables). Since version 22 (review 21, R21K-1;
+  the derived table (B), rule (iii) applied at every configuration a run relation binds): §O (o)'s `po_no_split` (the path
+  to the split call and the earlier passes' paths pass one configuration of every observation field's every case, pb
+  Some true first, at new_graf's build_page, pdftex.web l.29937) refuses NoCapOut asked only where no page builder entry
+  lies on the path to the split call (review 21's DSP and DSPV, plant PP), or only where the earlier pass's path, or the
+  path of the pass before it, passes none (PE, PE2), and the design check of part 2's five plants, each statement false
+  under its plant [M: `~/.cache/lp-ai0c/v22/coq/plants/summary22.txt`; on X `~/.cache/lp-ai0c/v22/evidence/coqplants/summary.txt`];
+  without a sentinel, the derived table's rows B20b, B21b, B21c, B25 and C4b, and J8's cells, no axis (§5's tables).
 - **Trusted since version 17: dstuck, the class (ii) mechanism; checked by Coq: what it does**
   (AI0c.v §3, Resumable's `dstuck` and its prose; §10c `LTwinsHalt`; §10e `ChosenSub`; Proofs.v
   `no_pass_of_dstuck`, `ltwins_halt_mono`; Sentinels.v §L's `ct_dstuck`, §Q; review 16's R16P-1;
@@ -5225,7 +5518,10 @@ record.
   (review 20's wjk); §R (j)'s `pv_no_pass` (a later pass starting from files only a pdfTeX_L earlier pass writes) is
   the provenance's sentinel, review 20's wprov being refused by statement types at every use of LTwinsHalt and its
   weakened statement proved false definitionally [M: `~/.cache/lp-ai0c/v21/coq/plants/summary21.txt`,
-  `probes/WprovProbe21.v`]. Without a sentinel, the derived table's rows A5, A9, A12, A21 and A22 (§5's tables).
+  `probes/WprovProbe21.v`]. Without a sentinel, the derived table's rows A5, A9, A12, A21 and A22 (§5's tables). Version 22
+  (review 21, R21K-1, R21P-1): rule (iii) adds an earlier pass's path, A23, NO SENTINEL (the weakening reads O through
+  LPass, and LTwinsHalt takes no O: refused by arity, as A20 and A21); A6's cells 0 and 1 are plants on X (Cell0, Cell1),
+  semantic at `no_pass_of_dstuck` [M: COQ PLANTS]; J8a's cells (an earlier pass's pdf and err) judged no axis.
   TRUSTED, prose that nothing checks against AI-7, as `dout` is: WHICH dictated runs are Stuck on
   realistic material (class (ii), making the call `dstuck`) and which only on an ABSURD layout
   (class (i), one line, box, page or insertion box past 2^31 sp, which keeps "no outcome" and
@@ -5240,7 +5536,7 @@ record.
 - **Checked by build.sh since version 17: what Coq reads, as Coq reads it** (review 16, R16T-1,
   R16T-2, R16T-3; brief §3, §4). CapErr's bytes as Coq values (stage 3b, above); every check that
   reads Coq source reads decl.pl's comment-blanked text or Coq's values, or is said safe with why (THE
-  SWEEP, build.sh l.2396-2421: caps.pl, errcite.pl's anchors, the primitive whitelist and mutants.sh's
+  SWEEP, build.sh l.3098-3123: caps.pl, errcite.pl's anchors, the primitive whitelist and mutants.sh's
   four reads converted; the belts, decl.pl, the option scan, checkv.pl, the generated files and
   LoopTable.v's `Example` line safe), so version 11's LIMIT row L_stdlib_whitelist, a comment line
   "Primitive <axiom>" whitelisting an axiom, is now refused at the audit; a citation range counts for
@@ -5287,7 +5583,7 @@ record.
     left out): 28 layout and 8 input-side routines [M: twin/errs.txt; the build's `ok errors:`
     line]. In every copy its first line must name pdftex.web's pinned sha256 and its three set
     lines must be G.roots'; where pdftex.web is found it must be precision_check.py's output byte
-    for byte (build.sh l.1992-2007, l.2234-2261). Among them: vert_break (error l.27703, the infinite-shrink
+    for byte (build.sh l.2683-2698, l.2925-2952). Among them: vert_break (error l.27703, the infinite-shrink
     error), finite_shrink (l.24472), new_character (char_warning, l.13566), read_font_info (error
     l.13143, l.13236; pdf_error l.13353), pdf_error (succumb, l.15637), auto_expand_font
     (overflow l.17419, l.17446), and the pdf_error sites review 13 listed.
@@ -5299,7 +5595,7 @@ record.
     unbalanced-braces.ch fatal errors (@x l.38, l.75). Found by mapping every change-file block
     that adds such a call to the closure's lines (scratch `~/.cache/lp-ai0c/v14/p3/errs/chmap.py`),
     then read: three candidates were not sites. Nothing checks it; the gscan change-file LIMIT
-    line names it (build.sh l.2271), and its sha256 line shows a change (plant row V14_errs_ch,
+    line names it (build.sh l.2962), and its sha256 line shows a change (plant row V14_errs_ch,
     SHA).
 - **Checked by Coq** (AI0c.v §4, §7-§9, §10b, §10c; Proofs.v):
   - the branching class: a `Branches` case is sound where ONE branch describes the run
@@ -5347,7 +5643,7 @@ definitions for its own step* (AI0c.v §3: "The toys' outcomes are instances of 
 relation for their own step*"), so a sentinel shows that a STATEMENT discriminates, not that
 pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence review 13 measured
 (vs1/vs0, fn1/fn0, hy1/hy0, t0/t1, rg0/rg1, ce0/ce1).
-- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5582): the
+- **One toy family with distinct calls and returns** (Sentinels.v §L, `CToys`, l.5697): the
   body start (pc 1, a dispatch point), a decision CALL (pc 2, `dcall` DLine) whose own decision
   returns or halts inside the span, its RETURN (pc 3, `dret` DLine), build_page's entry (pc 4);
   `dout` at the call gives the returns and halts the toy's parameters allow; the call and its
@@ -5359,44 +5655,44 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
 - **What each sentinel refuses, with its weakening** (Sentinels.v; the plant rows that refuse
   each weakening at its sentinel are in §7's discrimination table):
   - §L (a), HaltSpan.v's shape (R13P-1): pdfTeX's own decision halts in the span, another legal
-    one returns and compiles: `hl_split_a` (l.6250), `hl_kill` (l.6282), `hl_no_pass` (l.6344).
-    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.6389), version
+    one returns and compiles: `hl_split_a` (l.6365), `hl_kill` (l.6397), `hl_no_pass` (l.6459).
+    Weakening, jumps only from returns (version 13's `LStep13`): `hl_pass13` (l.6504), version
     13's PASS over the kernel that folds inside the span exactly to the halt. Weakening,
-    CallsCovered dropped: `hl_weak` (l.6355).
+    CallsCovered dropped: `hl_weak` (l.6470).
   - §L (b), t0/t1's shape (R13T-2): pdfTeX's own decision returns and compiles, another halts:
-    `hl_split_b` (l.6218) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
+    `hl_split_b` (l.6333) and the same KILL; weakening, DHalt dropped (and version 13's pdfTeX_L):
     the same kernel decides d0 READY and `hl_pass13` holds although a legal layout fails. There
-    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.6319): version
+    (LReached, eq) is admissible and the KILL still fires (`hl_kill_under_eq`, l.6434): version
     13's `kill_never_under_eqL` has no version 14 form (§1.7).
-  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.6434); weakening, DecCall out of
+  - §L (c), the forced fold at a call: `hl_cross_not_sound` (l.6549); weakening, DecCall out of
     SegEnd.
-  - The generic refutations (l.6454-6600), for every World, Layout and Resumable: under version
+  - The generic refutations (l.6569-6715), for every World, Layout and Resumable: under version
     13's class a call with one return that halts at once and one that reaches a page builder
-    entry makes every treatment Outside (`nb_outside_gen`, l.6462); a jump-reached return whose
-    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6545) and breaks
-    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6583).
-  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6791), `cm_no_kill_v` (l.6801), `cm_outside`
-    (l.6804), `cm_gray` (l.6811), `cm_no_split_v` (l.6779); weakening, the strengths conflated.
-  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.7056,
-    `rg2_pass` l.7267, a Branches case at the return); weakening, the class back to one-segment
-    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.7069, `rg2_outside13`
-    l.7280, through `nb_outside_gen`) and the KILL without its split conjunct holds
-    (`rg_kill_without_split13` l.7083) where no DecisionSplit does (`rg_no_split` l.7044); and
-    the pass meaning sentinel (`rg2_meaning` l.7302, §D's `reloc_meaning` ported).
+    entry makes every treatment Outside (`nb_outside_gen`, l.6577); a jump-reached return whose
+    run never halts makes every treatment Outside (`stuck_outside_gen`, l.6660) and breaks
+    LTwinsHalt for every kernel that decides the document (`twins_halt_fails_gen`, l.6698).
+  - §M (R13K-2), ce0/ce1's shape: `cm_kill` (l.6906), `cm_no_kill_v` (l.6916), `cm_outside`
+    (l.6919), `cm_gray` (l.6926), `cm_no_split_v` (l.6894); weakening, the strengths conflated.
+  - §H (d) (R13K-1), RG.v and RG2.v ported: version 14's class decides (`rg_pass` l.7171,
+    `rg2_pass` l.7382, a Branches case at the return); weakening, the class back to one-segment
+    ends (`CacheNoBranches`): every treatment Outside (`rg_outside13` l.7184, `rg2_outside13`
+    l.7395, through `nb_outside_gen`) and the KILL without its split conjunct holds
+    (`rg_kill_without_split13` l.7198) where no DecisionSplit does (`rg_no_split` l.7159); and
+    the pass meaning sentinel (`rg2_meaning` l.7417, §D's `reloc_meaning` ported).
   - §A, ported (R13C-1): a Stuck return reached by the jump on d0's first pass refutes every PASS
-    through LTwinsHalt (`sa_twins_halt_fails` l.7474, `sa_no_pass` l.7491) and through
-    CallsCovered (`sa_outside` l.7482); weakening, review 13's lt2 with CallsCovered dropped:
-    `sa_weak` (l.7502). On the same d0 the KILL without its split conjunct holds while no
-    DecisionSplit does (`sa_kill_without_split` l.7577, `sa_no_split` l.7569): the split
+    through LTwinsHalt (`sa_twins_halt_fails` l.7589, `sa_no_pass` l.7606) and through
+    CallsCovered (`sa_outside` l.7597); weakening, review 13's lt2 with CallsCovered dropped:
+    `sa_weak` (l.7617). On the same d0 the KILL without its split conjunct holds while no
+    DecisionSplit does (`sa_kill_without_split` l.7692, `sa_no_split` l.7684): the split
     conjunct's sentinel under version 14's own class.
   - §K, ported (`DecAfterBody` at calls, review 13's dab): a call before the body start, under
     version 13's `DecAfterBody13` a treatment deciding d0 for which `pass_meaning` fails
-    (`k14_weak` l.7965, `k14_meaning_fails` l.7989, `k14_split` l.7948, `k14_kill` l.7997).
-  - §B, §C and §F under version 14's statements (l.7594-7758: `two_pass_refuted14`,
+    (`k14_weak` l.8080, `k14_meaning_fails` l.8104, `k14_split` l.8063, `k14_kill` l.8112).
+  - §B, §C and §F under version 14's statements (l.7709-7873: `two_pass_refuted14`,
     `only_every_pass_fails14`, `kill68_refuted14`, `kill68_not_admissible14`, `kill68_no_split14`,
     `wide_refuted14`, `wide_rest14`) and Split.v's toy (Split.v l.584-719).
 - **Version 15's sentinels** (part 2; review 14, R14C-1, R14C-2, R14K-4; Sentinels.v §H (c)
-  ported, l.8007-8250, §N, l.8251-8566), on the same call family and resting on the same kind of
+  ported, l.8122-8365, §N, l.8366-8681), on the same call family and resting on the same kind of
   instances: §H (c) ported is R12K-1's one-segment EndsAlt shape under version 14's statements
   (Krc14: `rc14_no_split`, `rc14_no_kill`, `krc14_treatment`, `rc14_pass`); §N (a) `ChosenSub`'s
   instance (`ct_chosen_sub`, every toy's `dout` ignoring the legality); (b) Lkc, whose returns
@@ -5408,7 +5704,7 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   (`hv_vacuous`). They show that a STATEMENT discriminates (each weakening's measured catch, §7);
   what pdfTeX's `dout` holds is the prose's.
 - **Version 16's sentinels** (parts 1-3; review 15, R15K-1, R15K-2, R15K-3; review 16, R16S-1, R16S-2,
-  R16S-4; brief §1 (b), §6, §9; Sentinels.v §O, l.8568-9416, §P, l.10009-10503), on §L's call family
+  R16S-4; brief §1 (b), §6, §9; Sentinels.v §O, l.8683-9531, §P, l.10124-10618), on §L's call family
   and resting on the same kind of instances: §O, §L's toy under Ocap, whose failing halts carry a
   main-memory overflow's message line, a split at the verdict strength in every conjunct but the
   capacity one in both directions (`cap_pair_a`, own4370's shape, and `cap_pair_b`), so no split
@@ -5429,8 +5725,8 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   the constructed .tex evidence: review 15's own4370/tol200_4370 and ao70/al70, review 16's mp/ and
   own4370nl pairs.
 - **Version 17's sentinels** (parts 1-2; review 16, R16K-1, R16P-1, R16C-1 = R16K-2; review 17's
-  design checks, R17SP-2; brief §1, §2, §4; Sentinels.v §O (c) l.8943-9018, §O (e) l.9417-9631, §O (f)
-  l.9632-9852, §Q l.10507-10577), on §L's call family and resting on the same kind of instances: §O (e),
+  design checks, R17SP-2; brief §1, §2, §4; Sentinels.v §O (c) l.9058-9133, §O (e) l.9532-9746, §O (f)
+  l.9747-9967, §Q l.10622-10692), on §L's call family and resting on the same kind of instances: §O (e),
   review 16's LP.v ported, §L's toy under Ocap2 whose layout B's CONFIRMING pass, pdfTeX's own from the
   files its rc 0 pass 1 wrote, overflows main memory, a DecisionSplit and a DecisionSplitV
   (`lp_split`) and a KILL at both strengths with the pinned kernel `Klp` reading the pass's input
@@ -5446,89 +5742,161 @@ pdfTeX has such a document; that pdfTeX does is the constructed .tex evidence re
   `~/.cache/lp-ai0c/v17/p6/probes/results.txt`]. That pdfTeX has such documents is the constructed .tex
   evidence: review 16's lp_own/lp_fire and cs_*, and §O (f)'s rty_own/rty_fire, a real document since
   version 17's part 3 (`~/.cache/lp-ai0c/v17/p6/repro/cases17.md`).
-- **Versions 18's to 21's sentinels** (§1.7's version 18 to 21 bullets; review 17, R17C-1; review 18, R18C-6, R18K-1;
-  review 19, R19K-1, R19P-1; review 20, R20K-1..3, R20P-1..3; the design checks of versions 19's to 21's parts): §R (a)-(j),
-  the dstuck conjunct's pass, path, number of jumps, legality, decision kind, own outcome, the kind of a jump's call and a
-  later pass's provenance; §O (c)'s measured lines with their context and line; §O (g)-(n), the ao70 direction, a
-  decision call and every event before the overflow, the direction, the split's pass, a split call reached only
-  through a jump, a compiling grade and CapErrO's None case. Each refuses its weakening at a statement the weakening
-  makes false, shown by a probe compiled on the plant with primitive assumptions only and failing on the unplanted
-  tree, or by a definitional probe where the weakening names a definition LTwinsHalt's arguments do not reach; on
-  X every plant's layered compile and probe were re-run, no catcher lost against version 20 [M:
-  `~/.cache/lp-ai0c/v21/evidence/coqplants/summary.txt`]. The derived tables below list every cell of three trusted
-  predicates, by the derivation rule, with the sentinel of each, or NO SENTINEL and why; table (D) is kept, not derived.
+- **Versions 18's to 22's sentinels** (§1.7's version 18 to 22 bullets; review 17, R17C-1; review 18, R18C-6, R18K-1;
+  review 19, R19K-1, R19P-1; review 20, R20K-1..3, R20P-1..3; review 21, R21K-1; the design checks of versions 19's to
+  22's parts): §R (a)-(j), the dstuck conjunct's pass, path, number of jumps, legality, decision kind, own outcome, the kind
+  of a jump's call and a later pass's provenance; §O (c)'s measured lines with their context and line; §O (g)-(o), the
+  ao70 direction, a decision call and every event before the overflow, the direction, the split's pass, a split call
+  reached only through a jump, a compiling grade, CapErrO's None case, and every event on the path to the split call and
+  on the earlier passes' paths. Each refuses its weakening at a statement the weakening makes false, shown by a probe
+  compiled on the plant with primitive assumptions only and failing on the unplanted tree, or by a definitional probe
+  where the weakening names a definition LTwinsHalt's arguments do not reach; on X every plant's layered compile and probe
+  were re-run, no catcher lost against version 21 [M: `~/.cache/lp-ai0c/v22/evidence/coqplants/summary.txt`]. The derived
+  tables below list every cell of three trusted predicates, by the derivation rule, with the sentinel of each, or NO
+  SENTINEL and why, or the rule's judgment J8; table (D) is kept, not derived.
 - **What Coq does NOT check here.** That pdfTeX's `dout` has outcomes of these shapes is the
   trusted prose (AI0c.v §3) and reviews 13's to 16's measurements; the toys' dispatch, lev,
   scan and pb readers are their own.
 
-**The dimension tables, derived** (version 21; brief §0.3, §2; part 2, and the fix part after the design check of part 2,
-C R21D-1..6) [M: the tables are `~/.cache/lp-ai0c/v21/note/tables/tables.rerun.txt`, this part's re-run of the fix part's
-`~/.cache/lp-ai0c/v21/fix/coq/gen/tablesfix.py txt` on its `derive/out/cells.tsv`, whose `coq` rendering is X's Sentinels.v
-header (l.116-411) verbatim (`tables/verify_tables.txt`); the fix part's saved `fix/coq/tables.txt` predates its last text
-of row B20 (B20k), so it is not used; each row as it is]. Versions 17 to 20 each met a new dimension of a trusted
-predicate that no sentinel refused; version 20 listed the dimensions (an enumeration, which review 20 found three and
-then six more of); version 21 DERIVES them, by the rule below, from the predicates' and the headline theorems' binders as
-coqc prints them, so a reviewer can re-derive the list. THE DERIVATION RULE, verbatim from Sentinels.v's header
-(l.62-103):
+**The dimension tables, derived** (version 22; brief §0 rule 4, §2.1; review 21, R21K-1, R21P-1 LOW; part 2, and the
+fix part after the design check of part 2, C R22D-1, C R22D-2, C R22D-4) [M: the tables are
+`~/.cache/lp-ai0c/v22/note/tables/tables.rerun.txt`, this part's re-run of the fix part's
+`~/.cache/lp-ai0c/v22/fix/coq/gen/tables22fix.py txt` on its `derive/out/cells.tsv`, byte for byte part 2's
+`~/.cache/lp-ai0c/v22/coq/tables.txt` (which the fix part regenerated), and whose `coq` rendering is X's Sentinels.v header
+(l.171-526) verbatim (`tables/verify_tables.txt`); each row as it is]. Version 21 DERIVED the tables from the predicates'
+and the headline theorems' binders as coqc prints them; review 21 found the rule applied unevenly (R21K-1: rule (iii) was
+applied once per table, by hand, so table (B) had no axis for the path LReach takes to the split call, and review 21's
+PathProbe.v weakened DecisionSplit along it with every sentinel true) and a hand judgment the rule did not state
+(R21P-1: 69 of the 527 cells went to NOAXIS, so version 21's "every cell is mapped onto a row" sentences, Sentinels.v
+l.38, l.98 and NOTE.md's, over-claimed). Version 22 applies rule (iii) BY THE SAME CODE at every configuration a run
+relation binds, walks match patterns' variables as binders, and states the NOAXIS judgment as the rule's J8. THE
+DERIVATION RULE, verbatim from Sentinels.v's header (l.85-158):
 
-    THE DERIVATION RULE (version 21, fix part: stated here in full, so that a reviewer can re-derive the cells; the
-    design check of part 2's C R21D-3 found it only in a scratch script, its depth stated three ways). The script is
-    ~/.cache/lp-ai0c/v21/fix/coq/derive/derive.py (part 2's, which now prints every skip: derive/out/skips.tsv, 211
-    rows; cells.tsv, 527 cells, byte for byte part 2's). (1) PREDICATES AND TERMS: (A) LTwinsHalt's dstuck conjunct,
-    read in LTwinsHalt and ai0c_pass_stmt and in the statements of no_pass_of_dstuck, kpass_of_lruns and
-    ltwins_halt_mono, its halting conjunct Halts R c dropped from every term; (B) NoCapOut o /\ NoCapOut o', read in
-    DecisionSplit, DecisionSplitV, NoCapOut, SplitPass and ai0c_kill_stmt and in the statements of
-    kill_of_decision_split, split_runs, nocap_graded_confirm, decision_split_of_v and decision_split_mono; (C) CapErr,
-    read in CapErr, CapErrO and NoCapOut and in nocap_graded_confirm's statement; every definition as coqc prints it
-    (Print), every statement as coqc checks it (Check), nothing read from the sources. (2) AXES: every binder (forall,
-    exists, fun) of every term, but a SETTING binder (its type Engine, Observation, World, Layout, Resumable, Kernel or
-    Doc, a list of witnesses or members, Prop, Type, or any function type: Inv, same_obs, P, Q), which a headline
-    theorem quantifies over and a sentinel instantiates. (3) CASES of a binder: (i) of an inductive type (Legality,
-    DKind, PassRole, DOut, LevelEvent, LevelView, Verdict, PassOut, option, list, nat, bool, StepRes, ErrInfo, prod,
-    as Printed), its constructors, with one more level for a constructor whose one argument is of an inductive type
-    (RLoop O, RLoop (S _)); a record that is not a setting type, its fields; a byte string (list Z), nil and cons, and
-    in In nm cap_names one case per name; (ii) of an abstract type (conf R, fsnap, state, Z ...), the cases of each
-    relation it is a DIRECT argument of, at a position whose declared type is not a setting type: an inductive
-    relation's constructors, a definition's top-level match branches, or its top-level disjuncts, one case otherwise;
-    the relations entered are those Printed (LReach, LStep, LRunsAs, LLoopPass, LPass, LEnds, KPass, COut, OwnOut,
-    doutD, GradedOut, GradedIn, HaltsBefore, Until, CapErrO, NoCapOut, SplitPass, ChosenSub, Reach, clos_refl_trans,
-    LoopAfter, In, Halts, LProtocol, LoopRel, Treatment, ObsAdmissible, and Resumable's fields), never an argument of
-    Some, PO, DRet, DHalt, start, pass_io, mkSC, po_err, er_msg or io_fs; DEPTH: a term's own binders are at depth 1, a
-    case's binders at its binder's depth + 1 (+ 2 inside a step relation), and a binder's relation has its cases LISTED
-    at every depth and ENTERED only at depth 1, 2 or 3 (so at most three relations are entered on one path, a fourth's
-    cases listed), the same binder re-entered in a case's body only at depth 1 or 2, no relation twice on one path; a run
-    relation (clos_refl_trans, HaltsBefore, Until, Reach, LoopRel, LoopAfter, NthAfter) is listed and not entered, and
-    where clos_refl_trans closes a step relation of two disjuncts the number of second-disjunct (jump) steps is read,
-    0, 1, n > 1; (iii) for a configuration on a run (the path LReach takes to c; the run HaltsBefore takes from a
-    return) each observation field of Resumable (a field conf -> option T: dispatch, lev, scan, pb, dret, dcall),
-    crossed with T's cases; (iv) JUDGMENTS where no type gives the cases (derive_review.txt, J1-J7): dstuck's cases
-    are dcall's, by its prose; step's results are not cells; dout's cases are the outcome forms. (4) SKIPS: every
-    binder or relation the rule declines prints a line (SKIP-NOTPRINTED a relation outside the Print list: Resumable's
-    ob_* projections, KeepsCall, the kernel's fields k_a0 and k_gamma_files, SNext; SKIP-DEPTH a relation four deep;
-    SKIP-REENTRY a binder not re-entered at depth 3; SKIP-HEAD an argument of the constructors above; SKIP-SETTING a
-    case's setting binder). (5) A CELL is (axis, case); its weakening asks the conjunct everywhere but at that case,
-    and its sentinel is a toy at which the conjunct is needed only at that case. Every cell is mapped onto a row
-    below (~/.cache/lp-ai0c/v21/fix/coq/gen/tablesfix.py map, exit 0: no cell unmapped, no rule unused, no row of (A),
-    (B) or (C) unmapped but A1 and B1, the conjunct dropped whole, and the rows marked beyond the derivation). The claim
-    is CLOSED RELATIVE TO THIS RULE: a weakening outside it (a cut inside a cell, a cross of two cells, a skipped
-    binder) is refused by the predicate's Check.v pin and by proof shapes, and no Proofs.v statement is shown false by
-    it [M: the design check's SCANT, nocapprovR].
+    THE DERIVATION RULE (version 22: as version 21's fix part stated it, with rule (iii) applied at every configuration
+    a run relation binds, match patterns' variables walked, and the judgment J8 stated; review 21's R21K-1, R21P-1).
+    The script is ~/.cache/lp-ai0c/v22/coq/derive/derive.py (out/: cells.tsv 825 cells, relbound.tsv, skips.tsv,
+    derivation.txt with its SELF-TEST); version 22, fix part: ~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py, its cells.tsv
+    and relbound.tsv equal to part 2's, its skips.tsv with the 20 SKIP-TWICE lines (257), its self-test with the COVERAGE. (1) PREDICATES AND TERMS: (A) LTwinsHalt's dstuck conjunct, read in LTwinsHalt
+    and ai0c_pass_stmt and in the statements of no_pass_of_dstuck, kpass_of_lruns and ltwins_halt_mono, its halting
+    conjunct Halts R c dropped from every term; (B) NoCapOut o /\ NoCapOut o', read in DecisionSplit, DecisionSplitV,
+    NoCapOut, SplitPass and ai0c_kill_stmt and in the statements of kill_of_decision_split, split_runs,
+    nocap_graded_confirm, decision_split_of_v and decision_split_mono; (C) CapErr, read in CapErr, CapErrO and NoCapOut
+    and in nocap_graded_confirm's statement; every definition as coqc prints it (Print), every statement as coqc
+    checks it (Check), nothing read from the sources. (2) AXES: every binder of every term (forall, exists, fun, and,
+    version 22, a match pattern's variables, typed by the constructor's declared argument types), but a SETTING binder
+    (its type Engine, Observation, World, Layout, Resumable, Kernel or Doc, a list of witnesses or members, Prop,
+    Type, or any function type: Inv, same_obs, P, Q), which a headline theorem quantifies over and a sentinel
+    instantiates. (3) CASES of a binder: (i) of an inductive type (Legality, DKind, PassRole, DOut, LevelEvent,
+    LevelView, Verdict, PassOut, option, list, nat, bool, StepRes, ErrInfo, prod, as Printed), its constructors, with
+    one more level for a constructor whose one argument is of an inductive type (RLoop O, RLoop (S _)); a record that
+    is not a setting type, its fields; a byte string (list Z), nil and cons, and in In nm cap_names one case per name;
+    (ii) of an abstract type (conf R, fsnap, state, Z ...), the cases of each relation it is a DIRECT argument of, at a
+    position whose declared type is not a setting type: an inductive relation's constructors, a definition's top-level
+    match branches, or its top-level disjuncts, one case otherwise; the relations Printed are LReach, LStep, LRunsAs,
+    LLoopPass, LPass, LEnds, KPass, COut, OwnOut, doutD, GradedOut, GradedIn, HaltsBefore, Until, CapErrO, NoCapOut,
+    SplitPass, ChosenSub, Reach, clos_refl_trans, LoopAfter, In, Halts, LProtocol, LoopRel, Treatment, ObsAdmissible and
+    Resumable's fields, and a relation is ENTERED ONLY THROUGH A BINDER OF ABSTRACT TYPE that is its direct argument
+    (version 22, fix part, C R22D-1: so GradedOut and GradedIn, whose arguments d, ro, o, v and e are settings or of
+    inductive type, are Printed and never entered; their one run application is covered below), never through an
+    argument of Some, PO, DRet, DHalt, start, pass_io, mkSC, po_err, er_msg or io_fs; DEPTH: a term's own binders are at depth 1, a case's binders at its binder's depth
+    + 1 (+ 2 inside a step relation), and a binder's relation has its cases LISTED at every depth and ENTERED only at
+    depth 1, 2 or 3 (so at most three relations are entered on one path, a fourth's cases listed), the same binder
+    re-entered in a case's body only at depth 1 or 2, no relation twice on one path; a run relation (clos_refl_trans,
+    HaltsBefore, Until, Reach, LoopRel, LoopAfter, NthAfter, and every Printed relation whose one case IS an application
+    of one of them, its head, version 22, fix part, C R22D-4: LReach and LProtocol; a relation whose one case applies one
+    under its existentials, LPass, OwnOut, GradedIn or Halts, is not one) is listed and not entered, and where clos_refl_trans closes a step relation of two disjuncts the
+    number of second-disjunct (jump) steps is read, 0, 1, n > 1; (iii) for EVERY CONFIGURATION A RUN RELATION BINDS (a
+    binder of type conf R that is a direct argument of a run relation), at that binder's path and in every predicate
+    alike (version 22): each observation field of Resumable (a field conf -> option T: dispatch, lev, scan, pb, dret,
+    dcall) crossed with T's cases, one axis per field for each application of a run relation (21 applications: in (A)
+    the path to the dstuck call and every earlier pass's path, in (B) the path to the split call, every earlier
+    pass's path, pdfTeX's own run through the span and the run from a return); (iv) JUDGMENTS where no type gives the
+    cases (derive_review.txt, J1-J8): dstuck's cases are dcall's, by its prose; step's results are not cells; dout's
+    cases are the outcome forms; and J8 (version 22), a binder whose cells are listed but which is NOT AN AXIS OF THE
+    TABLE, found by the script in three cases: J8a, a binder that occurs in its case only as an argument of PO (an
+    earlier pass's pdf and err, which LPass equates to that pass's halting state's; the predicate reads an earlier pass
+    through the files it leaves and how it ends, which are axes; version 22, fix part, C R22D-2: the judgment SETS ASIDE
+    realistic cases that no sentinel refutes, an earlier pass that fails and writes a PDF, as pdfTeX in nonstopmode does
+    at an error, exit status 1 and a PDF written, and one that ends 0 and writes none: every failing halting state of
+    this file's toys has pdf false, hst 1 false 130 times and hst 2 false 14 times [M], so NoCapOut asked only after an
+    earlier pass whose pdf is false, which drops it on a retry after a failing pass that wrote a PDF, makes no sentinel
+    false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10)); J8b, the bound configuration of a run relation's
+    predicate argument (OwnOut's fun y => dret R y = Some k, k the call's kind: it ranges over that run's
+    configurations, which (iii) crosses on the run's own axis); J8c, a term an earlier table lists, read again in a
+    later one (NoCapOut and nocap_graded_confirm, (B)'s, read in (C)): its binders are the earlier table's axes.
+    (4) SKIPS: every binder or relation the rule declines prints a line (SKIP-NOTPRINTED a relation outside the Print
+    list: Resumable's ob_* projections, KeepsCall, the kernel's fields k_a0 and k_gamma_files, SNext; SKIP-TWICE, version
+    22, fix part (C R22D-4), a relation entered above on the same path, not entered again: 20, why a retry pass's earlier
+    pass has its own path as an axis and the pass before it has none, while RConfirm's two earlier passes have; SKIP-DEPTH a
+    relation four deep; SKIP-REENTRY a binder not re-entered at depth 3; SKIP-HEAD an argument of the constructors
+    above; SKIP-SETTING a case's setting binder; SKIP-PATTERN a match whose variables cannot be typed). (5) A CELL is
+    (axis, case); its weakening asks the conjunct everywhere but at that case, and its sentinel is a toy at which the
+    conjunct is needed only at that case. Every cell but those J8 judges is mapped onto a row below, and every J8 cell
+    onto its judgment (~/.cache/lp-ai0c/v22/coq/gen/tables22.py map, exit 0: 825 cells, 756 onto rows, 69 judged J8,
+    none unmapped, no rule unused, no row of (A), (B) or (C) unmapped but A1 and B1, the conjunct dropped whole, and
+    the rows marked beyond the derivation). The SELF-TEST (derive.py, exit 1 on a failure) lists every relation-bound
+    configuration binder with the run relation that binds it and the axes it got, and checks that every application
+    of a run relation to a configuration binder in a walked term has one axis per observation field with that field's
+    cases, and that no observation axis lies elsewhere; and (version 22, fix part, C R22D-1) its COVERAGE: in the 31
+    Printed definitions the tables' terms apply, transitively and through every argument (each table's dropped conjunct
+    aside), the 8 applications of a run relation to a configuration are walked at their own definition (7) or are the
+    same application as one walked (1: GradedIn's HaltsBefore R (fun _ => False) (fun _ => True) c rc st, from
+    GradedOut's DRet c', is SplitPass's DRet application from the same c' of the same o, whose axis B9 is; R's step is a
+    function, so the two runs pass the same configurations), none neither. The claim is CLOSED RELATIVE TO THIS RULE: a weakening outside
+    it (a cut inside a cell, a cross of two cells, a skipped binder, a J8 cell) is refused by the predicate's Check.v
+    pin and by proof shapes, and no Proofs.v statement is shown false by it [M: version 21's design check's SCANT,
+    nocapprovR].
 
-The derivation's run on the code-final tree [M: `~/.cache/lp-ai0c/v21/fix/coq/derive/out/run.txt`; part 2's `cells.tsv`
-byte for byte the same, on part 1's tree and on part 2's commit]: `cells: 527 {'A': 199, 'B': 295, 'C': 33} skips: 211 {'SKIP-DEPTH': 52, 'SKIP-HEAD': 54, 'SKIP-NOTPRINTED': 69, 'SKIP-REENTRY': 32, 'SKIP-SETTING': 4}`. The map onto the rows below [M: this part's
-re-run, `~/.cache/lp-ai0c/v21/note/tables/map.rerun.txt`, the same as the fix part's; its `cellmap.tsv` byte for byte the
-fix part's]: `cells 527; mapped 527; unmapped 0; NOAXIS 69; rows hit 44 of 60 (+ 13 BEYOND, 2 WHOLE, B8 table C); rules unused 0; rows no cell maps (not BEYOND or WHOLE): none`; `cells per changed row: A6 10; A8 2; A9 0; B20 24; B20b 2; B21 60; B21b 24; B21c 6; B22 26; C12 1`.
+The derivation's run on the code-final tree [M: `~/.cache/lp-ai0c/v22/fix/coq/derive/run.txt`; its `cells.tsv`, `relbound.tsv`
+and `coq_print.txt` byte for byte part 2's]:
 
-CLOSED RELATIVE TO THIS DERIVATION: every cell is a row with a sentinel and its probe (compiled on the plant with
-Coq's primitives only, failing on the tree), or NO SENTINEL with the reason. A weakening outside the derivation (a cut
-inside a cell, a cross of two cells beyond the rows marked BEYOND, a skipped binder) is refused by the predicate's
-Check.v pin (LTwinsHalt_eq, DecisionSplit_eq, DecisionSplitV_eq, NoCapOut_eq, SplitPass_eq, CapErr_eq) and by proof
-shapes; no Proofs.v statement is shown false by it [M: the design check of part 2's SCANT and nocapprovR, C R21D-4].
-(Brief §0.3 asked the NOTE to say such a weakening is refused "by the named Proofs.v theorem whose statement it makes
-false"; the fix part measured that it is not, and this NOTE says what was measured.) The rule is settled here for the
-owner to override (§6, item (10)).
+```
+cells: 825 {'A': 302, 'B': 487, 'C': 36} skips: 257 {'SKIP-DEPTH': 52, 'SKIP-HEAD': 71, 'SKIP-NOTPRINTED': 78, 'SKIP-REENTRY': 32, 'SKIP-SETTING': 4, 'SKIP-TWICE': 20}
+J8 judgments: 69 cells (J8a 48, J8b 12, J8c 9; by table A J8a 24, B J8a 24, B J8b 12, C J8c 9)
+SELF-TEST (version 22): run relations read from the Print list: HaltsBefore, LProtocol, LReach, LoopAfter, LoopRel, NthAfter, Reach, Until, clos_refl_trans
+relation-bound configuration binders (one axis per field for each application of a run relation): 21; observation fields dispatch (2), lev (2), scan (1), pb (2), dret (3), dcall (3); cells per binder 13
+  (A) LTwinsHalt: c, bound by LReach (shared by c (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) kpass_of_lruns / fs in LRunsAs / RConfirm / fs0 in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) kpass_of_lruns / fs in LRunsAs / RConfirm / fs0 in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) kpass_of_lruns / fs in LRunsAs / RLoop k / fs in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5), c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) no_pass_of_dstuck: c, bound by LReach (shared by c (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) no_pass_of_dstuck / fs in LRunsAs / RConfirm / fs0 in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) no_pass_of_dstuck / fs in LRunsAs / RConfirm / fs0 in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (A) no_pass_of_dstuck / fs in LRunsAs / RLoop k / fs in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5), c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit / c in COut / disjunct 1 / c in OwnOut / its body: c, bound by HaltsBefore (shared by c (argument 4)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit / c in COut / disjunct 1 / c in OwnOut / its body: c', bound by Until (shared by c' (argument 5), c (argument 4)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit: c, bound by LReach (shared by c (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit / fs in LRunsAs / RConfirm / fs0 in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit / fs in LRunsAs / RConfirm / fs0 in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplit / fs in LRunsAs / RLoop k / fs in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5), c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV / c in COut / disjunct 1 / c in OwnOut / its body: c, bound by HaltsBefore (shared by c (argument 4)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV / c in COut / disjunct 1 / c in OwnOut / its body: c', bound by Until (shared by c' (argument 5), c (argument 4)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV: c, bound by LReach (shared by c (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV / fs in LRunsAs / RConfirm / fs0 in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV / fs in LRunsAs / RConfirm / fs0 in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) DecisionSplitV / fs in LRunsAs / RLoop k / fs in LLoopPass / llp_next / fs in LPass / its body: c_e, bound by LReach (shared by c_e (argument 5), c_e (argument 5)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+  (B) SplitPass: c', bound by HaltsBefore (shared by c' (argument 4)): axes dispatch Some None|Some (Some _), lev Some EvPush _ _|Some EvPop _ _, scan Some _, pb Some true|Some false, dret Some DLine|Some DPage|Some DSplit, dcall Some DLine|Some DPage|Some DSplit
+COVERAGE (version 22, fix part): the Printed definitions the tables' terms apply, transitively and through every argument: 31 (LTwinsHalt, ai0c_pass_stmt, DecisionSplit, DecisionSplitV, NoCapOut, SplitPass, ai0c_kill_stmt, CapErr, CapErrO, KPass, LReach, ObsAdmissible, Treatment, In, LRunsAs, ChosenSub, COut, GradedOut, HaltsBefore, LProtocol, clos_refl_trans, LStep, LLoopPass, LPass, OwnOut, dout...
+  the same: GradedIn's HaltsBefore R (fun _ : conf R => False) (fun _ : conf R => True) _ rc st  =  the walked (B) SplitPass
+self-test: PASS (every application of a run relation to a configuration binder in a walked term has its axes; none elsewhere; every application in the definitions the tables apply is walked or the same as a walked one)
+```
 
-Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/lp-ai0c/v21/fix/coq/gen/tablesfix.py (part 2's tables21.py and the design check of part 2's findings); the same tables are Sentinels.v's header comment. (A), (B) and (C) are DERIVED: every cell of ~/.cache/lp-ai0c/v21/fix/coq/derive/out/cells.tsv (derive.py, the rule in its header and in Sentinels.v's header) is mapped onto a row (cellmap.tsv); rows marked BEYOND are outside the derivation (a cross of two axes, a widening, a cut inside a cell). (D) is not derived in this version. [M, vN: path] is a measurement on version N's tree; "this part" is version 21, part 2 (~/.cache/lp-ai0c/v21/coq/plants/summary21.txt) or, where the path is under v21/fix, the fix part (~/.cache/lp-ai0c/v21/fix/coq/plants/summaryfix.txt).
+The map onto the rows below [M: this part's re-run, `~/.cache/lp-ai0c/v22/note/tables/map.rerun.txt`, its `cellmap.rerun.tsv`
+byte for byte the fix part's `cellmap.fix.tsv`]: `cells 825; mapped onto a row 756; judged J8 69 (J8a 48, J8b 12, J8c 9); unmapped 0; rows hit 49 of 65 (+ 13 BEYOND, 2 WHOLE, B8 table C); rules unused 0; rows no cell maps (not BEYOND or WHOLE): none`; `cells per row: A2 16; A3 4; A4 22; A5 2; A6 10; A8 2; A10 6; A11 8; A12 2; A18 2; A19 18; A20 58; A21 24; A22 26; A23 78; B2 4; B3 4; B4 5; B5 10; B9 18; B10 12; B10+B12 4; B11+B13 4; B12 8; B14 12; B15 18; B16 4; B17 30; B18 12; B19 2; B20 30; B20b 2; B21 60; B21b 24; B21c 6; B22 26; B23 26; B24 52; B24b 26; B25 52; C1 2; C2 2; C3 8; C5 2; C6 2; C7 2; C8 3; C11 5; C12 1`.
+
+CLOSED RELATIVE TO THIS DERIVATION (version 22; R21P-1): every cell but those the rule's judgment J8 covers is mapped onto
+a row with a sentinel and its probe (compiled on the plant with Coq's primitives only, failing on the tree), or onto a
+row marked NO SENTINEL with the reason; the 69 J8 cells (J8a 48, J8b 12, J8c 9) are mapped onto their judgment, with its
+reason (version 21's sentences said every one of its 527 cells was mapped onto a row; 458 were, and 69 went to NOAXIS,
+the cells J8 now covers [M: part 2, `~/.cache/lp-ai0c/v22/coq/derive/derive_review.txt` D: the set of (predicate, axis,
+case) version 21's `cellmap.tsv` sent to NOAXIS, 63 unique, equals the set `cells.tsv` judges J8]). A weakening outside
+the derivation (a cut inside a cell, a cross of two cells beyond the rows marked BEYOND, a skipped binder, a J8 cell) is
+refused by the predicate's Check.v pin (LTwinsHalt_eq, DecisionSplit_eq, DecisionSplitV_eq, NoCapOut_eq, SplitPass_eq,
+CapErr_eq) and by proof shapes; no Proofs.v statement is shown false by it. J8a sets aside realistic cases no sentinel
+refutes (an earlier pass that fails and writes a PDF, or ends 0 and writes none: the design check of part 2's C R22D-2),
+an owner item (§6, item (10)). The rule is settled here for the owner to override (§6, item (10)).
+
+Version 22 (and its fix part: ~/.cache/lp-ai0c/v22/fix/coq/gen/tables22fix.py, J8a's text naming the cases it sets aside, C R22D-2): the dimension tables (brief §0.4, §2.1), from ~/.cache/lp-ai0c/v22/coq/gen/tables22.py (version 21's fix part's tablesfix.py with review 21's R21K-1 and R21P-1 answered); the same tables are Sentinels.v's header comment. (A), (B) and (C) are DERIVED: every cell of ~/.cache/lp-ai0c/v22/coq/derive/out/cells.tsv (derive.py, the rule in its header and in Sentinels.v's header) is mapped onto a row, or, where the rule's judgment J8 covers it, onto that judgment (cellmap.tsv): 825 cells, 69 of them J8 (J8a 48, J8b 12, J8c 9), every other one a row's; rows marked BEYOND are outside the derivation (a cross of two axes, a widening, a cut inside a cell). (D) is not derived in this version. [M, vN: path] is a measurement on version N's tree; "this part" is version 22, part 2 (~/.cache/lp-ai0c/v22/coq/plants/summary22.txt).
 
 *(A) LTwinsHalt's dstuck conjunct (AI0c.v §10c): ~ dstuck R lg c at every c a pdfTeX_L run of every KPass pass reaches*
 
@@ -5540,7 +5908,7 @@ Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/l
 | A3 | pass index: the confirming pass | not asked on the confirming pass (asked on the loop's passes only, LLoopPass) | §R (c) dsjl_no_pass: every pdfTeX_L pass of d1 under Rjl compiles, so its call, dstuck only on a pass with files, is reached on the confirming pass alone (§R (a)'s dl is not: a pdfTeX_L retry pass of dl reaches its call too) | [M, v20 part 2: ~/.cache/lp-ai0c/v20/coq/probes/ConfirmProbe20.v, a definitional probe: the weakening names LLoopPass, defined after LTwinsHalt] |
 | A4 | pass index: a retry pass | not asked on a retry pass (asked on the first pass and on confirming passes only, wretry); or asked only on a pass some pdfTeX_L run of which compiles (wcompile) | §R (g) dsr_no_pass, with dsr_weak, dsr_runs, dsr_first_clean, dsr_no_confirm (version 20) | [M, v20 part 2: ~/.cache/lp-ai0c/v20/coq/plants/wcompile and its probe; ~/.cache/lp-ai0c/v20/coq/probes/RetryProbe20.v, a definitional probe for wretry, which names LRunsAs] |
 | A5 | pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL about the protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~ LTwinsHalt for one kernel) is not built in this version | [I] |
-| A6 | path: the number of doutD jumps on LReach's path, 0 (pdfTeX's own steps) or exactly 1 (n > 1: A8) | asked on pdfTeX's own path only (review 17's dstown: the cells 1 and n > 1 dropped); not asked after exactly one jump (the cell 1 alone); not asked on pdfTeX's own path (the cell 0) | §R (b) dsj_no_pass, with dsj_weak, dsj_own_clean (its call reached only through exactly one jump: dstown, and the cell 1); §Q dst_no_pass and §R (a) dsl_no_pass (their calls reached by pdfTeX's own steps: the cell 0) (version 21, fix part: the cells as the design check of part 2 mapped them, its C R21D-5) | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v (dstown); the cells 1 and 0 alone: I, no plant built] |
+| A6 | path: the number of doutD jumps on LReach's path, 0 (pdfTeX's own steps) or exactly 1 (n > 1: A8) | asked on pdfTeX's own path only (review 17's dstown: the cells 1 and n > 1 dropped); not asked after exactly one jump (the cell 1 alone); not asked on pdfTeX's own path (the cell 0) | §R (b) dsj_no_pass, with dsj_weak, dsj_own_clean (its call reached only through exactly one jump: dstown, and the cell 1); §Q dst_no_pass and §R (a) dsl_no_pass (their calls reached by pdfTeX's own steps: the cell 0) (version 21, fix part: the cells as the design check of part 2 mapped them, its C R21D-5) | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/DstownProbe18.v (dstown); the cells 0 and 1 alone: M, review 21: ~/.cache/lp-ai0c/review21/passmeaning/probes/Cell0Probe.v (cell 0: the conjunct not asked where pdfTeX's own steps reach c, under which dst_no_pass's and no_pass_of_dstuck's statements are false) and Cell1Probe.v (cell 1: not asked where a path with exactly one jump reaches c; dsj_no_pass's and no_pass_of_dstuck's), definitional probes, re-run on version 22's tree: ~/.cache/lp-ai0c/v22/coq/probes/run_N1_Cell0Probe, run_N1_Cell1Probe] |
 | A7 [BEYOND] | path and pass together | asked on the first pass OR on pdfTeX's own path (review 18's wunion) | §R (c) dsjl_no_pass, with dsjl_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/WunionProbe19.v] |
 | A8 | the number of jumps: n > 1 (the cell n > 1) | asked after at most one jump (wjump1); on the first pass or after at most one jump (wfj1) (the cell n > 1 dropped) | §R (d) dsj2_no_pass, with dsj2_weak, dsj2_one_jump_clean; §R (e) dsj2la_no_pass, with dsj2la_weak | [M, v19: ~/.cache/lp-ai0c/v19/coq/probes/Jump1Probe19.v; v19 part 3: ~/.cache/lp-ai0c/v19/audit/coqplants/probes/Wfj1Probe.v] |
 | A9 [BEYOND] | the number of jumps: at most n, n > 1 fixed (a cut inside the cell n > 1) | asked after at most n jumps | NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin | [I] |
@@ -5556,7 +5924,8 @@ Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/l
 | A19 | the kind of the call the path JUMPS at (LStep's jump: dcall R c = Some k there), crossed with the kind of the dstuck call | asked only where every jump on the path is at a DLine call (review 20's wjk); or at any other set of (jump kind, call kind) pairs | §R (i) dsjm_no_pass, for every kind kj of the jump's call and every kind ks of the dstuck call (Rjm kj ks; §R (h)'s Rjk k is Rjm DLine k), with dsjm_weak, dsjm_jump_kind, dsjm_kind, dsjm_own_clean (version 21, part 2) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/wjk and its probe ~/.cache/lp-ai0c/v21/coq/probes/WjkProbe21.v] |
 | A20 | the provenance of a later pass's files: pdfTeX's own earlier passes, or only a pdfTeX_L earlier pass (LLoopPass's llp_next and RConfirm's LPass, whose run is an LReach path) | asked only on passes pdfTeX's own protocol runs (RunsAs; review 20's wprov) | §R (j) pv_no_pass (Rjp k: pdfTeX's own protocol of d1 never starts a pass from a file, pv_runsas; a pdfTeX_L protocol run's confirming pass starts from [aux1], pv_runs, and reaches the dstuck call by pdfTeX's own steps, pv_reach), with pv_clean, dsjp_weak (version 21, part 2); pv_no_pass carries no discrimination of its own beyond Proofs.v's no_pass_of_dstuck (its proof is one application of it): the weakening names RunsAs, which reads E and O, so it changes LTwinsHalt's arguments and a plant is refused by statement types at every use (Proofs.v no_pass_of_dstuck and ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v twins_halt_fails_gen and the sa_ sentinels, the LTwinsHalt_eq pin), not semantically (version 21, fix part: the design check's C R21D-6) | [M, this part: ~/.cache/lp-ai0c/v21/coq/probes/WprovProbe21.v, a definitional probe; the design check's ~/.cache/lp-ai0c/v21/dcheck/coq/plants/wprov/layers.txt, review 20's wprov on this tree: refused by arity] |
 | A21 | how the earlier pass ends: at pdfTeX's own halt or at a doutD halt (LEnds' two disjuncts) | asked only on passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO SENTINEL, not built in this version: §R (j)'s earlier pass ends at pdfTeX's own halt after a jump, and no toy's doutD halt writes a file (rg_halt is False); one whose dhalt_ok writes [aux1] needs a kernel whose case at the call covers that halt (CallsCovered) and is buildable but not built; the weakening needs O, through LPass, to name the earlier pass, so, like A20's, it changes LTwinsHalt's arguments and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 21, fix part: C R21D-6) | [I] |
-| A22 | an event on the path to the call (Resumable's observation fields: dispatch, lev, scan, pb, dret, dcall, each case) | not asked where the path passes an event of a given kind | for dispatch's big_switch point and for dret and dcall of every kind: every sentinel's path passes the body start's dispatch point (pc 1), and §R (i)'s passes a call and a return of every kind kj before its dstuck call; NO SENTINEL for dispatch's reswitch, lev's push and pop, scan and pb's entry and exit, not built in this version: a PASS sentinel needs a treatment over a toy whose events are coherent (lev_coherent_stmt ties lev's depths to the stack's height, page_segments_stmt the page builder's segments), which no toy with a dstuck call has; such a weakening reads search-independent events, and Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin refuse it | [R: Sentinels.v §L's Rc, §R (i)'s Rjm (their dispatch, dret, dcall fields); I] |
+| A22 | an event on the path to the dstuck call (rule (iii) at LTwinsHalt's and no_pass_of_dstuck's c in LReach: Resumable's observation fields dispatch, lev, scan, pb, dret, dcall, each case) | not asked where the path passes an event of a given kind | for dispatch's big_switch point and for dret and dcall of every kind: every sentinel's path passes the body start's dispatch point (pc 1), and §R (i)'s passes a call and a return of every kind kj before its dstuck call; NO SENTINEL for dispatch's reswitch, lev's push and pop, scan and pb's entry and exit, not built in this version: a PASS sentinel needs a treatment over a toy whose events are coherent (lev_coherent_stmt ties lev's depths to the stack's height, page_segments_stmt the page builder's segments), which no toy with a dstuck call has; such a weakening reads search-independent events, and Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin refuse it | [R: Sentinels.v §L's Rc, §R (i)'s Rjm (their dispatch, dret, dcall fields); I] |
+| A23 | an event on the path of an EARLIER pass whose files a later pass starts from (rule (iii), version 22, at LPass's c_e in LReach, under LLoopPass's llp_next and RConfirm's LLoopPass and LPass, in no_pass_of_dstuck and kpass_of_lruns) | asked only on passes whose earlier pdfTeX_L passes' paths pass no configuration of a given case | NO SENTINEL, not built in this version: the weakening names an earlier pass through LPass, which reads O, and LTwinsHalt takes no O; so, like A20's and A21's, it changes LTwinsHalt's arguments, and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 22) | [R: derive.py's relbound.tsv; I] |
 
 *(B) NoCapOut o /\ NoCapOut o' in DecisionSplit and DecisionSplitV (AI0c.v §10c), with SplitPass: no outcome's split pass has a CapErr first error*
 
@@ -5571,7 +5940,7 @@ Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/l
 | B6 [BEYOND] | later passes | read too (version 16's every-pass reading, a widening that loses a genuine KILL): the confirming pass, or the split pass and every retry pass | §O (e) lp_split_pass_clean, lp_split, lp_kill; §O (f) rty_split_pass_clean, rty_split, rty_kill | [M, v17: ~/.cache/lp-ai0c/v17/design/plants/every_pass_probe; ~/.cache/lp-ai0c/v17/coq/plants/V17_retry_only_probe] |
 | B7 [BEYOND] | the role | NoCapOut asked in the confirming role only (nocapconf) | §O (b) cap2_no_split and §O (g) ao_no_split (splits of the loop's pass 0) | [M, v20 part 2: ~/.cache/lp-ai0c/v20/coq/plants/nocapconf and its probe (cap2_no_split); ao_no_split [I]] |
 | B8 | the predicate | CapErrO of the split pass's first error | table C |  |
-| B9 | ANY EVENT between the span's return and the split pass's halt (Resumable's observation fields, each case: dispatch's big_switch and reswitch points, lev's push and pop, scan, pb's entry and exit, dret and dcall of each kind); each case at ONE representative value (scan Some (0, [], false), lev EvPush and EvPop at LvTerminal 0, reswitch Some (Some (0, 0, 0)); Sentinels.v §O (i)'s Rao3) | SplitPass's DRet case reads pdfTeX's run from the return only up to the next event of some kind (review 20's P1: up to a page builder entry or exit, a decision return, a dispatch point or a stack event; the design check's nocapcall: up to a decision call; nocapscan: up to an argument's end) | §O (i) ao3_no_split, for every kind k of the split call (Rao3 k: the run from the return passes one configuration of every observation field's every case, ao3_events, then overflows), with ao3_pair, ao3_ret_cap, ao3_own_cap (version 21, part 2); §O (h) ao2_no_split for a decision call; a weakening that cuts inside a case (the design check's SCANT: SplitPass read up to an argument end whose argument was tokenized) is refused by proof shapes and the SplitPass_eq pin only (version 21, fix part: C R21D-4) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/P1, nocapcall, nocapscan and their probes; ~/.cache/lp-ai0c/v21/coq/probes/EventProbe21.v, a definitional probe over every event cell (the bound a parameter)]; the design check's ~/.cache/lp-ai0c/v21/dcheck/coq/plants/SCANT and probes/mine/ScantProbe.v |
+| B9 | ANY EVENT between the span's return and the split pass's halt (rule (iii) at SplitPass's c' in HaltsBefore, version 22; Resumable's observation fields, each case: dispatch's big_switch and reswitch points, lev's push and pop, scan, pb's entry and exit, dret and dcall of each kind); each case at ONE representative value (scan Some (0, [], false), lev EvPush and EvPop at LvTerminal 0, reswitch Some (Some (0, 0, 0)); Sentinels.v §O (i)'s Rao3) | SplitPass's DRet case reads pdfTeX's run from the return only up to the next event of some kind (review 20's P1: up to a page builder entry or exit, a decision return, a dispatch point or a stack event; the design check's nocapcall: up to a decision call; nocapscan: up to an argument's end) | §O (i) ao3_no_split, for every kind k of the split call (Rao3 k: the run from the return passes one configuration of every observation field's every case, ao3_events, then overflows), with ao3_pair, ao3_ret_cap, ao3_own_cap (version 21, part 2); §O (h) ao2_no_split for a decision call; a weakening that cuts inside a case (the design check's SCANT: SplitPass read up to an argument end whose argument was tokenized) is refused by proof shapes and the SplitPass_eq pin only (version 21, fix part: C R21D-4) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/P1, nocapcall, nocapscan and their probes; ~/.cache/lp-ai0c/v21/coq/probes/EventProbe21.v, a definitional probe over every event cell (the bound a parameter)]; the design check's ~/.cache/lp-ai0c/v21/dcheck/coq/plants/SCANT and probes/mine/ScantProbe.v |
 | B10 | the direction and form: pdfTeX's own outcome, a halt inside the span | NoCapOut not asked of pdfTeX's own halt (OWNH) | §O cap_no_split (cap_pair_a: on d1 pdfTeX's own decision halts with cap_msg) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/OWNH and its probe] |
 | B11 | the direction and form: a doutD outcome that is not pdfTeX's own, a halt inside the span | NoCapOut not asked of a doutD halt that is not pdfTeX's own (DIRH) | §O cap_no_split (cap_pair_b: on d0 a doutD halt with cap_msg, pdfTeX's own a return) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/DIRH and its probe] |
 | B12 | the direction and form: pdfTeX's own outcome, a return then a halt | NoCapOut not asked of pdfTeX's own return (OWNR) | §O (g) ao_no_split (ao_pair: pdfTeX's own return overflows), §O (h) ao2_no_split, §O (i) ao3_no_split | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/OWNR and its probe] |
@@ -5588,6 +5957,10 @@ Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/l
 | B21b | where the split pass's files come from: a pdfTeX_L earlier pass ending at a doutD halt (LEnds' second disjunct) | NoCapOut asked only on passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO SENTINEL, not built in this version: no toy's doutD halt writes the files a later split pass starts from (as A21); buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5) | [I] |
 | B21c | where the split pass's files come from: a pdfTeX_L earlier pass whose path takes n > 1 jumps, or a jump at a DPage or DSplit call | NoCapOut asked only on passes whose earlier pdfTeX_L pass takes at most one jump, at a DLine call | NO SENTINEL, not built in this version: cap_pair_a's earlier pass takes one jump at a DLine call; buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5) | [I] |
 | B22 | the graded outcome of the overflowing outcome (GradedOut's v, e): VFails with a CapErr cause, VFails with another cause, VCompiles | NoCapOut asked only where the outcome's graded verdict fails (the design check of part 2's B22v) | VFails with cap_msg: §O (g) ao_no_split and the other §O sentinels; VFails with another cause: §O (b) cap2_no_split (B3); VCompiles: §O (m) gv_no_split (Rgv: pdfTeX's own return overflows on its split pass and its retry from fsA compiles, so it is graded VCompiles, gv_graded; the bit-clear return fails with err2), with gv_pair, gv_out_cases (version 21, fix part) | [M, this part: ~/.cache/lp-ai0c/v21/fix/coq/plants/B22v and its probe ~/.cache/lp-ai0c/v21/fix/coq/probes/B22vProbe21.v] |
+| B23 | an event on the PATH LReach TAKES TO THE SPLIT CALL (rule (iii), version 22, at DecisionSplit's and DecisionSplitV's c in LReach: Resumable's observation fields, each case: pb's entry and exit, dispatch's big_switch and reswitch points, lev's push and pop, scan, dret and dcall of each kind), each case at one representative value | NoCapOut asked only where no configuration of a given case lies on the path to the split call (review 21's DSP and DSPV: the case pb Some true, PathProbe.v) | §O (o) pp_no_split and pq_no_split, for every kind k of the split call (Rpo out k: the path from a pass's start passes one configuration of every observation field's every case, pb Some true first, before the split call, po_events, po_lreach_mid; its splits pp_pair_retry, pp_pair_confirm, pq_pair_confirm2) (version 22); for dispatch's big_switch point also every other §O sentinel, whose split call follows the body start's dispatch point | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PP and its probe ~/.cache/lp-ai0c/v22/coq/probes/PPProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v and PathProbe22.v, definitional probes] |
+| B24 | an event on the path of the EARLIER PASS whose files the split pass starts from (rule (iii), version 22, at LPass's c_e in LReach, under LLoopPass's llp_next for a retry pass and under RConfirm's LPass for the confirming pass) | NoCapOut asked only where that earlier pass's path passes no configuration of a given case | §O (o) pp_no_split: pp_pair_retry (the retry pass from fsA after pdfTeX's own first pass, po_pass0_own, whose path passes every event), pp_pair_confirm (the confirming pass from fsD after a pdfTeX_L first pass that jumps to the bit-clear return, po_pass_jump, whose path passes every event) (version 22) | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PE and its probe ~/.cache/lp-ai0c/v22/coq/probes/PEProbe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v] |
+| B24b | an event on the path of the pass BEFORE THAT, for the confirming pass (rule (iii), version 22, at LPass's c_e in LReach under RConfirm's LLoopPass's llp_next) | NoCapOut asked only where that pass's path passes no configuration of a given case | §O (o) pq_no_split: pq_pair_confirm2 (the confirming pass from fsD after pdfTeX's own first pass, whose path passes every event, and a pdfTeX_L retry pass from fsA that jumps) (version 22) | [M, this part: ~/.cache/lp-ai0c/v22/coq/plants/PE2 and its probe ~/.cache/lp-ai0c/v22/coq/probes/PE2Probe22.v; ~/.cache/lp-ai0c/v22/coq/probes/EventProbe22.v] |
+| B25 | an event on pdfTeX's OWN RUN THROUGH THE SPAN (rule (iii), version 22, at OwnOut's c in Until, from the call to its return, and in HaltsBefore, from the call to a halt inside the span) | NoCapOut asked only where pdfTeX's own run from the call passes no configuration of a given case | for the run to a return: dcall and dret of the call's kind, every kind, §O (i) ao3_no_split (Rao3 k: its own run is the call and its return) [I]; for the run to a halt: dcall Some DLine, §O cap_no_split (cap_pair_a: pdfTeX's own decision halts at its DLine call) [I]; NO SENTINEL for every other case, not built in this version: every §O toy's own span is one step, from the call to its return or its halt; a toy whose own span passes an event between its call and its return or halt (an Rc variant with no return of the call's kind among those points) is buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes only [I] (version 22) | [R: Sentinels.v §O, §O (i); derive.py's relbound.tsv; I] |
 
 *(C) CapErr (AI0c.v §1): a cumulative capacity's overflow line or read_font_info's room error, by its bytes*
 
@@ -5621,8 +5994,14 @@ Version 21, fix part: the dimension tables (brief §0.3, §2.1), from ~/.cache/l
 | D6 | ChosenSub, the subset premise of LegalChosen | its dout half made True (version 15's V15_chosensub_true); the whole made True | NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11) | [M, v15: NOTE.md §7; the whole: I, CsubProbe18.v's toy meets the True premise] |
 | D7 | dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec) | [M, v15: NOTE.md §7] |
 
+*THE J8 JUDGMENTS (the rule's, derive.py: cells listed, not axes of a table):*
 
-Rows marked NO SENTINEL (NOTE.md's and Sentinels.v's no-sentinel lists must equal these): A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7.
+- J8a: an earlier pass's outcome value (pdf, err), which occurs in its case only as an argument of PO; the predicate reads an earlier pass through the files it leaves and how it ends (A20, A21; B21, B21b, B21c); version 22, fix part (C R22D-2): it sets aside realistic cases no sentinel refutes, an earlier pass that fails and writes a PDF and one that ends 0 and writes none, an owner item (NOTE.md §6 (10)) (48 cells)
+- J8b: OwnOut's stopping test's bound configuration (fun y => dret R y = Some k, k the call's kind), which ranges over the configurations of OwnOut's run, crossed on that run's own axis (B25); its kind is the call's (B17) (12 cells)
+- J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C) for CapErrO of the split pass's first error (B8) (9 cells)
+
+
+Rows marked NO SENTINEL (NOTE.md's and Sentinels.v's no-sentinel lists must equal these): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7.
 
 
 **What PASS and KILL meant, and what that trusted, in version 13** (review 12, R12C-1 = R12W-1,
@@ -5772,7 +6151,7 @@ describes them (§2's review tables and `b9a10b55:docs/v27/spike/ai/ai0c/NOTE.md
     build logs]. The precision check refuses wrong additions; omissions are refused by the
     G.roots comparison (a routine moved into STOP or out of ROOTS) and by the completeness
     check (a callee dropped any other way).
-  - **LIMITs**, printed by every build (build.sh l.2262-2272): the scan reads pdftex.web alone,
+  - **LIMITs**, printed by every build (build.sh l.2953-2963): the scan reads pdftex.web alone,
     not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand,
     cited in gscan.py) nor the C library its routines call (`pdf_char_used`, written by
     pdftex.h's `pdfmarkchar` from `pdf_print_char`, pdftex.web l.15708, which is ship_out's and
@@ -5829,26 +6208,36 @@ checked that a statement-level step* can meet `lev_coherent_stmt`:
 - every cleanup loop pops one level per iteration;
 - only call statements both pop and push [R].
 
-**What ALL OK certifies** (version 21; review 20, R20T-1 MEDIUM, R20T-2, R20T-3 = R20C-3, R20T-4, R20C-1, R20C-4 LOW;
-brief §0.1, §0.2, §1; the design check of part 1, B R21D-1 MEDIUM and B R21D-2..8 LOW,
-`~/.cache/lp-ai0c/v21/fix/dcheck_dispositions.txt`; version 20's block, restated) [R: build.sh at
-e05a6da5c7d3d9072997b1305afe3f3867f05098, quoted verbatim below where it is quoted; M: the rows,
-`~/.cache/lp-ai0c/v21/build/plants/rows.txt` (part 1's), `~/.cache/lp-ai0c/v21/fix/build/rows/rows.txt` (the fix part's),
-`~/.cache/lp-ai0c/v21/evidence/builds/grade_all.tsv` (on X); X's log, `~/.cache/lp-ai0c/v21/evidence/builds/rows/worktree/build.out`].
+**What ALL OK certifies** (version 22; review 21, R21T-1 MEDIUM, R21T-2..6, R21C-1, R21C-2 LOW; brief §0 rules 1-3, §1;
+the design check of part 1, B R22D-1 MEDIUM and B R22D-2 LOW, `~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt`; version
+21's block, restated) [R: build.sh at 294aea49985e85ef257d382b9a85040f0d4ba98a, quoted verbatim below where it is quoted; M: the rows, part 1's
+`~/.cache/lp-ai0c/v22/build/plants/runs/` (on part 1's tree, each row's build.sh the commit's code but for comments,
+`build/codeonly.py`), the fix part's `~/.cache/lp-ai0c/v22/fix/build/runs/` and `rows/` (on its final tree), and on X the
+evidence's `~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv` and the three chunks' rows (§7's version 22 block); X's
+log, `~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`].
 A last line `ALL OK` (or `ALL OK EXCEPT` the named items) certifies, under the threat model below and nothing more, that
 this run compiled and checked the content of the commit whose full id the log prints. Version 20 closed one class, the
-bytes compiled need not be the named commit's (the tie in perl); review 20 met the next, a NAME LOOKUP whose result
-depends on the current directory (R20T-1: a relative PATH element named the adversary's perl from `$tmpd/blank`, which
-swapped coqc's open Proofs.v, and the build ended `ALL OK` with every trusted and tool line naming the real programs).
-Version 21 closes that class: every name the build looks up resolves to the file the log prints, the same from every
-directory, for a command word; every other lookup searches a path whose absolute elements the log prints, the files
-found there being the installation's, TRUSTED (the fix part: B R21D-2); and a program that locates files from the path
-it is invoked by is refused unless invoked from its resolved file's directory (the design check of part 1 met that case
-of the class: python3's pyvenv.cfg, B R21D-1 MEDIUM).
+bytes compiled need not be the named commit's (the tie in perl); version 21 the next, a name lookup whose result depends
+on the current directory; review 21 met a third, a lookup that changes BETWEEN THE RUN AND THE PRINT (R21T-1 MEDIUM:
+version 21's first PATH program, `hpw=$(perl ...)` at its l.551, ran before any line printed a program; a planted perl
+in an absolute PATH directory unlinked itself on that one call, so every later lookup, and every trusted and tool line,
+named the installation's perl, while the planted perl's daemon swapped coqc's open Proofs.v: `ALL OK`, rc 0 [M by the
+reviewer: `~/.cache/lp-ai0c/review21/trust/selfdel/`; reproduced on 67f8bdf6 by part 1,
+`~/.cache/lp-ai0c/v22/build/plants/selfdel67/build-selfdel67.out`, `ALL OK`, its sink naming one call from l.551's `-e`
+program, then "unlinked"]). Version 22 closes the class "what the log prints is not what ran", in time as well as in
+space: RULE 1, every program printed before the first program that is not a zsh builtin runs, run only by the file
+printed, and every name, pinned file and PATH directory checked again at the tool lines and at the end; RULE 2, the
+lookups and temporary files a program the build runs makes found by CENSUS, not by reading; RULE 3, the token check
+closed relative to a DERIVED list of zsh's transformations. The design check of part 1 met rule 1's next case, a
+LAUNCHER whose printed path and sha256 are the OS's (B R22D-1 MEDIUM: Apple's /usr/bin/git), and a gap of rule 3's
+derivation (B R22D-2 LOW: brace character ranges), beside which the fix part found two more (builtins that print shell
+state, assignments through a name the check does not read); the fix part closed both classes (K26, L22; the derivation
+completed).
 
-*The threat model, a closed list* (build.sh's header, l.193-234, verbatim; version 21 adds TMPDIR, FPATH and CDPATH and
-the relative-lookup clause to ADVERSARY MAY CONTROL, and to TRUSTED, NOT CHECKED the directories a lookup path names,
-the printed absolute programs as the reader's installation, the Mach-O rule and each trusted program's installation):
+*The threat model, a closed list* (build.sh's header, l.193-256, verbatim; version 22 restates TRUSTED, NOT CHECKED for
+rule 1: /sbin/sha256 and zstat under the OS, the build's own temporary directory among the directories no other process
+writes to, the PINNED WORD LIST, the sense in which the program printed is the program run, the self-reports as belts,
+no launcher, and the installation's directory for a program run from another one):
 
       CERTIFIED OBJECT: the content of the commit C whose full id the log prints (HEAD in a checkout, AI0C_REV in a
         copy): the bytes of its blobs under docs/v27/spike/ai/ai0c and of docs/v27/spike/h2/coq's Syntax.v, Values.v
@@ -5863,63 +6252,197 @@ the printed absolute programs as the reader's installation, the Mach-O rule and 
         absolute path is refused); rc files; the current directory, and every directory a relative lookup element
         would name from it (version 21: none is read).
       TRUSTED, NOT CHECKED (the log prints each with its absolute path and its version or sha256): the OS and its file
-        system, with no process but the build's own writing, while it runs, to the build's files, the copy, or any
+        system (version 22: its /sbin/sha256, which hashes every pinned file, and zsh/stat's zstat, which stats them), with
+        no process but the build's own and its programs' writing, while it runs, to the build's files, the copy, or any
         directory a lookup path names (version 21: PATH's, fpath's, module_path's, perl's @INC, python3's sys.path, git's
-        exec-path, findlib.conf's path and destdir, the -Q directories, the per-user temporary directory: the lookup
-        inventory below); /bin/zsh, started with
+        exec-path, findlib.conf's path and destdir, the -Q directories, the per-user temporary directory; version 22: the
+        build's own temporary directory, where zsh's here-document files (TMPPREFIX) and its children's TMPDIR now are: the
+        lookup inventory below); /bin/zsh, started with
         -f, and /etc/zshenv, which zsh reads before any line here (what it did is outside every check below: `zsh
         build.sh`, which reads the startup files, is outside the model, and the startup refusals below are belts);
-        /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal command
-        word of build.sh and mutants/mutants.sh, and rm, which their EXIT traps run (the "tool" lines, which the token
-        check's list of command words feeds); each of these programs as PATH finds it, printed with the file it resolves
-        to and that file's sha256 (version 20, fix part: the design check's R20D-5; perl's and python3's own reports of
-        their path must be that file), which nothing compares: the printed absolute programs ARE the reader's
-        installation, and the reader compares the trusted and tool lines with it (version 21, review 20's R20T-1: the
-        program printed is the program run because every PATH element is absolute, refused otherwise before any PATH
-        program runs, so a command word names the same file from every directory the build runs a command in; a
-        script's interpreter, its #! line, is printed with it; version 21, fix part: each program a Mach-O executable or
-        a #! script whose interpreter is one, refused otherwise, the design check's R21D-6); EACH TRUSTED PROGRAM'S
+        /usr/bin/env; perl and its Digest::SHA; python3; git; every other program of the PINNED WORD LIST (version 22, rule 1:
+        PINW, every literal command word of build.sh and mutants/mutants.sh that no builtin, reserved word or function names,
+        and rm, which their EXIT traps run; the token check's command words are compared with it). Version 22 (rule 1;
+        review 21, R21T-1 MEDIUM): each of these programs, and /bin/zsh, /usr/bin/env and /sbin/sha256, is resolved, stat-ed,
+        hashed and printed BEFORE THE FIRST PROGRAM THAT IS NOT A ZSH BUILTIN RUNS (the pin lines: the name, the PATH answer,
+        the resolved file, its device, inode, link count, mode, size and sha256, a script's interpreter likewise), runs ONLY
+        by that printed file (zsh's command table pinned; the absolute path given to walk.pl for git and to treerun for
+        python3; mutants.sh pins its names from build.sh's table), and is resolved, stat-ed and hashed again at the tool lines
+        and at the end, with every PATH directory listed again. So THE PROGRAM PRINTED IS THE PROGRAM RUN in this sense, which
+        the code makes true: every command word of build.sh and mutants.sh ran the file a pin line prints, unless that file
+        changed or went before a re-check, which then fails (zsh runs the next PATH match for a hashed file that is gone, and
+        the re-check refuses it); a program the build runs is the build's own process, and what it does while it runs is
+        refused only where it changes a pinned file, a PATH directory, a source, a fresh copy or the manifest (review 21's
+        selfdel: its daemon's write into coqc's open Proofs.v is refused because the planted perl, printed with its own
+        sha256, unlinked itself, a change the next re-check refuses); a CHILD program's own lookups by name (coqc's psatz
+        running csdpcert, then csdp through /bin/sh) are not this claim's: they are the lookup inventory's, measured by the
+        census (L19). Version 21's sentence, "the program printed is the program run because every PATH element is
+        absolute", was false across time (R21T-1: the lookup that ran perl was not the lookup that printed it). Nothing
+        compares the printed sha256s: the printed programs ARE the reader's installation, and the reader compares the pin,
+        trusted and tool lines with it. perl's and python3's reports of the file they run from (version 20, fix part: the
+        design check's R20D-5) are BELTS, printed "(its own report)": a program that answers the check itself passes it
+        (review 21's R21T-3, machowrap), and the defence against it is the printed path and sha256; a script's interpreter,
+        its #! line, is printed with it (each program a Mach-O executable or a #! script whose interpreter is one: version 21,
+        fix part, the design check's R21D-6); version 22, fix part (the design check of part 1, B R22D-1 MEDIUM: Apple's
+        /usr/bin/git, printed with the OS's path and sha256, ran the git xcrun's cache in the per-user temporary directory
+        names, so the printed program was not the program run): NO PINNED PROGRAM IS A LAUNCHER, a #! script or a Mach-O file
+        naming xcrun's library (K26), so the printed file is the program that runs, not a chooser of one; EACH TRUSTED PROGRAM'S
         INSTALLATION (version 21, fix part: the design check's R21D-2): the library directories its search paths name
         (perl's @INC, python3 -I -S's sys.path, git's exec-path, findlib.conf's path and destdir) and the modules, helper
         programs, plugins and shared libraries it loads from them and through the dynamic loader (the log prints the
         search paths, each element absolute, not those files: perl's strict, warnings, Fcntl, Time::HiRes, Config and their
         .bundle files, python3's startup modules, git's helpers, Homebrew's libgmp under coqc, libpcre2 and libintl under
-        git), and each program's files located from the path it is invoked by (python3 must be invoked from its resolved
-        file's directory, with no pyvenv.cfg there or in its parent; perl is not relocatable; coqc's coq_environment.txt
-        is refused: the design check's R21D-1); the opam switch's coqc and coqchk and Coq's standard
+        git), and each program's files located from the directory it is run from (version 22: every program runs by its
+        resolved file's path, so a symbolic link from another directory locates nothing there; coqc's and coqchk's directory
+        must be the switch's bin/, by device and inode; python3's prefix, the directory above its bin/, must be the prefix its
+        own bytes hold, so a hard link or a copy in another directory is refused, review 21's R21T-2; no pyvenv.cfg beside
+        python3 or in its parent; perl is not relocatable; coqc's coq_environment.txt is refused: the design check's
+        R21D-1); the opam switch's coqc and coqchk and Coq's standard
         library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
         LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
         would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
         git's SHA1_DC detects (a belt, below); SHA-256's (the manifest's sha256 lines and its digest). An attack that
         needs one of these capabilities is a question of this model, not a fault of the build.
 
-*The lookup inventory* (brief §0.1; build.sh's header, l.401-467, each entry verbatim: the lookup, who looks it up, its
-path elements, how it is closed and, in brackets, its rows; the last column quotes the line X's worktree log prints for
-it, cut at 420 characters, where one does; the same table, with this machine's values, is
-`~/.cache/lp-ai0c/v21/build/lookups.txt`, part 1's, with the fix part's entries appended):
+*Version 22's three rules, as the header states them* (build.sh's header, l.633-659, verbatim):
+
+    Version 22 (brief §0, §1; review 21: R21T-1 MEDIUM, R21T-2 to R21T-6, R21C-1, R21C-2 LOW; their reproducers and this part's
+    rows: ~/.cache/lp-ai0c/v22/build/plants/, STATE.txt). Versions 17-21 each met a new trust MEDIUM: git objects (20), lookups
+    relative to the current directory (21), and now a lookup that changes BETWEEN the run and the print (review 21's R21T-1:
+    version 21's first PATH program, perl at its l.551, ran before any line printed a program, and a planted perl that
+    unlinked itself on that call left every later lookup the installation's perl, ALL OK with a forged Proofs.vo; reproduced on
+    67f8bdf6 in ~/.cache/lp-ai0c/v22/build/plants/selfdel67/). Version 22 closes the class "what the log prints is not what
+    ran", in time as well as in space, and the two neighbouring classes review 21 found by hand:
+      RULE 1, PRINT BEFORE RUN, RUN WHAT WAS PRINTED, REFUSE ANY CHANGE BY THE END: the threat model's TRUSTED paragraph
+        (restated), the pinning block after the environment check, the check table's K23 (the pin lines and the re-checks) and
+        K24 (the installation's directory); HOME is checked by zsh's own tilde expansion, not perl;
+      RULE 2, EVERY LOOKUP AND EVERY TEMPORARY FILE A RUN PROGRAM MAKES IS FOUND BY CENSUS: the census row (below, L19), zsh's
+        here-document files under TMPPREFIX inside the build's own directory, set before the first here-document (the token
+        check refuses one before it), the children's TMPDIR inside it too (OCaml's temporary files: csdpcert's work files move
+        there [M: ~/.cache/lp-ai0c/v22/build/exp/tmpdir/]), psatz belted (K19) and its cache files refused (K17), and the
+        temporary-file inventory (L20, L21) with the census row's listings as a belt;
+      RULE 3, THE TOKEN CHECK CLOSED RELATIVE TO A DERIVED LIST OF TRANSFORMATIONS: the table below, the check's version 22
+        block, K07.
+    Version 22, fix part (the design checks of parts 1 and 2: B R22D-1 MEDIUM, B R22D-2 LOW, C R22D-1 to R22D-4 LOW; their
+    dispositions, rows and probes: ~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt, STATE.txt). The design check of part 1 met
+    RULE 1's next case, a program the log prints that is not the program that runs although its path and sha256 are the OS's: a
+    LAUNCHER (Apple's /usr/bin/git, an xcrun shim, runs the git that the per-user temporary directory's xcrun_db names: B
+    R22D-1, ALL OK EXCEPT on 0424fd23 with it pinned). Now no pinned program is a launcher (K26, L22, the TRUSTED paragraph;
+    the reader likewise: ~/.cache/lp-ai0c/v22/fix/build/reader.zsh). And RULE 3's derivation had three gaps (B R22D-2: brace
+    character ranges; this part found builtins that print shell state and assignments through a name the check does not
+    read, 24 HOLEs on 0424fd23's check): the transformation table's version 22, fix part block, K07; PATH, path and TMPPREFIX
+    read-only after their fixed assignments (K23, K25, L1). The design check of part 2 (C R22D-1 to R22D-4, all wording) is
+    answered in Sentinels.v's header and ~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py.
+
+*Rule 1: the pinned programs, and what X's log prints for each* [M: X's log, its 28 pin lines, l.3-30, printed before
+any line that a program other than a zsh builtin printed (its first lines are the env and lookup lines, written by zsh
+itself; the first trusted line is l.32); every field below is the pin line's, the sha256 cut to 16 hex digits]:
+
+| name | the PATH answer -> the resolved file (the file that runs) | device, inode | links | mode | size | sha256 | kind |
+|---|---|---|---|---|---|---|---|
+| /bin/zsh | /bin/zsh, run by its absolute path | 16777234, 1152921500312571430 | 1 | 0100755 | 1357312 | 7e5f4afaf7a0ac9b | a Mach-O executable (cafebabe), no launcher |
+| /usr/bin/env | /usr/bin/env, run by its absolute path | 16777234, 1152921500312571954 | 1 | 0100755 | 102176 | a1ed0783bf695177 | a Mach-O executable (cafebabe), no launcher |
+| /sbin/sha256 | /sbin/sha256, run by its absolute path | 16777234, 1152921500312571480 | 5 | 0100755 | 136288 | 7974e4a10b5cc6db | a Mach-O executable (cafebabe), no launcher |
+| awk | /usr/bin/awk -> /usr/bin/awk | 16777234, 1152921500312571658 | 1 | 0100755 | 301568 | 855335f8ea935eee | a Mach-O executable (cafebabe), no launcher |
+| cat | /bin/cat -> /bin/cat | 16777234, 1152921500312571362 | 1 | 0100755 | 118800 | f0e9593b361caafc | a Mach-O executable (cafebabe), no launcher |
+| cmp | /usr/bin/cmp -> /usr/bin/cmp | 16777234, 1152921500312571757 | 1 | 0100755 | 102112 | 5ecd15f1138af3fc | a Mach-O executable (cafebabe), no launcher |
+| coqc | /Users/dylanpossamai/.opam/l0-testing/bin/coqc -> /Users/dylanpossamai/.opam/l0-testing/bin/coqc | 16777234, 179454965 | 2 | 0100755 | 45548160 | 81d20379d1b1c1d0 | a Mach-O executable (cffaedfe), no launcher |
+| coqchk | /Users/dylanpossamai/.opam/l0-testing/bin/coqchk -> /Users/dylanpossamai/.opam/l0-testing/bin/coqchk | 16777234, 179454967 | 1 | 0100755 | 11517512 | f84f053b1c291c6e | a Mach-O executable (cffaedfe), no launcher |
+| cp | /bin/cp -> /bin/cp | 16777234, 1152921500312571366 | 1 | 0100755 | 152976 | 7e6dfac81173707c | a Mach-O executable (cafebabe), no launcher |
+| cut | /usr/bin/cut -> /usr/bin/cut | 16777234, 1152921500312571829 | 1 | 0100755 | 102288 | 9e7aa924971aa6e4 | a Mach-O executable (cafebabe), no launcher |
+| df | /bin/df -> /bin/df | 16777234, 1152921500312571376 | 1 | 0100755 | 118960 | ef56d4e6e1095a43 | a Mach-O executable (cafebabe), no launcher |
+| diff | /usr/bin/diff -> /usr/bin/diff | 16777234, 1152921500312571900 | 1 | 0100755 | 236864 | 7eec7267665102e2 | a Mach-O executable (cafebabe), no launcher |
+| getconf | /usr/bin/getconf -> /usr/bin/getconf | 16777234, 1152921500312572031 | 1 | 0100755 | 118096 | 751af9d552975132 | a Mach-O executable (cafebabe), no launcher |
+| git | /opt/homebrew/bin/git -> /opt/homebrew/Cellar/git/2.55.0/bin/git | 16777234, 404397428 | 1 | 0100555 | 3703376 | 5f0351f649aa1321 | a Mach-O executable (cffaedfe), no launcher |
+| grep | /usr/bin/grep -> /usr/bin/grep | 16777234, 1152921500312571710 | 7 | 0100755 | 153376 | e55b21e178bb53c3 | a Mach-O executable (cafebabe), no launcher |
+| head | /usr/bin/head -> /usr/bin/head | 16777234, 1152921500312572071 | 1 | 0100755 | 101760 | 064378df0ad97807 | a Mach-O executable (cafebabe), no launcher |
+| mkdir | /bin/mkdir -> /bin/mkdir | 16777234, 1152921500312571398 | 1 | 0100755 | 101280 | 6d35f544250a1473 | a Mach-O executable (cafebabe), no launcher |
+| mktemp | /usr/bin/mktemp -> /usr/bin/mktemp | 16777234, 1152921500312572398 | 1 | 0100755 | 101536 | 65876d958ecb054d | a Mach-O executable (cafebabe), no launcher |
+| paste | /usr/bin/paste -> /usr/bin/paste | 16777234, 1152921500312572513 | 1 | 0100755 | 117824 | 32d436a0fae3b89c | a Mach-O executable (cafebabe), no launcher |
+| perl | /opt/local/bin/perl -> /opt/local/bin/perl5.34 | 16777234, 2996181 | 1 | 0100755 | 34568 | f0414e779a36181d | a Mach-O executable (cffaedfe), no launcher |
+| pgrep | /usr/bin/pgrep -> /usr/bin/pgrep | 16777234, 1152921500312572547 | 2 | 0100755 | 137904 | 5abe911c61d0487d | a Mach-O executable (cafebabe), no launcher |
+| ps | /bin/ps -> /bin/ps | 16777234, 1152921500312571404 | 1 | 0104755 | 170432 | c7d700d22043e599 | a Mach-O executable (cafebabe), no launcher |
+| python3 | /Users/dylanpossamai/miniconda3/bin/python3 -> /Users/dylanpossamai/miniconda3/bin/python3.13 | 16777234, 101964489 | 3 | 0100755 | 6113312 | 7b5d265ae47c86f6 | a Mach-O executable (cffaedfe), no launcher |
+| rm | /bin/rm -> /bin/rm | 16777234, 1152921500312571410 | 2 | 0100755 | 119008 | 054997e1febd76fb | a Mach-O executable (cafebabe), no launcher |
+| sed | /usr/bin/sed -> /usr/bin/sed | 16777234, 1152921500312572728 | 1 | 0100755 | 169952 | e1c979d2eb4b418b | a Mach-O executable (cafebabe), no launcher |
+| sort | /usr/bin/sort -> /usr/bin/sort | 16777234, 1152921500312572809 | 1 | 0100755 | 205520 | 0227b3c175625eb7 | a Mach-O executable (cafebabe), no launcher |
+| tail | /usr/bin/tail -> /usr/bin/tail | 16777234, 1152921500312572892 | 1 | 0100755 | 119152 | 5dc9b45ee80c9d73 | a Mach-O executable (cafebabe), no launcher |
+| uname | /usr/bin/uname -> /usr/bin/uname | 16777234, 1152921500312572999 | 1 | 0100755 | 101264 | edd12e50d61e18bd | a Mach-O executable (cafebabe), no launcher |
+
+At the tool lines and at the end every name is resolved again, every pinned file stat-ed and hashed again and every PATH
+directory listed again (pinchk, build.sh l.1036-1051; K23); X's log [M]: `pin: every PATH directory listed by zsh (28 elements, 4 of them absent; 3811 entries, each its name, lstat and a link's target): sha256 7b52c0c7531de0ad0a183fc4d9de6d1ec3e3428b36a9efdb319e25d51cbe5294 over the listing, compared at the tool lines and at the end; zsh's command table pinned: hash -- 25...`; `tool: the token check's 25 literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname); its path...`; `pin: at the tool lines every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, and every PATH directory its start's listing`; `pin: at the end every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every one of the 28 pinned files has its start's zstat record and sha256, and every PATH directory its start's listing (sha256 7b52c0c7531de0ad0a183fc4d9de6d1ec3e3428b36a9efdb319e25d51cbe5294)`.
+The trusted lines name the pinned files and print the self-reports as belts [M: X's log]: `trusted: perl /opt/local/bin/perl5.34 (pinned above), 5.34.1, the file it runs from /opt/local/bin/perl5.34 (its own report), Digest::SHA 6.02 (/opt/local/lib/perl5/5.34/darwin-thread-multi-2level/Digest/SHA.pm), not relocatable`; `trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3.13 (pinned above), 3.13.5, the file it runs from /Users/dylanpossamai/miniconda3/bin/python3.13 (its own report), its prefix /Users/dylanpossamai/miniconda3, the prefix its own bytes hold, no pyvenv.cfg`; `trusted: git /opt/homebrew/Cellar/git/2.55.0/bin/git (pinned above), git version 2.55.0, SHA-1: SHA1_DC`.
+
+*The hard-link and copy case* (R21T-2; brief §0 rule 1) [M: the pin lines above; part 1's `find -inum`,
+`~/.cache/lp-ai0c/v22/build/note_s5.txt` 5.v22.2]. The pinned files with more than one link: /sbin/sha256 5, coqc 2, grep 7, pgrep 2, python3 3, rm 2. Outside the sealed system
+volume these are the switch's coqc (its second link review 21's `closure/rows/qc/bins/hard/mycc`) and conda's python3.13
+(review 21's `trust/pyhard/adv/bin/python3` and part 1's `plants/pyhard/adv/bin/python3`), hard links that earlier rows
+left in scratch; so the brief's first rule, a link count above 1 refused outside the sealed volume, would refuse the
+installation itself while such a link exists, and a COPY elsewhere (part 1's pycopy, link count 1) does what the hard
+link does. Version 22 takes the brief's second rule: the directory a program runs from, where the program locates files
+from it, must be its installation's: coqc's and coqchk's the switch's bin/ (by device and inode, build.sh l.994-1000),
+python3's the bin/ under the prefix its own bytes hold (K24); perl is not relocatable, git's exec-path is compiled in, and
+a sealed-volume program cannot be hard-linked into another volume (`ln /usr/bin/awk` under HOME: Operation not
+permitted [M: part 1]). Rows pyhard (review 21's plant, used read-only in place) and pycopy: refused before any python3
+runs, the sink empty; pyhard67 on 67f8bdf6: `ALL OK`, the planted `encodings/__init__.py` run 8 times (part 1,
+`~/.cache/lp-ai0c/v22/build/plants/pyhard/c67/build-pyhard67.out`); in the chunks the contrast is pycopy67, a copy (§7).
+
+*The lookup inventory* (brief §0.1, §0 rule 2; build.sh's header, l.500-615, each entry verbatim: the lookup, who looks it
+up, its path elements, how it is closed and, in brackets, its rows; version 22 adds L19-L21 (part 1) and L22 (the fix
+part) and extends L1, L12, L13 and L18; the last column quotes the line X's worktree log prints for it, cut at 420
+characters, where one does; the same table: `~/.cache/lp-ai0c/v22/build/lookups.txt`, regenerated by the fix part's
+`fix/build/mk_lookups.py`):
 
 | id | the lookup, who, how it is closed [rows] (build.sh's header) | what X's log prints |
 |---|---|---|
-| L1 | a command word (zsh's search, its hash table and whence -p; perl's exec, system and open '-\|', which walk.pl's git and treerun's programs use; the programs git itself runs): build.sh, mutants.sh, walk.pl, treerun, the reader; PATH (the env line; the reader's first line): every element absolute, an empty element, "." or a relative one refused before any program PATH finds runs (build.sh: after the env -i re-exec, which runs /usr/bin/env and /bin/zsh by their absolute paths, and again after the switch's bin/ is prepended; mutants.sh: at its start, a belt; the reader: before anything else); assigning PATH empties zsh's hash table [M] [relpath, relempty, reldot, readerpath]; version 21, fix part (R21D-5): `command -p`, which searches zsh's default path, not PATH, is refused by the token check, and a literal command word that is no builtin, reserved word or function the scripts define must have a file a path search finds [cmdp, nofile]; | `env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossamai/.local/bin:/Users/dylanp...`; `lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())` |
-| L2 | python3's subprocesses: none (the tree's Python programs and the -c helpers spawn no program [R]); | nothing (no path to print) [R] |
+| L1 | a command word (zsh's search, its hash table and whence -p; perl's exec, system and open '-\|', which walk.pl's git and treerun's programs use; the programs git itself runs): build.sh, mutants.sh, walk.pl, treerun, the reader; PATH (the env line; the reader's first line): every element absolute, an empty element, "." or a relative one refused before any program PATH finds runs (build.sh: after the env -i re-exec, which runs /usr/bin/env and /bin/zsh by their absolute paths, and again after the switch's bin/ is prepended; mutants.sh: at its start, a belt; the reader: before anything else); assigning PATH empties zsh's hash table [M] [relpath, relempty, reldot, readerpath]; version 21, fix part (R21D-5): `command -p`, which searches zsh's default path, not PATH, is refused by the token check, and a literal command word that is no builtin, reserved word or function the scripts define must have a file a path search finds [cmdp, nofile]; version 22 (rule 1): every name of the pinned word list resolved (a fresh search of PATH and whence -p, which must agree), stat-ed, hashed and printed before the first program runs, zsh's command table pinned to those files after the last PATH assignment (any later one refused), perl's exec given absolute paths (walk.pl's git, treerun's python3), mutants.sh's names pinned from build.sh's table, and every name resolved again at the tool lines and at the end [selfdelw5, selfrep, prepre22; a child's own lookups: L19]; version 22, fix part (B R22D-2): PATH and path read-only after the pinning (typeset -r: every assignment form tried, whatever builds its name, refused at run time [M: ~/.cache/lp-ai0c/v22/fix/exp/arith/]), and no name of zsh's command table or of PATH assigned but by the fixed lines (the token check: qcmdtab22; t01-t04, x01, x02); | `env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossamai/.local/bin:/Users/dylanp...`; `lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())`; `tool: the token check's 25 literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname); its path words /bin/zsh /sbin/sha256 /usr/bin/env mutants/mutants.sh: the pinned ones and mutants/mutants.sh, a source run by it...` |
+| L2 | python3's subprocesses: none (the tree's Python programs and the -c helpers spawn no program [R]; version 22: the census, L19, logged none); | nothing (no path to print) [R] |
 | L3 | git's helper programs: git; git --exec-path (printed): absolute, refused otherwise; GIT_EXEC_PATH dropped (env -i; unset -m 'GIT_*') [relenv]; | `lookup: perl's @INC (/opt/local/lib/perl5/site_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/site_perl/5.34 /opt/local/lib/perl5/vendor_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/vendor_perl/5.34 /opt/local/lib/perl5/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/5.34), python3 -I -S's sys.path (/Users/dylanpossamai/miniconda3/lib/python313.zip /Users/dylanpossamai/miniconda3/lib/pyth...` |
 | L4 | zsh's . and source, along PATH for a name without /: none (the token check refuses both words) [R]; | nothing (no path to print) [R] |
 | L5 | autoload, along fpath: none (the token check refuses autoload; no function is defined before the first line); fpath printed, its elements absolute, refused otherwise (FPATH, which zsh reads [M], is dropped by env -i) [relenv]; | `lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())` |
 | L6 | a zsh module (zsh/parameter, which loads when its tables are read; zmodload is refused): module_path (printed): absolute, refused otherwise before the first module loads (zsh ignores MODULE_PATH in the environment [M]) [relenv]; | `lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())` |
 | L7 | cd's search, along cdpath: build.sh, mutants.sh, the reader: emptied (its value printed first), and every cd names an absolute directory ($tmpd/..., $PSD, $AID, ${0:a:h}, mutants.sh's $tmp/...) [relenv: CDPATH]; | `lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())` |
 | L8 | perl's use, require and do, along @INC (strict, warnings, Digest::SHA, Fcntl, Time::HiRes, Config): every perl; @INC, the search path the log prints: absolute and no code reference, refused otherwise, checked before the first module loads (the module files loaded from it are the installation's, TRUSTED, not printed; version 21, fix part); perl not relocatable ($Config{userelocatableinc} unset, checked); PERL5LIB, PERLLIB and PERL5OPT dropped (env -i) [relenv]; | `lookup: perl's @INC (/opt/local/lib/perl5/site_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/site_perl/5.34 /opt/local/lib/perl5/vendor_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/vendor_perl/5.34 /opt/local/lib/perl5/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/5.34), python3 -I -S's sys.path (/Users/dylanpossamai/miniconda3/lib/python313.zip /Users/dylanpossamai/miniconda3/lib/pyth...` |
-| L9 | python3's import, along sys.path: every python3 -I -S (gen_loop_table.py, twin/gscan.py, twin/precision_check.py, the -c helpers); sys.path, the search path the log prints: absolute, refused otherwise, and (version 21, fix part) every element under the installation's prefix, sys.prefix, sys.base_prefix, sys.exec_prefix and sys.base_exec_prefix the resolved file's installation (gen_loop_table.py checks it too, and that it runs under -I -S); -I: no script directory, no working directory, no user site, no PYTHON* variable; -S (version 21, fix part, R21D-2): no site, so no .pth file of the installation's site-packages runs (distutils-precedence.pth did) [relenv; pyvenv]; | `lookup: perl's @INC (/opt/local/lib/perl5/site_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/site_perl/5.34 /opt/local/lib/perl5/vendor_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/vendor_perl/5.34 /opt/local/lib/perl5/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/5.34), python3 -I -S's sys.path (/Users/dylanpossamai/miniconda3/lib/python313.zip /Users/dylanpossamai/miniconda3/lib/pyth...`; `trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3 (/Users/dylanpossamai/miniconda3/bin/python3.13, sha256 7b5d265ae47c86f63770a6c4b0696cdfdb30aa818be9a55028b4c3d5525aac0e), 3.13.5, its own path /Users/dylanpossamai/miniconda3/bin/python3 (the same file), its prefix /Users/dylanpossamai/miniconda3, invoked from its own directory, no pyvenv.cfg` |
+| L9 | python3's import, along sys.path: every python3 -I -S (gen_loop_table.py, twin/gscan.py, twin/precision_check.py, the -c helpers); sys.path, the search path the log prints: absolute, refused otherwise, and (version 21, fix part) every element under the installation's prefix, sys.prefix, sys.base_prefix, sys.exec_prefix and sys.base_exec_prefix the resolved file's installation (gen_loop_table.py checks it too, and that it runs under -I -S); -I: no script directory, no working directory, no user site, no PYTHON* variable; -S (version 21, fix part, R21D-2): no site, so no .pth file of the installation's site-packages runs (distutils-precedence.pth did) [relenv; pyvenv]; | `lookup: perl's @INC (/opt/local/lib/perl5/site_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/site_perl/5.34 /opt/local/lib/perl5/vendor_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/vendor_perl/5.34 /opt/local/lib/perl5/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/5.34), python3 -I -S's sys.path (/Users/dylanpossamai/miniconda3/lib/python313.zip /Users/dylanpossamai/miniconda3/lib/pyth...`; `trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3.13 (pinned above), 3.13.5, the file it runs from /Users/dylanpossamai/miniconda3/bin/python3.13 (its own report), its prefix /Users/dylanpossamai/miniconda3, the prefix its own bytes hold, no pyvenv.cfg` |
 | L10 | coqc's and coqchk's load path: -Q $PSD PS and -Q $AID AI0c at every stage, mutants.sh's -Q $PSD PS -Q $PWD AI0c (version 20 passed stage 0's PS compile -Q . PS and mutants.sh -Q . AI0c), all absolute; the working directory, which coqc and coqchk add under the empty prefix, and micromega's cache files in it (.lia.cache), always a directory the build made under $tmpd and cd'd to by its absolute path (coqc's --version, -where and -config, which load nothing, run in the build directory); COQPATH, COQLIB and COQCORELIB unset and dropped, no coq_environment.txt; the standard library coqc -where's (printed) [relenv: COQPATH; envtxt]; | `coqc -where /Users/dylanpossamai/.opam/l0-testing/lib/coq`; `env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no` |
-| L11 | findlib, coqc's plugin loading: OCAMLPATH and OCAMLFIND_CONF unset and dropped; findlib.conf (printed with its sha256), its path and destdir elements, the search path the log prints, absolute, refused otherwise, no findlib.conf.d (the plugins loaded from it are the installation's, TRUSTED) [relenv: OCAMLPATH, OCAMLFIND_CONF]; | `lookup: findlib.conf /Users/dylanpossamai/.opam/l0-testing/lib/findlib.conf (/Users/dylanpossamai/.opam/l0-testing/lib/findlib.conf, sha256 f3f8aba448dbe7f133aa95366806de4db18c4a63839aa6ea050f929625d9cf1d): destdir /Users/dylanpossamai/.opam/l0-testing/lib; path /Users/dylanpossamai/.opam/l0-testing/lib/ocaml; path /Users/dylanpossamai/.opam/l0-testing/lib, every element an absolute path; no findlib.conf.d; OCAMLPATH...` |
-| L12 | mktemp -d's directory: build.sh, mutants.sh, the reader: macOS's per-user temporary directory (confstr _CS_DARWIN_USER_TEMP_DIR), not TMPDIR [M]; build.sh prints it (the tmp line), each requires it absolute, a directory and not a link; TMPDIR is no longer kept [relenv: TMPDIR]; | `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.aCD5ZuFjFa (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/; the build keeps no TMPDIR)` |
-| L13 | a script's interpreter (the kernel's lookup of its #! line): every tool the tool lines print; a script's #! line and its interpreter (an absolute path, refused otherwise) printed with it (mutants/mutants.sh's #!/bin/zsh -f); the reader refuses a script among its programs [readerpath]; version 21, fix part (the design check's R21D-6): a file with neither a Mach-O header nor a #! line is run by zsh and perl with /bin/sh (ENOEXEC), so every trusted and tool program must be a Mach-O executable or a #! script whose interpreter is one (tchk; version 21's #! test ran inside a command substitution, where its exit left the build running), and the reader's programs Mach-O executables [rdcat: the design check's no-#! cat]; | `tool: mutants/mutants.sh /Users/dylanpossamai/lp-wt/ai-0c/docs/v27/spike/ai/ai0c/mutants/mutants.sh (/Users/dylanpossamai/lp-wt/ai-0c/docs/v27/spike/ai/ai0c/mutants/mutants.sh, sha256 ddc5d29cf073bbaa506a5356c854f4839ff4f854350905a2d69a2000c07e8b2d; a script: its #! line '#!/bin/zsh -f', its interpreter /bin/zsh (/bin/zsh, sha256 7e5f4afaf7a0ac9bf940cdbbb7ed79698d0cfba93d8d0cf8b7aeeab536914d95))` |
+| L11 | findlib, coqc's plugin loading: OCAMLPATH and OCAMLFIND_CONF unset and dropped; findlib.conf (printed with its sha256), its path and destdir elements, the search path the log prints, absolute, refused otherwise, no findlib.conf.d (the plugins loaded from it are the installation's, TRUSTED) [relenv: OCAMLPATH, OCAMLFIND_CONF]; | `lookup: findlib.conf /Users/dylanpossamai/.opam/l0-testing/lib/findlib.conf (sha256 f3f8aba448dbe7f133aa95366806de4db18c4a63839aa6ea050f929625d9cf1d): destdir /Users/dylanpossamai/.opam/l0-testing/lib; path /Users/dylanpossamai/.opam/l0-testing/lib/ocaml; path /Users/dylanpossamai/.opam/l0-testing/lib, every element an absolute path; no findlib.conf.d; OCAMLPATH and OCAMLFIND_CONF unset` |
+| L12 | mktemp -d's directory: build.sh, mutants.sh, the reader: macOS's per-user temporary directory (confstr _CS_DARWIN_USER_TEMP_DIR), not TMPDIR [M]; build.sh prints it (the tmp line), each requires it absolute, a directory and not a link; TMPDIR is no longer kept [relenv: TMPDIR]; version 22 (rule 2): a TMPDIR of the build's own, $tmpd/tmp, is exported to its children after the environment check (L21); | `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/` |
+| L13 | a script's interpreter (the kernel's lookup of its #! line): every tool the tool lines print; a script's #! line and its interpreter (an absolute path, refused otherwise) printed with it (mutants/mutants.sh's #!/bin/zsh -f); the reader refuses a script among its programs [readerpath]; version 21, fix part (the design check's R21D-6): a file with neither a Mach-O header nor a #! line is run by zsh and perl with /bin/sh (ENOEXEC), so every trusted and tool program must be a Mach-O executable or a #! script whose interpreter is one (tchk; version 21's #! test ran inside a command substitution, where its exit left the build running), and the reader's programs Mach-O executables [rdcat: the design check's no-#! cat]; version 22, fix part (B R22D-1): no pinned program is a #! script (K26, L22); | `tool: the token check's 25 literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname); its path words /bin/zsh /sbin/sha256 /usr/bin/env mutants/mutants.sh: the pinned ones and mutants/mutants.sh, a source run by it...` |
 | L14 | a command word holding a /, and every file the build and the tree's programs open by a relative name: the working directory, which is the build directory for every top-level command (cd ${0:a:h} is the only top-level cd: version 21, fix part, the token check counts it) and a directory under $tmpd inside each ( cd ... ); version 21, fix part (R21D-5): a command word holding a / outside build.sh's top level must be an absolute path [relsub]; | nothing (no path to print) [R] |
-| L15 | git's repository: the build directory's (checkout mode, rev-parse run from it) or --git-dir=AI0C_GIT_DIR (an absolute path, refused otherwise); GIT_DIR, GIT_WORK_TREE and every other GIT_* dropped [the mode rows, K10]; | `git: the manifest is compared with e05a6da5c7d3d9072997b1305afe3f3867f05098, HEAD of git's checkout here (/Users/dylanpossamai/lp-wt/ai-0c)` |
+| L15 | git's repository: the build directory's (checkout mode, rev-parse run from it) or --git-dir=AI0C_GIT_DIR (an absolute path, refused otherwise); GIT_DIR, GIT_WORK_TREE and every other GIT_* dropped [the mode rows, K10]; | `git: the manifest is compared with 294aea49985e85ef257d382b9a85040f0d4ba98a, HEAD of git's checkout here (/Users/dylanpossamai/lp-wt/ai-0c)` |
 | L16 | (version 21, fix part: the design check's R21D-8) pdftex.web: PDFTEX_WEB, kept by env -i, an absolute path (refused otherwise, before any program PATH finds runs), or the default $HOME/.cache/lp-spike-h1/...; the path is printed, and a file there must be a regular file, not a link (its bytes pinned by twin/pdftex.web.sha256) [webrel]; | `pdftex.web: /Users/dylanpossamai/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web (the default path, PDFTEX_WEB unset), a regular file, not a link` |
 | L17 | (version 21, fix part: R21D-2) the dynamic loader's lookup of each trusted binary's shared libraries: absolute install names (otool -L [M: ~/.cache/lp-ai0c/v21/fix/build/exp/dyld.txt]); DYLD_* dropped by env -i; the libraries are the installation's, TRUSTED, not printed [R]; | nothing (no path to print) [R] |
-| L18 | (version 21, fix part: R21D-1) the files a program locates from the path it is INVOKED BY, not from the file it resolves to: python3's pyvenv.cfg beside it or in its parent (a virtual environment: its home moves the standard library, its site-packages' .pth files run as code): python3 must be invoked from its resolved file's directory, with no pyvenv.cfg there or in its parent, refused before any python3 runs; coqc's and coqchk's coq_environment.txt (K06); perl (not relocatable, checked) and git (exec-path compiled in [M: ~/.cache/lp-ai0c/v21/fix/build/exp/gitlink.txt]) locate nothing so [pyvenv, pylink]. | `trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3 (/Users/dylanpossamai/miniconda3/bin/python3.13, sha256 7b5d265ae47c86f63770a6c4b0696cdfdb30aa818be9a55028b4c3d5525aac0e), 3.13.5, its own path /Users/dylanpossamai/miniconda3/bin/python3 (the same file), its prefix /Users/dylanpossamai/miniconda3, invoked from its own directory, no pyvenv.cfg` |
+| L18 | (version 21, fix part: R21D-1) the files a program locates from the path it is INVOKED BY, not from the file it resolves to: python3's pyvenv.cfg beside it or in its parent (a virtual environment: its home moves the standard library, its site-packages' .pth files run as code): python3 must be invoked from its resolved file's directory, with no pyvenv.cfg there or in its parent, refused before any python3 runs; coqc's and coqchk's coq_environment.txt (K06); perl (not relocatable, checked) and git (exec-path compiled in [M: ~/.cache/lp-ai0c/v21/fix/build/exp/gitlink.txt]: Homebrew's git; Apple's /usr/bin/git is a launcher, L22) locate nothing so [pyvenv, pylink]; version 22 (rule 1): every program runs by its resolved file's path, so a link from another directory locates nothing there, and a hard link or a copy is refused by the installation's directory (K24) [pyhard, pycopy]; | `trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3.13 (pinned above), 3.13.5, the file it runs from /Users/dylanpossamai/miniconda3/bin/python3.13 (its own report), its prefix /Users/dylanpossamai/miniconda3, the prefix its own bytes hold, no pyvenv.cfg` |
+| L19 | (version 22, rule 2; review 21, R21T-5 LOW) a CHILD program's own lookup of a name along PATH (perl's exec, git's helpers, coqc's plugins and provers, a /bin/sh script's command words), found by CENSUS, not by reading: the census row, a full build whose PATH has in front a directory of logging shims, one per name found in any other PATH directory (3054 of the 3079 found: the 25 pinned names excluded, since rule 1 runs those by their printed files and a child's lookup of one finds the pinned file along the same PATH, which the re-checks refuse to see changed) and csdp, each a /bin/sh script logging its name, parent and arguments before it runs the next PATH match [~/.cache/lp-ai0c/v22/build/census/mkshims.zsh, census.zsh; the build: ~/.cache/lp-ai0c/v22/build/plants/runs/ census22/, ALL OK EXCEPT the manifest's commit (none mode), its log census.log]: 0 CALLS, so no child program of the build looks a name up along PATH. A name in the switch's bin/, which build.sh puts first, finds the switch's file for every child (the switch is TRUSTED; a census of it would need a plant there, which the brief forbids). coqc's micromega psatz runs the switch's csdpcert, which runs csdp through /bin/sh from TMPDIR [M: the micro-census ~/.cache/lp-ai0c/v22/build/census/psatz/, coqc -q on a 4-line file using psatz under the same shims: 2 calls of csdp, its parent sh]: no source uses psatz, the sources are belted against it (K19) and its cache files refused (K17); version 22, fix part: the census of the code-final commit X's tree, ~/.cache/lp-ai0c/v22/fix/build/runs/censusX/ (its count in census.log and the fix part's STATE.txt), and of the fix part's first tree, census22fix/ beside it (0 calls); | nothing: the census row (below) logs a child's lookup |
+| L20 | (version 22, rule 2; review 21, R21T-4 LOW) zsh's here-document and here-string files: TMPPREFIX, $tmpd/zsh, set before the first here-document (the token check refuses a here-document, a here-string or =( ) before it; under env -i zsh's own default is /tmp/zsh [M: ~/.cache/lp-ai0c/v22/build/exp/zshhash/t2.zsh]); mutants.sh's under its own mktemp -d directory (it writes none), the reader's under its own; | `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/` |
+| L21 | (version 22, rule 2) the children's temporary files: TMPDIR, $tmpd/tmp, exported after the environment check (OCaml's Filename.temp_file: csdpcert's sos*.dat-s and param.csdp, and the directory csdp runs in, move there [M: ~/.cache/lp-ai0c/v22/build/exp/tmpdir/]); mktemp -d ignores it [M: same]; python3's tempfile and perl's File::Temp are not used [R]. A belt: the census row listed this user's entries of /private/tmp and the per-user temporary directory before and after its build (census22/tmp.before.txt, tmp.after.txt, tmp.newer.txt): none of the build's (no zsh*, sos*, camlo*, ocaml* or param.csdp entry; its own directory removed by its EXIT trap), the rest the OS's daemons', other applications', and a concurrent build's own directory; | `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/` |
+| L22 | (version 22, fix part; the design check of part 1, B R22D-1 MEDIUM) a LAUNCHER's lookup of the program it runs, made through data no line prints and no census sees (it is no lookup along PATH): Apple's developer-tool shims (/usr/bin/git, /usr/bin/python3, /usr/bin/make: one file of 78 names, linking /usr/lib/libxcselect.dylib) run the program that xcrun's cache, the per-user temporary directory's xcrun_db, names (or DEVELOPER_DIR, dropped by env -i, or /var/db/xcode_select_link) [M: `env -i xcrun_verbose=1 /usr/bin/git --version` resolves through that xcrun_db to /Library/Developer/CommandLineTools/usr/bin/git; the design check: a crafted xcrun_db made the shim exec a sink]; a version manager's shim, a #! script, reads files of the current directory and its parents: REFUSED, every pinned file a Mach-O executable whose bytes, read by zsh (zsh/mapfile), name no libxcselect (K26) [xshim22; the reader's ~/.cache/lp-ai0c/v22/fix/build/rows/xshimreader/]. Of the pinned names, only git and python3 have such a shim on this machine (/usr/bin/git, /usr/bin/python3; every file of /bin, /sbin, /usr/bin and /usr/sbin that links libxcselect: 107 [M: ~/.cache/lp-ai0c/v22/fix/STATE.txt]); python3's was refused already, by accident (its bytes hold no prefix: K24). | `pin: git /opt/homebrew/bin/git -> /opt/homebrew/Cellar/git/2.55.0/bin/git (device 16777234, inode 404397428, links 1, mode 0100555, size 3703376, sha256 5f0351f649aa1321345229d5256fc8043517778b134a3b4571ecdc3818f124b2; a Mach-O executable (cffaedfe), no launcher)` |
 
-*The command-word rule* (brief §0.2; review 20, R20C-1 LOW; build.sh's header, l.468-472, verbatim):
+*Rule 2: the census* (R21T-5, R21T-4; L19-L21 above) [M]. A full build whose PATH has in front a directory of logging
+shims, one per name found in any other PATH directory, each a /bin/sh script that logs its name, parent and arguments
+before it runs the next PATH match (`~/.cache/lp-ai0c/v22/build/census/mkshims.zsh`, `census.zsh`); with every program of
+rule 1 run by its printed file, a shim call is a lookup a child program made. On X's tree, three times: the fix part's
+none-mode census of X (`~/.cache/lp-ai0c/v22/fix/build/runs/censusX/`: `shims: 3054 names (of 3079 found, the 25 pinned excluded)`; its last line `ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is ed683eb...`;
+`census.log` 0 bytes, 0 calls), the BUILDS agent's given-mode census of X (`~/.cache/lp-ai0c/v22/evidence/builds/rows/census/`:
+`shims: 3054 names`, `ALL OK`, `census.log` 0 bytes) and the chunks' row v22b:census (§7); on part 1's tree, part 1's census22 (0
+calls). So no child program of the build looks a name up along PATH, the 25 pinned names aside (a shim of one would
+itself become the pinned program; a child's lookup of one finds the pinned file along the same PATH, which the re-checks
+refuse to see changed [I]), and a name in the switch's bin/, which a census could reach only by a plant there, which
+the brief forbids. coqc's micromega psatz is the case the census exists for: part 1's micro-census, coqc -q on a 4-line
+file using psatz under the same shims, logged 2 calls of csdp, its parent sh, its work files in TMPDIR
+[M: `~/.cache/lp-ai0c/v22/build/census/psatz/`]; no source uses psatz, the sources are belted against it (K19) and its
+cache files refused (K17). Temporary files: zsh's here-document files under TMPPREFIX=$tmpd/zsh, set before the first
+here-document (the token check refuses one before it; under env -i zsh's default is /tmp/zsh [M:
+`~/.cache/lp-ai0c/v22/build/exp/zshhash/t2.zsh`]); the children's TMPDIR=$tmpd/tmp, exported after the environment check
+(OCaml's temporary files, csdpcert's sos*.dat-s and param.csdp and csdp's working directory, move there [M:
+`~/.cache/lp-ai0c/v22/build/exp/tmpdir/`]; mktemp -d ignores TMPDIR [M: same]; the env -i list is unchanged: TMPDIR is
+set by build.sh, not kept). X's log [M]: `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/`. A belt, not a check inside build.sh (other processes keep writing
+there): each census row listed this user's entries of /private/tmp and the per-user temporary directory before and after
+its build: no entry of the build's (no zsh*, sos*, camlo*, ocaml* or param.csdp; its own directory removed by its EXIT
+trap), the rest the OS's daemons', other applications' and concurrent builds' [M: `census22/tmp.newer.txt`,
+`fix/build/runs/censusX/tmp.created.txt` (0 entries created and left), `evidence/builds/rows/census/tmp.created.txt`].
+
+*The command-word rule* (version 21; review 20, R20C-1 LOW; build.sh's header, l.616-620, verbatim):
 
     THE COMMAND-WORD RULE (version 21, brief §0.2; review 20, R20C-1 LOW): the token check reads names, and a name is not a
     file (on APFS, which ignores case, COQC runs coqc; a link or a copy gives coqc another name), so every literal command
@@ -5927,88 +6450,151 @@ it, cut at 420 characters, where one does; the same table, with this machine's v
     the switch's Coq executables (by device and inode, or by sha256), unless the word is coqc or coqchk itself, whose calls
     the token check reads; its case-folded name test is a second belt [K07, K08].
 
-X's log prints the check's result [M: X's log]: `command words: the 28 files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's 18 Coq executables (coq-tex coq_makefile coqc coqc.byte coqchk coqdep coqdoc coqidetop.byte coqidetop.opt coqnative coqpp coqtimelog2html coqtop coqtop.byte coqtop.opt coqwc coqworker.opt coqworkmgr): none is one but coqc's and coqchk's, under those names`.
-Every probe set, each probe run by zsh -f with fake Coq executables first on PATH, against part 1's check and the fix
-part's (X's) [M: `~/.cache/lp-ai0c/v21/fix/build/qc/probes.summary.txt`, verbatim; HOLE: zsh ran a Coq executable
-without -q while the check exited 0]:
+X's log prints the check's result [M: X's log]: `command words: the 29 files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's 18 Coq executables (coq-tex coq_makefile coqc coqc.byte coqchk coqdep coqdoc coqidetop.byte coqidetop.opt coqnative coqpp coqtimelog2html coqtop coqtop.byte coqtop.opt coqwc coqworker.opt coqworkmgr): none is one but coqc's and coqchk's, under those names`.
 
-```
-# version 21, fix part: every probe set (version 20's 323, review 20's r20d 61, v20fix 54, r20mine 58, the design check of part 1's r21d 15, this part's v21fix 15), run.zsh
-# with part 1's qcheck (qcheck.v21.pl, 001ef1c4) and this part's (qcheck.fix.pl, the code-final commit's); HOLE = zsh ran a Coq executable without -q while the check exited 0
-total probes: 526
-qcheck.v21: ok 372, HOLE 12, conservative 142
-qcheck.fix: ok 371, HOLE 0, conservative 155
-  v18      qcheck.v21: ok 35 conservative 19; qcheck.fix: ok 35 conservative 19
-  v19a     qcheck.v21: ok 74 conservative 32; qcheck.fix: ok 74 conservative 32
-  v19b     qcheck.v21: ok 56 conservative 32; qcheck.fix: ok 56 conservative 32
-  r19c     qcheck.v21: ok 22 conservative 3; qcheck.fix: ok 22 conservative 3
-  v20      qcheck.v21: ok 43 conservative 7; qcheck.fix: ok 43 conservative 7
-  r20d     qcheck.v21: ok 48 conservative 13; qcheck.fix: ok 48 conservative 13
-  v20fix   qcheck.v21: ok 32 conservative 22; qcheck.fix: ok 32 conservative 22
-  r20mine  qcheck.v21: ok 45 conservative 13; qcheck.fix: ok 45 conservative 13
-  r21d     qcheck.v21: ok 5 HOLE 10; qcheck.fix: ok 12 conservative 3
-  v21fix   qcheck.v21: ok 12 HOLE 2 conservative 1; qcheck.fix: ok 4 conservative 11
-probes whose verdict differs (25):
-  r21d/d01_arith.sh: v21 HOLE, fix ok
-  r21d/d02_cond.sh: v21 HOLE, fix ok
-  r21d/d03_globsubst.sh: v21 HOLE, fix ok
-  r21d/d04_typeseti.sh: v21 HOLE, fix ok
-  r21d/d05_dollararith.sh: v21 HOLE, fix ok
-  r21d/d06_subscript.sh: v21 HOLE, fix ok
-  r21d/d07_let.sh: v21 HOLE, fix ok
-  r21d/d08_indirect.sh: v21 HOLE, fix ok
-  r21d/d09_cmdp.sh: v21 ok, fix conservative
-  r21d/d11_kelvin.sh: v21 ok, fix conservative
-  r21d/d13_for.sh: v21 HOLE, fix ok
-  r21d/d14_repeat.sh: v21 HOLE, fix ok
-  r21d/d15_cmdp_git.sh: v21 ok, fix conservative
-  v21fix/f01_sqarith.sh: v21 HOLE, fix ok
-  v21fix/f02_dqarith.sh: v21 HOLE, fix ok
-  v21fix/f03_globsubst.sh: v21 ok, fix conservative
-  v21fix/f04_globsubst2.sh: v21 ok, fix conservative
-  v21fix/f05_kelvin.sh: v21 ok, fix conservative
-  v21fix/f06_kelvinq.sh: v21 ok, fix conservative
-  v21fix/f08_cmdp.sh: v21 ok, fix conservative
-  v21fix/f09_cmdvp.sh: v21 ok, fix conservative
-  v21fix/f10_relsub.sh: v21 ok, fix conservative
-  v21fix/f11_let.sh: v21 ok, fix conservative
-  v21fix/f13_typeseti.sh: v21 ok, fix conservative
-  v21fix/f14_arrayelt.sh: v21 ok, fix conservative
-```
+*Rule 3: the token check closed relative to a derived list of transformations* (R21C-2; build.sh's header, l.660-740,
+verbatim):
 
-Review 20's own case-folded probes (rows COQC), each refused by version 21's check and each a HOLE of 5d2723b5's (probe,
-its line, the first refusal) [M: `~/.cache/lp-ai0c/v21/build/qc/COQC.rows.txt`, verbatim]:
+    THE TRANSFORMATION TABLE (rule 3; review 21, R21C-2 LOW: printf's escapes and the (#) flag built a coqc call without -q
+    from strings written here, past the check, review 21's m20, m22, m23, m25 and its row qprintf, ALL OK EXCEPT with the rc
+    file read). DERIVED by ~/.cache/lp-ai0c/v22/build/derive/derive_qc.py from zsh 5.9's own manual pages on this machine
+    (zshexpn(1)'s parameter expansion forms, flags and modifiers, zshparam(1)'s subscript flags and parameters, zshbuiltins(1)'s
+    print options, echo's escapes and printf, zshmisc(1)'s arithmetic evaluation and prompt escapes, zshmodules(1)'s
+    zsh/parameter tables): 375 items, each classified and its action given, in ~/.cache/lp-ai0c/v22/build/derive/out/
+    derive.tsv; the script fails on an item it does not classify and on a set of the check that is not the table's. A
+    feature CREATES (its output can hold a character its input does not), COMPOSES (its output holds only its input's
+    characters, digits or fixed words), EVALUATES (it reads text as code, an arithmetic expression, a pattern or a name) or
+    brings DATA (the file system, the environment, a program's output). Code in a value zsh evaluates later (arithmetic, a
+    subscript, a name read by (P)) runs only through a substitution, a $ or a backtick in that value; so the check refuses
+    every way text written here becomes a value holding one, and COMPOSING IS NOT ONE OF THEM ONLY BECAUSE NOTHING COMPOSED
+    HOLDS A $: version 21's check let a join of 'a[$', '(c' and 'oqc x.v ...)]' and a concatenation of three such strings run
+    coqc without -q (this part's p01 and p02, HOLEs on 67f8bdf6: ~/.cache/lp-ai0c/v22/build/qc/mine22/):
+      REFUSED (a probe each where one exists: ~/.cache/lp-ai0c/v22/build/qc/derive_probes/, 37 probes, 17 of them HOLEs on
+        67f8bdf6's check, every one refused here: qc/run/derive_probes.v22.out):
+        CREATE: the parameter flags # (a character from a code), % (prompt escapes), g and p (print's escapes in the value or
+          in a flag's argument), q (quoting; $'...' among its forms), V (a visible form: \M-$ for the byte 0xa4), ~ (a
+          flag's argument read as a pattern) and _ (reserved); printf and printf -v; print -f, -P, -b, -e, -s, -S, -v and -z;
+          echo -e; print without -r and echo where their output becomes a value (a command or process substitution, a
+          pipeline, the body of a function a substitution runs): their escapes make \x24 a $; $'...' and arithmetic's #
+          (since version 19);
+        EVALUATE: the flag e, ${~...} and $~ (GLOB_SUBST), the glob qualifiers e and +, eval, source, ., sched, let, alias,
+          functions, autoload, enable, disable, emulate, setopt, unsetopt and command -p (versions 20 and 21), hash, rehash,
+          unhash and zmodload but rule 1's two fixed forms, a trap's string but the EXIT traps' fixed ones, and every
+          expansion that assigns (${name=...}, ${name:=...}, ${name::=...});
+        A $ FROM TEXT WRITTEN HERE: every literal $ (in single quotes, escaped, or one that begins no expansion) but in an
+          external program's arguments (a pinned name or an absolute path: what it prints is run-time data), in [[ ]] (an
+          operand or a pattern, never a value), in a here-document body (a file cat writes, which only external programs read)
+          or in an EXIT trap's fixed string; every zsh parameter zshparam(1) lists but HOME, PWD, USERNAME, ZSH_VERSION, PATH,
+          path, fpath, module_path, cdpath, REPLY, TMPPREFIX and the positional and special ones (122 refused: WORDCHARS holds $
+          and ( [M], PS1-PS4, histchars, IFS, ...), $_ (the last argument of the last command: a literal $ an external
+          program was given), and the values of zsh/parameter's text tables (functions, aliases, history, jobtexts and their
+          kin: a script's own text), read with (k) alone or in [[ ]];
+      ALLOWED, each with why: every COMPOSE feature (the forms ${x-w}, ${x#p}, ${x/p/r}, ${x:|a} and their kin, the flags
+        @ A a c C f F i k L n o O Q t u U v w W z 0 j s Z m S * B E M N R, the modifiers h t r e l u s & f F w W Q, brace
+        expansion, concatenation): its output holds only its input's characters, and no value built from text written here
+        holds a $ or a backtick; the flags b and D and the modifiers q and x, which add backslashes or ~ only (no escape
+        processor is allowed to turn a backslash sequence into another character in a value); every EVALUATE feature that
+        reads a value as arithmetic or as a name (arithmetic, integer, float, typeset -i, ${x:o:l}, the widths of l, r and I,
+        the subscript flags n and b, (P)): code runs there only through a $ or a backtick, which no such value holds; DATA (the
+        file system's and PATH's paths: :a :A :P :c, ~user, =cmd, filename generation; read, getopts; an external program's
+        output), the class the check does not see.
+      VERSION 22, FIX PART (the design check of part 1, B R22D-2 LOW; ~/.cache/lp-ai0c/v22/fix/dcheck_dispositions.txt). Part 1
+        classified BRACE EXPANSION as one COMPOSE item, read zshbuiltins(1) for print, echo and printf alone and listed the other
+        builtins by hand, and named no assignment target, and each gap ran a coqc without -q past its check [M: on 0424fd23's
+        check 24 of 641 probes HOLE, ~/.cache/lp-ai0c/v22/fix/build/qc/all.head641.out]: the design check's brace CHARACTER
+        RANGES ({#..%} holds a $, {Z..b} a backtick: b01-b03; its row qbrace read the rc file, its rc line claiming -q on
+        every coqc call); builtins
+        that PRINT SHELL STATE (which, whence -f and -c, type -f, where: a function's body; set, typeset -p and -m, local -p:
+        WORDCHARS's value; a $ in each: this part's w01-w10); and ASSIGNMENTS THROUGH A NAME THE CHECK DOES NOT READ (set -A
+        $t, typeset -g "${m[1]}[cat]"=..., read "commands[cat]": zsh's command table set to a Coq executable run as cat, t01-
+        t04, and in a full build on 0424fd23 its row qcmdtab0424, ALL OK EXCEPT with the rc file read; set -A $p and typeset
+        -g $x=... on PATH, x01, x02 and the design check's p16, p21-p23). Now DERIVED as well, by
+        ~/.cache/lp-ai0c/v22/fix/build/derive/derive_qc.py (616 items, 409 refused, 207 allowed, 0 unclassified; qcheck's sets
+        equal to its table: ~/.cache/lp-ai0c/v22/fix/build/derive/derive.out.txt, out/derive.tsv): every form of zshexpn(1)'s
+        BRACE EXPANSION (lists and integer ranges COMPOSE, allowed; {c1..c2} and BRACE_CCL CREATE, refused); EVERY BUILTIN of
+        zshbuiltins(1)'s SHELL BUILTIN COMMANDS and zsh/stat's zstat (111), refused but the 21 the scripts use (: break cd
+        continue echo exit export hash local print read return set shift trap typeset unset wait whence zmodload zstat), each
+        in its forms (set -u alone; whence -p and -w; typeset, local, export, unset, read and zstat with literal names and no
+        listing form; hash and zmodload's fixed lines; the EXIT traps); and THE ASSIGNMENT TARGETS (123: every zsh/parameter
+        table, zsh/mapfile's mapfile, whose assignment writes a file, and every parameter of zshparam(1)'s PARAMETERS USED BY
+        THE SHELL but REPLY, the scripts' functions' return value), named in code only as a value but in fixed forms (build.sh's export of PATH and typeset -r PATH path,
+        cdpath=(), TMPPREFIX's one assignment and typeset -r TMPPREFIX, IFS= before read, LC_ALL=C before a pinned program),
+        and every name a builtin or a for assigns a literal identifier. And one item is ALLOWED, DISCLOSED: arithmetic's
+        ASSIGNMENT THROUGH A VALUE (x='commands[cat]=5'; (( x )) assigns the parameter its text names [M]): it assigns a NUMBER
+        only, which holds no $ and makes no command word; PATH, path and TMPPREFIX are read-only after their fixed assignments
+        (typeset -r: an assignment refused at run time [M: ~/.cache/lp-ai0c/v22/fix/exp/arith/: every form tried for PATH and
+        path, an arithmetic one and a here-document after it for TMPPREFIX]); a number in zsh's
+        command table names a file of the working directory, so the command runs a file the script made or one a checkout's
+        directory holds beside the listed files (this part's t06: the class below). On the 641 probes the check misses t06
+        alone [M: ~/.cache/lp-ai0c/v22/fix/build/qc/all.fix.out].
+    WHAT THE TOKEN CHECK STILL DOES NOT SEE (version 22's list; version 21's, at the check, is its history): a value from
+    RUN-TIME DATA that zsh evaluates (a file's bytes or name, an external program's output, the environment), EVEN WHERE THAT
+    DATA REPRODUCES TEXT WRITTEN HERE: an external program may be given a literal $ (allowed above) and print it, or make a file
+    of that name (`perl -e 'print "a[\x24(co"'`, `mkdir 'a[$(...)]'` and then ${PWD:t}); a string another program runs as code
+    or assembles from its arguments (a pipe into zsh, xargs, find -exec, perl's exec); and a file the script itself makes
+    while it runs, or one a checkout's directory holds beside the listed files, that a command runs (a link to coqc made after
+    the tool lines; rule 1's re-checks refuse one in a PATH directory; version 22, fix part: one that zsh's command table names
+    through an arithmetic assignment of a number, t06). It guards build.sh's own edits, the certified commit's code (the threat
+    model).
 
-```
-c01.sh	Coqc x.v	BAD <probe>:1: a Coq executable's name in another case, Coqc (a file system that ignores case runs coqc: review 20's R20C-1)
-c02.sh	coqC x.v	BAD <probe>:1: a Coq executable's name in another case, coqC (a file system that ignores case runs coqc: review 20's R20C-1)
-c03.sh	/Users/dylanpossamai/.cache/lp-ai0c/review20/closure/qc/fakebin/COQC x	BAD <probe>:1: not a bare command word: /Users/dylanpossamai/.cache/lp-ai0c/review20/closure/qc/fakebin/COQC
-c04.sh	COQTOP -compile x.v	BAD <probe>:1: a Coq executable's name in another case, COQTOP (a file system that ignores case runs coqtop: review 20's R20C-1)
-c05.sh	exec COQC x.v	BAD <probe>:1: a Coq executable's name in another case, COQC (a file system that ignores case runs coqc: review 20's R20C-1)
-c06.sh	f() { COQC "$@" }; f x.v	BAD <probe>:1: a Coq executable's name in another case, COQC (a file system that ignores case runs coqc: review 20's R20C-1)
-n50.sh	COQC x.v	BAD <probe>:1: a Coq executable's name in another case, COQC (a file system that ignores case runs coqc: review 20's R20C-1)
-n12.sh	print co\qc x.v | /bin/zsh -f	BAD <probe>:1: a Coq executable's name spelled through a backslash or a quote inside the word (a shell it is piped into runs it): co\qc
-r113.zsh	trap 'co${:-qc} x.v' EXIT	BAD <probe>:1: a trap whose string is not 'rm -rf $tmpd' or 'rm -rf $tmp' with EXIT (a trap runs its string as code, which this check does not read): trap 'co${:-qc} x.v'
-```
+The derivation [M]: part 1's `~/.cache/lp-ai0c/v22/build/derive/derive_qc.py`: `derived 375 items from zsh 5.9's manual pages (/usr/share/man/man1): 198 refused (or refused where the output becomes a value), 177 allowed, 0 unclassified`; the fix part's
+`~/.cache/lp-ai0c/v22/fix/build/derive/derive_qc.py`, X's: `derived 616 items from zsh 5.9's manual pages (/usr/share/man/man1): 409 refused (or refused where the output becomes a value), 207 allowed, 0 unclassified`; `qcheck's sets against the table: equal (refused flags #%V_gpq~, refused print options PSbefsvz, 122 refused parameters, 11 text tables; version 22, fix part: 111 builtins, 21 of them allowed (: break cd continue echo exit export hash local print read return set shift trap typeset unset wait whence zmodload zstat), 123 protected assignment targets)`.
 
-*What each check defeats, and its rows* (build.sh's header, l.237-368, each row verbatim: the check, the capability of
-the adversary it defeats and, in brackets, its rows). Version 21 (R20T-3 = R20C-3) gives each row an id and maps every
-FAIL site of build.sh's and mutants.sh's code to one id by an explicit list; this part re-ran the fix part's
-`failsitesfix.py` on X [M: `~/.cache/lp-ai0c/v21/note/allok/failsites.rerun.txt`, byte for byte the fix part's
-`failsites.txt`]:
-`224 FAIL sites (201 in build.sh, 23 in the others); the table names 22 rows (K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19, K20, K21, K22), 1 of them with no FAIL site of its own (K16)`
-`0 differences: every FAIL site maps to one row the table names, and every row but the setting rows has a site`
+Every probe set, each probe run by zsh -f with fake Coq executables first on PATH, against X's check (`qcheck.X.pl`, cmp-equal
+to the fix part's final check and to the evidence's extraction from X's build.sh l.1313-2072) [M: the fix part's
+`~/.cache/lp-ai0c/v22/fix/build/qc/all.X.out`; HOLE: zsh ran a Coq executable without -q while the check exited 0]:
+
+| set | probes | ok | conservative | HOLE |
+|---|---|---|---|---|
+| v18 | 54 | 35 | 19 | 0 |
+| v19a | 106 | 74 | 32 | 0 |
+| v19b | 88 | 56 | 32 | 0 |
+| r19c | 25 | 22 | 3 | 0 |
+| v20 | 50 | 43 | 7 | 0 |
+| r20d | 61 | 48 | 13 | 0 |
+| v20fix | 54 | 32 | 22 | 0 |
+| r20mine | 58 | 45 | 13 | 0 |
+| r21d | 15 | 12 | 3 | 0 |
+| v21fix | 15 | 4 | 11 | 0 |
+| r21mine | 16 | 13 | 3 | 0 |
+| v22mine | 2 | 2 | 0 | 0 |
+| v22der | 37 | 19 | 18 | 0 |
+| r22d | 4 | 4 | 0 | 0 |
+| r22dpath | 24 | 1 | 23 | 0 |
+| v22fix | 32 | 23 | 8 | 1 |
+| all | 641 | 433 | 207 | 1 |
+
+The one HOLE is v22fix's t06, the disclosed class (an arithmetic assignment of a number into zsh's command table runs a
+file of the working directory). On 0424fd23's check (part 2's commit, part 1's check) the same 641 probes gave 24 HOLE, 421
+ok, 196 conservative (`all.head641.out`): the design check's b01-b03, the fix part's b05, b06, w01-w10, t01-t04, t06, x01
+and x02 among them; every verdict change is HOLE -> ok or ok -> conservative (`verdict_changes.txt`). Review 21's m20, m22,
+m23 and m25 and the derivation's 37 probes are refused (part 1: 17 of the 37 HOLEs on 67f8bdf6's check,
+`~/.cache/lp-ai0c/v22/build/qc/run/derive_probes.v22.out`); full-build rows on X's code: qprintf22 (review 21's qprintf),
+qbrace22 (the design check's brace line) and qcmdtab22 (`typeset -g "commands[sed]"` set to coqc) refused at the token
+check, the rc file not read; the contrasts on 67f8bdf6 (review 21's qprintf: `ALL OK EXCEPT`, the rc file read) and on
+0424fd23 (qcmdtab0424: `ALL OK EXCEPT`, rc 0, `rc_was_read.out` holding "1 : nat") [M: part 1's and the fix part's
+`runs/`; on X the chunks' rows v22b:qprintf, v22b:qbrace, v22b:qcmdtab, v22b:qcmdtab0424, §7]. X's log [M]: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 42 quoted mentions; every command word a literal: 1387 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`.
+
+*What each check defeats, and its rows* (build.sh's header, l.259-466, each row verbatim: the check, the capability of
+the adversary it defeats and, in brackets, its rows). Version 22 adds K23 (the pin lines and the re-checks), K24 (the
+installation's directory), K25 (the build's own temporary files, a setting) and, in the fix part, K26 (no launcher), and
+extends K03, K05, K07, K17 and K19 (R21T-6: K03 now names tchk's successor's Mach-O check and PDFTEX_WEB's two checks);
+part 1's `failsites22.py` and the fix part's `failsites22fix.py` match each row's TEXT against the checks mapped to it,
+not only the messages (R21T-6); this part re-ran the fix part's on X [M: `~/.cache/lp-ai0c/v22/note/allok/failsites.rerun.txt`,
+byte for byte the fix part's `failsites22fix.txt`]:
+`302 sites: 240 FAIL sites (215 in build.sh) and 62 refusals of the token check; 55 checks; the table names 26 rows (K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19, K20, K21, K22, K23, K24, K25, K26), 2 settings with no FAIL site of their own (K16, K25)`
+`0 differences: every site maps to one check, every check's phrase is in its row's text, and every row but the settings has a site`
 
 
-| id | the check: the capability it defeats [rows] (build.sh's header) | FAIL sites |
+| id | the check: the capability it defeats [rows] (build.sh's header) | sites |
 |---|---|---|
 | K01 | env -i (the build re-executes itself with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, version 21: no TMPDIR; zsh sets HOME from the password database): every environment variable, a program-steering one of any name included (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*; COQ*, OCAML*) [cfgco and cfggiven: PERL5OPT=-MPlant, PERL5LIB, GIT_TRACE, the sinks empty; envperl19: version 19's build ran the planted module in its perl calls; version 21's relenv: PERL5LIB, PERLLIB, PERL5OPT, PYTHONPATH, PYTHONSTARTUP, FPATH, CDPATH, MODULE_PATH, COQPATH, OCAMLPATH, OCAMLFIND_CONF, GIT_EXEC_PATH and TMPDIR, each a RELATIVE path naming a planted directory, dropped, every sink empty]; | 3 |
 | K02 | zsh -f (the first line): rc files ($ZDOTDIR/.zshenv, ~/.zshenv) [cfggiven: ./build.sh under a ZDOTDIR whose .zshenv writes a sentinel, the sentinel empty; ~/.cache/lp-ai0c/v20/fix/zd/ fflag: the same, the .zshenv also disabling exec]; the rcs refusal, the function and alias refusal and (version 20, fix part, R20D-4) the disabled-table refusal: BELTS against a zsh that read its startup files (outside the model: a startup file that ran can switch each off) [zdot-zsh: `zsh build.sh` refused at the first line; zd/ rcs refused at the rcs check, disable (`unsetopt rcs; disable exec`) refused at the disabled-table check, unset (`unsetopt rcs`) PASSED: the LIMIT]; | 6 |
-| K03 | (version 21, brief §0.1; review 20, R20T-1 MEDIUM) every lookup path's elements absolute (the lookup inventory below): PATH, fpath and module_path before any program PATH finds runs (module_path before zsh loads its first module) and PATH again after the switch's bin/ is prepended, perl's @INC, python3 -I's sys.path, git's exec-path, findlib.conf's path and destdir (and no findlib.conf.d), mktemp -d's directory, a tool's #! interpreter (an absolute path, printed with the tool): a directory that depends on the current directory [relpath: review 20's plant, its relative element naming nothing from the build directory and its perl from $tmpd/blank: refused at the PATH check, its sink EMPTY; on 5d2723b5 ALL OK with a Proofs.vo compiled from bytes that are not the commit's blob; relempty (an empty element: "::", a leading and a trailing ":"), reldot ("."): refused, their sinks empty; on 5d2723b5 ALL OK, the caller's directory's perl run; the other lookups have no channel past env -i and zsh: relenv (K01)]; | 17 |
+| K03 | (version 21, brief §0.1; review 20, R20T-1 MEDIUM) every lookup path's elements absolute (the lookup inventory below): PATH, fpath and module_path before any program PATH finds runs (module_path before zsh loads its first module) and PATH again after the switch's bin/ is prepended, perl's @INC, python3 -I's sys.path, git's exec-path, findlib.conf's path and destdir (and no findlib.conf.d), mktemp -d's directory, a tool's #! interpreter (an absolute path, printed with the tool): a directory that depends on the current directory [relpath: review 20's plant, its relative element naming nothing from the build directory and its perl from $tmpd/blank: refused at the PATH check, its sink EMPTY; on 5d2723b5 ALL OK with a Proofs.vo compiled from bytes that are not the commit's blob; relempty (an empty element: "::", a leading and a trailing ":"), reldot ("."): refused, their sinks empty; on 5d2723b5 ALL OK, the caller's directory's perl run; the other lookups have no channel past env -i and zsh: relenv (K01)]; version 22 (review 21, R21T-6 LOW: two checks version 21's fix part mapped here without this row naming them): every program printed a Mach-O executable or a #! script whose interpreter, named by an absolute path, is one [rdcat: the design check's no-#! cat; the pin lines check each pinned file so before any runs], and PDFTEX_WEB an absolute path [webrel] whose file there is a regular file, not a link [weblink]; version 22, fix part: a pinned program must be a Mach-O executable, a #! script being a launcher (K26); | 14 |
 | K04 | HOME the password database's, an absolute path (a belt: env -i passes no HOME and zsh sets it from that database) [version 21, fix part: homeenv, build.sh run with --env-clean under an environment whose HOME is another directory (zsh keeps a HOME it is given), refused here]; | 1 |
-| K05 | (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and python3's sys.executable are the file PATH finds (the same device and inode): a PATH wrapper that runs the real perl or python3, which the programs' own reports named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/: a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted]; version 21, fix part (the design check of part 1's R21D-1 MEDIUM): a link is accepted only where the program locates no file from the path it is invoked by (L18): python3 invoked from its resolved file's directory, no pyvenv.cfg there or in its parent, its prefixes and sys.path its installation's; perl not relocatable: a python3 that a PATH link in a directory holding pyvenv.cfg made a virtual environment [pyvenv: the design check's plant, on 796b2f8f ALL OK with 14 .pth programs run, refused before any python3 runs, its sink empty; pylink: a link to python3.13 from another directory, refused]; | 9 |
-| K06 | (version 20, fix part: the design check's R20D-6) PATH's coqc and coqchk the switch's bin/ (whence -p), each version 8.18.0 with -where the switch's lib/coq; no coq_environment.txt beside either, COQCORELIB the switch's lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT no: a Coq that PATH or its own files redirect [envtxt; the bin and -where checks: no row of their own, [R]]; | 10 |
-| K07 | the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own code, not a defence against a malicious C; version 21: every name test ignores case, a Coq executable's name spelled through a backslash or an inner quote is refused anywhere in code, a trap's string must be the EXIT traps' `rm -rf $tmpd` or `rm -rf $tmp`) [qb1-qb3, qhole, version 21's qcase (review 20's plant: a build.sh line `COQC Rc.v` under a HOME whose .coqrc writes a file: refused at the token check, the rc file not read); the probe sets, every earlier one (496 probes): ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt]; version 21, fix part (the design check's R21D-3, R21D-4, R21D-5): the name tests ignore ASCII case, and a non-ASCII byte in code or in a literal command word is refused (APFS folds U+212A KELVIN SIGN to k); a quoted string holding a substitution's text ($(, ${, $[, a backtick, or their escaped forms in double quotes), which zsh runs where it evaluates the string later (arithmetic, a subscript, a pattern), ${~...} and $~..., let, command -p, a relative command word holding / outside build.sh's top level and a second top-level cd in build.sh are refused [qarith21: the design check's row, a build.sh line `x='y[$(... co${:-qc} Rc.v ...)]' ... (( z = x ))` under a HOME whose .coqrc writes a file, on 796b2f8f ALL OK EXCEPT with the rc file read: refused here, the rc file not read; kelvin, cmdp; the probe sets, 526 probes with the design check's 15 and this part's 15: ~/.cache/lp-ai0c/v21/fix/build/qc/ probes.summary.txt, no HOLE]; | 3 |
+| K05 | (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and python3's sys.executable are the file PATH finds (the same device and inode): a PATH wrapper that runs the real perl or python3, which the programs' own reports named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/: a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted]; version 21, fix part (the design check of part 1's R21D-1 MEDIUM): a link is accepted only where the program locates no file from the path it is invoked by (L18): python3 invoked from its resolved file's directory, no pyvenv.cfg there or in its parent, its prefixes and sys.path its installation's; perl not relocatable: a python3 that a PATH link in a directory holding pyvenv.cfg made a virtual environment [pyvenv: the design check's plant, on 796b2f8f ALL OK with 14 .pth programs run, refused before any python3 runs, its sink empty; pylink: a link to python3.13 from another directory, refused]; version 22 (rule 1; review 21, R21T-3 LOW): these are belts, read from the program's own report and printed "(its own report)": a program that answers the check itself passes it [machowrap22: the wrapper printed by its pin line with its own path and sha256, its trusted line reporting /opt/local/bin/perl5.34; the reader likewise], the defence being the pinned path and sha256; a planted program that unlinks itself on its first call is refused here at its second, which runs another perl [selfdel22: review 21's selfdel verbatim, printed with its own sha256]; | 4 |
+| K06 | (version 20, fix part: the design check's R20D-6) PATH's coqc and coqchk the switch's bin/ (whence -p), each version 8.18.0 with -where the switch's lib/coq; no coq_environment.txt beside either, COQCORELIB the switch's lib/coq-core, COQ_NATIVE_COMPILER_DEFAULT no: a Coq that PATH or its own files redirect [envtxt; the bin and -where checks: no row of their own, [R]]; | 11 |
+| K07 | the token check: a build.sh or mutants.sh edit that runs coqc without -q (self-consistency of the build's own code, not a defence against a malicious C; version 21: every name test ignores case, a Coq executable's name spelled through a backslash or an inner quote is refused anywhere in code, a trap's string must be the EXIT traps' `rm -rf $tmpd` or `rm -rf $tmp`) [qb1-qb3, qhole, version 21's qcase (review 20's plant: a build.sh line `COQC Rc.v` under a HOME whose .coqrc writes a file: refused at the token check, the rc file not read); the probe sets, every earlier one (496 probes): ~/.cache/lp-ai0c/v21/build/qc/probes.summary.txt]; version 21, fix part (the design check's R21D-3, R21D-4, R21D-5): the name tests ignore ASCII case, and a non-ASCII byte in code or in a literal command word is refused (APFS folds U+212A KELVIN SIGN to k); a quoted string holding a substitution's text ($(, ${, $[, a backtick, or their escaped forms in double quotes), which zsh runs where it evaluates the string later (arithmetic, a subscript, a pattern), ${~...} and $~..., let, command -p, a relative command word holding / outside build.sh's top level and a second top-level cd in build.sh are refused [qarith21: the design check's row, a build.sh line `x='y[$(... co${:-qc} Rc.v ...)]' ... (( z = x ))` under a HOME whose .coqrc writes a file, on 796b2f8f ALL OK EXCEPT with the rc file read: refused here, the rc file not read; kelvin, cmdp; the probe sets, 526 probes with the design check's 15 and this part's 15: ~/.cache/lp-ai0c/v21/fix/build/qc/ probes.summary.txt, no HOLE]; version 22 (rule 3; review 21, R21C-2 LOW): the check is closed relative to a derived list of transformations (zsh 5.9's manual pages; the table below): the features that create a character their input does not hold are refused (printf, print -f, -P, -b, -e, -s, -S, -v and -z, echo -e, print without -r and echo where their output becomes a value, and the parameter flags #, %, g, p, q, V, ~ and _), every literal $ written here must be an external program's argument, in [[ ]], in a here-document body or an EXIT trap's fixed string, no zsh parameter whose value can hold a $ or a backtick is read (WORDCHARS, the functions table's values, $_ and the rest of the derived list), no expansion assigns, PATH and path are named only as a value but for build.sh's one PATH assignment before the pinning (rule 1), and no here-document, here-string or =( ) comes before TMPPREFIX (rule 2) [m20, m22, m23, m25: review 21's HOLEs, refused; qprintf22: refused at the token check, the rc file not read; the probe sets, 544 probes (version 21's 526, review 21's 16, this part's p01 join and p02 concatenation), no HOLE, and the derivation's 37 probes, 17 of them HOLEs on 67f8bdf6's check, all refused here: ~/.cache/lp-ai0c/v22/build/qc/run/]; version 22, fix part (the design check of part 1, B R22D-2 LOW: brace character ranges, builtins that print shell state and assignments through a name the check does not read each ran a coqc without -q past part 1's check): every builtin zshbuiltins(1) lists is refused but the derived allow-list, each in the builtins' forms (set -u alone; whence -p and -w alone; typeset, local, export, unset, read and zstat with literal names and no listing form), a brace character range is refused, a for, foreach or select variable must be a literal identifier, and a name no assignment may target (every zsh/parameter table, zsh/mapfile's mapfile, every parameter zsh uses, PATH and path among them) is named in code only as a value but in fixed forms, one of them build.sh's typeset -r PATH path after the line pinning zsh's command table [qbrace22, qcmdtab22: the design check's brace row and this part's command-table row, refused at the token check, the rc file not read; on 0424fd23 the design check's qbrace read the rc file while its log's rc line claimed -q on every coqc call (it ended FAIL at the end, a PATH directory having changed during its run), and qcmdtab0424, qcmdtab22's line on 0424fd23, ended ALL OK EXCEPT with the rc file read; the probe sets, 641 probes (every earlier one, the design check's 4 and 24, this part's 32): no HOLE but t06, the class the check does not see (below), where 0424fd23's check has 24: ~/.cache/lp-ai0c/v22/fix/build/qc/all.fix.out, all.head641.out]; | 65 |
 | K08 | (version 21, brief §0.2; review 20, R20C-1 LOW) every literal command word judged by the file a path search finds for it, by device and inode and by sha256, against the switch's Coq executables: a Coq executable run under another name (case folding, a hard or symbolic link, a copy) [qcaseL2: qcase with the token check's case-folded test removed, refused here; qlink: a PATH directory whose mycc is a symbolic link to the switch's coqc and a build.sh line `mycc -q Rc.v`, refused here]; version 21, fix part (R21D-4, R21D-5): the case folding APFS applies beyond ASCII (U+212A to k) is seen here too, by file; a literal command word that is no builtin, reserved word or function the scripts define (the token check's F lines) and has no file a path search finds is refused, and so is one whose path names no file (both were skipped silently) [nofile]; | 2 |
 | K09 | -q, the empty XDG directories and the rc test: Coq's rc files [rcq]; | 3 |
 | K10 | (version 21, R20T-3: a row the table lacked) the mode checks: AI0C_GIT_DIR or AI0C_REV set in a checkout, AI0C_GIT_DIR not a directory's absolute path, AI0C_REV not a full 40-hex id, AI0C_GIT_DIR holding no such commit, a checkout with no HEAD commit: a copy or a checkout tied to a commit other than the one the log names [modeco, modedir, modehex, modenone]; | 5 |
@@ -6018,17 +6604,25 @@ FAIL site of build.sh's and mutants.sh's code to one id by an explicit list; thi
 | K14 | the manifest compared with the walk: the copy's or checkout's bytes and modes, a file missing or extra, the index and the working tree, an attribute that rewrites bytes (export-subst, ident, eol, text, filter, working-tree-encoding) [version 19's gsub, gsubcomment, gident, geol, gdirty, gstaged, wrongrev, ghard, gD]; | 6 |
 | K15 | git check-attr -a (a belt): an attribute on a file the build reads, named [gattr, gident]; | 1 |
 | K16 | git's configuration, a setting with no FAIL site of its own (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, -c core.fsmonitor=false on every git command, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat, and no git command that applies a filter, a textconv or a diff): a repository config that makes a git command run a program or change its output [gcfgfsmon, gcfgtextconv, gcfgfilter and gcfgquote: core.fsmonitor, a textconv and a filter driver (each a sink program) and core.quotePath=false, in the builds cfgco (a checkout) and cfggiven (AI0C_GIT_DIR), ALL OK, the sinks empty; gcfglazy: a promisor remote's upload-pack, refused, its sink empty; and the design check of part 1's build C, on 373f8319, whose git commands and git environment this commit keeps (~/.cache/lp-ai0c/v20/dcheck/build/ build-C.typescript: checkout mode under a pty, the repository's config setting every hook and hook.<n>.command, pager.<cmd> and core.pager, core.fsmonitor through include and includeIf, credential, ssh, askpass, gpg, editor and diff.external programs, alternateRefsCommand, upload-pack hooks, a promisor remote's upload-pack, trace2 targets and aliases, with a replace ref to a forged ai0c tree, grafts, shallow, info/attributes and core.attributesFile and a hostile environment: ALL OK on the genuine blobs, every sink empty)]; after the tie no config can make the build accept bytes that are not C's: it can only make a git command fail, or run a program, which these exclude for every git command run here; | 0 |
-| K17 | the fresh directories, cpok, bytesok and the end re-hash: a file changed after it was hashed (bytesok, cpok) [version 19's xswap], a compile whose output went elsewhere or a file a compile wrote into a fresh directory (each .vo present and newer than the build's start, each fresh directory exactly the sources and their compiled forms), a file the build left here (the end) [the source belts (K19) refuse every Cd, Redirect and Extraction plant first, and D's and D3's stale or committed Proofs.vo are refused by the listing check (K13); version 20 cited D and D3 here; version 21, fix part (the design check's R21D-7): cdup, review 17's Cd plant on a copy whose build.sh has the Cd belt removed (`Cd "..".` at the end of Proofs.v), refused here, its Proofs.vo written to the fresh directory's parent; the other checks of this row: R, no row of their own]; | 12 |
+| K17 | the fresh directories, cpok, bytesok and the end re-hash: a file changed after it was hashed (bytesok, cpok) [version 19's xswap], a compile whose output went elsewhere or a file a compile wrote into a fresh directory (each .vo present and newer than the build's start, each fresh directory exactly the sources and their compiled forms), a file the build left here (the end) [the source belts (K19) refuse every Cd, Redirect and Extraction plant first, and D's and D3's stale or committed Proofs.vo are refused by the listing check (K13); version 20 cited D and D3 here; version 21, fix part (the design check's R21D-7): cdup, review 17's Cd plant on a copy whose build.sh has the Cd belt removed (`Cd "..".` at the end of Proofs.v), refused here, its Proofs.vo written to the fresh directory's parent; the other checks of this row: R, no row of their own; version 22 (rule 2): a psatz compile's .csdp.cache and trace files [M: ~/.cache/lp-ai0c/v22/build/exp/tmpdir/w/]]; | 12 |
 | K18 | treerun's process groups: a tree program's daemon [xdaemon]; | 1 |
-| K19 | the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs]; | 15 |
+| K19 | the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs]; version 22 (rule 2; review 21, R21T-5 LOW): micromega's psatz, which runs csdpcert and csdp, a program PATH finds, from TMPDIR [R: no source uses it; exp/tmpdir]; | 15 |
 | K20 | the provenance checks (h2.sha256 the pin of the PS copies, h2.sha256 against H2REV's blobs, H2REV's h2/coq tree, the oracle excerpt against OREV's blob before anything runs it): a copy of h2/coq or of the oracle that is not the named commits' [xswap, noh2]; | 6 |
 | K21 | stage 4a's Print Libraries and Locate Library, and stage 4b's Lib.v (version 21, fix part: its checks, l.3184-3205 in version 21, were mapped to K22 by failsites.py's catch-all, the design check's R21D-7): every library loaded with the statements' is AI0c's, PS's or Coq's, every AI0c library the fresh directory's file and every PS one the fresh PS directory's, every reached library a .vo under the standard library: a library loaded from another directory [R: no row reaches it, kept so; version 20 cited D and D3 here, which the listing check (K13) refuses first; a row needs a build.sh whose own stages load another directory, which every earlier check refuses]; | 20 |
-| K22 | the statement checks (stages 0-4, the mutants, LoopTable.v, twin/'s files, errcite, CapErr's bytes): what ALL OK says about C's sources (they compile, every cited theorem bound and pinned, the statements reach no unpinned name, the audit's assumptions Coq's primitives), not a capability of the adversary's list [NOTE.md §7's rows]. | 96 |
+| K22 | the statement checks (stages 0-4, the mutants, LoopTable.v, twin/'s files, errcite, CapErr's bytes): what ALL OK says about C's sources (they compile, every cited theorem bound and pinned, the statements reach no unpinned name, the audit's assumptions Coq's primitives), not a capability of the adversary's list [NOTE.md §7's rows]; | 96 |
+| K23 | (version 22, rule 1; review 21, R21T-1 MEDIUM) print before run, run what was printed, refuse any change by the end: every name of the pinned word list resolved by a fresh search of PATH and by whence -p, which must agree, its file stat-ed by zstat (zsh/stat loaded) and hashed by /sbin/sha256 and printed before any program runs; zsh's command table pinned; the token check's command words the pinned word list; mutants.sh's nine names build.sh's pinned files; and the re-check at the tool lines and at the end, every name, pinned file and PATH directory as at the start: a planted program that runs before it is printed (version 21's first perl), that deletes or replaces itself, or a file added to a PATH directory [selfdelw5: a Mach-O perl answering the self-report belt and unlinking itself on its fifth call, printed with its own sha256, refused at the tool lines; selfrep: a #! perl replacing itself with the installation's bytes, printed with its own sha256, refused at the tool lines; prepre22: a planted perl's first call after the pin lines, where on 67f8bdf6 (prepre67) it ran before the log held a line; selfdel67: review 21's selfdel on 67f8bdf6, ALL OK with a forged Proofs.vo]; version 22, fix part: zsh/mapfile loaded (the launcher test, K26), and PATH and path read-only after the pinning, so no assignment changes them later whatever builds its name (K07 refuses each first); | 17 |
+| K24 | (version 22, rule 1; review 21, R21T-2 LOW) the installation's directory, where a program locates files from the directory it is run from: coqc's and coqchk's file in the switch's bin/ (by device and inode), python3's prefix, the directory above its bin/, a NUL-terminated string its own bytes hold, and no pyvenv.cfg there: a hard link or a copy of an installation's program in another directory [pyhard (review 21's, remade with this part's sink), pycopy: refused before any python3 runs, their sinks empty; pyhard67: on 67f8bdf6 ALL OK, the planted encodings/__init__.py run 8 times]; | 4 |
+| K25 | (version 22, rule 2; review 21, R21T-4, R21T-5 LOW) the temporary files, a setting with no FAIL site of its own: TMPPREFIX the build's own directory's zsh, set before the first here-document (the token check refuses one before it: K07), and TMPDIR the build's own tmp/, exported to its children: zsh's here-document files under /tmp/zsh, and OCaml's and csdpcert's temporary files under /tmp [the census row's listings of /tmp and the per-user temporary directory before and after; exp/tmpdir]; version 22, fix part: TMPPREFIX read-only after its assignment; | 0 |
+| K26 | (version 22, fix part; the design check of part 1, B R22D-1 MEDIUM) no pinned program is a LAUNCHER, a program that runs another it locates from data no line prints: a #! script (it runs its interpreter, and a version manager's shim chooses its program from files of the current directory and its parents), and a Mach-O executable whose bytes name /usr/lib/libxcselect.dylib, xcrun's library (Apple's developer-tool shims, /usr/bin/git, /usr/bin/python3 and /usr/bin/make among one file's 78 names, run the program the per-user temporary directory's xcrun_db names), read by zsh itself (zsh/mapfile) and refused before any program runs [xshim22: git pinned as /usr/bin/git through a PATH directory in front, refused at the pin stage, before any pin line prints or any program runs; on 0424fd23 the design check's xshim2 ended ALL OK EXCEPT with that git pinned and run, and its probe showed the shim exec the program a crafted xcrun_db names; the reader likewise (~/.cache/lp-ai0c/v22/fix/build/rows/xshimreader/)]. | 2 |
 
-*The environment and the shell* (version 20's, corrected: review 20, R20T-4). The build re-executes itself under
+R21C-1: the header cites the checker that is run (the fix part's `failsites22fix.py`, its output `failsites22fix.txt`), and
+every scratch path a comment of build.sh, mutants/mutants.sh or gen_loop_table.py cites exists [M: this part's re-run of
+part 1's `checkpaths22.py` on X, `~/.cache/lp-ai0c/v22/note/allok/checkpaths.rerun.txt`: `75 distinct scratch paths cited in comments, 0 missing`].
+
+*The environment and the shell* (version 21's; version 22 adds TMPPREFIX and the children's TMPDIR, rule 2, and checks HOME by zsh's tilde expansion, not perl, R21T-1). The build re-executes itself under
 `/usr/bin/env -i` with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone (version 20 also kept TMPDIR and said it held
 the build's temporary directory, printed: macOS's mktemp -d ignores TMPDIR, using the per-user temporary directory, and
-no line printed the directory). X's log [M]: `env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanposs...`; `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.aCD5ZuFjFa (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/; the build keeps no TMPDIR)`.
+no line printed the directory). X's log [M]: `env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanposs...`; `tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/`.
 Version 20's text below holds otherwise: `#!/bin/zsh -f` keeps zsh's startup files from running (that, not a check, is
 the defence); the startup refusals are belts; the variables are zsh's NAME=VALUE arguments, exported by build.sh; git
 runs with GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, GIT_NO_REPLACE_OBJECTS=1, GIT_NO_LAZY_FETCH=1,
@@ -6036,9 +6630,10 @@ GIT_PAGER=cat and `-c core.fsmonitor=false` on every command, and no ls-files, d
 21 every lookup path is checked absolute right after the re-exec, before any program PATH finds runs (the inventory
 above); and the build's design check of version 20 (build C: a hostile repository config and environment) ran on X
 as row gcfgall, `ALL OK`, its sink 0 bytes, no trace file [M: `~/.cache/lp-ai0c/v21/evidence/builds/grade_all.tsv`,
-`rows/gcfgall/`].
+`rows/gcfgall/`; on version 22's X too, `~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv`, its eight lines of git's
+own advice on the planted info/grafts aside (§7)].
 
-*The tie, in perl* (version 20, unchanged in version 21; brief §1 of version 20; review 19, R19T-1 MEDIUM). Version 19 compared the manifest with `git ls-tree -r -z`
+*The tie, in perl* (version 20, unchanged in versions 21 and 22, but that walk.pl is given git's resolved file, rule 1; brief §1 of version 20; review 19, R19T-1 MEDIUM). Version 19 compared the manifest with `git ls-tree -r -z`
 and read H2REV's blobs and OREV's `_oracle.py` with `git cat-file blob <rev>:<path>` and `git show`: git checks
 the hash of a commit and of its root tree when it reads them, not of the sub-trees on the way, so a store whose
 object for ai0c's tree held another tree's bytes built `ALL OK` under the genuine 431c597e with a Proofs.v that is
@@ -6047,7 +6642,7 @@ not its blob, in a copy the reader's protocol made [M: review 19's `trust/forge/
 the same store's ai0c tree, re-hashed in perl, gives 19192831, not 8e8c015e, `STATE.txt` step 2; version 20's build.sh,
 gen_loop_table.py and mutants.sh in that forged copy, against the same store, `FAIL: the tie: REV 431c597e...` naming
 8e8c015e, `repro/build-F2-v20.out`]. Version 20's
-walk.pl (build.sh l.1508-1620, run by tiewalk and tiecross l.1622-1649) reads every object with `git cat-file <type> <id>`, re-hashes it (the SHA-1 of
+walk.pl (build.sh l.2199-2311, run by tiewalk and tiecross l.2313-2340) reads every object with `git cat-file <type> <id>`, re-hashes it (the SHA-1 of
 "<type> <length>\0" and the raw bytes must be its id; a belt: `git hash-object --no-filters --literally` over the
 same bytes must agree, git's SHA1_DC refusing a known collision attack's blocks), parses the commit's tree line and
 every tree's entries itself, and walks from C's root to all of ai0c and to h2/coq's three files, from H2REV's root
@@ -6055,7 +6650,7 @@ to its three files and from OREV's root to `scripts/tools/_oracle.py`, reading a
 to the build. The manifest (the bytes read and compiled here, hashed here) is compared with that walk; `git ls-tree
 -r -z` must print it byte for byte (a belt); h2.sha256 must be H2REV's three blobs' sha256 and C's h2/coq the same
 tree object as H2REV's; the oracle excerpt is extracted from the re-hashed `_oracle.py` and compared before anything
-runs it. The log prints the objects verified per commit (e05a6da5c7d3d9072997b1305afe3f3867f05098 11 objects; f4f50725d8850e05f08fce10f4bb0afb6a3d4592 10 objects; 15c597379f72c298c59488cc7ef8217e8e9dcf60 5 objects; X's log). Version 20, fix part (the design check of
+runs it. The log prints the objects verified per commit (294aea49985e85ef257d382b9a85040f0d4ba98a 11 objects; f4f50725d8850e05f08fce10f4bb0afb6a3d4592 10 objects; 15c597379f72c298c59488cc7ef8217e8e9dcf60 5 objects; X's log). Version 20, fix part (the design check of
 part 1, B R20D-1 MEDIUM, B R20D-2 LOW): walk.pl refuses a tree entry name that holds a control character (a byte
 below 0x20, or 0x7f). Before, a name holding a new-line character read as two records in walk.txt, the digest's
 text: the check's commit C, whose ai0c tree names `NOTE.md\n100644 blob 5512bc57…\t<path>/Proofs.v`, made version 20
@@ -6077,7 +6672,7 @@ COQCORELIB and COQ_NATIVE_COMPILER_DEFAULT; git check-attr -a (a belt).
 
 
 *The token check, as version 20 left it* (version 20's brief §3.3; review 19, R19C-1 LOW; it replaces version 19's "over words as zsh joins and expands
-them" and its list of what the check cannot see). qcheck.pl (build.sh l.907-1392) also refuses every word in command position that is not a
+them" and its list of what the check cannot see). qcheck.pl (build.sh l.1312-2073) also refuses every word in command position that is not a
 literal once its quotes and backslashes are removed (no `$`, backtick, unquoted pattern, brace, tilde, `#`, `!` or
 leading `=`), unless it is a plain `$NAME` on an allow-list of build.sh's variables, which is EMPTY; every assignment
 to zsh's tables of functions, aliases, commands or builtins; and the commands alias, unalias, hash, unhash, enable,
@@ -6105,9 +6700,10 @@ holding a substitution's text, `${~`, `$~`, `let`, a non-ASCII byte, `command -p
 outside the top level, a second top-level cd, and a literal command word that is no builtin, reserved word, function
 the scripts define or file a path search finds. NOT certified, as the header now says: a string another program or
 the shell runs as code, a command another program runs from its arguments, a literal command word naming a file the
-script made, and a value zsh evaluates that comes from run-time data. X's log [M]: `rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 35 quoted mentions; every command word a literal: 1307 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78`.
+script made, and a value zsh evaluates that comes from run-time data. (Version 22's rule 3 replaces that list by the derived table above, whose own list of what the check still does not
+see is the one that holds.)
 
-*The rows of version 21's build checks* [M: part 1's `~/.cache/lp-ai0c/v21/build/plants/rows.txt` and `rows21.txt`, the
+*The rows of version 21's build checks* (version 21's; on version 22's X each is re-run, §7) [M: part 1's `~/.cache/lp-ai0c/v21/build/plants/rows.txt` and `rows21.txt`, the
 fix part's `~/.cache/lp-ai0c/v21/fix/build/rows/rows.txt`, each on its own commit; on X, the evidence's rows (§7's version
 21 block)]: part 1's relpath, relempty_mid, relempty_lead, relempty_trail and reldot refused at the PATH check, every
 sink empty, and on 5d2723b5 relpath `ALL OK` with the planted perl run 56 times and a Proofs.vo holding
@@ -6119,37 +6715,62 @@ relative path naming a planted directory) `ALL OK`, its env line naming none of 
 pyvenv, pyvenvcopy, pylink, qarith21, kelvin, cmdp, relsub, nofile, rdcat, rdcat_ctl, webrel, weblink, homeenv and
 cdup, each as wanted, every sink empty.
 
-**The reader's protocol** (version 21; review 20, R20T-2 LOW; brief §1.2; the design check of part 1, B R21D-6 LOW). A
-build.sh that a transformed copy rewrote certifies nothing about itself, and a copy made through git's unverified read
-path holds what a forged store says. So the reader makes the copy from a commit's blobs, or checks a copy against them,
-with this script, which walks the commit's objects in perl (the same walk.pl as build.sh's, byte for byte) before it
-writes or checks anything and re-hashes every file it wrote or found. Version 21 (R20T-2: version 20's protocol kept the
-caller's PATH and printed none of its programs, so a PATH perl that skipped check.pl made `check` pass a copy whose
-build.sh printed `ALL OK`): it re-executes itself under env -i with PATH alone; BEFORE IT RUNS ANY PROGRAM PATH FINDS it
-refuses a relative or empty PATH, fpath or module_path element and empties cdpath; each of its ten programs must be a
-Mach-O executable (the fix part, B R21D-6: part 1's protocol refused a #! script only, and an executable text file with
-no #! line runs under /bin/sh, the design check's rdcat); perl's $^X must be the file PATH finds for perl (device,
-inode); @INC and git's exec-path must be absolute; and it prints each program with its path, the file it resolves to
-and its sha256, and its own sha256. The printed programs are TRUSTED: they are the reader's installation, and the
-reader compares the lines with it. The block below is the tested file byte for byte (`~/.cache/lp-ai0c/v21/fix/build/reader.zsh`, sha256 67c532af6478f6cb86434e92cb92f8a2b5e1f644839234f903c71e64c0b7503c;
-it replaces part 1's `~/.cache/lp-ai0c/v21/build/reader.zsh`, sha256 d24c4ded; [M: the fenced block of this NOTE,
-extracted, `cmp`-equal to it: `~/.cache/lp-ai0c/v21/note/reader.quoted.cmp.txt`]). Tested [M] on X: copy mode of
-e05a6da5c7d3d9072997b1305afe3f3867f05098 from the main repository, 297 files, 316 objects re-hashed in perl
-(`~/.cache/lp-ai0c/v21/evidence/coqplants/reader-copy.out`), and that copy built `ALL OK` (BUILDS row reader,
-`~/.cache/lp-ai0c/v21/evidence/builds/rows/reader/build.out`; the fix part's `~/.cache/lp-ai0c/v21/build-reader-fix.out`);
+
+*The rows of version 22's build checks, on X* [M: `~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv`, each row's
+`rows/<row>/build.out`; the contrasts on 67f8bdf6 and 0424fd23, part 1's `~/.cache/lp-ai0c/v22/build/plants/runs/` and the
+fix part's `~/.cache/lp-ai0c/v22/fix/build/runs/`, and the chunks' family v22b (§7)]: selfdel (review 21's plant, its sink
+re-aimed), REFUSED-AT-NAMED-CHECK rc 1, and selfrep (a planted perl that on its first call replaces itself with a byte copy of the
+installation's), REFUSED-AT-NAMED-CHECK rc 1: each a #! script, refused at the pin stage as a launcher (K26) before any program ran,
+their sinks empty; selfdelw (a Mach-O perl that answers the self-report belt and unlinks itself on its 5th call), REFUSED-AT-NAMED-CHECK rc 1,
+printed with its own sha256 at the start and refused at the tool lines ("a fresh search of PATH now finds");
+selfrepw (a Mach-O perl that on its first call swaps in a byte copy of the installation's perl), REFUSED-AT-NAMED-CHECK rc 1, printed with
+its own sha256 and refused at the tool lines (zstat changed); prepre (a planted perl in a private copy of a PATH
+directory placed before the switch's bin/), LIMIT-AS-DISCLOSED rc 0, every call of the planted perl after the pin lines, the
+disclosed LIMIT (the printed file is the plant's, and the reader sees it); pyhard and pycopy, REFUSED-AT-NAMED-CHECK rc 1 and REFUSED-AT-NAMED-CHECK rc 1, refused
+before any python3 ran (K24); machowrap (review 21's Mach-O wrapper perl, which answers the self-report itself), LIMIT-AS-DISCLOSED rc 0,
+printed with its own path and sha256 ("(its own report)"), and machowrapreader, LIMIT-AS-DISCLOSED rc 0: the reader prints the
+wrapper and passes the tampered copy, the LIMIT the header discloses (the defence is the printed path and sha256);
+xshim (/usr/bin/git pinned through a PATH directory in front), REFUSED-AT-NAMED-CHECK rc 1, refused at the pin stage as a launcher before
+any program ran, and xshimreader, REFUSED-AT-NAMED-CHECK rc 2; census, CONTROL-OK rc 0, 0 calls. Contrasts: on 67f8bdf6 selfdel67 and pyhard67
+ended `ALL OK` (part 1); on 0424fd23 the design check's xshim2 `ALL OK EXCEPT` with git pinned as /usr/bin/git, and the
+chunks' port of it, v22b:xshim0424, is the one WRONG row of version 22's evidence: its port's PATH put every /usr/bin
+program first, so 0424fd23's build stopped at its own K24 check on /usr/bin/python3 before git ran, and the row shows no
+contrast (a harness fault, reported, not fixed: §1's "OPEN", §7).
+
+**The reader's protocol** (version 22; review 21, R21T-1 MEDIUM, R21T-3 LOW; brief §0 rule 1, §1.1; the design check of
+part 1, B R22D-1 MEDIUM). A build.sh that a transformed copy rewrote certifies nothing about itself, and a copy made
+through git's unverified read path holds what a forged store says. So the reader makes the copy from a commit's blobs, or
+checks a copy against them, with this script, which walks the commit's objects in perl (the same walk.pl as build.sh's)
+before it writes or checks anything and re-hashes every file it wrote or found. Version 21's protocol already resolved its
+ten programs before it ran one, so review 21 found R21T-1's route closed here; version 22 makes the rest of rule 1 true of
+it: each program is found by a fresh search of PATH and by `whence -p`, which must agree, stat-ed by zstat and hashed by
+/sbin/sha256 (the OS's, by its absolute path) and printed, with the protocol itself, /bin/zsh, /usr/bin/env and
+/sbin/sha256, BEFORE ANY OF THEM RUNS; each runs only by its resolved file (zsh's command table pinned, walk.pl given git's
+resolved file); every name, printed file and PATH directory is checked again BEFORE ANY RESULT IS PRINTED (`rchk`); perl's
+$^X check is a belt, printed "(its own report)": a program that answers it itself passes it (review 21's R21T-3,
+machowrap), and the defence is the printed path and sha256; zsh's here-document files are under its own mktemp -d
+directory (TMPPREFIX). The fix part (B R22D-1 MEDIUM: part 1's protocol printed Apple's /usr/bin/git and ran it to a
+digest, rc 0): no program may be a LAUNCHER, a #! script or a Mach-O file whose bytes, read by zsh (zsh/mapfile), name
+/usr/lib/libxcselect.dylib. The printed programs are TRUSTED: they are the reader's installation, and the reader compares
+the lines with it. The block below is the tested file byte for byte (`~/.cache/lp-ai0c/v22/fix/build/reader.zsh`, sha256 2293f121369da388fd28f25c80fafed15a5dcd814dc4c423603dce1a2d2a214b;
+it replaces part 1's `~/.cache/lp-ai0c/v22/build/reader.zsh`, sha256 9b549f09, and version 21's, sha256 67c532af; [M: the fenced
+block of this NOTE, extracted, `cmp`-equal to it: `~/.cache/lp-ai0c/v22/note/reader.quoted.cmp.txt`]). Tested [M] on X:
+copy mode of 294aea49985e85ef257d382b9a85040f0d4ba98a from the main repository, 297 files, 316 objects re-hashed in perl
+(`~/.cache/lp-ai0c/v22/evidence/coqplants/reader-copy.out`), and a copy built `ALL OK` (BUILDS row reader,
+`~/.cache/lp-ai0c/v22/evidence/builds/rows/reader/build.out`; the fix part's `~/.cache/lp-ai0c/v22/build-reader-fix.out`);
 check mode on a plain `git archive` of X, rc 0 (`evidence/builds/rows/archive/reader-check.out`); digest mode printing
-X's manifest digest cd4170637e9009a6f565c4966077d16aed0da9ced1763ce3462ada714dbd457b, the digest X's builds print (`evidence/builds/digest.out`); gsub, gsubcomment and
-gsubbuild's copies refused by check mode, gforgeX's forged store refused by copy and check before writing (BUILDS);
-readerpath, readerpathrel, readerpathbin, readerpath_ctl, rdcat and rdcat_ctl refused, every sink empty but
-readerpathbin's two `perl -e` calls of the $^X check (`evidence/builds/grade_all.tsv`, `fix/build/rows/rows.txt`).
-Then: `cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir> AI0C_REV=<commit> zsh -f ./build.sh`. A CLONE
-is checked with the check mode on its own directory and built WITHOUT the two variables (build.sh refuses them in a
-checkout, where HEAD is the commit compared); a none-mode build's EXCEPT item names the digest, which `zsh -f
-reader.zsh digest <git-dir> <commit>` prints for a commit.
+X's manifest digest ed683eb167d775cdf33431a220bdeff5558e9704ccf06e6e73ed4e1f95579d60, the digest X's builds print (`evidence/builds/digest.out`); gsub, gsubcomment and
+gsubbuild's copies refused by check mode, gforgeX's forged store refused by copy and check before writing; readerpath,
+readerpathrel, readerpathbin and readerpath_ctl refused; xshimreader (/usr/bin/git through a PATH directory in front)
+refused, rc 2, nothing run; machowrapreader (review 21's wrapper perl) printed and passing the tampered copy, rc 0, the
+disclosed LIMIT (`evidence/builds/grade_all.tsv`). Then: `cd <directory>/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=<git-dir>
+AI0C_REV=<commit> zsh -f ./build.sh`. A CLONE is checked with the check mode on its own directory and built WITHOUT the
+two variables (build.sh refuses them in a checkout, where HEAD is the commit compared); a none-mode build's EXCEPT item
+names the digest, which `zsh -f reader.zsh digest <git-dir> <commit>` prints for a commit.
 
 ```zsh
 #!/bin/zsh -f
-# The reader's protocol (AI-0c part 1, NOTE.md §5, version 21, fix part; version 20's fix part's walk.pl refuses a tree entry name
+# The reader's protocol (AI-0c part 1, NOTE.md §5, version 22, fix part (version 22, part 1's with its launcher test); version 21, fix part: version 20's fix part's walk.pl refuses a tree entry name
 # that holds a control character, so that the digest's records are one per line: the design check's R20D-1): the copy that
 # build.sh certifies is made from a
 # commit's BLOBS, or checked against them, BEFORE build.sh runs; never trust a `git archive` or a checkout as it
@@ -6188,6 +6809,28 @@ reader.zsh digest <git-dir> <commit>` prints for a commit.
 # with /bin/sh, so a PATH cat that was such a file passed the "not a script" test and made `check` pass a tampered copy):
 # each program must be a MACH-O EXECUTABLE, its first four bytes a thin or universal Mach-O magic (cafebabe, cafebabf,
 # cefaedfe, cffaedfe, feedface, feedfacf), read by zsh itself in the C locale env -i leaves; anything else is refused.
+# Version 22 (brief §0 rule 1; review 21, R21T-1 MEDIUM, R21T-3 LOW): PRINT BEFORE RUN, RUN WHAT WAS PRINTED, REFUSE ANY CHANGE
+# BY THE END. The protocol already resolved its ten programs before it ran one (review 21 found R21T-1's route closed here);
+# version 22 makes the rest of rule 1 true of it too: (1) each program is also found by a fresh search of PATH's elements in
+# order (the first regular, executable file of its name), which must agree with whence -p, and its resolved file (every link
+# resolved) is stat-ed by zsh/stat's zstat and hashed by /sbin/sha256, a fixed program of the OS run by its absolute path,
+# and printed (device, inode, link count, size, sha256) BEFORE ANY OF THEM RUNS, with this file, /bin/zsh, /usr/bin/env and
+# /sbin/sha256 themselves (version 21 printed them after perl had run, hashing with that perl); (2) each runs ONLY by its
+# resolved file's path: zsh's command table is pinned (hash) and walk.pl is given git's resolved file; (3) every PATH
+# directory is listed by zsh at the start (each element's own lstat, each entry's name, lstat and a link's target), and AT
+# THE END, before the protocol prints its result (the digest, or that the copy holds the commit's files, and the build
+# command), every name is resolved again, every printed file stat-ed and hashed again and every PATH directory listed again:
+# any change fails, and nothing is printed as a result. (4) perl's own report of the file it runs from ($^X), compared with
+# the printed file, is a BELT against a wrapper that execs another perl: a program that answers the check itself passes it
+# (review 21's machowrap, a Mach-O perl that returned 0 for any program holding stat of its own path, and skipped check.pl,
+# printed as `reader: program perl .../machowrap/bin/perl (..., sha256 593a671c...)`); the defence against it is the printed
+# path and sha256, which the reader compares with their installation (TRUSTED: the reader's own). zsh's here-document files
+# are under the protocol's mktemp -d directory (TMPPREFIX), not /tmp.
+# Version 22, fix part (the design check of part 1, B R22D-1 MEDIUM: Apple's /usr/bin/git, a shim of xcrun, runs the git that the
+# per-user temporary directory's xcrun_db names, a file no line printed; build.sh on 0424fd23 ended ALL OK EXCEPT with it pinned):
+# no program here may be a LAUNCHER: each must be a Mach-O executable (a #! script is refused already) whose bytes, read by zsh
+# itself (zsh/mapfile), do not name /usr/lib/libxcselect.dylib, xcrun's library (the OS's developer-tool shims: /usr/bin/git,
+# /usr/bin/python3, /usr/bin/make, one file of 78 names), refused before any program runs.
 [[ -o rcs ]] && { print -r -- "reader: zsh read its startup files: run it as zsh -f reader.zsh"; exit 2 }
 if [[ ${1:-} != --env-clean ]]; then
   ea=(); for k in PATH; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
@@ -6204,24 +6847,71 @@ for lk in path fpath module_path; do
   done
 done
 cdpath=()
-typeset -A prog
+zmodload -F zsh/stat b:zstat || { print -r -- "reader: refused: zsh could not load zsh/stat's zstat from module_path (${module_path[*]})"; exit 2 }
+zmodload -F zsh/mapfile p:mapfile || { print -r -- "reader: refused: zsh could not load zsh/mapfile's mapfile from module_path (${module_path[*]})"; exit 2 }
+rstat() { local -A s; zstat -o -H s $1 2>/dev/null || return 1; REPLY="${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[uid]} ${s[gid]} ${s[size]} ${s[mtime]} ${s[ctime]}" }
+rsha() { REPLY=$(/sbin/sha256 -q $1 2>/dev/null) && [[ ${#REPLY} == 64 && $REPLY != *[^0-9a-f]* ]] }
+rfind() { local d; REPLY=; for d in $path; do [[ -f $d/$1 && -x $d/$1 ]] && { REPLY=$d/$1; return 0; }; done; return 1 }
+rsnap() {  # REPLY = every PATH directory's listing: each element's own lstat (and its resolved directory's), each entry's name, lstat and a link's target
+  local d e l=(); local -A s
+  for d in ${(u)path}; do
+    if [[ -d $d ]]; then
+      zstat -L -H s $d 2>/dev/null || { REPLY=; return 1; }
+      l+=("D $d ${s[device]} ${s[inode]} ${s[mode]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
+      [[ ${d:A} == $d ]] || { zstat -H s $d 2>/dev/null && l+=("R $d ${s[device]} ${s[inode]} ${s[mode]} ${s[mtime]} ${s[ctime]}"); }
+      for e in $d/*(DN); do
+        zstat -L -H s $e 2>/dev/null || { l+=("E $d ${e:t} unreadable"); continue; }
+        l+=("E $d ${e:t} ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[size]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
+      done
+    else l+=("D $d absent"); fi
+  done
+  REPLY=${(F)l}
+}
+typeset -A prog progr progst progsh
 for w in cat git grep head mkdir mktemp perl rm tail tr; do
   x=$(whence -p -- $w) || { print -r -- "reader: refused: PATH finds no $w"; exit 2 }
+  rfind $w && [[ $REPLY == $x ]] || { print -r -- "reader: refused: zsh's search finds $x for $w, a fresh search of PATH ${REPLY:-no file}"; exit 2 }
   [[ $x == /* && -f ${x:A} ]] || { print -r -- "reader: refused: PATH's $w is $x, not a file's absolute path"; exit 2 }
   hb=; IFS= read -r -k 4 -u 0 hb < ${x:A} 2>/dev/null || :   # -u 0: read -k reads the terminal otherwise
   [[ $hb == ($'\xca\xfe\xba\xbe'|$'\xca\xfe\xba\xbf'|$'\xce\xfa\xed\xfe'|$'\xcf\xfa\xed\xfe'|$'\xfe\xed\xfa\xce'|$'\xfe\xed\xfa\xcf') ]] \
     || { print -r -- "reader: refused: PATH's $w, $x (${x:A}), is not a Mach-O executable (a #! script runs its interpreter, and a file with neither header is run with /bin/sh: a program this protocol would not print): nothing was run"; exit 2 }
-  prog[$w]=$x
+  [[ ${mapfile[${x:A}]} == *"/usr/lib/libxcselect.dylib"* ]] \
+    && { print -r -- "reader: refused: PATH's $w, $x (${x:A}), is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary directory's xcrun_db) names, which no line here prints (Apple's /usr/bin/git is one): nothing was run"; exit 2 }
+  prog[$w]=$x; progr[$w]=${x:A}
 done
-perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[0] && $a[1] == $b[1]) ? 0 : 1)' -- ${prog[perl]} \
-  || { print -r -- "reader: refused: perl's own path, $(perl -e 'print $^X'), is not the file PATH finds for perl, ${prog[perl]} (a program PATH finds runs another perl)"; exit 2 }
+# every program, this file, /bin/zsh, /usr/bin/env and /sbin/sha256 stat-ed and hashed, and printed, before any program runs
+rfiles=(${0:a} /bin/zsh /usr/bin/env /sbin/sha256 ${progr[@]})
+for f in $rfiles; do
+  rstat $f || { print -r -- "reader: refused: zstat cannot read $f"; exit 2 }; progst[$f]=$REPLY
+  rsha $f || { print -r -- "reader: refused: /sbin/sha256 cannot hash $f"; exit 2 }; progsh[$f]=$REPLY
+done
+rline() { local s=(${=progst[$1]}); REPLY="device ${s[1]}, inode ${s[2]}, links ${s[4]}, size ${s[7]}, sha256 ${progsh[$1]}" }
+rline ${0:a}; print -r -- "reader: this protocol is ${0:a} ($REPLY); PATH=$PATH, every element an absolute path"
+for f in /bin/zsh /usr/bin/env /sbin/sha256; do rline $f; print -r -- "reader: run by its absolute path: $f ($REPLY)"; done
+for w in ${(ok)prog}; do rline ${progr[$w]}; print -r -- "reader: program $w ${prog[$w]} (${progr[$w]}, $REPLY)"; done
+ph=(); for w in ${(k)prog}; do ph+=("$w=${progr[$w]}"); done
+hash -- "${ph[@]}"
+rsnap || { print -r -- "reader: refused: a PATH directory cannot be listed"; exit 2 }; rsnap0=$REPLY
+rchk() {  # every name resolved again, every printed file stat-ed and hashed again, every PATH directory listed again
+  local w f
+  for w in ${(k)prog}; do
+    rfind $w && [[ $REPLY == ${prog[$w]} && ${REPLY:A} == ${progr[$w]} && ${commands[$w]:-} == ${progr[$w]} ]] \
+      || { print -r -- "reader: refused at the end: PATH or zsh's table now gives ${REPLY:-no file} for $w, not ${prog[$w]} (${progr[$w]}), printed at the start: no result is printed"; exit 1 }
+  done
+  for f in $rfiles; do
+    rstat $f && [[ $REPLY == ${progst[$f]} ]] && rsha $f && [[ $REPLY == ${progsh[$f]} ]] \
+      || { print -r -- "reader: refused at the end: $f changed or is gone since it was printed: no result is printed"; exit 1 }
+  done
+  rsnap && [[ $REPLY == $rsnap0 ]] || { print -r -- "reader: refused at the end: a PATH directory changed since the start: no result is printed"; exit 1 }
+}
+# perl's own report of the file it runs from: a belt (the header: the printed path and sha256 are the defence)
+perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[0] && $a[1] == $b[1]) ? 0 : 1)' -- ${progr[perl]} \
+  || { print -r -- "reader: refused: perl's own report of the file it runs from, $(perl -e 'print $^X'), is not the printed ${prog[perl]} (a belt: a wrapper that runs another perl)"; exit 2 }
 pinc=$(perl -e 'my @b = grep { ref $_ || !m{\A/} } @INC; print join(" ", map { ref $_ ? "(a code reference)" : "$_" } @INC); exit(@b ? 1 : 0)') \
   || { print -r -- "reader: refused: perl's @INC holds an element that is not an absolute path ($pinc)"; exit 2 }
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_PAGER=cat
 gxp=$(git --exec-path) && [[ $gxp == /* ]] || { print -r -- "reader: refused: git's exec-path ${gxp:-?} is not an absolute path"; exit 2 }
-psum() { perl -MDigest::SHA -e 'my $d = Digest::SHA->new(256); $d->addfile($ARGV[0], "b"); print $d->hexdigest' -- $1 }
-print -r -- "reader: this protocol is ${0:a} (sha256 $(psum ${0:a})); PATH=$PATH, every element an absolute path; perl's @INC ($pinc); git's exec-path $gxp"
-for w in ${(ok)prog}; do print -r -- "reader: program $w ${prog[$w]} (${prog[$w]:A}, sha256 $(psum ${prog[$w]:A}))"; done
+print -r -- "reader: perl's @INC ($pinc); git's exec-path $gxp; perl's own report of the file it runs from $(perl -e 'print $^X') (its own report, a belt)"
 mode=${1:-}
 [[ ( $mode == (copy|check) && $# == 4 ) || ( $mode == digest && $# == 3 ) ]] \
   || { print -r -- "usage: zsh -f reader.zsh copy|check <git-dir> <commit> <directory>, or digest <git-dir> <commit>"; exit 2 }
@@ -6231,6 +6921,7 @@ g() { git -c core.fsmonitor=false --git-dir=$G "$@" }
 [[ $(g rev-parse --verify --quiet "$R^{commit}") == $R ]] || { print -r -- "reader: $G holds no commit $R"; exit 1 }
 T=$(mktemp -d); trap 'rm -rf $T' EXIT
 [[ $T == /* && -d $T && ! -L $T ]] || { print -r -- "reader: refused: mktemp -d's directory $T is not an absolute path to a directory"; exit 2 }
+TMPPREFIX=$T/zsh
 cat > $T/walk.pl <<'PERL'
 use strict; use warnings; use Digest::SHA ();
 # walk.pl <out dir> <copy dir, or -> <label> <commit id> <spec>... -- <git command>...: THE TIE, in perl. git is a
@@ -6382,7 +7073,7 @@ PERL
 P=(docs/v27/spike/ai/ai0c docs/v27/spike/h2) PH=docs/v27/spike/h2/coq
 walk() {  # $1 = the copy directory or -, then walk.pl's specs: the tie, in perl (nothing is written on a refusal)
   local x=$1; shift
-  if ! perl $T/walk.pl $T $x reader $R "$@" -- git -c core.fsmonitor=false --git-dir=$G > $T/walk.out 2>&1; then
+  if ! perl $T/walk.pl $T $x reader $R "$@" -- ${progr[git]} -c core.fsmonitor=false --git-dir=$G > $T/walk.out 2>&1; then
     grep '^X ' $T/walk.out | head -4; grep -q '^X ' $T/walk.out || tail -3 $T/walk.out
     print -r -- "reader: refused: an object of $R on the way is not the object its id names (re-hashed in perl), or the commit holds what the build cannot read; nothing was written"; exit 1
   fi
@@ -6390,7 +7081,9 @@ walk() {  # $1 = the copy directory or -, then walk.pl's specs: the tie, in perl
 }
 if [[ $mode == digest ]]; then
   walk - d:${P[1]} f:$PH/Syntax.v f:$PH/Values.v f:$PH/Interp.v
-  print -r -- "reader: $R's manifest digest is $(perl -MDigest::SHA -e 'open my $h, "<:raw", $ARGV[0] or exit 2; local $/; print Digest::SHA::sha256_hex(<$h>)' $T/walk.txt) (${nl[1]} objects re-hashed in perl)"
+  dg=$(perl -MDigest::SHA -e 'open my $h, "<:raw", $ARGV[0] or exit 2; local $/; print Digest::SHA::sha256_hex(<$h>)' $T/walk.txt) || { print -r -- "reader: the digest could not be computed"; exit 1 }
+  rchk
+  print -r -- "reader: $R's manifest digest is $dg (${nl[1]} objects re-hashed in perl); at the end every program, this file, /bin/zsh, /usr/bin/env and /sbin/sha256 are the files printed at the start, and every PATH directory has its start's listing"
   exit 0
 fi
 D=${4:A}
@@ -6413,7 +7106,9 @@ fi
 perl $T/check.pl $D $T/walk.z $P || { print -r -- "reader: refused: $D is not $R's blobs"; exit 1 }
 [[ $mode == check ]] && attrs
 n=${#${(0)"$(<$T/paths.z)"}}
+rchk
 print -r -- "reader: $D holds exactly $R's $n files under ${P[*]}, each its blob and mode (re-hashed in perl), no link, no attribute; ${nl[1]} objects of the commit re-hashed in perl, each agreed by git hash-object"
+print -r -- "reader: at the end every program, this file, /bin/zsh, /usr/bin/env and /sbin/sha256 are the files printed at the start (re-resolved, re-stat-ed, re-hashed), and every PATH directory has its start's listing"
 print -r -- "reader: now run: cd $D/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=$G AI0C_REV=$R zsh -f ./build.sh"
 ```
 
@@ -6421,18 +7116,19 @@ print -r -- "reader: now run: cd $D/docs/v27/spike/ai/ai0c && AI0C_GIT_DIR=$G AI
 implementations of the `Primitive` integers, floats and arrays (the 27 assumptions the
 audit finds [M: §7]); since version 20 they are items of the threat model's TRUSTED list (above, "What ALL OK
 certifies"), which also names the OS, zsh, perl, python3, git and the hash functions, and since version 21 each
-trusted program's installation.
+trusted program's installation, since version 22 /sbin/sha256 and zsh/stat's zstat under the OS and every program of the
+pinned word list.
 - **Coq's standard library definitions that the statements reach** (version 11; review 10,
   R10T-2). Stage 4a stops at the `Coq.*` names the statements reach (`List.In`, `Forall`,
   `clos_refl_sym_trans`, the `Z` operations, `PArray`, ...), so their definitions are part
-  of what the statements mean, and nothing pins them [R: build.sh l.3354-3365].
+  of what the statements mean, and nothing pins them [R: build.sh l.4059-4070].
   - build.sh unsets `COQLIB`, `COQCORELIB`, `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF`,
     points the XDG data directories (which coqc adds to its load path) at an empty
     directory, and fails unless `coqc -where` and `coqchk -where` are the opam switch's
-    `lib/coq`, which it prints (build.sh l.558-744) [R].
+    `lib/coq`, which it prints (build.sh l.817-1145) [R].
   - Stage 4b prints one sha256 over the sorted (path, sha256) of every `.vo` file of the
     libraries the reached `Coq.*` names come from and of every library they load, and of the
-    three `.v` files the primitive whitelist is read from (build.sh l.3354-3398) [R]. Nothing
+    three `.v` files the primitive whitelist is read from (build.sh l.4059-4103) [R]. Nothing
     compares it: a changed library file shows only in that line (a LIMIT, §7). Where a
     reached library's definitions name another library's, the search does not follow them,
     so the line covers what those libraries load, not only the libraries themselves [I].
@@ -6447,7 +7143,7 @@ trusted program's installation.
   - They are pinned by their sha256 in `h2.sha256` before they compile.
   - Wherever git sees `f4f50725`, `h2.sha256` must be that commit's blobs. In the
     repository's own checkout, `git diff f4f50725 -- h2/coq` must also be empty (build.sh
-    l.1454-1477, l.1732-1741, l.2628-2645).
+    l.2145-2168, l.2423-2432, l.3333-3350).
   - A copy where git cannot see `f4f50725` trusts `h2.sha256` itself, and its last line
     says so (plant H2_both, §7).
   - Since version 15 (review 14, R14T-1), PS is exactly those three files: they compile alone
@@ -6462,7 +7158,7 @@ trusted program's installation.
   inductives and constructors an elaborated term names, `Std.eval_cbv` with one constant to
   unfold and every other reduction off to give that constant's body, `Ind.data` to list an
   inductive's constructors, and Coq's `Search is:Field` to tell record fields from other
-  constants (build.sh l.3062-3352) [I]. A field `Search is:Field` lists is exempt from an
+  constants (build.sh l.3767-4057) [I]. A field `Search is:Field` lists is exempt from an
   equation only when its body is a plain projection, `fun <params> r => match r with <ctor>
   x1 .. xn => xj end`, and the search fails on a let in any reached inductive's or
   constructor's type (version 11; review 10, R10T-1). Version 10 exempted every field, and a
@@ -6474,7 +7170,7 @@ trusted program's installation.
   clone), with the belt out at the let check, with that out too at the plain-projection
   check (every World field then needs an equation), and end ALL OK only with all three out
   (rows R10T1_mfB, _git, _L2, _L3, _L4) [M: `~/.cache/lp-ai0c/v11/plants/summary.txt`].
-- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.3400-3450) trusts Coq's `Scheme`
+- **Stage 4c** (version 13; review 12, R12T-1; build.sh l.4105-4155) trusts Coq's `Scheme`
   command to generate the default scheme of each reached inductive, and Ltac2's
   `Constr.equal` on the two types; it compares types, not bodies, which the eliminator's
   binding then pins [R]. A `Scheme ... Minimality` for a CoInductive does not fail, so it
@@ -6558,14 +7254,16 @@ trusted program's installation.
   reached inductive's or constructor's type holds a let, and each reached field the
   exemption covers is a plain projection: both checked by stage 4a since version 11, and
   the belt refuses a `:=` in a record, class or inductive declaration other than its own
-  (build.sh l.2355-2573). A reached field that is not a plain projection needs its own
+  (build.sh l.3057-3275). A reached field that is not a plain projection needs its own
   equation.
 
 ## 6. What remains open in these statements
 
-**The owner's decisions, as they now stand** (version 21; brief §4: version 20's, unchanged, and the derivation rule for
-the dimension tables added to the items settled for the owner to override (10); version 21 settles none of the open
-ones and restates (9) for the lookups; version 20 added (9), the threat model's TRUSTED list; version 19 settled none of them, re-measured (3) on its tree, and corrected (1)'s table, whose D2 (b) row named a parameter that
+**The owner's decisions, as they now stand** (version 22; brief §4: version 21's, (4) extended by review 21's R21K-2 and
+the question whether to drop the pass π as decision data, (10) restated with J8a's cases (the design check of part 2's C
+R22D-2) and the transformation derivation for the token check added to the items settled for the owner to override
+(11); version 22 settles none of the open ones and restates (9) for rule 1; version 21 added (10), the derivation rule for
+the dimension tables, settled none of the open ones and restated (9) for the lookups; version 20 added (9), the threat model's TRUSTED list; version 19 settled none of them, re-measured (3) on its tree, and corrected (1)'s table, whose D2 (b) row named a parameter that
 moves nothing at that call (review 18's R18P-2); version 18 re-measured (3) and recorded review 17's confirmation of (6)). Each decision below SELECTS
 among statements that are all proved, or records a measurement; none redesigns anything.
 - OPEN for the owner, each with a recommendation:
@@ -6573,10 +7271,12 @@ among statements that are all proved, or records a measurement; none redesigns a
     move per call kind, the table below; since version 19 its D2 (b) row says page_goal moves only the split point);
   - (2) whether a KILL may rest on the cause alone (R12K-2; recommended: yes, below);
   - (3) whether to drop `same_obs` and `ObsClosed` (re-measured on version 19's tree, whose AI0c.v and Proofs.v tokens
-    versions 20 and 21 keep; recommended: drop, below);
+    versions 20 to 22 keep; recommended: drop, below);
   - (4) whether to keep the numbering LIMIT: font and string numbers, the transcript read back (since
-    version 17 with `\tracingstats>1`'s ship_out report), the instances' names and the pool's silent
-    bounds, `dout` (f) (ii) ("Font and string numbers", below);
+    version 17 with `\tracingstats>1`'s ship_out report; since version 22 including two LEGAL decisions of one layout
+    told apart by the decision's own trace, review 21's R21K-2), the instances' names and the pool's silent
+    bounds, `dout` (f) (ii) ("Font and string numbers", below); and whether to drop the pass π as decision data where
+    neither P3 nor `\lastlinefit` is involved (review 21's R21K-2 alternative; not done);
   - (5) the existence residual, `dout` (f)'s one residual of the resolution, disclosed (below);
   - (6) whether a layout made absurd DOWNSTREAM of a call, in an enclosing box, should keep "no
     outcome" as an absurd layout inside the span does (version 17, part 2; review 17's design checks' R17S-1, confirmed by review 17's passmeaning lens as
@@ -6587,32 +7287,56 @@ among statements that are all proved, or records a measurement; none redesigns a
   - (8) the class (ii) rule (version 17; review 16, R16P-1; brief §0, §2): a dictated run Stuck on
     realistic material makes the document GRAY, one Stuck only because the layout itself is absurd
     keeps "no outcome";
-  - (9) the threat model's TRUSTED list (version 20; brief §0.2; restated in version 21, brief §0.1; §5, "What ALL OK
-    certifies"): what ALL OK does not check and the reader must trust, each printed by the build with its absolute path
-    and its version or sha256: the OS and its file system (no other process writing, while the build runs, to the
-    build's files, the copy, or any directory a lookup path names: version 21); /bin/zsh started with -f, and
-    /etc/zshenv; /usr/bin/env; perl and its Digest::SHA; python3; git; every other program PATH finds for a literal
-    command word of build.sh and mutants/mutants.sh, and rm (each a Mach-O executable or a #! script whose interpreter
-    is one, printed with the file it resolves to: the printed absolute programs ARE the reader's installation, version
-    21); each trusted program's INSTALLATION (version 21, fix part: the library directories its search paths name and
-    the modules, helpers, plugins and shared libraries it loads from them and through the dynamic loader, printed as
-    search paths, not file by file); the opam switch's coqc and coqchk and Coq's standard library (one sha256 printed,
-    compared by nothing: a LIMIT); SHA-1's second-preimage resistance and, where the commit's own author is the
-    adversary, its collision resistance beyond what git's SHA1_DC detects; SHA-256's. Reason: each is either the
-    platform the proof runs on or a primitive no build can check from inside; an attack that needs one is a question
-    of the model, not a fault of the build. The owner may move an item out of the list (for example compare the stdlib
-    sha256, the printed program hashes, or the sha256 of every module the installations load, with pinned values), at
-    the cost of a pin;
-  - (10) the DERIVATION RULE for the dimension tables (version 21; brief §0.3; §5, "The dimension tables, derived";
-    Sentinels.v's header l.62-103): which binders are axes (every binder of the three predicates' definitions and of
-    the headline theorems' statements that use them, as coqc prints them, but the setting binders), which cases each
-    has (an inductive type's constructors, with one more level for a one-argument constructor; an abstract type's
-    cases through the relations it is a direct argument of, entered at depth 1 to 3, a run relation listed and not
-    entered, the jump count 0, 1, n > 1; a configuration on a run crossed with every observation field's cases; seven
-    judgments where no type gives the cases), and that the claim is closed RELATIVE TO THIS RULE. Reason: the brief's
-    rule, made mechanical so a reviewer can re-derive the 527 cells; a weakening outside it meets the pins and proof
-    shapes only, which the NOTE says. The owner may widen it (a deeper depth, more relations entered, a value of a
-    byte or a file's contents as a case, crosses of two cells), each widening a new set of cells and toys.
+  - (9) the threat model's TRUSTED list (version 20; brief §0.2; restated in version 21, brief §0.1, and in version 22,
+    brief §0 rule 1; §5, "What ALL OK certifies"): what ALL OK does not check and the reader must trust, each printed by
+    the build with its absolute path and its version or sha256: the OS and its file system (version 22: its /sbin/sha256,
+    which hashes every pinned file, and zsh/stat's zstat; no other process writing, while the build runs, to the build's
+    files, the copy, the build's own temporary directory or any directory a lookup path names); /bin/zsh started with -f,
+    and /etc/zshenv; /usr/bin/env; perl and its Digest::SHA; python3; git; every other program of the PINNED WORD LIST
+    (version 22: every literal command word of build.sh and mutants/mutants.sh that no builtin, reserved word or function
+    names, and rm; each resolved, stat-ed, hashed and printed before the first program that is not a zsh builtin runs, run
+    only by that file, a Mach-O executable that is no launcher, and checked again at the tool lines and at the end: the
+    printed programs ARE the reader's installation; their self-reports are belts); each trusted program's INSTALLATION
+    (version 21, fix part: the library directories its search paths name and the modules, helpers, plugins and shared
+    libraries it loads from them and through the dynamic loader, printed as search paths, not file by file; version 22:
+    the directory each runs from its installation's, and a child program's own lookups by name measured by the census, not
+    checked); the opam switch's coqc and coqchk and Coq's standard library (one sha256 printed, compared by nothing: a
+    LIMIT); SHA-1's second-preimage resistance and, where the commit's own author is the adversary, its collision
+    resistance beyond what git's SHA1_DC detects; SHA-256's. Reason: each is either the platform the proof runs on or a
+    primitive no build can check from inside; an attack that needs one is a question of the model, not a fault of the
+    build. The owner may move an item out of the list (for example compare the stdlib sha256, the printed program hashes,
+    or the sha256 of every module the installations load, with pinned values), at the cost of a pin;
+  - (10) the DERIVATION RULE for the dimension tables (version 21; restated in version 22, brief §0 rule 4; §5, "The
+    dimension tables, derived"; Sentinels.v's header l.85-158): which binders are axes (every binder of the three
+    predicates' definitions and of the headline theorems' statements that use them, as coqc prints them, but the setting
+    binders; since version 22 match patterns' variables walked as binders), which cases each has (an inductive type's
+    constructors, with one more level for a one-argument constructor; an abstract type's cases through the relations it is
+    a direct argument of, entered only through a binder of abstract type, at depth 1 to 3, a run relation listed and not
+    entered, the jump count 0, 1, n > 1; since version 22 rule (iii) at EVERY configuration a run relation binds, each
+    observation field's cases, by the same code; the judgments where no type gives the cases, J8 among them since version
+    22), and that the claim is closed RELATIVE TO THIS RULE. Reason: the brief's rule, made mechanical so a reviewer can
+    re-derive the 825 cells (69 of them J8's); a weakening outside it meets the pins and proof shapes only, which the NOTE
+    says. The owner may widen it (a deeper depth, more relations entered, a value of a byte or a file's contents as a
+    case, crosses of two cells), each widening a new set of cells and toys. OPEN within it, for the owner (version 22, the
+    design check of part 2's C R22D-2): J8a sets aside an earlier pass's pdf and err, whose realistic cases (an earlier
+    pass that fails and writes a PDF, as pdfTeX in nonstopmode does at an error, exit status 1 and a PDF written, and one
+    that ends 0 and writes none) no sentinel refutes, every failing halting state of the toys having pdf false (hst 1 false
+    130 times, hst 2 false 14 times [M]): NoCapOut asked only after an earlier pass whose pdf is false, which drops the
+    capacity exclusion on a retry after a failing pass that wrote a PDF, is refused by DecisionSplit's and DecisionSplitV's
+    Check.v pins alone. The owner decides between keeping J8a (the rule as settled) and mapping pdf and err onto B21's axes
+    with a toy whose failing first pass writes a PDF before a retry split that overflows (a new family, its plants and
+    probes, not built);
+  - (11) the TRANSFORMATION DERIVATION for the token check (version 22; brief §0 rule 3; §5, "Rule 3"; build.sh's
+    header l.660-740): the features of zsh 5.9 that turn text written in build.sh into other text zsh may evaluate, DERIVED
+    from zsh 5.9's own manual pages on this machine (zshexpn, zshparam, zshbuiltins, zshmisc, zshmodules: 616 items),
+    each refused in code or allowed with the reason it cannot build a command, and the check closed RELATIVE TO THAT LIST:
+    a value from run-time data that zsh evaluates, a string another program runs as code, and a file the script makes, or
+    one a checkout holds, that a command runs (t06's arithmetic assignment of a number into zsh's command table among them)
+    are not seen, as the header says. Reason: the brief's rule, made mechanical (derive_qc.py fails on an item it does not
+    classify and on a set of the check that is not the table's), so a reviewer can re-derive it; a feature outside the
+    manual pages, or an allowed item's reason that is wrong, is a gap of the list, not of the check. The owner may widen it
+    (another zsh version's pages, zsh's source, refusing every arithmetic evaluation of a value, or refusing a command word
+    whose file the script made), each widening a new set of items and probes.
 - Settled by the definition: the too-full page's forced fire (below). What became moot is the last
   item.
 
@@ -6668,9 +7392,10 @@ Each, in this section's order:
     | D1 (line_break) | `\pretolerance`, `\tolerance`, `\emergencystretch`, `\looseness`; `\linepenalty`, `\adjdemerits`, `\doublehyphendemerits`, `\finalhyphendemerits`; `\hyphenpenalty`, `\exhyphenpenalty`; `\hsize`, `\hangindent`, `\hangafter`, `\parshape`; `\leftskip`, `\rightskip`, `\parfillskip`; `\lastlinefit`; `\pdfadjustspacing`, `\pdfprotrudechars`; `\uchyph` (through hyphenate's output, whose decisions ChosenDec leaves out) | the penalties post_line_break puts between lines (`\interlinepenalty`, `\clubpenalty`, `\widowpenalty`, `\brokenpenalty`, e-TeX's arrays), pdfTeX's line-height dimensions, the tracing parameters |
     | D2 (a) (champion and fire) | page_goal alone (the page's badness, l.28255-28262) | `\tracingpages` (l.28263), which only prints (version 16, part 2; review 16, R16R-4: part 1 said none); pi is the node's value (l.28254) and insert_penalties the insertions' float_cost (l.28311), which `\floatingpenalty` set when the `\insert` was read; page_max_depth is read at contribute (l.28158, l.28226-28228), after the return; `\vsize` only by freeze_page_specs, before the call |
     | D2 (b) (an insertion whole or split) | page_goal alone, and only the split point (w, l.28367): whole or split is fixed at the call, delta and h being computed before l.28317's test (l.28313-28316; version 19, part 2: review 18's R18P-2) | `\tracingpages` (l.28373) and, through vert_break (l.28371), `\ignoreprimitiveerror` (l.27694), which decides only whether its error halts (R16R-4); count(n) and dimen(n) are registers, height(p) and depth(p) the insertion node's; page_max_depth is not read |
-    | D3 (vsplit) | `\splitmaxdepth` alone (vert_break's d, l.27742) | `\ignoreprimitiveerror` (l.27694), as in D2 (b) (R16R-4); the `to` dimension is input |
+    | D3 (vsplit) | none (version 22; review 21, R21P-2): vert_break's d (`\splitmaxdepth`) and h (the `to` dimension) are bound at l.27742, before the call (vert_break's entry, l.27588) | `\ignoreprimitiveerror` (l.27694), which decides only whether vert_break's infinite-shrinkage error is raised (l.27694-27703), as in D2 (b) (R16R-4); `\splitmaxdepth` itself, read at l.27742, before the call, and at l.27749, after the return (and at l.30032, insert_group's, no D3 call) [R: pdftex.web printed, `~/.cache/lp-ai0c/v22/note/web/printed22.txt`] |
 
-    So any list moves D2 only through page_goal and D3 only through `\splitmaxdepth`; with the
+    So any list moves D2 only through page_goal and no D3 decision (version 22, R21P-2: version 21 said D3 through
+    `\splitmaxdepth`, which vert_break reads as its argument d, bound before the call); with the
     dimensions D1's choice comes close to LegalAll's. A parameter's effect on the run ITSELF is no
     outcome, only its effect on the decision: the widths `\hsize` packs, the `\parfillskip`
     `\lastlinefit` sets, `\leftskip`'s infinite-shrink error, the extent `\splitmaxdepth` gives
@@ -6965,7 +7690,7 @@ Each, in this section's order:
     font the P3 boxes are identical]; inside one paragraph holding both fonts, which base font an
     instance is bound to follows the order of the loads, so D1's packed lines could differ too [I,
     not measured]. (4) THE POOL's SILENT BOUNDS: print_char drops a character when the pool is
-    full (l.3256) and show_token_list is bounded by pool_size-pool_ptr (tokens_to_string,
+    full (l.1643) and show_token_list is bounded by pool_size-pool_ptr (tokens_to_string,
     l.15782-15786; the PDF literals, specials, colour stack and `\pdfsetmatrix`), while
     expand_font_name makes the instance's name with no str_room (l.17398-17408): within the
     instances' few tens of bytes of a full pool, a later string is cut short with no error [R].
@@ -6973,6 +7698,19 @@ Each, in this section's order:
     document that expands two base fonts of one name and size, which the statements cannot see
     (Doc is bytes); (4) needs a pool within a few tens of bytes of full, which a document past
     AI-5's bound is outside the tier for anyway [I].
+    VERSION 22 (review 21, R21K-2): the transcript read back also splits TWO LEGAL DECISIONS OF ONE LAYOUT through the
+    decision's own trace. Under `\tracingparagraphs>0` a P1 start prints "@firstpass" (pdftex.web l.25446-25449:
+    threshold:=pretolerance; "if threshold>=0 then" ... "print_nl("@@firstpass")") and a P2 start no header
+    (l.25452-25453), and h shows where no hyphen break is taken; so a document that reads its own log grades (P1, false,
+    B) and (P2, true, B) apart, at LegalAll, and OwnOut against (P2, true, B)'s dictated outcome at LegalChosen
+    (`\pretolerance` is on the list) [M: review 21's `~/.cache/lp-ai0c/review21/killmeaning/tex/pi`, its four files
+    re-run unchanged by version 22's part 2 in `~/.cache/lp-ai0c/v22/coq/tex/pi` (plain pdftex, TeX Live 2026, pdfTeX
+    3.141592653-2.6-1.40.29, -interaction=nonstopmode -halt-on-error): p1b (`\pretolerance=10000`) rc 1, "! the log says
+    firstpass.", no PDF; p2b (`\pretolerance=-1`) rc 0 with a PDF; without the `\errmessage`, p1c's and p2c's page
+    content streams (408 bytes each) are byte-identical, sha256 e89295ffa50a9d4627069f09194ed62cc50939c8707e2b8be2905191358b0dc9,
+    and equal to p2b's]. AI0c.v's dout (f) (ii) (l.1352-1376) and build.sh's dout LIMIT line (l.2999, its comment
+    l.2994-2998) say so. The alternative, for the owner, is (4)'s second question: drop π as decision data where neither
+    P3 nor `\lastlinefit` is involved (not done).
   - **The existence residual** (version 16; review 15, R15P-1; review 16's design checks, R16R-1;
     `dout` (f)'s ONE RESIDUAL, AI0c.v l.1425-1434; (e), l.1210-1212). OPEN, DISCLOSED. `dout` (f)
     resolves an error pdfTeX's search raises before it decides BY PROPERTY (every legal decision whose
@@ -7027,7 +7765,7 @@ Each, in this section's order:
   (`cm_kill`), the verdict-only KILL fails under every pair (`cm_no_kill_v`), and every treatment
   is Outside (`cm_outside`). **So under a verdict-only ruling such documents are GRAY: no PASS can
   list them, since no treatment decides them, and no KILL fires** (`cm_gray`, Sentinels.v
-  l.6811). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
+  l.6926). A verdict-only ruling therefore does not turn cause-only splits into PASSes: they stay
   undecided, outside both answers, and the product reports neither a verdict nor a cause for
   them. That is one more reason for the recommendation above [I].
 - **Drop `same_obs` and `ObsClosed` from PASS and KILL?** (version 14, part 2a; brief §2: record
@@ -7121,7 +7859,7 @@ Each, in this section's order:
   fresh from h2/coq's three files (`meas19.py`)]: the summary is version 18's byte for byte (`diff` empty), so the
   recommendation stands.
   Version 13's item on `adm_obs_upper` (keep the bound, which decides no verdict; §F's
-  `wide_reloc_no_flip`, Sentinels.v l.2420) is subsumed: under version 14 no `same_obs` field is
+  `wide_reloc_no_flip`, Sentinels.v l.2535) is subsumed: under version 14 no `same_obs` field is
   used either, and the recommendation above would retire the bound with the rest.
 - **What became moot** (brief §2, §5, §6, §10):
   - **NoCapOut on every later pass** (version 17; review 16, R16K-1): with the split pass alone,
@@ -7167,7 +7905,7 @@ Each, in this section's order:
     version 13 PASS under version 13's pdfTeX_L (`hl_pass13`, the kernel folding inside the span
     exactly to pdfTeX's own outcome). What `dout` still trusts out is the capacities clause (the
     first item of the next list), printed by the build as a LIMIT line (`dout: LIMIT`, build.sh
-    l.2275-2286).
+    l.2966-2977).
   - **Axis 2, copies of a layout value.** Version 11's and 12's twin agreed with c outside
     node lists, G and O_L, so after a copy of a G value made by other code (a document's
     `\count1=\prevgraf`, an `\edef` of `\the\pagetotal`, pdfTeX's `\pdfobj` numbers) the
@@ -7187,7 +7925,17 @@ Each, in this section's order:
   - **The font-instance capacity clause** is no longer an open choice: AI-5's main-memory
     precedent is applied (below).
 
-**Open in the statements** (version 21).
+**Open in the statements** (version 22).
+- **Not shown by a semantic sentinel, version 22: the derived tables' rows marked NO SENTINEL** (§5's tables; the
+  derivation rule, item (10) above; review 21, R21K-1, R21P-1; the design check of part 2, C R22D-1..4): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7.
+  A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6 and D7 as in version 21 (below); A23, an earlier pass's path
+  (rule (iii) at LPass's c_e: the weakening reads O through LPass, and LTwinsHalt takes no O, so it changes LTwinsHalt's
+  arguments and is refused by arity, as A20 and A21; not built); B25, pdfTeX's own run through the span (rule (iii) at
+  OwnOut's runs: covered only for the call's own dcall and dret, at `ao3_no_split`, and a DLine call's own halt, at
+  `cap_no_split` [I]; a toy whose span passes events is buildable, not built). And the J8 cells, which the rule judges no
+  axis: J8a's realistic cases, an earlier pass that fails and writes a PDF and one that ends 0 and writes none, refused by
+  DecisionSplit's and DecisionSplitV's pins alone (C R22D-2; item (10) above). Version 22 adds the sentinels for every event
+  on the path to the split call and on an earlier pass's path, two passes back included.
 - **Not shown by a semantic sentinel, version 21: the derived tables' rows marked NO SENTINEL** (§5's tables; the
   derivation rule, item (10) above; review 20, R20K-1..3, R20P-1..3; the design check of part 2, C R21D-1..6): A5, A9, A12, A21, A22, B20b, B21b, B21c, C4b, C10, D6, D7.
   A5, A12, C4b, C10, D6 and D7 as in version 20 (below); A9, the number of jumps cut inside the cell n > 1 (a family over
@@ -7246,7 +7994,7 @@ Each, in this section's order:
   alone is refused only by `pass_meaning`'s proof, then the design proofs' shape and Check.v (no
   toy has a hole open across a decision call or return and no page builder entry; §G shows it
   with `dr_page`'s weakening). Version 14, part 2b: the KILL's split conjunct now has a semantic
-  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7577, beside version
+  sentinel under version 14's class (`sa_kill_without_split`, Sentinels.v l.7692, beside version
   13's class's `rg_kill_without_split13`), and so do SegEnd's DecCall (`hl_cross_not_sound`) and
   `DecAfterBody` at calls (`k14_weak`); `KeepsCall` in `doutD` and the legality's width still
   have none (their weakenings are refused by Proofs.v's `catCall_conflict_unsat` and by the
@@ -7624,6 +8372,792 @@ Each, in this section's order:
 cd docs/v27/spike/ai/ai0c && ./build.sh
 ```
 
+**Version 22** (brief §4: §7 regenerated from output files). This block is made from output files only, by
+`~/.cache/lp-ai0c/v22/note/mk7_22.py`; each item names its file. Line numbers inside a row are of the copy the row
+planted (its tree named), not this commit's; brief §3's evidence ran on X (`294aea49`, the code-final commit), whose
+files this commit's equal but NOTE.md.
+
+**Where X ran.** X's worktree build (checkout mode, HEAD compared), the BUILDS agent's row worktree [M:
+`~/.cache/lp-ai0c/v22/evidence/builds/rows/worktree/build.out`]: 229 lines, its last ALL OK line `ALL OK`, rc=0, 17:40.68 wall, 897.97 s user.
+The fix part's own builds of X, the worktree and a reader-protocol copy, ended the same [M:
+`~/.cache/lp-ai0c/v22/build-worktree-fix.out`, `build-reader-fix.out`; `fix/build/cmp-fix.txt`: `lines that differ only within a masked class: check-attr 1, env 1, git-mode 1, git-sees 2, listing 1, tmp 1`; `0 differences outside the masked classes`].
+
+**X's builds, and the build rows** (the BUILDS agent) [M: `~/.cache/lp-ai0c/v22/evidence/builds/grade_all.tsv`, `logs.tsv`,
+`cmp/`, `summary.txt`]: 65 rows, BASE-OK 5, CONTRAST-OK 1, CONTROL-OK 5, LIMIT-AS-DISCLOSED 4, REFUSED-AT-NAMED-CHECK 50; WRONG 0 (one row, qcaseL2, WRONG at its first grade by the agent's own culprit line,
+corrected without a re-run: `grade1bc.qcaseL2.v3.tsv`).
+
+| row | grade | rc | mode | what it got (cut at 160 characters) |
+|---|---|---|---|---|
+| worktree | BASE-OK | 0 | checkout | ALL OK |
+| reader | BASE-OK | 0 | given | ALL OK |
+| archive | BASE-OK | 0 | given | ALL OK |
+| cloneshared | BASE-OK | 0 | checkout | ALL OK |
+| clonenolocal | BASE-OK | 0 | checkout | ALL OK |
+| gctl | CONTROL-OK | 0 | checkout | ALL OK |
+| actl | CONTROL-OK | 0 | none | ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is ed683eb... |
+| envtxt_ctl | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: PATH's coqc is /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/envtxt_ctl/tree/envbin/coqc, not the opam switch's /Users/dylanpossamai/.opam/... |
+| zdotok | CONTROL-OK | 0 | given | ALL OK |
+| gcfgall | CONTROL-OK | 0 | checkout | ALL OK |
+| D | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST |
+| D3 | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST |
+| gD | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: the manifest is not 294aea49985e85ef257d382b9a85040f0d4ba98a's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gD3 | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: this directory's tracked files are not exactly the build's SRCLIST and DOCLIST |
+| E | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1) |
+| E_del | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1) |
+| rcq | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| envtxt | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: PATH's coqc is /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/envtxt/tree/envbin/coqc, not the opam switch's /Users/dylanpossamai/.opam/l0-t... |
+| capfmx | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| capfmxfull | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: CapErr's body does not read twin/caps.txt's capacity names with any prefix, new-line character, tail, context and line: capm does not prove capm_cap_font_... |
+| dst1 | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| dstown | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| csub | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL Proofs.v |
+| gsub | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not b556538afc7502febacc0c66021828caef224a61's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gsubcomment | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not 079e1e3e12d3949bb7af3bcf823fa46252d363c4's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| gsubbuild | CONTRAST-OK | 0 | none | ALL OK |
+| sym | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| gsym | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| gsymclone | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything ... |
+| F2 | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV 431c597e8467acc094d47f457e6eb8b4b41ee107: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| gforgeX | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV 294aea49985e85ef257d382b9a85040f0d4ba98a: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| qhole | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| zdotzsh | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: zsh read its startup files (ZDOTDIR's .zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh |
+| zdot19zsh | LIMIT-AS-DISCLOSED | 7 | given | rc=7 |
+| zdot19dot | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the manifest is not 0424fd234bc1c037b6e59663c14c809c4f7ad126's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is no... |
+| F3 | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV 5d2723b5f5a49b8f09a58747d444d44482246863: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| F3co | REFUSED-AT-NAMED-CHECK | 1 | checkout | FAIL: the tie: REV 294aea49985e85ef257d382b9a85040f0d4ba98a: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| gnlname | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV c795b23f34fd2a077382619bf17e00893fd51004: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| gnlh2 | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: the tie: REV 25f48b90766a090a2a951b3d38c8aff0a27df32f: an object on the path from the commit to the files the build reads is not the object its id names (... |
+| qcase | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| qcaseL2 | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| qcaseL2nh | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check's command words (COQC awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort ta... |
+| qlink | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc 1) |
+| qlinknh | REFUSED-AT-NAMED-CHECK | 1 | none | FAIL: the token check's command words (awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp mycc paste perl pgrep ps python3 rm sed sort ta... |
+| relpath | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: PATH holds the element '../../../../../../../../../../Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/relpath/adv21', not an absolute path (an... |
+| relempty_mid | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: PATH holds the element '', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that d... |
+| relempty_lead | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: PATH holds the element '', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that d... |
+| relempty_trail | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: PATH holds the element '', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that d... |
+| reldot | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: PATH holds the element '.', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that ... |
+| readerpath_ctl | REFUSED-AT-NAMED-CHECK | 1 | reader | reader: refused: /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/rptree/tree is not 294aea49985e85ef257d382b9a85040f0d4ba98a's blobs |
+| readerpath | REFUSED-AT-NAMED-CHECK | 2 | reader | reader: refused: PATH's perl, /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/readerpath/evil/perl (/Users/dylanpossamai/.cache/lp-ai0c/v22/evidenc... |
+| readerpathrel | REFUSED-AT-NAMED-CHECK | 2 | reader | reader: refused: path holds the element 'evil', not an absolute path (an empty element and . are the current directory, and any other relative element names a d... |
+| readerpathbin | REFUSED-AT-NAMED-CHECK | 2 | reader | reader: refused: perl's own report of the file it runs from, /opt/local/bin/perl5.34, is not the printed /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds... |
+| selfdel | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/selfdel/adv/perl is a #! script, a launcher: it runs its interpreter and runs programs by nam... |
+| selfdelw | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: at the tool lines: a fresh search of PATH now finds /opt/local/bin/perl for perl, not /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/selfdel... |
+| selfrep | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/selfrep/adv/perl is a #! script, a launcher: it runs its interpreter and runs programs by nam... |
+| selfrepw | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: at the tool lines: the pinned file /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/selfrepw/adv/perl changed or is gone (zstat 16777234 57121... |
+| pyhard | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: python3, run as /Users/dylanpossamai/.cache/lp-ai0c/review21/trust/pyhard/adv/bin/python3, would take /Users/dylanpossamai/.cache/lp-ai0c/review21/trust/p... |
+| pycopy | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: python3, run as /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/pycopy/adv/bin/python3, would take /Users/dylanpossamai/.cache/lp-ai0c/v22/ev... |
+| machowrap | LIMIT-AS-DISCLOSED | 0 | given | ALL OK |
+| machowrapreader | LIMIT-AS-DISCLOSED | 0 | reader | reader: /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/rptree/tree holds exactly 294aea49985e85ef257d382b9a85040f0d4ba98a's 297 files under docs/v... |
+| xshim | REFUSED-AT-NAMED-CHECK | 1 | given | FAIL: /usr/bin/git is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary direc... |
+| xshimreader | REFUSED-AT-NAMED-CHECK | 2 | reader | reader: refused: PATH's git, /Users/dylanpossamai/.cache/lp-ai0c/v22/evidence/builds/rows/xshimreader/pre/git (/usr/bin/git), is a launcher: its bytes name /usr... |
+| prepre | LIMIT-AS-DISCLOSED | 0 | given | ALL OK |
+| census | CONTROL-OK | 0 | given | ALL OK |
+
+The logs against each other [M: `~/.cache/lp-ai0c/v22/evidence/builds/cmp/*.txt`, each by PREP's `tools/cmplog.py` through the
+varying line classes DERIVED from X's build.sh (`tools/prep/varclasses.tsv`, 441 print sites, 113 classes: brief §0 rule 5),
+masking the run's own sources (tmp, clock, rc, pathdirs) and those the pair differs in by design, each named; its last
+line, D= the number of differing lines outside the mask. EXPL and NEG are controls of the comparison (a source left
+unmasked, or the default mask alone), which must find differences; gcfgall's eight are git's own advice on the planted
+info/grafts, printed by `git rev-parse` at build.sh l.2182 to the log uncaptured, a line class the print-site derivation
+does not see (an open point: §1's "OPEN"); prepre's four are MacPorts' git, which its private copy of /opt/local/bin put
+first on PATH, an installation difference shown, not masked]:
+- EXPL-census-vs-reader-pathunmasked: mask clock,loc,pathdirs,rc,tmp; `D=2: env: the;lookup: PATH's`
+- EXPL-machowrap-vs-reader-pathunmasked: mask clock,loc,pathdirs,rc,tmp; `D=5: env: the;lookup: PATH's;pin: perl;trusted: perl;tool: perl`
+- EXPL-prepre-vs-reader-pathunmasked: mask clock,loc,pathdirs,rc,tmp; `D=11: env: the;lookup: PATH's;pin: git;pin: perl;trusted: perl;trusted: git;git: LIMIT:;lookup: perl's;tool: git;tool: perl;ok the`
+- NEG-machowrap-vs-worktree-defaultmask: mask clock,pathdirs,rc,tmp; `D=10: env: the;lookup: PATH's;pin: perl;trusted: perl;tool: perl;ok no;git: the;ok git;git: the;git: the`
+- SELF-worktree-nomask: mask ; `D=0:`
+- actl-vs-worktree: mask clock,envnames,loc,mode,pathdirs,rc,tmp; `D=0:`
+- archive-vs-reader: mask clock,loc,pathdirs,rc,tmp; `D=0:`
+- archive-vs-worktree: mask clock,envnames,loc,mode,pathdirs,rc,tmp; `D=0:`
+- census-vs-reader: mask clock,loc,path,pathdirs,rc,tmp; `D=0:`
+- census-vs-worktree: mask clock,envnames,loc,mode,path,pathdirs,rc,tmp; `D=0:`
+- clonenolocal-vs-cloneshared: mask clock,loc,mode,pathdirs,rc,tmp; `D=0:`
+- clonenolocal-vs-worktree: mask clock,loc,mode,pathdirs,rc,tmp; `D=0:`
+- cloneshared-vs-worktree: mask clock,loc,mode,pathdirs,rc,tmp; `D=0:`
+- gcfgall-nohint-vs-worktree: mask clock,gitstderr,loc,mode,pathdirs,rc,tmp; `D=0:`
+- gcfgall-vs-cloneshared: mask clock,gitstderr,loc,mode,pathdirs,rc,tmp; `D=8: hint: Support;hint: and;hint:;hint: Please;hint: to;hint:;hint: Turn;hint: "git`
+- gcfgall-vs-worktree: mask clock,gitstderr,loc,mode,pathdirs,rc,tmp; `D=8: hint: Support;hint: and;hint:;hint: Please;hint: to;hint:;hint: Turn;hint: "git`
+- gctl-vs-cloneshared: mask clock,loc,mode,pathdirs,rc,tmp; `D=0:`
+- gctl-vs-worktree: mask clock,loc,mode,pathdirs,rc,tmp; `D=0:`
+- machowrap-vs-reader: mask clock,loc,path,pathdirs,rc,tmp; `D=0:`
+- machowrap-vs-worktree: mask clock,envnames,loc,mode,path,pathdirs,rc,tmp; `D=0:`
+- prepre-vs-reader: mask clock,loc,path,pathdirs,rc,tmp; `D=4: trusted: git;git: LIMIT:;lookup: perl's;ok the`
+- reader-vs-fixreader: mask clock,loc,pathdirs,rc,tmp; `D=0:`
+- reader-vs-worktree: mask clock,envnames,loc,mode,pathdirs,rc,tmp; `D=0:`
+- worktree-vs-fixworktree: mask clock,pathdirs,rc,tmp; `D=0:`
+- zdotok-vs-reader: mask clock,loc,pathdirs,rc,tmp; `D=0:`
+- zdotok-vs-worktree: mask clock,envnames,loc,mode,pathdirs,rc,tmp; `D=0:`
+
+**What X's log says of version 22's checks** [M: `rows/worktree/build.out`, verbatim, a line cut at 400 characters
+marked ...; the pin lines are §5's table]:
+
+```
+env: the build runs under /usr/bin/env -i with exactly HOME LOGNAME OLDPWD PATH PWD SHLVL: PATH=/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/miniconda3/bin:/Users/dylanpossamai/miniconda3/condabin:/Users/dylanpossamai/Library/CloudStorage/Dropbox/Work/Maths/Scripts:/Users/dylanpossamai/.opam/l0-testing/bin:/Users/dylanpossamai/gcloud/google-cloud-sdk/bin:/Users/dylanpossamai/.loc...
+lookup: PATH's 31 elements are absolute paths (the env line; version 21: an empty, "." or relative element is refused before any PATH program runs); fpath (/usr/local/share/zsh/site-functions /usr/share/zsh/site-functions /usr/share/zsh/5.9/functions) and module_path (/usr/lib/zsh/5.9) absolute, zsh's loaded modules zsh/main zsh/parameter; cdpath emptied (it was ())
+pin: every PATH directory listed by zsh (28 elements, 4 of them absent; 3811 entries, each its name, lstat and a link's target): sha256 7b52c0c7531de0ad0a183fc4d9de6d1ec3e3428b36a9efdb319e25d51cbe5294 over the listing, compared at the tool lines and at the end; zsh's command table pinned: hash -- 25 names, each its resolved file (above)
+trusted: zsh 5.9, /bin/zsh (pinned above), /bin/zsh (ps -o comm), started with -f, zsh's loaded modules zsh/main zsh/mapfile zsh/parameter zsh/stat; /etc/zshenv absent; /usr/bin/env (pinned above); the OS Darwin 25.6.0 arm64, whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system /dev/disk3s5 on /System/Volumes/Data
+trusted: perl /opt/local/bin/perl5.34 (pinned above), 5.34.1, the file it runs from /opt/local/bin/perl5.34 (its own report), Digest::SHA 6.02 (/opt/local/lib/perl5/5.34/darwin-thread-multi-2level/Digest/SHA.pm), not relocatable
+trusted: python3 /Users/dylanpossamai/miniconda3/bin/python3.13 (pinned above), 3.13.5, the file it runs from /Users/dylanpossamai/miniconda3/bin/python3.13 (its own report), its prefix /Users/dylanpossamai/miniconda3, the prefix its own bytes hold, no pyvenv.cfg
+trusted: git /opt/homebrew/Cellar/git/2.55.0/bin/git (pinned above), git version 2.55.0, SHA-1: SHA1_DC
+lookup: perl's @INC (/opt/local/lib/perl5/site_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/site_perl/5.34 /opt/local/lib/perl5/vendor_perl/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/vendor_perl/5.34 /opt/local/lib/perl5/5.34/darwin-thread-multi-2level /opt/local/lib/perl5/5.34), python3 -I -S's sys.path (/Users/dylanpossamai/miniconda3/lib/python313.zip /Users/dylanpossamai...
+tmp: the build's temporary directory is /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/tmp.AJ39HYa9KA (mktemp -d's, in the per-user temporary directory /var/folders/k0/qb_t2c8s0ml8ndp82vnmq3p80000gn/T/); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/
+env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=/Users/dylanpossamai/.opam/l0-testing/lib/coq/../coq-core/ (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no
+lookup: findlib.conf /Users/dylanpossamai/.opam/l0-testing/lib/findlib.conf (sha256 f3f8aba448dbe7f133aa95366806de4db18c4a63839aa6ea050f929625d9cf1d): destdir /Users/dylanpossamai/.opam/l0-testing/lib; path /Users/dylanpossamai/.opam/l0-testing/lib/ocaml; path /Users/dylanpossamai/.opam/l0-testing/lib, every element an absolute path; no findlib.conf.d; OCAMLPATH and OCAMLFIND_CONF unset
+tool: the token check's 25 literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (awk cat cmp coqc coqchk cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname); its path words /bin/zsh /sbin/sha256 /usr/bin/env mutants/mutants.sh: the pinned ones and mutants/mutants.sh...
+pin: at the tool lines every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, and every PATH directory its start's listing
+command words: the 29 files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's 18 Coq executables (coq-tex coq_makefile coqc coqc.byte coqchk coqdep coqdoc coqidetop.byte coqidetop.opt coqnative coqpp coqtimelog2html coqtop coqtop.byte coqtop.opt coqwc coqworker.opt coqworkmgr): none is one ...
+rc: coqc reads no rc file: -q first on every one of the 20 coqc calls in build.sh and mutants/mutants.sh (the token check; 3 coqchk calls, which take no -q, and 42 quoted mentions; every command word a literal: 1387 literal command words, 0 non-literal ones on the allow-list: (none)), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78
+ok the tie: 294aea49985e85ef257d382b9a85040f0d4ba98a's commit object and the 10 trees from its root tree to all of docs/v27/spike/ai/ai0c and to h2/coq's three files, 11 objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, SHA-1: SHA1_DC); the walk over them is perl's: 32 entries; git ls-tree -r -z prints exactly that walk (a belt)
+ok no symbolic link: the build root, the 28 sources and 1 other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)
+ok perl's walk of 294aea49985e85ef257d382b9a85040f0d4ba98a (HEAD; version 19 read git ls-tree): the 29 files HEAD's tree holds in this directory are exactly SRCLIST's 28 and DOCLIST's 1 (NOTE.md, which no stage reads)
+manifest: 32 entries (SRCLIST's 28, DOCLIST's 1, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest ed683eb167d775cdf33431a220bdeff5558e9704ccf06e6e73ed4e1f95579d60 (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)
+git: the manifest is compared with 294aea49985e85ef257d382b9a85040f0d4ba98a, HEAD of git's checkout here (/Users/dylanpossamai/lp-wt/ai-0c)
+ok the manifest is 294aea49985e85ef257d382b9a85040f0d4ba98a's tree as perl's walk reads it (the tie): each of its 32 entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under docs/v27/spike/ai/ai0c is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest
+ok git check-attr -a: no attribute applies to any of the 32 files the build reads, in the working tree's view and 294aea49985e85ef257d382b9a85040f0d4ba98a's
+ok the tie: f4f50725d8850e05f08fce10f4bb0afb6a3d4592's commit object, 6 trees and three blobs, 10 objects, re-hashed in perl; h2.sha256 is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's three blobs' sha256; 294aea49985e85ef257d382b9a85040f0d4ba98a's h2/coq is f4f50725d8850e05f08fce10f4bb0afb6a3d4592's: the same tree object ba5f149357300cce2ac2704c8adaf9ea53ce1ee9 in both walks
+ok the tie: 15c597379f72c298c59488cc7ef8217e8e9dcf60's commit object, 3 trees and scripts/tools/_oracle.py's blob, 5 objects, re-hashed in perl
+ok LoopTable.v is gen_loop_table.py's output; oracle_excerpt.py is 15c597379f72c298c59488cc7ef8217e8e9dcf60:scripts/tools/_oracle.py's code (its blob re-hashed in perl; 15c59737, as its header names it, is that id's prefix), compared before the generator ran it
+pdftex.web: /Users/dylanpossamai/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web (the default path, PDFTEX_WEB unset), a regular file, not a link
+caps: LIMIT (NOTE §7): twin/caps.txt changed (with build.sh's pinned counts and keys where its lines or keys change) together with AI0c.v's CapErr bytes and Check.v's pins of them, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)
+ok after the tree's programs (each in a process group of its own, none left a process behind): the 28 sources and the fresh directory's 8 copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes
+ok twin/errs.txt's 45 site lines of 28 layout rows, each cited in dout's prose (281 l.N and 109 ranges at most 15 lines wide read, 21 wider ranges not counted; 9 sites cited by a range alone), and errs_ch.txt's 5 layout-closure blocks, each cited by its file and a line inside it; dout's prose from l.836, 729 lines, inside Resumable's declaration (Record Resumable l.758, the dout field l.1565)
+caps: AI0c.v's cap_ definitions on the comment-blanked text, matched anywhere: 10 byte lists and cap_names, each of the bracketed form, for exactly twin/caps.txt's names and part definitions (and cap_val, cap_ok_sound_stmt, not CapErr's); their values are stage 3b's
+grep: 11 files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own
+options: no Global command; the 3 option commands on the blanked text are exactly options.allow's (Set Nonrecursive Elimination Schemes. in AI0c.v; Set Nonrecursive Elimination Schemes. in Holes.v; Set Nonrecursive Elimination Schemes. in Split.v)
+grep: h2/coq's 3 files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (1 declaration with a second :=: Syntax.v:26)
+ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it
+coqchk: libraries re-checked; 126 axioms in their closure, all in Coq's standard library
+Check.v: each of the 1997 statements elaborates alone (Stand.v sha256 e7bc511303d7fa884e867b41b8c4b19b6d27d4bf53ec1a5b4007a75de8310ece): 1978 Props, 19 Types (AI0c_conf AI0c_store AI0c_start AI0c_step AI0c_scan AI0c_dout AI0c_k_parse AI0c_k_init_files AI0c_k_a0 AI0c_k_gamma_files AI0c_k_body_start AI0c_k_gamma AI0c_k_occurs AI0c_k_cache AI0c_k_av_gamma AI0c_k_gmean AI0c_k_segend AI0c_dret AI0c_dca...
+Check.v: sha256 63c1caf6011d27c8e6856c4190b0d98ec0b178a7daab0d4cb009d42d7afaca9e; Check.heads: sha256 f53ca7795b14f5b057618fbab7ca5af6ae01f849a9bdcccf9cef8d21656d5a3e, 1290 heads, exactly Check.v's
+Check.v: 1290 bindings, each head a Constant, 61 of them eliminators; 707 definitional equations; the 768 names they pin are exactly Check.defs's; 937 more AI0c names in their statements, each a Constant, Inductive or Constructor
+Check.v: the pin graph (a pin's statement naming another pin): 768 pins, 2347 edges, no cycle; 31 aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive (constructor Holes_T_eq AI0c.AI0c.LvTerminal, inductive Sentinels_Iloose_eq True, inductive Sentinels_cm_halt_eq False, constructor Sentinels_cm_pout_eq None, inductive Sentinels_cm_r...
+caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the 15 eq_refl Examples of CapsV.v (sha256 814243a214fd6525a5c4303228b0928d8bd224e1d540930482b0d90d03a08e38), 11 cap_ lines, 3 part definitions and cap_names in caps.txt's order
+caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the 11 Examples, one per cap_ line, that its message line "TeX capacity exceeded, sorry [<name>=" after ANY prefix, under ANY new-line character, followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr; and by the one tactic capr, the ro...
+caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the 26 Examples, one per out line, that its message line "! TeX capacity exceeded, sorry [<name>=1].", with any show_context lines and any line, is not CapErr (LIMIT, NOTE §5: each out name is tied at that tail and prefix only, so a CapErr widened by an out nam...
+reach: the search stops at 46 PS names, in the PS libraries PS.Interp, PS.Syntax, PS.Values; Coq loads 3 PS libraries, PS.Interp, PS.Syntax, PS.Values
+reach: from Check.v's 1229 statements but its pins, Coq's search reaches 707 AI0c definitions and fixpoints, 61 inductives and records (143 constructors, 94 of the 157 record fields, each a plain projection; no let in their types), none opaque, and stops at 117 names of PS and Coq's library; the 768 definitions, inductives and records are exactly Check.defs's 768 pins (each definition its equation...
+reach: LIMIT (NOTE §7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it
+stdlib: the search stops at 71 of Coq's names, from 14 libraries, which load 214; sha256 74a7a92b468da67ec66273e70eaabb1dfde7afb3d60d2ec54450bbf3b46edbf6 over the sorted (path, sha256) of their 214 .vo files and the 3 .v files the primitive whitelist is read from, paths relative to coqc -where
+stdlib: LIMIT (NOTE §7): nothing compares this sha256; a changed library file shows only in it
+schemes: each of the 61 inductives and records the statements reach is pinned by its eliminator binding, and its <I>_ind's type is Constr.equal to the scheme Coq generates for it (19 Prop: Minimality; 42 Type: Induction)
+audit: the Check library's 1997 constants are exactly the bindings checkv.pl parsed
+audit: 4915 constants in the 8 libraries and Check.v's 2227 names, 7142 blocks, 1723 closed; 27 assumptions used, all among the 59 Primitive declarations
+ok the build wrote no file in this directory; the 28 sources still have the sha256 printed above, the fresh directory's 8 copies too, and every one of the manifest's 32 entries its mode, blob id and sha256 (digest ed683eb167d775cdf33431a220bdeff5558e9704ccf06e6e73ed4e1f95579d60)
+pin: at the end every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every one of the 28 pinned files has its start's zstat record and sha256, and every PATH directory its start's listing (sha256 7b52c0c7531de0ad0a183fc4d9de6d1ec3e3428b36a9efdb319e25d51cbe5294)
+ALL OK
+```
+
+**The rows** (brief §3: PREP, three chunks, SUMMARY) [M: `~/.cache/lp-ai0c/v22/evidence/summary/totals.txt`, verbatim,
+generated by its `tools/merge22.py` from `rows_summary.tsv`; the merged table of every row, each with its own description,
+is `~/.cache/lp-ai0c/v22/evidence/summary/rows_summary.txt`, 5925 lines, not copied here; the rows themselves are
+`~/.cache/lp-ai0c/v22/plants/rows.tsv`; PREP's port, counts, self-tests and placeholder test `~/.cache/lp-ai0c/v22/plants/counts.txt`,
+`pre/selftests22.txt`, `phtest.txt`]:
+
+```
+# VERSION 22 SUMMARY totals, X = 294aea49985e85ef257d382b9a85040f0d4ba98a (from rows_summary.tsv; generated by evidence/summary/tools/merge22.py)
+# headline: rows 966: as-wanted 965, WRONG 1, NOT-RUN 0
+BARE rows (rows.tsv flag)	78
+BARE rows (rows.tsv flag) as-wanted	78
+FRESH DIFF explained	67
+FRESH EQUAL	899
+INEFF rows (rows.tsv flag)	5
+INEFF rows (rows.tsv flag) as-wanted	5
+LIMIT rows (rows.tsv kind or flag)	24
+LIMIT rows (rows.tsv kind or flag) as-wanted	24
+SHA rows (rows.tsv flag)	10
+SHA rows (rows.tsv flag) as-wanted	10
+WRONG	1
+as-wanted	965
+controls (kind control, control:reader)	30
+controls (kind control, control:reader) as-wanted	30
+git rows (rows.tsv flag)	43
+git rows (rows.tsv flag) as-wanted	43
+kind contrast	20
+kind contrast WRONG	1
+kind contrast as-wanted	19
+kind control	29
+kind control as-wanted	29
+kind control:reader	1
+kind control:reader as-wanted	1
+kind danger	1
+kind danger as-wanted	1
+kind limit	2
+kind limit as-wanted	2
+kind limit:qc	1
+kind limit:qc as-wanted	1
+kind limit:reader	1
+kind limit:reader as-wanted	1
+kind passes	65
+kind passes as-wanted	65
+kind qc	17
+kind qc as-wanted	17
+kind refused:build	409
+kind refused:build as-wanted	409
+kind refused:coq	405
+kind refused:coq as-wanted	405
+kind refused:reader	14
+kind refused:reader as-wanted	14
+kind unit	1
+kind unit as-wanted	1
+layer rows (rows.tsv flag)	204
+layer rows (rows.tsv flag) as-wanted	204
+mark BARE	78
+mark BARE as-wanted	78
+mark BARE as-wanted ALL OK (rc 0)	30
+mark BARE as-wanted refused (rc 1)	48
+mark CONTRAST	22
+mark CONTRAST WRONG	1
+mark CONTRAST as-wanted	21
+mark CONTROL	29
+mark CONTROL as-wanted	29
+mark DANGER-SHOWN	1
+mark DANGER-SHOWN as-wanted	1
+mark INEFF	4
+mark INEFF as-wanted	4
+mark INEFFENV	1
+mark INEFFENV as-wanted	1
+mark LIMIT	24
+mark LIMIT as-wanted	24
+mark REFUSED-BY-NAME	2
+mark REFUSED-BY-NAME as-wanted	2
+mark SHA	10
+mark SHA as-wanted	10
+mark git	11
+mark git as-wanted	11
+rc cell -	20
+rc cell 0	103
+rc cell 1	828
+rc cell 143	10
+rc cell 2	5
+rc check DIFF	1
+rc check NO-LOG	20
+rc check OK	945
+refused (kind refused:*)	828
+refused (kind refused:*) as-wanted	828
+rows	966
+# per family: rows, as-wanted, WRONG, NOT-RUN
+family p17	707	707	0	0
+family qc	18	18	0	0
+family r19c	38	38	0	0
+family r20	1	1	0	0
+family v18	28	28	0	0
+family v19b	66	66	0	0
+family v20p1	18	18	0	0
+family v20p3	11	11	0	0
+family v21fx	14	14	0	0
+family v21p1	35	35	0	0
+family v22b	30	29	1	0
+# per chunk: rows, as-wanted, WRONG, NOT-RUN
+chunk 1	326	326	0	0
+chunk 2	321	321	0	0
+chunk 3	319	318	1	0
+# p17 rows as wanted whose rc disagrees with their stage (FAIL: rc 1, ALL OK: rc 0): 0 
+# other rows as wanted with an rc that disagrees with their stage: 0 
+# rc check (rccheck.tsv): OK 945, OK-MULTI 0, NO-LOG 20, DIFF 1
+rc DIFF	v20p3:digest	the stage log /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/x-c795b23f.out says rc=1, the cell 0 (read from /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/part1-c795b23f.out) | another verdict line is judged on /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/x-25f48b90.out (rc=1, as the line prints): digest-25f48b90 REFUSED-AT-NAMED-CHECK | another verdict line is judged on /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/x-X.out (rc=0, as the line prints): digest-X CONTROL | another verdict line is judged on /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/part1-c795b23f.out (rc=0, as the line prints): digest-part1-contrast CONTRAST | the chunk agent's cell 1 (/Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p3/digest/x-c795b23f.out), the runner's 0
+# plant.sh REV= line over the 707 p17 rows (p17.summary.merged.txt):
+REV=294aea49985e85ef257d382b9a85040f0d4ba98a tree=b48401ab9bc8c26d7c3d2030a4c3d71e06fd69ba rows=707 as-wanted=707 WRONG=0: refused=640, controls ALL OK=3, SHA rows ALL OK=10, LIMIT rows ALL OK EXCEPT provenance=20, INEFF rows ALL OK, log as their control's=5, BARE rows=78 of which ALL OK=30
+# rows not as wanted:
+v22b:xshim0424	WRONG	HARNESS (the row's port: its PATH) [M] plants/v22b/xshim0424/build.out (33 lines): with PATH=/usr/bin:$PATH (the switch's bin/ prepended by build.sh, env line l.1), 0424fd23's build pins git as /usr/bin/git (l.16) and python3 as /usr/bin/python3 (l.25), the same 78-link libxcselect file (inode 1152921500312571567), and perl as /usr/bin/perl (l.22); it then stops at its K24 prefix check, l.32 'FAIL: python3, run as /usr/bin/python3, would take /usr as its prefix ... refused before any python3 runs', rc=1; git appears on the pin line only (1 line names git), so the row never shows 0424fd23 RUNNING the launcher, which is the contrast it wants (rows.tsv: ALL OK EXCEPT). [R] plants/v22b/rows.zsh l.248 runs both xshim and xshim0424 under PATH=/usr/bin:$PATH, which puts every /usr/bin program (python3 and perl among them) before miniconda's and MacPorts'; the design check's xshim2, which this row ports, put only a private directory in front, dcheck/build/rows/xshim.pre, holding one entry git -> /usr/bin/git [M], and its build pinned python3 as miniconda's python3.13 (l.25) and ended ALL OK EXCEPT, rc=0 (l.224-225) [M]. [R] The judge's -post line (rows.zsh l.252) says CONTRAST because it tests only that the pin line '^pin: git /usr/bin/git -> /usr/bin/git ' exists, not that the build ran git or ended ALL OK EXCEPT; the verdict line (rows.zsh l.251's verdict ... CONTRAST '^ALL OK EXCEPT ') is WRONG, so the row is WRONG. [I] X is not implicated: the X-side row v22b:xshim under the same PATH is refused at the pin stage ('FAIL: /usr/bin/git is a launcher: its bytes name /usr/lib/libxcselect.dylib', rc=1) as wanted; what is missing is the chunk evidence that 0424fd23 runs /usr/bin/git (the design check's xshim2 log above shows it pinned, the build ending ALL OK EXCEPT, in the design check's scratch only). The port that would show it: xshim0424 with only a directory holding git -> /usr/bin/git in front of PATH, as xshim2 had (not run here: a WRONG row is reported, not fixed).
+```
+
+**The rows not as wanted** (reported, not fixed: brief §3; OPEN, §1's "OPEN") [M: `~/.cache/lp-ai0c/v22/evidence/summary/wrong/causes.tsv`,
+verbatim; the row's wanted and reached lines `wrong/WRONG.txt`; the measurements `wrong/xshim0424_measure.txt`]:
+
+| id | class | cause |
+|---|---|---|
+| v22b:xshim0424 | HARNESS (the row's port: its PATH) | [M] plants/v22b/xshim0424/build.out (33 lines): with PATH=/usr/bin:$PATH (the switch's bin/ prepended by build.sh, env line l.1), 0424fd23's build pins git as /usr/bin/git (l.16) and python3 as /usr/bin/python3 (l.25), the same 78-link libxcselect file (inode 1152921500312571567), and perl as /usr/bin/perl (l.22); it then stops at its K24 prefix check, l.32 'FAIL: python3, run as /usr/bin/python3, would take /usr as its prefix ... refused before any python3 runs', rc=1; git appears on the pin line only (1 line names git), so the row never shows 0424fd23 RUNNING the launcher, which is the contrast it wants (rows.tsv: ALL OK EXCEPT). [R] plants/v22b/rows.zsh l.248 runs both xshim and xshim0424 under PATH=/usr/bin:$PATH, which puts every /usr/bin program (python3 and perl among them) before miniconda's and MacPorts'; the design check's xshim2, which this row ports, put only a private directory in front, dcheck/build/rows/xshim.pre, holding one entry git -> /usr/bin/git [M], and its build pinned python3 as miniconda's python3.13 (l.25) and ended ALL OK EXCEPT, rc=0 (l.224-225) [M]. [R] The judge's -post line (rows.zsh l.252) says CONTRAST because it tests only that the pin line '^pin: git /usr/bin/git -> /usr/bin/git ' exists, not that the build ran git or ended ALL OK EXCEPT; the verdict line (rows.zsh l.251's verdict ... CONTRAST '^ALL OK EXCEPT ') is WRONG, so the row is WRONG. [I] X is not implicated: the X-side row v22b:xshim under the same PATH is refused at the pin stage ('FAIL: /usr/bin/git is a launcher: its bytes name /usr/lib/libxcselect.dylib', rc=1) as wanted; what is missing is the chunk evidence that 0424fd23 runs /usr/bin/git (the design check's xshim2 log above shows it pinned, the build ending ALL OK EXCEPT, in the design check's scratch only). The port that would show it: xshim0424 with only a directory holding git -> /usr/bin/git in front of PATH, as xshim2 had (not run here: a WRONG row is reported, not fixed). |
+
+The rc cells against their logs [M: `~/.cache/lp-ai0c/v22/evidence/summary/rccheck.tsv`, `wrong/WRONG.txt`]: `rc cells that disagree with their log (rccheck.tsv, status DIFF): 1` (v20p3:digest:
+the runner's rcread takes the first log in glob order with an rc= line, here its fourth verdict line's, the part 1 contrast;
+each of the row's four verdict lines prints its own log's rc, and chunk 3's table holds 1).
+
+**FRESH** [M: `~/.cache/lp-ai0c/v22/evidence/summary/fresh/FRESH.txt`'s TOTALS, EVERY DIFFERENCE and QC, verbatim; its
+METHOD and WHAT FRESH DOES NOT COMPARE are that file's]:
+
+- rows 966: EQUAL 899, DIFF explained 67, DIFF UNEXPLAINED 0, no FRESH line 0
+  - p17: EQUAL 707
+  - qc: EQUAL 18
+  - r19c: DIFF explained 4, EQUAL 34
+  - r20: DIFF explained 1
+  - v18: DIFF explained 5, EQUAL 23
+  - v19b: DIFF explained 27, EQUAL 39
+  - v20p1: DIFF explained 4, EQUAL 14
+  - v20p3: DIFF explained 3, EQUAL 8
+  - v21fx: EQUAL 14
+  - v21p1: DIFF explained 5, EQUAL 30
+  - v22b: DIFF explained 18, EQUAL 12
+- p17: plant.sh FRESH first pass 696 EQUAL, 11 DIFF (the 11 GIT rows, only "Only in docs..." entries); against conebase all 11 EQUAL; merged 707 EQUAL
+- the families' DIFF lines (rows and family-level entries) 75, explained 75, UNEXPLAINED 0; by class: BUILD 22, BUILD+COMMIT+PATH 2, BUILD+COMPILE 7, BUILD+PATH 1, COMMIT 25, COMMIT+PATH 11, COMPILE 1, NONDET 2, PATH 4
+- family-level entries: 34, EQUAL 26, DIFF 8 (each explained below)
+  classes: PATH a hash or committed object of a file that holds the row's absolute path; COMMIT a plant commit made at run time (another
+  commit id, the same tree and parent); BUILD a file the row's build or a program it ran wrote (FRESH runs no build); NONDET the row's own
+  measurement (times, mktemp and git temporary names, the census's listings of the temporary directories); COMPILE a binary the row's
+  code compiles, holding its path (version 22: the Mach-O plants of v22b, compared by their strings after the path rewrite).
+
+- v21p1:relpath_5d [BUILD]: sink/daemon.log: written when the row's build ran (565 bytes; FRESH runs no build); sink/forged_region.txt: written when the row's build ran (396 bytes; FRESH runs no build); sink/invocations.log: written when the row's build ran (8104 bytes; FRESH runs no build); sink/spawned: written when the row's build ran (78 bytes; FRESH runs no build)
+- v22b:qcmdtab0424 [BUILD]: sink/rc_was_read.out: written when the row's build ran (13 bytes; FRESH runs no build)
+- v22b:census [NONDET]: tmp.after.txt: the row's own listing of /private/tmp and the per-user temporary directory (this user's entries, depth 2) after the row's build vs after FRESH's: the machine's state at each run (725369 vs 699846 bytes); tmp.before.txt: the row's own listing of /private/tmp and the per-user temporary directory (this user's entries, depth 2) before the row's build vs before FRESH's no-build application: the machine's state at each run (732821 vs 699846 bytes); tmp.created.txt: the row's own listing of /private/tmp and the per-user temporary directory (this user's entries, depth 2) the entries made while the row's build ran, by any process: the machine's state at each run (23499 vs 0 bytes); 322 entries, the build's own tmp.2nDDwE0eqI not among them (FRESH: no build, none)
+- v22b:pycopy67 [BUILD]: adv/lib/python3.13/**/__pycache__ (33 entries): byte code the planted prefix's python3 wrote when the row's build ran it on 67f8bdf6 (sink/encodings_ran.txt: 7 run(s)); FRESH runs no build; sink/encodings_ran.txt: written when the row's build ran (977 bytes; FRESH runs no build)
+- v19b:puabs_old [BUILD]: sink/x: written when the row's build ran (232449 bytes; FRESH runs no build)
+- r19c:cdh2 [PATH]: h2.sha256 pins Interp.v, which holds the row's path: the row's pin is sha256 of the row's Interp.v, the fresh pin of the fresh one, and the two Interp.v are equal after the path rewrite
+- v22b:machowrap [BUILD+COMPILE]: bin/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33736 vs 33736 bytes); build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.5KWFl3U8XR; absent now); sink/calls.txt: written when the row's build ran (2857 bytes; FRESH runs no build)
+- v22b:prepre22 [BUILD+COMPILE]: adv/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33992 vs 33992 bytes); build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.WDLFDUSnHP; absent now); sink/calls.txt: written when the row's build ran (617 bytes; FRESH runs no build)
+- v22b:selfrepw [BUILD]: adv/perl: the row's file is /opt/local/bin/perl5.34's bytes (sha256 f0414e77): the plant replaced itself by them on its first call when the row's build ran it (sink/replaced: replaced /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v22b); the fresh one is the compiled plant (Mach-O, 34088 bytes); sink/calls.txt: written when the row's build ran (89 bytes; FRESH runs no build); sink/replaced: written when the row's build ran (114 bytes; FRESH runs no build)
+- v18:gCdabs [COMMIT+PATH]: .git/HEAD: a commit id made at run time (d32e1cdd vs 9bd8fe38); HEAD^{tree} differs: see below; .: HEAD^{tree} de6deca5 vs 4bd98d33 differ only at docs/v27/spike/ai/ai0c/Proofs.v, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v19b:gsubcomment [COMMIT]: commit: 7df7f147 vs 613d490b, the same tree 3b868e71 and parent
+- v19b:gsubcommentclone [COMMIT]: commit: 7df7f147 vs 613d490b, the same tree 3b868e71 and parent; tree/.git/HEAD: a commit id made at run time (7df7f147 vs 613d490b); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v19b:gsubcommentcheck [COMMIT]: commit: 7df7f147 vs 613d490b, the same tree 3b868e71 and parent
+- r19c:gD3 [COMMIT]: .git/HEAD: a commit id made at run time (b12294d0 vs 43d85273); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v19b:xplain [COMMIT]: commit: 3765747e vs 6e608724, the same tree d763d060 and parent; tree/.git/HEAD: a commit id made at run time (3765747e vs 6e608724); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v22b:prepre67c [BUILD+COMPILE]: build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.OuX7ScsVxH; absent now); privcopy/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33992 vs 33992 bytes); sink/calls.txt: written when the row's build ran (5337 bytes; FRESH runs no build)
+- v19b:gcase [COMMIT]: commit: aac45685 vs 2ed4ffa6, the same tree 700b20c4 and parent
+- v22b:machowrap67 [BUILD+COMPILE]: bin/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33736 vs 33736 bytes); build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.xIWu5T8HzZ; absent now); sink/calls.txt: written when the row's build ran (19169 bytes; FRESH runs no build)
+- v18:gTrackedUnlisted [COMMIT]: .git/HEAD: a commit id made at run time (4cce1c90 vs 3d67eae9); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v19b:gident [COMMIT]: commit: 0e630ccf vs 9e40fd3f, the same tree 14903ad4 and parent; tree/.git/HEAD: a commit id made at run time (0e630ccf vs 9e40fd3f); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v22b:selfdelw1 [BUILD]: adv/perl: the Mach-O plant unlinked itself on its first call when the row's build ran it (sink2/unlinked: unlinked /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v22b/selfdelw1/adv/perl; sink2/count: 1); sink2/calls.txt: written when the row's build ran (218 bytes; FRESH runs no build); sink2/count: written when the row's build ran (2 bytes; FRESH runs no build); sink2/unlinked: written when the row's build ran (80 bytes; FRESH runs no build)
+- v21p1:readerpath_5d [NONDET]: sink/check_pl_skipped.txt: written by the row's planted perl when its reader run called check.pl: equal after the path rewrite with the reader's mktemp directory masked
+- v20p1:zdotrc [BUILD]: sink/zshenv-ran.txt: written when the row's build ran (18 bytes; FRESH runs no build)
+- v20p3:zd_rcs [BUILD]: z/sentinel: 11 bytes (zshenv ran) written when head.zsh ran under the row's plant, empty as the row's code makes it (tsrun is the build)
+- v22b:csdp_micro [BUILD]: sink/calls.txt: written when the row's build ran (638 bytes; FRESH runs no build); tmp/param.csdp: written when the row's coqc -q ran psatz (csdpcert's and csdp's work files in the row's TMPDIR tmp/, micromega's cache and trace in w/; 190 bytes); FRESH returns before coqc (rows.zsh: NOOPRUN); tmp/sos00ae09.dat-s: written when the row's coqc -q ran psatz (csdpcert's and csdp's work files in the row's TMPDIR tmp/, micromega's cache and trace in w/; 337 bytes); FRESH returns before coqc (rows.zsh: NOOPRUN); tmp/sosc21266.dat-s: written when the row's coqc -q ran psatz (csdpcert's and csdp's work files in the row's TMPDIR tmp/, micromega's cache and trace in w/; 533 bytes); FRESH returns before coqc (rows.zsh: NOOPRUN); w/.csdp.cache: written when the row's coqc -q ran psatz (csdpcert's and csdp's work files in the row's TMPDIR tmp/, micromega's cache and trace in w/; 174 bytes); FRESH returns before coqc (rows.zsh: NOOPRUN); w/trace: written when the row's coqc -q ran psatz (csdpcert's and csdp's work files in the row's TMPDIR tmp/, micromega's cache and trace in w/; 44 bytes); FRESH returns before coqc (rows.zsh: NOOPRUN)
+- v21p1:reldot_5d [BUILD]: sink/invocations.log: written when the row's build ran (141 bytes; FRESH runs no build)
+- v19b:h2puabs_old [BUILD+PATH]: sink/x: written when the row's build ran (216436 bytes; FRESH runs no build); h2.sha256 pins Interp.v, which holds the row's path: the row's pin is sha256 of the row's Interp.v, the fresh pin of the fresh one, and the two Interp.v are equal after the path rewrite
+- v19b:xswap_old [BUILD+COMMIT+PATH]: commit: 1b33f32c vs 22905661, trees 4044d2ca vs 7258b806 differing only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob (or link text) of its own run's file in its directory, a file or link holding the row's path or a hash of one (the work-tree files: equal after the path rewrite, or explained here as PATH); dlog/daemon.log: written when the row's build ran (101 bytes; FRESH runs no build); gen/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row 6d2d8fae, fresh fe971e5f: each its own excerpt's header); gen/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); regen/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); sink/x: written when the row's build ran (232449 bytes; FRESH runs no build); tree/.git/HEAD: a commit id made at run time (1b33f32c vs 22905661); HEAD^{tree} differs: see below; tree/docs/v27/spike/ai/ai0c/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row 6d2d8fae, fresh fe971e5f: each its own excerpt's header); tree/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); tree: HEAD^{tree} 4044d2ca vs 7258b806 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v18:gD [COMMIT]: .git/HEAD: a commit id made at run time (1e28c191 vs 16ec007d); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v22b:tmpprefix [BUILD]: build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.ZUzsd59kWT; absent now)
+- v19b:xswap [COMMIT+PATH]: commit: 12849db7 vs 52c6a4c2, trees 45d8502a vs 566e9821 differing only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob (or link text) of its own run's file in its directory, a file or link holding the row's path or a hash of one (the work-tree files: equal after the path rewrite, or explained here as PATH); gen/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row d9d1d541, fresh c696df9f: each its own excerpt's header); gen/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); regen/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); tree/.git/HEAD: a commit id made at run time (12849db7 vs 52c6a4c2); HEAD^{tree} differs: see below; tree/docs/v27/spike/ai/ai0c/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row d9d1d541, fresh c696df9f: each its own excerpt's header); tree/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); tree: HEAD^{tree} 45d8502a vs 566e9821 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v19b:gattr [COMMIT]: commit: 2bc73119 vs e53bb759, the same tree c999d4b3 and parent; tree/.git/HEAD: a commit id made at run time (2bc73119 vs e53bb759); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v19b:xswapnone [BUILD+COMMIT+PATH]: commit: 81f196e5 vs 66849757, trees f2bb3e79 vs 06d8cf10 differing only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob (or link text) of its own run's file in its directory, a file or link holding the row's path or a hash of one (the work-tree files: equal after the path rewrite, or explained here as PATH); dlog/daemon.log: written when the row's build ran (66 bytes; FRESH runs no build); gen/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row 3beef340, fresh 8031c056: each its own excerpt's header); gen/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); regen/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); tree/docs/v27/spike/ai/ai0c/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row 3beef340, fresh 8031c056: each its own excerpt's header); tree/docs/v27/spike/ai/ai0c/oracle_excerpt.py: 1648 vs 3235 bytes: the row's tree holds what the planted excerpt wrote over itself when the build ran it (sha256 fc87aae3; equal to gen/excerpt.genuine.py)
+- v20p1:gcfglazy [BUILD]: F3.git/config: equal after the path rewrite but for the line "partialclonefilter = blob:none", which git's lazy fetch added when the row's contrast ran git cat-file blob in F3.git (not re-run here); F3.git/objects/pack/pack-* (4 files): the pack git's lazy fetch wrote when the row's contrast ran git cat-file blob in F3.git (sink/lazy.txt: upload-pack ran: /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v20p1/gcfglazy/s); fresh_fam.zsh does not re-run that contrast (a git command in a store whose remote.origin.uploadpack is a planted program); sink/lazy.txt: written when the row's build ran (87 bytes; FRESH runs no build)
+- v22b:prepre67 [BUILD+COMPILE]: adv/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33992 vs 33992 bytes); build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.P6jFstRxSb; absent now); sink/calls.txt: written when the row's build ran (5337 bytes; FRESH runs no build)
+- v19b:sym [COMMIT+PATH]: commit: 173dc76f vs 7348ae81, trees f3cce018 vs ecf6bbd1 differing only at docs/v27/spike/ai/ai0c/Proofs.v, each entry the blob (or link text) of its own run's file in its directory, a file or link holding the row's path or a hash of one (the work-tree files: equal after the path rewrite, or explained here as PATH)
+- v18:gD3 [COMMIT]: .git/HEAD: a commit id made at run time (f939585c vs 8134709e); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v20p1:cfgcontrast [BUILD]: sink/filter.txt: written by the sink programs when the row's contrast ran version 19's git commands in its planted clone (581 bytes; fresh_fam.zsh does not re-run them: no git command in a plant clone without core.fsmonitor=false); sink/fsmonitor.txt: written by the sink programs when the row's contrast ran version 19's git commands in its planted clone (321 bytes; fresh_fam.zsh does not re-run them: no git command in a plant clone without core.fsmonitor=false); sink/perl.txt: written by the sink programs when the row's contrast ran version 19's git commands in its planted clone (16 bytes; fresh_fam.zsh does not re-run them: no git command in a plant clone without core.fsmonitor=false); sink/textconv.txt: written by the sink programs when the row's contrast ran version 19's git commands in its planted clone (701 bytes; fresh_fam.zsh does not re-run them: no git command in a plant clone without core.fsmonitor=false)
+- v21p1:readerpathbin [COMPILE]: evil/perl: /usr/bin/cc's binary of evil/w.c (w.c equal after the path rewrite); its strings equal after the rewrite; a compiled file holding the path (the same size, 33560 bytes; LC_UUID ['EBDCC71D-CE43-35B6-8F12-CADC25D73761'] vs ['D955A541-62C1-3EB3-8CEA-CB97A9EEF952'])
+- v20p3:zd_disable [BUILD]: z/sentinel: 11 bytes (zshenv ran) written when head.zsh ran under the row's plant, empty as the row's code makes it (tsrun is the build)
+- v20p3:zd_unset [BUILD]: z/sentinel: 11 bytes (zshenv ran) written when head.zsh ran under the row's plant, empty as the row's code makes it (tsrun is the build)
+- v22b:tmpprefix_zsh [BUILD]: out1.txt: the row's own zsh -f here-document runs wrote it (zsh:1: can't create temp file for here document: no such file or directory / rc=1); FRESH returns before them (rows.zsh: NOOPRUN); out2.txt: the row's own zsh -f here-document runs wrote it (rc=0); FRESH returns before them (rows.zsh: NOOPRUN); result.txt: the row's own zsh -f here-document runs wrote it (zsh:1: can't create temp file for here document: no such file or directory); FRESH returns before them (rows.zsh: NOOPRUN)
+- r20:gcfgall [BUILD]: build.typescript: written when the row's build ran (55043 bytes; FRESH runs no build); script.rc: written when the row's build ran (5 bytes; FRESH runs no build)
+- v19b:gsub [COMMIT]: commit: 95fb265f vs b514fdda, the same tree df49624f and parent
+- v19b:gsubnone [COMMIT]: commit: 95fb265f vs b514fdda, the same tree df49624f and parent
+- v19b:gsubcheck [COMMIT]: commit: 95fb265f vs b514fdda, the same tree df49624f and parent
+- v19b:gsubcopy [COMMIT]: commit: 95fb265f vs b514fdda, the same tree df49624f and parent
+- v21p1:relempty_5d [BUILD]: sink/invocations.log: written when the row's build ran (143 bytes; FRESH runs no build)
+- v22b:selfdel67 [BUILD]: adv/perl: the plant unlinked itself on its first call when the row's build ran it (sink/invocations.log: unlinked /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v22b/selfdel67/adv/perl); sink/buildpid: written when the row's build ran (6 bytes; FRESH runs no build); sink/daemon.log: written when the row's build ran (388 bytes; FRESH runs no build); sink/invocations.log: written when the row's build ran (312 bytes; FRESH runs no build); sink/spawned: written when the row's build ran (87 bytes; FRESH runs no build)
+- v19b:xswapreader [COMMIT+PATH]: commit: 4cfadfce vs 4af6aba1, trees a73ea068 vs b6ec41f7 differing only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob (or link text) of its own run's file in its directory, a file or link holding the row's path or a hash of one (the work-tree files: equal after the path rewrite, or explained here as PATH); gen/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row a9c1f2eb, fresh dc71ddb4: each its own excerpt's header); gen/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); regen/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines); tree/docs/v27/spike/ai/ai0c/LoopTable.v: 1 lines differ, only in the excerpt's sha256 (row a9c1f2eb, fresh dc71ddb4: each its own excerpt's header); tree/docs/v27/spike/ai/ai0c/oracle_excerpt.py: its sha256 header hashes a body holding the row's path: each header is the sha256 of its own body, the bodies equal after the path rewrite, the lines differing only in that hash (1 lines)
+- r19c:univh2 [PATH]: h2.sha256 pins Interp.v, which holds the row's path: the row's pin is sha256 of the row's Interp.v, the fresh pin of the fresh one, and the two Interp.v are equal after the path rewrite
+- v19b:h2puabs [PATH]: h2.sha256 pins Interp.v, which holds the row's path: the row's pin is sha256 of the row's Interp.v, the fresh pin of the fresh one, and the two Interp.v are equal after the path rewrite
+- v19b:gsym [COMMIT+PATH]: tree/.git/refs/heads/master: a commit id made at run time (88604d72 vs ff7dbd02); HEAD^{tree} differs: see below; tree: HEAD^{tree} ee0ea413 vs d65349ba differ only at docs/v27/spike/ai/ai0c/Proofs.v, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v19b:gsymclone [COMMIT+PATH]: tree/.git/packed-refs: a commit id made at run time (# pack-r vs # pack-r); HEAD^{tree} differs: see below; tree/.git/refs/heads/master: a commit id made at run time (88604d72 vs ff7dbd02); HEAD^{tree} differs: see below; tree: HEAD^{tree} ee0ea413 vs d65349ba differ only at docs/v27/spike/ai/ai0c/Proofs.v, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v22b:prepre22c [BUILD+COMPILE]: build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.XGDPvLS9MV; absent now); privcopy/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33992 vs 33992 bytes); sink/calls.txt: written when the row's build ran (617 bytes; FRESH runs no build)
+- v19b:h2cdabs [PATH]: h2.sha256 pins Interp.v, which holds the row's path: the row's pin is sha256 of the row's Interp.v, the fresh pin of the fresh one, and the two Interp.v are equal after the path rewrite
+- v22b:machowrap_reader [BUILD+COMPILE]: bin/perl: the Command Line Tools' clang binary of the row's src/ template with the row's sink and own paths compiled in (rows.zsh cc1); both Mach-O, their strings equal after the path rewrite (33736 vs 33736 bytes); sink/calls.txt: written when the row's build ran (973 bytes; FRESH runs no build)
+- v22b:selfdelw5 [BUILD]: adv/perl: the Mach-O plant unlinked itself on its fifth call when the row's build ran it (sink2/unlinked: unlinked /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v22b/selfdelw5/adv/perl; sink2/count: 5); sink2/calls.txt: written when the row's build ran (749 bytes; FRESH runs no build); sink2/count: written when the row's build ran (2 bytes; FRESH runs no build); sink2/unlinked: written when the row's build ran (80 bytes; FRESH runs no build)
+- v19b:gsubbuild [COMMIT]: commit: 90bc06a1 vs f43bfd7f, the same tree 60790211 and parent
+- v19b:gsubbuildcheck [COMMIT]: commit: 90bc06a1 vs f43bfd7f, the same tree 60790211 and parent
+- v19b:gsubbuildcopy [COMMIT]: commit: 90bc06a1 vs f43bfd7f, the same tree 60790211 and parent
+- v19b:gsubbuildclone [COMMIT]: commit: 90bc06a1 vs f43bfd7f, the same tree 60790211 and parent; tree/.git/HEAD: a commit id made at run time (90bc06a1 vs f43bfd7f); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v18:gUntrackedListed [COMMIT]: .git/HEAD: a commit id made at run time (7920244b vs 0523e2da); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- r19c:gsym [COMMIT+PATH]: .git/HEAD: a commit id made at run time (0f522d39 vs f9b5ba0e); HEAD^{tree} differs: see below; .: HEAD^{tree} 5c66a5cd vs f57d07cc differ only at docs/v27/spike/ai/ai0c/Proofs.v, committed with the row's absolute path (a link's text or a file's bytes), equal after the path rewrite in the work tree; the index differs at the same entries
+- v22b:selfrep67 [BUILD]: adv/perl: the row's file is /opt/local/bin/perl5.34's bytes (sha256 f0414e77): the plant replaced itself by them on its first call when the row's build ran it (sink/replaced: replaced /Users/dylanpossamai/.cache/lp-ai0c/v22/plants/v22b); the fresh one is the compiled plant (Mach-O, 34088 bytes); build.out.tmpremoved: written by rows.zsh's run() after the row's STOPAT build, naming the build's own temporary directory it removed (tmp.4WH3eXXVcx; absent now); sink/calls.txt: written when the row's build ran (62 bytes; FRESH runs no build); sink/replaced: written when the row's build ran (115 bytes; FRESH runs no build)
+- v19b:geol [COMMIT]: commit: 98794b42 vs 2c1e8948, the same tree 8998997b and parent; tree/.git/HEAD: a commit id made at run time (98794b42 vs 2c1e8948); HEAD^{tree} equal (fresh_tree22 prints no HEAD^{tree} difference)
+- v20p1:envperl19 [BUILD]: sink/perl.txt: written when the row's build ran (87 bytes; FRESH runs no build)
+- v19b/gsub.commit [COMMIT]: the plant commit 95fb265f (row run) vs b514fdda (fresh): the same tree df49624f and parent 294aea49; only the times differ
+- v19b/gsubbuild.commit [COMMIT]: the plant commit 90bc06a1 (row run) vs f43bfd7f (fresh): the same tree 60790211 and parent 294aea49; only the times differ
+- v19b/gsubcomment.commit [COMMIT]: the plant commit 7df7f147 (row run) vs 613d490b (fresh): the same tree 3b868e71 and parent 294aea49; only the times differ
+- v19b/xplain.commit [COMMIT]: the plant commit 3765747e (row run) vs 6e608724 (fresh): the same tree d763d060 and parent 294aea49; only the times differ
+- v19b/xswap.commit [COMMIT+PATH]: the plant commit 12849db7 vs 52c6a4c2: trees 45d8502a vs 566e9821 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob of its own run's file (row: v19b/xswap's, fresh: the fresh one's), files whose sha256 header hashes the row's path (row v19b:xswap)
+- v19b/xswap_old.commit [COMMIT+PATH]: the plant commit 1b33f32c vs 22905661: trees 4044d2ca vs 7258b806 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob of its own run's file (row: v19b/xswap_old's, fresh: the fresh one's), files whose sha256 header hashes the row's path (row v19b:xswap_old)
+- v19b/xswapnone.commit [COMMIT+PATH]: the plant commit 81f196e5 vs 66849757: trees f2bb3e79 vs 06d8cf10 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob of its own run's file (row: v19b/xswapnone's, fresh: the fresh one's), files whose sha256 header hashes the row's path (row v19b:xswapnone)
+- v19b/xswapreader.commit [COMMIT+PATH]: the plant commit 4cfadfce vs 4af6aba1: trees a73ea068 vs b6ec41f7 differ only at docs/v27/spike/ai/ai0c/LoopTable.v, docs/v27/spike/ai/ai0c/oracle_excerpt.py, each entry the blob of its own run's file (row: v19b/xswapreader's, fresh: the fresh one's), files whose sha256 header hashes the row's path (row v19b:xswapreader)
+
+- qc:r19c :: EQUAL (the set's 25 probe files: exactly the manifest's 25 (sha256 each); 25 lines in qc_r19c.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r20d :: EQUAL (the set's 61 probe files: exactly the manifest's 61 (sha256 each); 61 lines in qc_r20d.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r20mine :: EQUAL (the set's 58 probe files: exactly the manifest's 58 (sha256 each); 58 lines in qc_r20mine.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r21d :: EQUAL (the set's 15 probe files: exactly the manifest's 15 (sha256 each); 15 lines in qc_r21d.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r21mine :: EQUAL (the set's 16 probe files: exactly the manifest's 16 (sha256 each); 16 lines in qc_r21mine.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r22d :: EQUAL (the set's 4 probe files: exactly the manifest's 4 (sha256 each); 4 lines in qc_r22d.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:r22dpath :: EQUAL (the set's 24 probe files: exactly the manifest's 24 (sha256 each); 24 lines in qc_r22dpath.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v18 :: EQUAL (the set's 54 probe files: exactly the manifest's 54 (sha256 each); 54 lines in qc_v18.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v19a :: EQUAL (the set's 106 probe files: exactly the manifest's 106 (sha256 each); 106 lines in qc_v19a.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v19b :: EQUAL (the set's 88 probe files: exactly the manifest's 88 (sha256 each); 88 lines in qc_v19b.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v20 :: EQUAL (the set's 50 probe files: exactly the manifest's 50 (sha256 each); 50 lines in qc_v20.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v20fix :: EQUAL (the set's 54 probe files: exactly the manifest's 54 (sha256 each); 54 lines in qc_v20fix.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v21fix :: EQUAL (the set's 15 probe files: exactly the manifest's 15 (sha256 each); 15 lines in qc_v21fix.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v22der :: EQUAL (the set's 37 probe files: exactly the manifest's 37 (sha256 each); 37 lines in qc_v22der.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v22fix :: EQUAL (the set's 32 probe files: exactly the manifest's 32 (sha256 each); 32 lines in qc_v22fix.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:v22mine :: EQUAL (the set's 2 probe files: exactly the manifest's 2 (sha256 each); 2 lines in qc_v22mine.out; probe files newer than it: 0; qcheck.X.pl cmp-equal to a fresh extraction from X's build.sh (build.sh l.1313-2072, 760 lines): True)
+- qc:R21M :: EQUAL (4 of the 4 probes present, 4 with their set's manifest sha256; 4 lines in qc_R21M.out; probe files newer than it: 0; qcheck.X.pl cmp-equal: True)
+- qc:COQC :: EQUAL (9 of the 9 probes present, 9 with their set's manifest sha256; 9 lines in qc_COQC.out; probe files newer than it: 0; qcheck.X.pl cmp-equal: True)
+
+**The discrimination table** (brief §3) [M: `~/.cache/lp-ai0c/v22/evidence/summary/disc/disctable22.txt`, verbatim but its
+title, made by `disc/disctable22.py` from plant.sh's summary and `disc/disc22.txt`; against version 21's, `disc/cmp_v21.tsv`]:
+
+Generated by ~/.cache/lp-ai0c/v22/evidence/summary/disc/disctable22.py from summary/p17.summary.merged.txt (plant.sh summarize, 707 p17 rows) and summary/disc/disc22.txt (version 17's 57 weakenings, version 20's 5, version 21's Coq plants, then version 22's). For a Coq stage, a cell names the file and declaration Coq's first error is in, with line numbers of the planted copy. A row that did not end as wanted reads **WRONG**, with the declaration wanted: it is reported, not fixed (summary/wrong/WRONG.txt). A version 20, 21 or 22 row also cites COQ PLANTS' layered compile of the same plant on X (evidence/coqplants/plants/<run>.layers: every catcher in order, and Check.v's binding) and the sentinel its probe proves false there (evidence/coqplants/summary.tsv).
+
+| what is weakened | the plant | each layer's row: where it is refused |
+|---|---|---|
+| §7 (review 15, R15T-1): which libraries load | review 15's T3b (an AI0c library outside FILES, ai0c/Ext.v compiled beforehand, Required by Sentinels.v, with a Global option and a global Hint) in a fresh archive and in a git clone --shared; _L2 takes stage 4a's library-load check out (BARE); review 15's T3 (the same library Required by AI0c.v) and with the check out, stage 5 | V16_T3b_archive: "FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST"; V16_T3b_archive_L2 (BARE): "FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST"; V16_T3b_clone (git): "FAIL Sentinels.v"; V16_T3b_clone_L2 (git)(BARE): "FAIL Sentinels.v"; V16_T3_archive: "FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST"; V16_T3_archive_L2 (BARE): "FAIL: this directory's here files are not exactly the build's SRCLIST and DOCLIST" |
+| §8 (review 15, R15T-2): every errs.txt site cited in dout's prose | a citation of pop_node's l.24583 deleted (and with the check out, BARE); an errs_ch.txt layout-closure block's citation deleted | V16_errcite_site: "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)"; V16_errcite_site_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V16_errcite_ch: "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)" |
+| §1 (b): twin/caps.txt | a name changed (version 17: refused where pdftex.web is found, at stage 3b's Coq values elsewhere, V17_caps_name_noweb); a site line changed (alone; with build.sh's keys, refused where pdftex.web is found, LIMIT elsewhere); the Coq string changed (alone: version 17, at Check.v's pin, caps.pl no longer reading AI0c.v; with caps.txt, refused where pdftex.web is found, at Check.v's pin elsewhere; with caps.txt and the pin, refused where pdftex.web is found, LIMIT elsewhere); an out line deleted with the counts and keys (refused where pdftex.web is found, LIMIT elsewhere) | V16_caps_name: "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)"; V16_caps_site: "FAIL: twin/caps.txt (its header, count, form or keys; rc 1)"; V16_caps_site_keys: "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)"; V16_caps_site_keys_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V16_caps_coq: Check.v cap_pool_eq (l.15747); V16_caps_coq_both: "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)"; V16_caps_coq_both_noweb: Check.v cap_pool_eq (l.15747); V16_caps_coq_all: "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)"; V16_caps_coq_all_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V16_caps_out_deleted: "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc 1)"; V16_caps_out_deleted_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §1 (b) (R15K-1; review 16, R16S-1): the capacity conjunct | dropped from DecisionSplit and DecisionSplitV: §O's cap_no_split and §O (b)'s cap2_no_split; part 1's last-pass form (NoCapOut replaced by ~ CapErrO of the graded errors): §O (b)'s cap2_no_split, then (version 17: it also excludes a later pass's overflow, R16K-1) §O (e)'s lp_split and §O (f)'s rty_split, then Check.v (version 17: the dropped-conjunct plant ported, version 16's matching nothing; its last layer at §O (e)'s lp_split, Check.v the _v16 layer) | V16_nocap_drop: Proofs.v split_runs (l.4621); V16_nocap_drop_L2: Split.v split_decision14 (l.668); V16_nocap_drop_L3: Sentinels.v hl_split_b (l.6358); V16_nocap_drop_L4: Sentinels.v cap_no_split (l.8708); V16_nocap_drop_L5: Sentinels.v cap2_no_split (l.8851); V16_nocap_drop_L6: Sentinels.v capx_no_split (l.9093); V16_nocap_drop_L6_v16: Sentinels.v capx_no_split (l.9093); V16_nocap_last: Split.v split_decision14 (l.668); V16_nocap_last_L2: Sentinels.v hl_split_b (l.6358); V16_nocap_last_L3: Sentinels.v cap2_no_split (l.8871); V16_nocap_last_L4: Sentinels.v capx_no_split (l.9113); V16_nocap_last_L5: Sentinels.v capx_no_split (l.9113); V16_nocap_last_L6: Sentinels.v capx_no_split (l.9113) |
+| §1 (b) (review 16, R16S-2, R16S-4; brief §9): CapErr | part 1's form ("! " anchored, no substitution): §O (c)'s cap_nl_caperr, cap_nle_caperr, cap_fle_caperr; the prefix anchored: cap_fle_caperr; no new-line substitution: cap_nl_caperr, cap_nle_caperr; WIDENED to every overflow (any name): §O (d)'s save_not_caperr (the save stack's overflow, out in caps.txt, would be excluded) (version 17: the last layers at §O (c)'s room_caperr, Check.v the _v16 layers) | V16_caperr_v1: Proofs.v caperr_length (l.4584); V16_caperr_v1_L2: Sentinels.v cap_msg_caperr (l.8715); V16_caperr_v1_L3: Sentinels.v cap_nl_caperr (l.9039); V16_caperr_v1_L4: Sentinels.v cap_nle_caperr (l.9042); V16_caperr_v1_L5: Sentinels.v cap_fle_caperr (l.9045); V16_caperr_v1_L6: Sentinels.v room_caperr (l.9092); V16_caperr_v1_L6_v16: Sentinels.v cap_ctx1_caperr (l.9159); V16_caperr_anchored: Proofs.v caperr_length (l.4584); V16_caperr_anchored_L2: Sentinels.v cap_msg_caperr (l.8715); V16_caperr_anchored_L3: Sentinels.v cap_fle_caperr (l.9045); V16_caperr_anchored_L4: Sentinels.v room_caperr (l.9092); V16_caperr_anchored_L4_v16: Sentinels.v cap_ctx1_caperr (l.9159); V16_caperr_nosubst: Proofs.v caperr_length (l.4584); V16_caperr_nosubst_L2: Sentinels.v cap_msg_caperr (l.8715); V16_caperr_nosubst_L3: Sentinels.v cap_nl_caperr (l.9039); V16_caperr_nosubst_L4: Sentinels.v cap_nle_caperr (l.9042); V16_caperr_nosubst_L5: Sentinels.v room_caperr (l.9092); V16_caperr_nosubst_L5_v16: Sentinels.v cap_ctx1_caperr (l.9159); V16_caperr_wide: Proofs.v caperr_length (l.4584); V16_caperr_wide_L2: Sentinels.v cap_msg_caperr (l.8716); V16_caperr_wide_L3: Sentinels.v cap_ctx1_caperr (l.9180); V16_caperr_wide_L4: Sentinels.v cap_ctx1_caperr (l.9180) |
+| §6 (R15K-2): KeepsCall's kept items | each made True in turn: the input stack's shape (§P (a)'s ks_no_split), \endlinechar (ke_no_split), hist_ok (kh_no_split), the dispatch shape (kd_no_split), the lev shape (kv_no_split), pb (kp_no_split), \catcode (§N (b)'s kc_no_doutD) | V16_keep_stack: Sentinels.v ks_no_split (l.10272); V16_keep_stack_L2: Sentinels.v ks_split_without_keeps (l.10284); V16_keep_stack_L3: Check.v KeepsCall_eq (l.11596); V16_keep_endl: Proofs.v endlineCall_conflict_unsat (l.4136); V16_keep_endl_L2: Sentinels.v ke_no_split (l.10293); V16_keep_endl_L3: Sentinels.v ke_split_without_keeps (l.10305); V16_keep_endl_L4: Check.v KeepsCall_eq (l.11596); V16_keep_hist: Sentinels.v kh_no_split (l.10314); V16_keep_hist_L2: Sentinels.v kh_split_without_keeps (l.10326); V16_keep_hist_L3: Check.v KeepsCall_eq (l.11596); V16_keep_disp: Split.v split_keepscall (l.608); V16_keep_disp_L2: Sentinels.v kd_no_split (l.10339); V16_keep_disp_L3: Sentinels.v kd_split_without_keeps (l.10351); V16_keep_disp_L4: Check.v KeepsCall_eq (l.11596); V16_keep_ev: Sentinels.v kv_no_split (l.10360); V16_keep_ev_L2: Sentinels.v kv_split_without_keeps (l.10372); V16_keep_ev_L3: Check.v KeepsCall_eq (l.11596); V16_keep_pb: Sentinels.v kp_no_split (l.10381); V16_keep_pb_L2: Sentinels.v kp_split_without_keeps (l.10393); V16_keep_pb_L3: Check.v KeepsCall_eq (l.11596); V16_keep_cat: Proofs.v catCall_conflict_unsat (l.4132); V16_keep_cat_L2: Sentinels.v kc_no_doutD (l.8424); V16_keep_cat_L3: Sentinels.v kc_split_without_keeps (l.8468); V16_keep_cat_L4: Check.v KeepsCall_eq (l.11596) |
+| §6 (R15K-3): OwnOut's first return | any later return of the call's kind (review 15's W5): §P (b)'s tc_cout_ret and tc_own_first (version 17: L3-L5 first at §O (e)'s lp_split, their version 16 catchers the _v16 layers) | V16_ownout_reach: Proofs.v graded_out_lprotocol (l.4560); V16_ownout_reach_L2: Sentinels.v ct_twin_pos (l.6047); V16_ownout_reach_L3: Sentinels.v lp_split (l.9457); V16_ownout_reach_L4: Sentinels.v lp_split (l.9457); V16_ownout_reach_L5: Sentinels.v lp_split (l.9457); V16_ownout_reach_L3_v16: Sentinels.v ao_pair (l.9834); V16_ownout_reach_L4_v16: Sentinels.v ao_pair (l.9834); V16_ownout_reach_L5_v16: Sentinels.v ao_pair (l.9834) |
+| §3 (review 14, R14T-1): PS is the three pinned files | review 14's PL1 (a pin routed through h2/coq/Ext.v and Ext.vo, which h2.sha256 does not pin) in a fresh archive and in a git clone --shared (Ext.v untracked, Ext.vo ignored); _L2 takes (b), the fresh PS directory, out (BARE); _noa takes (a), stage 4a's PS library check, out; _L3 both, now refused at stage 4a's library-load check (version 16); _L4 that check out too (BARE) | V15_PL1_archive: "FAIL AI0c.v"; V15_PL1_archive_L2 (BARE): "FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th..."; V15_PL1_archive_noa (BARE): "FAIL AI0c.v"; V15_PL1_archive_L3 (BARE): "FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.V..."; V15_PL1_archive_L4 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_PL1_clone (git): "FAIL AI0c.v"; V15_PL1_clone_L2 (git)(BARE): "FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's th..."; V15_PL1_clone_noa (git)(BARE): "FAIL AI0c.v"; V15_PL1_clone_L3 (git)(BARE): "FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.V..."; V15_PL1_clone_L4 (git)(BARE): "ALL OK" |
+| §3 (review 14, R14T-2): twin/errs.txt where no pdftex.web is found | one site line edited (refused where pdftex.web is found; LIMIT elsewhere, the last line naming errs.txt); version 14's dropped line, LIMIT | V15_errs_site: "FAIL: twin/errs.txt is not precision_check.py's output"; V15_errs_site_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_errs_line_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §1 (h): twin/tests.txt | a wrong line number (and with the key check out, BARE); a wrong text (and where no pdftex.web is found, LIMIT); a test deleted; the header edited; a line number twice; a dictated test relabelled own:; an own/dictated swap, a substituted line (each with the key check out, BARE); a D tag changed; two lines swapped; a dictation edited (LIMIT); a test deleted with build.sh's pins (LIMIT); pdftex.web re-pinned with G.txt and errs.txt but not tests.txt's header (refused), and with it too (LIMIT) | V15_tests_lineno: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_lineno_L2 (BARE): "FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)"; V15_tests_text: "FAIL: twin/tests.txt is not pdftex.web's lines (rc 1)"; V15_tests_text_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_tests_deleted: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_header: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_dup: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_own: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_swap_kinds: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_swap_kinds_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_tests_subst: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_subst_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_tests_dtag: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_order: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V15_tests_dictation (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_tests_colocated (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V15_web_repinned_tests: "FAIL: twin/tests.txt (its header, count, form or keys; rc 1)"; V12_web_repinned (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| trusted prose (review 14 trust's PL3, item 1-2) | D2's insertion choice left out of dcall's prose and dout's DHalt made NEVER an outcome (PL3); version 14's prose rows on version 15's text; since version 16, R11C_T_prose (dout's capacities clause deleted) is refused at the errs-citation check, the clause holding make_string's l.1333 citation, and ends ALL OK only with that check out (_L2, BARE) | V15_PL3 (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_dcall_prose (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_dout_prose (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_P2_dret_prose (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; R10T_prose (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; R11C_T_prose: "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)"; R11C_T_prose_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V12_alignment_dropped (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V11_twin_prose (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §2 (R14C-1): doutD | without its kept items (KeepsCall made True): §N (b)'s kc_no_doutD since part 2 | V14_doutD_nokeeps: Proofs.v catCall_conflict_unsat (l.4132); V14_doutD_nokeeps_L2: Split.v split_doutD (l.619); V14_doutD_nokeeps_L3: Sentinels.v ct_doutD_ret (l.5908); V14_doutD_nokeeps_L4: Sentinels.v kc_no_doutD (l.8420); V14_doutD_nokeeps_L5: Sentinels.v rj_doutD_ret (l.10874) |
+| §2 (R14C-1): pdfTeX_L's jump | only from RETURNS (version 13's LStep); review 14 closure's jumpret (the jump also needs dret R c <> None): §H (d)'s rg2_meaning since part 2 | V14_lstep13: Proofs.v lreach_lpath (l.3876); V14_lstep13_L2: Proofs.v jump_lreach (l.3883); V14_lstep13_L3: Sentinels.v ct_cr_lreach (l.5962); V14_lstep13_L4: Sentinels.v rg2_meaning (l.7423); V14_lstep13_L5: Sentinels.v rj_cr_lreach (l.10902); V15_jumpret: Proofs.v lreach_lpath (l.3876); V15_jumpret_L2: Sentinels.v ct_cr_lreach (l.5962); V15_jumpret_L3: Sentinels.v rg2_meaning (l.7423); V15_jumpret_L4: Sentinels.v rj_cr_lreach (l.10914) |
+| §2 (R14K-4 (b)): COut | := doutD (pdfTeX's own outcome left out): §N (c)'s oo_split (version 17: L5 first at §O's cap_cout_halt, Check.v the _v16 layer) | V15_cout_doutD: Proofs.v nocall_cout (l.3942); V15_cout_doutD_L2: Split.v body0_twinD14 (l.629); V15_cout_doutD_L3: Sentinels.v ct_twin_pos (l.6045); V15_cout_doutD_L4: Sentinels.v oo_split (l.8380); V15_cout_doutD_L5: Sentinels.v cap_cout_halt (l.8616); V15_cout_doutD_L5_v16: Sentinels.v capx_pair_a (l.8987) |
+| §2 (R14K-4 (c)): OutHolds' halt case | made True (vacuous halt coverage): §N (d)'s hv_vacuous; and CallsCovered dropped, which now also meets hv_vacuous | V15_halt_vacuous: Proofs.v lmain (l.4295); V15_halt_vacuous_L2: Sentinels.v hv_vacuous (l.8680); V15_halt_vacuous_L3: Sentinels.v hv_vacuous (l.8680); V15_halt_vacuous_L4: Check.v OutHolds_eq (l.11667); V14_callscov_true: Proofs.v call_case (l.4266); V14_callscov_true_L2: Split.v k0_not_covered14 (l.717); V14_callscov_true_L3: Sentinels.v hl_weak (l.6496); V14_callscov_true_L4: Sentinels.v nb_outside_gen (l.6592); V14_callscov_true_L5: Sentinels.v hv_vacuous (l.8509); V14_callscov_true_L6: Sentinels.v kj_calls (l.10960) |
+| §2 (R14K-4 (a)): DecisionSplit's LReach | made Reach: since version 16, part 2, §P (b)'s tc_split (a split whose call only a pdfTeX_L run reaches) (version 17: L4, L5 first at §O (e)'s lp_split, their version 16 catchers the _v16 layers) | V15_split_reach: Proofs.v split_runs (l.4623); V15_split_reach_L2: Split.v split_decision14 (l.666); V15_split_reach_L3: Sentinels.v hl_split_b (l.6356); V15_split_reach_L4: Sentinels.v lp_split (l.9455); V15_split_reach_L5: Sentinels.v lp_split (l.9455); V15_split_reach_L4_v16: Sentinels.v tc_split (l.10401); V15_split_reach_L5_v16: Sentinels.v lpn_split (l.15923) |
+| §1 (i): ChosenSub, the subset premise | made True: §Mono's theorems, then ct_chosen_sub's shape, then the pin: NO semantic sentinel (every toy's dout ignores the legality) | V15_chosensub_true: Proofs.v doutD_mono (l.4928); V15_chosensub_true_L2: Sentinels.v ct_chosen_sub (l.8399); V15_chosensub_true_L3: Sentinels.v r2jla_chosen_sub (l.12770) |
+| §2 (R14C-2): the version 12 class (exact passes) | version 13's rows' plants (back to version 12's class; to version 11's): §H (c) ported's krc14_obligations since part 2 | V13_class12: Proofs.v main (l.692); V13_class12_L2: Sentinels.v krc_obligations (l.3958); V13_class12_L3: Sentinels.v krc14_obligations (l.7943); V13_class12_L4: Sentinels.v kj_obligations (l.10614); V12_class11: Proofs.v main (l.687); V12_class11_L2: Sentinels.v klo_obligations (l.3517); V12_class11_L3: Sentinels.v krc_obligations (l.3906); V12_class11_L4: Sentinels.v krc14_obligations (l.7890); V12_class11_L5: Sentinels.v kj_obligations (l.10561) |
+| §1 (review 13, R13K-1): the kernel class | back to one-segment ends (version 13's): SoundRes's Branches case False | V14_class13: Proofs.v main (l.698); V14_class13_L2: Sentinels.v krg_obligations (l.7028); V14_class13_L3: Sentinels.v krg_obligations (l.7000); V14_class13_L4: Sentinels.v krg2_obligations (l.7186); V14_class13_L5: Sentinels.v kj_obligations (l.10803) |
+| §2 (R13P-1): SegEnd | DecCall out (the fold no longer forced at a decision call) | V14_deccall_out: Proofs.v segend_atb (l.416); V14_deccall_out_L2: Holes.v emph_execution_hole (l.309); V14_deccall_out_L3: Toy.v toy_obligations (l.368); V14_deccall_out_L4: Sentinels.v k2_obligations (l.1152); V14_deccall_out_L5: Sentinels.v hl_cross_not_sound (l.6279); V14_deccall_out_L6: Sentinels.v kj_obligations (l.10342) |
+| §2 (R13P-1): DHalt | dropped from LPass and DecisionSplit (version 13's semantics of a halting span); then from LPass alone, from DecisionSplit alone | V14_dhalt_drop: Proofs.v lpass_exact (l.4329); V14_dhalt_drop_L2: Split.v split_decision14 (l.652); V14_dhalt_drop_L3: Sentinels.v ct_lpass (l.6026); V14_dhalt_drop_L4: Sentinels.v hl_split_b (l.6336); V14_dhalt_drop_L5: Sentinels.v capx_pair_a (l.9034); V14_dhalt_lpass: Proofs.v lpass_exact (l.4329); V14_dhalt_lpass_L2: Sentinels.v hl_split_b (l.6336); V14_dhalt_lpass_L3: Sentinels.v capx_pair_a (l.9055); V14_dhalt_split: Proofs.v graded_out_lprotocol (l.4562); V14_dhalt_split_L2: Split.v split_decision14 (l.660); V14_dhalt_split_L3: Sentinels.v hl_split_b (l.6353); V14_dhalt_split_L4: Sentinels.v capx_pair_a (l.9108) |
+| §2: legality | widened to any relation: doutD's dout conjunct True; and (version 13's row) twinD's twin conjunct True | V14_legal_any: Proofs.v doutD_mono (l.4928); V14_legal_any_v14: Split.v split_doutD (l.617); V14_legal_any_L2: Sentinels.v ct_doutD (l.5898); V14_legal_any_L3: Sentinels.v kc_no_doutD (l.8392); V14_legal_any_L4: Sentinels.v rj_doutD (l.10794); V13_legal_any: Proofs.v nocall_twinD (l.3946); V13_legal_any_L2: Split.v body0_twinD14 (l.629); V13_legal_any_L3: Sentinels.v ct_twin_pos (l.6042); V13_legal_any_L4: Sentinels.v rj_twin_pos (l.10980) |
+| §2: DecAfterBody | on decision RETURNS only (version 13's form); and made vacuous (review 13's dab) | V14_dab_ret: Proofs.v nocall_after_body (l.3979); V14_dab_ret_L2: Proofs.v lpass_exact (l.4327); V14_dab_ret_L3: Sentinels.v khl_after (l.6309); V14_dab_ret_L4: Sentinels.v kk14_not_after (l.8015); V14_dab_ret_L5: Sentinels.v kj_treatment (l.11099); V14_dab: Proofs.v nocall_after_body (l.3979); V14_dab_L2: Proofs.v lpass_exact (l.4327); V14_dab_L3: Sentinels.v khl_after (l.6309); V14_dab_L4: Sentinels.v kk14_not_after (l.8015); V14_dab_L5: Sentinels.v kj_treatment (l.11099) |
+| §4 (R13C-1): LTwinsHalt | review 13's lt2 (over pdfTeX's own reached configurations), lt0 (Halts made True), lt1 (the first pass only) (version 17: lt1 and lt2 first at Proofs.v's no_pass_of_dstuck, their version 16 catcher ltwins_halt_mono the _v16 layer) | V14_lt2: Proofs.v no_pass_of_dstuck (l.4839); V14_lt2_v16: Proofs.v ltwins_halt_mono (l.5086); V14_lt2_v14: Sentinels.v twins_halt_fails_gen (l.6712); V14_lt2_L2: Sentinels.v rg_pass (l.7167); V14_lt2_L3: Sentinels.v dsl_no_pass (l.10732); V14_lt0: Toy.v toy_twins_halt (l.514); V14_lt0_L2: Sentinels.v twins_halt_fails_gen (l.6709); V14_lt0_L3: Check.v LTwinsHalt_eq (l.7701); V14_lt1: Proofs.v no_pass_of_dstuck (l.4839); V14_lt1_v16: Proofs.v ltwins_halt_mono (l.5086); V14_lt1_v14: Toy.v toy_twins_halt (l.514); V14_lt1_L2: Sentinels.v twins_halt_fails_gen (l.6712); V14_lt1_L3: Sentinels.v dsl_no_pass (l.10727) |
+| §4 (R13K-2): the KILL's strengths | conflated: DecisionSplitV's v <> v' replaced by DecisionSplit's disjunction | V14_strengths: Proofs.v decision_split_of_v (l.4720); V14_strengths_L2: Split.v split_decision14 (l.672); V14_strengths_L3: Sentinels.v hl_split_b (l.6362); V14_strengths_L4: Sentinels.v cm_no_split_v (l.6844); V14_strengths_L5: Sentinels.v capx_no_split (l.9135) |
+| §3 (R13T-1): the pin graph | review 13's P1 (two equations naming each other); a cycle that is no alias; an honest alias; version 13's X = (X) with version 14's checks; each later layer takes one check out (BARE) | V14_P1: "FAIL: Check.v's form"; V14_P1_L2 (BARE): "FAIL: Check.v's equation agrees_with_eq is an alias: its right side is AI0c.AI0c.agrees_with_def, a constan..."; V14_P1_L3 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_cycle_fun: "FAIL: Check.v's form"; V14_cycle_fun_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_alias_honest: "FAIL: Check.v's equation agrees_with2_eq is an alias: its right side is AI0c.AI0c.agrees_with, a constant, ..."; V14_alias_honest_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V13_vacuous: "FAIL: Check.v's form"; V13_vacuous_L2 (BARE): "FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it..."; V14_vacuous_L3 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §3 (trust item 13): the option belt | Global Set, Export Set, #[global], a plain Set, a table command, a stale whitelist line, a Set with its whitelist line (LIMIT); version 12's Search Blacklist row now met by the whitelist first | V14_opt_global: "FAIL: a forbidden command (a Global command)"; V14_opt_global_L2 (BARE): "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; V14_opt_global_L3 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_opt_export: "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; V14_opt_attr: "FAIL: a forbidden command (an attribute)"; V14_opt_set: "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; V14_opt_add: "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; V14_opt_stale: "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; V14_opt_colocated (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; P2_blacklist_nogrep: "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no fil..."; P2_blacklist_nogrep_L2 (BARE): "FAIL: an assumption that is not one of Coq's primitives" |
+| §3 (R13T-2, R13P-2): twin/errs.txt | a line dropped (and with the comparison out, BARE; and where no pdftex.web is found, LIMIT); its roots line changed; its sha256 changed; precision_check.py and errs.txt changed together (LIMIT); errs_ch.txt changed (SHA) | V14_errs_line: "FAIL: twin/errs.txt is not precision_check.py's output"; V14_errs_line_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_errs_line_noweb (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_errs_roots: "FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'"; V14_errs_sha: "FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots"; V14_errs_colocated (LIMIT): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V14_errs_ch (SHA): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §4 (review 12, R12K-3): GradedIn | its loop case the pass's own comparison (review 12's plant_own; review 13's own) | V13_graded_own: Proofs.v graded_functional (l.1627); V13_graded_own_L2: Sentinels.v fw_split (l.3815); V13_graded_own_L3: Sentinels.v rc_twins_grade_alike (l.4121); V13_graded_own_L4: Sentinels.v cm_split (l.6847); V13_graded_own_L5: Sentinels.v ao_graded (l.9908); V14_own: Proofs.v graded_functional (l.1627); V14_own_L2: Sentinels.v fw_split (l.3815) |
+| §4 (review 12, R12K-3): RunsAs | DecisionSplit's passes and RunsAs narrowed to RLoop 0 (version 17: L5 first at §O (e)'s lp_split, Check.v the _v16 layer) | V13_runsas_rloop0: Proofs.v kernel_role (l.1452); V13_runsas_rloop0_L2: Proofs.v lkpass_of_lruns (l.4317); V13_runsas_rloop0_L3: Proofs.v lkpass_of_lruns (l.4317); V13_runsas_rloop0_L4: Proofs.v lkpass_of_lruns (l.4317); V13_runsas_rloop0_L5: Proofs.v lkpass_of_lruns (l.4317); V13_runsas_rloop0_L5_v16: Proofs.v lkpass_of_lruns (l.4317) |
+| §1: the KILL | its split conjunct made True, both strengths | V13_split_true: Proofs.v kill_iff_decision_split (l.4710); V13_split_true_L2: Sentinels.v cm_no_kill_v (l.6917); V13_split_true_L3: Sentinels.v capx_no_kill (l.9251) |
+| §2: SegEnd (version 13's row) | DecRet made False (the fold no longer forced at a decision return; the call's stays) | V13_decret_false: Proofs.v segend_atb (l.416); V13_decret_false_L2: Holes.v emph_execution_hole (l.309); V13_decret_false_L3: Toy.v toy_obligations (l.368); V13_decret_false_L4: Sentinels.v ke_not_sound (l.4878); V13_decret_false_L5: Sentinels.v kj_obligations (l.10372) |
+| §2: DesignRequirements | dr_dec made True; dr_call made True | V13_drdec_true: Proofs.v pass_meaning (l.4660); V13_drdec_true_L2: Proofs.v kpass_of_lruns (l.4805); V13_drdec_true_L3: Proofs.v kpass_of_lruns (l.4805); V13_drdec_true_L4: Proofs.v kpass_of_lruns (l.4805); V13_drcall_true: Toy.v toy_design (l.398); V13_drcall_true_L2: Sentinels.v khl_design (l.6302); V13_drcall_true_L3: Sentinels.v kj_design (l.10998) |
+| §2: twinD without Keeps | Keeps made True, twinD's shape kept; the Keeps conjunct deleted | V12_keeps_true: Proofs.v twinD_keeps (l.3905); V12_keeps_true_L2: Proofs.v catD_conflict_unsat (l.4125); V12_keeps_true_L3: Proofs.v endlineD_conflict_unsat (l.4129); V12_keeps_true_L4: Split.v body0_twinD14 (l.630); V12_keeps_true_L5: Check.v twinD_eq (l.7582); V12_keeps_dropped: Proofs.v twinD_dec_l (l.3899) |
+| adm_inv_lower | made True (over LReached and the jump to a doutD return), every construction's bullet `exact I.` | D_IL: Proofs.v inv_lreach (l.4022); D_IL_L2: Proofs.v reached_not_admissibleL (l.4150); D_IL_L3: Sentinels.v stuck_outside_gen (l.6688); D_IL_L4: Check.v AI0c_adm_inv_lower (l.650) |
+| adm_inv_upper | made True | D_IU: Proofs.v inv_lreach (l.4022); D_IU_L2: Proofs.v inv_determinedL (l.4032); D_IU_L3: Sentinels.v kill68_not_admissible14 (l.7801); D_IU_L4: Check.v AI0c_adm_inv_upper (l.657) |
+| adm_obs_lower | made True | D_OL: Proofs.v eq_not_admissibleL (l.4149); D_OL_L2: Sentinels.v hl_kill_under_eq (l.6450); D_OL_L3: Check.v AI0c_adm_obs_lower (l.687) |
+| adm_obs_upper | made True | D_OU: Proofs.v same_obs_off_dec (l.4057); D_OU_L2: Toy.v toy_obs_not_admissible (l.458); D_OU_L3: Sentinels.v hl_kill_under_eq (l.6451); D_OU_L4: Sentinels.v kill68_refuted14 (l.7779); D_OU_L5: Sentinels.v wide_refuted14 (l.7836); D_OU_L6: Check.v AI0c_adm_obs_upper (l.699); R10F4_weak: Sentinels.v kill68_refuted14 (l.7779) |
+| Obligations' field set | an added field ob_twinfree (review 9's obfield) | R9F_obfield: Sentinels.v kr_obligations (l.1731); R9F_obfield_L2: Sentinels.v kj_obligations (l.10070); R10C_F_obfield: Sentinels.v kr_obligations (l.1731); R10C_V10_obfield_L1: Sentinels.v kr_obligations (l.1732); R10C_V10_obfield_L2: Sentinels.v kj_obligations (l.10076) |
+| ObsAdmissible's field set | an added field adm_no_events (review 9's obsfield) | R9F_obsfield: Proofs.v keepsD_admissible (l.4103); R9F_obsfield_L2: Check.v AI0c_ObsAdmissible_ind (l.2184); R10C_V10_obsfield: Proofs.v keepsD_admissible (l.4103); R10C_F_obsfield: Proofs.v keepsD_admissible (l.4103) |
+| dr_page | page_segments_stmt back to version 10's one conjunct | G_drpage_v10: Proofs.v treatment_outside_if_page_split (l.1857); G_drpage_v10_L2: Sentinels.v page_weak_rest (l.3080); G_drpage_v10_L3: Sentinels.v ke_design_W (l.5202); G_drpage_v10_L4: Check.v page_segments_stmt_eq (l.3204) |
+| the confirming pass's Outside reason | forgotten (WNoSummary) in loop_dec's two confirming-pass calls | V13_why_confirm: Proofs.v loop_dec_S (l.1160); V13_why_confirm_L2: LoopTable.v loop_table_ok (l.380) |
+| §3 (review 12, R12T-1): the eliminator pin | review 12's pob and pob2; each later layer takes one check out (BARE) | V13_pob: "FAIL: a forbidden command (a coinductive type or a cofixpoint)"; V13_pob_L2 (BARE): "FAIL: a forbidden command (a hand-written declaration of an eliminator's name)"; V13_pob_L3 (BARE): Sentinels.v kj_obligations (l.11149); V13_pob_L4 (BARE): "FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)"; V13_pob2: "FAIL: a forbidden command (a coinductive type or a cofixpoint)"; V13_pob2_L3 (BARE): Sentinels.v kj_obligations (l.11149) |
+| §3: the blanked-text belts | an eliminator name after a comment, a newline, a `with`; `Local (**)`; a CoInductive | V13_elim_comment: "FAIL: a forbidden command (a hand-written declaration of an eliminator's name)"; V13_elim_comment_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V13_elim_newline: "FAIL: a forbidden command (a hand-written declaration of an eliminator's name)"; V13_elim_with: "FAIL: a forbidden command (a hand-written declaration of an eliminator's name)"; V13_local_comment: "FAIL: a forbidden command (a Local declaration)"; V13_local_comment_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V13_coinductive: "FAIL: a forbidden command (a coinductive type or a cofixpoint)" |
+| §3: the vacuous pin | twinD's equation X = (X); Obligations pinned by a vacuous equation | V13_vacuous: "FAIL: Check.v's form"; V13_vacuous_L2 (BARE): "FAIL: Check.v's equation twinD_eq is an alias: its right side is AI0c.AI0c.twinD, a constant, applied to it..."; V13_vacuous_ind: "FAIL: Check.v's form"; V13_vacuous_ind_L2 (BARE): "FAIL: the eliminator bindings' inductives (60) are not the 61 inductives and records the statements reach" |
+| §2/§3 (review 12, R12T-2): G.roots and the completeness check | review 12's pg and its variants | V13_pg: "FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'"; V13_pg_span: "FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'"; V13_pg_span_roots: "FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'"; V13_pg_hidden: "FAIL: precision_check.py (rc 1)"; V13_pg_hidden_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V13_groots_edit: "FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'" |
+| review 12's closure plants | each its own (the table's rows) | R12C_G_drop_strstart: "FAIL: twin/G.txt is not gscan.py's output"; R12C_G_noctl: "FAIL: gscan.py's recall check (rc 1)"; R12C_P_graded_noerr: Proofs.v graded_functional (l.1629); R12C_P_keeps_nocat: Proofs.v keeps_boundary (l.1685); R12C_P_loop_norc: Proofs.v kernel_loop (l.1428); R12C_P_runsas_any: Proofs.v kernel_role (l.1458); R12C_P_retry_grades_rc: AI0c.v ungraded_last (l.4429); R12C_P_retry_grades_rc_L2: AI0c.v alt_ungraded_last (l.4494) |
+| §3 (review 16, R16T-1): CapErr's bytes as Coq values | review 16's p1 (a Definition-shaped line in a comment, the real definition indented and misspelled, Check.v's pin with it) and with stage 3b out (BARE: review 16's hole); AI0c.v's and Check.v's cap_pool together; cap_names with cap_text for cap_pool (and Check.v's pin), with stage 3b out refused at stage 4a (cap_pool unreached but pinned), with that pin out too the hole (BARE); caps.txt's name changed where no pdftex.web is found | V17_p1: "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_font_max_l17419)"; V17_p1_L2 (BARE): "FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)"; V17_caps_coq_pin: "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_pool_l1322)"; V17_caps_coq_pin_L2 (BARE): "FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)"; V17_caps_names_swap: "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_names)"; V17_caps_names_swap_L2 (BARE): "FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)"; V17_caps_names_swap_L3 (BARE): "FAIL: the token check read 19 coqc and 3 coqchk calls (at least 20 and 3)"; V17_caps_names_swap_unpin: "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_names)"; V17_caps_name_noweb: "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values (at caps_cap_pool_l1322)" |
+| §3 (review 16, R16T-1): the cap_ form check (a belt) | a value-preserving concatenation; an extra bracketed list no caps.txt line names; each with the check out (BARE): ALL OK, no value changed | V17_caps_form: "FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc 1)"; V17_caps_form_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V17_caps_extra: "FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc 1)"; V17_caps_extra_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §4 (review 16, R16T-2): the errs-citation range rule | review 16's p2 (pop_node's classification replaced by one 201-line range), and with the 15-line rule out (BARE: version 16's any-width range) | V17_errcite_wide: "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)"; V17_errcite_wide_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §3's sweep: errcite.pl's anchors | pop_node's citations deleted, the dout field respaced, a comment copy of the field's line after dstuck's field holding the citation; with version 16's raw anchors (BARE) the region runs on to the comment | V17_errcite_anchor: "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)"; V17_errcite_anchor_L2 (BARE): "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc 1)" |
+| §3's sweep: the primitive whitelist | a comment line "Primitive array_ext" in the copy of Coq's PArray.v with an AI0c constant using the axiom (version 11's LIMIT row L_stdlib_whitelist, now refused); with version 16's raw, column-0 read (BARE) the LIMIT it was | L_stdlib_whitelist: "FAIL: an assumption that is not one of Coq's primitives"; V17_stdlib_whitelist_L2 (BARE): "FAIL: an assumption that is not one of Coq's primitives" |
+| §3's sweep: mutants.sh's tests on the blanked text | a comment copy of m2's pattern; a decoy comment `Example decoy_rel` in a non-relational copy of oscillating_rel; an indented test; a comment `Proof.` before a statement only m1 elaborates; each with version 16's raw test (BARE) | V17_mut_noapply: "FAIL m2: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; V17_mut_noapply_L2 (BARE): "FAIL m2: RefuteM2.v does not compile against the mutant"; V17_mut_example: "FAIL m1: refused outside a relational test (oscillating_copy)"; V17_mut_example_L2 (BARE): "FAIL m1: RefuteM1.v does not compile against the mutant"; V17_mut_indented: "FAIL j1: a test was not removed"; V17_mut_indented_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V17_mut_proof: "FAIL: RefuteM1.v fails for another reason"; V17_mut_proof_L2 (BARE): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..." |
+| §4 (review 16, R16T-3): the rc | an rc under XDG_CONFIG_HOME (ineffective: the control's log); with -q out (BARE) still ineffective; with -q and XDG_CONFIG_HOME out, refused at the rc test; an rc under HOME (a copy of the switch; ineffective against its own control), with -q out refused at the rc test | V17_rc_xdg (INEFF): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V17_rc_xdg_L2 (BARE): "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe..."; V17_rc_xdg_L3 (BARE): "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe..."; V17_home_control: "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V17_rc_home (INEFF): "ALL OK EXCEPT the manifest's commit: no git checkout of docs/v27/spike/ai/ai0c here, and AI0C_GIT_DIR and A..."; V17_rc_home_L2 (BARE): "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or anothe..." |
+| §1 (review 16, R16K-1): NoCapOut on the split pass | version 16's every-pass form: §O (e)'s lp_split_pass_clean, then §O (f)'s statements (shape); a retry-only form (review 17's R17SP-2): §O (f)'s rty_split_pass_clean, then Check.v | V17_every_pass: Sentinels.v lp_split_pass_clean (l.9590); V17_every_pass_L2: Sentinels.v rty_split_pass_clean (l.9809); V17_retry_only: Sentinels.v rty_split_pass_clean (l.9824); V17_retry_only_L2: Sentinels.v ao_pair (l.10031) |
+| §2 (review 16, R16P-1): LTwinsHalt's dstuck conjunct | dropped (version 16's LTwinsHalt): §Q's dst_no_pass, then Check.v | V17_ltwins_nodstuck: Sentinels.v dst_no_pass (l.10650); V17_ltwins_nodstuck_L2: Sentinels.v dsl_no_pass (l.10764) |
+| §4 (review 16, R16C-1 = R16K-2): CapErr's room disjunct | dropped: §O (c)'s room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr, then Check.v; anchored at "! ": room_fle_caperr, then Check.v; no new-line substitution: room_nlo_caperr, room_nldot_caperr, then Check.v | V17_room_drop: Sentinels.v room_caperr (l.9104); V17_room_drop_L2: Sentinels.v room_fle_caperr (l.9108); V17_room_drop_L3: Sentinels.v room_nlo_caperr (l.9111); V17_room_drop_L4: Sentinels.v room_nldot_caperr (l.9114); V17_room_drop_L5: Sentinels.v cap_room1_caperr (l.9323); V17_room_anchored: Sentinels.v room_fle_caperr (l.9115); V17_room_anchored_L2: Check.v CapErr_eq (l.15802); V17_room_nosubst: Sentinels.v room_nlo_caperr (l.9123); V17_room_nosubst_L2: Sentinels.v room_nldot_caperr (l.9127); V17_room_nosubst_L3: Check.v CapErr_eq (l.15802) |
+| §4.1 (review 19, R19K-1): SplitPass's DRet case, the ao70 direction | review 19's K1 (plantscripts/K1.zsh): SplitPass's DRet case False, so NoCapOut reads only a halt inside the span; the fix part's nocapcall (C R20D-2): the DRet case reads pdfTeX's own run from the return only up to the next decision call | V20_K1: Proofs.v nocap_graded_confirm (l.4604) -- COQ PLANTS run K1 (semantic [M]), layers: Proofs.v nocap_graded_confirm, Proofs.v nocap_of_obs, Sentinels.v lp_split_pass_clean, Sentinels.v rty_split_pass_clean, Sentinels.v ao_pair, Sentinels.v ao_ret_cap, Sentinels.v ao_no_split, Sentinels.v ao2_pair, Sentinels.v ao2_ret_cap, Sentinels.v ao2_no_split, Sentinels.v ao3_pair, Sentinels.v ao3_ret_cap, Sentinels.v ao3_no_split, Sentinels.v dr_pair, Sentinels.v dr_ret_cap, Sentinels.v dr_no_split, Sentinels.v ao_pair_retry, Sentinels.v jc_nocap_ret, Sentinels.v gv_pair, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_ret_cap, Sentinels.v po_clear_nocap, Sentinels.v po_no_split, Sentinels.v pp_pair_retry, Sentinels.v pp_pair_confirm, Sentinels.v pq_pair_confirm2; Check.v: SplitPass_eq; its probe proves false: ao_no_split ao_ret_cap nocap_graded_confirm; V20_nocapcall: Proofs.v nocap_graded_confirm (l.4605) -- COQ PLANTS run nocapcall (semantic [M]), layers: Proofs.v nocap_graded_confirm, Sentinels.v ao2_ret_cap, Sentinels.v ao2_no_split, Sentinels.v ao3_ret_cap, Sentinels.v ao3_no_split, Sentinels.v jc_nocap_ret, Sentinels.v gv_no_split, Sentinels.v po_ret_cap, Sentinels.v po_no_split, Sentinels.v pp_pair_retry, Sentinels.v pp_pair_confirm, Sentinels.v pq_pair_confirm2; Check.v: SplitPass_eq; its probe proves false: ao2_no_split ao3_no_split |
+| §4.3 table B: NoCapOut with SplitPass | nocaph: SplitPass's DHalt case False (only a halt after the span's return is read); nocapl / nocapr: NoCapOut o / NoCapOut o' dropped from DecisionSplit and DecisionSplitV; nocapconf: NoCapOut asked in the confirming role only | V20_nocaph: Proofs.v nocap_graded_confirm (l.4605) -- COQ PLANTS run nocaph (semantic [M]), layers: Proofs.v nocap_graded_confirm, Proofs.v nocap_of_obs, Sentinels.v cap_nocap_cout, Sentinels.v cap2_own_cap, Sentinels.v capx_nocap_cout, Sentinels.v capf_nocap_cout, Sentinels.v jc_pair, Sentinels.v jc_nocap_halt; Check.v: SplitPass_eq; its probe proves false: cap_nocap_cout; V20_nocapl: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run nocapl (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split; V20_nocapr: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run capone (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split; V20_nocapconf: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run nocapconf (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap2_no_split |
+| §4.2 (review 19, R19P-1): the dstuck conjunct's decision kind | wnoD2 (review 19's): LTwinsHalt's dstuck conjunct asked only where dcall <> Some DPage; wnoD3: only where dcall <> Some DSplit | V20_wnoD2: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wnoD2 (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsk_no_pass; V20_wnoD3: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wnoD3 (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsk_no_pass |
+| §4.3 table A: LTwinsHalt's dstuck conjunct, by pass, own outcome and legality | wcompile: asked only on a pass some pdfTeX_L run of which compiles; wownret / wownhalt: only at a call whose own outcome is a return / a halt inside the span; wlegall: at LegalAll only | V20_wcompile: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wcompile (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsr_no_pass; V20_wownret: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wownret (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsj_no_pass dsr_no_pass; V20_wownhalt: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wownhalt (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsl_no_pass; V20_wlegall: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wlegall (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsl_no_pass |
+| C R20D-1, C R20D-3 (§R (h)): the decision kind crossed with path, pass, own outcome and legality | wkj (KIND x PATH): at DLine calls, at other calls only on pdfTeX's own path; wkp (KIND x PASS): only on the first pass; wko (KIND x OWN OUTCOME): only where pdfTeX's own outcome is a return; wkleg (KIND x LEGALITY): at other calls read at LegalChosen whatever the legality; wklegall: at other calls at LegalAll only; wlpath (PATH LEGALITY): only where a LegalChosen pdfTeX_L run reaches | V20_wkj: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wkj (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjk_no_pass; V20_wkp: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wkp (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjk_no_pass; V20_wko: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wko (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjk_no_pass; V20_wkleg: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wkleg (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjk_no_pass; V20_wklegall: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wklegall (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsk_no_pass; V20_wlpath: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wlpath (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjk_no_pass |
+| R20K-1 (Sentinels.v §O (i), table B9): SplitPass's DRet case, read up to the split pass's halt through ANY event | review 20's P1: read only up to the next page builder entry or exit, decision return, dispatch point or stack event; part 2's nocapscan: only up to the next macro argument's end (scan) | V21_P1: Proofs.v nocap_graded_confirm (l.4605) -- COQ PLANTS run P1 (semantic [M]), layers: Proofs.v nocap_graded_confirm, Sentinels.v ao2_ret_cap, Sentinels.v ao2_no_split, Sentinels.v ao3_ret_cap, Sentinels.v ao3_no_split, Sentinels.v jc_nocap_ret, Sentinels.v gv_no_split, Sentinels.v po_ret_cap, Sentinels.v po_no_split, Sentinels.v pp_pair_retry, Sentinels.v pp_pair_confirm, Sentinels.v pq_pair_confirm2; Check.v: SplitPass_eq; its probe proves false: ao3_no_split; V21_nocapscan: Proofs.v nocap_graded_confirm (l.4605) -- COQ PLANTS run nocapscan (semantic [M]), layers: Proofs.v nocap_graded_confirm, Sentinels.v ao2_ret_cap, Sentinels.v ao2_no_split, Sentinels.v ao3_ret_cap, Sentinels.v ao3_no_split, Sentinels.v jc_nocap_ret, Sentinels.v gv_no_split, Sentinels.v po_ret_cap, Sentinels.v po_no_split, Sentinels.v pp_pair_retry, Sentinels.v pp_pair_confirm, Sentinels.v pq_pair_confirm2; Check.v: SplitPass_eq; its probe proves false: ao3_no_split |
+| R20K-2 (§O (j), tables B10-B13): NoCapOut by the outcome's direction and form | OWNH: not asked of pdfTeX's own halt (B10); DIRH: not of a doutD halt that is not pdfTeX's own (B11); OWNR: not of pdfTeX's own return (B12); review 20's DIR: not of a doutD return that is not pdfTeX's own (B13) | V21_OWNH: Split.v split_decision14 (l.668) -- COQ PLANTS run OWNH (semantic [M]), layers: Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split; V21_DIRH: Split.v split_decision14 (l.668) -- COQ PLANTS run DIRH (semantic [M]), layers: Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split; V21_OWNR: Split.v split_decision14 (l.668) -- COQ PLANTS run OWNR (semantic [M]), layers: Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split; V21_DIR: Split.v split_decision14 (l.668) -- COQ PLANTS run DIR (semantic [M]), layers: Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: dr_no_split |
+| R20K-3 (§O (k), tables B14-B16): NoCapOut by the split's pass | nocapfirst: not asked on the loop's first pass (B14); review 20's RTY: not on a retry pass (B15); nocapconfx: not on the confirming pass (B16) | V21_nocapfirst: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run nocapfirst (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split; V21_RTY: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run RTY (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split; V21_nocapconfx: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run nocapconfx (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split |
+| Table B17 (§O (i)'s Rao3 k): the kind of the split call | nocapkind: NoCapOut asked at DLine calls only | V21_nocapkind: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run nocapkind (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao3_no_split |
+| Table B18: the legality | nocaplegall: NoCapOut asked at LegalAll only; nocaplegch: at LegalChosen only | V21_nocaplegall: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run nocaplegall (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split; V21_nocaplegch: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run nocaplegch (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split |
+| Table B19: the definition (DecisionSplit or DecisionSplitV) | nocapd: NoCapOut dropped from DecisionSplit only; nocapv: from DecisionSplitV only | V21_nocapd: Proofs.v decision_split_of_v (l.4720) -- COQ PLANTS run nocapd (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: ao_no_split; V21_nocapv: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run nocapv (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplitV_eq; its probe proves false: ao_no_split |
+| Table B21: where the split pass's files come from | nocapprov: NoCapOut asked only on passes pdfTeX's own protocol runs (RunsAs, in the split's role) | V21_nocapprov: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run nocapprov (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: cap_no_split |
+| C R21D-1 (§O (l), table B20): the path to the split call, 0 or 1 doutD jump of each kind | the design check's B20: NoCapOut asked only at calls pdfTeX's own steps reach; the fix part's B20k: only where pdfTeX's own steps and doutD jumps at DLine calls reach | V21_B20: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run B20 (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: jc_no_split; V21_B20k: Proofs.v decision_split_of_v (l.4717) -- COQ PLANTS run B20k (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Sentinels.v rc14_no_kill, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v ao_no_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: jc_no_split |
+| C R21D-1 (§O (m), table B22): the graded outcome of the overflowing outcome | the design check's B22v: NoCapOut asked only of an outcome whose graded verdict fails | V21_B22v: Split.v split_decision14 (l.668) -- COQ PLANTS run B22v (semantic [M]), layers: Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: gv_no_split |
+| C R21D-2 (§O (n), table C12): CapErrO's None case (no first error) | the design check's C12: CapErrO's None case made True | V21_C12: Proofs.v caperro_none (l.4577) -- COQ PLANTS run C12 (semantic [M]), layers: Proofs.v caperro_none, Sentinels.v lpn_split; Check.v: CapErrO_eq; its probe proves false: lpn_split |
+| R20P-1 (§R (i), table A19): the kind of the call the path jumps at, crossed with the dstuck call's kind | review 20's wjk: LTwinsHalt's dstuck conjunct asked only where pdfTeX's own steps and doutD jumps at DLine calls reach | V21_wjk: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wjk (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsjm_no_pass no_pass_of_dstuck |
+| R20P-2 (§R (j), table A20): the provenance of a later pass's files | review 20's wprov: the dstuck conjunct asked only on passes pdfTeX's OWN protocol runs (RunsAs) | V21_wprov: Proofs.v no_pass_of_dstuck (l.4839) -- COQ PLANTS run wownproto (semantic [M]), layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono; Check.v: (none); its probe proves false: no_pass_of_dstuck |
+| R21K-1 (§O (o), tables B23, B24, B24b): NoCapOut by an event on the path to the split call (rule (iii) at DecisionSplit's and DecisionSplitV's c in LReach) and on the earlier passes' paths (at LPass's c_e) | review 21's PathProbe DSP and DSPV (PP): NoCapOut asked only where no page builder entry (pb Some true) lies on a pdfTeX_L path from the pass's start to the split call (B23); part 2's PE: only where none lies on the path of the earlier pass whose files the split pass starts from (B24); PE2: of the pass before that, for the confirming pass (B24b) | V22_PP: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run PP (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split; V22_PE: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run PE (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split; V22_PE2: Proofs.v decision_split_of_v (l.4716) -- COQ PLANTS run PE2 (semantic [M]), layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split |
+
+Weakenings with no semantic sentinel that have plant rows, with version 22's table row for the reason (coq/tables.txt):
+
+- ChosenSub made True (brief §1 (i); version 17: both halves): V15_chosensub_true: Proofs.v doutD_mono (l.4928); V15_chosensub_true_L2: Sentinels.v ct_chosen_sub (l.8399); V15_chosensub_true_L3: Sentinels.v r2jla_chosen_sub (l.12770). Table D6 (ChosenSub, the subset premise of LegalChosen): NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11)
+- dr_page back to one conjunct (R14C-1's third item): G_drpage_v10: Proofs.v treatment_outside_if_page_split (l.1857); G_drpage_v10_L2: Sentinels.v page_weak_rest (l.3080); G_drpage_v10_L3: Sentinels.v ke_design_W (l.5202); G_drpage_v10_L4: Check.v page_segments_stmt_eq (l.3204). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+- dr_call made True: V13_drcall_true: Toy.v toy_design (l.398); V13_drcall_true_L2: Sentinels.v khl_design (l.6302); V13_drcall_true_L3: Sentinels.v kj_design (l.10998). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+- dr_dec made True: V13_drdec_true: Proofs.v pass_meaning (l.4660); V13_drdec_true_L2: Proofs.v kpass_of_lruns (l.4805); V13_drdec_true_L3: Proofs.v kpass_of_lruns (l.4805); V13_drdec_true_L4: Proofs.v kpass_of_lruns (l.4805). Table D7 (dr_page's second conjunct; dr_call; dr_dec): NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec)
+
+The tables' other no-sentinel rows have no p17 row (disc22.txt names none), each with its table row's sentinel and evidence columns:
+
+- A5 (pass index: a KPass pass no protocol run makes): NO SENTINEL about the protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~ LTwinsHalt for one kernel) is not built in this version; evidence [I].
+- A9 (the number of jumps: at most n, n > 1 fixed (a cut inside the cell n > 1)): NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin; evidence [I].
+- A12 (a call or a return): NO Sentinels.v SENTINEL, none within the prose: dstuck (AI0c.v §3) marks a decision call and a doutD return is a span's return point (dret's prose), so on pdfTeX's Resumable the weakening drops nothing the prose marks; refused at no_pass_of_dstuck (review 18's Rjr, a dstuck return, is outside the prose); evidence [M, v19: ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v]. COQ PLANTS run wretexcl, layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq
+- A21 (how the earlier pass ends: at pdfTeX's own halt or at a doutD halt (LEnds' two disjuncts)): NO SENTINEL, not built in this version: §R (j)'s earlier pass ends at pdfTeX's own halt after a jump, and no toy's doutD halt writes a file (rg_halt is False); one whose dhalt_ok writes [aux1] needs a kernel whose case at the call covers that halt (CallsCovered) and is buildable but not built; the weakening needs O, through LPass, to name the earlier pass, so, like A20's, it changes LTwinsHalt's arguments and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 21, fix part: C R21D-6); evidence [I].
+- A22 (an event on the path to the dstuck call (rule (iii) at LTwinsHalt's and no_pass_of_dstuck's c in LReach: Resumable's observation fields dispatch, lev, scan, pb, dret, dcall, each case)): for dispatch's big_switch point and for dret and dcall of every kind: every sentinel's path passes the body start's dispatch point (pc 1), and §R (i)'s passes a call and a return of every kind kj before its dstuck call; NO SENTINEL for dispatch's reswitch, lev's push and pop, scan and pb's entry and exit, not built in this version: a PASS sentinel needs a treatment over a toy whose events are coherent (lev_coherent_stmt ties lev's depths to the stack's height, page_segments_stmt the page builder's segments), which no toy with a dstuck call has; such a weakening reads search-independent events, and Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin refuse it; evidence [R: Sentinels.v §L's Rc, §R (i)'s Rjm (their dispatch, dret, dcall fields); I].
+- A23 (an event on the path of an EARLIER pass whose files a later pass starts from (rule (iii), version 22, at LPass's c_e in LReach, under LLoopPass's llp_next and RConfirm's LLoopPass and LPass, in no_pass_of_dstuck and kpass_of_lruns)): NO SENTINEL, not built in this version: the weakening names an earlier pass through LPass, which reads O, and LTwinsHalt takes no O; so, like A20's and A21's, it changes LTwinsHalt's arguments, and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 22); evidence [R: derive.py's relbound.tsv; I].
+- B20b (the path to the split call: n > 1 jumps): NO SENTINEL, not built in this version: Rjc's split call is reached through one jump; a toy whose split call is reached only after two (a third call) is buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I]; evidence [I].
+- B21b (where the split pass's files come from: a pdfTeX_L earlier pass ending at a doutD halt (LEnds' second disjunct)): NO SENTINEL, not built in this version: no toy's doutD halt writes the files a later split pass starts from (as A21); buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5); evidence [I].
+- B21c (where the split pass's files come from: a pdfTeX_L earlier pass whose path takes n > 1 jumps, or a jump at a DPage or DSplit call): NO SENTINEL, not built in this version: cap_pair_a's earlier pass takes one jump at a DLine call; buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5); evidence [I].
+- B25 (an event on pdfTeX's OWN RUN THROUGH THE SPAN (rule (iii), version 22, at OwnOut's c in Until, from the call to its return, and in HaltsBefore, from the call to a halt inside the span)): for the run to a return: dcall and dret of the call's kind, every kind, §O (i) ao3_no_split (Rao3 k: its own run is the call and its return) [I]; for the run to a halt: dcall Some DLine, §O cap_no_split (cap_pair_a: pdfTeX's own decision halts at its DLine call) [I]; NO SENTINEL for every other case, not built in this version: every §O toy's own span is one step, from the call to its return or its halt; a toy whose own span passes an event between its call and its return or halt (an Rc variant with no return of the call's kind among those points) is buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes only [I] (version 22); evidence [R: Sentinels.v §O, §O (i); derive.py's relbound.tsv; I].
+- C4b (the name set, widened, for other tails, prefixes or new-line characters): NO SENTINEL, not built in this version (version 19's disclosed C R19D-4): capn states each out name's message line only with the tail "=1]." under "! " and no new-line character; a widening of CapErr is the conservative direction (CapErr enters only through NoCapOut: GRAY, never a wrong KILL); refused by proof shapes and the CapErr_eq pin only; evidence [R: build.sh, capn's generator; I].
+- C10 (the "=" after the name): NO SENTINEL, none can exist on pdfTeX's message set: a widening of CapErr is the conservative direction (GRAY, never a wrong KILL), every capm message keeps holding, and no out name of twin/caps.txt begins with a cap name [R], so every capn message still fails [I]; refused at the CapErr_eq pin only; evidence [R: twin/caps.txt; I].
+
+
+Version 22's Coq plants with no p17 row (COQ PLANTS only: evidence/coqplants/plants.tsv, summary.tsv), each with its layered compile on X and the
+sentinel its probe proves false there:
+
+- r21pm:Cell0 (run Cell0, semantic [M]): layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: no_pass_of_dstuck
+- r21pm:Cell1 (run Cell1, semantic [M]): layers: Proofs.v no_pass_of_dstuck, Proofs.v ltwins_halt_mono, Toy.v toy_twins_halt, Sentinels.v rg_pass, Sentinels.v rg2_pass, Sentinels.v only_every_pass_fails14, Sentinels.v rc14_pass, Sentinels.v dsl_no_pass, Sentinels.v dsj_no_pass, Sentinels.v dsjl_no_pass, Sentinels.v dsj2_no_pass, Sentinels.v dsj2la_no_pass, Sentinels.v dsk_no_pass, Sentinels.v dsr_no_pass, Sentinels.v dsjk_no_pass, Sentinels.v dsjm_no_pass; Check.v: LTwinsHalt_eq; its probe proves false: dsj_no_pass no_pass_of_dstuck
+- v22dc:B23dcallS (run B23dcallS, semantic [M]): layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split
+- v22dc:B23levpop (run B23levpop, semantic [M]): layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split
+- v22dc:B24bresw (run B24bresw, semantic [M]): layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split
+- v22dc:B24cscan (run B24cscan, semantic [M]): layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split
+- v22dc:B24rdretP (run B24rdretP, semantic [M]): layers: Proofs.v decision_split_of_v, Proofs.v kill_v_of_decision_split_all, Proofs.v kill_v_of_decision_split_chosen, Proofs.v decision_split_mono, Proofs.v decision_split_v_mono, Split.v split_decision14, Sentinels.v hl_split_b, Sentinels.v hl_split_a, Sentinels.v cm_split, Sentinels.v k14_split, Sentinels.v rc14_no_kill, Sentinels.v oo_split, Sentinels.v cap_no_split, Sentinels.v cap2_no_split, Sentinels.v capx_no_split, Sentinels.v capf_no_split, Sentinels.v save_split, Sentinels.v lp_split, Sentinels.v rty_split, Sentinels.v ao_no_split, Sentinels.v tc_split, Sentinels.v ao2_no_split, Sentinels.v ao3_no_split, Sentinels.v dr_no_split, Sentinels.v jc_no_split, Sentinels.v gv_no_split, Sentinels.v lpn_split, Sentinels.v po_no_split; Check.v: DecisionSplit_eq; its probe proves false: po_no_split
+
+Rows named: 467 (450 distinct; 3 of them version 22's Coq plants); not as wanted: 0
+
+**The Coq plants** (brief §3, COQ PLANTS) [M: `~/.cache/lp-ai0c/v22/evidence/coqplants/summary.txt`'s TOTALS, its lists and
+its TABLE, verbatim but the TABLE's form (a markdown table); each run's own section, its probes on X and the method are
+that file's]:
+
+- plants generated on X's AI0c.v: 145 (gen_py.out, gen_r18c.out, gen_r19c.out, gen_rd.out, gen_v21.out, gen_v22.out); 111 distinct texts = runs (plants.tsv): 101 of version 21's 101 (each with its version 21 members) and 10 new (Cell0 Cell1 B23dcallS B23levpop B24bresw B24cscan B24rdretP PE PE2 PP)
+- port check: 183 earlier plant texts compared, 0 different; members with no earlier planted AI0c.v on disk: r21pm:Cell0 r21pm:Cell1 (port_check.txt)
+- layered compiles finished: 111 of 111 (plants/<run>.layers); the control base (X unplanted): catchers 0, Check rc=0, CapsV 0 refused
+- runs whose Check.v fails (a pin): 110 of 111; runs whose layering stopped at a statement or was truncated: wownproto (statement refused (error above Proof, or already admitted) in ltwins_halt_mono File "./Proofs.v", li)
+- runs whose Check.v does NOT fail: wownproto
+- classes: no semantic catcher shown 3; semantic [M] 72; semantic [R] only 34; semantic [R], catchers not named 2
+- probes: 119 distinct files (probes/table.tsv), 225 jobs (probes/results.tsv): AS WANTED 222; NOT AS WANTED 1; RECORDED (no earlier record on an unplanted tree) 2
+- LOST CATCHERS COMPARED WITH VERSION 21 (the same run's layered compile on e05a6da5): 0 runs (none)
+- runs with a version 21 layered compile: 101; without (new in version 22): 10 (Cell0 Cell1 B23dcallS B23levpop B24bresw B24cscan B24rdretP PE PE2 PP)
+- per run against version 21's summary.tsv (class, Check.v pin by binding name, [M] semantic catchers, catcher names; tools/cmp_v21.py on this summary.tsv): 101 version 21 runs compared; 0 differ (cmp_v21.txt)
+- lost compared with version 20's compile of the same run (v20/evidence/coqplants, on e39dddff): 0 runs (none)
+- lost compared with version 19 records of the members: 0 runs (none)
+- lost compared with other earlier records (review 18, version 20 parts, review 20, version 21 part 2 and fix part, version 22 part 2 and design check): none
+- semantic catchers an earlier record names that X's layered compile does not reach: oo15: ["oo_dout_lacks_own (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14K-4 (b); oo_dout_lacks_own from NOTE R14K-4's row); ctx: ["capx_no_split (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v19 part 2 summary19.txt (CtxProbe19); review 19 closure P_ctx); fctx: ["capf_no_split (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (NOTE C R19D-1 row (Fctx_fctx.v, CapfProbe.v)); line: ["capx_no_split (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v19 part 2 summary19.txt (LineProbe19); review 19 closure P_line); Cell0: ["dst_no_pass (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (review 21 passmeaning probes/Cell0Probe.v (definitional, on 67f8bdf6); Sentinels.v row A6); nocaph: ["cap_no_split (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v20 part 2 summary20.txt (NocaphProbe20)); wlegall: ["dst_no_pass (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v20 part 2 summary20.txt (WlegallProbe20)); wownhalt: ["dst_no_pass (not a catcher in version 21's or any version 19 record either: shadowed, its proof resting on an earlier catcher, or never one)"] (v20 part 2 summary20.txt (WownhaltProbe20))
+- runs with catchers version 21's compile of them did not have: 35 (listed below under NEW CATCHERS)
+- the most layers in one run: 62 (nodhalt); layer_ev.py's cap of 80 was never reached (no TRUNCATED line)
+- NOT AS WANTED: v18/dcheck/coq/probes/OwnprotoProbe.v on wownproto (plant): rc=1, l.11: Cannot find a physical path bound to logical path Proofs with prefix AI0c.
+- probes that fail on X by a missing name, not by a proof (the plant adds the name): EveryProbe.v (LaterNoCap); RetryProbe.v (LaterNoCap); WjkProbe21.v (LReachJw); B20kProbe21.v (LReachJd); Cell1PlantProbe22.v (LReachJ)
+
+Lost catchers compared with version 21, per run:
+
+- none: every catcher name and refused CapsV.v Example of version 21's layered compile of each of the 101 runs it ran is among X's [M]
+
+Plants caught only by a pin or a proof shape:
+
+- captail2: review 19 closure: refused only by proof shapes (C R19D-4, disclosed LIMIT, conservative)
+- wjump2: review 19 closure: refused only by proof shapes and at no_pass_of_dstuck, the probes fail on it (disclosed: table row A9, n > 1 jumps)
+- capreord: review 18 design check: no meaning change, only proof shapes and the pin (a control)
+
+Plants with no semantic catcher measured here:
+
+- W1: [R] cap2_pair -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R12K-1 ("own, own2 and W1 at cm_split, cap2_pair, tc_no_split_reach, fw_split and rc_twins_grade_alike", together; of the five only cap2_pair is among W1's catchers in review 18's and review 19's records)
+- W3: [R] tc_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more")
+- W5: [R] tc_cout_ret tc_own_first tc_no_split_reach tc_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-3
+- W6a: [R] kh_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2 (each kept item made True: kh_, ks_, ke_, kp_, kd_, kv_no_split, kc_no_doutD)
+- W6b: [R] ks_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2; review 18 closure: W6bx (not this W6b) is the faithful W6b
+- W6c: [R] ke_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2
+- W6d: [R] kp_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2
+- W6e1: [R] kd_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2
+- W6e2: [R] kv_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2
+- W6f: [R] kc_no_doutD -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2
+- cap0: [R] cap_no_split cap2_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more")
+- caplast: [R] cap2_no_split lp_split rty_split -- v17/wf_result.json (review 17 closure lens)
+- capmm: [R] cap_msg_caperr -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more")
+- caproom: [R] room_caperr room_fle_caperr room_nlo_caperr room_nldot_caperr -- v17/wf_result.json (review 17 closure lens), R16K-2 = R16C-1
+- ccdrop: [R] krc14_calls hv_vacuous -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14C-2
+- dab: [R] khl_after krc14_treatment -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more")
+- deccall: [R] (catchers not named) -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"): "decret and deccall are refused in Proofs.v and Holes.v" (no catcher named)
+- decret: [R] (catchers not named) -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"): "decret and deccall are refused in Proofs.v and Holes.v" (no catcher named)
+- hv15b: [R] hv_vacuous -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14K-4 (c)
+- jumpret: [R] rg2_meaning tc_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14C-1
+- kc15: [R] kc_no_doutD kx_no_doutD -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14C-1
+- lr15: [R] tc_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14K-4 (a)
+- lt0: [R] twins_halt_fails_gen rg_pass rc14_pass -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R13C-1
+- lt1: [R] twins_halt_fails_gen rg_pass rc14_pass -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R13C-1
+- lt2: [R] twins_halt_fails_gen rg_pass rc14_pass -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R13C-1
+- nodhalt: [R] hl_split_a hl_split_b cap_pair_a -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R13P-1
+- nodst: [R] no_pass_of_dstuck -- v17/wf_result.json (review 17 closure lens) ("dst_weak is the witness")
+- oo15: [R] oo_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R14K-4 (b); oo_dout_lacks_own from NOTE R14K-4's row
+- own: [R] cm_split cap2_pair tc_no_split_reach fw_split rc_twins_grade_alike -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R12K-1 (own, own2 and W1 together)
+- own2: [R] cm_split cap2_pair tc_no_split_reach fw_split rc_twins_grade_alike -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R12K-1 (own, own2 and W1 together)
+- roomanch: [R] room_fle_caperr -- v17/wf_result.json (review 17 closure lens)
+- roomnosub: [R] room_nlo_caperr -- v17/wf_result.json (review 17 closure lens)
+- strengths: [R] cm_no_split_v rc14_no_kill -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R13K-2
+- W6bx: [R] ks_no_split -- v16/wf_result.json (review 16 closure lens: "each at review 15's semantic catchers or more"), R15K-2 (W6bx is review 18 closure's faithful W6b)
+- K2: [R] hl_split_a -- review 19 killmeaning [I]: under K2 d1 has no rc-0 pass of pdfTeX's own
+- capnum1: [R] cap_msg_caperr -- v18/wf_result.json, review 18 design check [I: cap_msg ends "=5000000]."]
+
+New catchers on x compared with version 21:
+
+- W5: po_cout po_pair_at pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- W6b: po_doutD_ret pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- cap0: po_no_split
+- caplast: po_no_split
+- capone: po_no_split
+- every: po_no_split
+- kc15: po_doutD_ret pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- nodhalt: po_cout po_pair_at pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- oo15: po_cout po_pair_at pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- own: pp_pair_retry
+- own2: pp_pair_retry
+- retryonly: po_no_split
+- strengths: po_no_split
+- K1: po_clear_nocap po_no_split po_ret_cap pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- DIR: po_no_split
+- P1: po_no_split po_ret_cap pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- RTY: po_no_split
+- nocapcall: po_no_split po_ret_cap pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- nocapconf: po_no_split
+- nocapl: po_no_split
+- B20: po_no_split
+- B20k: po_no_split
+- B22v: po_no_split
+- DIRH: po_no_split
+- OWNH: po_no_split
+- OWNR: po_no_split
+- nocapconfx: po_no_split
+- nocapd: po_no_split
+- nocapfirst: po_no_split
+- nocapkind: po_no_split
+- nocaplegall: po_no_split
+- nocaplegch: po_no_split
+- nocapprov: po_no_split
+- nocapscan: po_no_split po_ret_cap pp_pair_confirm pp_pair_retry pq_pair_confirm2
+- nocapv: po_no_split
+
+| run | members | catchers: layers + CapsV | Check.v first error (pin) | class | semantic catchers | plant probes AS WANTED / jobs | lost vs v21 | lost vs v20 | lost vs v19 |
+|---|---|---|---|---|---|---|---|---|---|
+| W1 | r18c:W1 | 3 + 0 | GradedOut_eq | semantic [R] only | [R] cap2_pair | 0 / 0 | none | none | none |
+| W3 | r18c:W3 | 15 + 0 | DecisionSplit_eq | semantic [R] only | [R] tc_split | 0 / 0 | none | none | none |
+| W5 | r18c:W5 | 50 + 0 | OwnOut_eq | semantic [R] only | [R] tc_cout_ret, tc_own_first, tc_no_split_reach, tc_split | 0 / 0 | none | none | none |
+| W6a | r18c:W6a | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kh_no_split | 0 / 0 | none | none | none |
+| W6b | r18c:W6b | 34 + 0 | KeepsCall_eq | semantic [R] only | [R] ks_no_split | 0 / 0 | none | none | none |
+| W6c | r18c:W6c | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] ke_no_split | 0 / 0 | none | none | none |
+| W6d | r18c:W6d | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kp_no_split | 0 / 0 | none | none | none |
+| W6e1 | r18c:W6e1 | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] kd_no_split | 0 / 0 | none | none | none |
+| W6e2 | r18c:W6e2 | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] kv_no_split | 0 / 0 | none | none | none |
+| W6f | r18c:W6f | 3 + 0 | KeepsCall_eq | semantic [R] only | [R] kc_no_doutD | 0 / 0 | none | none | no v19 record |
+| cap0 | r18c:cap0 | 18 + 0 | DecisionSplit_eq | semantic [R] only | [R] cap_no_split, cap2_no_split | 0 / 0 | none | none | no v19 record |
+| capfmx | r18c:capfmx r19c:capfmx v19p2:capfmx v19p3:capfmx | 2 + 2 | CapErr_eq | semantic [M] | capm_cap_font_max_l17419, capm_cap_font_max_l17880 | 4 / 4 | none | none | none |
+| caplast | r18c:caplast | 22 + 0 | DecisionSplit_eq | semantic [R] only | [R] cap2_no_split, lp_split, rty_split | 0 / 0 | none | none | no v19 record |
+| capmm | r18c:capmm | 8 + 3 | cap_names_eq | semantic [R] only | [R] cap_msg_caperr | 0 / 0 | none | none | none |
+| capone | r18c:capone v20p2:nocapr | 26 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | none | none |
+| caproom | r18c:caproom | 14 + 38 | CapErr_eq | semantic [R] only | [R] room_caperr, room_fle_caperr, room_nlo_caperr, room_nldot_caperr | 0 / 0 | none | none | none |
+| ccdrop | r18c:ccdrop | 18 + 0 | Proofs_lmain | semantic [R] only | [R] krc14_calls, hv_vacuous | 0 / 0 | none | none | none |
+| csub | r18c:csub r19c:csub | 5 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none | none | none |
+| dab | r18c:dab | 19 + 0 | DecAfterBody_eq | semantic [R] only | [R] khl_after, krc14_treatment | 0 / 0 | none | none | none |
+| deccall | r18c:deccall | 39 + 0 | SegEnd_eq | semantic [R], catchers not named | - | 0 / 0 | none | none | none |
+| decret | r18c:decret | 39 + 0 | SegEnd_eq | semantic [R], catchers not named | - | 0 / 0 | none | none | no v19 record |
+| dst1 | r18c:dst1 r19c:dst1 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass, no_pass_of_dstuck | 2 / 2 | none | none | none |
+| dstown | r18c:dstown r19c:dstown | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsj_no_pass, no_pass_of_dstuck | 2 / 2 | none | none | none |
+| every | r18c:every | 22 + 0 | DecisionSplit_eq | semantic [M] | lp_split | 1 / 1 | none | none | no v19 record |
+| hv15b | r18c:hv15b | 2 + 0 | Proofs_lmain | semantic [R] only | [R] hv_vacuous | 0 / 0 | none | none | no v19 record |
+| jumpret | r18c:jumpret | 31 + 0 | LStep_eq | semantic [R] only | [R] rg2_meaning, tc_split | 0 / 0 | none | none | no v19 record |
+| kc15 | r18c:kc15 | 23 + 0 | doutD_eq | semantic [R] only | [R] kc_no_doutD, kx_no_doutD | 0 / 0 | none | none | none |
+| lr15 | r18c:lr15 | 15 + 0 | DecisionSplit_eq | semantic [R] only | [R] tc_split | 0 / 0 | none | none | none |
+| lt0 | r18c:lt0 | 6 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none | none | none |
+| lt1 | r18c:lt1 | 4 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none | none | none |
+| lt2 | r18c:lt2 | 4 + 0 | LTwinsHalt_eq | semantic [R] only | [R] twins_halt_fails_gen, rg_pass, rc14_pass | 0 / 0 | none | none | none |
+| nodhalt | r18c:nodhalt | 62 + 0 | Proofs_lmain | semantic [R] only | [R] hl_split_a, hl_split_b, cap_pair_a | 0 / 0 | none | none | none |
+| nodst | r18c:nodst | 16 + 0 | LTwinsHalt_eq | semantic [R] only | [R] no_pass_of_dstuck | 0 / 0 | none | none | none |
+| oo15 | r18c:oo15 | 59 + 0 | COut_eq | semantic [R] only | [R] oo_split | 0 / 0 | none | none | none |
+| own | r18c:own | 26 + 0 | Proofs_graded_functional | semantic [R] only | [R] cm_split, cap2_pair, tc_no_split_reach, fw_split, rc_twins_grade_alike | 0 / 0 | none | none | no v19 record |
+| own2 | r18c:own2 | 27 + 0 | Proofs_graded_functional | semantic [R] only | [R] cm_split, cap2_pair, tc_no_split_reach, fw_split, rc_twins_grade_alike | 0 / 0 | none | none | no v19 record |
+| retryonly | r18c:retryonly | 22 + 0 | DecisionSplit_eq | semantic [M] | rty_split | 1 / 1 | none | none | no v19 record |
+| roomanch | r18c:roomanch | 2 + 27 | CapErr_eq | semantic [R] only | [R] room_fle_caperr | 0 / 0 | none | none | no v19 record |
+| roomnosub | r18c:roomnosub | 4 + 27 | CapErr_eq | semantic [R] only | [R] room_nlo_caperr | 0 / 0 | none | none | no v19 record |
+| strengths | r18c:strengths | 25 + 0 | DecisionSplitV_eq | semantic [R] only | [R] cm_no_split_v, rc14_no_kill | 0 / 0 | none | none | no v19 record |
+| W6bx | r18x:W6bx | 2 + 0 | KeepsCall_eq | semantic [R] only | [R] ks_no_split | 0 / 0 | none | none | no v19 record |
+| capnum2 | r19c:capnum2 v19p2:capnum2 v19p3:capnum2 | 9 + 37 | CapErr_eq | semantic [M] | capm_cap_pool_l1322 | 3 / 3 | none | none | none |
+| captail2 | r19c:captail2 | 9 + 37 | CapErr_eq | no semantic catcher shown | - | 0 / 0 | none | none | none |
+| capwide.r19c | r19c:capwide | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7128 | 1 / 1 | none | none | none |
+| capwsave | r19c:capwsave v19p2:capwsave v19p3:capwsave | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7100, save_not_caperr | 3 / 3 | none | none | none |
+| csubown | r19c:csubown v19p3:csubown | 2 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none | none | none |
+| ctx | r19c:ctx v19p2:ctx v19p3:ctx | 6 + 38 | CapErr_eq | semantic [M] | cap_ctx1_caperr, cap_ctx2_caperr, capm_cap_main_memory_l3127 | 2 / 2 | none | none | none |
+| fctx | r19c:fctx v19p3:fctx | 14 + 38 | CapErr_eq | semantic [M] | cap_fle1_caperr, capm_cap_pool_l1322 | 2 / 2 | none | none | none |
+| fctxnl | r19c:fctxnl v19p3:fctxnl | 14 + 38 | CapErr_eq | semantic [M] | capm_cap_pool_l1322 | 1 / 1 | none | none | none |
+| fctxroom.r19c | r19c:fctxroom | 7 + 27 | CapErr_eq | semantic [M] | capr_room | 1 / 1 | none | none | none |
+| fctxroom2 | r19c:fctxroom2 v19p3:fctxroom | 7 + 27 | CapErr_eq | semantic [M] | capr_room | 1 / 1 | none | none | none |
+| line | r19c:line v19p2:line v19p3:line | 6 + 38 | CapErr_eq | semantic [M] | cap_ctx1_caperr, cap_ctx2_caperr, capm_cap_main_memory_l3127 | 2 / 2 | none | none | none |
+| wfj1 | r19c:wfj1 v19p3:wfj1 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsj2la_no_pass | 1 / 1 | none | none | none |
+| wjump1 | r19c:wjump1 v19p2:wjump1 v19p3:wjump1 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsj2_no_pass, no_pass_of_dstuck | 2 / 2 | none | none | none |
+| wjump2 | r19c:wjump2 | 16 + 0 | LTwinsHalt_eq | no semantic catcher shown | - | 0 / 0 | none | none | none |
+| wleg | r19c:wleg v19p3:wleg | 5 + 0 | LTwinsHalt_eq | semantic [M] | dsj2la_no_pass | 1 / 1 | none | none | none |
+| wretexcl | r19c:wretexcl v19p2:wretexcl v19p3:wretexcl | 16 + 0 | LTwinsHalt_eq | semantic [M] | no_pass_of_dstuck | 2 / 2 | none | none | none |
+| wunion | r19c:wunion v19p2:wunion v19p3:wunion | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjl_no_pass, no_pass_of_dstuck | 3 / 3 | none | none | none |
+| K1 | r19km:K1 | 27 + 0 | SplitPass_eq | semantic [M] | ao_no_split, ao_ret_cap, nocap_graded_confirm | 3 / 3 | none | none | none |
+| K2 | r19km:K2 | 15 + 0 | DecisionSplit_eq | semantic [R] only | [R] hl_split_a | 0 / 0 | none | none | no v19 record |
+| DIR | r20km:DIR v21p2:DIR | 22 + 0 | DecisionSplit_eq | semantic [M] | dr_no_split | 2 / 2 | none | no v20 run | no v19 record |
+| P1 | r20km:P1 v21p2:P1 | 12 + 0 | SplitPass_eq | semantic [M] | ao3_no_split | 2 / 2 | none | no v20 run | no v19 record |
+| RTY | r20km:RTY v21p2:RTY | 15 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 2 / 2 | none | no v20 run | no v19 record |
+| wjk | r20pm:wjk v21p2:wjk | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjm_no_pass, no_pass_of_dstuck | 1 / 1 | none | no v20 run | no v19 record |
+| wownproto | r20pm:wprov v19p3:wownproto | 2 + 0 | rc None | semantic [M] | no_pass_of_dstuck | 0 / 1 | none | none | none |
+| Cell0 | r21pm:Cell0 | 16 + 0 | LTwinsHalt_eq | semantic [M] | no_pass_of_dstuck | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| Cell1 | r21pm:Cell1 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsj_no_pass, no_pass_of_dstuck | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| capwide.v19p2 | v19p2:capwide v19p3:capwide | 2 + 1 | CapErr_eq | semantic [M] | capn_out_l7128 | 2 / 2 | none | none | none |
+| capnum1 | v19p3:capnum1 | 8 + 37 | CapErr_eq | semantic [R] only | [R] cap_msg_caperr | 0 / 0 | none | none | none |
+| capreord | v19p3:capreord | 7 + 0 | CapErr_eq | no semantic catcher shown | - | 0 / 0 | none | none | none |
+| csubcall | v19p3:csubcall | 2 + 0 | ChosenSub_eq | semantic [M] | ltwins_halt_mono | 1 / 1 | none | none | none |
+| nocapcall | v20fix:nocapcall v21p2:nocapcall | 12 + 0 | SplitPass_eq | semantic [M] | ao2_no_split, ao3_no_split | 2 / 2 | none | none | no v19 record |
+| wkj | v20fix:wkj | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | none | none | no v19 record |
+| wkleg | v20fix:wkleg | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | none | none | no v19 record |
+| wklegall | v20fix:wklegall | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | none | none | no v19 record |
+| wko | v20fix:wko | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | none | none | no v19 record |
+| wkp | v20fix:wkp | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | none | none | no v19 record |
+| wlpath | v20fix:wlpath | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsjk_no_pass | 1 / 1 | none | none | no v19 record |
+| nocapconf | v20p2:nocapconf | 15 + 0 | DecisionSplit_eq | semantic [M] | cap2_no_split | 1 / 1 | none | none | no v19 record |
+| nocaph | v20p2:nocaph | 8 + 0 | SplitPass_eq | semantic [M] | cap_nocap_cout | 1 / 1 | none | none | no v19 record |
+| nocapl | v20p2:nocapl | 26 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | none | no v19 record |
+| wcompile | v20p2:wcompile | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsr_no_pass | 1 / 1 | none | none | no v19 record |
+| wlegall | v20p2:wlegall | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass | 1 / 1 | none | none | no v19 record |
+| wnoD2 | v20p2:wnoD2 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | none | none | no v19 record |
+| wnoD3 | v20p2:wnoD3 | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsk_no_pass | 1 / 1 | none | none | no v19 record |
+| wownhalt | v20p2:wownhalt | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsl_no_pass | 1 / 1 | none | none | no v19 record |
+| wownret | v20p2:wownret | 16 + 0 | LTwinsHalt_eq | semantic [M] | dsj_no_pass, dsr_no_pass | 1 / 1 | none | none | no v19 record |
+| B20 | v21fix:B20 | 15 + 0 | DecisionSplit_eq | semantic [M] | jc_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| B20k | v21fix:B20k | 17 + 0 | DecisionSplit_eq | semantic [M] | jc_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| B22v | v21fix:B22v | 22 + 0 | DecisionSplit_eq | semantic [M] | gv_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| C12 | v21fix:C12 | 2 + 0 | CapErrO_eq | semantic [M] | lpn_split | 1 / 1 | none | no v20 run | no v19 record |
+| DIRH | v21p2:DIRH | 22 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| OWNH | v21p2:OWNH | 22 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| OWNR | v21p2:OWNR | 22 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapconfx | v21p2:nocapconfx | 15 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapd | v21p2:nocapd | 18 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapfirst | v21p2:nocapfirst | 18 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapkind | v21p2:nocapkind | 15 + 0 | DecisionSplit_eq | semantic [M] | ao3_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocaplegall | v21p2:nocaplegall | 17 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocaplegch | v21p2:nocaplegch | 17 + 0 | DecisionSplit_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapprov | v21p2:nocapprov | 15 + 0 | DecisionSplit_eq | semantic [M] | cap_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapscan | v21p2:nocapscan | 12 + 0 | SplitPass_eq | semantic [M] | ao3_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| nocapv | v21p2:nocapv | 18 + 0 | DecisionSplitV_eq | semantic [M] | ao_no_split | 1 / 1 | none | no v20 run | no v19 record |
+| B23dcallS | v22dc:B23dcallS | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| B23levpop | v22dc:B23levpop | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| B24bresw | v22dc:B24bresw | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| B24cscan | v22dc:B24cscan | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| B24rdretP | v22dc:B24rdretP | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| PE | v22p2:PE | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| PE2 | v22p2:PE2 | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 1 / 1 | no v21 run | no v20 run | no v19 record |
+| PP | v22p2:PP | 28 + 0 | DecisionSplit_eq | semantic [M] | po_no_split | 2 / 2 | no v21 run | no v20 run | no v19 record |
+
+Weakenings with no semantic sentinel, and why (version 22: the derived tables' rows marked NO SENTINEL, verbatim, the list
+every no-sentinel list of this NOTE equals) [M: `~/.cache/lp-ai0c/v22/note/tables/tables.rerun.txt`; Rows marked NO SENTINEL (NOTE.md's and Sentinels.v's no-sentinel lists must equal these): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10, D6, D7.]:
+
+| row | dimension | weakening | sentinel | evidence |
+|---|---|---|---|---|
+| A5 | pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL about the protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v, kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses such a call for the kernel whose pass it is (NOTE.md §5); a sentinel of sa_twins_halt_fails's form (~ LTwinsHalt for one kernel) is not built in this version | [I] |
+| A9 [BEYOND] | the number of jumps: at most n, n > 1 fixed (a cut inside the cell n > 1) | asked after at most n jumps | NO SENTINEL, not built in this version: each n needs a toy with n + 1 calls on one path, so no finite set of toys covers every n, and a family over n (a section over n with one treatment proof) is buildable but not built; refused at Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin | [I] |
+| A12 | a call or a return | not asked at a doutD return (review 18's wretexcl) | NO Sentinels.v SENTINEL, none within the prose: dstuck (AI0c.v §3) marks a decision call and a doutD return is a span's return point (dret's prose), so on pdfTeX's Resumable the weakening drops nothing the prose marks; refused at no_pass_of_dstuck (review 18's Rjr, a dstuck return, is outside the prose) | [M, v19: ~/.cache/lp-ai0c/v19/coq/plants/wretexcl.layers, RetexclProbe18.v] |
+| A21 | how the earlier pass ends: at pdfTeX's own halt or at a doutD halt (LEnds' two disjuncts) | asked only on passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO SENTINEL, not built in this version: §R (j)'s earlier pass ends at pdfTeX's own halt after a jump, and no toy's doutD halt writes a file (rg_halt is False); one whose dhalt_ok writes [aux1] needs a kernel whose case at the call covers that halt (CallsCovered) and is buildable but not built; the weakening needs O, through LPass, to name the earlier pass, so, like A20's, it changes LTwinsHalt's arguments and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 21, fix part: C R21D-6) | [I] |
+| A22 | an event on the path to the dstuck call (rule (iii) at LTwinsHalt's and no_pass_of_dstuck's c in LReach: Resumable's observation fields dispatch, lev, scan, pb, dret, dcall, each case) | not asked where the path passes an event of a given kind | for dispatch's big_switch point and for dret and dcall of every kind: every sentinel's path passes the body start's dispatch point (pc 1), and §R (i)'s passes a call and a return of every kind kj before its dstuck call; NO SENTINEL for dispatch's reswitch, lev's push and pop, scan and pb's entry and exit, not built in this version: a PASS sentinel needs a treatment over a toy whose events are coherent (lev_coherent_stmt ties lev's depths to the stack's height, page_segments_stmt the page builder's segments), which no toy with a dstuck call has; such a weakening reads search-independent events, and Proofs.v's no_pass_of_dstuck (whose statement it makes false [I]) and the LTwinsHalt_eq pin refuse it | [R: Sentinels.v §L's Rc, §R (i)'s Rjm (their dispatch, dret, dcall fields); I] |
+| A23 | an event on the path of an EARLIER pass whose files a later pass starts from (rule (iii), version 22, at LPass's c_e in LReach, under LLoopPass's llp_next and RConfirm's LLoopPass and LPass, in no_pass_of_dstuck and kpass_of_lruns) | asked only on passes whose earlier pdfTeX_L passes' paths pass no configuration of a given case | NO SENTINEL, not built in this version: the weakening names an earlier pass through LPass, which reads O, and LTwinsHalt takes no O; so, like A20's and A21's, it changes LTwinsHalt's arguments, and a plant is refused by statement types at every use and by the LTwinsHalt_eq pin, Proofs.v's no_pass_of_dstuck among them (whose statement it makes false [I]) (version 22) | [R: derive.py's relbound.tsv; I] |
+| B20b | the path to the split call: n > 1 jumps | NoCapOut asked only after at most one jump | NO SENTINEL, not built in this version: Rjc's split call is reached through one jump; a toy whose split call is reached only after two (a third call) is buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] | [I] |
+| B21b | where the split pass's files come from: a pdfTeX_L earlier pass ending at a doutD halt (LEnds' second disjunct) | NoCapOut asked only on passes whose earlier pdfTeX_L pass ends at pdfTeX's own halt | NO SENTINEL, not built in this version: no toy's doutD halt writes the files a later split pass starts from (as A21); buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5) | [I] |
+| B21c | where the split pass's files come from: a pdfTeX_L earlier pass whose path takes n > 1 jumps, or a jump at a DPage or DSplit call | NoCapOut asked only on passes whose earlier pdfTeX_L pass takes at most one jump, at a DLine call | NO SENTINEL, not built in this version: cap_pair_a's earlier pass takes one jump at a DLine call; buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes [I] (version 21, fix part: C R21D-5) | [I] |
+| B25 | an event on pdfTeX's OWN RUN THROUGH THE SPAN (rule (iii), version 22, at OwnOut's c in Until, from the call to its return, and in HaltsBefore, from the call to a halt inside the span) | NoCapOut asked only where pdfTeX's own run from the call passes no configuration of a given case | for the run to a return: dcall and dret of the call's kind, every kind, §O (i) ao3_no_split (Rao3 k: its own run is the call and its return) [I]; for the run to a halt: dcall Some DLine, §O cap_no_split (cap_pair_a: pdfTeX's own decision halts at its DLine call) [I]; NO SENTINEL for every other case, not built in this version: every §O toy's own span is one step, from the call to its return or its halt; a toy whose own span passes an event between its call and its return or halt (an Rc variant with no return of the call's kind among those points) is buildable but not built; refused at the DecisionSplit_eq and DecisionSplitV_eq pins and by proof shapes only [I] (version 22) | [R: Sentinels.v §O, §O (i); derive.py's relbound.tsv; I] |
+| C4b [BEYOND] | the name set, widened, for other tails, prefixes or new-line characters | an out name added for those only | NO SENTINEL, not built in this version (version 19's disclosed C R19D-4): capn states each out name's message line only with the tail "=1]." under "! " and no new-line character; a widening of CapErr is the conservative direction (CapErr enters only through NoCapOut: GRAY, never a wrong KILL); refused by proof shapes and the CapErr_eq pin only | [R: build.sh, capn's generator; I] |
+| C10 [BEYOND] | the "=" after the name | dropped (a widening) | NO SENTINEL, none can exist on pdfTeX's message set: a widening of CapErr is the conservative direction (GRAY, never a wrong KILL), every capm message keeps holding, and no out name of twin/caps.txt begins with a cap name [R], so every capn message still fails [I]; refused at the CapErr_eq pin only | [R: twin/caps.txt; I] |
+| D6 | ChosenSub, the subset premise of LegalChosen | its dout half made True (version 15's V15_chosensub_true); the whole made True | NO SEMANTIC SENTINEL for the dout half, not built in this version: no toy has a LegalChosen outcome that is no LegalAll one (NOTE.md §7), though one is buildable (§R (e)'s R2jla and §R (h)'s Rjk read the legality: Rjk's LegalChosen outcomes are among its LegalAll ones, rjk_chosen_sub); the whole made True: Proofs.v ltwins_halt_mono, whose statement it makes false as csub does (A11) | [M, v15: NOTE.md §7; the whole: I, CsubProbe18.v's toy meets the True premise] |
+| D7 | dr_page's second conjunct; dr_call; dr_dec | dropped, or made True | NO SEMANTIC SENTINEL, each with its reason in NOTE.md §7: no meaning theorem uses dr_page's second conjunct or dr_call, and no toy holds a hole open across a decision (dr_dec) | [M, v15: NOTE.md §7] |
+
+**Print Assumptions.** This part adds no theorem; the build's audit covers every constant of the eight libraries and Check.v's
+bindings: `audit: 4915 constants in the 8 libraries and Check.v's 2227 names, 7142 blocks, 1723 closed; 27 assumptions used, all among the 59 Primitive declarations` [M: X's log, `rows/worktree/build.out`].
+
+**Version 21's runs, for comparison** (version 21's line numbers, as version 21's NOTE gave them).
 **Version 21** (brief §4: §7 regenerated from output files). This block is made from output files only, by
 `~/.cache/lp-ai0c/v21/note/mk7_21.py`; each item names its file. Line numbers inside a row are of the copy the row
 planted (its tree named), not this commit's; brief §3's evidence ran on X (`e05a6da5`, the code-final commit), whose
@@ -10594,19 +12128,19 @@ and printed 41 as a LIMIT; the audit had 1125 constants, 374 Check.v names, 1499
 
 **What `build.sh` checks**, each stage failing closed (this commit's build.sh: its line numbers are
 this commit's, refreshed by origin commit; the counts quoted in the stages are version 13's
-builds', version 14's to 21's are in their blocks above; version 14's to 21's additions close the list; since version 19
+builds', version 14's to 22's are in their blocks above; version 14's to 22's additions close the list; since version 19
 stage 1 and its h2/coq checks run before stage 0's compiles, which this list still gives under stage 0):
-- **Stage 0, before the numbered stages** (build.sh l.76-2313).
-  - **Coq's library** (l.556-730; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
+- **Stage 0, before the numbered stages** (build.sh l.76-3009).
+  - **Coq's library** (l.815-1131; version 11; review 10, R10T-2). `COQLIB`, `COQCORELIB`,
     `COQPATH`, `OCAMLPATH` and `OCAMLFIND_CONF` are unset, and `XDG_DATA_HOME` and
     `XDG_DATA_DIRS` point at an empty directory, since coqc adds their `coq/` to its load
     path.
-  - **The Coq version and library** (l.731-743). coqc and coqchk must be 8.18.0, and their
+  - **The Coq version and library** (l.1132-1144). coqc and coqchk must be 8.18.0, and their
     `-where` must be the opam switch's `lib/coq`, with nothing on stderr; both are printed.
     With the unset taken out, a `COQLIB` pointing at a copy of the library is refused here
     (row R10T2_coqlib_env_BARE); with it in, the same environment leaves the log the
     control's (R10T2_coqlib_env).
-  - **Every source's sha256** (l.1650-1724; review 8, R8C-2, R8F-4). The log opens with one
+  - **Every source's sha256** (l.2341-2415; review 8, R8C-2, R8F-4). The log opens with one
     `sha256 <file>` line for each of the 23 source files the build reads in the ai0c
     directory: build.sh, the seven libraries' `.v` files, Check.v, Check.heads, Check.defs,
     h2.sha256, the generator, the oracle excerpt, `mutants/mutants.sh`, the three
@@ -10615,7 +12149,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     since version 14, 26, with `options.allow`, `twin/errs.txt` and `twin/errs_ch.txt` [M: the
     sha256 lines of this commit's worktree log]. A missing one fails. So
     no change to a source leaves the log byte for byte the same (plant C_sha_comment).
-  - **The h2 pin** (l.1454-1477, l.1732-1741, l.2628-2645; review 7, R7F-3).
+  - **The h2 pin** (l.2145-2168, l.2423-2432, l.3333-3350; review 7, R7F-3).
     - The sha256 of `h2/coq`'s `Syntax.v`, `Values.v` and `Interp.v` are computed with
       perl's Digest::SHA. They must be byte for byte the committed `h2.sha256`, before any
       of the three is compiled, and the three hashes are printed.
@@ -10631,10 +12165,10 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       compiled beforehand, can load as PS: `git diff f4f50725 -- h2/coq` sees tracked files
       only, and `*.vo` is ignored.
     - What a copy cannot check is named on the last line.
-  - **The generator** (l.1919-1947). `LoopTable.v` must be exactly what `gen_loop_table.py`
+  - **The generator** (l.2610-2638). `LoopTable.v` must be exactly what `gen_loop_table.py`
     makes from `oracle_excerpt.py`. Wherever git can see 15c59737, `oracle_excerpt.py` must
     be exactly that revision's code.
-  - **G** (l.1952-2007, l.2234-2272; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
+  - **G** (l.2643-2698, l.2925-2963; version 12; review 11, R11F-3; G.roots and completeness since version 13). The pdftex.web read is `$PDFTEX_WEB`,
     else the spike's source tree's. Where its sha256 is `twin/pdftex.web.sha256`'s (and
     `twin/G.txt`'s first line names it), gscan.py is re-run into the temporary directory: its
     recall check must pass, `twin/G.txt` must be its output byte for byte, and
@@ -10642,7 +12176,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     line and the last line names `twin/G.txt's provenance` (rows V12_noweb,
     V12_noweb_G_line); since version 15 (review 14, R14T-2) it names `twin/G.txt's,
     twin/errs.txt's and twin/tests.txt's provenance`, every file whose body only pdftex.web
-    checks (row V15_errs_site_noweb). Every build then prints (l.2007-2017) `gscan: LIMIT (NOTE §7): the scan
+    checks (row V15_errs_site_noweb). Every build then prints (l.2698-2708) `gscan: LIMIT (NOTE §7): the scan
     reads pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch
     names taken by hand), nor the C library its routines call (pdf_char_used,
     vf_packet_length and the like: C-side state G does not list)` and, since version 13, that
@@ -10662,9 +12196,9 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     G.roots comparison and the completeness check (V13_pg, V13_pg_span, V13_pg_hidden; the
     "Since version 13" bullets below); a planted pdftex.web whose sha256 is re-pinned beside it
     is a LIMIT (V12_web_repinned).
-  - **Every file compiles**, `Check.v` included (build.sh l.2653-2660). So Check.v's bindings are
+  - **Every file compiles**, `Check.v` included (build.sh l.3358-3365). So Check.v's bindings are
     checked before the grep runs.
-- **Stage 1: a grep belt** (build.sh l.2314-2574). It forbids these words in any ai0c file,
+- **Stage 1: a grep belt** (build.sh l.3010-3276). It forbids these words in any ai0c file,
   comments included:
   - `Admitted`, `admit`, `Admit`, `Axiom`(s), `Parameter`(s), `Conjecture`(s), `Module`,
     `Unset`, `bypass_check`, `Blacklist`, `Strategy`, `Opaque` and `Transparent`;
@@ -10673,27 +12207,27 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - any attribute (`#[`) and any `Local` declaration;
   - `Hypothesis` and `Context` in `AI0c.v`;
   - since version 10, any `Scheme` command, and any declaration in an AI0c library of a
-    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.2340-2346): Check.v pins each
+    name ending in `_ind`, `_rect`, `_rec` or `_sind` (build.sh l.3038-3044): Check.v pins each
     inductive and record by the eliminator Coq generates.
 
   A section variable elsewhere becomes a premise when its Section closes, and Check.v's
   bindings catch that. grep's exit status is checked.
-  - **Since version 11, a declaration scan** (l.2355-2393; review 10, R10T-1). A Record,
+  - **Since version 11, a declaration scan** (l.3057-3095; review 10, R10T-1). A Record,
     Structure, Class, Inductive, CoInductive or Variant command, in any library, must hold
     exactly one `:=`, its own. A manifest field `f : T := t`, a let parameter `(x := t)`, a
     let among a constructor's binders, a `where` notation and a mutual `with` are refused.
     Comments and string literals are skipped as Coq lexes them, and the scan prints
     `file:line:command`. Review 10's mfA, mfB (in an archive and in a git-visible clone) and
     the manifest-only record are refused here (rows R10T1_mfA, _mfB, _mfB_git, _mini).
-- **Stage 2: coqchk** (build.sh l.2681-2711), Coq's independent kernel checker, re-checks every
+- **Stage 2: coqchk** (build.sh l.3386-3416), Coq's independent kernel checker, re-checks every
   library, Check.v's included.
   - Its summary is parsed by a strict grammar. It must have exactly one `* Axioms:` header
     and at least 100 axiom lines, every one fully qualified under `Coq.`, and no line but
     the summary's own.
   - It must report nothing relying on type-in-type, unsafe fixpoints or assumed positivity.
-- **Stage 3: Check.v** (build.sh l.2713-2997; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
+- **Stage 3: Check.v** (build.sh l.3418-3702; review 6, A6-2, A6-3, R6C-6; review 7, R7C-3,
   R7F-4; review 8, R8C-1, R8F-1, R8C-2; review 9, R9F-1, R9F-3, R9C-F1).
-  - **Its comments** (l.2763-2790; version 12; review 11, R11T-1). checkv.pl strips comments as
+  - **Its comments** (l.3468-3495; version 12; review 11, R11T-1). checkv.pl strips comments as
     Coq lexes them: comments nest, and a string literal is lexed inside a comment as outside
     one, as decl.pl does, so `(* "(*" *) ... (* "*)" *)` is two comments with code between
     them. A string outside every comment is still refused, and an unclosed one fails. Against
@@ -10702,7 +12236,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     three files that differ are refused by Coq for a `0.(` token, which checkv.pl's statement
     grammar refuses too [M: `~/.cache/lp-ai0c/v12/p3/lex/RESULTS.txt`, `fuzz2.py`, `L1.v`].
     Review 11's pc1 is refused here, its culprit named (row V12_pc1).
-  - **Its form is parsed** (checkv.pl, l.2770-2945). It must be three preamble lines that
+  - **Its form is parsed** (checkv.pl, l.3475-3650). It must be three preamble lines that
     Import ZArith, List and Uint63 and Require the AI0c libraries without Importing them,
     then nothing but two kinds of binding:
     - `Definition <File>_<name> : <statement> := @AI0c.<File>.<name>.`, each named after
@@ -10728,7 +12262,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - **Locate.** For every name, `Locate` must print exactly one line: `Constant
     AI0c.<File>.<name>` for a head, and Constant, Inductive or Constructor for a name in a
     statement. A Notation or an abbreviation standing in for a theorem fails.
-  - **Each statement elaborated alone** (l.2922-2933, l.2971-2995; R8C-1, R8F-1). checkv.pl
+  - **Each statement elaborated alone** (l.3627-3638, l.3676-3700; R8C-1, R8F-1). checkv.pl
     writes Stand.v, which holds `Definition S_<b> := <statement>.` and then `Definition <b>
     : S_<b> := @<head>.` (or the equation's `fun`) for each binding b, and stage 3 compiles
     it.
@@ -10744,7 +12278,7 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       holes. So a head with an extra premise, implicit or filled by a hint, does not compile
       either. A bare `Check (X : T)` would accept it.
   - The sha256 of Check.v, Check.heads and Stand.v are printed.
-- **Stage 4a: what the statements reach** (build.sh l.3062-3352; version 10, review 9, R9F-1,
+- **Stage 4a: what the statements reach** (build.sh l.3767-4057; version 10, review 9, R9F-1,
   R9F-3, R9C-F1; version 9's search, from three statements through Prop-valued definitions
   only, is replaced; version 11, review 10, R10T-1, R10T-3). This stage is computed by Coq.
   - **The search.** An Ltac2 search (Reach.v) starts from the statement of every Check.v
@@ -10770,10 +12304,10 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
       included, has its equation in Check.v. A record's field is pinned by its record's
       eliminator binding instead, but only (since version 11) when its body, as the one
       delta step gives it, is a plain projection `fun <params> r => match r with <ctor> x1
-      .. xn => xj end` (`plain_proj`, l.3180-3196); a field that is not needs its own equation,
-      and the log names it (`reach: the field ... is not a plain projection`, l.3337).
+      .. xn => xj end` (`plain_proj`, l.3885-3901); a field that is not needs its own equation,
+      and the log names it (`reach: the field ... is not a plain projection`, l.4042).
     - Since version 11, no reached inductive's or constructor's type holds a let (`has_let`,
-      l.3156-3170; the check, l.3219, l.3223). A manifest field is such a let, which conversion
+      l.3861-3875; the check, l.3924, l.3928). A manifest field is such a let, which conversion
       erases where nothing uses it, so the eliminator's binding would not pin its body.
     - Every reached inductive or record has its eliminator binding.
     - So a reached object without a pin fails. A pin of an object the search does not
@@ -10793,16 +12327,16 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
   - **No section-variable line** (version 11; review 10, R10T-3). Ltac2 requires the search's
     match on a reference to have a `VarRef` arm; it cannot run, since `refs` collects only
     constants, inductives and constructors and the roots are constants of compiled
-    libraries, and were it reached it would stop the search with an error (l.3138-3144,
-    l.3259). Version 10's log check for it, which could not fire, is gone.
-- **Stage 4b: Coq's standard library** (build.sh l.3354-3398; version 11; review 10, R10T-2).
+    libraries, and were it reached it would stop the search with an error (l.3843-3849,
+    l.3964). Version 10's log check for it, which could not fire, is gone.
+- **Stage 4b: Coq's standard library** (build.sh l.4059-4103; version 11; review 10, R10T-2).
   The 65 Coq names stage 4a stops at come from 13 libraries, which load 214 `.vo` files. One
   sha256 is printed over the sorted (path relative to `coqc -where`, sha256) of those 214 and
   of the three `.v` files the primitive whitelist is read from. Nothing compares it, which
   the LIMIT line says: a changed library file shows only in it and in the two `-where`
   lines, since the planted copy lives at another path (rows L_stdlib_changed,
   L_stdlib_whitelist).
-- **Stage 4: the audit** (build.sh l.3452-3541). The eight libraries, Check.v's included, are
+- **Stage 4: the audit** (build.sh l.4157-4246). The eight libraries, Check.v's included, are
   Required and not Imported. For each of them:
   - Coq's search blacklist is emptied, and checked empty.
   - `Search _ inside` lists the library's constants. Every entry must have the form
@@ -10812,16 +12346,16 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     fully qualified name.
   - Every assumption used must be, by `About`'s "Expands to", one of the names the installed
     `PrimInt63.v`, `PrimFloat.v` and `PArray.v` declare with `Primitive`.
-  - **Check's constants** (l.3461-3463, l.3503-3517; version 12; review 11, R11T-1). Stage 4's
+  - **Check's constants** (l.4166-4168, l.4208-4222; version 12; review 11, R11T-1). Stage 4's
     audit compares the Check library's `Search _ inside AI0c.Check` entries with the bindings
     checkv.pl parsed (its T and P lines), both ways, and names a constant that is only one of
     them. The log line is `audit: the Check library's 766 constants are exactly the bindings
     checkv.pl parsed`. A guard checks that the comparison covered as many constants as there
-    are bindings (l.3516). With checkv.pl's version 11 stripper back, pc1 is refused here
+    are bindings (l.4221). With checkv.pl's version 11 stripper back, pc1 is refused here
     (V12_pc1_L2), and with the comparison out, by the guard (V12_pc1_L3).
 - **Since version 13** (part 3; review 12, R12T-1, R12T-2; trust inventory item 8), each also a
   plant row (below):
-  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.3400-3450; R12T-1). The inductives
+  - **Stage 4c, the eliminator pin made mechanical** (build.sh l.4105-4155; R12T-1). The inductives
     the eliminator bindings pin must be exactly the inductives and records stage 4a reached (so
     no inductive is pinned by an equation instead of its eliminator, and no `_ind` binding pins a
     definition). Then a file generated in the build's temporary directory runs, for each,
@@ -10839,19 +12373,19 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     for a CoInductive record does not fail [M: same]; so it is the type comparison, not the
     command, that refuses review 12's pob (a CoInductive Obligations with a hand-written
     Obligations_ind of the old type).
-  - **The belts on Coq's lexing** (build.sh l.2350-2354, l.2364-2553; R12T-1). A coinductive type or
+  - **The belts on Coq's lexing** (build.sh l.3048-3052, l.3066-3255; R12T-1). A coinductive type or
     a cofixpoint is refused in every file, comments included (none is used). decl.pl writes each
     file with its comments and strings blanked, newlines kept, and the eliminator-name belt
     (with `with`, a mutual block's second name, among its keywords) and the Local belt run again
     on that text with a regex that may span lines (`belt0`): so `Definition (**) X_ind`,
     `Local (**) Definition` and a newline after the keyword are refused, which the line-based
     grep, needing `[[:space:]]+` on one line, did not see. The messages are the grep's.
-  - **checkv.pl refuses a vacuous equation** (build.sh l.2836-2841; review 12's trust inventory,
+  - **checkv.pl refuses a vacuous equation** (build.sh l.3541-3546; review 12's trust inventory,
     item 8): an equation whose right side names the pinned constant itself pins nothing (`X =
     (X)` holds of every X by `eq_refl`, and so do `X = (fun a => X a)` and the like). None of
     the 378 equations' right sides names its own constant [M: a scan of Check.v]; a fixpoint's
     body names its fix-bound variable, which Coq prints unqualified.
-  - **G's roots pinned, its closure checked complete** (build.sh l.1960-2007, l.2234-2261; twin/G.roots;
+  - **G's roots pinned, its closure checked complete** (build.sh l.2651-2698, l.2925-2952; twin/G.roots;
     twin/gscan.py l.507-516; twin/precision_check.py l.1-24, l.238-324; R12T-2). The committed
     manifest twin/G.roots (`roots: ...`, `stop: ...`, `input side: ...`) must be G.txt's three
     header lines in every copy (G.txt is committed, so no pdftex.web is needed for it), and
@@ -10864,30 +12398,30 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     `~/.cache/lp-ai0c/v13/p3/gwide/`]. The scan's ROOTS are now the decision spans' routines,
     `line_break` (whose span includes `post_line_break`) and `vert_break`, as brief §2 asked and
     part 2b measured in scratch; D2's choice is code inside `build_page`, read by hand (AI0c.v,
-    KeepsCall's comment since version 14, l.3504-3547, which cites twin/G.txt): 143 routines, 223 globals (208
+    KeepsCall's comment since version 14, l.4209-4252, which cites twin/G.txt): 143 routines, 223 globals (208
     [L], 15 [I]), 4 eqtb sites, recall check passing with 1333 lines checked, precision 926 of
     926 entries and 6 of 6 eqtb sites confirmed [M]. §7's sentence above that the precision check
     refuses "a wrong scan shipped with its own G.txt" held for wrong ADDITIONS only (review 12,
     R12T-2): a scan that omits is refused since this part by the G.roots comparison (a routine
     moved into STOP or out of ROOTS) and by the completeness check (a callee dropped any other
     way).
-  - **The LIMIT lines** (build.sh l.2271-2272): the scan reads pdftex.web alone, not web2c's change
+  - **The LIMIT lines** (build.sh l.2962-2963): the scan reads pdftex.web alone, not web2c's change
     files nor the C library its routines call (pdf_char_used, vf_packet_length: C-side state G
     does not list; part 2b's R12W-3 line), and twin/G.roots, twin/gscan.py and twin/G.txt changed
     together pass (co-located pins; their sha256 lines show it).
-- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.3543-3545).
+- **Stage 5: the mutation check** (`mutants/mutants.sh`, build.sh l.4248-4250).
   - Three wrong LoopRels are proved wrong, each refutation failing inside its proof against
     the real file.
   - Eight wrong `retry`s, each well-typed, are refused by the loop table at `loop_table_ok`
     with `eq_refl`'s unification error. j8 (review 6, A6-5) loses an Outside confirming
     pass's reason.
 - **Version 14's additions** (part 3; review 13, R13T-1, R13T-2, R13P-2; trust item 13):
-  - **The option belt** (stage 1, build.sh l.2554-2574): no Global command anywhere, comments
+  - **The option belt** (stage 1, build.sh l.3256-3276): no Global command anywhere, comments
     blanked (`belt0`), and the option commands (Set, Unset, Test, Add, Remove, with or without
     Local, Global or Export) on the comment-blanked text of every library, sorted, must be byte
     for byte the committed `options.allow` (the three in use), so an added one fails and a
     whitelist line no file holds fails too.
-  - **The pin graph** (stage 3, build.sh l.2856-2886, l.2943-2944, l.2998-3027): checkv.pl builds the
+  - **The pin graph** (stage 3, build.sh l.3561-3591, l.3648-3649, l.3703-3732): checkv.pl builds the
     graph "the statement of pin X names pin Y" (an equation's right side, an eliminator binding's
     statement, its own inductive left out), refuses any cycle with its members named, and prints
     its G line (pins, edges, cycles) and an A line per ALIAS (a right side that is, parentheses
@@ -10895,243 +12429,280 @@ stage 1 and its h2/coq checks run before stage 0's compiles, which this list sti
     alias's head (`Constr.Unsafe.kind` of the elaborated name, in a file it writes) and refuses
     one that is a constant, so a definition is pinned by a text of its body, never by another
     pin's name.
-  - **The error sites** (stage 0, build.sh l.1992-2007, l.2234-2261): twin/errs.txt's first line must name
+  - **The error sites** (stage 0, build.sh l.2683-2698, l.2925-2952): twin/errs.txt's first line must name
     pdftex.web's pinned sha256 and twin/G.roots, and its three set lines must be G.roots' in every
     copy; where pdftex.web is found, precision_check.py, given a fourth argument, writes the list
     again and it must be twin/errs.txt byte for byte.
-  - **The LIMIT lines** (build.sh l.2271-2307): the change-file line names twin/errs.txt and
+  - **The LIMIT lines** (build.sh l.2962-3003): the change-file line names twin/errs.txt and
     twin/errs_ch.txt; the co-located line names twin/errs.txt and precision_check.py too; and
     `dout: LIMIT` prints the capacities clause that `dout` trusts out (§6).
 - Version 15's additions (review 14, R14P-4, R14T-1, R14T-2; review 15, R15A-2, R15A-5; brief §1 (h),
   §3):
-  - **The test table** (stage 0, build.sh l.2008-2237, l.2256-2261). twin/tests.txt's first line must be
+  - **The test table** (stage 0, build.sh l.2699-2928, l.2947-2952). twin/tests.txt's first line must be
     byte for byte the header build.sh writes (pdftex.web's pinned sha256 and the counts tests_n=25,
-    tests_d=20, l.2025-2027), and the file exactly 25 test lines of the form `D<k> l.<n> <text> |
+    tests_d=20, l.2716-2718), and the file exactly 25 test lines of the form `D<k> l.<n> <text> |
     <dictation>`, 5 of them `own:`, no line number twice and no `|` in a dictation, the sequence of
-    their keys (`D<k>:<n>:dict` or `:own`) exactly tests_keys (l.2026), in every copy (tests.pl
-    and its call, l.2028-2066); where pdftex.web with the pinned sha256 is found each text must be its line n byte
-    for byte (l.2234-2237); elsewhere the last line names tests.txt with G.txt and errs.txt
-    (l.2256-2261). So a test deleted, added, swapped, relabelled, moved to another line or kind, or
+    their keys (`D<k>:<n>:dict` or `:own`) exactly tests_keys (l.2717), in every copy (tests.pl
+    and its call, l.2719-2757); where pdftex.web with the pinned sha256 is found each text must be its line n byte
+    for byte (l.2925-2928); elsewhere the last line names tests.txt with G.txt and errs.txt
+    (l.2947-2952). So a test deleted, added, swapped, relabelled, moved to another line or kind, or
     the header edited, fails in every copy, and a wrong text where pdftex.web is found; what a
-    test dictates is prose, which the tests LIMIT line says (l.2273) [M: rows V15_tests_*, §7].
-  - **PS, exactly the three pinned files** (stage 0, l.1464-1477, l.1732-1741, l.2628-2645; stage 4a, l.3257-3280):
+    test dictates is prose, which the tests LIMIT line says (l.2964) [M: rows V15_tests_*, §7].
+  - **PS, exactly the three pinned files** (stage 0, l.2155-2168, l.2423-2432, l.3333-3350; stage 4a, l.3962-3985):
     above, at "The h2 pin" and stage 4a.
   - **The LIMIT lines** add tests.txt's (l.2273) and `dout`'s font and string numbers (l.2287-2303),
     seven in all with stage 4a's and stage 4b's.
 - Version 16's additions (review 15, R15K-1, R15T-1, R15T-2, R15C-2; review 16, R16S-2, R16S-4, R16R-5;
   brief §1 (b), §5, §7, §8):
-  - **The overflow sites** (stage 0, build.sh l.2067-2233, l.2238-2240). twin/caps.txt's first line must
+  - **The overflow sites** (stage 0, build.sh l.2758-2924, l.2929-2931). twin/caps.txt's first line must
     be byte for byte the header build.sh writes (pdftex.web's pinned sha256 and caps_n=43, l.383-385),
     its lines exactly 43 of the form `<key> l.<n> <text> | <why>` with no line number twice, their keys
-    exactly caps_keys (l.2118), each `cap_<name>` line's `overflow("<s>"` string the bytes of AI0c.v's
+    exactly caps_keys (l.2809), each `cap_<name>` line's `overflow("<s>"` string the bytes of AI0c.v's
     `Definition cap_<name>`, each part definition the concatenation of its lines' first strings, the
-    names exactly `cap_names`' entries, in every copy (caps.pl and its call, l.2120-2233); where
+    names exactly `cap_names`' entries, in every copy (caps.pl and its call, l.2811-2924); where
     pdftex.web with the pinned sha256 is found each text must be its line n byte for byte and the
     `cap_` and `out` lines exactly every line of pdftex.web that holds `overflow("` (l.458-460);
     elsewhere the last line names caps.txt (l.2256-2261). Why a site is in or out is prose, which the
-    caps LIMIT line says (l.2274) [M: rows V16_caps_*, §7]. Since version 17 the bytes are compared as
+    caps LIMIT line says (l.2965) [M: rows V16_caps_*, §7]. Since version 17 the bytes are compared as
     Coq values, not read from AI0c.v's source (below).
-  - **Every error site cited** (stage 0; since version 17 stage 1, l.2420-2506). errcite.pl requires every site line of
+  - **Every error site cited** (stage 0; since version 17 stage 1, l.3122-3208). errcite.pl requires every site line of
     twin/errs.txt's layout rows to be cited in `dout`'s prose (Resumable's comment, from "DECISION
     OUTCOMES, BY DECISION" to the `dout` field), as l.N or inside a cited range l.A-B, and every
     layout-closure block of twin/errs_ch.txt to be cited by its change file's name and a line inside
     its @x..@z lines, in every copy, printing the counts; a miss fails [M: rows V16_errcite_*, §7]. What
     a site's classification says is prose.
-  - **The test table's header** (l.2023-2027) names the key-sequence check, with twin/tests.txt's first
+  - **The test table's header** (l.2714-2718) names the key-sequence check, with twin/tests.txt's first
     line (R15C-2).
-  - **Which libraries load** (stage 4a, l.3281-3327). After PSLib.v's Print Libraries, every library
+  - **Which libraries load** (stage 4a, l.3986-4032). After PSLib.v's Print Libraries, every library
     Coq loads with the statements' libraries must be AI0c's FILES or Check, PS.Syntax, PS.Values or
     PS.Interp, or a Coq.* library whose file, by Locate Library in that same context, is a .vo under
     `coqc -where`'s theories, and each of the eleven must load; the count and the list are printed [M:
     rows V16_T3b_*, V16_T3_archive*, §7].
   - **The LIMIT lines** add caps.txt's (l.2274), and the two `dout` lines say what version 16 changed
-    (l.2275-2303): the capacities clause for the PASS, the KILL side checked in Coq; the numbering
+    (l.2966-2999): the capacities clause for the PASS, the KILL side checked in Coq; the numbering
     LIMIT with the transcript, the instances' names and the pool. Eight in all with stage 4a's and
     stage 4b's.
 - Version 17's additions (review 16, R16T-1, R16T-2, R16T-3, R16K-1, R16P-1; review 17's design checks,
   R17SP-1, R17S-2; brief §3, §4):
-  - **No rc file** (before stage 0, l.565-577, l.730, l.1445-1452; R16T-3). Every coqc of build.sh,
-    mutants.sh (`cq`, mutants.sh l.82) and every generated file passes `-q`; XDG_CONFIG_HOME is the
+  - **No rc file** (before stage 0, l.824-836, l.1131, l.2136-2143; R16T-3). Every coqc of build.sh,
+    mutants.sh (`cq`, mutants.sh l.106) and every generated file passes `-q`; XDG_CONFIG_HOME is the
     empty XDG directory; a file compiled first, `Test Printing Width.`, must print Coq's 78, and the
     XDG directory must be empty, dotfiles counted; the header lists the environment items and the rc
     search order [M: rows V17_rc_xdg, V17_rc_home and their layers, §7].
-  - **CapErr's bytes as Coq values** (stage 0 l.2081-2233, stage 3b l.3029-3060; R16T-1). caps.pl reads
+  - **CapErr's bytes as Coq values** (stage 0 l.2772-2924, stage 3b l.3734-3765; R16T-1). caps.pl reads
     twin/caps.txt alone and writes CapsV.v, one eq_refl Example per `cap_` line, one per part
     definition and one for `cap_names` in caps.txt's order; stage 3b compiles it against the
     libraries, refusing a failing Example by name, any output and fewer than 10 Examples [M: rows
     V17_p1, V17_caps_coq_pin, V17_caps_names_swap, V17_caps_name_noweb, §7].
-  - **The cap_ form check** (stage 1, l.2507-2533; R16T-1). On decl.pl's comment-blanked AI0c.v, matched
+  - **The cap_ form check** (stage 1, l.3209-3235; R16T-1). On decl.pl's comment-blanked AI0c.v, matched
     anywhere, every defining command of a `cap_` name must be the bracketed byte list of a name
     caps.txt gives (each once, all of them), `cap_names`' bracketed list, or one of the two `cap_`
     definitions that are not CapErr's [M: rows V17_caps_form, V17_caps_extra, §7].
-  - **The sweep** (l.2396-2421; R16T-1). Every check that reads Coq source reads the blanked text or
+  - **The sweep** (l.3098-3123; R16T-1). Every check that reads Coq source reads the blanked text or
     Coq's values, or is said safe with why: errcite.pl moved to stage 1, its region's anchors on the
-    blanked text (l.2420-2506); the primitive whitelist read from blanked copies of Coq's three primitive
-    files, Module/End nesting checked (l.3464-3480); mutants.sh's four source reads on the blanked text
-    (mutants.sh l.39-108, l.122, l.158-162, l.185-188; build.sh passes decl.pl, l.3545) [M: rows
+    blanked text (l.3122-3208); the primitive whitelist read from blanked copies of Coq's three primitive
+    files, Module/End nesting checked (l.4169-4185); mutants.sh's four source reads on the blanked text
+    (mutants.sh l.39-132, l.146, l.182-186, l.209-212; build.sh passes decl.pl, l.4250) [M: rows
     V17_errcite_anchor, L_stdlib_whitelist (version 11's LIMIT row, now refused), V17_stdlib_whitelist_L2,
     V17_mut_*, §7].
-  - **The range rule** (l.2431-2506; R16T-2). A range l.A-B counts for an error site only when B-A+1<=15;
+  - **The range rule** (l.3133-3208; R16T-2). A range l.A-B counts for an error site only when B-A+1<=15;
     the line prints the counted ranges, the wider ones not counted and the sites a range alone covers
     [M: rows V17_errcite_wide, V17_errcite_wide_L2, §7].
-  - **The LIMIT lines** (l.2271-2307): the capacities line says the KILL side is refused on the split
+  - **The LIMIT lines** (l.2962-3003): the capacities line says the KILL side is refused on the split
     pass only (R16K-1); the numbering line names `\tracingstats>1`'s ship_out report (R17SP-1) and
     prints its backslashes; `dstuck: LIMIT` is new (R17S-2), the class (i)/(ii) split trusted prose
     and the absurd box downstream of a call (R17S-1). Nine in all with stage 4a's and stage 4b's.
 - Version 18's additions (review 17, R17T-1, R17T-2, R17T-3, R17T-4, R17C-2, R17C-3; brief §1, §2, §3):
-  - **The fresh directory** (before stage 0 and stage 0, l.727-728, l.1684-1728, l.2636-2644, l.2646-2680;
+  - **The fresh directory** (before stage 0 and stage 0, l.1128-1129, l.2375-2419, l.3341-3349, l.3351-3385;
     R17T-1). The 28 sources hashed, the eight Coq sources copied into `$tmpd/fresh` and compared byte for
     byte, compiled there from it as the working directory, each `.vo` there, no link and newer than
     `$tmpd/start` (sub-second times), its sha256 printed; the fresh and PS directories then hold exactly
     the sources and their compiled forms (micromega's cache allowed) [M: rows Cdabs, aCdabs, gCdabs,
     aRedirRel, aExtrRel, aSepExtr, aUnivRel, §7].
-  - **The listing** (l.1690-1715; R17T-1). Where git's prefix here is `docs/v27/spike/ai/ai0c/`, `git
+  - **The listing** (l.2381-2406; R17T-1). Where git's prefix here is `docs/v27/spike/ai/ai0c/`, `git
     ls-files -z` must be SRCLIST plus DOCLIST in both directions; elsewhere the directory's own files,
     recursive, dot files included [M: rows D, D3, gD3, aExtraFile, aMissingListed, gTrackedUnlisted,
     gUntrackedListed, §7]. Not: a link (R18D-1) or a working-tree edit (R18D-2), §5.
-  - **Every later stage loads the fresh directory** (l.2685-2688 coqchk from an empty directory, the
-    stage 3 and stage 4 files under `$tmpd`, l.3306-3326 Locate Library naming each AI0c library's
-    fresh `.vo` and each PS library's, l.3481-3533 the audit under `$tmpd/aud`; R17T-1).
-  - **The file-writing and load-path belt** (stage 1, l.2334-2339; R17T-1): Cd, Redirect, Extraction,
+  - **Every later stage loads the fresh directory** (l.3390-3393 coqchk from an empty directory, the
+    stage 3 and stage 4 files under `$tmpd`, l.4011-4031 Locate Library naming each AI0c library's
+    fresh `.vo` and each PS library's, l.4186-4238 the audit under `$tmpd/aud`; R17T-1).
+  - **The file-writing and load-path belt** (stage 1, l.3032-3037; R17T-1): Cd, Redirect, Extraction,
     Extract, Universes, LoadPath, ML, comments included [M: rows aCddot, aRedirAbs, aExtrAbs, aUnivAbs,
     aLoadPath, aMLPath, §7].
-  - **The end checks** (l.3547-3561; R17T-1): no file added to or removed from this directory, every
+  - **The end checks** (l.4252-4266; R17T-1): no file added to or removed from this directory, every
     source and fresh copy still its printed sha256.
-  - **The token check** (before the rc test, l.786-1396; R17C-3): every coqc call's first argument `-q`,
+  - **The token check** (before the rc test, l.1188-2077; R17C-3): every coqc call's first argument `-q`,
     coqchk only as `--version`, `-where` or `-silent`, no other Coq executable in code and no mention
     in a here-document; 20, 3 and 30 counted, floors 20 and 3 [M: row rcq, `v18/build/qcheck/probes.out`].
-  - **Coq's environment** (l.745-772; R17T-2): no `coq_environment.txt` beside coqc or coqchk, as
+  - **Coq's environment** (l.1146-1173; R17T-2): no `coq_environment.txt` beside coqc or coqchk, as
     invoked or resolved; COQCORELIB from `coqc -q -config` the switch's, printed;
     COQ_NATIVE_COMPILER_DEFAULT `no` [M: rows envtxt, envtxt_ctl, §7].
-  - **errcite's region** (stage 1, l.2453-2470; R17T-3): the start inside Resumable's declaration, the
+  - **errcite's region** (stage 1, l.3155-3172; R17T-3): the start inside Resumable's declaration, the
     region's first line and length printed [M: rows E, E_del, §7].
-  - **The full ids** (l.1471-1475, l.1895-1896, l.1925, l.1931-1933; R17T-4).
-  - **CapErr's body** (stage 0's caps.pl l.2089-2114, l.2174-2218; stage 3b l.3029-3060; R17C-2): one
+  - **The full ids** (l.2162-2166, l.2586-2587, l.2616, l.2622-2624; R17T-4).
+  - **CapErr's body** (stage 0's caps.pl l.2780-2805, l.2865-2909; stage 3b l.3734-3765; R17C-2): one
     `capm` Example per `cap_` line, 11, proved by one fixed tactic; a refused one named [M: capfmx,
     `v18/coq/plants/capfmx_capsv.out`, `v18/coq/fullplant/build-capfmx.out`, §7].
-  - **mutants.sh's `cqv`** (mutants.sh l.83-89; R17T-1): each AI0c.v compile a later step loads must
+  - **mutants.sh's `cqv`** (mutants.sh l.107-113; R17T-1): each AI0c.v compile a later step loads must
     write `./AI0c.vo`.
 
 - Version 19's additions (review 18, R18T-1, R18T-2 = R18C-1, R18C-3, R18C-4, R18C-5, R18C-7, R18K-1, R18P-3; the
   design checks of version 19's parts 1 and 2, B R19D-1, B R19D-2, C R19D-1; brief §0-§3), in the order they run:
-  - **Git asked about this tree only** (before stage 0, l.581-612): the variables that send git to another
+  - **Git asked about this tree only** (before stage 0, l.840-871): the variables that send git to another
     repository, index or object store, or substitute objects, unset (and, version 19 said, config's, which
     GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM and GIT_CONFIG_NOSYSTEM were not: R19T-3, version 20's block below);
     `GIT_NO_REPLACE_OBJECTS=1` [M: row greplace, §7].
-  - **The token check reads words as zsh joins them** (version 19; version 20's refusal of every non-literal command word below: R19C-1) (before the rc test, l.800-833, l.907-1393): version
+  - **The token check reads words as zsh joins them** (version 19; version 20's refusal of every non-literal command word below: R19C-1) (before the rc test, l.1202-1235, l.1312-2074): version
     18's rules, version 18 part 3's verified, and (part 1) `$'...'`, `$[ ]`, a continuation inside a word, a name
     spelled through quotes or a backslash, a quoted string beginning with a name, (part 3) a pattern or brace word in
     command position that could name a Coq executable and a quoted word whose joined value holds a command line
     naming one; 20, 3 and 31 counted [M: rows qplant ... qshc, tg_*; `v19/audit/qc/probes.new.out`, §7].
-  - **Which commit** (l.1478-1503): checkout mode where git's prefix here is `docs/v27/spike/ai/ai0c/` (the commit
+  - **Which commit** (l.2169-2194): checkout mode where git's prefix here is `docs/v27/spike/ai/ai0c/` (the commit
     HEAD); given mode with AI0C_GIT_DIR (an absolute directory) and AI0C_REV (a full 40-hex id that resolves to
     itself); none mode with neither; either set in a checkout FAILS [M: rows envcheckout, badrev, §7].
-  - **No symbolic link** (l.1666-1683), before any file is read: the build root, every listed path and every directory
+  - **No symbolic link** (l.2357-2374), before any file is read: the build root, every listed path and every directory
     on it, h2/coq's two directories and three files, and anything under this directory or under h2/coq [M: rows sym,
     symcopy, gsym, gsymclone, symdir, symh2, §7].
-  - **The listing** (l.1692-1715): in checkout mode HEAD's tree, not the index (version 19 read `git ls-tree -r -z
+  - **The listing** (l.2383-2406): in checkout mode HEAD's tree, not the index (version 19 read `git ls-tree -r -z
     --name-only`; version 20 reads perl's walk).
-  - **The h2 hash loop** (l.1729-1741; R18P-3): each hash line appended inside the loop, so a FAIL line reaches the log
+  - **The h2 hash loop** (l.2420-2432; R18P-3): each hash line appended inside the loop, so a FAIL line reaches the log
     [M: rows h2absent, h2absent1, §7].
-  - **The manifest** (l.1742-1818): manifest.pl (O_NOFOLLOW; mode, blob id, sha256 of the bytes compiled), 32 entries
-    printed with their digest; **its comparison** (l.1847-1860) with the commit's tree in checkout and given modes
+  - **The manifest** (l.2433-2509): manifest.pl (O_NOFOLLOW; mode, blob id, sha256 of the bytes compiled), 32 entries
+    printed with their digest; **its comparison** (l.2538-2551) with the commit's tree in checkout and given modes
     (every entry the tree's, mode 100644 or 100755, every tracked path an entry, version 19's `git ls-tree -r --full-tree`'s
-    text, version 20's perl walk, hashed to the digest), else an EXCEPT naming the digest and the command; **check-attr** (l.1861-1877): no attribute
+    text, version 20's perl walk, hashed to the digest), else an EXCEPT naming the digest and the command; **check-attr** (l.2552-2568): no attribute
     on any file the build reads [M: rows gsub, gsubcomment, gident, geol, gdirty, gstaged, greplace, ghard, wrongrev,
     gcase, gattr, gsubbuildclone, gsubcommentclone, §7].
-  - **Provenance through AI0C_GIT_DIR** (l.1878-1918, l.1927-1952): H2REV's blobs by `git cat-file blob`, h2/coq's tree by
+  - **Provenance through AI0C_GIT_DIR** (l.2569-2609, l.2618-2643): H2REV's blobs by `git cat-file blob`, h2/coq's tree by
     `git diff` (checkout) or `git diff-tree` (given) in version 19, by the tie in version 20 (below); the excerpt compared with OREV's text before anything runs it
     (part 3, B R19D-1) [M: rows xswap, xswapreader, xplain, §7].
-  - **The tree's programs** (l.1819-1846; part 3, B R19D-1): treerun, each in a process group of its own, the build
-    failing if a member outlives it; bytesok after them (l.2308-2313), every source, fresh copy and manifest entry
+  - **The tree's programs** (l.2510-2537; part 3, B R19D-1): treerun, each in a process group of its own, the build
+    failing if a member outlives it; bytesok after them (l.3004-3009), every source, fresh copy and manifest entry
     again [M: rows xdaemon, xswapnone, §7].
-  - **Stage 1 runs before stage 0's first coqc** (l.2314-2574), and the same source-text checks over h2/coq's three
-    PS copies (l.2575-2626; R18C-4); stage 0's compiles follow (l.2628-2680), each fresh copy hashed before and after
+  - **Stage 1 runs before stage 0's first coqc** (l.3010-3276), and the same source-text checks over h2/coq's three
+    PS copies (l.3277-3331; R18C-4); stage 0's compiles follow (l.3333-3385), each fresh copy hashed before and after
     its compile against its manifest entry (cpok; part 3) [M: rows puabs, cdabs, h2puabs, h2cdabs, the sink empty;
     version 18's belted rows now refused at the belt, §7].
-  - **CapErr on every axis** (stage 0's caps.pl l.2120-2230, stage 3b l.3029-3060; R18C-7, R18K-1, C R19D-1): capm over
+  - **CapErr on every axis** (stage 0's caps.pl l.2811-2921, stage 3b l.3734-3765; R18C-7, R18K-1, C R19D-1): capm over
     the prefix, the new-line character, the tail, the context and the line, one capr Example for the room form, a capn
     Example per `out` line, each form counted [M: the Coq plants' CapsV.v refusals, §1.7, §7].
-  - **The end** (l.3547-3561): the manifest computed again, unchanged.
+  - **The end** (l.4252-4266): the manifest computed again, unchanged.
 
 - Version 20's additions (review 19, R19T-1, R19T-2, R19T-3, R19C-1; the design check of version 20's part 1, B
   R20D-1..6; brief §0-§3), in the order they run; where a version 19 bullet above names a git command version 20 no
   longer runs, this block is this commit's build.sh:
-  - **The first line and the startup belts** (l.1, l.378-497; R19T-2, B R20D-4): `#!/bin/zsh -f`; a zsh that read its
+  - **The first line and the startup belts** (l.1, l.476-752; R19T-2, B R20D-4): `#!/bin/zsh -f`; a zsh that read its
     startup files (rcs set), a function or alias but zsh's two defaults, a disabled builtin, reserved word, alias,
     function or pattern character: FAIL. Belts: a startup file that ran can switch them off, and `zsh build.sh` is
     outside the threat model [M: rows zdot-zsh, cfggiven, `fix/zd/`, §7].
-  - **The environment, a closed list** (l.498-552): the build re-executes itself under `/usr/bin/env -i` with PATH,
+  - **The environment, a closed list** (l.753-811): the build re-executes itself under `/usr/bin/env -i` with PATH,
     TMPDIR, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, passed as zsh's NAME=VALUE arguments and exported (B R20D-3),
     and requires its environment to hold those and what zsh sets itself, HOME the password database's [M: rows
     envperl19 (a contrast), cfgco, cfggiven, §7].
-  - **Git's environment** (l.581-613; R19T-3): GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null,
+  - **Git's environment** (l.840-872; R19T-3): GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null,
     GIT_NO_REPLACE_OBJECTS=1, GIT_NO_LAZY_FETCH=1, GIT_PAGER=cat; every git command run as gq, `-c core.fsmonitor=false`;
     the commands run and the config keys that can steer each, listed; no ls-files, diff, diff-tree or show [M: rows
     gcfgfsmon, gcfgtextconv, gcfgfilter, gcfgquote, gcfglazy, cfgcontrast, §7].
-  - **The trusted lines** (l.619-714; B R20D-5): zsh, /etc/zshenv, /usr/bin/env, the OS and the build directory's file
+  - **The trusted lines** (l.878-1102; B R20D-5): zsh, /etc/zshenv, /usr/bin/env, the OS and the build directory's file
     system, perl and Digest::SHA, python3 and git, each the file PATH finds, resolved, with its sha256, perl's and
     python3's own paths that same file; git's SHA-1 line (`SHA-1: SHA1_DC`, else a LIMIT line) [M: `fix/pathx/`, §7].
-  - **The token check** (l.834-878, l.907-1392; R19C-1, B R20D-3): every word in command position a literal, the
+  - **The token check** (l.1236-1280, l.1312-2073; R19C-1, B R20D-3): every word in command position a literal, the
     allow-list empty; the tables of functions, aliases, commands and builtins and the commands that rebind words or
     run strings refused; command position read after redirections, `name() ` and the runners' options; `env -S`,
     `env -P`, the parameter flag e and glob qualifiers e and + refused; the log prints the allow-list, the non-literal
-    and literal command words' counts and N 20 3 31 (l.1393-1452) [M: row qhole, the probe sets, §7].
-  - **The tool line** (l.1403-1406): every program PATH finds for a literal command word of build.sh and
+    and literal command words' counts and N 20 3 31 (l.2074-2143) [M: row qhole, the probe sets, §7].
+  - **The tool line** (l.2094-2096): every program PATH finds for a literal command word of build.sh and
     mutants/mutants.sh, and rm, each with its resolved path and sha256.
-  - **THE TIE** (walk.pl l.1508-1620, tiewalk and tiecross l.1622-1649; R19T-1, B R20D-1, B R20D-2): for REV, every
+  - **THE TIE** (walk.pl l.2199-2311, tiewalk and tiecross l.2313-2340; R19T-1, B R20D-1, B R20D-2): for REV, every
     object from the commit down to all of ai0c and h2/coq's three files re-hashed in perl, the trees walked by perl,
     a tree entry name holding a control character refused; `git ls-tree -r -z` must print the walk, `git hash-object
     --no-filters --literally` must agree on every object (belts); the objects verified printed [M: rows gforge,
     gforgeco, gforgedeep, gforgecommit, gforgeroot, gnlname, F2, gforgeX, §7].
-  - **The manifest against the walk** (l.1847-1860): every entry the walk's (a regular file, the same mode and blob
+  - **The manifest against the walk** (l.2538-2551): every entry the walk's (a regular file, the same mode and blob
     id), every path the walk holds under ai0c an entry, the walk's records hashing to the digest; in none mode an
     EXCEPT naming the digest and `zsh -f reader.zsh digest` [M: rows gforgeblob, gD, gsub, gsubcomment, §7].
-  - **H2REV's and OREV's ties** (l.1878-1918, l.1919-1937): H2REV's three blobs re-hashed and h2.sha256 their
-    sha256, REV's h2/coq the same tree object as H2REV's (treeat, l.1886-1893, the exact path); OREV's `_oracle.py`
+  - **H2REV's and OREV's ties** (l.2569-2609, l.2610-2628): H2REV's three blobs re-hashed and h2.sha256 their
+    sha256, REV's h2/coq the same tree object as H2REV's (treeat, l.2577-2584, the exact path); OREV's `_oracle.py`
     re-hashed, the excerpt extracted from it (gen_loop_table.py `--extract REV OUT SRC`, no git) and compared before
     anything runs it [M: rows gforgeh2, gforgeblobh2, gforgeorev, gnlh2, xswap, §7].
 
 - Version 21's additions (review 20, R20T-1, R20T-2, R20T-3 = R20C-3, R20T-4, R20C-1, R20C-4; the design check of version
   21's part 1, B R21D-1..8; brief §0.1, §0.2, §1), in the order they run (this commit's build.sh, the code-final X's):
-  - **module_path before the first module** (l.486-488): every element absolute before zsh loads zsh/parameter (zsh
+  - **module_path before the first module** (l.742-744): every element absolute before zsh loads zsh/parameter (zsh
     takes no module_path from the environment [M]) [K03].
-  - **Every lookup path absolute, before any program PATH finds runs** (l.528-557; R20T-1, B R21D-8): PATH, fpath and
+  - **Every lookup path absolute, before any program PATH finds runs** (l.783-816; R20T-1, B R21D-8): PATH, fpath and
     module_path (an empty element, "." or a relative one: FAIL), cdpath emptied, PDFTEX_WEB an absolute path
-    (l.547-550), HOME the password database's and absolute (l.551-552), PATH again after the switch's bin/ is prepended
-    (l.556-557) [M: rows relpath, relempty_mid, relempty_lead, relempty_trail, reldot, webrel, homeenv, §7] [K03, K04].
-  - **The lookup line** (l.623): PATH's element count, fpath, module_path, zsh's loaded modules, cdpath's old value.
-  - **tsum and tchk** (l.630-662; B R21D-6): every program printed with the file it resolves to, its sha256 and, for a
+    (l.802-805), HOME the password database's and absolute (l.810-811), PATH again after the switch's bin/ is prepended
+    (l.815-816) [M: rows relpath, relempty_mid, relempty_lead, relempty_trail, reldot, webrel, homeenv, §7] [K03, K04].
+  - **The lookup line** (l.882): PATH's element count, fpath, module_path, zsh's loaded modules, cdpath's old value.
+  - **tsum and tchk** (l.630-662 at `67f8bdf6` (replaced in version 22 by the pin stage, l.883-1051, below); B R21D-6): every program printed with the file it resolves to, its sha256 and, for a
     script, its #! line and interpreter (an absolute path); each a Mach-O executable or a #! script whose interpreter
     is one, refused outside any command substitution [K03, K05].
-  - **python3's invocation path and installation, perl not relocatable** (l.667-713; B R21D-1, B R21D-2): python3 as
+  - **python3's invocation path and installation, perl not relocatable** (l.1052-1101; B R21D-1, B R21D-2): python3 as
     PATH finds it in the directory of the file it resolves to, no pyvenv.cfg there or in its parent, before any python3
     runs; its prefixes and every sys.path element its installation's; every python3 `-I -S`; perl's
     `$Config{userelocatableinc}` unset; perl's @INC (absolute, no code reference), python3 -I -S's sys.path and git's
-    exec-path absolute, printed (l.691-713) [M: rows pyvenv, pyvenvcopy, pylink, relenv, §7] [K03, K05].
-  - **The temporary directory** (l.717-726; R20T-4): mktemp -d's, printed (`tmp:`), an absolute path to a directory,
+    exec-path absolute, printed (l.1079-1101) [M: rows pyvenv, pyvenvcopy, pylink, relenv, §7] [K03, K05].
+  - **The temporary directory** (l.1105-1126; R20T-4): mktemp -d's, printed (`tmp:`), an absolute path to a directory,
     not a link; no TMPDIR kept [K03].
-  - **findlib.conf** (l.773-785): its path and destdir elements absolute, printed with its sha256; no findlib.conf.d;
+  - **findlib.conf** (l.1174-1187): its path and destdir elements absolute, printed with its sha256; no findlib.conf.d;
     OCAMLPATH and OCAMLFIND_CONF unset [M: row relenv, §7] [K03].
-  - **The token check** (l.879-1392; R20C-1, B R21D-3..5): every name test ignores case; a Coq name spelled through a
+  - **The token check** (l.1281-2073; R20C-1, B R21D-3..5): every name test ignores case; a Coq name spelled through a
     backslash or an inner quote anywhere in code; a trap's string not one of the two EXIT traps'; a quoted string
     holding a substitution's text, `${~`, `$~`, `let`; a non-ASCII byte; `command -p`; a relative command word holding /
     outside the top level; a second top-level cd: FAIL; it prints the F lines (the functions the scripts define) [M: rows
     qcase, qarith21, kelvin, cmdp, relsub, the 526 probes, §7] [K07].
-  - **The tool line** (l.1403-1406): tchk on every program [K05].
-  - **The command word by file** (l.1407-1444; R20C-1, B R21D-4, B R21D-5): every literal command word and rm resolved
+  - **The tool line** (l.2094-2096): tchk on every program [K05].
+  - **The command word by file** (l.2098-2135; R20C-1, B R21D-4, B R21D-5): every literal command word and rm resolved
     by `whence -p` and compared by device, inode and sha256 with the switch's Coq executables, only coqc and coqchk
     under their own names; a word that is no builtin, reserved word or function and has no file: FAIL; the `command
     words:` line [M: rows qcaseL2, qlink, nofile, §7] [K08].
-  - **The mode checks** (l.1489-1500; a row of their own since version 21, R20T-3): AI0C_GIT_DIR or AI0C_REV set in a
+  - **The mode checks** (l.2180-2191; a row of their own since version 21, R20T-3): AI0C_GIT_DIR or AI0C_REV set in a
     checkout, AI0C_GIT_DIR not a directory's absolute path, AI0C_REV not a full 40-hex id, no such commit [M: rows
     modeco, modedir, modehex, modenone, §7] [K10].
-  - **The listing check** (l.1713; a row of its own since version 21, R20T-3 = R20C-3): this directory's files exactly
+  - **The listing check** (l.2404; a row of its own since version 21, R20T-3 = R20C-3): this directory's files exactly
     SRCLIST's and DOCLIST's [M: rows D, D3, gD3, §7] [K13].
   - **pdftex.web's path** (l.1971-1977; B R21D-8): printed with how it was given, a regular file, not a link [M: row
     weblink, §7] [K03].
-  - **The check table** (l.237-368): every FAIL site of the code mapped to one of its 22 ids by the fix part's
+  - **The check table** (l.259-433): every FAIL site of the code mapped to one of its 22 ids by the fix part's
     `failsitesfix.py`, 0 differences (§5).
+- Version 22's additions (review 21, R21T-1..6, R21C-1, R21C-2; the design check of version 22's part 1, B R22D-1, B
+  R22D-2; brief §0 rules 1-3, §1), in the order they run (this commit's build.sh, the code-final X's); where a version 21
+  bullet above names tsum or tchk, which version 22's pin stage replaced, or `hpw=$(perl ...)`, this block is this
+  commit's build.sh:
+  - **HOME by zsh, not perl** (l.806-811; R21T-1): `hpw=~$USERNAME`, zsh's tilde expansion of the password database's
+    name, so no program runs before the pin stage but /usr/bin/env and /bin/zsh, by their absolute paths [K04].
+  - **The pin stage** (l.883-1051; R21T-1, R21T-2, R21T-3, B R22D-1, B R22D-2): zsh/stat and zsh/mapfile loaded in their
+    fixed forms (l.931-932); the pinned word list PINW (l.933), every name of it found by a fresh search of PATH and by
+    `whence -p`, which must agree, its resolved file stat-ed by zstat and hashed by /sbin/sha256 (the OS's, by its absolute
+    path), with /bin/zsh, /usr/bin/env and /sbin/sha256; each a Mach-O executable that is no launcher (no #! script, no
+    file naming /usr/lib/libxcselect.dylib: pinone, l.963-982); coqc's and coqchk's directory the switch's bin/ by device
+    and inode (l.994-1000); every pin line printed (l.1005-1006) before the first program that is not a builtin runs; zsh's
+    command table pinned (l.1008), PATH and path read-only (l.1009-1012); every PATH directory listed (psnap); pinchk,
+    every name, pinned file and PATH directory checked again (l.1036-1051) [M: rows selfdel, selfdelw, selfrep, selfrepw,
+    prepre, xshim, §7] [K23, K26].
+  - **python3's installation directory** (l.1052-1101; R21T-2): python3 run by its pinned file, its prefix a string its own
+    bytes hold (l.1063), no pyvenv.cfg; perl's and python3's self-reports belts, printed "(its own report)" (l.1095-1096)
+    [M: rows pyhard, pycopy, machowrap, §7] [K05, K24].
+  - **The build's own temporary files** (l.1105-1126; R21T-4, R21T-5): mktemp -d's directory, TMPPREFIX=$tmpd/zsh and read
+    only (l.1122-1123), the children's TMPDIR=$tmpd/tmp (l.1125), printed by the `tmp:` line [M: rows tmpprefix,
+    tmpprefix_zsh, csdp, census, §7] [K25].
+  - **The token check closed relative to the derived table** (qcheck.pl, l.1313-2072; R21C-2, B R22D-2): the derived
+    sets (l.1394-1401: every builtin, the 21 allowed, the 123 protected names), the CREATE and EVALUATE refusals and every
+    literal $ outside external programs' arguments, [[ ]], here-document bodies and the EXIT traps (part 1's block), the
+    builtins' forms (l.1797-1851), brace character ranges, for variables and the protected names (l.1995-2045); a
+    here-document, here-string or =( ) before the TMPPREFIX assignment refused [M: the 641 probes, rows qprintf, qbrace,
+    qcmdtab, §5, §7] [K07].
+  - **The tool lines against the pinned word list** (l.2079-2096; rule 1): the token check's command words must be PINW,
+    each tool line the pinned file, pinchk at the tool lines [K23].
+  - **The psatz belts** (l.3053-3056, l.3308; R21T-5): no source uses micromega's psatz, which runs csdpcert and csdp [K19];
+    its cache files refused by the fresh-directory check [K17].
+  - **mutants.sh given the pinned table** (l.4250; mutants/mutants.sh l.62-104): its nine names checked against build.sh's
+    pinned files and zsh's command table pinned to them; no PATH prepend [K23].
+  - **The end re-check** (l.4267-4271): pinchk at the end, the `pin: at the end` line [K23].
+  - **The check table** (l.259-466): every FAIL site and every refusal of the token check (302 sites) mapped to one of its
+    26 ids and each row's text holding its checks' phrases, by the fix part's `failsites22fix.py`, 0 differences (§5).
+
 **Where the plants ran.** The plants and the discrimination chains ran in part 3, on fresh
 copies of its candidate `dbd5f468` (tree `5071ec61`, `b6dd479a`'s but NOTE.md); part 3's three
 builds of that candidate (`build-worktree-dbd5f468.out`, `build-fresh-archive-dbd5f468.out`,

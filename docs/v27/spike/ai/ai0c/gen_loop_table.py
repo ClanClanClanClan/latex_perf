@@ -40,6 +40,11 @@ Version 22 (brief §0, rule 1; review 21, R21T-1, R21T-2): build.sh runs this fi
 stat-ed, hashed and printed before any program ran (its pin line), by that file's own path, whose prefix must be
 the one python3's bytes hold (so the standard library python3's startup reads is the installation's, not a
 hard link's or a copy's directory's); and the census (build.sh's lookup row L19) logged no program this file runs.
+
+Version 23 (brief §0, rules 1 and 2; review 22, R22T-3, VCSDP-1): what this file prints (its last line, an excerpt's error)
+reaches build.sh's log through build.sh's escape filter, which writes every control byte as \\xHH, so no byte of the
+excerpt or of an argument reaches the log raw; and it runs with PATH one empty directory, /private/var/empty (it runs no
+program, and none could be found by name: build.sh's sandbox census, L19).
 """
 import sys
 

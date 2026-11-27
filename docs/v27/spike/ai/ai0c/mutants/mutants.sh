@@ -68,10 +68,18 @@
 # refuses a pinned file or a PATH directory changed while this file ran. This file no longer prepends the switch's bin/ to
 # PATH (version 21 did, a second PATH assignment): build.sh's PATH holds it first. zsh's here-document files are under its
 # mktemp -d directory (TMPPREFIX), though this file writes none.
+# Version 23 (brief §0 rules 1 and 2; review 22's verification, VCSDP-1 LOW): build.sh runs this file with PATH ONE EMPTY DIRECTORY,
+# /private/var/empty (rule 2: a failed exec, or a child's lookup by name, finds no program), so this file no longer searches PATH
+# for its nine names: each runs by the file build.sh's table ($3) names, which must be an absolute path to a regular executable
+# file, printable ASCII (rule 1), and PATH here must be that one empty directory (a belt: this file is build code, run by build.sh
+# alone). Its lines reach the log through build.sh's escape filter (rule 1).
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
-for lk in "path" "fpath" "module_path"; do
-  for e in "${(@P)lk}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: $lk holds the element '$e', not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
-done
+# version 23 (rule 3, READS-BY-NAME; review 22's verification, R22V-1 LOW): zsh sets $_ to the last argument of the last command, an
+# external program's literal $ among them, and arithmetic reads _ by name wherever a value names it (u=_; (( z = u ))): unset, _
+# loses its special meaning and stays unset [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh], before the first program runs
+unset _
+# version 23 (rule 3): each lookup path named literally (no (P), which the token check refuses)
+for e in "${path[@]}" "${fpath[@]}" "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: an element of PATH, fpath or module_path is not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
 cdpath=()
 set -u
 here=${0:a:h}
@@ -88,12 +96,13 @@ cd $here/..
 [[ $HOME == /* ]] || { echo "FAIL: mutants.sh: HOME is not an absolute path"; exit 1; }
 typeset -A pin
 for l in ${(f)"$(<$PINS)"}; do pin[${l%% *}]=${l#* }; done
+[[ ${(j: :)path} == /private/var/empty ]] \
+  || { echo "FAIL: mutants.sh: PATH is not build.sh's one empty directory /private/var/empty (version 23, rule 2: run it from build.sh)"; exit 1; }
 mh=()
 for w in "coqc" cp cut grep mkdir mktemp perl rm sed; do
-  r=${pin[$w]:-}; f=
-  for d in $path; do [[ -f $d/$w && -x $d/$w ]] && { f=$d/$w; break; }; done
-  [[ $r == /* && -n $f && ${f:A} == $r ]] \
-    || { echo "FAIL: mutants.sh: a fresh search of PATH finds ${f:-no file} for $w here, not build.sh's pinned ${r:-(none)}"; exit 1; }
+  r=${pin[$w]:-}
+  [[ $r == /* && $r != *[^\ -~]* && -f $r && -x $r ]] \
+    || { echo "FAIL: mutants.sh: build.sh's table names no absolute, printable-ASCII path to an executable file for $w"; exit 1; }
   mh+=("$w=$r")
 done
 hash -- "${mh[@]}"
@@ -101,7 +110,7 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
 [[ $tmp == /* && -d $tmp && ! -L $tmp ]] || { echo "FAIL: mutants.sh: mktemp -d's directory $tmp is not an absolute path to a directory (not a link)"; exit 1; }
 TMPPREFIX=$tmp/zsh
-echo "ok mutants.sh: its ${#mh} programs are build.sh's pinned files (a fresh search of PATH here finds each), run by those files (zsh's table)"
+echo "ok mutants.sh: its ${#mh} programs are build.sh's pinned files, run by those files (zsh's table), with PATH build.sh's one empty directory"
 fail=0
 cq() { coqc -q -Q $PSD PS -Q $PWD AI0c "$@"; }
 cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile wrote ./AI0c.vo

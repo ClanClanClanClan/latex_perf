@@ -1,8 +1,8 @@
 #!/bin/zsh -f
 # Build AI-0c part 1 with the spike's pinned Coq (8.18.0, opam switch l0-testing) against
 # (Run it as ./build.sh or zsh -f ./build.sh. What ALL OK certifies, and under which threat model: the version 20,
-# version 21 and version 22 blocks (their fix parts included: version 22's fix part, the design checks of its parts 1 and
-# 2) at the end of this header; the earlier versions' blocks are their history.)
+# version 21, version 22 and version 23 blocks (their fix parts included: version 22's fix part, the design checks of its parts
+# 1 and 2) at the end of this header; the earlier versions' blocks are their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -221,13 +221,18 @@
 #     python3; mutants.sh pins its names from build.sh's table), and is resolved, stat-ed and hashed again at the tool lines
 #     and at the end, with every PATH directory listed again. So THE PROGRAM PRINTED IS THE PROGRAM RUN in this sense, which
 #     the code makes true: every command word of build.sh and mutants.sh ran the file a pin line prints, unless that file
-#     changed or went before a re-check, which then fails (zsh runs the next PATH match for a hashed file that is gone, and
-#     the re-check refuses it); a program the build runs is the build's own process, and what it does while it runs is
+#     changed or went before a re-check, which then fails (version 22 said: "zsh runs the next PATH match for a hashed file
+#     that is gone, and the re-check refuses it"; version 23, review 22's verification, VCSDP-1 LOW: zsh runs the next PATH
+#     match whenever the EXEC of the hashed file FAILS, the file gone or its exec refused, as any Seatbelt sandbox refuses a
+#     setuid file's, and a ps placed later on PATH ran unprinted while every re-check passed; so, rule 2, PATH is one empty
+#     directory after the pin lines, and a failed exec finds no other program and fails [M: ~/.cache/lp-ai0c/v23/build/exp/
+#     fallback/results.txt]; a sandboxed run changes the run, a census's included); a program the build runs is the build's own process, and what it does while it runs is
 #     refused only where it changes a pinned file, a PATH directory, a source, a fresh copy or the manifest (review 21's
 #     selfdel: its daemon's write into coqc's open Proofs.v is refused because the planted perl, printed with its own
 #     sha256, unlinked itself, a change the next re-check refuses); a CHILD program's own lookups by name (coqc's psatz
 #     running csdpcert, then csdp through /bin/sh) are not this claim's: they are the lookup inventory's, measured by the
-#     census (L19). Version 21's sentence, "the program printed is the program run because every PATH element is
+#     census (L19); version 23 (rule 2): every child inherits PATH, one empty directory, so a child's lookup by name finds
+#     nothing (L19). Version 21's sentence, "the program printed is the program run because every PATH element is
 #     absolute", was false across time (R21T-1: the lookup that ran perl was not the lookup that printed it). Nothing
 #     compares the printed sha256s: the printed programs ARE the reader's installation, and the reader compares the pin,
 #     trusted and tool lines with it. perl's and python3's reports of the file they run from (version 20, fix part: the
@@ -268,7 +273,9 @@
 # must hold the check's phrase, so a site is mapped to a row that names it, or the checker prints a difference; settings
 # with no FAIL site of their own: K16 and K25 (its output, 0 differences: ~/.cache/lp-ai0c/v22/build/failsites22.txt); version
 # 22, fix part: ~/.cache/lp-ai0c/v22/fix/build/failsites22fix.py, part 1's with the checks of K26 and of the token check's
-# new refusals (its output, 0 differences: ~/.cache/lp-ai0c/v22/fix/build/failsites22fix.txt):
+# new refusals (its output, 0 differences: ~/.cache/lp-ai0c/v22/fix/build/failsites22fix.txt); version 23: ~/.cache/lp-ai0c/v23/
+# build/failsites23.py, the fix part's with rules 1-3's checks (K27-K30, K19's and K26's new refusals, K07's READS-BY-NAME ones;
+# its output, 0 differences: ~/.cache/lp-ai0c/v23/build/failsites23.txt):
 #   [K01] env -i (the build re-executes itself with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, version 21: no
 #     TMPDIR; zsh sets HOME from the password database): every environment variable, a program-steering one of any name
 #     included (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
@@ -300,7 +307,14 @@
 #   [K04] HOME the password database's, an absolute path (a belt: env -i passes no HOME and zsh sets it from that
 #     database) [version 21, fix part: homeenv, build.sh run with --env-clean under an environment whose HOME is
 #     another directory (zsh keeps a HOME it is given), refused here];
-#   [K05] (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and
+#   [K05] (version 23, review 22's R22C-3, R22VT-2 LOW: the text below, which said a pyvenv.cfg beside PATH's python3 link is
+#     refused, is version 21's: since version 22 every python3 runs by its resolved file, so pyvenv and pylink are ACCEPTED and
+#     HARMLESS, a copy or a hard link elsewhere is refused by K24 [pyvenvcopy, pyvenvpar, pyhard, pycopy], and since version 23
+#     no child can find python3 by name (rule 2, L19); the discriminating row is review 22's pyvenvhome, a pyvenv.cfg whose home
+#     names an attacker's standard library with the os.py landmark, which a PATH search of python3 honours even under -I -S
+#     [M: ~/.cache/lp-ai0c/review22/verify/text/exp/pyargv0] and which every python3 here, run by its resolved file, ignores:
+#     ~/.cache/lp-ai0c/review22/verify/text/plants/pyvenvhome/; version 21's pyvenv row's .pth sink, which -S never runs, told
+#     nothing) (version 20, fix part: the design check's R20D-5) PATH finds perl, python3 and git, and perl's $^X and
 #     python3's sys.executable are the file PATH finds (the same device and inode): a PATH wrapper that runs the real
 #     perl or python3, which the programs' own reports named while PATH ran the wrapper [~/.cache/lp-ai0c/v20/fix/pathx/:
 #     a wrapper perl and a wrapper python3 refused, a symbolic link to perl accepted]; version 21, fix part (the design
@@ -356,7 +370,24 @@
 #     end, a PATH directory having changed during its run), and qcmdtab0424, qcmdtab22's line on 0424fd23, ended ALL OK
 #     EXCEPT with the rc file read; the probe sets, 641 probes (every earlier one, the
 #     design check's 4 and 24, this part's 32): no HOLE but t06, the class the check does not see (below), where
-#     0424fd23's check has 24: ~/.cache/lp-ai0c/v22/fix/build/qc/all.fix.out, all.head641.out];
+#     0424fd23's check has 24: ~/.cache/lp-ai0c/v22/fix/build/qc/all.fix.out, all.head641.out]; version 23 (rule 3; review 22,
+#     R22C-1, R22V-1, R22V-2 LOW: (P), a bare _ in arithmetic and ${a:^WORDCHARS} each read a refused parameter by name, and a
+#     coqc without -q ran past version 22's check: qwordchars and qunder, reproduced on 324534c2, ALL OK EXCEPT with the rc file
+#     read, ~/.cache/lp-ai0c/v23/build/plants/): the READS-BY-NAME class, derived (the table below): the parameter flag P is
+#     refused; an arithmetic operand's bare identifiers ((( )), $(( )), for (( )), a subscript that is no associative array's,
+#     ${x:o:l}, the l, r and I flags' and the n and b subscript flags' expressions, the F modifier's, [[ ]]'s -eq -ne -lt -gt -le
+#     -ge and -t, exit, return, shift, break, continue and repeat) must be names the file assigns, outside the refused parameters
+#     (%SPECIAL, _, the text tables) and %PROT; an associative array's key may not name a refused one (a belt); :^ :^^ :* :| take
+#     a literal name the file assigns, outside them; ~name may not name one, and ~$... is build.sh's ~$USERNAME alone; no
+#     assignment to a parameter zsh sets (SECONDS, RANDOM, ... are integers, whose value zsh evaluates), nor a {name}> descriptor naming
+#     one; a glob qualifier's subscript is refused; and `unset _` at each
+#     file's top level before its first external program, since a value composed here can name _ and arithmetic then reads $_,
+#     an external program's last argument (u=_, then grep's literal $, then (( z = u )): k01b; the brief's arithmetic rule alone
+#     leaves 6 such HOLEs, ~/.cache/lp-ai0c/v23/build/qc/all.nounset.out) [qwordchars, qunder: refused at the token check, the
+#     sinks empty; the probe sets, 731 probes (every earlier one, 641, review 22's closure's c01-c10 and its verification's
+#     d01-h05, version 23's 38): no HOLE, where 324534c2's check has 42: ~/.cache/lp-ai0c/v23/build/qc/all.p2.out, all.head.out];
+#     and the fixed forms rules 1 and 2 add: PATH=/private/var/empty after build.sh's PATH assignment and before its hash line,
+#     and bps=("${pipestatus[@]}") after the escape filter's pipeline (pipestatus, integers);
 #   [K08] (version 21, brief §0.2; review 20, R20C-1 LOW) every literal command word judged by the file a path search
 #     finds for it, by device and inode and by sha256, against the switch's Coq executables: a Coq executable run under
 #     another name (case folding, a hard or symbolic link, a copy) [qcaseL2: qcase with the token check's case-folded
@@ -416,7 +447,12 @@
 #     directory's parent; the other checks of this row: R, no row of their own; version 22 (rule 2): a psatz compile's
 #     .csdp.cache and trace files [M: ~/.cache/lp-ai0c/v22/build/exp/tmpdir/w/]];
 #   [K18] treerun's process groups: a tree program's daemon [xdaemon];
-#   [K19] the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs];
+#   [K19] the source belts before stage 0: a file-writing or load-path command in a source [puabs, cdabs, h2puabs]; version 23
+#     (review 22, R22T-1, R22C-2 LOW): also micromega's ML tactics xsos_*, wsos_*, xpsatz* and wpsatz* and Ltac2's Ltac1.ref
+#     (xsos: reproduced on 324534c2, ALL OK with an adversary's csdp run and never printed, ~/.cache/lp-ai0c/v23/build/plants/
+#     xsos/build324.out; on this tree refused at the pin stage, csdp on PATH (K30), and with no csdp at this belt, xsosnoadv), A
+#     BELT ONLY: a list of names cannot close the class, since Ltac2 builds a tactic's name from strings (review 22's
+#     verification, micro t7); the class is closed by rule 2 (K28, K30);
 #     version 22 (rule 2; review 21, R21T-5 LOW): micromega's psatz, which runs csdpcert and csdp, a program PATH finds,
 #     from TMPDIR [R: no source uses it; exp/tmpdir];
 #   [K20] the provenance checks (h2.sha256 the pin of the PS copies, h2.sha256 against H2REV's blobs, H2REV's h2/coq tree,
@@ -443,7 +479,9 @@
 #     perl's first call after the pin lines, where on 67f8bdf6 (prepre67) it ran before the log held a line; selfdel67:
 #     review 21's selfdel on 67f8bdf6, ALL OK with a forged Proofs.vo]; version 22, fix part: zsh/mapfile loaded (the
 #     launcher test, K26), and PATH and path read-only after the pinning, so no assignment changes them later whatever
-#     builds its name (K07 refuses each first);
+#     builds its name (K07 refuses each first); version 23 (rule 2): the fresh search and the listing are the START'S PATH's
+#     (opath), PATH itself being one empty directory after the pin lines (K28); mutants.sh takes its nine files from build.sh's
+#     table (absolute, printable, executable) and requires that empty PATH, with no search of its own;
 #   [K24] (version 22, rule 1; review 21, R21T-2 LOW) the installation's directory, where a program locates files from
 #     the directory it is run from: coqc's and coqchk's file in the switch's bin/ (by device and inode), python3's
 #     prefix, the directory above its bin/, a NUL-terminated string its own bytes hold, and no pyvenv.cfg there: a hard
@@ -463,7 +501,34 @@
 #     zsh itself (zsh/mapfile) and refused before any program runs [xshim22: git pinned as /usr/bin/git through a PATH
 #     directory in front, refused at the pin stage, before any pin line prints or any program runs; on 0424fd23 the design check's xshim2 ended ALL
 #     OK EXCEPT with that git pinned and run, and its probe showed the shim exec the program a crafted xcrun_db names;
-#     the reader likewise (~/.cache/lp-ai0c/v22/fix/build/rows/xshimreader/)].
+#     the reader likewise (~/.cache/lp-ai0c/v22/fix/build/rows/xshimreader/)]; version 23 (review 22, R22T-4 LOW: K26 passed a
+#     Python framework stub, a Mach-O launcher of the Python.app it names, refused only by K24's prefix test, its pin line saying
+#     "no launcher"): such a stub, a Mach-O file whose bytes hold both __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python
+#     (python.org's and Homebrew's bin/python3; conda's python3.13 holds the first alone [M: ~/.cache/lp-ai0c/v23/build/
+#     STATE.txt]), is a launcher too, refused before its pin line prints;
+#   [K27] (version 23, rule 1; review 22, R22T-3 LOW: a PATH element holding ESC[63D printed a planted perl's pin, trusted and
+#     tool lines so that a terminal showed /opt/local/bin/perl: ctl, reproduced on 324534c2, ALL OK, ~/.cache/lp-ai0c/v23/build/
+#     plants/ctl/build324.out) every value printed before the escape filter printable ASCII: every PATH, fpath and module_path
+#     element, AI0C_GIT_DIR, AI0C_REV, PDFTEX_WEB, HOME, PWD, USERNAME and this file's path refused before the first line is
+#     printed if it holds a byte outside 0x20-0x7e, and every pinned program's resolved file (a link's target) before its pin
+#     line [ctl, escal (the verifier's 120-column redraw, both elements and each alone): refused at the control byte, before
+#     any line, the sinks empty]; THE ESCAPE FILTER, a setting whose one FAIL site is the filter's own exit: every line after the
+#     pin lines passes through the pinned perl, which writes a control byte, 0x7f, a malformed UTF-8 byte, a C1, bidirectional
+#     or separator character and the backslash of a "\x" as \xHH [M: ~/.cache/lp-ai0c/v23/build/exp/filter/]; the print sites
+#     derived from this file, mutants/mutants.sh, the helpers and the reader, each before the filter on checked values or after
+#     it: ~/.cache/lp-ai0c/v23/build/prints/ (0 raw sites);
+#   [K28] (version 23, rule 2; review 22's verification, VCSDP-1 LOW) PATH ONE EMPTY DIRECTORY after the pin lines,
+#     /private/var/empty (a directory of root's, not a link, no entry, not writable by this user, checked then and at every
+#     re-check), inherited by every child: a failed exec of a pinned file finds no other program, and a child's lookup by name
+#     finds nothing [psfb: review 22's sandboxed build with a late ps, reproduced on 324534c2 (ALL OK, the late ps run once);
+#     here ps is not run, the late ps never runs; the fallback measured in ~/.cache/lp-ai0c/v23/build/exp/fallback/; mutants.sh
+#     runs by build.sh's pins under it]; a program the trusted line runs must print its line (a failed exec is a refusal);
+#   [K29] (version 23, rule 2; VCSDP-1) no pinned program setuid or setgid (mode 04000 or 02000): a sandbox denies such a file's
+#     exec (forbidden-exec-sugid) [psfbs: a setuid copy of uname first on PATH and an adversary's uname after it, sandboxed: on
+#     324534c2 the pinned uname's exec was denied and zsh ran the adversary's, never printed; here refused at the pin stage];
+#   [K30] (version 23, rule 2; review 22, R22T-1, R22C-2 LOW) no entry named csdp, compared without case, in any directory of
+#     the start's PATH, at the start, at the tool lines and at the end: micromega's csdpcert runs csdp wherever a search of PATH
+#     finds one (a belt under K28: no child sees the start's PATH) [xsos: refused at the pin stage, its csdp never run];
 # THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
 # every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
 # <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
@@ -567,7 +632,10 @@
 #   L17 (version 21, fix part: R21D-2) the dynamic loader's lookup of each trusted binary's shared libraries: absolute
 #     install names (otool -L [M: ~/.cache/lp-ai0c/v21/fix/build/exp/dyld.txt]); DYLD_* dropped by env -i; the
 #     libraries are the installation's, TRUSTED, not printed [R];
-#   L18 (version 21, fix part: R21D-1) the files a program locates from the path it is INVOKED BY, not from the file it
+#   L18 (version 23, R22C-3: the sentence "python3 must be invoked from its resolved file's directory, with no pyvenv.cfg
+#     there or in its parent, refused before any python3 runs" is version 21's; since version 22 every python3 runs by its
+#     resolved file, a PATH link and a pyvenv.cfg beside it locate nothing, and only the pyvenv.cfg beside or above the
+#     RESOLVED file is refused; review 22's pyvenvhome is the row) (version 21, fix part: R21D-1) the files a program locates from the path it is INVOKED BY, not from the file it
 #     resolves to: python3's pyvenv.cfg beside it or in its parent (a virtual environment: its home moves the standard
 #     library, its site-packages' .pth files run as code): python3 must be invoked from its resolved file's directory,
 #     with no pyvenv.cfg there or in its parent, refused before any python3 runs; coqc's and coqchk's
@@ -576,7 +644,17 @@
 #     nothing so [pyvenv, pylink]; version 22 (rule 1): every
 #     program runs by its resolved file's path, so a link from another directory locates nothing there, and a hard link or
 #     a copy is refused by the installation's directory (K24) [pyhard, pycopy];
-#   L19 (version 22, rule 2; review 21, R21T-5 LOW) a CHILD program's own lookup of a name along PATH (perl's exec, git's
+#   L19 (version 23, rule 2; review 22, R22T-2, R22VT-1 LOW: the text below claimed more than the census measures) a CHILD's
+#     lookup by name: every child inherits PATH, ONE EMPTY DIRECTORY (K28), so it finds nothing: coqc's micromega's test for
+#     csdp, a python3 or a /bin/sh word looked up by a child all fail. What each census measures: the shim census (below) sees
+#     the execs along PATH of names that exist on PATH (none now reaches a child); a lookup of a name found nowhere is seen only
+#     by a census of the SANDBOX kind, review 22's verification's verify/csdp/cen/, adopted as a row: the build under
+#     sandbox-exec with a profile reporting every exec, every existence test and read under /private/var/empty and under a
+#     directory in front of PATH, and every write outside the build's temporary directories [~/.cache/lp-ai0c/v23/build/census/:
+#     census23.zsh, its lookups.tsv]; a sandbox changes the run (a setuid exec is denied: K29). The pinned names are left out of
+#     the shim census because rule 1 runs them by their printed files; a child's PATH lookup of one would reach PATH's own
+#     answer (pinp: for python3, a link that locates pyvenv.cfg, R22VT-1), which K28 now takes from every child.
+#   L19, version 22's text (version 22, rule 2; review 21, R21T-5 LOW) a CHILD program's own lookup of a name along PATH (perl's exec, git's
 #     helpers, coqc's plugins and provers, a /bin/sh script's command words), found by CENSUS, not by reading: the census
 #     row, a full build whose PATH has in front a directory of logging shims, one per name found in any other PATH directory
 #     (3054 of the 3079 found: the 25 pinned names excluded, since rule 1 runs those by their printed files and a child's
@@ -612,7 +690,8 @@
 #     a Mach-O executable whose bytes, read by zsh (zsh/mapfile), name no libxcselect (K26) [xshim22; the reader's
 #     ~/.cache/lp-ai0c/v22/fix/build/rows/xshimreader/]. Of the pinned names, only git and python3 have such a shim on this
 #     machine (/usr/bin/git, /usr/bin/python3; every file of /bin, /sbin, /usr/bin and /usr/sbin that links libxcselect: 107
-#     [M: ~/.cache/lp-ai0c/v22/fix/STATE.txt]); python3's was refused already, by accident (its bytes hold no prefix: K24).
+#     [M: ~/.cache/lp-ai0c/v22/fix/STATE.txt]); python3's was refused already, by accident (its bytes hold no prefix: K24);
+#     version 23 (R22T-4): a Python framework stub, refused (K26).
 # THE COMMAND-WORD RULE (version 21, brief §0.2; review 20, R20C-1 LOW): the token check reads names, and a name is not a
 # file (on APFS, which ignores case, COQC runs coqc; a link or a copy gives coqc another name), so every literal command
 # word is also judged by the file it runs: a path search for it (whence -p, under the absolute PATH) must not find one of
@@ -657,6 +736,31 @@
 # read, 24 HOLEs on 0424fd23's check): the transformation table's version 22, fix part block, K07; PATH, path and TMPPREFIX
 # read-only after their fixed assignments (K23, K25, L1). The design check of part 2 (C R22D-1 to R22D-4, all wording) is
 # answered in Sentinels.v's header and ~/.cache/lp-ai0c/v22/fix/coq/derive/derive.py.
+# Version 23 (brief §0, §1; review 22 and its verification: R22T-1 to R22T-5, R22C-1 to R22C-4, VCSDP-1, R22V-1, R22V-2, R22VT-1,
+# R22VT-2 LOW; their reproducers on 324534c2 and this version's rows and measurements: ~/.cache/lp-ai0c/v23/build/, STATE.txt).
+# Review 22 found no wrong verdict; its code findings fall into three classes, each closed as a class:
+#   RULE 1, NO ADVERSARY-CONTROLLED BYTE REACHES THE LOG RAW (R22T-3): every value a line before the escape filter prints, every
+#     PATH, fpath and module_path element, AI0C_GIT_DIR, AI0C_REV, PDFTEX_WEB, HOME, PWD, USERNAME, this file's path and every
+#     pinned program's resolved file, is refused before the first line is printed if it holds a byte outside printable ASCII (K27;
+#     no FAIL line before the check prints a value); every line after the pin lines, the build's, its programs' and git's stderr,
+#     passes through the ESCAPE FILTER, the pinned perl writing every display-changing byte as \xHH (K27, below at the pin lines);
+#     the print sites of this file, mutants/mutants.sh, the helpers and the reader are DERIVED and each is before the filter on
+#     checked values or after it, 0 raw (~/.cache/lp-ai0c/v23/build/prints/); the reader likewise;
+#   RULE 2, NO PROGRAM RUNS BY A PATH SEARCH, NOT EVEN AFTER A FAILED EXEC, AND NO CHILD FINDS A PROGRAM BY NAME (VCSDP-1, R22T-1,
+#     R22C-2, R22T-2, R22VT-1): option (A) of the brief, measured against (B) [~/.cache/lp-ai0c/v23/build/exp/fallback/, micro/;
+#     STATE.txt]: (B), every pinned program an absolute command word, closes the fallback (zsh searches no PATH for a word holding
+#     a /) but not a child's lookup (coqc run by its absolute path still ran a csdp on PATH for micromega's t1 and t7) and would
+#     change every command word of both scripts; (A), PATH ONE EMPTY DIRECTORY after the pin lines (K28), closes both (the
+#     fallback finds nothing; coqc's test finds no csdp; a child's python3, sh or helper lookup finds nothing) with a full build,
+#     mutants.sh (now taking build.sh's pins with no search of its own) and both censuses working [M: the sandbox existence census
+#     ~/.cache/lp-ai0c/v23/build/census/census23a/lookups.tsv: no child looks a name up]: (A) is taken. ps is no longer run, no
+#     pinned program may be setuid or setgid (K29), no entry named csdp on the start's PATH (K30), micromega's tactic belt
+#     widened, a belt (K19), and a Python framework stub is a launcher (K26);
+#   RULE 3, THE TOKEN CHECK REFUSES EVERY FEATURE THAT READS A PARAMETER NAMED IN ITS OPERAND (R22C-1, R22V-1, R22V-2): the
+#     READS-BY-NAME class, derived from zsh 5.9's manual pages and measured, in the transformation table's VERSION 23 block
+#     (below), K07; and `unset _` at each script's top (a value composed here can name _);
+#   and R22C-4 (git's stderr at the checkout's rev-parse, now 2>/dev/null) and R22C-3, R22VT-1, R22VT-2 (K05, L18, L19 restated;
+#     review 22's pyvenvhome the discriminating row; under (A) no child can find python3 by name).
 # THE TRANSFORMATION TABLE (rule 3; review 21, R21C-2 LOW: printf's escapes and the (#) flag built a coqc call without -q
 # from strings written here, past the check, review 21's m20, m22, m23, m25 and its row qprintf, ALL OK EXCEPT with the rc
 # file read). DERIVED by ~/.cache/lp-ai0c/v22/build/derive/derive_qc.py from zsh 5.9's own manual pages on this machine
@@ -691,6 +795,9 @@
 #       and ( [M], PS1-PS4, histchars, IFS, ...), $_ (the last argument of the last command: a literal $ an external
 #       program was given), and the values of zsh/parameter's text tables (functions, aliases, history, jobtexts and their
 #       kin: a script's own text), read with (k) alone or in [[ ]];
+#   (VERSION 23, rule 3: the three lines of this list review 22 found false are corrected in the VERSION 23 block below: (P)
+#     is refused, an arithmetic operand's bare identifiers are READ BY NAME, and :^ :^^ :* :| read the array their operand
+#     names; the ALLOWED paragraph that follows is version 22's text, kept as its history)
 #   ALLOWED, each with why: every COMPOSE feature (the forms ${x-w}, ${x#p}, ${x/p/r}, ${x:|a} and their kin, the flags
 #     @ A a c C f F i k L n o O Q t u U v w W z 0 j s Z m S * B E M N R, the modifiers h t r e l u s & f F w W Q, brace
 #     expansion, concatenation): its output holds only its input's characters, and no value built from text written here
@@ -738,18 +845,69 @@
 # the tool lines; rule 1's re-checks refuse one in a PATH directory; version 22, fix part: one that zsh's command table names
 # through an arithmetic assignment of a number, t06). It guards build.sh's own edits, the certified commit's code (the threat
 # model).
+#   VERSION 23 (rule 3; review 22, R22C-1, R22V-1, R22V-2 LOW). Three lines above were false: version 22 ALLOWED (P) and every
+#   arithmetic operand because "code runs there only through a $ or a backtick, which no such value holds", and COMPOSED ${x:^a}:
+#   but these features READ A PARAMETER BY NAME, so a refused parameter's value reached a value through them although no
+#   expansion of it was written: n=WORDCHARS; v=${(P)n} (c01, the row qwordchars), (( z = _ )) and its kin in every arithmetic
+#   operand (f01-g11, the row qunder), ${a:^WORDCHARS} (h01-h03); each ran a coqc without -q past version 22's check, and
+#   qwordchars and qunder ended ALL OK EXCEPT with the rc file read, reproduced on 324534c2 [M: ~/.cache/lp-ai0c/v23/build/
+#   plants/]. THE READS-BY-NAME CLASS, DERIVED by ~/.cache/lp-ai0c/v23/build/derive/derive_rbn.py from zsh 5.9's zshexpn(1),
+#   zshparam(1), zshbuiltins(1) and zshmisc(1) (126 candidates, every line that says a feature evaluates an arithmetic
+#   expression or reads a parameter by name and every item whose term names an expression operand, each classified by one of 36
+#   rows; and MEASURED, every conditional operator and every allowed builtin's first argument run under zsh -f on a name whose
+#   value runs code in a subscript: out/derive_rbn.tsv, out/measured.tsv; the script checks qcheck's sets are the table's):
+#     ARITH (52 candidates): every bare identifier of an arithmetic operand is a parameter read by name, its value evaluated
+#       in turn: (( )), $(( )), for (( )), an array's subscript (an associative array's is a key), ${x:offset:length}, the flags
+#       l, r and I, the subscript flags n and b, the modifier F, a glob qualifier's subscript; ARITH-ARG (6): the numeric
+#       argument of break, continue, exit, return and shift (measured: the allowed builtins whose argument is arithmetic) and
+#       repeat's word; ARITH-COND (1, and measured): [[ ]]'s -eq -ne -lt -gt -le -ge and -t (-t's operand is arithmetic though
+#       the manual does not say so [M]); RULE (c'): an arithmetic identifier must be a name this file assigns (a command-position
+#       assignment, a builtin's name argument, a for or select variable, an arithmetic assignment, a {name}> descriptor),
+#       outside the refused parameters (%SPECIAL's identifiers, _, the text tables: %RBN) and %PROT; a refused one is refused in
+#       an associative array's key too (a belt); a glob qualifier's subscript is refused (not used);
+#     NAME-VALUE (12): (P) and the rules applying it: REFUSED everywhere (build.sh's one use, the env -i re-exec, names each
+#       variable literally now; mutants.sh's and the reader's likewise);
+#     NAME (4) and the zip and set operators: $name and ${name} (rule (c), as in version 22); :^ :^^ :* :| take a literal name
+#       the file assigns, outside %RBN;
+#     NAME-TILDE (1): ~name reads the scalar parameter name when its value begins with / (zshexpn(1), Static named directories;
+#       [M: x=/abc; ~x is /abc]): a %RBN name refused, and ~$... is build.sh's ~$USERNAME (the HOME check) alone;
+#     NAME-ASSIGN (4): a for or select variable (rule (f)) and {name}> (a descriptor's number assigned to name): a %RBN or %PROT
+#       name refused; and an assignment to a parameter zsh sets (SECONDS, RANDOM, LINENO, ...: an integer one evaluates the value
+#       as arithmetic) refused;
+#     REFUSED (32) elsewhere already (let, typeset -i, printf -v, getopts, the flag e, the glob qualifier +, prompt escapes), NONE
+#       (14) reads no parameter.
+#   And one closure the derivation's rule alone does not give: a VALUE composed here can NAME a refused parameter, and arithmetic
+#   reads it: u=_ before an external program's call whose last argument holds a literal $, then (( z = u )) (k01b; the brief's
+#   rule leaves k01b, k08b, k09b, k13b, k41, k42 HOLEs [M: ~/.cache/lp-ai0c/v23/build/qc/all.nounset.out]); so each script runs
+#   `unset _` at its top level before its first external program (the token check requires it), after which zsh never sets $_
+#   [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh]; no other refused parameter's value holds a $ that text written here put there
+#   (%SPECIAL's are zsh's own; a function's arguments hold no literal $, rule (b)). On 731 probes (every earlier set, 641,
+#   review 22's c01-c10 and d01-h05, this version's 38) the check misses none; 324534c2's check misses 42 [M: ~/.cache/lp-ai0c/
+#   v23/build/qc/all.p2.out, all.head.out].
+# WHAT THE TOKEN CHECK STILL DOES NOT SEE (version 23's list): RUN-TIME DATA that zsh evaluates, as version 22's list says (a
+# file's bytes or name, an external program's output, the environment), and a parameter READ BY NAME whose NAME is such data (a
+# value from data that names a parameter, evaluated as arithmetic: d01-d09's class; they are refused here only because they run
+# an external program before any `unset _`); the arithmetic assignment of a number through a value (t06, refused here for the
+# same reason only); a string another program runs as code; a file the script itself makes that a command runs. The log's rc
+# line says so.
 [[ -o rcs ]] && { echo "FAIL: zsh read its startup files (ZDOTDIR's .zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
+# version 23 (rule 3, READS-BY-NAME; review 22's verification, R22V-1 LOW): zsh sets $_ to the last argument of the last command, an
+# external program's literal $ among them, and arithmetic reads _ by name wherever a value names it (u=_; (( z = u ))): unset, _
+# loses its special meaning and stays unset [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh], before the first program runs
+unset _
 # version 21 (brief §0.1): zsh loads a module (zsh/parameter, on the next line) from module_path, which zsh never takes
 # from the environment [M: ~/.cache/lp-ai0c/v21/build/STATE.txt]; its elements must be absolute (the lookup inventory)
-for e in "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: module_path holds the element '$e', not an absolute path: zsh would load its modules from a directory that depends on the current directory"; exit 1; }; done
+# version 23 (rule 1): no FAIL line before the printable-ASCII check below prints a value it has not checked (an element is
+# named by its index)
+k=0; for e in "${module_path[@]}"; do (( ++k )); [[ $e == /* ]] || { echo "FAIL: module_path's element $k is not an absolute path: zsh would load its modules from a directory that depends on the current directory"; exit 1; }; done
 (( ${+functions} && ${+aliases} && ${+galiases} && ${+saliases} )) \
   || { echo "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
 [[ ${(j: :)${(ok)aliases}} == "run-help which-command" && ${aliases[run-help]} == man && ${aliases[which-command]} == whence && -z ${(k)functions}${(k)galiases}${(k)saliases} ]] \
-  || { echo "FAIL: a function or alias is defined before build.sh's first line (functions: ${(k)functions}; aliases: ${(ok)aliases}, zsh's two being run-help=man and which-command=whence; global: ${(k)galiases}; suffix: ${(k)saliases})"; exit 1; }
+  || { echo "FAIL: a function or alias is defined before build.sh's first line (${#${(k)functions}} functions, ${#${(k)aliases}} aliases, zsh's two being run-help=man and which-command=whence, ${#${(k)galiases}} global and ${#${(k)saliases}} suffix aliases; version 23, rule 1: their names, which a startup file wrote, are not printed)"; exit 1; }
 (( ${+dis_builtins} && ${+dis_reswords} && ${+dis_aliases} && ${+dis_galiases} && ${+dis_saliases} && ${+dis_functions} && ${+dis_patchars} )) \
   || { echo "FAIL: zsh/parameter's tables of disabled builtins, reserved words, aliases, functions and pattern characters are not available"; exit 1; }
 [[ -z ${(k)dis_builtins}${(k)dis_reswords}${(k)dis_aliases}${(k)dis_galiases}${(k)dis_saliases}${(k)dis_functions}${(j::)dis_patchars} ]] \
-  || { echo "FAIL: a builtin, reserved word, alias, function or pattern character is disabled before build.sh's first line (builtins: ${(k)dis_builtins}; reserved words: ${(k)dis_reswords}; pattern characters: ${(j: :)dis_patchars})"; exit 1; }
+  || { echo "FAIL: a builtin, reserved word, alias, function or pattern character is disabled before build.sh's first line (${#${(k)dis_builtins}} builtins, ${#${(k)dis_reswords}} reserved words, ${#dis_patchars} pattern characters; version 23, rule 1: not printed by name)"; exit 1; }
 # Version 20 (brief §0.2): THE ENVIRONMENT IS A CLOSED LIST. Every program here reads variables of its own (perl
 # PERL5OPT, PERL5LIB and PERLIO, which would run planted code in every perl here, the tie's included; the dynamic
 # loader DYLD_INSERT_LIBRARIES; git GIT_*; coqc COQ* and OCAML*; and more), so the build re-executes itself once,
@@ -765,21 +923,54 @@ for e in "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: module_path hol
 # arguments before /bin/zsh, where env takes the first word without "=" as its command, so the token check, which
 # cannot see a variable's value, read `$ea` as env's command word; they are zsh's arguments now.
 ekeep=("PATH" AI0C_GIT_DIR AI0C_REV PDFTEX_WEB)
+# version 23 (rule 3; review 22, R22C-1 LOW): no (P) here (it reads the parameter its operand's VALUE names, which the token
+# check now refuses everywhere): each kept variable is named literally
 if [[ ${1:-} != --env-clean ]]; then
-  ea=(); for k in $ekeep; do [[ ${parameters[$k]:-} == *export* ]] && ea+=("$k=${(P)k}"); done
+  ea=()
+  [[ ${parameters[PATH]:-} == *export* ]] && ea+=("PATH=$PATH")
+  [[ ${parameters[AI0C_GIT_DIR]:-} == *export* ]] && ea+=("AI0C_GIT_DIR=$AI0C_GIT_DIR")
+  [[ ${parameters[AI0C_REV]:-} == *export* ]] && ea+=("AI0C_REV=$AI0C_REV")
+  [[ ${parameters[PDFTEX_WEB]:-} == *export* ]] && ea+=("PDFTEX_WEB=$PDFTEX_WEB")
   exec /usr/bin/env -i /bin/zsh -f ${0:a} --env-clean $ea
   echo "FAIL: build.sh could not re-execute itself under /usr/bin/env -i"; exit 1
 fi
 shift
+ka=0
 for a in "$@"; do
-  k=${a%%=*}
+  (( ++ka )); k=${a%%=*}
   [[ $a == *=* ]] && (( ${ekeep[(Ie)$k]} )) \
-    || { echo "FAIL: build.sh --env-clean takes NAME=VALUE arguments for ${ekeep[*]} alone, not $a: run build.sh without --env-clean"; exit 1; }
+    || { echo "FAIL: build.sh --env-clean takes NAME=VALUE arguments for ${ekeep[*]} alone, and its argument $ka is not one (version 23: not printed): run build.sh without --env-clean"; exit 1; }
   export "$a"
 done
 eown=(HOME LOGNAME OLDPWD PWD SHLVL)
 enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
-(( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own (${(o)ebad[*]}): run build.sh without --env-clean"; exit 1; }
+ebn="${(o)ebad[*]}"; [[ $ebn == *[^A-Za-z0-9_\ ]* ]] && ebn="their names not printed: version 23, rule 1"
+(( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own ($ebn): run build.sh without --env-clean"; exit 1; }
+# VERSION 23, RULE 1 (brief §0.1; review 22, R22T-3 LOW: a PATH element holding ESC[63D printed the planted perl's pin, trusted and
+# tool lines so that a terminal showed /opt/local/bin/perl, ALL OK; reproduced on 324534c2 in ~/.cache/lp-ai0c/v23/build/plants/ctl/):
+# NO ADVERSARY-CONTROLLED BYTE REACHES THE LOG RAW. Before the first line is printed, every value a line before the escape filter
+# (below) prints, or that names a file those lines print, must be PRINTABLE ASCII (0x20-0x7e): every PATH, fpath and module_path
+# element, AI0C_GIT_DIR, AI0C_REV, PDFTEX_WEB, HOME, PWD, USERNAME and this file's path (the build directory). A byte below 0x20
+# or 0x7f moves a terminal's cursor or erases (ESC, CR, BS) and a new-line makes a second line; the brief's rule is those bytes, and
+# this check is wider, every byte outside 0x20-0x7e, since a non-ASCII one can reorder what a terminal shows (U+202E RIGHT-TO-LEFT
+# OVERRIDE, which zsh's [[:print:]] does not hold [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t1.zsh, t2.zsh]). The env -i list's other
+# values, LOGNAME, OLDPWD and SHLVL, are zsh's own (env -i passed none), never printed (the env line prints their names) and never
+# read (the token check refuses them, rule 3). A refusal names the value and its element's index, never its bytes. Every line after
+# the escape filter starts passes through it (below), so a file's name or a program's output printed later is escaped there
+lkctl() {  # $1 = what is checked, then its values: each must be printable ASCII
+  local w=$1 e k=0; shift
+  for e in "$@"; do
+    (( ++k ))
+    [[ $e == *[^\ -~]* ]] && { echo "FAIL: $w (value $k of $#) holds a byte that is not printable ASCII (a byte below 0x20, 0x7f, or a non-ASCII byte: a terminal moves its cursor, erases, starts a line or reorders text there): refused before the first line is printed, which would print it (version 23, rule 1)"; exit 1; }
+  done
+}
+pname() {  # $1 = a name from a listing (a copy's file, a PATH directory's entry): REPLY = the name, or a fixed text if it holds a byte
+  # outside printable ASCII (the escape filter writes a new-line raw, which would make a second line of one name: version 23, rule 1)
+  if [[ $1 == *[^\ -~]* ]]; then REPLY="(a name holding a byte outside printable ASCII, not printed: version 23, rule 1)"; else REPLY=$1; fi
+}
+lkctl "PATH" "${path[@]}"; lkctl "fpath" "${fpath[@]}"; lkctl "module_path" "${module_path[@]}"; lkctl "cdpath" "${cdpath[@]}"
+lkctl "AI0C_GIT_DIR" "${AI0C_GIT_DIR:-}"; lkctl "AI0C_REV" "${AI0C_REV:-}"; lkctl "PDFTEX_WEB" "${PDFTEX_WEB:-}"
+lkctl "HOME" "$HOME"; lkctl "PWD" "$PWD"; lkctl "USERNAME" "$USERNAME"; lkctl "build.sh's path" "${0:a}"; hpw=~$USERNAME; lkctl "the password database's home" "$hpw"
 # Version 21 (brief §0.1; review 20, R20T-1 MEDIUM): EVERY LOOKUP PATH ABSOLUTE, checked here, before any program PATH
 # finds has run (so far only /usr/bin/env and /bin/zsh, by their absolute paths). zsh (each command word, whence -p, its
 # hash table), perl's exec and system, python3 and git's helpers search PATH's elements in order, and an empty
@@ -807,13 +998,15 @@ cdp0=("${cdpath[@]}"); cdpath=()
 # of the name zsh sets from the real user id, asks the password database (getpwnam) for that user's home; version 21 asked
 # perl here (`hpw=$(perl ...)`), the first PATH program the build ran, before any program was printed and before the
 # switch's bin/ was prepended (review 21's selfdel: a planted perl that unlinked itself on that first call)
-hpw=~$USERNAME
 [[ -n $hpw && $HOME == $hpw && $HOME == /* ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw (zsh's tilde expansion of USERNAME; an absolute path)"; exit 1; }
 set -u
 cd ${0:a:h}
 here=$PWD
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 lkabs "PATH" "${path[@]}"
+# version 23 (rule 2): the start's PATH, which the pin lines below search (pfind) and list (psnap), and which every re-check
+# searches again; PATH itself becomes one empty directory right after the pin lines (below)
+opath=("${path[@]}")
 # Since version 11 (review 10, R10T-2): the definitions of Coq's standard library that the
 # statements reach are part of what they mean (stage 4a stops at them), so coqc and coqchk
 # must load the opam switch's library and no other. COQLIB, COQCORELIB and COQPATH (which
@@ -902,7 +1095,9 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 #     (hash -- name=file ...) after the last PATH assignment, and the token check refuses any later PATH or path assignment,
 #     rehash, unhash, another hash, an assignment to zsh's commands table, command -p, and env, nice, nohup and every other
 #     program that would search PATH for a name build.sh gives it (assigning PATH empties the table, and zsh runs the next PATH
-#     match for a hashed file that is gone [M: ~/.cache/lp-ai0c/v22/build/exp/zshhash/t1.zsh]); the programs another program
+#     match for a hashed file that is gone [M: ~/.cache/lp-ai0c/v22/build/exp/zshhash/t1.zsh]; version 23: and whenever the
+#     exec of a hashed file fails, not only when it is gone, VCSDP-1 [M: ~/.cache/lp-ai0c/v23/build/exp/fallback/results.txt]:
+#     so PATH becomes one empty directory right after the pin lines, rule 2, below); the programs another program
 #     runs by name from build.sh's arguments (walk.pl's git, treerun's python3) are given that absolute path, and
 #     mutants/mutants.sh pins its own nine names from this table (it checks that its fresh PATH search finds each); a program
 #     run by its resolved real path locates its installation's files from it (the symbolic-link case closed: python3 run as
@@ -930,7 +1125,11 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 #     user's home: Operation not permitted [M]). Every pin line prints the link count.
 zmodload -F zsh/stat b:zstat || { echo "FAIL: zsh could not load zsh/stat's zstat from module_path (${module_path[*]})"; exit 1; }
 zmodload -F zsh/mapfile p:mapfile || { echo "FAIL: zsh could not load zsh/mapfile's mapfile from module_path (${module_path[*]})"; exit 1; }
-PINW=(awk cat cmp "coqc" "coqchk" cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname)
+# version 23 (rule 2; review 22's verification, VCSDP-1 LOW): ps is no longer run (it was the one setuid pinned file, whose exec any
+# Seatbelt sandbox denies, and zsh then ran a later PATH match: ~/.cache/lp-ai0c/review22/verify/csdp/psfb/, reproduced on 324534c2
+# in ~/.cache/lp-ai0c/v23/build/plants/psfb/), so it is not pinned; the trusted line names /bin/zsh, which the re-exec runs by its
+# absolute path
+PINW=(awk cat cmp "coqc" "coqchk" cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname)
 PINX=(/bin/zsh /usr/bin/env /sbin/sha256)
 # the sha256 of each Mach-O magic's four bytes (thin 32- and 64-bit, either byte order, and universal), so that zsh names a
 # file's kind by /sbin/sha256 alone (the token check refuses every way to make a byte from a code: rule 3)
@@ -953,9 +1152,9 @@ pmagic() {  # $1 = a file: REPLY = its Mach-O magic's name, #! for a script, or 
   hs=$(print -rn -- $hb | /sbin/sha256 -q 2>/dev/null)
   REPLY=${MAGIC[$hs]:-}
 }
-pfind() {  # $1 = a name: REPLY = the file a fresh search of PATH's elements in order finds (the first regular, executable file of that name); 1 if none
+pfind() {  # $1 = a name: REPLY = the file a fresh search of the start's PATH's elements in order finds (the first regular, executable file of that name); 1 if none
   local d; REPLY=
-  for d in $path; do [[ -f $d/$1 && -x $d/$1 ]] && { REPLY=$d/$1; return 0; }; done
+  for d in $opath; do [[ -f $d/$1 && -x $d/$1 ]] && { REPLY=$d/$1; return 0; }; done
   return 1
 }
 typeset -A pinp pinr pinst pinsh pinkd   # per name: the PATH answer and its resolved file; per file: its zstat record, sha256 and kind
@@ -968,7 +1167,8 @@ pinf=()   # every file pinned: PINX and the resolved files of PINW
 # design check's ~/.cache/lp-ai0c/v22/dcheck/build/rows/xshim2/: ALL OK EXCEPT on 0424fd23 with git=/usr/bin/git]. zsh reads
 # the file's bytes itself (zsh/mapfile, loaded above from module_path)
 pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 and kind, or FAIL
-  local f=$1 k
+  local f=$1 k m
+  lkctl "a pinned program's resolved file (a link's target)" "$f"   # version 23, rule 1: before its pin line prints it
   [[ $f == /* && -f $f ]] || { echo "FAIL: $f is not a file's absolute path"; exit 1; }
   (( ${pinf[(Ie)$f]} )) && return 0
   pstat $f || { echo "FAIL: zstat could not read $f"; exit 1; }; pinst[$f]=$REPLY
@@ -977,6 +1177,14 @@ pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 an
   [[ $k == '#!' ]] && { echo "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
   [[ -n $k ]] || { echo "FAIL: $f is not a Mach-O executable (zsh and perl run a file with neither a Mach-O header nor a #! line with /bin/sh, a program no line here prints)"; exit 1; }
   [[ ${mapfile[$f]} == *"/usr/lib/libxcselect.dylib"* ]] && { echo "FAIL: $f is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary directory's xcrun_db) or its developer directory names, which no pin line prints (Apple's /usr/bin/git and /usr/bin/python3 are such shims): put an installation's own program first on PATH"; exit 1; }
+  # version 23 (review 22, R22T-4 LOW): a Python framework stub is a launcher too, a Mach-O file that runs the Python.app it names
+  # (its bytes hold __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python: the python.org and Homebrew framework builds' bin/
+  # python3; conda's python3.13 holds the first only, and is the interpreter itself [M: ~/.cache/lp-ai0c/v23/build/STATE.txt])
+  [[ ${mapfile[$f]} == *__PYVENV_LAUNCHER__* && ${mapfile[$f]} == *Python.app/Contents/MacOS/Python* ]] && { echo "FAIL: $f is a launcher: a Python framework stub (its bytes name __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python), which runs the interpreter inside Python.app, a file no pin line prints: put the interpreter itself first on PATH"; exit 1; }
+  # version 23 (rule 2; VCSDP-1): no pinned file is setuid or setgid (mode 04000 or 02000): a Seatbelt sandbox denies the exec of
+  # such a file (forbidden-exec-sugid), and a failed exec must find no other program (PATH is one empty directory after the pin lines)
+  m=${${(s: :)pinst[$f]}[3]}
+  [[ ${m[-4]} == [2-7] ]] && { echo "FAIL: $f is setuid or setgid (mode $m): a sandbox around the build denies its exec, and no pinned program may be one whose exec the OS refuses by default"; exit 1; }
   pinkd[$f]="a Mach-O executable ($k), no launcher"
   pinf+=($f)
 }
@@ -1004,6 +1212,27 @@ pinline() {  # $1 = a pinned file: its record, as the pin lines print it
 }
 for x in $PINX; do pinline $x; echo "pin: $x, run by its absolute path ($REPLY)"; done
 for w in $PINW; do pinline ${pinr[$w]}; echo "pin: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
+# VERSION 23, RULE 2 (brief §0.2, option (A); review 22's verification, VCSDP-1 LOW, and R22T-1, R22C-2, R22T-2, R22VT-1 LOW): NO
+# PROGRAM RUNS BY A PATH SEARCH, NOT EVEN AFTER A FAILED EXEC, AND NO CHILD FINDS A PROGRAM BY NAME. zsh runs the next PATH match
+# when the exec of a hashed file FAILS, not only when the file is gone (under a Seatbelt sandbox the exec of the setuid /bin/ps is
+# denied, and a ps placed later on PATH ran unprinted, ALL OK: ~/.cache/lp-ai0c/v23/build/plants/psfb/build324.out; and a child's
+# lookup by name, coqc's micromega's test for csdp, found an adversary's csdp along PATH: plants/xsos/build324.out). So, right after
+# the pin lines, PATH becomes ONE EMPTY DIRECTORY, /private/var/empty, the OS's (root's, mode 0755, no entry: the build checks it
+# here and at every re-check; the brief's directory in $tmpd would need mktemp and mkdir to run first, by a PATH search), zsh's
+# command table is pinned after it (assigning PATH empties the table [M]), and every child inherits it: a failed exec of a pinned
+# file finds no other program and the command fails [M: ~/.cache/lp-ai0c/v23/build/exp/fallback/results.txt, option A], and a
+# child's lookup by name finds nothing (coqc's micromega spawns no csdpcert [M: exp/micro/results.txt]; the sandbox census:
+# ~/.cache/lp-ai0c/v23/build/census/). The start's PATH stays the pin lines' (opath): the re-checks search and list it again
+pev() {  # REPLY = /private/var/empty's lstat record, or 1 if it is not one empty directory of root's that this user cannot write
+  local -A s; local e
+  zstat -o -L -H s /private/var/empty 2>/dev/null || return 1
+  e=(/private/var/empty/*(DN))
+  [[ -d /private/var/empty && ! -L /private/var/empty && ! -w /private/var/empty && ${s[uid]} == 0 && ${#e} == 0 ]] || return 1
+  REPLY="device ${s[device]}, inode ${s[inode]}, mode ${s[mode]}, owner ${s[uid]}, modified ${s[mtime]}, changed ${s[ctime]}, no entry"
+}
+pev || { echo "FAIL: /private/var/empty is not one empty directory of root's that this user cannot write (a directory, not a link, owner 0, no entry): PATH cannot become an empty directory (version 23, rule 2)"; exit 1; }
+pev0=$REPLY
+PATH=/private/var/empty
 pinh=(); for w in $PINW; do pinh+=("$w=${pinr[$w]}"); done
 hash -- "${pinh[@]}"
 # version 22, fix part (B R22D-2): PATH and path read-only from here, so no later assignment changes them, whatever builds its
@@ -1012,11 +1241,15 @@ hash -- "${pinh[@]}"
 typeset -r PATH path
 GITX=${pinr[git]} PYX=${pinr[python3]}
 # the start's listing of every PATH directory, by zsh (globbing and zstat -L): each element's own lstat (and its resolved
-# directory's, where the element holds a link), each entry's name, lstat and a link's target, or "absent"
-psnap() {  # REPLY = the listing, one line per element and per entry
+# directory's, where the element holds a link), each entry's name, lstat and a link's target, or "absent"; version 23 (rule 2;
+# review 22, R22T-1 LOW): and the entries named csdp, compared without case (APFS ignores case, coqc's test does not): micromega
+# runs csdpcert, and csdpcert csdp, only where a search of PATH finds csdp (coq_micromega.ml l.2207), refused here, at the tool
+# lines and at the end (a belt: no child sees the start's PATH, rule 2)
+psnap() {  # REPLY = the listing, one line per element and per entry; pcsdp = the entries named csdp
   local d e l=() t
   local -A s
-  for d in ${(u)path}; do
+  pcsdp=()
+  for d in ${(u)opath}; do
     if [[ -d $d ]]; then
       zstat -L -H s $d 2>/dev/null || { REPLY=; return 1; }
       l+=("D $d ${s[device]} ${s[inode]} ${s[mode]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
@@ -1024,20 +1257,39 @@ psnap() {  # REPLY = the listing, one line per element and per entry
       for e in $d/*(DN); do
         zstat -L -H s $e 2>/dev/null || { l+=("E $d ${e:t} unreadable"); continue; }
         l+=("E $d ${e:t} ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[size]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
+        [[ ${e:t:l} == csdp ]] && pcsdp+=($e)
       done
     else l+=("D $d absent"); fi
   done
   REPLY=${(F)l}
 }
 psnap || { echo "FAIL: a PATH directory could not be listed"; exit 1; }
+(( ${#pcsdp} == 0 )) || { echo "FAIL: the start's PATH holds an entry named csdp (${#pcsdp} in all, compared without case): coqc's micromega runs csdpcert, and csdpcert csdp, wherever a search of PATH finds one, a program no line prints (review 22, R22T-1; version 23, rule 2)"; exit 1; }
 snap0=$REPLY; snapl=(${(f)snap0})
 snaps=$(print -rn -- $snap0 | /sbin/sha256 -q)
-echo "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent; ${#${(@M)snapl:#E *}} entries, each its name, lstat and a link's target): sha256 $snaps over the listing, compared at the tool lines and at the end; zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
+echo "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent; ${#${(@M)snapl:#E *}} entries, each its name, lstat and a link's target): sha256 $snaps over the listing, compared at the tool lines and at the end; no entry named csdp (without case); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
+echo "pin: PATH is now one empty directory, /private/var/empty ($pev0), for this build and every program it runs: a command runs only by the file zsh's table pins (a failed exec finds no other), and a child's lookup by name finds nothing (version 23, rule 2)"
+# VERSION 23, RULE 1: THE ESCAPE FILTER. Every line from here to the end, the build's and its programs' (stdout and stderr), is
+# printed through the pinned perl (run by zsh's table), which writes a byte below 0x20 but the new-line, 0x7f, the backslash of
+# a "\x", every byte of a malformed UTF-8 sequence and the UTF-8 forms of the C1 controls (U+0080-U+009F), the bidirectional
+# marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A-U+202E, U+2066-U+2069), the line and paragraph
+# separators (U+2028, U+2029) and U+FEFF as \xHH, one per byte: an injective rendering, every \x in the log beginning an escape
+# [M: ~/.cache/lp-ai0c/v23/build/exp/filter/]. A file's name (a copy's extra file, a PATH directory's entry), a program's output
+# and git's stderr reach the log through it; a line before it prints only values checked above (lkctl) or numbers and sha256s
+# checked by their form, or text written here (the derived print sites: ~/.cache/lp-ai0c/v23/build/prints/). The group below
+# is the left side of one pipeline whose right side is the filter: zsh waits for both before this file's last line exits with
+# the group's status (pipestatus, the integers zsh sets, read there alone), so no line follows the build's exit [M: exp/filter/
+# t4.zsh; a process substitution's filter wrote after zsh had exited, t1.zsh]. The token check, which reads this file as written,
+# reads the group as top-level code
+{
 pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed and hashed again, every PATH directory listed again
   local w f d
+  # version 23 (rule 2): PATH is still the one empty directory, which still has its start's record and no entry
+  [[ $PATH == /private/var/empty ]] && pev && [[ $REPLY == $pev0 ]] \
+    || { echo "FAIL: $1: PATH is no longer the one empty directory /private/var/empty with its start's record ($pev0): a name could be found along it"; exit 1; }
   for w in $PINW; do
     pfind $w && [[ $REPLY == ${pinp[$w]} && ${REPLY:A} == ${pinr[$w]} ]] \
-      || { echo "FAIL: $1: a fresh search of PATH now finds ${REPLY:-no file} for $w, not ${pinp[$w]} (${pinr[$w]}), the file printed at the start"; exit 1; }
+      || { echo "FAIL: $1: a fresh search of the start's PATH now finds ${REPLY:-no file} for $w, not ${pinp[$w]} (${pinr[$w]}), the file printed at the start"; exit 1; }
     [[ $(whence -p -- $w) == ${pinr[$w]} && ${commands[$w]:-} == ${pinr[$w]} ]] \
       || { echo "FAIL: $1: zsh's table now runs $(whence -p -- $w) for $w, not ${pinr[$w]}, the file pinned at the start"; exit 1; }
   done
@@ -1046,8 +1298,9 @@ pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed an
     psha $f && [[ $REPLY == ${pinsh[$f]} ]] || { echo "FAIL: $1: the pinned file $f's sha256 is ${REPLY:-none}, not ${pinsh[$f]}, printed at the start"; exit 1; }
   done
   psnap && [[ $REPLY == $snap0 ]] || {
-    d=(${(f)REPLY}); for f in ${d:|snapl}; do echo "now:   $f"; done | head -4; for f in ${snapl:|d}; do echo "start: $f"; done | head -4
+    d=(${(f)REPLY}); for f in ${d:|snapl}; do pname $f; echo "now:   $REPLY"; done | head -4; for f in ${snapl:|d}; do pname $f; echo "start: $REPLY"; done | head -4
     echo "FAIL: $1: a PATH directory changed since the start (an entry added, removed or changed, or the directory itself)"; exit 1; }
+  (( ${#pcsdp} == 0 )) || { echo "FAIL: $1: the start's PATH holds an entry named csdp (compared without case; version 23, rule 2)"; exit 1; }
 }
 # Version 21, fix part (the design check's R21D-1 MEDIUM) and version 22 (rule 1): python3 READS FILES RELATIVE TO THE PATH IT
 # IS RUN BY. It is run by its resolved file's path (above), so a symbolic link from another directory locates nothing there;
@@ -1089,9 +1342,12 @@ perl -MConfig -e 'exit($Config{userelocatableinc} ? 1 : 0)' \
 ysp=$(python3 -I -S -c 'import sys; print(" ".join(sys.path)); sys.exit(1 if [p for p in sys.path if not p.startswith("/")] else 0)') \
   || { echo "FAIL: python3 -I -S's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
 gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { echo "FAIL: git --exec-path"; exit 1; }
-zp=$(ps -o comm= -p $$ 2>/dev/null)
+# version 23 (rule 2; VCSDP-1): ps is not run (above), and a program the trusted line runs must print its line: under (A) a failed exec
+# finds no other program, so an empty answer is a refusal, not a "?" (a sandbox that denies uname's exec: the row psfbx)
+osn=$(uname -srm 2>/dev/null) && [[ -n $osn ]] || { echo "FAIL: uname -srm printed nothing (its exec failed, or it did): the trusted line names the OS"; exit 1; }
+fsn=$(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}' -) && [[ -n $fsn ]] || { echo "FAIL: df -P . | awk printed nothing (an exec failed, or they did): the trusted line names the build directory's file system"; exit 1; }
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then psha /etc/zshenv; ze="sha256 $REPLY"; else ze=absent; fi
-echo "trusted: zsh $ZSH_VERSION, /bin/zsh (pinned above), ${zp:-?} (ps -o comm), started with -f, zsh's loaded modules ${(j: :)${(@ok)modules[(R)loaded]}}; /etc/zshenv $ze; /usr/bin/env (pinned above); the OS $(uname -srm), whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system $(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}')"
+echo "trusted: zsh $ZSH_VERSION, /bin/zsh (pinned above; the re-exec runs it by its absolute path), started with -f, zsh's loaded modules ${(j: :)${(@ok)modules[(R)loaded]}}; /etc/zshenv $ze; /usr/bin/env (pinned above); the OS $osn, whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system $fsn"
 echo "trusted: perl ${pinr[perl]} (pinned above), $(perl -MDigest::SHA -e 'printf "%vd, the file it runs from %s (its own report), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}'), not relocatable"
 echo "trusted: python3 $PYX (pinned above), $(python3 -I -S -c 'import sys; print(sys.version.split()[0] + ", the file it runs from " + sys.executable + " (its own report), its prefix " + sys.prefix)'), the prefix its own bytes hold, no pyvenv.cfg"
 gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
@@ -1388,9 +1644,23 @@ my @ALLOW = ();   # version 20: build.sh's variables that may name a command (no
 # THE SHELL and PARAMETERS USED BY THE SHELL, that the scripts may not read (every one but those the scripts read, each with
 # its reason in build.sh's header: HOME, PWD, USERNAME, ZSH_VERSION, path, fpath, module_path, cdpath, the positional and
 # special ones); the zsh/parameter tables whose values are text a script wrote (read with (k) alone)
-my %EXT = map { $_ => 1 } (qw(awk cat cmp cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep ps python3 rm sed sort tail uname), map { 'co' . 'q' . $_ } ('c', 'chk'));
+my %EXT = map { $_ => 1 } (qw(awk cat cmp cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname), map { 'co' . 'q' . $_ } ('c', 'chk'));
 my %SPECIAL = map { $_ => 1 } qw(- match mbegin mend MATCH MBEGIN MEND ARGC argv status pipestatus CPUTYPE EGID EUID ERRNO FUNCNEST GID HISTCMD HOST LINENO LOGNAME MACHTYPE OLDPWD OPTARG OPTIND OSTYPE PPID RANDOM SECONDS SHLVL signals TRY_BLOCK_ERROR TRY_BLOCK_INTERRUPT TTY TTYIDLE UID VENDOR zsh_eval_context ZSH_EVAL_CONTEXT ZSH_ARGZERO ZSH_EXECUTION_STRING ZSH_NAME ZSH_PATCHLEVEL zsh_scheduled_events ZSH_SCRIPT ZSH_SUBSHELL ARGV0 BAUD CDPATH COLUMNS CORRECT_IGNORE CORRECT_IGNORE_FILE DIRSTACKSIZE ENV FCEDIT fignore FIGNORE FPATH histchars HISTCHARS HISTFILE HISTORY_IGNORE HISTSIZE IFS KEYBOARD_HACK KEYTIMEOUT LANG LC_ALL LC_COLLATE LC_CTYPE LC_MESSAGES LC_NUMERIC LC_TIME LINES LISTMAX MAIL MAILCHECK mailpath MAILPATH manpath MANPATH MODULE_PATH NULLCMD POSTEDIT PROMPT PROMPT2 PROMPT3 PROMPT4 prompt PROMPT_EOL_MARK PS1 PS2 PS3 PS4 psvar PSVAR READNULLCMD REPORTMEMORY REPORTTIME reply RPROMPT RPROMPT2 RPS1 RPS2 SAVEHIST SPROMPT STTY TERM TERMINFO TERMINFO_DIRS TIMEFMT TMOUT TMPSUFFIX WORDCHARS ZBEEP ZDOTDIR zle_bracketed_paste zle_highlight ZLE_LINE_ABORTED ZLE_REMOVE_SUFFIX_CHARS ZLE_SPACE_SUFFIX_CHARS ZLE_RPROMPT_INDENT);
 my %TEXTTAB = map { $_ => 1 } qw(functions dis_functions aliases dis_aliases galiases dis_galiases saliases dis_saliases history historywords jobtexts);
+# VERSION 23, RULE 3 (brief §0.3; review 22, R22C-1, R22V-1, R22V-2 LOW): READS-BY-NAME, the features that read a parameter NAMED
+# in their operand (derived from zsh 5.9's manual pages by ~/.cache/lp-ai0c/v23/build/derive/derive_rbn.py, which checks these sets):
+# (P) (the operand's VALUE names it), every bare identifier in an arithmetic operand (( )), $(( )), for (( )), a subscript of an
+# array that is not associative, ${x:o:l}, the flags l, r and I and the subscript flags n and b with an expression, the modifier F
+# with one, [[ ]]'s -eq -ne -lt -gt -le -ge and -t, the numeric argument of exit, return, shift, break, continue and repeat, an
+# assignment to an integer parameter zsh sets (SECONDS, RANDOM, ...: its value is arithmetic), the operands of :^ :^^ :* :|, and
+# ~name (a named directory, or the scalar parameter of that name whose value begins with /). REFUSED, read by name: the 122
+# parameters above (%SPECIAL), $_ and the text tables, wherever such a feature reads them; an arithmetic identifier must be a
+# name this file assigns, outside that set and outside %PROT; (P) is refused everywhere; the zip and set operators and ~ take a
+# literal name this file assigns (~$USERNAME, the HOME check's, is one fixed form)
+my %RBN = map { $_ => 1 } ((grep { /\A[A-Za-z_][A-Za-z0-9_]*\z/ } keys %SPECIAL), '_', keys %TEXTTAB);
+my %ARGARITH = map { $_ => 1 } qw(exit return shift break continue);   # their numeric argument is an arithmetic expression (zshbuiltins(1))
+my %ASSOCTAB = map { $_ => 1 } qw(aliases builtins commands dis_aliases dis_builtins dis_functions dis_functions_source dis_galiases dis_reswords dis_saliases functions functions_source galiases history jobdirs jobstates jobtexts mapfile modules nameddirs options parameters reswords saliases userdirs usergroups);
+my %ASSOC_KNOWN; for (keys %ASSOCTAB) { $ASSOC_KNOWN{$_} = 1 unless /\A(?:dis_reswords|reswords)\z/ }   # zsh/parameter's associative tables (reswords and dis_reswords are arrays)
 # version 22, fix part (the design check of part 1, B R22D-2 LOW): the sets derived from zsh 5.9's manual pages
 # (~/.cache/lp-ai0c/v22/fix/build/derive/derive_qc.py, which checks that these equal its table): every builtin zshbuiltins(1)
 # lists and zsh/stat's zstat; the builtins the scripts may use (each in its forms, below); the names no assignment may target
@@ -1422,6 +1692,7 @@ for my $f (@ARGV) {
   my $n = length $s; my @x = ('c') x $n; my @inb; my %nasc; my $lnof0 = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
   my (@lit, @sq, @esc, @hdop);   # version 22 (rule 3): the literal $ characters; single-quoted and backslash-escaped positions; each << operator
   my (@fdef, @calls, @escsite);   # version 22 (rule 3): each function's definition, each literal command word, each escape-processing print or echo
+  my (%asg, %assoc, @argar);   # version 23 (rule 3): the names this file assigns; its associative arrays; each arithmetic argument of exit, return, shift, break, continue, repeat
   my @st = (['top', 0]); my @pend; my $i = 0;
   while ($i < $n) {
     my $c = substr($s, $i, 1); my $two = substr($s, $i, 2); my $k = $st[-1][0];
@@ -1755,6 +2026,10 @@ for my $f (@ARGV) {
     next if $RES{$word};
     if ($word =~ /\A([A-Za-z_][A-Za-z0-9_]*)(?:\[.*?\])?\+?=/) {   # an assignment, unless to zsh's tables of what a word runs
       push @bad, "$f:" . $lnof->($l) . ": an assignment to zsh's table of functions, aliases, commands or builtins (it changes what a command word runs): $word" if $1 =~ /\A(?:functions|aliases|galiases|saliases|commands|builtins|dis_functions|dis_aliases|dis_galiases|dis_saliases|dis_builtins|reswords|dis_reswords|functions_source|options)\z/;
+      # version 23 (rule 3, READS-BY-NAME): an assignment to a parameter zsh sets (SECONDS, RANDOM, LINENO, ... are integers, whose
+      # assigned value zsh evaluates as arithmetic, reading the names it holds) is refused; every other name is one this file assigns
+      push @bad, "$f:" . $lnof->($l) . ": an assignment to $1, a parameter zsh sets (an integer one evaluates the value as arithmetic, reading the parameters it names): rule 3 (READS-BY-NAME)" if $RBN{$1} && !$PROT{$1};   # %PROT's: rule (g), its fixed forms
+      $asg{$1} = 1;
       next;
     }
     my $after = substr($sk, $j); next if $ctx[$l] eq 'K' && $after =~ /\A[ \t]*\)/;   # a case pattern
@@ -1836,6 +2111,7 @@ for my $f (@ARGV) {
         my %okopt = (typeset => qr/\A-[Aagrx]+\z/, local => qr/\A-[Aagrx]+\z/, export => qr/\A\z/, unset => qr/\A\z/, read => qr/\A-(?:r|k|u)+\z/, zstat => qr/\A-(?:[gnNolLtTrs]+|[HA])\z/);
         my $fx = '';
         $fx = 'unsetm' if $v eq 'unset' && $isb && "@w2" eq "-m 'GIT_*'" && $ctx[$l] eq 'T';
+        if ($v eq 'unset' && "@w2" eq '_' && $ctx[$l] eq 'T' && !$fixed{"$f unset_"}++) { $fx = 'unset_'; $fixedat{"$f unset_"} = $l }   # version 23 (rule 3)
         $fx = 'envclean' if $v eq 'export' && $isb && "@w2" eq '"$a"' && !$fixed{"$f export-a"}++;
         $fx = 'ropath' if $v eq 'typeset' && $isb && "@w2" eq '-r PATH path' && $ctx[$l] eq 'T' && !$fixed{"$f typeset-r-path"}++ && ($fixedat{"$f typeset-r-path"} = $l);
         $fx = 'rotmp' if $v eq 'typeset' && $isb && "@w2" eq '-r TMPPREFIX' && $ctx[$l] eq 'T' && !$fixed{"$f typeset-r-tmp"}++;
@@ -1844,7 +2120,9 @@ for my $f (@ARGV) {
           for my $o (@opt) { $why //= "$v $o (a listing or printing form, or an option the scripts do not use: typeset -p, -m, -f and + print parameters' values)" unless $o =~ $okopt{$v} }
           if ($v eq 'zstat') { $why //= "zstat with no -H or -A name" unless @nm } else { push @nm, @w2[$k .. $#w2] }
           $why //= "$v with no name (a listing form: it prints parameters' values)" if !@nm && $v ne 'zstat';
-          for my $w (@nm) { my ($id, $e) = $nmok->($w); $why //= $e if $e; $why //= "$v names $id, which no assignment may target (a zsh/parameter table, zsh/mapfile's mapfile, or a parameter zsh uses: it changes what zsh runs, reads or writes)" if defined $id && $PROT{$id} }
+          for my $w (@nm) { my ($id, $e) = $nmok->($w); $why //= $e if $e; $why //= "$v names $id, which no assignment may target (a zsh/parameter table, zsh/mapfile's mapfile, or a parameter zsh uses: it changes what zsh runs, reads or writes)" if defined $id && $PROT{$id};
+            $why //= "$v names $id, a parameter zsh sets (rule 3, READS-BY-NAME: an integer one evaluates what is assigned)" if defined $id && $RBN{$id};
+            if (defined $id && $v ne 'unset') { $asg{$id} = 1; $assoc{$id} = 1 if ($v eq 'zstat' && grep({ $_ eq '-H' } @opt)) || grep({ /\A-[a-zA-Z]*A/ } @opt) } }
         }
       }
       if ($why) { push @bad, "$f:" . $lnof->($l) . ": $why: rule 3"; next }
@@ -1862,6 +2140,7 @@ for my $f (@ARGV) {
       push @escsite, [$l, $j, $v] unless ($v eq 'print' && $os =~ /[rR]/) || ($v eq 'echo' && $os =~ /E/);
     }
     push @calls, [$v, $l] if defined $v;
+    if (defined $v && $ARGARITH{$v}) { my ($rest) = substr($sk, $j) =~ /\A([^\n;&|)}]*)/; my @aw = split ' ', $rest; shift @aw if $v eq 'shift' && @aw && $aw[0] eq '-p'; push @argar, [$aw[0], $l] if @aw }
     if (defined $v) { $ncw++; $cw{$v} = 1 unless $v =~ /\A-/; next }   # (version 20, fix part: an option word after a runner is no program)
     my ($nm) = $word =~ /\A"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?\z/;
     if (defined $nm && grep { $_ eq $nm } @ALLOW) { push @nonlit, $word; next }
@@ -1948,6 +2227,7 @@ for my $f (@ARGV) {
     my $fl = $flagset->($sk, $j);
     if (!defined $fl) { push @bad, "$f:" . $lnof->($j) . ": a parameter flag group not read here: rule 3"; next }
     push @bad, "$f:" . $lnof->($j) . ": the parameter flag $1 (it creates characters the value does not hold: a character code, prompt or print escapes, quoting, a visible form, or a pattern from a flag's argument): rule 3" if $fl =~ /([#%gpqV~_])/;
+    push @bad, "$f:" . $lnof->($j) . ": the parameter flag P (it reads the parameter its operand's VALUE names, any parameter, a refused one too): rule 3 (READS-BY-NAME)" if $fl =~ /P/;
   }
   # (a) print without -r and echo, where their output becomes a value: inside a command or process substitution, in a pipeline,
   # or in the body of a function called inside a substitution (and the functions those call)
@@ -1988,9 +2268,148 @@ for my $f (@ARGV) {
     elsif ($r =~ /\A\$([A-Za-z_][A-Za-z0-9_]*|[0-9]|[#?\$!@*_-])/) { $nm = $1 }
     next unless defined $nm;
     if ($nm eq '_') { push @bad, "$f:" . $lnof->($p) . ": \$_ (the last argument of the last command: a literal \$ given to an external program): rule 3"; next }
+    if ($nm eq 'pipestatus' && $f =~ m{(?:\A|/)build\.sh\z} && $copen[$p] == 0 && substr($sk, ($p >= 7 ? $p - 7 : 0), 7) eq "\x0abps=(\x22" && substr($sk, $p, 17) eq '${pipestatus[@]}"' && !$fixed{"$f pipestatus"}++) { next }   # version 23 (rule 1): the escape filter's statuses, integers
     if ($SPECIAL{$nm}) { push @bad, "$f:" . $lnof->($p) . ": the zsh parameter $nm, whose value zsh sets or uses and which can hold a \$ or a backtick (WORDCHARS holds \$ and ( [M]): rule 3"; next }
     if ($TEXTTAB{$nm} && ($fl !~ /k/ || $fl =~ /v/) && $r !~ /\A\$\{[#+]/ && $ctx[$p] ne 'C') { push @bad, "$f:" . $lnof->($p) . ": the values of zsh's table $nm (text written in a script, \$ among it), read without (k): rule 3"; next }
     push @bad, "$f:" . $lnof->($p) . ": an expansion that assigns (\${name=...}, \${name:=...}, \${name::=...}): rule 3" if $r =~ /\A\$\{(?:\([^)]*\))?[#+^=~]*[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?::?=/ || $r =~ /\A\$\{(?:\([^)]*\))?[#+^=~]*[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?=/;
+  }
+
+  # (c') VERSION 23, RULE 3: READS-BY-NAME (the header's table; ~/.cache/lp-ai0c/v23/build/derive/derive_rbn.py). Every operand of a
+  # feature that reads a parameter NAMED in it is found here, in code and in double quotes: (P) is refused above; each arithmetic
+  # operand's bare identifiers must be names this file assigns, outside %RBN and %PROT (an associative array's subscript is a key,
+  # and only %RBN is refused there; a subscript whose flags make it a pattern, r R i I k K, reads no name but in its n: and b:
+  # expressions); :^ :^^ :* :| take a literal name this file assigns, outside %RBN; ~name names no %RBN parameter, and ~$... is
+  # build.sh's ~$USERNAME alone
+  my $close2 = sub { my ($o, $c, $at) = @_; my $d = 0;   # the index of the bracket closing the one at $at, or -1
+    for (my $q = $at; $q < $n; $q++) { my $ch = substr($sk, $q, 1); if ($ch eq '\\') { $q++; next } if ($ch eq $o) { $d++ } elsif ($ch eq $c) { $d--; return $q if $d == 0 } }
+    return -1 };
+  my $unexp = sub {   # an operand's text with every ${...}, $(...) and $name removed (their values are values, not names) and quotes removed
+    my $t = shift; my $out = ''; my $L = length $t;
+    for (my $k = 0; $k < $L; ) {
+      my $ch = substr($t, $k, 1); my $nx = substr($t, $k + 1, 1);
+      if ($ch eq '\\') { $out .= '  '; $k += 2; next }
+      if ($ch eq "'") { my $e = index($t, "'", $k + 1); $e = $L - 1 if $e < 0; $out .= ' ' x ($e - $k + 1); $k = $e + 1; next }
+      if ($ch eq '"') { $out .= ' '; $k++; next }
+      if ($ch eq '$' && ($nx eq '{' || $nx eq '(')) { my ($o, $c) = $nx eq '{' ? ('{', '}') : ('(', ')'); my $d = 0; my $e = $L - 1;
+        for (my $q = $k + 1; $q < $L; $q++) { my $cq = substr($t, $q, 1); if ($cq eq '\\') { $q++; next } if ($cq eq $o) { $d++ } elsif ($cq eq $c) { $d--; if ($d == 0) { $e = $q; last } } }
+        $out .= ' ' x ($e - $k + 1); $k = $e + 1; next }
+      if ($ch eq '$' && $nx =~ /[A-Za-z_]/) { my $e = $k + 1; $e++ while $e < $L && substr($t, $e, 1) =~ /[A-Za-z0-9_]/; $out .= ' ' x ($e - $k); $k = $e; next }
+      if ($ch eq '$') { $out .= '  '; $k += 2; next }
+      $out .= $ch; $k++;
+    }
+    return $out };
+  my @arith;   # [text, at, kind]: every arithmetic operand (kind: A arithmetic, S a subscript, K an associative array's key)
+  for (my $j = 0; $j + 1 < $n; $j++) {
+    my $cd = $x[$j] eq 'c' || ($x[$j] eq 'q' && !$sq[$j] && !$esc[$j]);
+    next unless $cd;
+    if (substr($sk, $j, 3) eq '$((') { my $e = $close2->('(', ')', $j + 1); push @arith, [substr($sk, $j + 3, $e - 1 - ($j + 3)), $j, 'A'] if $e > $j + 3; next }
+    if ($x[$j] eq 'c' && substr($sk, $j, 2) eq '((' && ($j == 0 || substr($sk, $j - 1, 1) =~ /[\s;&|(!{]/) && ($j == 0 || substr($sk, $j - 1, 1) ne '$')) {
+      my $e = $close2->('(', ')', $j); push @arith, [substr($sk, $j + 2, $e - 1 - ($j + 2)), $j, 'A'] if $e > $j + 2; $j++; next }
+  }
+  # every ${...}: its flags' arithmetic arguments (l r I), its name, each subscript, its offset and length, its F expression, its
+  # :^ :^^ :* :| operand
+  for (my $j = 0; $j + 1 < $n; $j++) {
+    next unless substr($sk, $j, 2) eq '${' && ($x[$j] eq 'c' || ($x[$j] eq 'q' && !$sq[$j] && !$esc[$j]));
+    my $e = $close2->('{', '}', $j + 1); next if $e < 0;
+    my $b = substr($sk, $j + 2, $e - $j - 2); my $k = 0; my $L = length $b;
+    if (substr($b, 0, 1) eq '(') {   # the flag group: l and r take up to three arguments, the first an expression; I one, an expression
+      my %cl = ('(' => ')', '[' => ']', '{' => '}', '<' => '>'); my $q = 1;
+      while ($q < $L && substr($b, $q, 1) ne ')') {
+        my $ch = substr($b, $q, 1);
+        if ($ch =~ /[gIjlrsZ_]/) { my $na = ($ch eq 'l' || $ch eq 'r') ? 3 : 1; $q++; my $d = substr($b, $q, 1); last if $d eq ''; my $c = $cl{$d} // $d;
+          for my $ai (1 .. $na) { last if $ai > 1 && substr($b, $q, 1) ne $d; my $ee = index($b, $c, $q + 1); last if $ee < 0;
+            push @arith, [substr($b, $q + 1, $ee - $q - 1), $j, 'A'] if $ai == 1 && ($ch eq 'l' || $ch eq 'r' || $ch eq 'I'); $q = $ee + 1 }
+          next }
+        $q++;
+      }
+      $k = $q + 1;
+    }
+    $k++ while $k < $L && substr($b, $k, 1) =~ /[#+=~^]/;
+    my $nm = ''; if (substr($b, $k) =~ /\A([A-Za-z_][A-Za-z0-9_]*|[0-9]+|[@*#?\$!_-])/) { $nm = $1; $k += length $nm }
+    elsif (substr($b, $k, 2) eq '${' || substr($b, $k, 2) eq '$(') { my $d = 0; for (my $q = $k + 1; $q < $L; $q++) { my $cq = substr($b, $q, 1); if ($cq =~ /[({]/) { $d++ } elsif ($cq =~ /[)}]/) { $d--; if ($d == 0) { $k = $q + 1; last } } } }
+    while (substr($b, $k, 1) eq '[') {   # a subscript
+      my $d = 0; my $ee = -1; for (my $q = $k; $q < $L; $q++) { my $cq = substr($b, $q, 1); if ($cq eq '\\') { $q++; next } if ($cq eq '[') { $d++ } elsif ($cq eq ']') { $d--; if ($d == 0) { $ee = $q; last } } }
+      last if $ee < 0;
+      my $sub = substr($b, $k + 1, $ee - $k - 1); $k = $ee + 1;
+      my $pat = 0;
+      if ($sub =~ /\A\(([^)]*)\)/) { my $fl = $1; $sub = substr($sub, length($fl) + 2);
+        while ($fl =~ /([nb])(.)(.*?)\2/g) { push @arith, [$3, $j, 'A'] }
+        $pat = 1 if $fl =~ /[rRiIkK]/ }
+      next if $pat;
+      push @arith, [$sub, $j, (($nm ne '' && ($assoc{$nm} || $ASSOC_KNOWN{$nm})) ? 'K' : 'S')];
+    }
+    if (substr($b, $k, 1) eq ':') {
+      my $r = substr($b, $k + 1);
+      if ($r =~ /\A(\^\^|\^|\*|\|)([^}]*)\z/) {   # the zip and set operators: the operand is a NAME
+        my ($op, $od) = ($1, $2);
+        push @bad, "$f:" . $lnof->($j) . ": \${name:$op$od}: the operand of :$op is a name the operator reads, and must be a literal name this file assigns, outside the refused set: rule 3 (READS-BY-NAME)" unless $od =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ && $asg{$od} && !$RBN{$od};
+      } elsif ($r =~ /\A[-=?+#:]/) { }   # :- := :? :+ :# ::=: a word, not a name
+      elsif ($r =~ /\A[aAcehlpPqQrstuxfFwWg&]/) {   # the modifiers: F takes an expression
+        while ($r =~ /(?:\A|:)F(.)(.*?)\1/g) { push @arith, [$2, $j, 'A'] }
+      } else {   # an offset, and a length
+        my ($o, $l2) = split /:/, $r, 2; push @arith, [$o, $j, 'A']; push @arith, [$l2, $j, 'A'] if defined $l2;
+      }
+    }
+  }
+  # $name[...], unbraced (zsh subscripts it)
+  while ($sk =~ /\$([A-Za-z_][A-Za-z0-9_]*)\[/g) {
+    my ($nm, $p0, $p1) = ($1, $-[0], $+[0]); next unless $x[$p0] eq 'c' || ($x[$p0] eq 'q' && !$sq[$p0] && !$esc[$p0]);
+    my $ee = $close2->('[', ']', $p1 - 1); next if $ee < 0;
+    my $sub = substr($sk, $p1, $ee - $p1); my $pat = 0;
+    if ($sub =~ /\A\(([^)]*)\)/) { my $fl = $1; $sub = substr($sub, length($fl) + 2); while ($fl =~ /([nb])(.)(.*?)\2/g) { push @arith, [$3, $p0, 'A'] } $pat = 1 if $fl =~ /[rRiIkK]/ }
+    push @arith, [$sub, $p0, ($assoc{$nm} || $ASSOC_KNOWN{$nm}) ? 'K' : 'S'] unless $pat;
+  }
+  # an assignment's subscript, name[...]= in command position (the command-word loop saw the word)
+  while ($sk =~ /(?:\A|(?<=[\s;&|(]))([A-Za-z_][A-Za-z0-9_]*)\[/g) {
+    my ($nm, $p0, $p1) = ($1, $-[0], $+[0]); next unless $x[$p0] eq 'c' && $ctx[$p0] =~ /[TPK]/;
+    my $ee = $close2->('[', ']', $p1 - 1); next if $ee < 0;
+    next unless substr($sk, $ee + 1, 2) =~ /\A\+?=/;
+    my $sub = substr($sk, $p1, $ee - $p1);
+    push @arith, [$sub, $p0, ($assoc{$nm} || $ASSOC_KNOWN{$nm}) ? 'K' : 'S'];
+  }
+  # [[ ]]: the operands of -eq -ne -lt -gt -le -ge, and of -t
+  for (my $j = 0; $j + 1 < $n; $j++) {
+    next unless substr($sk, $j, 2) eq '[[' && $x[$j] eq 'c' && $ctx[$j + 1] eq 'C';
+    my $e = index($sk, ']]', $j + 2); next if $e < 0;
+    my $in = substr($sk, $j + 2, $e - $j - 2);
+    my @w = $in =~ /((?:'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\])+)/g;
+    for my $i (0 .. $#w) {
+      if ($w[$i] =~ /\A-(?:eq|ne|lt|gt|le|ge)\z/) { push @arith, [$w[$i - 1], $j, 'A'] if $i > 0; push @arith, [$w[$i + 1], $j, 'A'] if $i < $#w }
+      elsif ($w[$i] eq '-t' && $i < $#w && ($i == 0 || $w[$i - 1] =~ /\A(?:&&|\|\||!|\()\z/)) { push @arith, [$w[$i + 1], $j, 'A'] }
+    }
+    $j = $e + 1;
+  }
+  # exit, return, shift, break, continue: the numeric argument; repeat's word
+  push @arith, [$_->[0], $_->[1], 'A'] for @argar;
+  while ($sk =~ /(?:\A|(?<=[\s;&|(]))repeat[ \t]+(\S+)/g) { push @arith, [$1, $-[0], 'A'] if $x[$-[0]] eq 'c' }
+  # a glob qualifier's subscript [beg,end] (arithmetic): not used here
+  for my $j (1 .. $n - 1) { next unless $x[$j] eq 'c' && substr($sk, $j - 1, 2) =~ /\A[^\s;&|(!<>=\$\{]\(/ && $ctx[$j] =~ /[TPKL]/; my $e = index($sk, ')', $j); next if $e < 0; my $in = substr($sk, $j, $e - $j); push @bad, "$f:" . $lnof->($j) . ": a glob qualifier's subscript [...] (an arithmetic operand): not used here: rule 3 (READS-BY-NAME)" if $in =~ /\A\([^|\s]*\[/ }
+  # the names an arithmetic operand assigns ((( x = ... )), x++, for (( i = ... ))): assigned names too
+  for my $a (@arith) { next unless $a->[2] eq 'A'; my $t = $unexp->($a->[0]);
+    while ($t =~ /(?<![A-Za-z0-9_.#])([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?(?:(?:\*\*|<<|>>|&&|\|\||\^\^|[-+*\/%&|^])?=(?!=)|\+\+|--)/g) { $asg{$1} = 1 }
+    while ($t =~ /(?:\+\+|--)\s*([A-Za-z_][A-Za-z0-9_]*)/g) { $asg{$1} = 1 } }
+  for my $a (@arith) {
+    my ($t0, $at, $kind) = @$a; my $t = $unexp->($t0);
+    while ($t =~ /(?<![A-Za-z0-9_.#])([A-Za-z_][A-Za-z0-9_]*)/g) {
+      my $id = $1; my $why;
+      if ($RBN{$id}) { $why = "the parameter $id, which it reads by name" }
+      elsif ($kind eq 'K') { next }
+      elsif ($PROT{$id}) { $why = "$id, a name no assignment may target (a table or a parameter zsh uses)" }
+      elsif (!$asg{$id}) { $why = "$id, which this file does not assign" }
+      next unless $why;
+      push @bad, "$f:" . $lnof->($at) . ": an arithmetic operand (" . ($kind eq 'A' ? 'arithmetic' : $kind eq 'S' ? "an array's subscript" : "an associative array's key") . ") names $why: an arithmetic identifier must be a name this file assigns, outside the refused parameters: rule 3 (READS-BY-NAME): " . substr($t0, 0, 50);
+    }
+  }
+  # {name}> and {name}< (zshmisc(1), OPENING FILE DESCRIPTORS USING PARAMETERS): the redirection assigns the descriptor's number to name
+  while ($sk =~ /\{([A-Za-z_][A-Za-z0-9_]*)\}(?=[<>])/g) {
+    my ($w, $p0) = ($1, $-[0]); next unless $x[$p0] eq 'c';
+    if ($RBN{$w} || $PROT{$w}) { push @bad, "$f:" . $lnof->($p0) . ": {$w}> assigns a descriptor's number to $w, a parameter zsh sets or uses: rule 3 (READS-BY-NAME)" } else { $asg{$w} = 1 }
+  }
+  # ~name: a named directory, or the scalar parameter of that name whose value begins with / (zshexpn(1), Filename Expansion)
+  while ($sk =~ /(?:\A|(?<=[\s;&|(=:]))~([A-Za-z0-9_.-]+|\$)/g) {
+    my ($w, $p0) = ($1, $-[0]); next unless $x[$p0] eq 'c';
+    if ($w eq '$') { push @bad, "$f:" . $lnof->($p0) . ": ~\$...: a named directory named by a value (any parameter whose value begins with /): rule 3 (READS-BY-NAME)" unless $f =~ m{(?:\A|/)build\.sh\z} && $ctx[$p0] eq 'T' && substr($sk, $p0, 10) eq '~$USERNAME' && substr($sk, $p0 + 10, 1) =~ /[;\n]/ && substr($sk, ($p0 >= 4 ? $p0 - 4 : 0), 4) eq 'hpw=' && !$fixed{"$f tildeuser"}++; next }
+    push @bad, "$f:" . $lnof->($p0) . ": ~$w names the parameter $w, read by name (a scalar whose value begins with / is a named directory): rule 3 (READS-BY-NAME)" if $RBN{$w};
   }
   # VERSION 22, FIX PART (B R22D-2 LOW): (e) a BRACE CHARACTER RANGE {c1..c2} (zshexpn(1)'s BRACE EXPANSION, derived: it CREATES
   # every character between its endpoints, so {#..%} holds a $ and {Z..b} a backtick; the design check's b01-b03 ran a coqc
@@ -2017,7 +2436,8 @@ for my $f (@ARGV) {
     my ($p, $kw, $ns) = ($-[0], $1, $2); next unless $x[$p] eq 'c';
     for my $w (split ' ', $ns) {
       my $v = $lit->($w);
-      push @bad, "$f:" . $lnof->($p) . ": the $kw variable $w is not a literal identifier, or names what no assignment may target: rule 3" unless defined $v && $v =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ && !$PROT{$v};
+      push @bad, "$f:" . $lnof->($p) . ": the $kw variable $w is not a literal identifier, or names what no assignment may target: rule 3" unless defined $v && $v =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ && !$PROT{$v} && !$RBN{$v};
+      $asg{$v} = 1 if defined $v;
     }
   }
   # (g) version 22 (rule 1) and its fix part (B R22D-2): a name no assignment may target (%PROT: PATH and path among them) is
@@ -2034,6 +2454,7 @@ for my $f (@ARGV) {
     my $isb = $f =~ m{(?:\A|/)build\.sh\z}; my $aft = substr($sk, $p, 120);
     if ($nm eq 'PATH' && $isb && $pre =~ /(?:\A|\n)export \z/ && $aft =~ /\APATH=\$HOME\/\.opam\/l0-testing\/bin:\$PATH\n/ && !$pathx{$f}++) { $pathat{$f} = $p; next }
     next if $isb && ($nm eq 'PATH' || $nm eq 'path') && $pre =~ /(?:\A|\n)typeset -r (?:PATH )?\z/ && $aft =~ /\A(?:PATH path|path)\n/;
+    if ($nm eq 'PATH' && $isb && $ctx[$p] eq 'T' && $pre =~ /(?:\A|\n)\z/ && $aft =~ /\APATH=\/private\/var\/empty\n/ && !$fixed{"$f path-empty"}++) { $fixedat{"$f path-empty"} = $p; next }   # version 23, rule 2
     next if $nm eq 'cdpath' && $ctx[$p] eq 'T' && $pre =~ /(?:\A|\n|;[ \t]*)\z/ && $aft =~ /\Acdpath=\(\)\n/ && !$fixed{"$f cdpath"}++;
     next if $nm eq 'LC_ALL' && $aft =~ /\ALC_ALL=C[ \t]+([a-z]+)(?=[\s;&|)])/ && $EXT{$1};   # a prefix assignment of a pinned external program: its environment only
     next if $nm eq 'TMPPREFIX' && $pre =~ /(?:\A|\n)\z/ && $aft =~ /\ATMPPREFIX=\$(?:tmpd|tmp)\/zsh\n/;
@@ -2042,6 +2463,9 @@ for my $f (@ARGV) {
     push @bad, "$f:" . $lnof->($p) . ": $nm named in code other than as a parameter's value (an assignment, a declaration, a for or read variable; it is a name no assignment may target but in the fixed forms: zsh's tables, zsh/mapfile's mapfile, the parameters zsh uses, PATH and path among them): rules 1 and 3";
   }
   push @bad, "$f: the PATH assignment is not before the line pinning zsh's command table: rule 1" if exists $pathat{$f} && (!exists $fixedat{"$f hash"} || $fixedat{"$f hash"} < $pathat{$f});
+  { my ($fe) = sort { $a <=> $b } map { $_->[1] } grep { $EXT{$_->[0]} || $_->[0] =~ m{\A/} } @calls;   # version 23 (rule 3): unset _ before the first external program
+    push @bad, "$f: no `unset _` at the top level before the first external program (zsh would set \$_ to an external program's last argument, a literal \$ among them, which a name composed here reads by name in arithmetic): rule 3 (READS-BY-NAME)" unless exists $fixedat{"$f unset_"} && (!defined $fe || $fixedat{"$f unset_"} < $fe) }
+  push @bad, "$f: build.sh's PATH=/private/var/empty is not once, after its PATH assignment and before the line pinning zsh's command table: rule 2" if $f =~ m{(?:\A|/)build\.sh\z} && (!exists $fixedat{"$f path-empty"} || !exists $pathat{$f} || !exists $fixedat{"$f hash"} || $fixedat{"$f path-empty"} < $pathat{$f} || $fixedat{"$f hash"} < $fixedat{"$f path-empty"});
   push @bad, "$f: build.sh's typeset -r PATH path is not after the line pinning zsh's command table: rule 1" if $f =~ m{(?:\A|/)build\.sh\z} && (!exists $fixedat{"$f typeset-r-path"} || !exists $fixedat{"$f hash"} || $fixedat{"$f typeset-r-path"} < $fixedat{"$f hash"});
   # version 22 (rule 2): zsh writes each here-document, here-string and =( ) to a file named by TMPPREFIX: none before the
   # one TMPPREFIX assignment (to the script's own mktemp -d directory), and each here-document feeds `cat > <file>`
@@ -2094,7 +2518,7 @@ tw=(${(ou)tw}); pw=(${(ou)PINW}); tpx=(${tp:|PINX}); tpx=(${tpx:#mutants/mutants
 echo "tool: the token check's ${#tw} literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (${tw[*]}); its path words ${(o)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
 for w in $PINW; do pinline ${pinr[$w]}; echo "tool: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
 pinchk "at the tool lines"
-echo "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, and every PATH directory its start's listing"
+echo "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory of the start's PATH its start's listing and no entry named csdp, and PATH is still the one empty directory"
 # Version 21 (brief §0.2; review 20, R20C-1 LOW): EVERY COMMAND WORD IS JUDGED BY THE FILE IT RUNS, not by its
 # spelling. The token check reads names, and a name is not a file: on this case-insensitive file system (APFS) a
 # build.sh line `... COQC Rc.v` ran coqc without -q while the check passed it and the log said -q on every coqc call
@@ -2140,7 +2564,7 @@ rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FA
 [[ $rco == "Current value of Printing Width is 78" ]] \
   || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
 [[ -z $(print -rl -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
-echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78"
+echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78; the token check reads the scripts' text, not run-time DATA (a value from a file, a program's output or the environment that zsh evaluates: the header's list, version 23)"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -2179,7 +2603,9 @@ if [[ $(gq rev-parse --show-prefix 2>/dev/null) == $P/ ]]; then
   [[ -z ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]] \
     || { echo "FAIL: AI0C_GIT_DIR or AI0C_REV is set, but git's checkout here is $P, whose commit is HEAD"; exit 1; }
   gmode=checkout
-  REV=$(gq rev-parse --verify --quiet "HEAD^{commit}") && [[ ${#REV} == 40 && $REV != *[^0-9a-f]* ]] \
+  # version 23 (review 22, R22C-4 LOW): git's stderr here goes to /dev/null, as at the given mode's rev-parse below (version 22 left
+  # it uncaptured, so a repository config's warning reached the log, a line class no derivation saw)
+  REV=$(gq rev-parse --verify --quiet "HEAD^{commit}" 2>/dev/null) && [[ ${#REV} == 40 && $REV != *[^0-9a-f]* ]] \
     || { echo "FAIL: git's checkout here has no HEAD commit (a full 40-hex id)"; exit 1; }
 elif [[ -n ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]]; then
   [[ ${AI0C_GIT_DIR:-} == /* && -d ${AI0C_GIT_DIR:-} ]] \
@@ -2368,7 +2794,7 @@ done
 for q in ${H2:h} $H2 $H2/Syntax.v $H2/Values.v $H2/Interp.v; do [[ -L $q ]] && lnk+=($q); done
 lnk+=(**/*(D@N) $H2/**/*(D@N)); lnk=(${(u)lnk})
 if (( ${#lnk} )); then
-  for x in $lnk; do echo "a symbolic link: $x -> $(perl -e 'my $t = readlink $ARGV[0]; print defined $t ? $t : "?"' -- $x)"; done
+  for x in $lnk; do pname $x; echo "a symbolic link: $REPLY -> $(perl -e 'my $t = readlink $ARGV[0]; $t = "?" unless defined $t; $t =~ s/([^\x20-\x7e])/sprintf("\\x%02x", ord $1)/ge; print $t' -- $x)"; done
   echo "FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything under this directory or under h2/coq)"; exit 1
 fi
 echo "ok no symbolic link: the build root, the ${#SRCLIST} sources and ${#DOCLIST} other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)"
@@ -2399,8 +2825,8 @@ else
 fi
 xtra=(${trk:|listed}); xmis=(${listed:|trk}); xuniq=(${(u)listed})   # zsh: ${#${...}} would count characters
 if (( ${#xtra} || ${#xmis} || ${#trk} != ${#listed} || ${#xuniq} != ${#listed} )); then
-  for x in $xtra; do echo "$what, not listed by the build (SRCLIST or DOCLIST): $x"; done
-  for x in $xmis; do echo "listed by the build, not $what: $x"; done
+  for x in $xtra; do pname $x; echo "$what, not listed by the build (SRCLIST or DOCLIST): $REPLY"; done
+  for x in $xmis; do pname $x; echo "listed by the build, not $what: $REPLY"; done
   echo "FAIL: this directory's ${what} files are not exactly the build's SRCLIST and DOCLIST"; exit 1
 fi
 echo "ok $how are exactly SRCLIST's ${#SRCLIST} and DOCLIST's ${#DOCLIST} (${DOCLIST[*]}, which no stage reads)"
@@ -3054,6 +3480,13 @@ belt W "(^|[^A-Za-z_])(CoInductive|CoFixpoint|cofix)" "a coinductive type or a c
 # along PATH through /bin/sh from TMPDIR [M: ~/.cache/lp-ai0c/v22/build/exp/tmpdir/] (a belt: the fresh-directory check refuses
 # the .csdp.cache and trace files psatz writes, K17)
 belt W "(^|[^A-Za-z_])(psatz|Psatz)" "micromega's psatz, which runs csdpcert and csdp, a program PATH finds" $SRCS
+# version 23 (rule 2; review 22, R22T-1, R22C-2 LOW: K19's belt named psatz alone, and micromega's ML tactics xsos_Z/Q/R and
+# xpsatz_Z/Q/R, which Require Import Lia provides, ran csdpcert and an adversary's csdp along PATH, ALL OK: reproduced on 324534c2,
+# ~/.cache/lp-ai0c/v23/build/plants/xsos/build324.out): also the witness forms wsos_* and wpsatz_*, Lra's and Lqa's Ltac xpsatz,
+# and Ltac2's Ltac1.ref, which calls a tactic whose name it builds from strings (review 22's verification, micro/t7). A BELT
+# ONLY: a list of tactic names cannot close the class (Ltac2 builds any name); the class is closed by rule 2 (no child sees a
+# csdp: PATH is one empty directory, and the start's PATH holds none)
+belt - "(^|[^A-Za-z0-9_'])([xw](sos|psatz)[A-Za-z0-9_']*|Ltac1[[:space:]]*[.][[:space:]]*ref)" "micromega's ML tactics that run csdpcert and csdp (xsos_*, wsos_*, xpsatz*, wpsatz*) or Ltac2's Ltac1.ref, which runs a tactic named by built strings" $SRCS
 # Since version 11 (review 10, R10T-1): a Record, Structure, Class, Inductive, CoInductive or
 # Variant command holds no `:=` but its own, in every library. A manifest field `f : T := t`,
 # a let parameter `(x := t)` or a let among a constructor's binders becomes a let in the
@@ -3306,6 +3739,7 @@ belth W "(^|[^A-Za-z_])Local[[:space:]]+(Definition|Theorem|Lemma|Fixpoint|CoFix
 belth W "(^|[^A-Za-z_])(Hypothesis|Hypotheses|Context)" "a hypothesis"
 belth W "(^|[^A-Za-z_])(CoInductive|CoFixpoint|cofix)" "a coinductive type or a cofixpoint"
 belth W "(^|[^A-Za-z_])(psatz|Psatz)" "micromega's psatz, which runs csdpcert and csdp, a program PATH finds"
+belth - "(^|[^A-Za-z0-9_'])([xw](sos|psatz)[A-Za-z0-9_']*|Ltac1[[:space:]]*[.][[:space:]]*ref)" "micromega's ML tactics that run csdpcert and csdp, or Ltac2's Ltac1.ref"
 mkdir $tmpd/blankh2 || exit 1
 dh=$(cd $PSD && perl $tmpd/decl.pl $tmpd/blankh2 $H2F); rc=$?
 (( rc == 0 || rc == 1 )) && [[ -f $tmpd/blankh2/Syntax.v && -f $tmpd/blankh2/Values.v && -f $tmpd/blankh2/Interp.v ]] \
@@ -4256,8 +4690,8 @@ mutants/mutants.sh $PSD $tmpd/decl.pl $tmpd/pins.txt || { echo "FAIL: mutants"; 
 #    changed what a stage read after it was hashed.
 here1=(**/*(DN^/))
 if [[ "${(j:/:)here1}" != "${(j:/:)here0}" ]]; then
-  for x in ${here1:|here0}; do echo "written here during the build: $x"; done
-  for x in ${here0:|here1}; do echo "removed from here during the build: $x"; done
+  for x in ${here1:|here0}; do pname $x; echo "written here during the build: $REPLY"; done
+  for x in ${here0:|here1}; do pname $x; echo "removed from here during the build: $REPLY"; done
   echo "FAIL: the build changed which files this directory holds"; exit 1
 fi
 # version 19: and every manifest entry, computed again from the same files, is unchanged (the PS directory's copies
@@ -4268,5 +4702,11 @@ echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources stil
 # printed at the start (zstat record and sha256), and every PATH directory has the start's listing: a program that replaced
 # or deleted itself while the build ran, or a file added to a PATH directory, is refused here (review 21's selfdel)
 pinchk "at the end"
-echo "pin: at the end every name resolves to the file printed at the start (a fresh search of PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, and every PATH directory its start's listing (sha256 $snaps)"
+echo "pin: at the end every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, every directory of the start's PATH its start's listing (sha256 $snaps) and no entry named csdp, and PATH is still the one empty directory"
 if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi
+} 2>&1 | perl -ne 'BEGIN { $| = 1 } s{([\xc2-\xdf][\x80-\xbf]|\xe0[\xa0-\xbf][\x80-\xbf]|[\xe1-\xec\xee\xef][\x80-\xbf]{2}|\xed[\x80-\x9f][\x80-\xbf]|\xf0[\x90-\xbf][\x80-\xbf]{2}|[\xf1-\xf3][\x80-\xbf]{3}|\xf4[\x80-\x8f][\x80-\xbf]{2})|(\\(?=x)|[\x00-\x09\x0b-\x1f\x7f-\xff])}{my $u = $1; defined $u && $u !~ /\A(?:\xc2[\x80-\x9f]|\xd8\x9c|\xe2\x80[\x8e\x8f\xa8-\xae]|\xe2\x81[\xa6-\xa9]|\xef\xbb\xbf)\z/ ? $u : join("", map { sprintf("\\x%02x", ord) } split(//, defined $u ? $u : $2))}ge; print' --
+# version 23 (rule 1): the group's status, and the filter's, which must be 0 (pipestatus: the integers zsh sets for the pipeline
+# just run, read in this one fixed form)
+bps=("${pipestatus[@]}")
+(( ${#bps} == 2 && bps[2] == 0 )) || { echo "FAIL: the escape filter (the pinned perl) exited ${bps[2]:-?}: the lines above may be incomplete (version 23, rule 1)"; exit 1; }
+exit ${bps[1]}

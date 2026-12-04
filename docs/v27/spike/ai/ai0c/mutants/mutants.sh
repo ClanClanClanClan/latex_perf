@@ -62,8 +62,12 @@
 # Version 22 (brief §0 rule 1; review 21, R21T-1 MEDIUM): PRINT BEFORE RUN, RUN WHAT WAS PRINTED. build.sh resolves, prints
 # and pins every program it and this file run before the first one runs (its pin lines), and passes its table as $3 (one line
 # "<name> <resolved file>" per name). Before this file runs any program, each of its nine names (cp cut grep mkdir mktemp perl
-# rm sed coqc, its literal command words that are no builtin or function, and rm, which its EXIT trap runs) must be in that
-# table and a fresh search of PATH's elements here must find a file that resolves to the pinned one; zsh's command table is
+# rm sed coqc: its literal command words that are no builtin or function, and rm, which its EXIT trap runs; VERSION 24, RULE 2,
+# review 23's R23C-2 = R23T-1 and the evidence's O1: versions 22 and 23 said so while four lines ran head, a tenth word that no
+# line here hashed and that version 23's empty PATH could not find, "command not found" wherever a mutant's output was to be
+# shown; those lines use sed -n '1,Np' now, and build.sh's token check compares THIS file's command words with THIS file's list,
+# the literal words of the `for w in` loop below, which is what the hash line pins) must be in that
+# table and (version 22; not since version 23, below) a fresh search of PATH's elements here must find a file that resolves to the pinned one; zsh's command table is
 # then pinned to those files (hash), so every program here runs by build.sh's printed file, and build.sh's end re-check
 # refuses a pinned file or a PATH directory changed while this file ran. This file no longer prepends the switch's bin/ to
 # PATH (version 21 did, a second PATH assignment): build.sh's PATH holds it first. zsh's here-document files are under its
@@ -78,6 +82,12 @@
 # external program's literal $ among them, and arithmetic reads _ by name wherever a value names it (u=_; (( z = u ))): unset, _
 # loses its special meaning and stays unset [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh], before the first program runs
 unset _
+# version 24 (rule 2; review 23's verification, R23VT-3 LOW): the process state inherited besides the environment (build.sh's
+# header has the list): the file-creation mask set, standard input /dev/null, every descriptor above 2 closed. Belts here:
+# build.sh, which alone runs this file, has set each, and its trusted line prints the limits, the signals and the nice value
+umask 022
+exec < /dev/null
+for e in /dev/fd/*(N); do fd=${e:t}; [[ $fd == <3-> ]] && { exec {fd}>&- } 2>/dev/null; done
 # version 23 (rule 3): each lookup path named literally (no (P), which the token check refuses)
 for e in "${path[@]}" "${fpath[@]}" "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: an element of PATH, fpath or module_path is not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
 cdpath=()
@@ -159,7 +169,7 @@ for m in m1 m2 m3; do
     else
       ex=$(example_at $d/AI0c.v $(errline "$out"))
       if [[ $ex == *_rel ]]; then echo "ok m1: AI0c.v's relational test $ex refuses it"
-      else print -r -- "$out" | head -3; echo "FAIL m1: refused outside a relational test ($ex)"; fail=1; fi
+      else print -r -- "$out" | sed -n '1,3p'; echo "FAIL m1: refused outside a relational test ($ex)"; fail=1; fi
     fi
   fi
   # the refutation needs the mutant's definitions, not its (now failing) relational tests
@@ -194,7 +204,7 @@ for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   bl=$(blank $d/AI0c.v) || { echo "FAIL $m: the mutant could not be blanked"; fail=1; continue; }
   if perl -0ne 'exit(/(?<![A-Za-z0-9_\x27.])Example(?![A-Za-z0-9_\x27])/ ? 0 : 1)' $bl; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
   if ! out=$(cd $d && cqv 2>&1); then
-    print -r -- "$out" | head -3; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
+    print -r -- "$out" | sed -n '1,3p'; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
   fi
   if out=$(cd $d && cq LoopTable.v 2>&1); then
     echo "FAIL $m: the loop table did not catch it"; fail=1; continue
@@ -202,7 +212,7 @@ for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   ln=$(errline "$out")
   if [[ $ln != $tabline || $out != *'The term "eq_refl" has type'* || \
         $out != *'(cannot unify "table_failures" and "[]")'* ]]; then
-    print -r -- "$out" | head -4; echo "FAIL $m: LoopTable.v failed for another reason"; fail=1; continue
+    print -r -- "$out" | sed -n '1,4p'; echo "FAIL $m: LoopTable.v failed for another reason"; fail=1; continue
   fi
   { sed -n "1,$((tabline - 1))p" $d/LoopTable.v
     print "Eval vm_compute in List.length table_failures." } > $d/Count.v
@@ -222,7 +232,7 @@ for M in M1 M2 M3; do
     if [[ -n $ln && -n $pf ]] && (( ln > pf )) && [[ $out != *"Syntax error"* && $out != *"was not found"* && $out != *"Cannot find"* ]]; then
       echo "ok: Refute$M.v fails inside its proof against the real AI0c.v (line $ln)"
     else
-      print -r -- "$out" | head -3; echo "FAIL: Refute$M.v fails for another reason"; fail=1
+      print -r -- "$out" | sed -n '1,3p'; echo "FAIL: Refute$M.v fails for another reason"; fail=1
     fi
   fi
 done

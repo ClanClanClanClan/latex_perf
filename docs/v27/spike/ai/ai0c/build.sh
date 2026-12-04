@@ -213,14 +213,17 @@
 #     build.sh`, which reads the startup files, is outside the model, and the startup refusals below are belts);
 #     /usr/bin/env; perl and its Digest::SHA; python3; git; every other program of the PINNED WORD LIST (version 22, rule 1:
 #     PINW, every literal command word of build.sh and mutants/mutants.sh that no builtin, reserved word or function names,
-#     and rm, which their EXIT traps run; the token check's command words are compared with it). Version 22 (rule 1;
+#     and rm, which their EXIT traps run; the token check's command words are compared with it: version 24, rule 2, BY FILE,
+#     each script's words with the list that script's own hash line pins, K32; versions 22 and 23 compared the union of both
+#     scripts' words, and mutants.sh ran head outside its own nine names). Version 22 (rule 1;
 #     review 21, R21T-1 MEDIUM): each of these programs, and /bin/zsh, /usr/bin/env and /sbin/sha256, is resolved, stat-ed,
 #     hashed and printed BEFORE THE FIRST PROGRAM THAT IS NOT A ZSH BUILTIN RUNS (the pin lines: the name, the PATH answer,
 #     the resolved file, its device, inode, link count, mode, size and sha256, a script's interpreter likewise), runs ONLY
 #     by that printed file (zsh's command table pinned; the absolute path given to walk.pl for git and to treerun for
 #     python3; mutants.sh pins its names from build.sh's table), and is resolved, stat-ed and hashed again at the tool lines
 #     and at the end, with every PATH directory listed again. So THE PROGRAM PRINTED IS THE PROGRAM RUN in this sense, which
-#     the code makes true: every command word of build.sh and mutants.sh ran the file a pin line prints, unless that file
+#     the code makes true (version 24: on fd886443 it was not true of mutants.sh's head, which no line of that file pinned and
+#     the empty PATH could not find: command not found, fail-closed; K32): every command word of build.sh and mutants.sh ran the file a pin line prints, unless that file
 #     changed or went before a re-check, which then fails (version 22 said: "zsh runs the next PATH match for a hashed file
 #     that is gone, and the re-check refuses it"; version 23, review 22's verification, VCSDP-1 LOW: zsh runs the next PATH
 #     match whenever the EXEC of the hashed file FAILS, the file gone or its exec refused, as any Seatbelt sandbox refuses a
@@ -235,11 +238,16 @@
 #     nothing (L19; git's own children get git's exec-path, the installation's, in front: K28). Version 21's sentence, "the program printed is the program run because every PATH element is
 #     absolute", was false across time (R21T-1: the lookup that ran perl was not the lookup that printed it). Nothing
 #     compares the printed sha256s: the printed programs ARE the reader's installation, and the reader compares the pin,
-#     trusted and tool lines with it. perl's and python3's reports of the file they run from (version 20, fix part: the
+#     trusted and tool lines with it (version 24, review 23's R23T-2: EACH LINE'S NAME AND PATH WITH ITS sha256, not the sha256
+#     alone: a wrapper named perl is printed with its own path and sha256, and a line whose sha256 is some other program's,
+#     cmp's line holding /usr/bin/true's, is not that program; the wrapper is a LIMIT, K31's row). perl's and python3's reports of the file they run from (version 20, fix part: the
 #     design check's R20D-5) are BELTS, printed "(its own report)": a program that answers the check itself passes it
 #     (review 21's R21T-3, machowrap), and the defence against it is the printed path and sha256; a script's interpreter,
 #     its #! line, is printed with it (each program a Mach-O executable or a #! script whose interpreter is one: version 21,
-#     fix part, the design check's R21D-6); version 22, fix part (the design check of part 1, B R22D-1 MEDIUM: Apple's
+#     fix part, the design check's R21D-6; VERSION 24, RULE 2, review 23's R23VT-1: "a Mach-O executable" was, in versions 21
+#     to 23, a test of the file's first FOUR BYTES, and a text file beginning cf fa ed fe passed it and was run by /bin/sh;
+#     the header is now parsed, a thin file's filetype MH_EXECUTE, a universal file's slices each, and the pin line prints
+#     what was read: K31); version 22, fix part (the design check of part 1, B R22D-1 MEDIUM: Apple's
 #     /usr/bin/git, printed with the OS's path and sha256, ran the git xcrun's cache in the per-user temporary directory
 #     names, so the printed program was not the program run): NO PINNED PROGRAM IS A LAUNCHER OF THE KINDS K26 DETECTS, a #!
 #     script, a Mach-O file naming xcrun's library or (version 23) a Python framework stub, so the printed file is the program
@@ -251,7 +259,8 @@
 #     INSTALLATION (version 21, fix part: the design check's R21D-2): the library directories its search paths name
 #     (perl's @INC, python3 -I -S's sys.path, git's exec-path, findlib.conf's path and destdir) and the modules, helper
 #     programs, plugins and shared libraries it loads from them and through the dynamic loader (the log prints the
-#     search paths, each element absolute, not those files: perl's strict, warnings, Fcntl, Time::HiRes, Config and their
+#     search paths, each element absolute, not those files: perl's strict, warnings, Fcntl, Time::HiRes, Config, and since
+#     version 24 POSIX (the trusted line's report of the signal mask), and their
 #     .bundle files, python3's startup modules, git's helpers, Homebrew's libgmp under coqc, libpcre2 and libintl under
 #     git), and each program's files located from the directory it is run from (version 22: every program runs by its
 #     resolved file's path, so a symbolic link from another directory locates nothing there; coqc's and coqchk's directory
@@ -262,7 +271,12 @@
 #     library (stage 4b prints one sha256 over the library files the statements reach, which nothing compares: a
 #     LIMIT); SHA-1's second-preimage resistance (git's object ids: an object with another content and the same id
 #     would pass the tie), and, where C's own author is the adversary, its collision resistance beyond the attacks
-#     git's SHA1_DC detects (a belt, below); SHA-256's (the manifest's sha256 lines and its digest). An attack that
+#     git's SHA1_DC detects (a belt, below); SHA-256's (the manifest's sha256 lines and its digest); VERSION 24, RULE 2
+#     (review 23's verification, R23VT-3): OF THE PROCESS STATE A CALLER HANDS DOWN BESIDES THE ENVIRONMENT (the list above the
+#     pin stage: K33), the controlling terminal, the session and the process group (a program that opens /dev/tty reads and
+#     writes outside the log; a signal sent to the group reaches every program), and descriptors 1 and 2, where the log goes;
+#     the file-creation mask, standard input, the descriptors above 2 and the working directory are SET, and the resource
+#     limits, the signals ignored and blocked and the nice value are PRINTED, not checked. An attack that
 #     needs one of these capabilities is a question of this model, not a fault of the build.
 # What each check defeats (check: the adversary's capability it defeats [rows: ~/.cache/lp-ai0c/v21/build/plants/ for
 # version 21's, ~/.cache/lp-ai0c/v20/build/plants/ for version 20's, earlier versions' as NOTE.md §7 cites them]).
@@ -308,7 +322,9 @@
 #     this row naming them): every program printed a Mach-O executable or a #! script whose interpreter, named by an
 #     absolute path, is one [rdcat: the design check's no-#! cat; the pin lines check each pinned file so before any runs],
 #     and PDFTEX_WEB an absolute path [webrel] whose file there is a regular file, not a link [weblink]; version 22, fix part:
-#     a pinned program must be a Mach-O executable, a #! script being a launcher (K26);
+#     a pinned program must be a Mach-O executable, a #! script being a launcher (K26); version 24 (rule 2; review 23's
+#     R23VT-1): "a Mach-O executable" was here a test of the file's first four bytes, which a text file beginning with a magic
+#     passed; the test is now the header's parse, row K31, where its FAIL site is mapped;
 #   [K04] HOME the password database's, an absolute path (a belt: env -i passes no HOME and zsh sets it from that
 #     database) [version 21, fix part: homeenv, build.sh run with --env-clean under an environment whose HOME is
 #     another directory (zsh keeps a HOME it is given), refused here];
@@ -401,6 +417,16 @@
 #     the file assigns, outside %RBN, with no subscript; a name argument's subscript refused (none is used), and shift's name
 #     argument [qmodq: refused at the token check; the probe sets, 757 probes (version 23's 731, the design check's r01-r14,
 #     this part's r15-r26): no HOLE, where 019849d8's check has 18: ~/.cache/lp-ai0c/v23/fix/qc/all.fix.out, all.head.out];
+#     version 24 (rule 2): two refusals more, umask and ulimit in three fixed forms alone (`umask 022`, `$(umask)` and
+#     `$(ulimit -a)`: any other form would set a mask or a limit from a value; K33) and the list a file's hash line pins,
+#     which must be readable from the file's text (K32); a function of this file must be that function wherever its name
+#     runs (defined once, at a line's start, outside every other function's body, and before every literal use of its name
+#     in the file's text: K32; a definition inside a compound command is read as unconditional, a LIMIT: as zsh parses
+#     the files, 14 of build.sh's are inside the escape filter's brace group, whose lines run in order, and none is inside
+#     an if, a loop, a case or another function); the token check also prints, per file, its command words, its functions,
+#     its EXIT trap and that list (the V, G, T and H lines), which build.sh compares by file (K32) [the 757 probes and this
+#     part's, re-run on this check: no HOLE, ~/.cache/lp-ai0c/v24/build/qc/all.v24.out; the pairs of files:
+#     ~/.cache/lp-ai0c/v24/build/qc/pairs/run.out];
 #   [K08] (version 21, brief §0.2; review 20, R20C-1 LOW) every literal command word judged by the file a path search
 #     finds for it, by device and inode and by sha256, against the switch's Coq executables: a Coq executable run under
 #     another name (case folding, a hard or symbolic link, a copy) [qcaseL2: qcase with the token check's case-folded
@@ -408,8 +434,16 @@
 #     build.sh line `mycc -q Rc.v`, refused here]; version 21, fix part (R21D-4, R21D-5): the case folding APFS applies
 #     beyond ASCII (U+212A to k) is seen here too, by file; a literal command word that is no builtin, reserved word or
 #     function the scripts define (the token check's F lines) and has no file a path search finds is refused, and so is
-#     one whose path names no file (both were skipped silently) [nofile];
-#   [K09] -q, the empty XDG directories and the rc test: Coq's rc files [rcq];
+#     one whose path names no file (both were skipped silently) [nofile]; version 24 (rule 2; review 23, R23C-2's
+#     verification): "a path search finds" is version 21's wording: since version 23's rule 2 PATH is one empty directory,
+#     and the file judged is the one zsh's pinned table runs for the word (whence -p answers from the table); the words
+#     judged are each file's own (no builtin, reserved word or function OF THAT FILE: K32), mutants.sh's running the file its
+#     own table holds, build.sh's pin for that name; a word that names no file zsh's pinned table runs is refused;
+#   [K09] -q, the empty XDG directories and the rc test: Coq's rc files [rcq]; version 24 (review 23, R23C-4 LOW): the rc
+#     line says "no coqc call written in the scripts lacks -q", what the token check read; A LIMIT, with its row: a coqc
+#     call that run-time DATA builds (a program's output evaluated in arithmetic) is written in no script, passes the token
+#     check and reads the rc file [q_underval: review 22's qunder plant, its second line alone: ALL OK EXCEPT, the rc file
+#     read, ~/.cache/lp-ai0c/v24/build/rows/q_underval/];
 #   [K10] (version 21, R20T-3: a row the table lacked) the mode checks: AI0C_GIT_DIR or AI0C_REV set in a checkout,
 #     AI0C_GIT_DIR not a directory's absolute path, AI0C_REV not a full 40-hex id, AI0C_GIT_DIR holding no such commit,
 #     a checkout with no HEAD commit: a copy or a checkout tied to a commit other than the one the log names [modeco,
@@ -494,7 +528,10 @@
 #     launcher test, K26), and PATH and path read-only after the pinning, so no assignment changes them later whatever
 #     builds its name (K07 refuses each first); version 23 (rule 2): the fresh search and the listing are the START'S PATH's
 #     (opath), PATH itself being one empty directory after the pin lines (K28); mutants.sh takes its nine files from build.sh's
-#     table (absolute, printable, executable) and requires that empty PATH, with no search of its own;
+#     table (absolute, printable, executable) and requires that empty PATH, with no search of its own; version 24: "the token
+#     check's command words the pinned word list" was the UNION of both scripts' words, and "mutants.sh's nine names" were not
+#     all its words (head): the comparison is by file now, row K32; the PATH directories' part of the re-check, and which
+#     fields it compares, is row K34 (rule 3), the names' and the pinned files' parts staying here;
 #   [K24] (version 22, rule 1; review 21, R21T-2 LOW) the installation's directory, where a program locates files from
 #     the directory it is run from: coqc's and coqchk's file in the switch's bin/ (by device and inode), python3's
 #     prefix, the directory above its bin/, a NUL-terminated string its own bytes hold, and no pyvenv.cfg there: a hard
@@ -522,7 +559,9 @@
 #     R23D-5 LOW): K26 refuses #! scripts, Mach-O files naming xcrun's library and Python framework stubs, by those markers, not
 #     every launcher: a Mach-O shim holding none (mise- or rustup-style) passes it; none is pinned here [M: ~/.cache/lp-ai0c/v23/
 #     fix/exp/pinscan.tsv, every PATH file of a pinned name: the markers only in /usr/bin/git, /usr/bin/python3 and the framework
-#     stubs]; the TRUSTED paragraph says so;
+#     stubs]; the TRUSTED paragraph says so; version 24 (rule 2: a pin line says only what was tested): the pin lines said "no
+#     launcher", which these three marks do not show (review 23's R23T-2: a Mach-O wrapper holding none is pinned); they now
+#     say "no #! line, no xcrun library and no Python framework stub among its bytes", and the wrapper is K31's LIMIT row;
 #   [K27] (version 23, rule 1; review 22, R22T-3 LOW: a PATH element holding ESC[63D printed a planted perl's pin, trusted and
 #     tool lines so that a terminal showed /opt/local/bin/perl: ctl, reproduced on 324534c2, ALL OK, ~/.cache/lp-ai0c/v23/build/
 #     plants/ctl/build324.out) every value printed before the escape filter printable ASCII: every PATH, fpath, module_path and
@@ -559,6 +598,59 @@
 #   [K30] (version 23, rule 2; review 22, R22T-1, R22C-2 LOW) no entry named csdp, compared without case, in any directory of
 #     the start's PATH, at the start, at the tool lines and at the end: micromega's csdpcert runs csdp wherever a search of PATH
 #     finds one (a belt under K28: no child sees the start's PATH) [xsos: refused at the pin stage, its csdp never run];
+#     version 24 (rule 3): and between those instants, by the directory's own change time, which an entry added and removed
+#     moves (K34) [r3's csdp: a csdp added and removed between the start and the tool lines, refused];
+#   [K31] (version 24, rule 2; review 23's verification, R23VT-1 LOW) THE HEADER PARSE: every pinned program's header parses as a
+#     Mach-O executable, read by zsh and /sbin/sha256 before any pinned program runs (a thin 64-bit file's magic and its
+#     filetype MH_EXECUTE; a universal file's slice count, each slice inside the file, each slice's thin magic and filetype),
+#     and the pin line prints what was read: a file the kernel refuses with ENOEXEC, which zsh and perl's exec then run with
+#     /bin/sh, a program no line prints [vt1: review 23's text file beginning cf fa ed fe, as uname in front on PATH; on
+#     fd886443 pinned as "a Mach-O executable (cffaedfe), no launcher" and run by /bin/sh, ~/.cache/lp-ai0c/v24/build/repro/
+#     vt1/; here refused at the pin stage, before any pin line prints, nothing having run it: ~/.cache/lp-ai0c/v24/build/rows/vt1/;
+#     the crafted files of ~/.cache/lp-ai0c/v24/build/exp/macho/, each refused, or parsed and never run by /bin/sh: exp/pm/];
+#     A LIMIT, KEPT (review 23, R23T-2): a Mach-O WRAPPER, a real executable that holds none of K26's marks and execs
+#     another program, parses, is pinned and is printed with ITS OWN path and sha256, which the reader compares, name and
+#     path with the sha256, with their installation [machowrap: review 23's wrapper as perl in front on PATH, none mode: ALL
+#     OK EXCEPT the manifest's commit, the wrapper's own path and sha256 in perl's pin and tool lines, the wrapper run 492
+#     times, ~/.cache/lp-ai0c/v24/build/rows/machowrap/];
+#   [K32] (version 24, rule 2; review 23, R23C-2 = R23T-1 LOW; the evidence's O1) EACH FILE'S OWN LIST: the token check prints,
+#     per file, its command words, its functions, its EXIT trap and the list its own hash line pins, read from its text, and
+#     build.sh requires each file's command words in the list its own hash line pins (no builtin, no reserved word, no
+#     function of that file; rm with the EXIT trap), build.sh's list PINW, the token check's table of external programs PINW,
+#     mutants.sh's list a part of PINW with no name it does not run, every PINW name run by build.sh or pinned by mutants.sh,
+#     and the path words the pinned ones: a program one script runs and its own table does not pin, which under PATH's one
+#     empty directory is "command not found" [o1: fd886443's mutants.sh, which ran head outside its nine names (run as
+#     build.sh runs it: 9 "command not found: head", ~/.cache/lp-ai0c/v24/build/repro/o1/mutants.fd88.out), under this
+#     build.sh: refused at the token check, naming head, ~/.cache/lp-ai0c/v24/build/rows/o1_oldmutants.out; pairs of the two
+#     files with one edit each, run through build.sh's own comparison lines: a word run and not listed, a name listed and
+#     not run, a name outside PINW, PINW without a name mutants.sh lists, a function of the OTHER file, a list no text
+#     gives, a function defined after its use, twice, indented or inside another body: each refused (and mutants.sh's list
+#     moved into one literal parameter, by an older rule, its quoted coqc: conservative); a listed and pinned head and an
+#     unused function: passed; 21 pairs, ~/.cache/lp-ai0c/v24/build/qc/pairs/run.out]; a
+#     file whose hash line's list cannot be read from its text is refused by the token check (the list this file's hash
+#     line pins), and so is a function that is not that function wherever its name runs (K07);
+#   [K33] (version 24, rule 2; review 23's verification, R23VT-3 LOW) THE INHERITED PROCESS STATE (the list above the pin
+#     stage): the file-creation mask set to 022, standard input /dev/null and every descriptor above 2 closed, before any
+#     file is made, in build.sh, mutants.sh and the reader (settings with no FAIL site of their own); the caller's mask and
+#     the resource limits printed (zsh's umask and ulimit -a, refused if empty or not printable; the token check allows
+#     umask and ulimit in three fixed forms alone); perl's report of the process state (the descriptors a program here has,
+#     the signals ignored and blocked, the nice value) printed, one printable line, and a descriptor open besides 0, 1 and 2
+#     refused: a caller's mask that makes the build's own files unreadable, a descriptor left open, limits and ignored
+#     signals that no line named [umask0277: on fd886443 a refusal at mkdir, no line naming the mask, ~/.cache/lp-ai0c/v24/
+#     build/repro/vt3/; here the whole build runs with the mask set and the caller's 0277 printed, ALL OK EXCEPT the
+#     manifest's commit (none mode): ~/.cache/lp-ai0c/v24/build/rows/umask0277/; nofile: a caller's limit of 20 open files,
+#     printed, the whole build running (ALL OK EXCEPT, none mode); with 10, zsh cannot open build.sh and no line runs:
+#     ~/.cache/lp-ai0c/v24/build/rows/nofile/];
+#   [K34] (version 24, rule 3; review 23, R23C-3 LOW) THE PATH LISTING'S COMPARED FIELDS, derived above psnap (which resolution
+#     or executed file each protects): each PATH element's device, inode, change time and link text; each entry's name,
+#     type and link text; the whole lstat of each entry bearing a pinned name and of each link on a pinned name's chain
+#     (the pinned files' own records and sha256s are K23's): an entry added, removed, renamed, replaced or re-pointed, an
+#     entry bearing a pinned name put later on PATH, a csdp added and removed between two listings (the directory's change
+#     time), a pinned file swapped and restored (K23's record) [~/.cache/lp-ai0c/v24/build/rows/r3/: add, remove, rename,
+#     repoint, latename, csdp and swap, each refused at the tool lines; c3: the change time of an unrelated file and the
+#     times of an unrelated directory entry moved during the build, ALL OK (~/.cache/lp-ai0c/v24/build/rows/c3/), where
+#     fd886443 failed (~/.cache/lp-ai0c/v24/build/repro/c3/build.fd88.out)]; NOT compared, since no resolution and no
+#     executed file depends on it: another entry's device, inode, mode, link count, size and times;
 # THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
 # every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
 # <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
@@ -874,7 +966,8 @@
 #     equal to its table: ~/.cache/lp-ai0c/v22/fix/build/derive/derive.out.txt, out/derive.tsv): every form of zshexpn(1)'s
 #     BRACE EXPANSION (lists and integer ranges COMPOSE, allowed; {c1..c2} and BRACE_CCL CREATE, refused); EVERY BUILTIN of
 #     zshbuiltins(1)'s SHELL BUILTIN COMMANDS and zsh/stat's zstat (111), refused but the 21 the scripts use (: break cd
-#     continue echo exit export hash local print read return set shift trap typeset unset wait whence zmodload zstat), each
+#     continue echo exit export hash local print read return set shift trap typeset unset wait whence zmodload zstat; version
+#     24, rule 2: 23, with umask and ulimit, each in fixed forms alone: `umask 022`, `$(umask)` and `$(ulimit -a)`, K33), each
 #     in its forms (set -u alone; whence -p and -w; typeset, local, export, unset, read and zstat with literal names and no
 #     listing form; hash and zmodload's fixed lines; the EXIT traps); and THE ASSIGNMENT TARGETS (123: every zsh/parameter
 #     table, zsh/mapfile's mapfile, whose assignment writes a file, and every parameter of zshparam(1)'s PARAMETERS USED BY
@@ -1017,6 +1110,42 @@ eown=(HOME LOGNAME OLDPWD PWD SHLVL)
 enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
 ebn="${(o)ebad[*]}"; [[ $ebn == *[^A-Za-z0-9_\ ]* ]] && ebn="their names not printed: version 23, rule 1"
 (( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own ($ebn): run build.sh without --env-clean"; exit 1; }
+# VERSION 24, RULE 2 (brief section 0.2; review 23's verification, R23VT-3 LOW): THE INHERITED PROCESS STATE. env -i closes the
+# environment and nothing else: a process also inherits, across fork and execve (execve(2); zshbuiltins(1): umask, ulimit, exec,
+# trap), its file-creation mask, its resource limits, its working directory, its open file descriptors, its signal mask and
+# the signals it ignores, its nice value, its controlling terminal, session and process group. On fd886443 the caller's mask,
+# limits, nice value, an open descriptor 7 and the working directory all reached the second pass (~/.cache/lp-ai0c/v24/build/
+# repro/vt3/out.txt), and a build under umask 0277 stopped at mkdir $tmpd/tmp, "Permission denied", with no line naming the
+# mask (repro/vt3/umask0277.fd88.out). Each item, and why it is handled so:
+#   - the file-creation mask: SET to 022 here, in mutants.sh and in the reader, before any file is made (a mask that removes
+#     the owner's bits makes the build's own files unreadable to it, the failure above; one that adds group or world write
+#     makes them writable by others); the caller's mask is read first and printed in the trusted line;
+#   - standard input: SET to /dev/null (no command here reads the caller's; a program that read it would read the caller's
+#     bytes); descriptors 1 and 2 are the caller's, where the log goes; EVERY DESCRIPTOR ABOVE 2 IS CLOSED here (zsh lists
+#     /dev/fd and closes each but its own, which it holds close-on-exec), and after the pin lines a child perl must see
+#     descriptors 0, 1 and 2 alone, else a refusal;
+#   - the resource limits: PRINTED (zsh's ulimit -a, in the trusted line), not set: no number here would be right on another
+#     machine, and a limit lower than the build needs fails a program, which fails the build [I]; measured: with 20 open files
+#     the whole build runs, the limit printed; with 10, zsh cannot open build.sh and no line runs
+#     [~/.cache/lp-ai0c/v24/build/rows/nofile/];
+#   - the signals ignored and the signals blocked: PRINTED, as a child perl run like any command here reports them (the
+#     trusted line; perl itself ignores FPE [M]); zsh hands an ignored signal on to a command and resets each inside a command
+#     substitution [M: ~/.cache/lp-ai0c/v24/build/repro/vt3/signals.txt]; not set: zsh cannot restore a signal ignored at its
+#     start for the programs it runs, and a build run under nohup (HUP ignored) is an ordinary run;
+#   - the nice value: PRINTED (the same report); it changes speed alone;
+#   - the working directory: SET, cd ${0:a:h} below, build.sh's one top-level cd (K03 and L14: every lookup path absolute, and
+#     no relative lookup element);
+#   - the controlling terminal, the session and the process group: TRUSTED, NOT CHECKED (the threat model above): a program
+#     that opens /dev/tty reads and writes outside the log, and a signal sent to the group reaches every program; nothing here
+#     sets or prints them.
+um0=$(umask)
+umask 022
+exec < /dev/null
+nfd=(); for e in /dev/fd/*(N); do fd=${e:t}; [[ $fd == <3-> ]] && { exec {fd}>&- } 2>/dev/null && nfd+=($fd); done
+liml=(); for l in ${(f)"$(ulimit -a)"}; do x=(${=l}); liml+=("${x[*]}"); done
+lim="${(j:; :)liml}"
+[[ -n $um0 && $um0 != *[^0-7]* && -n $lim && $lim != *[^\ -~]* ]] \
+  || { echo "FAIL: zsh's umask or ulimit -a printed nothing, or a byte this build does not expect (an octal number; printable ASCII): the trusted line prints the caller's file-creation mask and the resource limits (version 24, rule 2)"; exit 1; }
 # VERSION 23, RULE 1 (brief §0.1; review 22, R22T-3 LOW: a PATH element holding ESC[63D printed the planted perl's pin, trusted and
 # tool lines so that a terminal showed /opt/local/bin/perl, ALL OK; reproduced on 324534c2 in ~/.cache/lp-ai0c/v23/build/plants/ctl/):
 # NO ADVERSARY-CONTROLLED BYTE REACHES THE LOG RAW. Before the first line is printed, every value a line before the escape filter
@@ -1160,7 +1289,7 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 #     PROGRAM OF THE OS, /sbin/sha256, run by its absolute path (a Mach-O file of the sealed system volume, one of /sbin/md5's
 #     five names; /usr/bin/shasum is a perl script under /usr/bin/perl [M: ~/.cache/lp-ai0c/v22/build/STATE.txt]); its kind
 #     (a Mach-O magic, or a #! line and its interpreter) is read by zsh's read -k and named by /sbin/sha256 over those four
-#     bytes; and each is printed (a pin line: the name, the PATH answer, the resolved file, its device, inode, link count,
+#     bytes (version 24, rule 2: the HEADER is then parsed, not the magic alone: pmacho, below, and K31); and each is printed (a pin line: the name, the PATH answer, the resolved file, its device, inode, link count,
 #     mode, size and sha256, a script's interpreter likewise) before any of them runs;
 #   - each program then runs ONLY by its resolved file's absolute path: zsh's command table is pinned by one fixed line
 #     (hash -- name=file ...) after the last PATH assignment, and the token check refuses any later PATH or path assignment,
@@ -1170,13 +1299,18 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 #     exec of a hashed file fails, not only when it is gone, VCSDP-1 [M: ~/.cache/lp-ai0c/v23/build/exp/fallback/results.txt]:
 #     so PATH becomes one empty directory right after the pin lines, rule 2, below); the programs another program
 #     runs by name from build.sh's arguments (walk.pl's git, treerun's python3) are given that absolute path, and
-#     mutants/mutants.sh pins its own nine names from this table (it checks that its fresh PATH search finds each); a program
+#     mutants/mutants.sh pins its own nine names from this table (version 22 added "it checks that its fresh PATH search finds
+#     each": not since version 23, whose rule 2 gives it PATH's one empty directory, where it searches nothing; each name must be
+#     in the table with an absolute, printable-ASCII path to a regular executable file; version 24, rule 2: the token check compares
+#     that file's command words with that file's own nine, review 23's R23C-2 = R23T-1); a program
 #     run by its resolved real path locates its installation's files from it (the symbolic-link case closed: python3 run as
 #     .../bin/python3.13 computes its prefix from that path);
 #   - AT THE TOOL LINES AND AT THE END (pinchk): every name is resolved again (a fresh search, whence -p, zsh's table), every
 #     pinned file stat-ed and hashed again (device, inode, mode, link count, owner, group, size, modification and change times,
 #     sha256), and every PATH directory listed again by zsh (each element's own lstat; each entry's name, lstat and a link's
-#     target): any difference from the start fails. A planted program that deletes or replaces itself is printed with ITS
+#     target: version 24, rule 3: each element's device, inode, change time and link text, each entry's name, type and link
+#     text, and the whole lstat only of an entry bearing a pinned name and of a link on a pinned name's chain; the derivation
+#     is above psnap, K34): any difference from the start fails. A planted program that deletes or replaces itself is printed with ITS
 #     sha256 at the start and refused at the next re-check (a self-report belt, below, may refuse it first);
 #   - the hard-link case (R21T-2: a hard link to the installation's python3.13 in another directory, invoked from there, ran
 #     that directory's lib/python3.13/encodings/__init__.py 8 times and ended ALL OK on 67f8bdf6, the trusted line printing the
@@ -1202,8 +1336,9 @@ zmodload -F zsh/mapfile p:mapfile || { echo "FAIL: zsh could not load zsh/mapfil
 # absolute path
 PINW=(awk cat cmp "coqc" "coqchk" cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname)
 PINX=(/bin/zsh /usr/bin/env /sbin/sha256)
-# the sha256 of each Mach-O magic's four bytes (thin 32- and 64-bit, either byte order, and universal), so that zsh names a
-# file's kind by /sbin/sha256 alone (the token check refuses every way to make a byte from a code: rule 3)
+# the sha256 of each Mach-O magic's four bytes (thin 32- and 64-bit, either byte order, universal and fat64), so that zsh names
+# a file's magic by /sbin/sha256 alone (the token check refuses every way to make a byte from a code: rule 3); version 24: the
+# header is then parsed (pmacho, below), and cffaedfe and cafebabe alone are read further
 typeset -A MAGIC
 MAGIC=(65ab12a8ff3263fbc257e5ddf0aa563c64573d0bab1f1115b9b107834cfa6971 cafebabe 1a2f4936f2730a44afd56f379e648af486eac39fd608bace671844c675f14644 cafebabf
        1c67b14f68145a0e93cb09fdf8c79365f0e33b28ce0c1a58f19b6ac99659a399 cefaedfe d2238b6d7c34ad608a5f6caddf95928d741307fea41f0336302e390109311d72 cffaedfe
@@ -1216,12 +1351,142 @@ pstat() {  # $1 = a path: REPLY = "<device> <inode> <mode> <links> <uid> <gid> <
   zstat -o -H s $1 2>/dev/null || return 1
   REPLY="${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[uid]} ${s[gid]} ${s[size]} ${s[mtime]} ${s[ctime]}"
 }
-pmagic() {  # $1 = a file: REPLY = its Mach-O magic's name, #! for a script, or empty (neither)
-  local hb= hs
-  IFS= read -r -k 4 -u 0 hb < $1 2>/dev/null   # -u 0: read -k reads the terminal otherwise [M]; env -i leaves the C locale
-  if [[ ${hb[1,2]} == '#!' ]]; then REPLY='#!'; return 0; fi
-  hs=$(print -rn -- $hb | /sbin/sha256 -q 2>/dev/null)
-  REPLY=${MAGIC[$hs]:-}
+# VERSION 24, RULE 2 (brief section 0.2; review 23's verification, R23VT-1 LOW): A PIN LINE SAYS ONLY WHAT WAS TESTED. Version 23
+# read a file's first four bytes (pmagic) and its pin line then said "a Mach-O executable": a text file whose first line is the
+# bytes cf fa ed fe, placed as uname in front on PATH, was pinned so and RUN BY /bin/sh, a program no line prints (reproduced on
+# fd886443: ~/.cache/lp-ai0c/v24/build/repro/vt1/build.fd88.partial.out). The kernel refuses with ENOEXEC, and zsh and perl's exec
+# (libc's execvp) then run with /bin/sh, a file whose bytes are no Mach-O header of filetype MH_EXECUTE (and no universal header,
+# and no #! line): four magic bytes and then text, with a NUL among its first bytes too (zsh then refuses, perl's exec does not),
+# a whole header of another filetype (MH_DYLIB), the fat64 magic cafebabf and then text; a thin little-endian header, 64- or
+# 32-bit, of filetype MH_EXECUTE, whatever follows it, is never run by /bin/sh (run, killed, or refused with another error), nor
+# is any file beginning cafebabe [M, Darwin 25.6.0 arm64: ~/.cache/lp-ai0c/v24/build/exp/macho/results.txt, results2.txt]. So zsh
+# PARSES THE HEADER, by its builtins and /sbin/sha256 alone, before any pinned program runs, and refuses what does not parse:
+#   - a thin file: bytes 1-4 the little-endian 64-bit magic cf fa ed fe, bytes 13-16 the filetype MH_EXECUTE (02 00 00 00);
+#   - a universal file: bytes 1-4 ca fe ba be, bytes 5-8 its slice count n (big-endian), at least 1, its n 20-byte slice records
+#     inside the file; each slice's offset and size (big-endian, bytes 9-12 and 13-16 of its record) naming at least 32 bytes
+#     that lie in the file after the records; each slice beginning with a thin header as above (magic and filetype);
+#   - every other file is refused: a 32-bit thin file (ce fa ed fe), a big-endian one, a fat64 one (ca fe ba bf: none is pinned
+#     on this machine [M: the pin lines]), four magic bytes followed by anything else, and a file of fewer than 32 bytes.
+# The pin line prints what was read ("thin (cffaedfe), filetype MH_EXECUTE"; "universal (cafebabe), n slices, each a thin
+# Mach-O header (cffaedfe) of filetype MH_EXECUTE"), not more: the load commands, the code signature and the CPU type are not
+# read (a file that parses and that the kernel refuses for another reason fails its command, PATH being one empty directory).
+# zsh has no byte-to-number operation the token check allows (it refuses # in arithmetic and every way to make a byte from a
+# code: rule 3), so a byte's value is read as the sha256 of that one byte, by /sbin/sha256, looked up in the table BYTE, the
+# 256 one-byte strings' sha256s (written by ~/.cache/lp-ai0c/v24/build/derive/bytetable.py, whose check mode compares this
+# file's table with them), and MHX is the sha256 of MH_EXECUTE's four bytes
+typeset -A BYTE
+BYTE=(
+      6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d 0 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a 1 dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986 2 084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5 3
+      e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71 4 e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743db 5 67586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf6 6 ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879 7
+      beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a 8 2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9 9 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b 10 e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6 11
+      ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977 12 9d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4 13 4d7b3ef7300acf70c892d8327db8272f54434adbc61a4e130a563cb59a0d0f47 14 dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8 15
+      c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3 16 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a 17 f299791cddd3d6664f6670842812ef6053eb6501bd6282a476bbbf3ee91e750c 18 ab897fbdedfa502b2d839b6a56100887dccdc507555c282e59589e06300a62e2 19
+      83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d879 20 2f0fd1e89b8de1d57292742ec380ea47066e307ad645f5bc3adad8a06ff58608 21 7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba 22 8f11b05da785e43e713d03774c6bd3405d99cd3024af334ffd68db663aa37034 23
+      452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f 24 68aa2e2ee5dff96e3355e6c7ee373e3d6a4e17f75f9518d843709c0c9bc3e3d4 25 58f7b0780592032e4d8602a3e8690fb2c701b2e1dd546e703445aabd6469734d 26 77adfc95029e73b173f60e556f915b0cd8850848111358b1c370fb7c154e61fd 27
+      bd4fc42a21f1f860a1030e6eba23d53ecab71bd19297ab6c074381d4ecee0018 28 1f18d650d205d71d934c3646ff5fac1c096ba52eba4cf758b865364f4167d3cd 29 9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a 30 ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e 31
+      36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068 32 bb7208bc9b5d7c04f1236a82a0093a5e33f40423d5ba8d4266f7092c3ba43b62 33 8a331fdde7032f33a71e1b2e257d80166e348e00fcb17914f48bdb57a1c63007 34 334359b90efed75da5f0ada1d5e6b256f4a6bd0aee7eb39c0f90182a021ffc8b 35
+      09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b 36 bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec 37 951dcee3a7a4f3aac67ec76a2ce4469cc76df650f134bf2572bf60a65c982338 38 265fda17a34611b1533d8a281ff680dc5791b0ce0a11c25b35e11c8e75685509 39
+      32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9 40 ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee 41 684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1 42 a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b 43
+      d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7 44 3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112 45 cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8 46 8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1 47
+      5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 48 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b 49 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 50 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce 51
+      4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a 52 ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d 53 e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683 54 7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451 55
+      2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3 56 19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7 57 e7ac0786668e0ff0f02b62bd04f45ff636fd82db63b1104601c975dc005f3a67 58 41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4 59
+      dabd3aff769f07eb2965401eb029974ebba3407afd02b26ddb564ea5f8efae72 60 380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3 61 62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221 62 8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1 63
+      c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae 64 559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd 65 df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c 66 6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d 67
+      3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43 68 a9f51566bd6705f7ea6ad54bb9deb449f795582d6529a0e22207b8981233ec58 69 f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9 70 333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3 71
+      44bd7ae60f478fae1061e11a7739f4b94d1daf917982d33b6fc8a01a63f89c21 72 a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c 73 6da43b944e494e885e69af021f93c6d9331c78aa228084711429160a5bbd15b5 74 86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177 75
+      72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa 76 08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1 77 8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b 78 c4694f2e93d5c4e7d51f9c5deb75e6cc8be5e1114178c6a45b6fc2c566a0aa8c 79
+      5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2 80 4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260 81 8c2574892063f995fdf756bce07f46c1a5193e54cd52837ed91e32008ccf41ac 82 8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643 83
+      e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3 84 a25513c7e0f6eaa80a3337ee18081b9e2ed09e00af8531c8f7bb2542764027e7 85 de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc 86 fcb5f40df9be6bae66c1d77a6c15968866a9e6cbd7314ca432b019d17392f6f4 87
+      4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015 88 18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552 89 bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83 90 245843abef9e72e7efac30138a994bf6301e7e1d7d7042a33d42e863d2638811 91
+      a9253dc8529dd214e5f22397888e78d3390daa47593e26f68c18f97fd7a3876b 92 cfae0d4248f7142f7b17f826cd7a519280e312577690e957830d23dcf35a3fff 93 74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb 94 d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde 95
+      8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3 96 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 97 3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d 98 2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6 99
+      18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4 100 3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea 101 252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111 102 cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29 103
+      aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123 104 de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7 105 189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7 106 8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a 107
+      acac86c0e609ca906f632b0e2dacccb2b77d22b0621f20ebece1a4835b93f6f0 108 62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a 109 1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9 110 65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2 111
+      148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940 112 8e35c2cd3bf6641bdb0e2050b76932cbb2e6034a0ddacc1d9bea82a6ba57f7cf 113 454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1 114 043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89 115
+      e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8 116 0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6 117 4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080 118 50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326 119
+      2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 120 a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa 121 594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06 122 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96 123
+      cbe5cfdf7c2118a9c3d78ef1d684f3afa089201352886449a06a6511cfef74a7 124 d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2 125 7ace431cb61584cb9b8dc7ec08cf38ac0a2d649660be86d349fb43108b542fa4 126 620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731 127
+      76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71 128 591b7cc95037822dec5a4d593a2e2e8b19c07ddd2570e5699003d17f14c440a6 129 a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce 130 5ee0dd4d4840229fab4a86438efbcaf1b9571af94f5ace5acc94de19e98ea9ab 131
+      aaa8e61e7faf37dd77cc5f907b38146741994b27d5b1978679af68b43f55e7c5 132 c00e7f889cfc9216ec818bf2e1682fc6af0d89939c91776669478caf27c9727c 133 3cbdaf66b3dd2b174788a2f17f938b52dda93a2a97440cead19332cbfacba7c8 134 4bfa260a661d68110a7a0a45264d2d43af9727de925cc2e09fb687b3651efe9d 135
+      4f362f9093bb8e7012f466224ff1237c0746d8c8f660b16699f5036ccba9c64a 136 e9b0c031f0493d3fd6b0b668260c79e7efe734bfd4b4115f9d82bc3be609c294 137 2d3193691934124461809fb9bc7e671215099fc7d961bfbe31943d40d477c890 138 3ebe1b59762a1c8020c1efe3747dd07f0e30617ed60b4e6a5bee16b6ea421dd0 139
+      9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648 140 075198bfe61765d35f990debe90959d438a943ceeb9d39440e7db5455d449086 141 949f94d858ef6ad1333164d796a0d777fd82f9155ece7d6fad68c0b992f0e7af 142 5e37305c587caf07e99a08e1efd0749fd3bbbb855752e4d568ac2dbfc2025464 143
+      9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd 144 7da59d0dfbe21f43e842e8afb43e12a6445bbac07c2fc26984c71d0de3f99c9c 145 956062137518b270d730d4753000896de17c100a42f9e24f5acee2faa75d5fdd 146 d16bd22f7196c0a70f4b12aa0b290c4c4acecd5d6ba350ecc8447fbdf4c3819b 147
+      67c872d4912c71f15d2d6134ddf1d33d46f4bab2b56fe787522e7e4c9b58657d 148 5bad0d1132ac152cf657be8918ae163578448d56d40def9a590fe3dcab0c339b 149 84873854dba02cf6a765a6277a311301b2656a7f770851828fe792ecef9092e3 150 2a0ab732b4e9d85ef7dc25303b64ab527c25a4d77815ebb579f396ec6caccad3 151
+      79bec7ff3e69d1b470eb8684f2005a867a7980222474cbc1afd26a9a4f206d4a 152 fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558 153 0605d1534eb8995fe8fc7dcf1fac025ea5e26fc26d6b1fc2c79aa0f04159ef41 154 8d36bbb3d6fbf24f38ba020d9ceeef5d4562f5f26629f66b076ff395c438695e 155
+      6e3faf1e27d45fca70234ae8f6f0a734622cff8a6ea824b7f60d3ffafa2a4654 156 9d277175737fb50041e75f641acf94d10df9b9721db8fffe874ab57f8ffb062e 157 35af2d15ebde4d67b29569ec19749e813c76f02286afc5a2a9871c2bfbdaab32 158 1f184f101c67d585ba00d24cfde36863f747fbab9e84af7760ec771e9b36ca51 159
+      c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0 160 8a8950f7623663222542c9469c73be3c4c81bbdf019e2c577590a61f2ce9a157 161 0a43b22d89fa2499be5c7704c9bf273260b0ca9588e4cd1897cd80f9c96cd97a 162 6d90fbacc073ee0b4c43f3a3291cecda33764f6d66d14224ad60f471f2c8334b 163
+      88aa3e3b1f22c616b1817981215e7d1e75fa32b22233ebb8477f64600a5ace1f 164 6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32 165 fe1dcd3abfcd6b1655a026e60a05d03a7f71e4b6070f36e6c7e9c4b6f3d3bf1b 166 2dbf9365a0b09d85bbd6176d8b2332aa5ae97bef652712473bc69165e74b22ed 167
+      74e1ade320c66075468e17cfab33f41e8e0eaca45edb6dd7b086c49a358d2a69 168 9e8e8c37a53bac77a653d590b783b2508e8ed2fed040a278bf4f4703bbd5d82d 169 bceef655b5a034911f1c3718ce056531b45ef03b4c7b1f15629e867294011a7d 170 087d80f7f182dd44f184aa86ca34488853ebcc04f0c60d5294919a466b463831 171
+      ee6bb86b44339392bae631c8f61dd8f009243c635adab33c0b20923a2794bf22 172 22adaf058a2cb668b15cb4c1f30e7cc720bbe38c146544169db35fbf630389c4 173 19753a9b7681b36104c1f79dfc8a6a1eccc088b8c7d2903a446d81694d2fb3a9 174 5a6e7a4754af8e7f47fc9493040d853e7b01e39d537cb1dd353c93b7ae58eb3d 175
+      f4f97c88c409dcf3789b5b518da3f7d266c488066e97a606e38a150779880735 176 149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d 177 9be3799f24592e94e1f7991e5f312648a509ce2fb1edbafa50a66b65c916539a 178 65f15821061635e6807f06701bf0a12d8e89dcff88df5968bd0822c9dbb52f1c 179
+      27952171c7fcdf0ddc765ab4f4e1c537cb29e5e533d57b3456257ee785c81711 180 892f60b39450a0e770f00a836761c8e964fd74671ae2cc51cff36cde4f914c12 181 ca41841c5c98e34f4a3ae83d9220940395301a9616f69d6672b04ea322f28eb0 182 4d6a8e90039fc9782a1bbbd3cced923633e38eb83cf857d2e795e9ea13ef7d4d 183
+      d3bb0d59e354ea843e790801303a46e880219996c6850ddd4c85a83e08c41d92 184 04d6c0c946716aac894fc1653383543a91faab601302cf011607c82f06304651 185 281c93990bac2c69cf372c9a3b66c406c86cca826d6407b68e644da22eef8186 186 cbecda1c7d37d4c0aa5466243bb4a0018c31bf06d74fa7338290dd3068db4fed 187
+      26e5bfe4b0686167e3e4e0aac40cbae03515171d375f91ea563c9c044e9c5cc7 188 68325720aabd7c82f30f554b313d0570c95accbb7dc4b5aae11204c08ffe732b 189 478508483cbb05defd7dcdac355dadf06282a6f2e14342cccba99e840202f943 190 b12dc850a3b0a3b79fc2255e175241ce20489fe45df93ff35c42c6c348df4fbf 191
+      e4ff5e7d7a7f08e9800a3e25cb774533cb20040df30b6ba10f956f9acd0eb3f7 192 d1bbd73bb09190bfb883056771e22e997541ed20079793bf33975fe1654581c3 193 c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b 194 ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e 195
+      d1211001882d2ce16a8553e449b6c8b7f71e61836efc2e416143808f20e721e7 196 5a0ec31daa84fa27666da56af259b9351086bba0b9ab4aa6007e3e6fb1866b47 197 49994461d6b46390f014c8c5275a8591ef8764760afe2739cee23f6fbe285778 198 3340883aad3038dd993b3c94d2d32c3b20e07859969aca411f7f93ab8847c746 199
+      7c5bd2d144fdde498406edcb9fe60ce65b0dfa5f2dd7a7617f505e3d46d68bdb 200 4fb733bedb74fec8d65bedf056b935189a289e928b3302bec38a281814de523a 201 13598656f10fa962b75f6c4587a61a067c14c1ef7dc9ca3703da76bae4c1beb1 202 383e5d7d58caa41ce723cf16af471b38f6ee9065c032d07fa6bef1678cb72f1d 203
+      1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6 204 9a7b7b3a5d50781b4f4768cd7ce223168f6b449b78ad6ac594db5788c3b805d1 205 c337ded6f56c07205fb7b391654d7d463c9e0c726869523ae6024c9bec878878 206 7a4a4b50f5121ed5310ece45a7eeb7af5545af63ee2ae52add4f37788f075b1d 207
+      d4b0c0a4a8cc6c257aed34d16d39dd3c2d3539ed67fd4badd40aef16c1591715 208 b5c9a5f48292e3fbc1b4b3cd495d76cf68697ad02baf09c1740d37250f776599 209 85f97e04d754c81dac21f0ce857adc81170d08c6cfef7cf90edbbabf39d9671a 210 28969cdfa74a12c82f3bad960b0b000aca2ac329deea5c2328ebc6f2ba9802c1 211
+      528a84ce6b18eb7d0e54be01379122a76dfdca14c97f02e0424aabf0220d9f51 212 cdce9374e0fecee1655cbc7207b0ed392201941f084c4b5672e917a99c7b2b26 213 0a2c6ea0370d1d49c411a6e2396695fcd4eab03d96e9e7a8a3ec1ec312d9ab38 214 414a21e525a759e3ffeb22556be6348a92d5a13e40b61a0805f36f18c2909513 215
+      af193a8cdcd0e3fb39e71147e59efa5cad40763d2611f5beff34a274f514362f 216 19152ddfba193b5b09fcb80d1bba5248f36027c06e81670db5a7146fb654d4ec 217 5d5c7d20a3aab9c158f23304df4bec3bd9d56c517db3caeaa519d4d05624d7a0 218 b7d25296e7bc6a6bf66da09b1c5ed273d99e3a9fc6d43e46ccb8b358fa13d4e9 219
+      fb95aa98d6e6c5827a57ec17b978d647fcc01d98c357b7e64989af57339e9ac3 220 2795044ce0f83f718bc79c5f2add1e52521978df91ce9b7f82c9097191d33602 221 7941cb07924fdc7b710e11d98d82850e89566e1c3cb980517ffe4b430f86dfd5 222 2ea970ff63aec5d7a014ca6447ec743d3ba37450b85ebdcbb582b089b0194fa2 223
+      7d8c5da7fd418379048e430b33dc8ffcda739e44326b8a5d647dc0ad81ed2157 224 f031efa58744e97a34555ca98621d4e8a52ceb5f20b891d5c44ccae0daaaa644 225 30a5bfa58e128af9e5a4955725d8ad26d4d574a537b58b7dc6d357acad578572 226 457e4854863e7efaa03266ad781822ecce69df31a511786118c10771a87e69f2 227
+      5e1effe9b7bab73dce628ccd9f0cbbb16c1e6efc6c4f311e59992a467bc119fd 228 ab61ba11a38b007ff98baa3ab20e2a584e15269fd428db3c857e2a2d568b5725 229 0a3aaee7ccfb1a64f6d7bcd46657c27cb1f4569ae9e7c03445bd6c6fd013109b 230 d0752b60adb148ca0b3b4d2591874e2dabd346373e731c27463d65b449cc234c 231
+      e6f207509afa3908da116ce61a7576954248d9fe64a3c652b493cca57ce36e2e 232 de2e331d891ae267a7009cb45b4e8830f170e0c937288ea2731a1941c7a53b0d 233 3ad4e44a4306fb62b2df0ab7069c67b9a0f8c8eff9f1cba8e7f851199df720c9 234 f8d20e598df20877e4d826246fc31ffb4615cbc059aec9ec8e5b28951d844a3f 235
+      45f83d17e10b34fca01eb8f4454dac34a777d9404a464e732cf4abf2c0da94c4 236 f3df1f9c358ae8eceb8fce7c00614288d113ad55315f4ebb909774a7daadfc84 237 94455e3ed9f716bea425ef99b51fae47128769a1a0cd04244221e4e14631ab83 238 4d4d75d742863ab9656f3d5f76dff8589c3922e95a24ea6812157ffe4aaa3b6b 239
+      fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef 240 d4f09e5c5af99a24c7e304ca7997d26cb00901697de08a49be0d46ab5839b614 241 966c7c47125c74575a9a1153b799faf55be33a04e3d9f98760a3eeac377103df 242 782e02029374527bd2a5fe7b9545df6c2911078e337a62573970b178d93db481 243
+      2017ff3461395672aa0aa4f64894fd2f95a4b120e2690e8951656d79adc2eed2 244 27abdeddfe8503496adeb623466caa47da5f63abd2bc6fa19f6cfcb73ecfed70 245 b0b2988b6bbe724bacda5e9e524736de0bc7dae41c46b4213c50e1d35d4e5f13 246 50868f20258bbc9cce0da2719e8654c108733dd2f663b8737c574ec0ead93eb3 247
+      e596a8e5c49dd20a79bd0c1a7dd190a674507d1129785746fcc1c5e64cd8416c 248 d52022534fa2dba3bb8a45809c425f42a5dd8786ef8d206fcff19c1fd66725b4 249 aa7225e7d5b0a2552bbb58880b3ec00c286995b801a7aeb69281e76a8b4908de 250 04b8d34e20e604cadb04b9db8f6778c35f45a2d2a3335ea517dafe8c9cd9b06e 251
+      98722e2ebed8ed3d3652e11e4181f0dccc1ce7d192d8f1db370af8ec4a4e174a 252 3e151409ace91cb3394fecd59e92b5dc42c0aad29993a1858f2f70a0866a539b 253 aa687b58b0e73e2e383f8c500d75b591e188efe0168b3ffbcd3771caaa6dd4c7 254 a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89 255)
+MHX=26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece
+pbyte() {  # $1 = one byte: REPLY = its value (0-255), by /sbin/sha256 and the BYTE table; 1 if it cannot
+  local hs
+  hs=$(print -rn -- $1 | /sbin/sha256 -q 2>/dev/null)
+  REPLY=${BYTE[$hs]:-}
+  [[ -n $REPLY ]]
+}
+pbe32() {  # $1 = four bytes: REPLY = the big-endian 32-bit number they are; 1 if it cannot
+  local s=$1 ba bb bc bd
+  [[ ${#s} == 4 ]] || return 1
+  pbyte ${s[1]} || return 1; ba=$REPLY
+  pbyte ${s[2]} || return 1; bb=$REPLY
+  pbyte ${s[3]} || return 1; bc=$REPLY
+  pbyte ${s[4]} || return 1; bd=$REPLY
+  (( REPLY = ba * 16777216 + bb * 65536 + bc * 256 + bd, 1 ))
+}
+pmacho() {  # $1 = a file, $2 = its size: 0 and REPLY = what its header parses as, a Mach-O executable; 1 and REPLY = why it is none
+  local f=$1 sz=$2 hb= hs k m n i o off len
+  (( sz >= 32 )) || { REPLY="it holds $sz bytes, fewer than a Mach-O header's 32"; return 1; }
+  IFS= read -r -k 16 -u 0 hb < $f 2>/dev/null   # -u 0: read -k reads the terminal otherwise [M]; env -i leaves the C locale
+  [[ ${#hb} == 16 ]] || { REPLY="zsh could not read its first 16 bytes"; return 1; }
+  hs=$(print -rn -- ${hb[1,4]} | /sbin/sha256 -q 2>/dev/null); k=${MAGIC[$hs]:-}
+  if [[ $k == cffaedfe ]]; then
+    hs=$(print -rn -- ${hb[13,16]} | /sbin/sha256 -q 2>/dev/null)
+    [[ $hs == $MHX ]] || { REPLY="its first four bytes are a thin 64-bit Mach-O magic (cffaedfe) and the filetype at its bytes 13-16 is not MH_EXECUTE (02 00 00 00)"; return 1; }
+    REPLY="thin (cffaedfe), filetype MH_EXECUTE"; return 0
+  fi
+  if [[ $k == cafebabe ]]; then
+    m=${mapfile[$f]}
+    [[ ${#m} == $sz ]] || { REPLY="zsh read ${#m} of its $sz bytes"; return 1; }
+    pbe32 ${m[5,8]} || { REPLY="its slice count could not be read"; return 1; }; n=$REPLY
+    (( n >= 1 && 8 + 20 * n <= sz )) || { REPLY="its first four bytes are a universal magic (cafebabe) and its header names $n slices, none or more than its $sz bytes hold"; return 1; }
+    i=0
+    while (( i < n )); do
+      (( o = 8 + 20 * i, i += 1 ))
+      pbe32 ${m[o + 9, o + 12]} || { REPLY="slice $i's offset could not be read"; return 1; }; off=$REPLY
+      pbe32 ${m[o + 13, o + 16]} || { REPLY="slice $i's size could not be read"; return 1; }; len=$REPLY
+      (( off >= 8 + 20 * n && len >= 32 && off + len <= sz )) || { REPLY="a universal file (cafebabe) whose slice $i of $n (offset $off, size $len) does not lie in its $sz bytes after the header"; return 1; }
+      hs=$(print -rn -- ${m[off + 1, off + 4]} | /sbin/sha256 -q 2>/dev/null)
+      [[ ${MAGIC[$hs]:-} == cffaedfe ]] || { REPLY="a universal file (cafebabe) whose slice $i of $n does not begin with a thin 64-bit Mach-O magic (cffaedfe)"; return 1; }
+      hs=$(print -rn -- ${m[off + 13, off + 16]} | /sbin/sha256 -q 2>/dev/null)
+      [[ $hs == $MHX ]] || { REPLY="a universal file (cafebabe) whose slice $i of $n has a filetype that is not MH_EXECUTE"; return 1; }
+    done
+    REPLY="universal (cafebabe), $n slices, each a thin Mach-O header (cffaedfe) of filetype MH_EXECUTE"; return 0
+  fi
+  if [[ ${hb[1,2]} == '#!' ]]; then REPLY="a #! script"; return 2; fi
+  REPLY="its first four bytes are ${k:-no Mach-O magic} (a thin 64-bit file, cffaedfe, or a universal one, cafebabe, is read; a 32-bit, a big-endian or a fat64 file is not)"; return 1
 }
 pfind() {  # $1 = a name: REPLY = the file a fresh search of the start's PATH's elements in order finds (the first regular, executable file of that name); 1 if none
   local d; REPLY=
@@ -1244,9 +1509,9 @@ pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 an
   (( ${pinf[(Ie)$f]} )) && return 0
   pstat $f || { echo "FAIL: zstat could not read $f"; exit 1; }; pinst[$f]=$REPLY
   psha $f || { echo "FAIL: /sbin/sha256 could not hash $f"; exit 1; }; pinsh[$f]=$REPLY
-  pmagic $f; k=$REPLY
-  [[ $k == '#!' ]] && { echo "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
-  [[ -n $k ]] || { echo "FAIL: $f is not a Mach-O executable (zsh and perl run a file with neither a Mach-O header nor a #! line with /bin/sh, a program no line here prints)"; exit 1; }
+  pmacho $f ${${(s: :)pinst[$f]}[7]}; m=$?; k=$REPLY
+  (( m == 2 )) && { echo "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
+  (( m == 0 )) || { echo "FAIL: $f does not parse as a Mach-O executable ($k): zsh and perl run with /bin/sh, a program no line here prints, a file the kernel refuses with ENOEXEC, one that holds neither a Mach-O header of filetype MH_EXECUTE nor a #! line, four magic bytes and then text among them (version 24, rule 2)"; exit 1; }
   [[ ${mapfile[$f]} == *"/usr/lib/libxcselect.dylib"* ]] && { echo "FAIL: $f is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary directory's xcrun_db) or its developer directory names, which no pin line prints (Apple's /usr/bin/git and /usr/bin/python3 are such shims): put an installation's own program first on PATH"; exit 1; }
   # version 23 (review 22, R22T-4 LOW): a Python framework stub is a launcher too, a Mach-O file that runs the Python.app it names
   # (its bytes hold __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python: the python.org and Homebrew framework builds' bin/
@@ -1256,7 +1521,7 @@ pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 an
   # such a file (forbidden-exec-sugid), and a failed exec must find no other program (PATH is one empty directory after the pin lines)
   m=${${(s: :)pinst[$f]}[3]}
   [[ ${m[-4]} == [2-7] ]] && { echo "FAIL: $f is setuid or setgid (mode $m): a sandbox around the build denies its exec, and no pinned program may be one whose exec the OS refuses by default"; exit 1; }
-  pinkd[$f]="a Mach-O executable ($k), no launcher"
+  pinkd[$f]="its header parsed as a Mach-O executable: $k; no #! line, no xcrun library and no Python framework stub among its bytes (K26's three launcher marks)"
   pinf+=($f)
 }
 for x in $PINX; do pinone $x; done
@@ -1312,33 +1577,104 @@ hash -- "${pinh[@]}"
 typeset -r PATH path
 GITX=${pinr[git]} PYX=${pinr[python3]}
 # the start's listing of every PATH directory, by zsh (globbing and zstat -L): each element's own lstat (and its resolved
-# directory's, where the element holds a link), each entry's name, lstat and a link's target, or "absent"; version 23 (rule 2;
+# directory's, where the element holds a link), each entry's name, lstat and a link's target, or "absent" (version 24, rule 3:
+# the fields compared are derived below, and an entry's whole lstat is kept only where it bears a pinned name); version 23 (rule 2;
 # review 22, R22T-1 LOW): and the entries named csdp, compared without case (APFS ignores case, coqc's test does not): micromega
 # runs csdpcert, and csdpcert csdp, only where a search of PATH finds csdp (coq_micromega.ml l.2207), refused here, at the tool
 # lines and at the end (a belt: no child sees the start's PATH, rule 2)
-psnap() {  # REPLY = the listing, one line per element and per entry; pcsdp = the entries named csdp
-  local d e l=() t
+# VERSION 24, RULE 3 (brief section 0.3; review 23, R23C-3 LOW; the evidence's two MACHINE WRONG rows): A CHECK FAILS ONLY ON A
+# CHANGE THAT WHAT IT PROTECTS DEPENDS ON. The listing above this version held every entry's whole lstat, times included. On
+# this machine a PATH directory lies under Dropbox, and after a wake the change time of its .gitignore moved, or the
+# modification and change times of its .git directory, nothing else [R: the four failing logs' now: and start: lines,
+# ~/.cache/lp-ai0c/v23/evidence/summary/wrong/pathchange.txt]; each move failed a build whose every stage had passed (reproduced
+# on fd886443 with a private PATH directory: ~/.cache/lp-ai0c/v24/build/repro/c3/build.fd88.out). A refusal of a tree that is
+# right is a wrong answer too. THE DERIVATION: what the re-check protects, and the fields each part needs.
+#   (a) THE FILES RUN. Every program runs by its resolved file's absolute path (zsh's table, GITX, PYX, mutants.sh's table), so
+#       what runs depends on that file and on nothing a PATH directory lists: its zstat record (device, inode, mode, link
+#       count, owner, group, size, modification and change times) and its sha256, compared by pinchk's loop over the pinned
+#       files, not by the listing. A file written in place and restored, or renamed away and back, between two hashes has a
+#       later change time, which utimes cannot set back [M: ~/.cache/lp-ai0c/v24/build/exp/r3/results.txt].
+#   (b) THE PIN LINES' ANSWERS. A pin line says "name, PATH's answer -> the resolved file", and the lines after each re-check
+#       say every name still resolves so: the first PATH directory holding a regular executable file of that name, then the
+#       links from it to the file. That depends on (b1) THE ENTRY OF THAT NAME IN EACH PATH DIRECTORY, looked up by the file
+#       system itself (a name that differs in case on a case-folding volume is the same entry): its whole lstat and a link's
+#       text, the L lines (a chmod that makes an earlier one executable, or the answer not; a file put under a pinned name
+#       and taken away again: its change time); and on (b2) EVERY SYMBOLIC LINK MET IN RESOLVING THE ANSWER, component by
+#       component as the kernel does, to the resolved file: its whole lstat and its text, the C lines (the walk must end at
+#       the file the pin line prints). pinchk also runs the search again (pfind, :A, whence -p, zsh's table).
+#   (c) WHICH NAMES A PATH DIRECTORY HOLDS. No entry named csdp, without case (K30's belt); and, where the directory of a
+#       pinned program's resolved file is itself a PATH directory (the switch's bin/ and python3's bin/ are, on this
+#       machine), the files that program would locate beside itself and that were absent at the start (coq_environment.txt:
+#       K06; pyvenv.cfg: K24). These depend on every entry's NAME, compared with its TYPE and a link's TEXT, the E lines (an
+#       entry added, removed, renamed, replaced by one of another type, a link re-pointed).
+#   (d) BETWEEN TWO LISTINGS. (b) and (c) are read at three instants; that no entry was added and removed, or renamed and
+#       renamed back, in between depends on THE DIRECTORY'S OWN CHANGE TIME: adding, removing, renaming, replacing or
+#       re-pointing an entry moves it; a write into an entry, an entry's own times or mode, and a change inside a
+#       sub-directory do not; utimes cannot set it back [M: exp/r3/results.txt] (to the second, zstat's resolution: a change
+#       made in the same second as the directory's last change before a listing is not seen). So each PATH element's own
+#       device, inode, change time and link text, and its resolved directory's where the element holds a link (the D and
+#       R lines).
+#   NOT COMPARED, since nothing above depends on it: the device, inode, permission bits, link count, size and times of an
+#   entry that bears no pinned name and lies on no pinned name's chain (the Dropbox event; the row c3 ends ALL OK,
+#   ~/.cache/lp-ai0c/v24/build/rows/c3/), and a PATH directory's own mode and modification time (its change time moves whenever
+#   they do). Such an entry's BYTES were never compared (the listing held its size and times): where it is a file of an
+#   installation (the switch's bin/ holds the OCaml tools and csdpcert beside coqc), it is that installation's, TRUSTED like
+#   the files under its lib/, which no listing ever held; no program here runs one by name (PATH is one empty directory). A
+#   directory ABOVE a PATH element or above a resolved file is listed neither now nor before (the TRUSTED paragraph: no process
+#   but the build's own writes, while it runs, to a directory a lookup path names).
+pchain() {  # $1 = an absolute path: REPLY = one line per symbolic link met in resolving it, component by component as the kernel
+  # does ("C <the link> <its lstat> <its text>"), pres = the path it resolves to; 1 if a component cannot be read or 40 links are passed
+  local todo cur= c nx k=0 t out=()
+  local -A s
+  todo=(${(s:/:)1})
+  while (( ${#todo} )); do
+    c=${todo[1]}; todo=("${(@)todo[2,-1]}")
+    [[ $c == . ]] && continue
+    if [[ $c == .. ]]; then cur=${cur%/*}; continue; fi
+    nx=$cur/$c
+    zstat -L -H s $nx 2>/dev/null || return 1
+    t=${s[link]:-}
+    if [[ -n $t ]]; then
+      (( k += 1 )); (( k <= 40 )) || return 1
+      out+=("C $nx ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[uid]} ${s[gid]} ${s[size]} ${s[mtime]} ${s[ctime]} $t")
+      [[ $t == /* ]] && cur=
+      todo=(${(s:/:)t} "${(@)todo}")
+    else cur=$nx; fi
+  done
+  pres=${cur:-/}; REPLY=${(F)out}
+}
+psnap() {  # REPLY = the listing, one line per element (D, R), per entry (E), per entry of a pinned name (L) and per link on a pinned name's chain (C); pcsdp = the entries named csdp
+  local d e w m t l=() c=()
   local -A s
   pcsdp=()
   for d in ${(u)opath}; do
     if [[ -d $d ]]; then
       zstat -L -H s $d 2>/dev/null || { REPLY=; return 1; }
-      l+=("D $d ${s[device]} ${s[inode]} ${s[mode]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
-      [[ ${d:A} == $d ]] || { zstat -H s $d 2>/dev/null && l+=("R $d ${s[device]} ${s[inode]} ${s[mode]} ${s[mtime]} ${s[ctime]}"); }
+      l+=("D $d ${s[device]} ${s[inode]} ${s[ctime]} ${s[link]:-}")
+      [[ ${d:A} == $d ]] || { zstat -H s $d 2>/dev/null && l+=("R $d ${s[device]} ${s[inode]} ${s[ctime]}"); }
       for e in $d/*(DN); do
         zstat -L -H s $e 2>/dev/null || { l+=("E $d ${e:t} unreadable"); continue; }
-        l+=("E $d ${e:t} ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[size]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
+        m=${s[mode]}; (( t = m / 4096 ))
+        l+=("E $d ${e:t} $t ${s[link]:-}")
         [[ ${e:t:l} == csdp ]] && pcsdp+=($e)
+      done
+      for w in $PINW; do
+        zstat -L -H s $d/$w 2>/dev/null && l+=("L $d $w ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[uid]} ${s[gid]} ${s[size]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
       done
     else l+=("D $d absent"); fi
   done
+  for w in $PINW; do
+    pchain ${pinp[$w]} && [[ $pres == ${pinr[$w]} ]] || { REPLY=; return 1; }
+    [[ -n $REPLY ]] && c+=(${(f)REPLY})
+  done
+  l+=(${(u)c})
   REPLY=${(F)l}
 }
-psnap || { echo "FAIL: a PATH directory could not be listed"; exit 1; }
+psnap || { echo "FAIL: a PATH directory could not be listed, or the links from a pinned name's PATH answer do not lead to the file its pin line prints"; exit 1; }
 (( ${#pcsdp} == 0 )) || { echo "FAIL: the start's PATH holds an entry named csdp (${#pcsdp} in all, compared without case): coqc's micromega runs csdpcert, and csdpcert csdp, wherever a search of PATH finds one, a program no line prints (review 22, R22T-1; version 23, rule 2)"; exit 1; }
 snap0=$REPLY; snapl=(${(f)snap0})
 snaps=$(print -rn -- $snap0 | /sbin/sha256 -q)
-echo "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent; ${#${(@M)snapl:#E *}} entries, each its name, lstat and a link's target): sha256 $snaps over the listing, compared at the tool lines and at the end; no entry named csdp (without case); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
+echo "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent, each its device, inode, change time and link text; ${#${(@M)snapl:#E *}} entries, each its name, type and a link's text; ${#${(@M)snapl:#L *}} entries bearing a pinned name and ${#${(@M)snapl:#C *}} links on the pinned names' chains, each its whole lstat: version 24, rule 3): sha256 $snaps over the listing, compared at the tool lines and at the end; no entry named csdp (without case); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
 echo "pin: PATH is now one empty directory, /private/var/empty ($pev0), for this build and every program it runs: a command runs only by the file zsh's table pins (a failed exec finds no other), and a child's lookup by name finds nothing (version 23, rule 2)"
 # VERSION 23, RULE 1: THE ESCAPE FILTER. Every line from here to the end, the build's and its programs' (stdout and stderr), is
 # printed through the pinned perl (run by zsh's table), which writes EVERY BYTE OUTSIDE PRINTABLE ASCII (0x20-0x7e) BUT THE
@@ -1378,7 +1714,7 @@ pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed an
   done
   psnap && [[ $REPLY == $snap0 ]] || {
     d=(${(f)REPLY}); for f in ${d:|snapl}; do pname $f; echo "now:   $REPLY"; done | head -4; for f in ${snapl:|d}; do pname $f; echo "start: $REPLY"; done | head -4
-    echo "FAIL: $1: a PATH directory changed since the start (an entry added, removed or changed, or the directory itself)"; exit 1; }
+    echo "FAIL: $1: a PATH directory changed since the start (an entry added, removed, renamed, replaced or re-pointed, the directory itself, an entry bearing a pinned name, or a link on a pinned name's chain: the lines above; version 24, rule 3: an entry's own times, size or mode, where it bears no pinned name, are not compared)"; exit 1; }
   (( ${#pcsdp} == 0 )) || { echo "FAIL: $1: the start's PATH holds an entry named csdp (compared without case; version 23, rule 2)"; exit 1; }
 }
 # Version 21, fix part (the design check's R21D-1 MEDIUM) and version 22 (rule 1): python3 READS FILES RELATIVE TO THE PATH IT
@@ -1440,6 +1776,18 @@ echo "trusted: git $GITX (pinned above), $tgv, ${gbo[1]:-no SHA-1 line in git ve
 [[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
   || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
 echo "lookup: perl's @INC ($pinc), python3 -I -S's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path (search paths: the modules loaded from them are the installation's, TRUSTED)"
+# version 24 (rule 2; R23VT-3): what a program this build runs inherits besides the environment (the list above the pin stage):
+# the pinned perl, run as a pipeline's first command like any command here (a command substitution would reset the ignored
+# signals [M]), reports the descriptors it has open, the signals it finds ignored and blocked, and its nice value (POSIX, of
+# perl's installation, for the signal mask); a descriptor besides 0, 1 and 2 is refused: every one above 2 was closed above
+inh=
+perl -e 'use POSIX (); my $o = POSIX::SigSet->new; POSIX::sigprocmask(POSIX::SIG_BLOCK(), POSIX::SigSet->new, $o) or exit 3;
+  my @b = grep { $o->ismember($_) } 1 .. 31; my @i = sort grep { defined $SIG{$_} && $SIG{$_} eq "IGNORE" } keys %SIG;
+  opendir my $d, "/dev/fd" or exit 4; my $me = fileno($d) // -1; my @f = sort { $a <=> $b } grep { /\A[0-9]+\z/ && $_ != $me } readdir $d; closedir $d;
+  print "descriptors @f; signals ignored: ", (@i ? "@i" : "none"), "; signals blocked: ", (@b ? "@b" : "none"), "; nice value ", getpriority(0, 0), "\n"' 2>/dev/null | IFS= read -r inh
+[[ -n $inh && $inh != *[^\ -~]* ]] || { echo "FAIL: perl's report of the process state a program here inherits is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
+[[ $inh == "descriptors 0 1 2; "* ]] || { echo "FAIL: a program this build runs has a descriptor open besides 0, 1 and 2 (perl's report: ${inh%%;*}): a descriptor the caller left open reached it, which the closing above was to prevent (version 24, rule 2)"; exit 1; }
+echo "trusted: the process state a caller hands down besides the environment (version 24, rule 2): the file-creation mask SET to 022 (the caller's was $um0); standard input SET to /dev/null and every descriptor above 2 closed (${#nfd} closed here), a program run here having $inh (perl's own report; perl ignores FPE itself); the resource limits, as zsh's ulimit -a prints them, not set: $lim; the working directory SET to the build directory; the controlling terminal, the session and the process group: TRUSTED, not checked"
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
@@ -1699,6 +2047,7 @@ my $pre_ok; $pre_ok = sub {  # is the command position after this text (a line's
   return 0;
 };
 my ($nc, $nk, $nm, @bad) = (0, 0, 0); my (%cw, $nnl, $ncw, %fn, $tcd, %fixed, %fixedat);
+my (%cwf, %fnf, %trapf, %hown);   # version 24 (rule 2): per file, its literal command words, its functions, its EXIT trap, the list its hash line pins
 # version 20, fix part (R20D-3): the parameter flag e runs the value's substitutions as code (`${(e):-'$(cmd)'}`); a
 # flag group is read as zsh reads it (g, I, j, s, Z and _ take one delimited argument, l and r up to three)
 my $flag_e = sub {   # ($text, $at): at $at a "${"; 1 if its flag group holds e, 2 if the group cannot be read, else 0
@@ -1752,7 +2101,7 @@ my %ASSOC_KNOWN; for (keys %ASSOCTAB) { $ASSOC_KNOWN{$_} = 1 unless /\A(?:dis_re
 # (every zsh/parameter table, zsh/mapfile's mapfile, every parameter of zshparam(1)'s PARAMETERS USED BY THE SHELL but REPLY,
 # in which the scripts' own functions return their values)
 my %ZB = map { $_ => 1 } qw(- . : [ alias autoload bg bindkey break builtin bye cap cd chdir clone command comparguments compcall compctl compdescribe compfiles compgroups compquote comptags comptry compvalues continue declare dirs disable disown echo echotc echoti emulate enable eval exec exit export false fc fg float functions getcap getln getopts hash history integer job jobs kill let limit local logout noglob popd print printf pushd pushln pwd r read readonly rehash return sched set setcap setopt shift source stat suspend test times trap true ttyctl type typeset ulimit umask unalias unfunction unhash unlimit unset unsetopt vared wait whence where which zcompile zformat zftp zle zmodload zparseopts zprof zpty zregexparse zsocket zstat zstyle ztcp);
-my %BOK = map { $_ => 1 } qw(: break cd continue echo exit export hash local print read return set shift trap typeset unset wait whence zmodload zstat);
+my %BOK = map { $_ => 1 } qw(: break cd continue echo exit export hash local print read return set shift trap typeset ulimit umask unset wait whence zmodload zstat);   # version 24 (rule 2): umask and ulimit, each in its fixed forms (below)
 my %PROT = map { $_ => 1 } qw(ARGV0 BAUD CDPATH COLUMNS CORRECT_IGNORE CORRECT_IGNORE_FILE DIRSTACKSIZE ENV FCEDIT FIGNORE FPATH HISTCHARS HISTFILE HISTORY_IGNORE HISTSIZE HOME IFS KEYBOARD_HACK KEYTIMEOUT LANG LC_ALL LC_COLLATE LC_CTYPE LC_MESSAGES LC_NUMERIC LC_TIME LINES LISTMAX MAIL MAILCHECK MAILPATH MANPATH MATCH MBEGIN MEND MODULE_PATH NULLCMD PATH POSTEDIT PROMPT PROMPT2 PROMPT3 PROMPT4 PROMPT_EOL_MARK PS1 PS2 PS3 PS4 PSVAR READNULLCMD REPORTMEMORY REPORTTIME RPROMPT RPROMPT2 RPS1 RPS2 SAVEHIST SPROMPT STTY TERM TERMINFO TERMINFO_DIRS TIMEFMT TMOUT TMPPREFIX TMPSUFFIX WORDCHARS ZBEEP ZDOTDIR ZLE_LINE_ABORTED ZLE_REMOVE_SUFFIX_CHARS ZLE_RPROMPT_INDENT ZLE_SPACE_SUFFIX_CHARS aliases builtins cdpath commands dirstack dis_aliases dis_builtins dis_functions dis_functions_source dis_galiases dis_patchars dis_reswords dis_saliases fignore fpath funcfiletrace funcsourcetrace funcstack functions functions_source functrace galiases histchars history historywords jobdirs jobstates jobtexts mailpath manpath mapfile match mbegin mend module_path modules nameddirs options parameters patchars path prompt psvar reply reswords saliases userdirs usergroups zle_bracketed_paste zle_highlight);
 my $flagset = sub {   # ($text, $at): at $at a "${(": the letters of its flag group (each flag's arguments skipped), or undef if it cannot be read
   my ($s, $i) = @_; my $n = length $s; my $q = $i + 3; my %cl = ('(' => ')', '[' => ']', '{' => '}', '<' => '>'); my $L = '';
@@ -1776,7 +2125,7 @@ for my $f (@ARGV) {
   open my $h, '<:raw', $f or exit 2; local $/; my $s = <$h>; close $h;
   my $n = length $s; my @x = ('c') x $n; my @inb; my %nasc; my $lnof0 = sub { 1 + (() = substr($s, 0, $_[0]) =~ /\n/g) };   # @inb: lexed inside a ${...} in code   # c code, q quoted, m comment, h here-document body
   my (@lit, @sq, @esc, @hdop);   # version 22 (rule 3): the literal $ characters; single-quoted and backslash-escaped positions; each << operator
-  my (@fdef, @calls, @escsite);   # version 22 (rule 3): each function's definition, each literal command word, each escape-processing print or echo
+  my (@fdef, @calls, @escsite, %fdn, %fd1);   # version 22 (rule 3): each function's definition, each literal command word, each escape-processing print or echo
   my (%asg, %assoc, @argar);   # version 23 (rule 3): the names this file assigns; its associative arrays; each arithmetic argument of exit, return, shift, break, continue, repeat
   my @st = (['top', 0]); my @pend; my $i = 0;
   while ($i < $n) {
@@ -2118,7 +2467,7 @@ for my $f (@ARGV) {
       next;
     }
     my $after = substr($sk, $j); next if $ctx[$l] eq 'K' && $after =~ /\A[ \t]*\)/;   # a case pattern
-    if ($after =~ /\A[ \t]*\([ \t]*\)/) { my $fv = $lit->($word); if (defined $fv) { $fn{$fv} = 1; push @fdef, [$fv, $j] } next }   # a function's definition (version 21, fix part: its name printed, an F line; version 22: where its body begins)
+    if ($after =~ /\A[ \t]*\([ \t]*\)/) { my $fv = $lit->($word); if (defined $fv) { $fn{$fv} = $fnf{$f}{$fv} = 1; push @fdef, [$fv, $j] } next }   # a function's definition (version 21, fix part: its name printed, an F line; version 22: where its body begins)
     my $v = $lit->($word);
     # version 21, fix part (the design check's R21D-4 LOW): a literal command word holding a byte outside printable ASCII
     # is refused (APFS folds U+212A KELVIN SIGN to k, and so runs coqchk for `coqch\x{212A}`, which the ASCII name tests
@@ -2140,12 +2489,20 @@ for my $f (@ARGV) {
       my $fk = $v eq 'hash' ? "$f $v" : "$f $v " . ($rest =~ /mapfile/ ? 'mapfile' : 'stat');
       if ($ok && $ctx[$l] eq 'T' && !$fixed{$fk}++) { $fixedat{$fk} = $l; next }
     }
+    # version 24 (rule 2; review 23's verification, R23VT-3 LOW): the inherited process state. umask is used in two forms alone,
+    # `umask 022` (it sets the mask) and `$(umask)` (it prints the caller's), and ulimit in one, `$(ulimit -a)` (it prints the
+    # limits and sets none); every other form of either (a mask or a limit set from a value, -S, -H, a limit raised or lowered) is refused
+    if (defined $v && ($v eq 'umask' || $v eq 'ulimit')) {
+      my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
+      my $ok = $v eq 'umask' ? ($rest =~ /\A[ \t]+022[ \t]*\z/ || ($rest =~ /\A\)/ && substr($sk, $l - 2, 2) eq '$(')) : ($rest =~ /\A[ \t]+-a\)/ && substr($sk, $l - 2, 2) eq '$(');
+      push @bad, "$f:" . $lnof->($l) . ": $v in a form other than `umask 022`, `\$(umask)` and `\$(ulimit -a)` (it would set a mask or a limit from a value this check does not read): rule 2 (version 24)" unless $ok;
+    }
     if (defined $v && $v =~ /\A(?:alias|unalias|hash|unhash|rehash|enable|disable|functions|unfunction|autoload|zmodload|eval|source|\.|emulate|setopt|unsetopt|sched|zle|bindkey|let)\z/) {
       push @bad, "$f:" . $lnof->($l) . ": a command that changes what a later command word runs, or runs a string as code ($v): not used here"; next;
     }
     if (defined $v && $v eq 'trap') {   # version 21 (review 20's r113: `trap 'co${:-qc} x.v' EXIT`): a trap's string is code
       my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
-      $rest =~ /\A[ \t]+'rm -rf \$tmpd?'[ \t]+EXIT[ \t]*\z/ or push @bad, "$f:" . $lnof->($l) . ": a trap whose string is not 'rm -rf \$tmpd' or 'rm -rf \$tmp' with EXIT (a trap runs its string as code, which this check does not read): trap" . substr($rest, 0, 60);
+      $rest =~ /\A[ \t]+'rm -rf \$tmpd?'[ \t]+EXIT[ \t]*\z/ and $trapf{$f} = 1 or push @bad, "$f:" . $lnof->($l) . ": a trap whose string is not 'rm -rf \$tmpd' or 'rm -rf \$tmp' with EXIT (a trap runs its string as code, which this check does not read): trap" . substr($rest, 0, 60);
     }
     if (defined $v && $v =~ m{(?:\A|/)env\z}) {   # version 20, fix part: env -S runs a string as a command line, env -P searches another path
       my ($rest) = substr($sk, $j) =~ /\A([^\n;&|]*)/;
@@ -2233,12 +2590,46 @@ for my $f (@ARGV) {
       # version 23, fix part (B R23D-2 LOW): shift's NAME arguments (shift [n] name ...: it shifts the array a name names, an
       # assignment through a name) are refused: the scripts use shift and shift N alone
       if ($v eq 'shift' && @aw > 1 && $aw[1] !~ /\A(?:[0-9]*>|[0-9]*<|\})/) { push @bad, "$f:" . $lnof->($l) . ": shift with a name argument ($aw[1]: shift [n] name shifts the array its name names, an assignment through a name): rule 3 (READS-BY-NAME); not used here" } }
-    if (defined $v) { $ncw++; $cw{$v} = 1 unless $v =~ /\A-/; next }   # (version 20, fix part: an option word after a runner is no program)
+    if (defined $v) { $ncw++; $cw{$v} = $cwf{$f}{$v} = 1 unless $v =~ /\A-/; next }   # (version 20, fix part: an option word after a runner is no program)
     my ($nm) = $word =~ /\A"?\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"?\z/;
     if (defined $nm && grep { $_ eq $nm } @ALLOW) { push @nonlit, $word; next }
     push @bad, "$f:" . $lnof->($l) . ": a word in command position that is not a literal (an expansion, a substitution or a pattern: only a literal word, or a plain \$NAME on the allow-list, may name a command): $word";
   }
   $nnl += @nonlit;
+  # VERSION 24, RULE 2 (brief section 0.2; review 23, R23C-2 = R23T-1 LOW, the evidence's O1): THIS FILE'S OWN LIST. Version 22
+  # compared the UNION of both scripts' command words with build.sh's PINW, so a word that build.sh pins and mutants.sh does not
+  # (head: mutants.sh hashed nine names and ran head at four lines, "command not found" under PATH's one empty directory) passed.
+  # Each file's command words are now printed by file (V lines; its functions G, its EXIT trap T), with the list ITS OWN hash line
+  # pins, read from its text (an H line): the array of the fixed line hash -- "${A[@]}" must be assigned twice in the file, A=()
+  # and A+=("$w=...), the second inside the one `for w in LIST; do` loop that follows the first (no done and no assignment to w
+  # between them), LIST being literal words or $NAME for a NAME this file assigns once, NAME=(literal words). build.sh compares
+  # each file's words with that file's list (below the token check). What this reads is the file's TEXT: that the loop's body
+  # hashes each word under its own name is the code's (build.sh's one line; mutants.sh's "$w=$r")
+  if (exists $fixedat{"$f hash"}) {
+    my $why; my @hw;
+    my ($arr) = substr($sk, $fixedat{"$f hash"}, 60) =~ /\Ahash[ \t]+--[ \t]+"\$\{(pinh|mh)\[\@\]\}"/;
+    if (!defined $arr) { $why = "its hash line names no array" }
+    else {
+      my (@set, @add); push @set, $-[0] while $sk =~ /(?<![A-Za-z0-9_{\$])\Q$arr\E=\(\)/g; push @add, $-[0] while $sk =~ /(?<![A-Za-z0-9_{\$])\Q$arr\E\+=\("\$w=/g;
+      my $all = () = $sk =~ /(?<![A-Za-z0-9_{\$])\Q$arr\E(?:\[[^\]\n]*\])?\+?=/g;
+      if (@set != 1 || @add != 1 || $all != 2 || $set[0] > $add[0] || $add[0] > $fixedat{"$f hash"}) { $why = "$arr, the array its hash line pins, is assigned $all times, not once as $arr=() and then once as $arr+=(\"\$w=...\") before that line" }
+      else {
+        my $mid = substr($sk, $set[0], $add[0] - $set[0]);
+        my @for = $mid =~ /(?<![A-Za-z0-9_])for[ \t]+w[ \t]+in[ \t]+([^\n;]*);[ \t]*do(?![A-Za-z0-9_])/g;
+        if (@for != 1 || $mid =~ /(?<![A-Za-z0-9_])done(?![A-Za-z0-9_])/ || $mid =~ /(?<![A-Za-z0-9_{\$])w(?:\[[^\]\n]*\])?\+?=/) { $why = "between $arr=() and $arr+=( there is not exactly one `for w in ...; do`, with no done and no assignment to w" }
+        else {
+          my $list = $for[0];
+          if ($list =~ /\A\$([A-Za-z_][A-Za-z0-9_]*)[ \t]*\z/) {
+            my $nm = $1; my @as = $sk =~ /(?<![A-Za-z0-9_{\$])\Q$nm\E(?:\[[^\]\n]*\])?\+?=/g; my @lv = $sk =~ /(?<![A-Za-z0-9_{\$])\Q$nm\E=\(([^()\n]*)\)/g;
+            if (@as != 1 || @lv != 1) { $why = "$nm, the list its loop pins, is not assigned exactly once, as $nm=(literal words)" } else { $list = $lv[0] }
+          }
+          unless ($why) { for my $w (split ' ', $list) { if ($w =~ /\A"?([a-z][a-z0-9]*)"?\z/) { push @hw, $1 } else { $why = "the list its loop pins holds a word that is not a literal name: $w" } } }
+          $why //= "the list its loop pins is empty" unless @hw;
+        }
+      }
+    }
+    if ($why) { push @bad, "$f: the list this file's hash line pins cannot be read from its text ($why): rule 2 (version 24)" } else { $hown{$f} = [$arr, @hw] }
+  }
   while ($s =~ /(?<![A-Za-z0-9_])$X(?![A-Za-z0-9_])/g) {
     push @bad, "$f:" . $lnof->($-[0]) . ": in a here-document body: $&" if $x[$-[0]] eq 'h';
   }
@@ -2333,6 +2724,25 @@ for my $f (@ARGV) {
     for my $q ($b .. $n - 1) { next unless $x[$q] eq 'c' && $ctx[$q] =~ /[TPK]/; my $ch = substr($sk, $q, 1); if ($ch eq '{') { $dp++ } elsif ($ch eq '}') { unless (--$dp) { $e = $q; last } } }
     $body{$nm} = [$b, $e] if $e > $b;
   }
+  # version 24 (rule 2; K32): the by-file comparison counts a literal command word as "a function of that file" when the file
+  # defines a function of that name ANYWHERE: mutants.sh with `head` run at one line and `head() { ... }` defined at its last
+  # line passed the comparison and ran no head (command not found under PATH's one empty directory: this part's pair probe p16,
+  # ~/.cache/lp-ai0c/v24/build/qc/pairs/). So: each function is defined once in its file, its definition starts a line with the
+  # literal name (`name() {`), outside every other function's body, and no literal use of the name as a command word comes
+  # before the definition in the file's text (a use inside an earlier function's body is refused too: conservative). All 38
+  # definitions of the two files meet it. NOT read here (a LIMIT): a definition at a line's start INSIDE a compound command
+  # (an if, a loop, a brace group) is taken as unconditional. As zsh itself parses the two files (each file's text made a
+  # function's body and printed back by zsh), 24 of the 38 are at the top level and build.sh's other 14 are inside the escape
+  # filter's brace group alone, whose lines run in order; none is inside an if, a loop, a case or another function
+  # [M: ~/.cache/lp-ai0c/v24/build/derive/fnnest.txt]
+  for my $d (@fdef) {
+    my ($nm, $at) = @$d; $fdn{$nm}++; $fd1{$nm} = $at unless exists $fd1{$nm};
+    my $bol = rindex($sk, "\n", $at - 1) + 1;
+    push @bad, "$f:" . $lnof->($at) . ": the function $nm is not defined at its line's start by its literal name, or is defined inside the body of another function (a function of this file must be that function wherever its name runs): rule 2 (version 24)"
+      if substr($sk, $bol, $at - $bol) ne $nm || grep({ $_ ne $nm && $at > $body{$_}[0] && $at < $body{$_}[1] } keys %body);
+  }
+  for my $nm (sort keys %fdn) { push @bad, "$f: the function $nm is defined $fdn{$nm} times in this file, not once (a function of this file must be that function wherever its name runs): rule 2 (version 24)" if $fdn{$nm} != 1 }
+  for my $c (@calls) { my ($v, $l) = @$c; push @bad, "$f:" . $lnof->($l) . ": $v, a function of this file, is used as a command word before the line that defines it (there the word would name no function, and under PATH's one empty directory no program): rule 2 (version 24)" if exists $fd1{$v} && $l < $fd1{$v} }
   my %incapt; for my $c (@calls) { my ($v, $l) = @$c; $incapt{$v} = 1 if $capt[$l] && $body{$v} }
   for (1 .. 50) { my $add = 0; for my $c (@calls) { my ($v, $l) = @$c; next if $incapt{$v} || !$body{$v}; for my $g (keys %incapt) { my ($b, $e) = @{$body{$g}}; if ($l > $b && $l < $e) { $incapt{$v} = 1; $add++; last } } } last unless $add }
   for my $es (@escsite) {
@@ -2609,6 +3019,14 @@ if (@bad) { print "BAD $_\n" for @bad; exit 1 }
 print "X ", join(' ', sort keys %EXT), "\n";   # version 22: the external programs, which build.sh compares with PINW
 print "W $_\n" for sort keys %cw;
 print "F $_\n" for sort keys %fn;
+# version 24 (rule 2): by file, numbered in the order of the arguments: V its literal command words, G its functions, T if it sets
+# the EXIT trap (whose fixed string runs rm), H the array of its hash line and the list that array pins (H n - if it has no hash line)
+{ my $i = 0;
+  for my $f (@ARGV) { $i++;
+    print "V $i $_\n" for sort keys %{ $cwf{$f} // {} };
+    print "G $i $_\n" for sort keys %{ $fnf{$f} // {} };
+    print "T $i\n" if $trapf{$f};
+    print "H $i ", ($hown{$f} ? join(' ', @{ $hown{$f} }) : '-'), "\n" } }
 print "L ", ($nnl // 0), " ", ($ncw // 0), " allow-list: ", (@ALLOW ? join(' ', @ALLOW) : '(none)'), "\n";
 print "N $nc $nk $nm\n"; exit 0;
 PERL
@@ -2624,15 +3042,44 @@ ql=(${=${(M)${(f)qc}:#N *}#N }); qn=(${=${(M)${(f)qc}:#L *}#L }); qw=(${${(M)${(
 # #! line, /bin/zsh -f). So every program the build runs by name was resolved and printed before the first one ran. The tool
 # lines print each from the pin table (the reader compares them with their installation: TRUSTED), and every name, pinned
 # file and PATH directory is checked again here (pinchk)
-tw=(); tp=(); for w in ${(u)qw} rm; do
-  if [[ $w == */* ]]; then tp+=($w)
-  elif [[ $(whence -w -- $w) == *": "(builtin|reserved) ]] || (( ${qf[(Ie)$w]} )); then :
-  else tw+=($w); fi
+# VERSION 24, RULE 2 (brief section 0.2; review 23, R23C-2 = R23T-1 LOW; the evidence's O1): EACH FILE'S COMMAND WORDS ARE CHECKED
+# AGAINST THAT FILE'S OWN LIST. The comparison above this version was of the union of both scripts' words with PINW: mutants.sh,
+# whose own hash line pinned nine names, ran head, a PINW name, at four lines, and under PATH's one empty directory each was
+# "command not found" (reproduced on fd886443: ~/.cache/lp-ai0c/v24/build/repro/o1/mutants.fd88.out; the comparison below refuses
+# that mutants.sh, naming head: ~/.cache/lp-ai0c/v24/build/rows/o1_oldmutants.out). For each file (the token check's V, G, T and H
+# lines, numbered in the order build.sh gives the files): its literal command words that are no builtin or reserved word (whence
+# -w: both files run under this /bin/zsh -f; a word that names a builtin of a module build.sh loaded and the other file did not
+# fails there, command not found) and no function THAT FILE defines, and rm if it sets the EXIT trap, must each be in the list its
+# own hash line pins (run and not pinned: refused). build.sh's list must be PINW, as zsh holds it here; mutants.sh's must be a
+# part of PINW (build.sh's table, pins.txt, names each: mutants.sh refuses a name the table lacks) and hold no name mutants.sh
+# does not run; every PINW name must be run by build.sh or pinned by mutants.sh (cut is mutants.sh's alone: build.sh pins it
+# for that file); the token check's own table of external programs (its X line: the words whose arguments may hold a literal $)
+# must be PINW too (version 22's comment said build.sh compared it, and no line did)
+pw=(${(ou)PINW}); tp=(); qi=0
+typeset -A qown qrun
+for f in build.sh mutants/mutants.sh; do
+  (( qi += 1 ))
+  qv=(${${(M)${(f)qc}:#V $qi *}#V $qi }); qg=(${${(M)${(f)qc}:#G $qi *}#G $qi }); qh=(${=${${(M)${(f)qc}:#H $qi *}#H $qi }})
+  [[ -n ${(M)${(f)qc}:#T $qi} ]] && qv+=(rm)
+  tw=(); for w in ${(u)qv}; do
+    if [[ $w == */* ]]; then tp+=($w)
+    elif [[ $(whence -w -- $w) == *": "(builtin|reserved) ]] || (( ${qg[(Ie)$w]} )); then :
+    else tw+=($w); fi
+  done
+  tw=(${(ou)tw}); ho=(${(ou)qh[2,-1]}); tx=(${tw:|ho})
+  (( ${#qh} >= 2 && ${#tx} == 0 )) \
+    || { echo "FAIL: the token check: $f runs a literal command word that is no builtin, reserved word or function of that file and is not in the list its own hash line pins: ${tx[*]:-none} (its words: ${tw[*]:-none}; its list: ${ho[*]:-none}; version 24, rule 2: PATH is one empty directory, so a word outside its file's own list finds no program)"; exit 1; }
+  qown[$f]="${ho[*]}"; qrun[$f]="${tw[*]}"
 done
-tw=(${(ou)tw}); pw=(${(ou)PINW}); tpx=(${tp:|PINX}); tpx=(${tpx:#mutants/mutants.sh})
-[[ ${(j: :)tw} == ${(j: :)pw} && ${#tpx} == 0 ]] \
-  || { echo "FAIL: the token check's command words (${tw[*]}; paths ${tp[*]}) are not the pinned word list (${pw[*]}; paths ${PINX[*]} and mutants/mutants.sh): a program the build runs was not resolved and printed before the first one ran"; exit 1; }
-echo "tool: the token check's ${#tw} literal command words that are no builtin, reserved word or function, and rm, which the EXIT traps run, are exactly the pinned word list (${tw[*]}); its path words ${(o)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
+qx=(${=${(M)${(f)qc}:#X *}#X }); qx=(${(ou)qx}); hm=(${=qown[mutants/mutants.sh]}); rb=(${=qrun[build.sh]}); rmu=(${=qrun[mutants/mutants.sh]})
+hx=(${hm:|PINW}); mx=(${hm:|rmu}); px=(${pw:|rb}); px=(${px:|hm})
+[[ ${qown[build.sh]} == ${(j: :)pw} && ${(j: :)qx} == ${(j: :)pw} && ${#hx} == 0 && ${#mx} == 0 && ${#px} == 0 ]] \
+  || { echo "FAIL: the token check: the list build.sh's hash line pins, as its text gives it (${qown[build.sh]}), or the token check's table of external programs (${qx[*]}), is not the pinned word list PINW (${pw[*]}); or mutants/mutants.sh's own list holds a name outside PINW (${hx[*]:-none}) or one it does not run (${mx[*]:-none}); or PINW holds a name that build.sh does not run and mutants/mutants.sh does not pin (${px[*]:-none}): a program the build runs was not resolved and printed before the first one ran, or one printed is not run"; exit 1; }
+tpx=(${tp:|PINX}); tpx=(${tpx:#mutants/mutants.sh})
+(( ${#tpx} == 0 )) \
+  || { echo "FAIL: the token check's path words (${tp[*]}) are not the pinned ones (${PINX[*]}) and mutants/mutants.sh: a program the build runs by a path was not stat-ed, hashed and printed before the first one ran"; exit 1; }
+px=(${pw:|rb})
+echo "tool: by file (version 24, rule 2), the literal command words that are no builtin, reserved word or function of the file, and rm, which its EXIT trap runs: build.sh's ${#rb} (${rb[*]}), each in the list its own hash line pins, the pinned word list's ${#pw} names; mutants/mutants.sh's ${#rmu}, exactly the list its own hash line pins (${hm[*]}), each a pinned word; the pinned words build.sh does not run itself, pinned for mutants/mutants.sh: ${px[*]:-none}; the path words ${(ou)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
 for w in $PINW; do pinline ${pinr[$w]}; echo "tool: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
 pinchk "at the tool lines"
 echo "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory of the start's PATH its start's listing and no entry named csdp, and PATH is still the one empty directory"
@@ -2651,13 +3098,19 @@ echo "pin: at the tool lines every name resolves to the file printed at the star
 # every literal command word is a builtin or reserved word (whence -w), a function the scripts define (the token check's
 # F lines), or a file a path search finds (a word with a / is a path: an absolute one, or at build.sh's top level, whose
 # one cd is to the build directory, relative to it); any other is refused, since it would run a file made after this check
-cwf=(); cwnf=(); for w in ${(u)qw} rm; do
+# Version 24 (rule 2; review 23, R23C-2's verification: "a path search finds" was stale wording, and this check was blind to
+# mutants.sh's head, which whence -p answered from BUILD.SH's table): no path search runs since version 23's rule 2 (PATH is one
+# empty directory), and whence -p answers from zsh's pinned table, the file the word runs in build.sh. The words judged are each
+# file's own, the by-file comparison's above (no builtin, no reserved word, no function OF THAT FILE; version 23 skipped a word
+# that either file defined as a function), each in its file's own list: a word of mutants.sh runs the file mutants.sh's table
+# holds, which is build.sh's pin table's for that name (pins.txt), the file whence -p answers here
+cwl=(${(u)tp} $rb $rmu)
+cwf=(); cwnf=(); for w in ${(u)cwl}; do
   if [[ $w == */* ]]; then cwf+=("$w" "${w:a}")
-  elif [[ $(whence -w -- $w) == *": "(builtin|reserved) ]] || (( ${qf[(Ie)$w]} )); then :
   elif cwx=$(whence -p -- $w); then cwf+=("$w" "$cwx")
   else cwnf+=("$w"); fi
 done
-(( ${#cwnf} == 0 )) || { echo "FAIL: a literal command word of build.sh or mutants/mutants.sh names no builtin, no function the scripts define and no file a path search finds: ${cwnf[*]} (a file made later would run under it)"; exit 1; }
+(( ${#cwnf} == 0 )) || { echo "FAIL: a literal command word of build.sh or mutants/mutants.sh that is no builtin, reserved word or function of its file names no file zsh's pinned table runs: ${cwnf[*]} (a file made later would run under it)"; exit 1; }
 cwo=$(perl -MDigest::SHA -e 'my ($bin, @p) = @ARGV; my ($C, $K) = map { "co" . "q" . $_ } ("c", "chk");
   opendir my $d, $bin or exit 2; my @cx = sort grep { /\Acoq/i && -f "$bin/$_" } readdir $d; closedir $d;
   my (%di, %sh, @bad);
@@ -2673,7 +3126,7 @@ if (( rc != 0 )) || [[ $cwn != <1-> ]] || (( ${#cwc} < 3 )); then
   print -rl -- ${(M)${(f)cwo}:#BAD *} | head -5
   echo "FAIL: a literal command word runs a Coq executable of the switch under another name (its file, by device and inode or by sha256: the token check reads the calls of coqc and coqchk by those names alone), or the comparison could not run (rc $rc)"; exit 1
 fi
-echo "command words: the $cwn files a path search finds for the literal command words of build.sh and mutants/mutants.sh and rm, each compared by device and inode and by sha256 with the switch's ${cwc[1]} Coq executables (${cwc[2,-1]}): none is one but coqc's and coqchk's, under those names"
+echo "command words: the $cwn files that zsh's pinned table runs for the literal command words of build.sh and of mutants/mutants.sh that are no builtin, reserved word or function of their file, and rm (each in its file's own list: the tool line above), and their path words, each compared by device and inode and by sha256 with the switch's ${cwc[1]} Coq executables (${cwc[2,-1]}): none is one but coqc's and coqchk's, under those names"
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
@@ -2681,7 +3134,12 @@ rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FA
 [[ $rco == "Current value of Printing Width is 78" ]] \
   || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
 [[ -z $(print -rl -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
-echo "rc: coqc reads no rc file: -q first on every one of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78; the token check reads the scripts' text, not run-time DATA (a value from a file, a program's output or the environment that zsh evaluates: the header's list, version 23)"
+# version 24 (brief section 1.3; review 23, R23C-4 LOW): this line opened "coqc reads no rc file: -q first on every one of the N
+# coqc calls", which says more than the token check reads: a coqc call that run-time DATA builds (review 22's qunder, its
+# second line: a program's output evaluated in arithmetic) is written in no script, passes the check and reads the rc file,
+# the build ending ALL OK EXCEPT with this line printed [M: the LIMIT row ~/.cache/lp-ai0c/v24/build/rows/q_underval/]. The
+# opening now says what was read: no coqc call WRITTEN in the scripts lacks -q
+echo "rc: no coqc call written in the scripts lacks -q: -q is first on each of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78; the token check reads the scripts' text, not run-time DATA (a value from a file, a program's output or the environment that zsh evaluates: the header's list, version 23), so a coqc call that such data builds is not among those read (a LIMIT)"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after

@@ -1,7 +1,24 @@
-(* AI-0c part 1, version 23: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
+(* AI-0c part 1, version 24: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
    version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
    §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j); review 21's, in §O (o)). What each section PROVES is
    said below, and no more is claimed here.
+   VERSION 24, PART 2 (review 23, R23P-3 and R23K-4 LOW; brief rule 4): this header only, no statement. A cell is
+   credited to a sentinel by a measurement: review 23's J8aCells.v and ConfirmAfterRetryProbe.v are adopted, and
+   ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v (definitional probes on this tree, Coq's primitives only) states each
+   pass-index and J8a weakening of table (A) as the PASS with the dstuck conjunct asked only where a predicate of the
+   pass's start files holds, and each of table (B)'s as DecisionSplit and DecisionSplitV with NoCapOut not asked
+   where a condition holds. What it measures: THE THREE PASS-INDEX CELLS SPLIT OFF ROW A4 (a first retry pass alone,
+   a second retry pass, a confirming pass after a retry pass) have no sentinel: row A4b; THE FIRST PASS'S CELLS,
+   which version 23 credited to row A2, have none either under the reading used: row A2b; row A2 is no cell's (a
+   union of two cases); J8a's line gives every cell kind's fate, 16 of table (A)'s 24 cells having no sentinel; table
+   (B)'s RLoop and RConfirm k cells are on rows B15 (probed), B15b (no sentinel shown) and B16 (probed). The reading:
+   LTwinsHalt's dstuck conjunct has no role argument, so a pass-index weakening of it is a predicate of the start
+   files; a pass lying at the cell's case and at another case keeps the conjunct. NOT DONE in version 24: the cells
+   of the other rows keep version 23's credit, by the map's rule and the row's own measurement, with no plant of the
+   cell's own weakening and no class argument (~/.cache/lp-ai0c/v24/coq/cells_credit.tsv marks each ROW ONLY, 464 cells;
+   ~/.cache/lp-ai0c/v24/coq/cells_arguments.txt). The tables are ~/.cache/lp-ai0c/v24/coq/gen/tables24.py's rendering
+   (map, exit 0: 825 cells, 756 onto rows, 69 judged J8; 52 cells on another row than in version 23,
+   gen/cellmap24.tsv).
    VERSION 23, PART 2 (review 22, R22K-2, VK-1, R22C-5 LOW; brief §2.5, §2.6): this header only, no statement: J8a's
    text, in the rule and in the tables' J8a line, restated (a retry pass's earlier pass with pdf true cannot occur
    under -halt-on-error; a confirming pass's is refuted by cap_no_split, review 22's J8aProbe.v; the case set aside
@@ -147,7 +164,12 @@
    state of this file's toys has pdf true and every rc-1 one pdf false [M: ~/.cache/lp-ai0c/v23/coq/j8a/tally.txt:
    rc 0 with pdf false 0 times, rc 1 with pdf true 0 times, over every (rc, hst ...), DHalt rc (hst ...) and exists
    rc, (hst ...) of this file], so NoCapOut dropped on a confirming pass whose earlier pass wrote no PDF makes no
-   sentinel false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10)); J8b, the bound configuration of a run relation's
+   sentinel false; it is refused by DecisionSplit's and DecisionSplitV's pins alone, an owner item, NOTE.md §6 (10);
+   VERSION 24 (review 23, R23K-4, R23P-3): (a) to (c) are the pdf cases of two cell kinds only; EVERY J8a cell kind's
+   fate is in the tables' J8a line below, by ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v and the adopted probes: in
+   table (A), besides (c), a failing earlier pass with no first error, an earlier pass that ends 0 after an error,
+   and all four cells of the pass before a confirming pass's earlier pass have no sentinel, the last a realistic
+   case: a confirming pass after a retry pass); J8b, the bound configuration of a run relation's
    predicate argument (OwnOut's fun y => dret R y = Some k, k the call's kind: it ranges over that run's
    configurations, which (iii) crosses on the run's own axis); J8c, a term an earlier table lists, read again in a
    later one (NoCapOut and nocap_graded_confirm, (B)'s, read in (C)): its binders are the earlier table's axes.
@@ -158,7 +180,9 @@
    relation four deep; SKIP-REENTRY a binder not re-entered at depth 3; SKIP-HEAD an argument of the constructors
    above; SKIP-SETTING a case's setting binder; SKIP-PATTERN a match whose variables cannot be typed). (5) A CELL is
    (axis, case); its weakening asks the conjunct everywhere but at that case, and its sentinel is a toy at which the
-   conjunct is needed only at that case. Every cell but those J8 judges is mapped onto a row below, and every J8 cell
+   conjunct is needed only at that case (VERSION 24: for a pass-index cell of table (A), whose conjunct has no role
+   argument, the weakening is a predicate of the pass's start files, and a pass lying at the cell's case and at
+   another case keeps the conjunct; the VERSION 24, PART 2 paragraph above). Every cell but those J8 judges is mapped onto a row below, and every J8 cell
    onto its judgment (~/.cache/lp-ai0c/v22/coq/gen/tables22.py map, exit 0: 825 cells, 756 onto rows, 69 judged J8,
    none unmapped, no rule unused, no row of (A), (B) or (C) unmapped but A1 and B1, the conjunct dropped whole, and
    the rows marked beyond the derivation). The SELF-TEST (derive.py, exit 1 on a failure) lists every relation-bound
@@ -189,18 +213,51 @@
        reaches (derived):
        A1 the conjunct itself | dropped (version 16's LTwinsHalt) | §Q dst_no_pass, with dst_weak | [M, v17:
           ~/.cache/lp-ai0c/v17/design/plants/nodstuck_probe, row V17_ltwins_nodstuck]
-       A2 pass index: the first pass | asked of the first pass only (review 17's dst1) | §R (a) dsl_no_pass, with
-          dsl_weak, dsl_first_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/Dst1Probe18.v]
-       A3 pass index: the confirming pass | not asked on the confirming pass (asked on the loop's passes only,
-          LLoopPass) | §R (c) dsjl_no_pass: every pdfTeX_L pass of d1 under Rjl compiles, so its call, dstuck only on
-          a pass with files, is reached on the confirming pass alone (§R (a)'s dl is not: a pdfTeX_L retry pass of dl
-          reaches its call too) | [M, v20 part 2: ~/.cache/lp-ai0c/v20/coq/probes/ConfirmProbe20.v, a definitional
-          probe: the weakening names LLoopPass, defined after LTwinsHalt]
-       A4 pass index: a retry pass | not asked on a retry pass (asked on the first pass and on confirming passes
-          only, wretry); or asked only on a pass some pdfTeX_L run of which compiles (wcompile) | §R (g) dsr_no_pass,
-          with dsr_weak, dsr_runs, dsr_first_clean, dsr_no_confirm (version 20) | [M, v20 part 2:
+       A2 pass index: every pass but the first (a union of two cases, RLoop (S _) and RConfirm; version 24: no single
+          cell is this row's, the cells version 23 mapped here are on rows A2b, A3, A4 and A4b) (beyond the
+          derivation) | asked of the first pass only (review 17's dst1) | §R (a) dsl_no_pass, with dsl_weak,
+          dsl_first_clean | [M, v18: ~/.cache/lp-ai0c/v18/coq/probes/Dst1Probe18.v]
+       A2b pass index: the first pass (ro = RLoop O; RLoop k with k = O; fs in LLoopPass = llp_first) | asked on
+           every retry pass and on every confirming pass, not on the first pass | NO SENTINEL: all 11 dstuck
+           sentinels are still theorems (cellA_first); each toy whose dstuck call is on the first pass (dst, dsj,
+           dsj2, dsk) ends that pass 0 with a PDF and the files it started from (ds_pass0, d1_pass0), so its
+           confirming pass starts from the first pass's files and keeps the conjunct. Version 23 credited these cells
+           to row A2's dsl_no_pass, whose call is on a confirming pass | [M, version 24, part 2:
+           ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v, a definitional probe, under the reading that a pass is its
+           start files, so that a pass lying at the cell's case and at another case of the axis keeps the conjunct
+           (review 23's reading; the other reading, the conjunct dropped at every start files that lie at the case,
+           is not probed)]
+       A3 pass index: the confirming pass (ro = RConfirm; fs in LRunsAs = RConfirm), and the confirming pass after
+          the first pass (RConfirm with k = O; fs0 in LLoopPass = llp_first) | not asked on the confirming pass
+          (asked on the loop's passes only, LLoopPass) | §R (c) dsjl_no_pass: every pdfTeX_L pass of d1 under Rjl
+          compiles, so its call, dstuck only on a pass with files, is reached on the confirming pass alone (§R (a)'s
+          dl is not: a pdfTeX_L retry pass of dl reaches its call too) | [M, v20 part 2:
+          ~/.cache/lp-ai0c/v20/coq/probes/ConfirmProbe20.v, a definitional probe: the weakening names LLoopPass,
+          defined after LTwinsHalt; version 24, part 2: dsjl_false_confirm and dsjl_false_conf_first
+          (~/.cache/lp-ai0c/v24/coq/probes/Cells24.v), definitional probes on this tree: d1 under Rjl has no retry
+          pass (rjl_no_retry)]
+       A4 pass index: a retry pass (ro = RLoop (S _); RLoop k with fs in LLoopPass = llp_next), and the loop's passes
+          together (fs in LRunsAs = RLoop k) | not asked on a retry pass (asked on the first pass and on confirming
+          passes only, wretry); or asked only on a pass some pdfTeX_L run of which compiles (wcompile) | §R (g)
+          dsr_no_pass, with dsr_weak, dsr_runs, dsr_first_clean, dsr_no_confirm (version 20) | [M, v20 part 2:
           ~/.cache/lp-ai0c/v20/coq/plants/wcompile and its probe; ~/.cache/lp-ai0c/v20/coq/probes/RetryProbe20.v, a
-          definitional probe for wretry, which names LRunsAs]
+          definitional probe for wretry, which names LRunsAs; version 24, part 2: dsr_false_retry and dsr_false_loop
+          (~/.cache/lp-ai0c/v24/coq/probes/Cells24.v) on this tree; the cells of ONE retry pass, which version 23
+          mapped here, are row A4b's]
+       A4b pass index: one retry pass, or a pass after a retry pass (RLoop k with k = S O or k = S (S _); llp_next
+           with k = O, S O or S (S _), where k is the earlier pass's index; RConfirm with k = S O or S (S _);
+           RConfirm with fs0 in LLoopPass = llp_next, and its k = O, S O or S (S _)) | asked everywhere but at that
+           case | NO SENTINEL: under each cell's weakening all 11 dstuck sentinels are still theorems: the first
+           retry pass alone (cellA_retry1: dsr's first and second retry passes start from the same files, dsr_pass2,
+           dsr_runs2); a second retry pass (cellA_retry2: no dstuck toy needs the conjunct there alone); a confirming
+           pass after a retry pass (cellA_conf_after_retry, for every such cell at once: no dstuck toy has one;
+           review 23's ConfirmAfterRetryProbe.v); llp_next with k = S (S _) is no pass, since S k < max_passes = 3.
+           Version 23 credited these cells to row A4's dsr_no_pass, and llp_next's k = O to row A2 | [M, version 24,
+           part 2: ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v and
+           ~/.cache/lp-ai0c/v24/coq/probes/ConfirmAfterRetryProbe.v (review 23's, adopted), definitional probes,
+           under the reading that a pass is its start files, so that a pass lying at the cell's case and at another
+           case of the axis keeps the conjunct (review 23's reading; the other reading, the conjunct dropped at every
+           start files that lie at the case, is not probed)]
        A5 pass index: a KPass pass no protocol run makes | asked on LRunsAs passes only | NO SENTINEL about the
           protocol's outcomes, none can exist: every theorem reads LTwinsHalt on LRunsAs passes only (Proofs.v,
           kpass_of_lruns), so no PASS or KILL statement changes; LTwinsHalt asks more than its uses need and refuses
@@ -370,15 +427,33 @@
            dr_no_split (Rdr: pdfTeX's own return compiles, dr_own_ret; the bit-set doutD return is not its own,
            dr_not_own, and overflows, dr_ret_cap), with dr_pair (version 21, part 2) | [M, this part:
            ~/.cache/lp-ai0c/v21/coq/plants/DIR and its probe]
-       B14 the split's pass: the loop's first pass (RLoop 0) | NoCapOut not asked on the first pass (nocapfirst) | §O
-           (g) ao_no_split (ao_pair at RLoop 0), §O (i) ao3_no_split, §O (j) dr_no_split | [M, this part:
-           ~/.cache/lp-ai0c/v21/coq/plants/nocapfirst and its probe]
-       B15 the split's pass: a retry pass (RLoop (S k)) | NoCapOut not asked on a retry pass (review 20's RTY) | §O
-           (g) ao_no_split (ao_pair_retry: the split on d0's pass 1 from fsA, pdfTeX's own overflow's files; version
-           21, part 2) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/RTY and its probe]
-       B16 the split's pass: the confirming pass (RConfirm) | NoCapOut not asked on the confirming pass (nocapconfx)
-           | §O cap_no_split (cap_pair_a and cap_pair_b, both at RConfirm) | [M, this part:
-           ~/.cache/lp-ai0c/v21/coq/plants/nocapconfx and its probe]
+       B14 the split's pass: the loop's first pass (RLoop 0) (ro = RLoop O; RLoop k with k = O), and the loop's
+           passes together (fs in LRunsAs = RLoop k) | NoCapOut not asked on the first pass (nocapfirst) | §O (g)
+           ao_no_split (ao_pair at RLoop 0), §O (i) ao3_no_split, §O (j) dr_no_split | [M, this part:
+           ~/.cache/lp-ai0c/v21/coq/plants/nocapfirst and its probe; version 24: the cells llp_next with k = O, which
+           version 23 mapped here, denote the first retry pass and the confirming pass after it: row B15; RConfirm
+           with k = O: row B16]
+       B15 the split's pass: a retry pass (RLoop (S k)) (ro = RLoop (S _)), the first retry pass (RLoop k with k = S
+           O; llp_next with k = O) and the confirming pass after the first retry pass (RConfirm with k = S O; fs0 in
+           LLoopPass = llp_next with k = O) | NoCapOut not asked on a retry pass (review 20's RTY) | §O (g)
+           ao_no_split (ao_pair_retry: the split on d0's pass 1 from fsA, pdfTeX's own overflow's files; version 21,
+           part 2); version 24: §O (m) pp_no_split (pp_pair_retry, a split on the first retry pass: splitB_retry,
+           splitB_retry1, splitB_retry1_v) and pq_no_split (pq_pair_confirm2, a split on the confirming pass after
+           the first retry pass: splitB_conf_retry1) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/RTY and its
+           probe; version 24, part 2: ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v, definitional probes for
+           DecisionSplit and DecisionSplitV; not proved there: that the split's start files are not also the start of
+           a confirming pass at another case]
+       B15b the split's pass: a second retry pass or a pass after it (RLoop k with k = S (S _); llp_next with k = S O
+            or S (S _); RConfirm with k = S (S _); RConfirm with fs0 in LLoopPass = llp_next and k = S O or S (S _))
+            | NoCapOut not asked there | NO SENTINEL shown: no probe of version 24 refutes these cells, and version
+            23's credit to row B15 rested on the row's name; whether pp_no_split's or pq_no_split's toy also splits
+            on its second retry pass is not measured; llp_next with k = S (S _) is no pass (S k < max_passes = 3) |
+            [R, version 24, part 2: read; table (B)'s sentinels are not re-proved under these weakenings]
+       B16 the split's pass: the confirming pass (RConfirm), and the confirming pass after the first pass (RConfirm
+           with k = O) | NoCapOut not asked on the confirming pass (nocapconfx) | §O cap_no_split (cap_pair_a and
+           cap_pair_b, both at RConfirm) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/nocapconfx and its probe;
+           version 24, part 2: splitB_conf_first (~/.cache/lp-ai0c/v24/coq/probes/Cells24.v), a definitional probe
+           for DecisionSplit and DecisionSplitV: cap_pair_a's confirming pass follows the first pass]
        B17 the kind of the split call: DLine, DPage, DSplit | NoCapOut asked at DLine calls only (nocapkind) | §O (i)
            ao3_no_split, for every kind k (its split call of the kind k: ao3_pair) | [M, this part:
            ~/.cache/lp-ai0c/v21/coq/plants/nocapkind and its probe]
@@ -534,20 +609,46 @@
    THE J8 JUDGMENTS (version 22: the rule's judgment, applied by derive.py; their cells are listed in cells.tsv and
    are no table's axes): J8a: an earlier pass's outcome value (pdf, err), which occurs in its case only as an
    argument of PO; the predicate reads an earlier pass through the files it leaves and how it ends (A20, A21; B21,
-   B21b, B21c); version 23 (review 22, R22K-2, VK-1: version 22's fix part, C R22D-2, said a failing earlier pass
-   that writes a PDF is a realistic case no sentinel refutes): a retry pass's earlier pass with pdf true cannot occur
-   under the protocol, since it ended with a non-zero status and under -halt-on-error a failing pass writes no PDF
-   (pdftex.web l.33436-33439; tex.ch l.879-895); a confirming pass's earlier pass with pdf true is refuted by
-   cap_no_split (its cap_pair_a's earlier pass ends PO 0 true: review 22's J8aProbe.v); the case set aside with no
-   sentinel is a confirming pass after an earlier pass that ended 0 and wrote no PDF, every rc-0 halting state of
-   this file's toys having pdf true and every rc-1 one pdf false (~/.cache/lp-ai0c/v23/coq/j8a/tally.txt), an owner
-   item (NOTE.md §6 (10)) (48 cells); J8b: OwnOut's stopping test's bound configuration (fun y => dret R y = Some k,
-   k the call's kind), which ranges over the configurations of OwnOut's run, crossed on that run's own axis (B25);
-   its kind is the call's (B17) (12 cells); J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm) read in table (C)
-   for CapErrO of the split pass's first error (B8) (9 cells).
+   B21b, B21c); version 24 (review 23's R23K-4 and R23P-3; brief rule 4): EVERY CELL KIND WITH ITS FATE, 12 kinds for
+   each of the four predicates. REFUTED BY A SENTINEL, table (A): a retry pass's earlier pass with pdf false or err
+   Some, by dsr_no_pass (dsr_false_r_pdf_false, dsr_false_r_err_some); a confirming pass's earlier pass with pdf true
+   or err None, by dsjl_no_pass (dsjl_false_c_pdf_true, dsjl_false_c_err_none) [M, version 24, part 2:
+   ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v, definitional probes, under the reading that a pass is its start files,
+   so that a pass lying at the cell's case and at another case of the axis keeps the conjunct (review 23's reading;
+   the other reading, the conjunct dropped at every start files that lie at the case, is not probed)]. REFUTED BY A
+   SENTINEL, table (B), DecisionSplit: a confirming pass's earlier pass with pdf true, by cap_no_split (review 22's
+   J8aProbe.v); a retry pass's earlier pass with pdf false or err Some, by pp_no_split, and a confirming pass's
+   earlier pass with err None and the pass before it with pdf false or err Some, by pq_no_split (review 23's
+   J8aCells.v) [M: ~/.cache/lp-ai0c/v24/coq/probes/J8aProbe.v and ~/.cache/lp-ai0c/v24/coq/probes/J8aCells.v, adopted
+   and compiled on this tree]; DecisionSplitV's same six kinds are credited by an argument, not a probe: the same
+   pairs, whose verdicts differ, VFails 1 false and VCompiles (~/.cache/lp-ai0c/v24/coq/cells_arguments.txt, argument
+   V1). NO SENTINEL: table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry pass's earlier pass with pdf
+   true (cellA_r_pdf_true; no such pass under -halt-on-error, where a failing pass writes no PDF: pdftex.web
+   l.33437-33439, tex.ch l.879-895) or with err None (cellA_r_err_none: no dstuck toy has a failing pass with no
+   first error); a confirming pass's earlier pass with pdf false (cellA_c_pdf_false: a pass that ends 0 and writes no
+   PDF, the case set aside, NOTE.md section 6 (10)) or with err Some (cellA_c_err_some: a pass that ends 0 after an
+   error, which -halt-on-error excludes, tex.ch l.879-895); the pass before a confirming pass's earlier pass, all
+   four of pdf true, pdf false, err Some, err None (cellA_conf_after_retry: no dstuck toy has a confirming pass after
+   a retry pass, a realistic case with no sentinel); table (B), each for DecisionSplit and DecisionSplitV: a retry
+   pass's earlier pass with pdf true or err None, a confirming pass's earlier pass with pdf false or err Some, the
+   pass before a confirming pass's earlier pass with pdf true or err None (by reading: the same cases as table (A)'s,
+   no toy of table (B) has them; not probed) (48 cells); J8b: OwnOut's stopping test's bound configuration (fun y =>
+   dret R y = Some k, k the call's kind), which ranges over the configurations of OwnOut's run, crossed on that run's
+   own axis (B25); its kind is the call's (B17) (12 cells); J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm)
+   read in table (C) for CapErrO of the split pass's first error (B8) (9 cells).
    THE NO SENTINEL ROWS (generated from the rows above; from the NOTE commit that follows the code-final commit,
-   NOTE.md §5's no-sentinel lists must equal this one): A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25, C4b, C10,
-   D6, D7.
+   NOTE.md §5's no-sentinel lists must equal this one): A2b, A4b, A5, A9, A12, A21, A22, A23, B15b, B20b, B21b, B21c,
+   B25, C4b, C10, D6, D7, and, of the judgment J8a, table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry
+   pass's earlier pass with pdf true (cellA_r_pdf_true; no such pass under -halt-on-error, where a failing pass
+   writes no PDF: pdftex.web l.33437-33439, tex.ch l.879-895) or with err None (cellA_r_err_none: no dstuck toy has a
+   failing pass with no first error); a confirming pass's earlier pass with pdf false (cellA_c_pdf_false: a pass that
+   ends 0 and writes no PDF, the case set aside, NOTE.md section 6 (10)) or with err Some (cellA_c_err_some: a pass
+   that ends 0 after an error, which -halt-on-error excludes, tex.ch l.879-895); the pass before a confirming pass's
+   earlier pass, all four of pdf true, pdf false, err Some, err None (cellA_conf_after_retry: no dstuck toy has a
+   confirming pass after a retry pass, a realistic case with no sentinel), table (B), each for DecisionSplit and
+   DecisionSplitV: a retry pass's earlier pass with pdf true or err None, a confirming pass's earlier pass with pdf
+   false or err Some, the pass before a confirming pass's earlier pass with pdf true or err None (by reading: the
+   same cases as table (A)'s, no toy of table (B) has them; not probed).
    VERSION 19, PART 2 (review 18, R18C-6 = C R18D-1, R18K-1, R18C-8 = C R18D-5 (b) LOW; brief §3, §4): §O (c)
    gains two measured overflows whose ErrInfo carries show_context's lines and its l.N (cap_ctx1_caperr,
    cap_ctx2_caperr) and §O's pair over them (capx_pair_a, capx_no_split, capx_no_kill), so CapErr narrowed to

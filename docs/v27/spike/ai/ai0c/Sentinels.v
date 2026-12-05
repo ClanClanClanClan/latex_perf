@@ -2,6 +2,18 @@
    version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
    §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j); review 21's, in §O (o)). What each section PROVES is
    said below, and no more is claimed here.
+   VERSION 24, FIX PART (version 24's design check, R24D-8 LOW; brief rule 4): this header and the last item of the
+   tables' no-sentinel list, no statement. THE CELLS THAT PART 2 LEFT WITH VERSION 23'S CREDIT AND NO MEASUREMENT
+   CARRY NO CREDIT NOW: ~/.cache/lp-ai0c/v24/coq/cells_credit.tsv marks each NO SENTINEL (unmeasured), 462 cells, and
+   the tables' no-sentinel list names the class. A row's sentinel and its measurement stand as the tables give them,
+   for the row's own weakening; what is withdrawn is the count of that measurement for every cell the map's rule puts
+   on the row. The design check's three probes are adopted and compiled (~/.cache/lp-ai0c/v24/coq/probes/V1Probe.v,
+   M1Probe.v, B22Probe.v; definitional probes, Coq's primitives only) and credit 10 cells: DecisionSplitV's six J8a
+   kinds (V1Probe.v, where part 2 had an argument and no compiled proof), row B14's two RLoop k cells (M1Probe.v:
+   m1_loop) and two cells of row B22 (B22Probe.v: b22_v_compiles, b22_v_fails). The credit file's counts: PLANT 58, NO
+   SENTINEL 284, NO SENTINEL (unmeasured) 462, JUDGMENT 21, of 825 cells
+   (~/.cache/lp-ai0c/v24/coq/gen/credit_counts.txt; ~/.cache/lp-ai0c/v24/coq/cells_arguments.txt). NOT DONE: a plant
+   of each such cell's own weakening, or a lemma compiled for its row's class.
    VERSION 24, PART 2 (review 23, R23P-3 and R23K-4 LOW; brief rule 4): this header only, no statement. A cell is
    credited to a sentinel by a measurement: review 23's J8aCells.v and ConfirmAfterRetryProbe.v are adopted, and
    ~/.cache/lp-ai0c/v24/coq/probes/Cells24.v (definitional probes on this tree, Coq's primitives only) states each
@@ -13,12 +25,11 @@
    union of two cases); J8a's line gives every cell kind's fate, 16 of table (A)'s 24 cells having no sentinel; table
    (B)'s RLoop and RConfirm k cells are on rows B15 (probed), B15b (no sentinel shown) and B16 (probed). The reading:
    LTwinsHalt's dstuck conjunct has no role argument, so a pass-index weakening of it is a predicate of the start
-   files; a pass lying at the cell's case and at another case keeps the conjunct. NOT DONE in version 24: the cells
-   of the other rows keep version 23's credit, by the map's rule and the row's own measurement, with no plant of the
-   cell's own weakening and no class argument (~/.cache/lp-ai0c/v24/coq/cells_credit.tsv marks each ROW ONLY, 464 cells;
-   ~/.cache/lp-ai0c/v24/coq/cells_arguments.txt). The tables are ~/.cache/lp-ai0c/v24/coq/gen/tables24.py's rendering
-   (map, exit 0: 825 cells, 756 onto rows, 69 judged J8; 52 cells on another row than in version 23,
-   gen/cellmap24.tsv).
+   files; a pass lying at the cell's case and at another case keeps the conjunct. NOT DONE in part 2: the cells
+   of the other rows had no plant of the cell's own weakening and no class argument; part 2 let them keep version 23's
+   credit, which rule 4 does not allow (the fix part, above). The tables are
+   ~/.cache/lp-ai0c/v24/coq/gen/tables24.py's rendering (map, exit 0: 825 cells, 756 onto rows, 69 judged J8; 52 cells
+   on another row than in version 23, gen/cellmap24.tsv).
    VERSION 23, PART 2 (review 22, R22K-2, VK-1, R22C-5 LOW; brief §2.5, §2.6): this header only, no statement: J8a's
    text, in the rule and in the tables' J8a line, restated (a retry pass's earlier pass with pdf true cannot occur
    under -halt-on-error; a confirming pass's is refuted by cap_no_split, review 22's J8aProbe.v; the case set aside
@@ -154,7 +165,7 @@
    sentinel refutes, and tallied the toys' failing states incompletely): of the pdf cases, (a) a RETRY pass's earlier
    pass with pdf true cannot occur under the protocol: a retry follows a pass that ended with a non-zero status
    (LLoopPass's llp_next), and under -halt-on-error a failing pass writes no PDF (web2c's tex.ch l.879-895: error sets
-   history:=fatal_error_stop and calls jump_out; pdftex.web l.33436-33439: close_files_and_terminate then removes the
+   history:=fatal_error_stop and calls jump_out; pdftex.web l.33437-33439: close_files_and_terminate then removes the
    PDF file), so the realistic case version 22 named is not one [M: ~/.cache/lp-ai0c/v23/coq/tex/band/results.txt,
    every rc 1 run without a PDF]; (b) a CONFIRMING pass's earlier pass with pdf true is refuted by cap_no_split, §O:
    NoCapOut asked only after an earlier pass whose pdf is false makes its statement false, cap_pair_a's earlier pass
@@ -648,7 +659,10 @@
    confirming pass after a retry pass, a realistic case with no sentinel), table (B), each for DecisionSplit and
    DecisionSplitV: a retry pass's earlier pass with pdf true or err None, a confirming pass's earlier pass with pdf
    false or err Some, the pass before a confirming pass's earlier pass with pdf true or err None (by reading: the
-   same cases as table (A)'s, no toy of table (B) has them; not probed).
+   same cases as table (A)'s, no toy of table (B) has them; not probed), and every cell that
+   ~/.cache/lp-ai0c/v24/coq/cells_credit.tsv marks NO SENTINEL (unmeasured): the cells of the other rows that version
+   23 credited by its map's rule alone, for which version 24 has no plant of the cell's own weakening and no class
+   argument (brief rule 4; design check R24D-8).
    VERSION 19, PART 2 (review 18, R18C-6 = C R18D-1, R18K-1, R18C-8 = C R18D-5 (b) LOW; brief §3, §4): §O (c)
    gains two measured overflows whose ErrInfo carries show_context's lines and its l.N (cap_ctx1_caperr,
    cap_ctx2_caperr) and §O's pair over them (capx_pair_a, capx_no_split, capx_no_kill), so CapErr narrowed to

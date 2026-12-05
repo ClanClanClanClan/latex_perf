@@ -4,11 +4,26 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 24, FIX PART (version 24's design check: R24D-1 MEDIUM, R24D-2 to R24D-8 LOW;
+   ~/.cache/lp-ai0c/v24/fix/dcheck_dispositions.txt): comments only, no statement. PART 2'S OWN TEXT STILL SAID A
+   RESULT OF A SHAPE (of a breakable tcolorbox that opens with text), and the design check found text-only boxes with
+   the other result (rows cw3_s480_hs and cw3_s480_rs halt, rc 1; rows cw3_s440_hs and cw3_s440_rs, the same text 40pt
+   higher on the page, end rc 0). THE KIND OF SENTENCE IS REMOVED, not the example: a result (rc, KILL, GRAY) is said
+   of ROWS of the table only, in lists that instances/mk_text.py writes from the table (§8's (3a) to (3h) and the
+   reaches of the owner's item (6)), and claims/claims.py checks every committed clause that names a row against that
+   row's cells. Also: the engine statements list the tests the derived table has for a band value and no longer say
+   that there is no other (\multiply's test is one, row S21; scan_glue's and scan_int's reads make none) (R24D-3); the
+   sum-site derivation parses every procedure (a cleaning defect had dropped two, and its counts were wrong), fails on
+   its own self-test otherwise, and derives which integer storage carries a size (R24D-2); a stand-in is said to be a
+   document and not a dictated run, with an rs row (\rightskip=\hsize alone) beside each hs row (R24D-5); the gloss
+   that put one word on a line is gone (R24D-6); the three sentences about files outside the table cite rows now
+   (R24D-7); the 462 cells that kept version 23's credit with no measurement carry none (Sentinels.v's header;
+   R24D-8).
    VERSION 24, PART 2 (review 23, R23VP-1, R23P-1, R23P-2 MEDIUM; R23K-1 to R23K-5, R23VK-1, R23VK-2, R23VP-2,
    R23VP-3, R23P-4 LOW; brief §0 rule 1, §2.3, §2.4): comments only, no statement. NO SENTENCE HERE CLASSES A NAMED
-   ENVIRONMENT any more. Versions 17 to 23 did, each time from a few measured files, and each review found the same
-   environment in another row (a breakable tcolorbox: rc 0 where it opens with text, rc 1 where it opens with a
-   display near the page's end; longtable's chunk box: in no list). What dout (b)'s exception, dstuck's comment and
+   ENVIRONMENT any more. Versions 17 to 23 did, each time from a few measured files, and each review found a file of
+   the same environment with another result (§8's class limits name the rows; part 2's own example here did it once
+   more: the fix part, above). What dout (b)'s exception, dstuck's comment and
    §8's class limits now hold about a box or a page is of two kinds: ENGINE STATEMENTS, about pdfTeX's code and R's
    semantics alone, each with its pdftex.web lines and its Coq step (~/.cache/lp-ai0c/v24/coq/sumsites.tsv: 32 rows
    whose lines are DERIVED from pdftex.web by sumderive/derive.py and classify.py, not listed by hand), and MEASURED
@@ -51,9 +66,10 @@
    \tracingparagraphs (R17SP-1); dout (g), §1 and the pdf_mem sentence say "on the split pass" (R17SP-3, R17SP-4);
    SplitPass's comment drops object numbers, which no search allocates (R17SP-4); dout (b), dstuck's comment and
    §8's class limits DISCLOSE that the absurd-layout rule stops at the span: a layout an enclosing \vbox sums past
-   2^31 sp after the call's return leaves the document GRAY at both legalities (R17S-1 MEDIUM, a LIMIT, the owner's
-   item); dstuck's and dout (b)'s bounds made exact (R17S-3); (c)'s check_expand_pars bullet cites break_width's
-   replace-text checks (R16P-3); (e)'s widening keeps the numbering LIMIT and the residual aside (R16C-2).
+   2^31 sp after the call's return leaves the document with no PASS at either legality, GRAY unless a KILL rests on
+   other outcomes (R17S-1 MEDIUM, a LIMIT, the owner's item; the "unless" is dout (b)'s present wording); dstuck's
+   and dout (b)'s bounds made exact (R17S-3); (c)'s check_expand_pars bullet cites break_width's replace-text checks
+   (R16P-3); (e)'s widening keeps the numbering LIMIT and the residual aside (R16C-2).
    Sentinels.v §O (c) gains the room error's measured lines and §O (f) a retry pass's overflow, a KILL (R16C-1 =
    R16K-2, R17SP-2).
    VERSION 17, PART 1 (review 16, R16K-1, R16P-1 MEDIUM; brief §1, §2): NoCapOut (§10c) reads the SPLIT PASS alone
@@ -1050,15 +1066,20 @@ Record Resumable : Type := mkRes {
      10000 or more is none, l.28203, nor the glue after it, l.28197); vpackage adds a vertical list's boxes and rules
      (l.21317), kerns (l.21309) and glue (l.21323-21324) and looks at no breakpoint; past 2^31 sp R is Stuck at such
      a sum (Values.v's arith, AStuck StOverflow: toy/SumSites.v, bp0_stuck, vp0_stuck), in pdfTeX's own continuation
-     from the return; from 2^30 to 2^31 sp no sum is Stuck and none raises anything, and pdfTeX halts only where a
-     value is READ: at "Dimension too large" for an internal dimension scan_dimen reads with no coefficient (l.10425,
-     l.10437-10438, l.10627-10632; with a coefficient, l.10540 and row S23's rule), at "Arithmetic overflow" where an
-     e-TeX expression's sum passes max_dimen (l.38965-38969; add_or_sub, l.39140-39147), and at "Huge page cannot be
-     shipped out" for the box shipped (l.15059-15062, which pdf_ship_out runs, l.19152-19154). WHAT READS A BOX OR A
-     PAGE IS MACRO CODE (§8 says it once), so no environment is classed here. One measured file [M]: the paragraph in
-     the main vertical list with a legal page breakpoint after each line, ~/.cache/lp-ai0c/v17/design/tex/longpar/:
-     rc 0, 286 lines (the same 4000 words in one \hbox: wd -32071.87793pt, C wrapping); the other measured files are
-     rows of ~/.cache/lp-ai0c/v24/coq/instances.tsv.
+     from the return; from 2^30 to 2^31 sp no sum is Stuck and none raises anything. THE TESTS THE DERIVED TABLE HAS
+     FOR A VALUE THERE (the list is the table's, ~/.cache/lp-ai0c/v24/coq/sumsites.tsv, not a proof that pdfTeX has no
+     other): "Dimension too large" for an internal dimension scan_dimen reads with no coefficient (l.10425,
+     l.10437-10438, l.10627-10632; with a coefficient, l.10540 and row S23's rule); "Arithmetic overflow" where an
+     e-TeX expression's sum or product passes its bound (l.38965-38969; add_or_sub, l.39140-39147; the product,
+     l.39177-39179, through mult_and_add's test, l.2411) and where \multiply multiplies a register
+     (do_register_command, l.32108-32110 and l.32029-32035, through the same test; row S21); and "Huge page cannot be
+     shipped out" for the box shipped (l.15059-15062, which pdf_ship_out runs, l.19152-19154). scan_glue's and
+     scan_int's reads of an internal dimension make no test (l.10652-10660 and l.10671; l.10272-10273) [M: rows
+     eng_skipht_own, eng_vskipht_own and eng_ifnumht_own end rc 0; row eng_mul1_own ends rc 1]. WHAT READS A BOX OR A
+     PAGE IS MACRO CODE (§8 says it once), so no environment is classed here; the measured files are rows of
+     ~/.cache/lp-ai0c/v24/coq/instances.tsv (4000 words as one paragraph in the main vertical list, a legal page
+     breakpoint after each line: rows mvl_4000_own, mvl_4000_hs and mvl_4000_rs end rc 0; the same words in one \hbox:
+     row hb_4000_own prints wd -32071.87793pt, C wrapping).
      (ii) AN INTERMEDIATE COMPUTATION ON REALISTIC MATERIAL, which can leave the range while every
      line, box and page of the layout stays inside it: D2 (b)'s split's count-scaled room
      w:=x_over_n(w,count(n))*1000 (l.28368), computed before vert_break whatever q is, so that where
@@ -1707,18 +1728,23 @@ Record Resumable : Type := mkRes {
      continuation's: past 2^31 sp R is Stuck there, GRAY at both legalities unless a KILL rests on other outcomes,
      and from 2^30 sp pdfTeX halts wherever macro code reads the value through scan_dimen with no coefficient
      (l.10425), a KILL (dout (b)'s last sentence; §8's class limits, which hold the engine statements, the reason why
-     no environment is classed by name, and the measured instances, ~/.cache/lp-ai0c/v24/coq/instances.tsv). Measured
-     files [M]: in the main vertical list with a legal page breakpoint after each line,
-     ~/.cache/lp-ai0c/v17/design/tex/longpar/: 4000 words of 24.75003pt, rc 0 in 286 lines, and the same words in one
-     \hbox, wd -32071.87793pt, C wrapping; in a \vbox, review 17's ~/.cache/lp-ai0c/v17/dcheck/stuck/vbox/, lpv_own
-     and lpv_allbp: 286 lines, 3426.94444pt, under pdfTeX's own layout and -17541.05556pt, C wrapping, under every
-     breakpoint; under \interlinepenalty=10000, review 22's ~/.cache/lp-ai0c/review22/passmeaning/tex/nobp/: 286
-     lines and 3430.0pt under pdfTeX's own layout, 4000 lines and pagetotal -17538.0pt at \hsize=0pt, C wrapping, the
-     page never fired. THE SUM SITES (version 24: derived, not listed by hand; review 23's R23P-4): every line of
-     pdftex.web on which a procedure that main_control, final_cleanup or close_files_and_terminate can enter adds,
-     subtracts or multiplies, or calls mult_and_add, nx_plus_y, x_over_n, xn_over_d or their callers, listed by
-     sumderive/derive.py and classed by sumderive/classify.py [M: 2503 lines; 844 in the table's rows, 1659 "not a
-     size", each with its reason; 0 unclassified], in 32 rows, each with what pdfTeX tests there and the step that
+     no environment is classed by name, and the measured instances, ~/.cache/lp-ai0c/v24/coq/instances.tsv). The
+     measured files are rows of that table [M]: 4000 words as one paragraph in the main vertical list with a legal
+     page breakpoint after each line (rows mvl_4000_own, mvl_4000_hs, mvl_4000_rs: rc 0; 286 lines under its own
+     layout, 4000 at hs and at rs); the same words in one \hbox (row hb_4000_own: wd -32071.87793pt, C wrapping); 3000
+     words in a \vbox (rows pv_3000_own and pv_3000_all: 2574.94444pt under pdfTeX's own layout and -29541.05556pt, C
+     wrapping, under every breakpoint); 4000 words under \interlinepenalty=10000 (rows nobp_4000_own and nobp_4000_hs:
+     286 lines and \pagetotal 3430pt under its own layout, 4000 lines and \pagetotal -17538pt at \hsize=0pt alone, C
+     wrapping, on one page). THE SUM SITES (version 24: derived, not listed by hand; review 23's R23P-4; the fix part,
+     R24D-2): in every procedure that main_control, final_cleanup or close_files_and_terminate can enter
+     (sumderive/derive.py parses 600 procedures and functions, 571 of them entered, and fails its own self-test if a
+     token of the program lies outside a parsed body), every assignment that adds, subtracts or multiplies outside
+     array subscripts, or calls mult_and_add, nx_plus_y, x_over_n, xn_over_d or their callers, and every test or call
+     argument that does so and holds an operand declared scaled or integer storage the derivation finds to carry a
+     size (sumderive/intsizes.tsv: 36 storages, by a stated closure; 1335 tests and arguments with neither are counted
+     and not classed), classed by sumderive/classify.py [M: 2565 entries on 2257 lines; 873 in the table's rows, on
+     752 lines; 1692 "not a size", each with its reason; 0 unclassified], in 32 rows, each with what pdfTeX tests
+     there and the step that
      makes R Stuck there (h2/coq Values.v's arith, an int32 OAdd out of range AStuck StOverflow, through Interp.v's
      EBin and SAsg), computed on toy states for the translated statements of l.28220, l.28251, l.28227-28228, l.21317
      and l.21050 (~/.cache/lp-ai0c/v24/coq/toy/SumSites.v) and for xn_over_d's body
@@ -2435,20 +2461,20 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      material for some page breaks). THE BOX OR PAGE SUM (VERSION 24, PART 2: review 23's R23VP-1, R23P-1, R23P-2
      MEDIUM; brief §0 rule 1). Version 17's part 1 called the box sum's material one "no pdfTeX run packs together":
      WRONG (review 17's R17S-1 MEDIUM): the material is pdfTeX's own, packed into that box by pdfTeX's own run too,
-     and only the layout inflates the box. Versions 17 to 23 then CLASSED NAMED ENVIRONMENTS here, as GRAY, as KILL
-     or as boxes that no code reads, each time from a few measured files, and each check found the same environment
-     in another row: framed, mdframed and beamer's frames classed GRAY and found KILL (version 23's design check, C
-     R23D-1; rows fr_1100_hs, md_1100_hs, bm_1000_hs); a breakable tcolorbox classed as a box that no code reads and
-     found rc 1 where it opens with a display near the page's end, and under a dictated late split (review 23's
-     R23VP-1, R23P-1; rows tcd_1300_s470_hs, tct_1300_s0_late); longtable's chunk box in no list (R23P-2; rows
-     lt_100x12_late, lt_100x22_hs). THOSE SENTENCES ARE WITHDRAWN: a count of files that did not fail describes the
-     files. What stands is of two kinds, and every sentence of this bullet, of dout (b)'s exception and of dstuck's
-     comment about a box or a page is one or the other.
+     and only the layout inflates the box. Versions 17 to 23 then CLASSED NAMED ENVIRONMENTS here, as GRAY, as KILL or
+     as boxes that no code reads, each time from a few measured files, and each check found a file of the same
+     environment with another result (version 23's design check, C R23D-1; review 23's R23VP-1, R23P-1 and R23P-2;
+     version 24's design check, R24D-1, of part 2's own wording; the rows are in (3a) to (3d) below). THOSE SENTENCES
+     ARE WITHDRAWN: a count of files that did not fail describes the files. What stands is of two kinds, and every
+     sentence of this bullet, of dout (b)'s exception and of dstuck's comment about a box or a page is one or the
+     other.
      (1) ENGINE STATEMENTS, about pdfTeX's code and R's semantics alone; they say nothing of macro code [R:
      pdftex.web, each cited line printed in ~/.cache/lp-ai0c/v24/coq/sumsites_lines.txt; the table
      ~/.cache/lp-ai0c/v24/coq/sumsites.tsv, rows S1 to S32, whose lines are derived from pdftex.web by
-     sumderive/derive.py and classed by sumderive/classify.py: 2503 lines listed in the procedures main_control,
-     final_cleanup or close_files_and_terminate can enter, 844 in the rows, 1659 "not a size", 0 unclassified [M]].
+     sumderive/derive.py and classed by sumderive/classify.py: 2565 entries (assignments, tests and call arguments) on
+     2257 lines, listed in the 571 procedures main_control, final_cleanup or close_files_and_terminate can enter, 873
+     in the rows, 1692 "not a size", 0 unclassified [M: sumderive/counts.txt; what is listed, and what is counted and
+     not classed, is dstuck's comment's]].
      (1a) SUMS WITH NO TEST. vpackage adds every box and rule (l.21317), kern (l.21309) and glue (l.21323-21324) of a
      vertical list and looks at no breakpoint (S8). build_page adds each box or rule to the current page at l.28220
      and each glue or kern that is no breakpoint at l.28251 (S1, S2); its too-full test (l.28295-28300) and its fire
@@ -2466,20 +2492,32 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      it stops at the span, since the fold's soundness makes every configuration a continuing branch describes halt
      (Proofs.v, main) and admitting a non-halting one would change what a treatment proves.
      (1c) FROM 2^30 TO 2^31 sp (THE BAND) no sum is Stuck and no sum raises anything [M: bp0_band, vp0_band:
-     24000pt+12pt in range]. pdfTeX's tests in the band are where a value is READ. scan_dimen's attach_sign tests "if
-     arith_error or(abs(cur_val)>=2^30)" (l.10425), then "Dimension too large" (l.10627-10632): an internal dimension
-     read with no coefficient goes there directly (l.10437-10438; a box dimension is fetched at l.9953 and a page
-     total at l.9965 with no test) (S15). With a coefficient n+f, n its whole part and f its fraction, the value is
-     l.10540's nx_plus_y(n, v, xn_over_d(v, f, 2^16)) (S23). The fraction's product is computed first and with no
-     test (xn_over_d, l.2444-2460): once f*v reaches about 2^30 sp R is Stuck at l.2451's store (Values.v's
-     store_conv, l.227), whatever n is [M: ~/.cache/lp-ai0c/v24/coq/toy/XnProbe.v: xn_p8_21000_stuck,
-     xn_p99_17000_stuck; in range: xn_p8_20000_ok, xn_half_21000_ok]. Below that, mult_and_add (l.2406-2414) gives
-     the error once n*v plus the product would pass 2^30-1 sp: for a whole coefficient n from about 2^30/n sp; a
-     fraction alone, below 1, gives no error (review 23's R23K-2, R23VK-2). e-TeX's expressions test before they add
-     (add_or_sub, l.39143-39145; "Arithmetic overflow", l.38965-38969), each operand of a \dimexpr being scanned by
-     scan_dimen first (S20). ship_out and pdf_ship_out test the box they ship (l.15059-15062, "Huge page cannot be
-     shipped out"; l.19152-19154) (S19). Under -halt-on-error each of these errors halts the run, rc 1 (tex.ch
-     l.879-895), and no PDF (close_files_and_terminate removes the file where history is fatal_error_stop,
+     24000pt+12pt in range]. THE TESTS THE DERIVED TABLE HAS FOR A VALUE IN THE BAND are these (sumsites.tsv's rows
+     S15, S19, S20, S21 and S23; the list is the table's, not a proof that pdfTeX has no other test). scan_dimen's
+     attach_sign tests "if arith_error or(abs(cur_val)>=2^30)" (l.10425), then "Dimension too large" (l.10627-10632):
+     an internal dimension read with no coefficient goes there directly (l.10437-10438; a box dimension is fetched at
+     l.9953 and a page total at l.9965 with no test) (S15). With a coefficient n+f, n its whole part and f its
+     fraction, the value is l.10540's nx_plus_y(n, v, xn_over_d(v, f, 2^16)) (S23). The fraction's product is computed
+     first and with no test (xn_over_d, l.2444-2460): once f*v reaches about 2^30 sp R is Stuck at l.2451's store
+     (Values.v's store_conv, l.227), whatever n is [M: ~/.cache/lp-ai0c/v24/coq/toy/XnProbe.v: xn_p8_21000_stuck,
+     xn_p99_17000_stuck; in range: xn_p8_20000_ok, xn_half_21000_ok; pdfTeX's own C arithmetic wraps there and goes on
+     with no error: row eng_coef08_21000_own ends rc 0 and prints -15967.93591pt for 0.8 times 21000pt]. Below that,
+     mult_and_add (l.2406-2414) gives the error once n*v plus the product would pass 2^30-1 sp: for a whole
+     coefficient n from about 2^30/n sp; a fraction alone, below 1, gives no error (review 23's R23K-2, R23VK-2).
+     e-TeX's expressions test before they add (add_or_sub, l.39143-39145) and before they multiply (the product,
+     l.39177-39179, through mult_and_add's test, l.2411; fract, l.39255-39260), an error flag giving "Arithmetic
+     overflow" (l.38965-38969), each operand of a \dimexpr being scanned by scan_dimen first (S20) [M: rows
+     eng_dimexpr_sum_own and eng_dimexpr_prod_own end rc 1 at "Arithmetic overflow", row eng_dimexpr_band_own rc 1 at
+     "Dimension too large"]. \multiply on a register goes through the same test (do_register_command, l.32108-32110:
+     nx_plus_y(w,cur_val,0), w the register's value, l.32075) and gives "Arithmetic overflow" (l.32029-32035) for a
+     register in the band and any multiplier but 0, 1 included; \divide goes through x_over_n, which tests a zero
+     divisor alone (l.2419-2435); \advance's sum has no test (l.32081) (S21) [M: row eng_mul1_own ends rc 1 at
+     "Arithmetic overflow"; rows eng_div1_own and eng_adv_own end rc 0 with 20000.0pt in the register]. ship_out and
+     pdf_ship_out test the box they ship (l.15059-15062, "Huge page cannot be shipped out"; l.19152-19154) (S19). NOT
+     EVERY READ TESTS: scan_glue takes an internal dimension as a glue's width (l.10652-10660, l.10671) and scan_int
+     takes one as an integer (l.10272-10273, l.10138-10141), each with no test [M: rows eng_skipht_own,
+     eng_vskipht_own and eng_ifnumht_own end rc 0]. Under -halt-on-error each of these errors halts the run, rc 1
+     (tex.ch l.879-895), and no PDF (close_files_and_terminate removes the file where history is fatal_error_stop,
      l.33437-33439). So where a legal layout's run reaches one of them and the own layout's run does not, the call
      that made the layout has a DRet outcome whose continuation halts. GradedOut grades a DRet by pdfTeX's
      continuation from it: in a loop pass that is not the last a failing pass is retried (LoopAfter's la_retry), and
@@ -2487,8 +2525,8 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      graded outcomes differ in the confirming role [R; M: review 23's hand protocol,
      ~/.cache/lp-ai0c/review23/killmeaning/tex/t1/: p_confirm_all VFails 1 no, p_first_all VCompiles as p_own]
      (R23K-3): a DecisionSplit, with NoCapOut (none of the three messages is a CapErr's): a KILL, at each legality
-     whose decisions hold that layout. The engine tells the band apart in no other way: whether a document whose
-     legal layout puts a box or a page there halts is whether macro code reads or splits the value on that run.
+     whose decisions hold that layout. Whether a document whose legal layout puts a box or a page in the band halts
+     thus depends on which macro code runs on that run and on how it reads or splits the value (2).
      (1d) A SPLIT. vsplit packs the remainder at its natural size (l.27747) and the split-off part to the dimension
      asked (l.27749) after vert_break has chosen the break (l.27742), and tests nothing of either part's natural
      size: the split-off part's height is summed at l.21317 and set to the dimension asked, and its excess is
@@ -2499,43 +2537,86 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      on the page and on its content. THAT IS WHY NO ENVIRONMENT IS CLASSED BY NAME HERE: whether a document is GRAY
      by (1b), a KILL by (1c) or neither is a fact about its run under each legal layout, which the engine statements
      and a reading of the macro code that run executes decide, and no list of environments does.
-     (3) MEASURED INSTANCES [M]: ~/.cache/lp-ai0c/v24/coq/instances.tsv, one row per file of a FIXED BATTERY of 106
-     constructed files (instances/gen.py; instances/run_battery.zsh re-runs it on an installation) on one
-     installation (TeX Live 2026: pdfTeX 1.40.29, LaTeX2e 2026-11-01; each row carries the package's version line),
-     with the document's shape, the layout (own; every breakpoint, stood in for by \hsize=0pt with the tolerances
-     opened; \hsize=0pt alone; a dictated late D3 split, stood in for by packing the whole box to the split's
-     dimension), rc, pages, the error line, the read site (file:line of the macro code, printed in
-     instances/readsites_tl2026-laptop.txt) and the grade by rule at each legality. Its header: "Measured instances
-     on this installation. Not a classification: another shape of the same environment can fall in another row." That
-     a stand-in's layout is the dictated one is [I]. THE BATTERY'S RESULT DESCRIBES THE BATTERY. Rows this bullet
-     rests a sentence on, each named by its id:
-     (3a) one environment in two rows: a breakable tcolorbox of 1300 words under \hsize=0pt alone, 25350.94444pt, in
-     the band, is rc 0 where it opens with text (tct_1300_s0_hs, tct_1300_s200_hs, tct_1300_s470_hs) and where it
-     opens with a display at the top of the page or 200pt down (tcd_1300_s0_hs, tcd_1300_s200_hs), and rc 1,
-     "Dimension too large" at tcbbreakable.code.tex l.538, where it opens with a display 470pt down the page
-     (tcd_1300_s470_hs), a halt its own layout does not have;
-     (3b) after a dictated late split (LegalAll only: no listed parameter moves D3, dout (e)), macro code reads the
-     split-off part and the run halts in tcbbreakable.code.tex l.538 (tct_1300_s0_late, tcd_1300_s0_late),
-     longtable.sty l.231 (lt_100x12_late), framed.sty l.379 (fr_1100_late) and mdframed.sty l.1006 (md_1100_late);
-     the multicols file and the beamer frame end rc 0 (mc_1100_late, bm_1000_late);
-     (3c) band rows that halt at a read under \hsize=0pt alone: framed.sty l.379 (fr_1100_hs), mdframed.sty l.1006
-     (md_1100_hs), beamerbaseframesize.sty l.219 (bm_1000_hs), latex.ltx l.16694 at a minipage's end (mp_1200_hs; one
-     page of CJK text, cjk_1500_hs), latex.ltx l.18205 at a float (fl_1100_hs), latex.ltx l.16862 for a [c] tabular
-     (the sum of its rows, tabc_30x40_hs) and for xltabular through tabularx's trial (xl_100x12_hs), and latex.ltx
-     l.21288, where the kernel's \@specialoutput reads the held page at a marginal note or a float (pg_mpend_hs,
-     pg_figend_hs; review 23's R23K-1, R23VP-2);
-     (3d) band rows that end rc 0 under \hsize=0pt alone: the multicols file (mc_1100_hs), a footnote and a marginal
-     note of 1100 words (fn_1100_hs, mn_1100_hs), longtable, supertabular, xtab, longtblr and ltxtable at 100 rows of
-     12 words (lt_100x12_hs, st_100x12_hs, xt_100x12_hs, tblr_100x12_hs, lx_100x12_hs), a page of one paragraph and
-     nothing else (pg_none_hs), the plain-\vbox file at 2000 words (pv_2000_hs), and a listing in a breakable box
-     under \parshape alone (lst_45_ps: listings sets its line widths by \parshape, a listed parameter, so \hsize=0pt
-     does not move them, lst_45_hs);
-     (3e) a band page with a footnote does not end in 90 s (pg_ftn_hs, pg_ftn_all: stopped by the alarm, no halting
-     outcome measured; review 23's R23VK-1 traced the kernel's mark extraction, latex.ltx l.18585-18608, calling
-     itself on the same material): the loop class above;
-     (3f) past 2^31 sp, where the file prints a wrapped size and pdfTeX itself goes on: longtable's chunk box at 100
-     rows of 22 words (lt_100x22_hs), the poster page's samepage list (poster_hs) and the plain-\vbox file at 3000
-     words (pv_3000_hs).
+     (3) MEASURED INSTANCES [M]: ~/.cache/lp-ai0c/v24/coq/instances.tsv, one row per file of a FIXED BATTERY of 234
+     constructed files (instances/gen.py; instances/run_battery.zsh re-runs it on an installation) on one installation
+     (TeX Live 2026: pdfTeX 1.40.29, LaTeX2e 2026-11-01; each row carries the version lines its run printed: the
+     log's, or, for a run the alarm stopped whose log holds none, the terminal output's, which has no package line:
+     row pg_ftn_all), with the document's shape, the layout (own; all: every breakpoint, stood in for by \hsize=0pt
+     with the tolerances opened; hs: \hsize=0pt alone; rs: \rightskip=\hsize alone; ps: \parshape 1 0pt 0pt alone; a
+     dictated late D3 split, stood in for by packing the whole box to the split's dimension), rc, pages, the error
+     line, the read site (file:line of the macro code, printed in instances/readsites_tl2026-laptop.txt) and the grade
+     by rule at each legality. Its header: "Measured instances on this installation. Not a classification: another
+     shape of the same environment can fall in another row." A STAND-IN IS A DOCUMENT, NOT A DICTATED RUN (version
+     24's design check, R24D-5). dout (e) chooses a decision under other values of the listed parameters and runs it
+     with the document's OWN values. An hs file breaks at every breakpoint and also packs every line to 0pt; an rs
+     file gives the breaker the same line width and packs each line to the document's own width, with a right skip the
+     dictated run does not have. Macro code that reads a WIDTH sees the difference. Of the 57 documents that have both
+     rows, 57 pairs end with the same rc on both passes and 57 with the same read site, 56 print the same sizes and 37
+     have the same page count; the 20 pairs whose page counts differ are 19 breakable tcolorbox pairs and pair
+     lst_45_hs and lst_45_rs; at hs these pairs end with fewer pages: tcbbreakable.code.tex l.602, l.622 and l.709
+     take a remaining box 0pt wide for an empty one (\ifdim\wd\tcb@totalupperbox=0pt), and what remains is not set, so
+     an hs row's pages cell counts no page for it [M: instances/standins_cmp.txt]. A LINE AT EVERY BREAKPOINT IS NOT
+     ONE WORD A LINE (R24D-6): the battery's prose breaks at hyphenation points too, 20 lines for 12 words, 31 for 22,
+     62 for 40, 198 for 120 and 1624 for 1000 under hs and under rs alike, about 1.6 lines a word (row
+     lines_prose_own; 84 lines for the 1000 words under their own layout). THE BATTERY'S RESULT DESCRIBES THE BATTERY.
+     Every sentence from here to the owner's item (6) is of ROWS, named by id, and its lists are written from the
+     table by instances/mk_text.py; none says what an environment does. An id is its document's name and its layout (a
+     probe file's ends in _probe); in a name, sN is the position, N points down page 1, at which the document's box
+     starts: rows whose ids differ in that number alone are one text at two start positions.
+     (3a) ROWS THAT HALT AT A READ under one listed parameter (layout hs, rs or ps): rc 1 at "Dimension too large", a
+     halt the own-layout row of the same document does not have, a KILL at both legalities by the table's rule; 38
+     rows, by read site: framed.sty l.379: fr_1100_hs, fr_1100_rs; mdframed.sty l.1006: md_1100_hs, md_1100_rs;
+     beamerbaseframesize.sty l.219: bm_1000_hs, bm_1000_rs; latex.ltx l.16694: mp_1200_hs, mp_1200_rs, cjk_1500_hs,
+     cjk_1500_rs, nb_1200_hs, nb_1200_rs; latex.ltx l.18205: fl_1100_hs, fl_1100_rs; tcbbreakable.code.tex l.538:
+     tcd_1300_s470_hs, tcd_1300_s470_rs, cw3_s480_hs, cw3_s480_rs, cw3_s485_hs, cw3_s485_rs, sec_s480_hs, sec_s480_rs,
+     img_s390_hs, img_s390_rs, img_s480_hs, img_s480_rs, nest_s0_hs, nest_s0_rs, nest_s480_hs, nest_s480_rs; latex.ltx
+     l.16862: xl_100x12_hs, xl_100x12_rs, tabc_30x40_hs, tabc_30x40_rs; latex.ltx l.21288: pg_mpend_hs, pg_mpend_rs,
+     pg_figend_hs, pg_figend_rs.
+     (3b) ROWS THAT END rc 0 ON BOTH PASSES under one listed parameter: with a printed size in the band, 62 rows:
+     mc_1100_hs, mc_1100_rs, fn_1100_hs, fn_1100_rs, mn_1100_hs, mn_1100_rs, tct_1300_s0_hs, tct_1300_s0_rs,
+     tct_1300_s200_hs, tct_1300_s200_rs, tct_1300_s470_hs, tct_1300_s470_rs, tcd_1300_s0_hs, tcd_1300_s0_rs,
+     tcd_1300_s200_hs, tcd_1300_s200_rs, lst_45_ps, lst_45_rs, lt_100x12_hs, lt_100x12_rs, lt_100x12_hs_probe,
+     lt_100x12_rs_probe, st_100x12_hs, st_100x12_rs, xt_100x12_hs, xt_100x12_rs, tblr_100x12_hs, tblr_100x12_rs,
+     lx_100x12_hs, lx_100x12_rs, pg_none_hs, pg_none_rs, pv_2000_hs, pv_2000_rs, cw3_s440_hs, cw3_s440_rs,
+     cw3_s500_hs, cw3_s500_rs, cw3n_s480_hs, cw3n_s480_rs, cw3n_s485_hs, cw3n_s485_rs, sec_s470_hs, sec_s470_rs,
+     sec_s490_hs, sec_s490_rs, img_s0_hs, img_s0_rs, img_s360_hs, img_s360_rs, img_s510_hs, img_s510_rs, nest_s490_hs,
+     nest_s490_rs, ttl_s480_hs, ttl_s480_rs, itm_s480_hs, itm_s480_rs, bf_s480_hs, bf_s480_rs, aflt_s0_hs, aflt_s0_rs;
+     with no printed size in the band, 3 rows: lst_45_hs, mvl_4000_hs, mvl_4000_rs.
+     (3c) ONE TEXT IN BOTH LISTS, the start position alone differing (this is why no environment is classed): tcd_1300
+     at hs and at rs: s470 in (3a), s0, s200 in (3b); cw3 at hs and at rs: s480, s485 in (3a), s440, s500 in (3b); sec
+     at hs and at rs: s480 in (3a), s470, s490 in (3b); img at hs and at rs: s390, s480 in (3a), s0, s360, s510 in
+     (3b); nest at hs and at rs: s0, s480 in (3a), s490 in (3b). And at one start position, s480, at hs, text by text
+     (a row's shape cell says how its box opens): in (3a) the rows of cw3, sec, img, nest; in (3b) those of cw3n, ttl,
+     itm, bf.
+     (3d) AFTER A DICTATED LATE SPLIT (layout all + late split; LegalAll only: no listed parameter moves D3, dout
+     (e)): rows that halt at a read of the split-off part, rc 1, by read site: framed.sty l.379: fr_1100_late;
+     mdframed.sty l.1006: md_1100_late; tcbbreakable.code.tex l.538: tct_1300_s0_late, tcd_1300_s0_late, lst_45_late;
+     longtable.sty l.231: lt_100x12_late; rows that end rc 0 on both passes: mc_1100_late, bm_1000_late.
+     (3e) ROWS THE ALARM STOPPED after 90 s, no halting outcome measured: pg_ftn_hs, pg_ftn_rs, pg_ftn_all (review
+     23's R23VK-1 traced the kernel's mark extraction, latex.ltx l.18585-18608, calling itself on the same material):
+     the loop class above.
+     (3f) ROWS THAT PRINT A WRAPPED SIZE, past 2^31 sp, under one listed parameter: R is Stuck at the sum and the row
+     is GRAY at both legalities by the table's rule, while pdfTeX's own C arithmetic wraps and goes on: ending rc 0 on
+     both passes: lt_100x22_hs, lt_100x22_rs, lt_100x22_hs_probe, lt_100x22_rs_probe, pv_3000_hs, pv_3000_rs,
+     lt2_300x22_hs_probe, lt2_300x22_rs_probe, nobp_4000_hs, nobp_4000_rs; ending rc 1: poster_hs (multicol.sty
+     l.618).
+     (3g) ROWS AT THE all LAYOUT (LegalAll; at LegalChosen as the table's rule says, by the hs, rs or ps row that
+     prints the same sizes): rows that halt, rc 1, by read site: framed.sty l.379: fr_1100_all; mdframed.sty l.1006:
+     md_1100_all; beamerbaseframesize.sty l.219: bm_1000_all; latex.ltx l.16694: mp_1200_all, cjk_1500_all,
+     nb_1200_all; latex.ltx l.18205: fl_1100_all; tcbbreakable.code.tex l.538: tcd_1300_s470_all; latex.ltx l.16862:
+     xl_100x12_all, tabc_30x40_all; latex.ltx l.21288: pg_mpend_all, pg_figend_all; rows that end rc 0 on both passes:
+     mc_1100_all, fn_1100_all, mn_1100_all, tct_1300_s0_all, tct_1300_s200_all, tct_1300_s470_all, tcd_1300_s0_all,
+     tcd_1300_s200_all, lst_45_all, lt_100x12_all, lt_100x12_all_probe, st_100x12_all, xt_100x12_all, tblr_100x12_all,
+     lx_100x12_all, pg_none_all, pv_2000_all; rows that print a wrapped size: lt_100x22_all (rc 0),
+     lt_100x22_all_probe (rc 0), pv_3000_all (rc 0), lt2_300x22_all_probe (rc 0).
+     (3h) THE ENGINE'S TESTS ON A BAND VALUE, one statement a file (plain TeX, the rows eng_*; box 0 is 20000pt high,
+     box 1 9000pt, box 3 21000pt; the statement is the row's shape cell): rc 1 at "Dimension too large":
+     eng_dimht_own, eng_ifdimht_own, eng_kernht_own, eng_coef2_9000_own, eng_dimexpr_band_own; rc 1 at "Arithmetic
+     overflow": eng_mul1_own, eng_dimexpr_sum_own, eng_dimexpr_prod_own, eng_glueexpr_band_own; rc 0, with the value
+     the statement left: eng_adv_own (dimen0=20000.0pt), eng_div1_own (dimen0=20000.0pt), eng_skipht_own
+     (skip0=20000.0pt), eng_vskipht_own (ht4=20000.0pt), eng_ifnumht_own (count0=1), eng_coef08_20000_own
+     (dimen0=16000.06104pt), eng_coef08_21000_own (dimen0=-15967.93591pt). The other 60 own-layout rows end rc 0 on
+     both passes.
      THE PLAIN-\vbox FILE is the one file of which this text says that nothing reads its box but the file's own \the:
      instances/files/pv_3000_hs/pv_3000_hs.tex is plain TeX, the macros it runs are its own \words and plain.tex's
      \newcount, \loop, \bye and output routine (\plainoutput, which ships a box packed to \vsize, plain.tex
@@ -2545,29 +2626,40 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      layout that makes a box or a page absurd AFTER its call's return be "no outcome", as dstuck's class (i) makes
      one that is absurd inside the span; and from which size: 2^31 sp, R's range, where "absurd" is defined now, or
      2^30 sp, TeX's max_dimen, which would turn the band's halts from KILLs into "no outcome" (review 23's R23K-5)?
-     Its reaches are a LOWER BOUND: measured so far; the list has grown in each of reviews 22 and 23 and is not
-     closed. Each, in words, lines and pages [M: the rows named]: longtable's chunk box (lt_100x22_hs: 100 rows with
-     a wrapped cell of 22 words each, 8 pages of table under its own layout, the chunk box 3944.39996pt; with
-     \hsize=0pt alone in the cell, one word a line, the chunk box prints -23719.60004pt, past 2^31 sp: that layout is
-     Stuck in R at the sum, the row GRAY at both legalities, a row's grade being its layout's; at 12 words a cell, 5
-     pages, it is 22460.39996pt, in the band, and the file ends rc 0, lt_100x12_hs, while the same table under a
-     dictated late split halts at longtable.sty l.231, lt_100x12_late, a KILL at LegalAll; \LTchunksize is 200 on
-     this installation, longtable.sty l.65; a chunk after the first is no battery row: review 23's verifier printed a
-     second chunk's box past 2^31 sp with rc 0, ~/.cache/lp-ai0c/review23/verify/passmeaning/tex/lt_results4.txt);
-     the breakable tcolorbox's two shapes ((3a): 1300 words, 3 or 4 pages under its own layout; opening with a
-     display 470pt down the page it is a KILL at both legalities, opening with text rc 0); xltabular, which loads
-     ltablex and runs tabularx's trial (xl_100x12_hs: 100 rows of 12 words, 5 pages under its own layout: a KILL at
-     both legalities); a [c] tabular, the sum of its rows (tabc_30x40_hs: 30 rows of 40 words, 18492.55556pt at one
-     word a line: a KILL at both legalities); one page of CJK text in a minipage (cjk_1500_hs: 1500 characters,
-     536.54323pt under its own layout, 17996.3169pt at one character a line: a KILL at both legalities); the poster
-     page (poster_hs: one samepage list of 9 items of 60 words in a column of an A0 poster, 9695.67874pt on one page
-     under its own layout, -30915.16063pt printed at a line width of 0pt: that layout is Stuck in R at the sum, the
-     row GRAY at both legalities; pdfTeX itself wraps, goes on and halts at multicol.sty l.618, rc 1); the
-     plain-\vbox file (pv_3000_hs: 3000 words, 2574.94444pt under its own layout, -29541.05556pt printed: that layout
-     is Stuck in R at the sum, the row GRAY at both legalities; pdfTeX itself ends rc 0). At least one common form, a
-     multi-page longtable with wrapped cells, is reached at LegalChosen. The two KILLs at both legalities on ordinary
-     documents, the CJK minipage and the xltabular, also weigh on the owner's item (1), the legality and
-     LegalChosen's parameter list: \hsize alone, a listed dimen, gives them (review 23's R23VP-3).
+     Its reaches are a LOWER BOUND: measured so far; the list has grown in each of reviews 22 and 23 and in version
+     24's design check (R24D-1, R24D-4) and is not closed. They are the rows of (3a) and (3f): under one listed
+     parameter, 38 rows of 19 documents halt at a read (KILL at both legalities) and 11 rows of 6 documents print a
+     wrapped size (GRAY at both legalities). Each document by its own-layout row, with that row's pages and first
+     printed size (its words and rows are its shape cell), then its rows and the size they print: fr_1100_own (3
+     pages, TWIN 1170.94444pt): fr_1100_hs, fr_1100_rs KILL at 21414.94444pt; md_1100_own (3 pages, TWIN
+     1170.94444pt): md_1100_hs, md_1100_rs KILL at 21414.94444pt; bm_1000_own (7 pages, TWIN 1408.40479pt):
+     bm_1000_hs, bm_1000_rs KILL at 22012.41403pt; mp_1200_own (1 page, TWIN 566.05556pt): mp_1200_hs, mp_1200_rs KILL
+     at 18530.55556pt; fl_1100_own (2 pages, TWIN 774.94444pt): fl_1100_hs, fl_1100_rs KILL at 21414.94444pt;
+     tcd_1300_s470_own (4 pages, TWIN 1386.94444pt): tcd_1300_s470_hs, tcd_1300_s470_rs KILL at 25350.94444pt;
+     xl_100x12_own (5 pages, CELLS 2394.94444pt): xl_100x12_hs, xl_100x12_rs KILL at 22614.94444pt; tabc_30x40_own (2
+     pages, CELLS 851.05556pt): tabc_30x40_hs, tabc_30x40_rs KILL at 18492.55556pt; pg_mpend_own (2 pages, TWIN
+     1002.94444pt): pg_mpend_hs, pg_mpend_rs KILL at 19482.94444pt; pg_figend_own (3 pages, TWIN 1002.94444pt):
+     pg_figend_hs, pg_figend_rs KILL at 19482.94444pt; cjk_1500_own (1 page, TWIN 536.54323pt): cjk_1500_hs,
+     cjk_1500_rs KILL at 17996.3169pt; cw3_s480_own (4 pages, TWIN 1386.94444pt): cw3_s480_hs, cw3_s480_rs KILL at
+     25350.94444pt; cw3_s485_own (4 pages, TWIN 1386.94444pt): cw3_s485_hs, cw3_s485_rs KILL at 25350.94444pt;
+     sec_s480_own (4 pages, TWIN 1386.94444pt): sec_s480_hs, sec_s480_rs KILL at 25350.94444pt; img_s390_own (5 pages,
+     TWIN 1386.94444pt): img_s390_hs, img_s390_rs KILL at 25350.94444pt; img_s480_own (5 pages, TWIN 1386.94444pt):
+     img_s480_hs, img_s480_rs KILL at 25350.94444pt; nest_s0_own (4 pages, TWIN 1386.94444pt): nest_s0_hs, nest_s0_rs
+     KILL at 25350.94444pt; nest_s480_own (5 pages, TWIN 1386.94444pt): nest_s480_hs, nest_s480_rs KILL at
+     25350.94444pt; nb_1200_own (1 page, TWIN 566.05556pt): nb_1200_hs, nb_1200_rs KILL at 18530.55556pt;
+     lt_100x22_own (8 pages): lt_100x22_hs, lt_100x22_rs GRAY at -23719.60004pt; lt_100x22_own_probe (8 pages, CHUNK
+     3944.39996pt): lt_100x22_hs_probe, lt_100x22_rs_probe GRAY at -23719.60004pt; pv_3000_own (1 page, BOX
+     2574.94444pt): pv_3000_hs, pv_3000_rs GRAY at -29541.05556pt; lt2_300x22_own_probe (12 pages, CHUNK1
+     2396.39996pt): lt2_300x22_hs_probe, lt2_300x22_rs_probe GRAY at -23719.60004pt; nobp_4000_own (1 page, PAGETOTAL
+     3430pt): nobp_4000_hs, nobp_4000_rs GRAY at -17538pt; poster_own (1 page, R22V after 9695.67874pt): poster_hs
+     GRAY at -30915.16063pt. Rows lt_100x22_hs and lt_100x22_rs, GRAY at both legalities, are a longtable of 100 rows
+     with a wrapped cell of 22 words each, 8 pages under its own layout (row lt_100x22_own); \LTchunksize is 200 on
+     this installation (longtable.sty l.65); rows lt2_300x22_hs_probe and lt2_300x22_rs_probe print a second chunk's
+     box past 2^31 sp; a multi-page longtable with wrapped cells is a common form [I]. Rows cjk_1500_hs and
+     xl_100x12_hs, each a KILL at both legalities, are one page of CJK text in a minipage and an xltabular of 100 rows
+     of 12 words: they also weigh on the owner's item (1), the legality and LegalChosen's parameter list: \hsize
+     alone, or \rightskip alone (rows cjk_1500_rs and xl_100x12_rs, each a KILL too), a listed parameter, gives them
+     (review 23's R23VP-3).
    - A DICTATED RUN STUCK INSIDE ITS SPAN (version 17; review 16, R16P-1 MEDIUM): it is no outcome at
      all (dout (b)'s exception). Version 16 said that where pdfTeX's own run was Stuck there too,
      LTwinsHalt failed and the document was GRAY, and left the other case unsaid: where pdfTeX's own

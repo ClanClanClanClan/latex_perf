@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 23 (version 22's but for this header; version 22 was version 21's but for its header; version 21 was version 20's but for its header; version 20
+(* AI-0c part 1, version 24 (version 23's but for this header; version 23 was version 22's but for its header; version 22 was version 21's but for its header; version 21 was version 20's but for its header; version 20
    was version 19's but for its header; version 19 was version 18's but for its header; version 18 was version 17's but for
    its header; version 17 was version 16's but for its header, Rtoy's dstuck field, fun _ _ => False, and toy_twins_halt's
    dstuck conjunct, which that field makes trivial; version 16 was version 15's, and so version 14's, but for its header;

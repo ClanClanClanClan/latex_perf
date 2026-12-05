@@ -1,4 +1,4 @@
-(* AI-0c part 1, version 23 (version 22's but for this header and two comments, the PASS meaning's, which say
+(* AI-0c part 1, version 24 (version 23's but for this header; version 23 was version 22's but for its header and two comments, the PASS meaning's, which say
    "every legal layout that has an outcome", review 22's R22P-2; version 22 was version 21's, version 21 version
    20's, version 20 version 19's, and version 19 version 18's, but for their headers). Version 18, part 2 (review 17, R17C-1 = R17K-1 =
    R17P-5): a treatment that decides d runs every pass of every pdfTeX_L protocol run of d (lkernel_loop,

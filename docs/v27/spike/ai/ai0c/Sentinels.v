@@ -1,7 +1,18 @@
-(* AI-0c part 1, version 24: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
+(* AI-0c part 1, version 25: SENTINELS (reviews 8-21, the design checks of version 19's parts 1 and 2, in §O (c)'s
    version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
    §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j); review 21's, in §O (o)). What each section PROVES is
    said below, and no more is claimed here.
+   VERSION 25, PART 2 (review 24's R24K-1 and R24C-4, LOW; brief section 2.4 and 2.5): this header and the tables'
+   text, no statement. ROW B15b: review 24's definitional probe ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bProbe.v (its
+   killmeaning lens's file, byte-copied, compiled on a copy of this commit's Coq files: rc 0, Coq's primitives only)
+   proves Rpp k's split on its second retry pass (pp_split_retry2) and Rpq k's split on the confirming pass after its
+   second retry pass (pq_split_conf_after_retry2), each in the DecisionSplit and DecisionSplitV forms with the row's
+   weakening, so pp_no_split and pq_no_split refute 8 of the row's 12 cells; the other 4, llp_next with k = S (S _),
+   are no pass (S k < max_passes = 3). THE J8a LINE now says what this header's version 24 paragraph and the credit
+   file say: DecisionSplitV's six J8a kinds are credited by V1Probe.v, a compiled probe (R24C-4). The credit file
+   ~/.cache/lp-ai0c/v25/coq/cells_credit.tsv (~/.cache/lp-ai0c/v25/coq/gen/tables25.py credit; counts in
+   ~/.cache/lp-ai0c/v25/coq/gen/credit_counts25.txt): PLANT 66, NO SENTINEL 276, NO SENTINEL (unmeasured) 462,
+   JUDGMENT 21, of 825 cells; B15b leaves the no-sentinel list.
    VERSION 24, FIX PART (version 24's design check, R24D-8 LOW; brief rule 4): this header and the last item of the
    tables' no-sentinel list, no statement. THE CELLS THAT PART 2 LEFT WITH VERSION 23'S CREDIT AND NO MEASUREMENT
    CARRY NO CREDIT NOW: ~/.cache/lp-ai0c/v24/coq/cells_credit.tsv marks each NO SENTINEL (unmeasured), 462 cells, and
@@ -456,10 +467,16 @@
            a confirming pass at another case]
        B15b the split's pass: a second retry pass or a pass after it (RLoop k with k = S (S _); llp_next with k = S O
             or S (S _); RConfirm with k = S (S _); RConfirm with fs0 in LLoopPass = llp_next and k = S O or S (S _))
-            | NoCapOut not asked there | NO SENTINEL shown: no probe of version 24 refutes these cells, and version
-            23's credit to row B15 rested on the row's name; whether pp_no_split's or pq_no_split's toy also splits
-            on its second retry pass is not measured; llp_next with k = S (S _) is no pass (S k < max_passes = 3) |
-            [R, version 24, part 2: read; table (B)'s sentinels are not re-proved under these weakenings]
+            | NoCapOut not asked there | version 25 (review 24's R24K-1): §O (m) pp_no_split refutes the cells RLoop
+            k with k = S (S _) and llp_next with k = S O on the retry pass's axis (pp_split_retry2: Rpp k's split on
+            its SECOND retry pass, RLoop 2 from fsA after two failing passes of pdfTeX's own), and pq_no_split the
+            cells RConfirm with k = S (S _) and fs0 in LLoopPass = llp_next with k = S O (pq_split_conf_after_retry2:
+            Rpq k's split on the confirming pass after the second retry pass), each for DecisionSplit and
+            DecisionSplitV, 8 cells; llp_next with k = S (S _), on both axes and for both predicates, 4 cells, is no
+            pass (S k < max_passes = 3) | [M, version 25, part 2: ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bProbe.v,
+            review 24's definitional probe (DecisionSplitW, DecisionSplitVW: the row's weakenings, C_retry2 and
+            C_conf_retry2), adopted and compiled on this tree, rc 0, Coq's primitives only; the 4 no-pass cells by
+            reading, AI0c.v's max_passes]
        B16 the split's pass: the confirming pass (RConfirm), and the confirming pass after the first pass (RConfirm
            with k = O) | NoCapOut not asked on the confirming pass (nocapconfx) | §O cap_no_split (cap_pair_a and
            cap_pair_b, both at RConfirm) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/nocapconfx and its probe;
@@ -631,10 +648,12 @@
    J8aProbe.v); a retry pass's earlier pass with pdf false or err Some, by pp_no_split, and a confirming pass's
    earlier pass with err None and the pass before it with pdf false or err Some, by pq_no_split (review 23's
    J8aCells.v) [M: ~/.cache/lp-ai0c/v24/coq/probes/J8aProbe.v and ~/.cache/lp-ai0c/v24/coq/probes/J8aCells.v, adopted
-   and compiled on this tree]; DecisionSplitV's same six kinds are credited by an argument, not a probe: the same
-   pairs, whose verdicts differ, VFails 1 false and VCompiles (~/.cache/lp-ai0c/v24/coq/cells_arguments.txt, argument
-   V1). NO SENTINEL: table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry pass's earlier pass with pdf
-   true (cellA_r_pdf_true; no such pass under -halt-on-error, where a failing pass writes no PDF: pdftex.web
+   and compiled on this tree]; DecisionSplitV's same six kinds are credited by a compiled probe,
+   ~/.cache/lp-ai0c/v24/coq/probes/V1Probe.v (version 24's design check's file, adopted: the V form with the same
+   witnesses, whose verdicts differ, VFails 1 false and VCompiles; Coq's primitives only; version 25, review 24's
+   R24C-4: version 24's text here said "by an argument", which its header and the credit file did not). NO SENTINEL:
+   table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry pass's earlier pass with pdf true
+   (cellA_r_pdf_true; no such pass under -halt-on-error, where a failing pass writes no PDF: pdftex.web
    l.33437-33439, tex.ch l.879-895) or with err None (cellA_r_err_none: no dstuck toy has a failing pass with no
    first error); a confirming pass's earlier pass with pdf false (cellA_c_pdf_false: a pass that ends 0 and writes no
    PDF, the case set aside, NOTE.md section 6 (10)) or with err Some (cellA_c_err_some: a pass that ends 0 after an
@@ -648,8 +667,8 @@
    own axis (B25); its kind is the call's (B17) (12 cells); J8c: table (B)'s terms (NoCapOut, nocap_graded_confirm)
    read in table (C) for CapErrO of the split pass's first error (B8) (9 cells).
    THE NO SENTINEL ROWS (generated from the rows above; from the NOTE commit that follows the code-final commit,
-   NOTE.md §5's no-sentinel lists must equal this one): A2b, A4b, A5, A9, A12, A21, A22, A23, B15b, B20b, B21b, B21c,
-   B25, C4b, C10, D6, D7, and, of the judgment J8a, table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry
+   NOTE.md §5's no-sentinel lists must equal this one): A2b, A4b, A5, A9, A12, A21, A22, A23, B20b, B21b, B21c, B25,
+   C4b, C10, D6, D7, and, of the judgment J8a, table (A), each for no_pass_of_dstuck and kpass_of_lruns: a retry
    pass's earlier pass with pdf true (cellA_r_pdf_true; no such pass under -halt-on-error, where a failing pass
    writes no PDF: pdftex.web l.33437-33439, tex.ch l.879-895) or with err None (cellA_r_err_none: no dstuck toy has a
    failing pass with no first error); a confirming pass's earlier pass with pdf false (cellA_c_pdf_false: a pass that

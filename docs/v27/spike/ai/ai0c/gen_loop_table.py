@@ -49,12 +49,15 @@ Version 25 (brief section 0, rule 1; review 24, R24T-1): it prints with print() 
 ever a format (its formats are literals: the decoding-site list's row Y1, ~/.cache/lp-ai0c/v25/build/decode/decode.txt);
 build.sh's filter is now run by build.sh's own zsh, which renders every byte outside printable ASCII as \\xHH and checks
 every line before it prints it.
+Version 25, fix part (the design check of parts 1 and 2, B R25D-5 LOW): a refusal's text that shows a value as python's repr (the
+!r conversion, and the text of a list, a tuple or a record) says so on its line, "(python's repr)": repr quotes a str and writes
+\\xNN, \\n, \\t and \\\\ for the characters it escapes, so such a line is not the value's bytes (the decoding-site list's row Y3).
 """
 import sys
 
 if not sys.flags.isolated or not sys.flags.no_site or [p for p in sys.path if not p.startswith("/")]:
     sys.exit("gen_loop_table.py: run it as python3 -I -S gen_loop_table.py: sys.path must hold absolute paths alone, "
-             f"not {sys.path!r}")
+             f"not {sys.path!r} (python's repr)")
 
 import ast
 import dataclasses
@@ -120,10 +123,10 @@ exec(compile("from __future__ import annotations\n" + used, EXCERPT, "exec"), ns
 OracleRun, run_to_fixpoint, max_passes = ns["OracleRun"], ns["run_to_fixpoint"], ns["MAX_PASSES"]
 clock = ns["PROTOCOL_CLOCK"]
 if not isinstance(clock, str):
-    sys.exit(f"PROTOCOL_CLOCK is {clock!r}, not a string")
+    sys.exit(f"PROTOCOL_CLOCK is {clock!r} (python's repr), not a string")
 fields = [f.name for f in dataclasses.fields(OracleRun)]
 if fields != ["rc", "passes", "pdf", "timed_out"]:
-    sys.exit(f"OracleRun's fields changed: {fields}")
+    sys.exit(f"OracleRun's fields changed: {fields} (python's repr)")
 
 
 class Outside(Exception):
@@ -136,7 +139,7 @@ class Mock:
 
     def run_pass(self, work, toplevel, env, timeout, halt=True, clock=None):
         if clock != ns["PROTOCOL_CLOCK"]:
-            sys.exit(f"a pass ran with clock {clock!r}, not the protocol's {ns['PROTOCOL_CLOCK']!r}")
+            sys.exit(f"a pass ran with clock {clock!r}, not the protocol's {ns['PROTOCOL_CLOCK']!r} (python's repr)")
         i = self.i
         self.i += 1
         if i >= len(self.seq):
@@ -157,7 +160,7 @@ for n in range(1, 5):
             rows.append((seq, "EOut"))
             continue
         if r.timed_out or r.passes != m.last + 1:
-            sys.exit(f"unexpected run {r} on {seq}")
+            sys.exit(f"unexpected run {r} on {seq} (python's repr)")
         exp = "EReady" if r.compiles else f"ENot {r.rc} {str(r.pdf).lower()} {m.last}"
         rows.append((seq, exp))
 

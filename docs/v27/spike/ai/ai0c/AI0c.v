@@ -4,11 +4,26 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 25, FIX PART (the design check of parts 1 and 2: C R25D-1 MEDIUM, C R25D-2 to C R25D-8 LOW;
+   ~/.cache/lp-ai0c/v25/fix/, dcheck_dispositions.txt): comments only, no statement. C R25D-1: the dictated-run bullet
+   of section 8 said, of a layout's continuation, "GRAY where a box or page sum passes 2^31 sp ..., a KILL where macro
+   code reads a value of 2^30 sp or more", with neither (1b)'s "unless a KILL rests on other outcomes" nor (1c)'s "where
+   R is not Stuck before the halt", and the self-check classed the sentence as history by a "withdrawn" that belongs to
+   the clause after it; the sentence now says what (1b) and (1c) say, and ~/.cache/lp-ai0c/v25/coq/claims/claims.py
+   scopes a history mark to its own clause and checks, rule R5, that a grade by a size or a read carries both hedges,
+   here, in Sentinels.v, build.sh, sumsites.tsv and the NOTE's sections 5 to 7 (two more sentences, in the header and in
+   dstuck's comment, now carry them). C R25D-3: (1c) and (4) state where a KILL's split call lies: at one call where the
+   witness and a compiling row differ at one call, both measured (document fr_1100's hybrid chain, the late splits whose
+   replacement ran once), and otherwise only where every hybrid run halts, the converse of split_runs that
+   DecisionSplit's comment says is not proved, [I] (grades.tsv's column says which). C R25D-2, C R25D-7, C R25D-8: §8's
+   generated blocks are regenerated from the battery's 292 rows (a rotated tabular and the hybrid chain added) with a
+   coefficient read's operand counted as a printed size, pairs counted as pairs, every read site with both installations
+   and a definition line glossed with the statement that reads it.
    VERSION 25, PART 2 (review 24, R24P-1 = R24C-2 MEDIUM; R24C-3 = R24P-4, R24C-4, R24C-5, R24C-6, R24VC-1, R24K-1,
    R24K-2, R24K-3, R24VK-1, R24VK-2, R24VK-3, R24P-2, R24P-3, R24VP-1 LOW; brief section 0 rule 2, section 2): comments
    only, no statement. A GRADE AT A LEGALITY BELONGS TO A DOCUMENT and depends on all its layouts; GRAY is not monotone
-   in the legality (a document with no PASS at LegalChosen is a KILL at LegalAll where a dictated late split makes macro
-   code read a band value: document lt_100x22). Version 24 wrote a grade per row and
+   in the legality (a document with no PASS at LegalChosen is a KILL at LegalAll, R not Stuck before the halt, where a
+   dictated late split makes macro code read a band value: document lt_100x22). Version 24 wrote a grade per row and
    called lt_100x22's rows GRAY at both legalities (version 24, withdrawn). Now no row carries a grade: the battery's
    table holds the measured cells only (~/.cache/lp-ai0c/v25/coq/instances/instances25_tl2026-laptop.tsv and the pinned
    oracle's, instances25_oracle.tsv), and ~/.cache/lp-ai0c/v25/coq/grades/grade_docs.py computes each document's grade
@@ -1746,7 +1761,7 @@ Record Resumable : Type := mkRes {
      continuation's: past 2^31 sp R is Stuck there, no PASS at each legality that admits the layout, GRAY unless a KILL
      rests on other outcomes (the document's grade at a legality: §8's (4)),
      and from 2^30 sp pdfTeX halts wherever macro code reads the value through scan_dimen with no coefficient
-     (l.10425), a KILL (dout (b)'s last sentence; §8's class limits, which hold the engine statements, the reason why
+     (l.10425), a KILL where R is not Stuck before the halt (dout (b)'s last sentence; §8's class limits, which hold the engine statements, the reason why
      no environment is classed by name, and the measured instances, ~/.cache/lp-ai0c/v24/coq/instances.tsv). The
      measured files are rows of that table [M]: 4000 words as one paragraph in the main vertical list with a legal
      page breakpoint after each line (rows mvl_4000_own, mvl_4000_hs, mvl_4000_rs: rc 0; 286 lines under its own
@@ -2537,8 +2552,12 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      takes one as an integer (l.10272-10273, l.10138-10141), each with no test [M: rows eng_skipht_own,
      eng_vskipht_own and eng_ifnumht_own end rc 0]. Under -halt-on-error each of these errors halts the run, rc 1
      (tex.ch l.879-895), and no PDF (close_files_and_terminate removes the file where history is fatal_error_stop,
-     l.33437-33439). So where a legal layout's run reaches one of them and the own layout's run does not, the call
-     that made the layout has a DRet outcome whose continuation halts. GradedOut grades a DRet by pdfTeX's
+     l.33437-33439). So where a legal layout's run reaches one of them and the own layout's run does not, AND THE TWO
+     LAYOUTS DIFFER AT ONE CALL (version 25, fix part, the design check's C R25D-3), that call has a DRet outcome whose
+     continuation halts; where they differ at MANY calls (a stand-in at every paragraph), the chain of HYBRID runs between
+     them (the first i calls at the layout's decisions, the rest at pdfTeX's own) has such a call only where every hybrid
+     run halts, the converse of split_runs that DecisionSplit's comment (§10c) says is not proved: [I] where the hybrids
+     are not measured [M: document fr_1100's chain, (3l)]. GradedOut grades a DRet by pdfTeX's
      continuation from it: in a loop pass that is not the last a failing pass is retried (LoopAfter's la_retry), and
      on the confirming pass the pass's own (rc, pdf) is the verdict, so for a document whose own run compiles the two
      graded outcomes differ in the confirming role [R; M: review 23's hand protocol,
@@ -2563,12 +2582,12 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      reading of the macro code each run executes decide, and no list of environments does; its grade at a legality is
      the DOCUMENT's (4).
      (3) MEASURED INSTANCES [M]: ~/.cache/lp-ai0c/v25/coq/instances/instances25_tl2026-laptop.tsv, one row per file of a
-     FIXED BATTERY of 277 constructed files (instances/gen.py: version 24's 234 files byte for byte, and 43 of version
+     FIXED BATTERY of 292 constructed files (instances/gen.py: version 24's 234 files byte for byte, and 58 of version
      25; instances/run_battery.zsh re-runs it on an installation; instances/mk_instances25.py writes the table), on this
      laptop's TeX Live 2026 (pdfTeX 1.40.29, LaTeX2e 2026-11-01; the version lines are each row's, read from its log, or
      for a run the alarm stopped from the terminal output: row pg_ftn_all); and
      ~/.cache/lp-ai0c/v25/coq/instances/instances25_oracle.tsv, the same cells of version 24's runs of its 234 files on
-     the project's pinned oracle image (LaTeX2e 2026-06-01; ~/.cache/lp-ai0c/v24/evidence/instances/), where the 43 rows
+     the project's pinned oracle image (LaTeX2e 2026-06-01; ~/.cache/lp-ai0c/v24/evidence/instances/), where the 58 rows
      of version 25 were not run. A ROW SAYS ONLY WHAT WAS MEASURED: rc on both passes, pages, every printed size and
      which wrapped past 2^31 sp, the error line, the read site (file:line of the macro code on that installation,
      written below as "<file> l.N on the laptop, l.M on the oracle") with the halting read's text and whether a
@@ -2582,30 +2601,34 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      other values of the listed parameters and runs it with the document's OWN values. An hs file breaks at every
      breakpoint and also packs every line to 0pt; an rs file gives the breaker the same line width and packs each line
      to the document's own width, with a right skip the dictated run does not have. Macro code that reads a WIDTH sees
-     the difference. Of the 62 documents that have both rows, 62 pairs end with the same rc on both passes and 62 with
-     the same read site, 61 print the same sizes and 42 have the same page count; the 20 pairs whose page counts differ
-     are 19 breakable tcolorbox pairs and pair lst_45_hs and lst_45_rs. A LINE AT EVERY BREAKPOINT IS NOT ONE WORD A
-     LINE (R24D-6): the battery's prose breaks at hyphenation points too, 20 lines for 12 words, 31 for 22, 62 for 40,
-     198 for 120 and 1624 for 1000 under hs and under rs alike (row lines_prose_own; 84 lines for the 1000 words under
-     their own layout).
+     the difference. Of the 63 pairs of an hs and an rs row (of 60 documents; a document and its _probe twin each have a
+     pair), 63 pairs end with the same rc on both passes and 63 with the same read site, 62 print the same sizes and 43
+     have the same page count; the 20 pairs whose page counts differ are 19 breakable tcolorbox pairs and pair lst_45_hs
+     and lst_45_rs. A LINE AT EVERY BREAKPOINT IS NOT ONE WORD A LINE (R24D-6): the battery's prose breaks at
+     hyphenation points too, 20 lines for 12 words, 31 for 22, 62 for 40, 198 for 120 and 1624 for 1000 under hs and
+     under rs alike (row lines_prose_own; 84 lines for the 1000 words under their own layout).
      THE BATTERY'S RESULT DESCRIBES THE BATTERY. From here to (3k) every sentence is of ROWS, named by id, says what
      they measured and no grade, and its lists are written from the table by instances/mk_text25.py; none says what an
      environment does. An id is its document's name and its layout (a probe file's ends in _probe); in a name, sN is the
      position, N points down page 1, at which the document's box starts.
      (3a) ROWS THAT HALT AT A READ under one listed parameter (D1 hs, rs or ps): rc 1 at "Dimension too large" with no
-     printed size wrapped, 42 rows, by read site: framed.sty l.379 on the laptop, l.379 on the oracle: fr_1100_hs,
+     printed size wrapped, 44 rows, by read site: framed.sty l.379 on the laptop, l.379 on the oracle: fr_1100_hs,
      fr_1100_rs; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_hs, md_1100_rs;
      beamerbaseframesize.sty l.219 on the laptop, l.219 on the oracle: bm_1000_hs, bm_1000_rs; latex.ltx l.16694 on the
-     laptop, l.16306 on the oracle: mp_1200_hs, mp_1200_rs, cjk_1500_hs, cjk_1500_rs, nb_1200_hs, nb_1200_rs; latex.ltx
-     l.18205 on the laptop, l.17787 on the oracle: fl_1100_hs, fl_1100_rs; tcbbreakable.code.tex l.538 on the laptop,
-     l.538 on the oracle: tcd_1300_s470_hs, tcd_1300_s470_rs, cw3_s480_hs, cw3_s480_rs, cw3_s485_hs, cw3_s485_rs,
-     sec_s480_hs, sec_s480_rs, img_s390_hs, img_s390_rs, img_s480_hs, img_s480_rs, nest_s0_hs, nest_s0_rs, nest_s480_hs,
-     nest_s480_rs; latex.ltx l.16862 on the laptop, l.16474 on the oracle: xl_100x12_hs, xl_100x12_rs, tabc_30x40_hs,
-     tabc_30x40_rs; latex.ltx l.21288 on the laptop, l.20841 on the oracle: pg_mpend_hs, pg_mpend_rs, pg_figend_hs,
-     pg_figend_rs; latex.ltx l.16695 on the laptop (the oracle: not run): rb_25x60_hs, rb_25x60_rs; latex.ltx l.16862 on
-     the laptop (the oracle: not run): ltx_100x12_hs, ltx_100x12_rs.
+     laptop, l.16306 on the oracle (the line that defines \height; the statement that reads it is \@begin@tempboxa's
+     \totalheight\height, 3 lines below it in latex.ltx on each installation): mp_1200_hs, mp_1200_rs, cjk_1500_hs,
+     cjk_1500_rs, nb_1200_hs, nb_1200_rs; latex.ltx l.18205 on the laptop, l.17787 on the oracle: fl_1100_hs,
+     fl_1100_rs; tcbbreakable.code.tex l.538 on the laptop, l.538 on the oracle: tcd_1300_s470_hs, tcd_1300_s470_rs,
+     cw3_s480_hs, cw3_s480_rs, cw3_s485_hs, cw3_s485_rs, sec_s480_hs, sec_s480_rs, img_s390_hs, img_s390_rs,
+     img_s480_hs, img_s480_rs, nest_s0_hs, nest_s0_rs, nest_s480_hs, nest_s480_rs; latex.ltx l.16862 on the laptop,
+     l.16474 on the oracle: xl_100x12_hs, xl_100x12_rs, tabc_30x40_hs, tabc_30x40_rs; latex.ltx l.21288 on the laptop,
+     l.20841 on the oracle: pg_mpend_hs, pg_mpend_rs, pg_figend_hs, pg_figend_rs; latex.ltx l.16695 on the laptop (the
+     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
+     \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation): rb_25x60_hs, rb_25x60_rs;
+     latex.ltx l.16862 on the laptop (the oracle: not run): ltx_100x12_hs, ltx_100x12_rs; graphics.sty l.479 on the
+     laptop (the oracle: not run): rot_25x60_hs, rot_25x60_rs.
      (3b) ROWS THAT END rc 0 ON BOTH PASSES under one listed parameter, no printed size wrapped: with a printed size in
-     the band, 64 rows: mc_1100_hs, mc_1100_rs, fn_1100_hs, fn_1100_rs, mn_1100_hs, mn_1100_rs, tct_1300_s0_hs,
+     the band, 68 rows: mc_1100_hs, mc_1100_rs, fn_1100_hs, fn_1100_rs, mn_1100_hs, mn_1100_rs, tct_1300_s0_hs,
      tct_1300_s0_rs, tct_1300_s200_hs, tct_1300_s200_rs, tct_1300_s470_hs, tct_1300_s470_rs, tcd_1300_s0_hs,
      tcd_1300_s0_rs, tcd_1300_s200_hs, tcd_1300_s200_rs, lst_45_ps, lst_45_rs, lt_100x12_hs, lt_100x12_rs,
      lt_100x12_hs_probe, lt_100x12_rs_probe, st_100x12_hs, st_100x12_rs, xt_100x12_hs, xt_100x12_rs, tblr_100x12_hs,
@@ -2613,8 +2636,8 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      cw3_s440_rs, cw3_s500_hs, cw3_s500_rs, cw3n_s480_hs, cw3n_s480_rs, cw3n_s485_hs, cw3n_s485_rs, sec_s470_hs,
      sec_s470_rs, sec_s490_hs, sec_s490_rs, img_s0_hs, img_s0_rs, img_s360_hs, img_s360_rs, img_s510_hs, img_s510_rs,
      nest_s490_hs, nest_s490_rs, ttl_s480_hs, ttl_s480_rs, itm_s480_hs, itm_s480_rs, bf_s480_hs, bf_s480_rs, aflt_s0_hs,
-     aflt_s0_rs, flH_1100_hs, flH_1100_rs; with no printed size in the band, 7 rows: lst_45_hs, mvl_4000_hs,
-     mvl_4000_rs, sb_25x60_hs, sb_25x60_rs, sb_25x60_hs_probe, sb_25x60_rs_probe.
+     aflt_s0_rs, sb_25x60_hs, sb_25x60_rs, sb_25x60_hs_probe, sb_25x60_rs_probe, flH_1100_hs, flH_1100_rs; with no
+     printed size in the band, 3 rows: lst_45_hs, mvl_4000_hs, mvl_4000_rs.
      (3c) ONE TEXT IN BOTH LISTS, the start position alone differing (this is why no environment is classed): tcd_1300
      at hs and at rs: s470 in (3a), s0, s200 in (3b); cw3 at hs and at rs: s480, s485 in (3a), s440, s500 in (3b); sec
      at hs and at rs: s480 in (3a), s470, s490 in (3b); img at hs and at rs: s390, s480 in (3a), s0, s360, s510 in (3b);
@@ -2631,10 +2654,11 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      not run): md_1100_latem. WHERE THE LOG CANNOT SHOW IT (version 24's rows, whose [PATCHED ...] is \patchcmd's
      success message at preamble time): rc 1, by read site: framed.sty l.379 on the laptop, l.379 on the oracle:
      fr_1100_late; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_late; rc 0 on both passes:
-     mc_1100_late, bm_1000_late. Rows fr_1100_late and md_1100_late halt at framed.sty l.379 and mdframed.sty l.1006, a
-     read of the whole box before the replaced split: they measure the all layout's read, not the split; rows
-     fr_600_latem and md_600_latem, a box below 2^30 sp, reach the replaced split. The replaced splits are framed.sty
-     l.398 and mdframed.sty l.1069 on the laptop.
+     mc_1100_late, bm_1000_late. Rows fr_1100_late and md_1100_late halt at framed.sty l.379 on the laptop, l.379 on the
+     oracle and mdframed.sty l.1006 on the laptop, l.1006 on the oracle, a read of the whole box before the replaced
+     split: they measure the all layout's read, not the split; rows fr_600_latem and md_600_latem, a box below 2^30 sp,
+     reach the replaced split. The replaced splits are framed.sty l.398 and mdframed.sty l.1069 on the laptop (the
+     oracle's lines of the two splits not read).
      (3e) ROWS THE ALARM STOPPED after 90 s, no halting outcome measured: pg_ftn_hs, pg_ftn_rs, pg_ftn_all (review 23's
      R23VK-1 traced the kernel's mark extraction, latex.ltx l.18585-18608 on the laptop, calling itself on the same
      material): the loop class above.
@@ -2644,16 +2668,20 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      nobp_4000_hs, nobp_4000_rs; ending rc 1: poster_hs (multicol.sty l.618 on the laptop, l.618 on the oracle).
      (3g) ROWS AT THE all LAYOUT with pdfTeX's own D3: rc 1, by read site: framed.sty l.379 on the laptop, l.379 on the
      oracle: fr_1100_all; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_all; beamerbaseframesize.sty
-     l.219 on the laptop, l.219 on the oracle: bm_1000_all; latex.ltx l.16694 on the laptop, l.16306 on the oracle:
-     mp_1200_all, cjk_1500_all, nb_1200_all; latex.ltx l.18205 on the laptop, l.17787 on the oracle: fl_1100_all;
-     tcbbreakable.code.tex l.538 on the laptop, l.538 on the oracle: tcd_1300_s470_all; latex.ltx l.16862 on the laptop,
-     l.16474 on the oracle: xl_100x12_all, tabc_30x40_all; latex.ltx l.21288 on the laptop, l.20841 on the oracle:
-     pg_mpend_all, pg_figend_all; latex.ltx l.16695 on the laptop (the oracle: not run): rb_25x60_all; latex.ltx l.16862
-     on the laptop (the oracle: not run): ltx_100x12_all; rc 0 on both passes: mc_1100_all, fn_1100_all, mn_1100_all,
-     tct_1300_s0_all, tct_1300_s200_all, tct_1300_s470_all, tcd_1300_s0_all, tcd_1300_s200_all, lst_45_all,
-     lt_100x12_all, lt_100x12_all_probe, st_100x12_all, xt_100x12_all, tblr_100x12_all, lx_100x12_all, pg_none_all,
-     pv_2000_all, sb_25x60_all, sb_25x60_all_probe, flH_1100_all, fr_600_all, md_600_all; a printed size wrapped:
-     lt_100x22_all (rc 0), lt_100x22_all_probe (rc 0), pv_3000_all (rc 0), lt2_300x22_all_probe (rc 0).
+     l.219 on the laptop, l.219 on the oracle: bm_1000_all; latex.ltx l.16694 on the laptop, l.16306 on the oracle (the
+     line that defines \height; the statement that reads it is \@begin@tempboxa's \totalheight\height, 3 lines below it
+     in latex.ltx on each installation): mp_1200_all, cjk_1500_all, nb_1200_all; latex.ltx l.18205 on the laptop,
+     l.17787 on the oracle: fl_1100_all; tcbbreakable.code.tex l.538 on the laptop, l.538 on the oracle:
+     tcd_1300_s470_all; latex.ltx l.16862 on the laptop, l.16474 on the oracle: xl_100x12_all, tabc_30x40_all; latex.ltx
+     l.21288 on the laptop, l.20841 on the oracle: pg_mpend_all, pg_figend_all; latex.ltx l.16695 on the laptop (the
+     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
+     \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation): rb_25x60_all; latex.ltx l.16862 on
+     the laptop (the oracle: not run): ltx_100x12_all; graphics.sty l.479 on the laptop (the oracle: not run):
+     rot_25x60_all; rc 0 on both passes: mc_1100_all, fn_1100_all, mn_1100_all, tct_1300_s0_all, tct_1300_s200_all,
+     tct_1300_s470_all, tcd_1300_s0_all, tcd_1300_s200_all, lst_45_all, lt_100x12_all, lt_100x12_all_probe,
+     st_100x12_all, xt_100x12_all, tblr_100x12_all, lx_100x12_all, pg_none_all, pv_2000_all, sb_25x60_all,
+     sb_25x60_all_probe, flH_1100_all, fr_600_all, md_600_all; a printed size wrapped: lt_100x22_all (rc 0),
+     lt_100x22_all_probe (rc 0), pv_3000_all (rc 0), lt2_300x22_all_probe (rc 0).
      (3h) THE ENGINE'S TESTS ON A BAND VALUE, one statement a file (plain TeX, the rows eng_*; box 0 is 20000pt high,
      box 1 9000pt, box 3 21000pt, box 5 as the row's shape says; the statement is the row's shape cell): rc 1 at
      "Dimension too large": eng_dimht_own, eng_ifdimht_own, eng_kernht_own, eng_coef2_9000_own, eng_dimexpr_band_own,
@@ -2664,20 +2692,40 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      (dimen0=12232.0763pt). The rows eng_coef18_30000_own and eng_coef18_25000_own print their coefficient read's
      operand: eng_coef18_30000_own: f=1.8 n=1 vsp=1966080000 product=-; eng_coef18_25000_own: f=1.8 n=1 vsp=1638400000
      product=-.
-     (3i) THE OTHER OWN-LAYOUT ROWS, 67, end rc 0 on both passes: each is the reference of its document's other rows.
+     (3i) THE OTHER OWN-LAYOUT ROWS, 68, end rc 0 on both passes: each is the reference of its document's other rows.
      (3j) ROWS AT A MIX OF D1 DECISIONS with pdfTeX's own D3 (some calls at a stand-in, the others at their own
      decisions; the D1 cell names them): lt22m_k50all_own (mix: rows 1-50 all, rows 51-100 own: rc 0/0; CHUNK ht
      23036.39996pt); lt22m_k50rs_own (mix: rows 1-50 rs, rows 51-100 own: rc 0/0; CHUNK ht 23036.39996pt);
      lt2m_k50all_own_probe (mix: rows 201-250 all, rows 1-200 and 251-300 own: rc 0/0; CHUNK1 ht 2396.39996pt; CHUNK2 ht
      23036.39996pt); lt2m_k50rs_own_probe (mix: rows 201-250 rs, rows 1-200 and 251-300 own: rc 0/0; CHUNK1 ht
-     2396.39996pt; CHUNK2 ht 23036.39996pt).
+     2396.39996pt; CHUNK2 ht 23036.39996pt); fr_1100_hyb_g00 (mix: framed paragraphs 1-0 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g01 (mix: framed paragraphs 1-1 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g02 (mix: framed paragraphs 1-2 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g03 (mix: framed paragraphs 1-3 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g04 (mix: framed paragraphs 1-4 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g05 (mix: framed paragraphs 1-5 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g06 (mix: framed paragraphs 1-6 hs, the others own (the twin
+     box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g07 (mix: framed paragraphs 1-7 hs, the others own (the twin
+     box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not run); TWIN ht 21414.94444pt); fr_1100_hyb_g08 (mix:
+     framed paragraphs 1-8 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not
+     run); TWIN ht 21414.94444pt); fr_1100_hyb_g09 (mix: framed paragraphs 1-9 hs, the others own (the twin box hs): rc
+     1, framed.sty l.379 on the laptop (the oracle: not run); TWIN ht 21414.94444pt); fr_1100_hyb_g10 (mix: framed
+     paragraphs 1-10 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not run);
+     TWIN ht 21414.94444pt).
      (3k) A COEFFICIENT READ PRINTED (R24K-2): the _probe files of the scaled tabular set the same tabular in box 0 and
      print its depth and 0.9 times it, the read graphics.sty's \Gscale@box makes (\dp\tw@#2\dp\z@): sb_25x60_own_probe:
      f=0.9 n=0 vsp=46258563 product=635.26038pt; sb_25x60_hs_probe: f=0.9 n=0 vsp=1372379523 product=-13921.36311pt;
      sb_25x60_rs_probe: f=0.9 n=0 vsp=1372379523 product=-13921.36311pt; sb_25x60_all_probe: f=0.9 n=0 vsp=1372379523
      product=-13921.36311pt; rows sb_25x60_own, sb_25x60_hs, sb_25x60_rs, sb_25x60_all end rc 0/0 and rows rb_25x60_hs,
      rb_25x60_rs, the same tabular under \resizebox{\textwidth}{!}, end rc 1 at latex.ltx l.16695 on the laptop (the
-     oracle: not run).
+     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
+     \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation).
+     (3l) A HYBRID CHAIN (version 25, fix part; the design check's C R25D-3): rows fr_1100_hyb_g00 to fr_1100_hyb_g10
+     are document fr_1100 with framed paragraphs 1 to N at hs and the others at their own width (the twin box at hs in
+     each), N = 0 to 10, so that two successive rows differ at ONE call, paragraph N's line break, and are continued by
+     pdfTeX's own decisions: rc 0 on both passes: fr_1100_hyb_g00, fr_1100_hyb_g01, fr_1100_hyb_g02, fr_1100_hyb_g03,
+     fr_1100_hyb_g04, fr_1100_hyb_g05, fr_1100_hyb_g06; rc 1, framed.sty l.379 on the laptop (the oracle: not run):
+     fr_1100_hyb_g07, fr_1100_hyb_g08, fr_1100_hyb_g09, fr_1100_hyb_g10. The rows of (3j) list each one's cells.
      THE PLAIN-\vbox FILE is the one file of which this text says that nothing reads its box but the file's own \the:
      instances/files/pv_3000_hs/pv_3000_hs.tex is plain TeX, the macros it runs are its own \words and plain.tex's
      \newcount, \loop, \bye and output routine (\plainoutput, which ships a box packed to \vsize, plain.tex
@@ -2698,20 +2746,26 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      CHECKS R'S STATE FIRST: an admitted row is a witness where the document's own-layout row ends rc 0 on both passes
      with R not Stuck, and the row halts at an error that is no capacity error (NoCapOut) with R not Stuck on it and no
      fraction coefficient of unprinted operand at its halting read; a read whose fraction's product leaves R Stuck is
-     GRAY unless a KILL rests on other outcomes, not a KILL (R24VK-3); a witness makes the document a KILL at the
-     legality ((1c): "a KILL, at each legality whose decisions hold that layout"); (4) an admitted row on which R is
-     Stuck, by a sum ((1b)) or by (1c)'s coefficient step (R24VK-2), gives no PASS at that legality; (5) NOTHING IS
-     GRADED BY INFERENCE: GRAY, and no KILL, are statements about every layout a legality admits, at every call, which
-     no battery covers, so a document with no witness among its admitted rows is "not measured at" that legality, never
-     GRAY; GRAY IS NOT MONOTONE IN THE LEGALITY: a document with no PASS and no witness at LegalChosen can be a KILL at
-     LegalAll, where a late split or a mix makes macro code read a band value. Every grade rests on the stand-in method
-     (a stand-in is a document, not a dictated run).
-     ON THIS LAPTOP'S INSTALLATION, 82 documents: a KILL at both legalities: documents fr_1100, md_1100, bm_1000,
+     GRAY unless a KILL rests on other outcomes, not a KILL (R24VK-3); a witness, R not Stuck before its halt, makes the
+     document a KILL at the legality ((1c): "a KILL, at each legality whose decisions hold that layout") AT THE CALL
+     THAT SPLITS (version 25, fix part, C R25D-3): where the witness and a row that ends rc 0 on both passes with R not
+     Stuck differ at ONE call (a hybrid chain's previous row; a late row's own-split twin, the replacement run once
+     before the halt), that call's two outcomes are both measured [M]; where the witness differs from the own layout at
+     many calls (a stand-in at every paragraph), a split at some call holds where every HYBRID run between them halts,
+     the converse of split_runs that DecisionSplit's comment says is not proved, [I] unless the chain is measured;
+     grades.tsv says which, per document and legality; (4) an admitted row on which R is Stuck, by a sum ((1b)) or by
+     (1c)'s coefficient step (R24VK-2), gives no PASS at that legality; (5) NOTHING IS GRADED BY INFERENCE: a GRAY
+     grade, and "no KILL", are statements about every layout a legality admits, at every call, which no battery covers,
+     so a document with no witness among its admitted rows is "not measured at" that legality, never GRAY; GRAY IS NOT
+     MONOTONE IN THE LEGALITY: a document with no PASS and no witness at LegalChosen can be a KILL at LegalAll, R not
+     Stuck before the halt, where a late split or a mix makes macro code read a band value. Every grade rests on the
+     stand-in method (a stand-in is a document, not a dictated run).
+     ON THIS LAPTOP'S INSTALLATION, 83 documents: a KILL at both legalities: documents fr_1100, md_1100, bm_1000,
      mp_1200, fl_1100, tcd_1300_s470, xl_100x12, tabc_30x40, pg_mpend, pg_figend, cjk_1500, cw3_s480, cw3_s485,
-     sec_s480, img_s390, img_s480, nest_s0, nest_s480, nb_1200, rb_25x60, ltx_100x12; a KILL at LegalAll and not
-     measured at LegalChosen: documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12; not measured
-     at either legality, with no PASS at either legality (an admitted row leaves R Stuck): documents poster, pv_3000,
-     lt2_300x22, nobp_4000, hb_4000, sb_25x60; not measured at either legality, with rows stopped by the alarm:
+     sec_s480, img_s390, img_s480, nest_s0, nest_s480, nb_1200, rb_25x60, ltx_100x12, rot_25x60; a KILL at LegalAll and
+     not measured at LegalChosen: documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12; not
+     measured at either legality, with no PASS at either legality (an admitted row leaves R Stuck): documents poster,
+     pv_3000, lt2_300x22, nobp_4000, hb_4000, sb_25x60; not measured at either legality, with rows stopped by the alarm:
      documents pg_ftn; not measured at either legality, every admitted row ending rc 0 on both passes with R not Stuck
      as printed: documents mc_1100, fn_1100, mn_1100, tct_1300_s200, tct_1300_s470, tcd_1300_s200, st_100x12, xt_100x12,
      tblr_100x12, pg_none, pv_2000, cw3_s440, cw3_s500, cw3n_s480, cw3n_s485, sec_s470, sec_s490, img_s0, img_s360,
@@ -2719,7 +2773,7 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      files: lines_prose, eng_adv, eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht, eng_vskipht,
      eng_ifnumht, eng_coef08_20000, eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod,
      eng_dimexpr_band, eng_glueexpr_band, eng_coef18_30000, eng_coef18_25000.
-     ON THE PINNED ORACLE (version 24's runs; the 43 rows of version 25 not run there, so a document graded from them on
+     ON THE PINNED ORACLE (version 24's runs; the 58 rows of version 25 not run there, so a document graded from them on
      the laptop is graded there from its other rows only): a KILL at both legalities: documents fr_1100, md_1100,
      bm_1000, mp_1200, fl_1100, tcd_1300_s470, xl_100x12, tabc_30x40, pg_mpend, pg_figend, cjk_1500, cw3_s480, cw3_s485,
      sec_s480, img_s390, img_s480, nest_s0, nest_s480, nb_1200; a KILL at LegalAll and not measured at LegalChosen:
@@ -2729,9 +2783,9 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      every admitted row ending rc 0 on both passes with R not Stuck as printed: documents mc_1100, fn_1100, mn_1100,
      tct_1300_s200, tct_1300_s470, tcd_1300_s200, st_100x12, xt_100x12, tblr_100x12, lx_100x12, pg_none, pv_2000,
      cw3_s440, cw3_s500, cw3n_s480, cw3n_s485, sec_s470, sec_s490, img_s0, img_s360, img_s510, nest_s490, ttl_s480,
-     itm_s480, bf_s480, aflt_s0, mvl_4000, sb_25x60, rb_25x60, ltx_100x12, flH_1100, fr_600, md_600; not graded, probe
-     files: lines_prose, eng_adv, eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht, eng_vskipht,
-     eng_ifnumht, eng_coef08_20000, eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod,
+     itm_s480, bf_s480, aflt_s0, mvl_4000, sb_25x60, rb_25x60, ltx_100x12, flH_1100, fr_600, md_600, rot_25x60; not
+     graded, probe files: lines_prose, eng_adv, eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht,
+     eng_vskipht, eng_ifnumht, eng_coef08_20000, eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod,
      eng_dimexpr_band, eng_glueexpr_band, eng_coef18_30000, eng_coef18_25000.
      THE OWNER'S ITEM (6) (NOTE.md section 6; build.sh's dstuck LIMIT line), A QUESTION, NOT DECIDED HERE: should a
      legal layout that makes a box or a page absurd AFTER its call's return be "no outcome", as dstuck's class (i) makes
@@ -2755,45 +2809,67 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      lt2_300x22_late_probe ((1b), a wrapped sum); rc 0 on both passes with R not Stuck as printed: rows
      lt2_300x22_own_probe, lt2m_k50all_own_probe, lt2m_k50all_late_probe, lt2m_k50rs_own_probe, lt2m_k50rs_late_probe).
      ITS REACHES are a LOWER BOUND: measured so far; the list has grown in each of reviews 22, 23 and 24 and is not
-     closed. At the 2^31 sp threshold, on this laptop: a KILL at both legalities, 21 documents: fr_1100 (row
+     closed. At the 2^31 sp threshold, on this laptop: a KILL at both legalities, 22 documents: fr_1100 (row
      fr_1100_own: 3 pages, TWIN ht 1170.94444pt; witnesses fr_1100_all, fr_1100_hs, fr_1100_rs, fr_1100_late,
-     fr_1100_latem); md_1100 (row md_1100_own: 3 pages, TWIN ht 1170.94444pt; witnesses md_1100_all, md_1100_hs,
-     md_1100_rs, md_1100_late, md_1100_latem); bm_1000 (row bm_1000_own: 7 pages, TWIN ht 1408.40479pt; witnesses
-     bm_1000_all, bm_1000_hs, bm_1000_rs); mp_1200 (row mp_1200_own: 1 page, TWIN ht 566.05556pt; witnesses mp_1200_all,
-     mp_1200_hs, mp_1200_rs); fl_1100 (row fl_1100_own: 2 pages, TWIN ht 774.94444pt; witnesses fl_1100_all, fl_1100_hs,
-     fl_1100_rs); tcd_1300_s470 (row tcd_1300_s470_own: 4 pages, TWIN ht 1386.94444pt; witnesses tcd_1300_s470_all,
-     tcd_1300_s470_hs, tcd_1300_s470_rs); xl_100x12 (row xl_100x12_own: 5 pages, CELLS ht 2394.94444pt; witnesses
-     xl_100x12_all, xl_100x12_hs, xl_100x12_rs); tabc_30x40 (row tabc_30x40_own: 2 pages, CELLS ht 851.05556pt;
-     witnesses tabc_30x40_all, tabc_30x40_hs, tabc_30x40_rs); pg_mpend (row pg_mpend_own: 2 pages, TWIN ht 1002.94444pt;
-     witnesses pg_mpend_all, pg_mpend_hs, pg_mpend_rs); pg_figend (row pg_figend_own: 3 pages, TWIN ht 1002.94444pt;
-     witnesses pg_figend_all, pg_figend_hs, pg_figend_rs); cjk_1500 (row cjk_1500_own: 1 page, TWIN ht 536.54323pt;
-     witnesses cjk_1500_all, cjk_1500_hs, cjk_1500_rs); cw3_s480 (row cw3_s480_own: 4 pages, TWIN ht 1386.94444pt;
-     witnesses cw3_s480_hs, cw3_s480_rs); cw3_s485 (row cw3_s485_own: 4 pages, TWIN ht 1386.94444pt; witnesses
-     cw3_s485_hs, cw3_s485_rs); sec_s480 (row sec_s480_own: 4 pages, TWIN ht 1386.94444pt; witnesses sec_s480_hs,
-     sec_s480_rs); img_s390 (row img_s390_own: 5 pages, TWIN ht 1386.94444pt; witnesses img_s390_hs, img_s390_rs);
-     img_s480 (row img_s480_own: 5 pages, TWIN ht 1386.94444pt; witnesses img_s480_hs, img_s480_rs); nest_s0 (row
-     nest_s0_own: 4 pages, TWIN ht 1386.94444pt; witnesses nest_s0_hs, nest_s0_rs); nest_s480 (row nest_s480_own: 5
-     pages, TWIN ht 1386.94444pt; witnesses nest_s480_hs, nest_s480_rs); nb_1200 (row nb_1200_own: 1 page, TWIN ht
-     566.05556pt; witnesses nb_1200_all, nb_1200_hs, nb_1200_rs); rb_25x60 (row rb_25x60_own: 1 page, no size printed;
-     witnesses rb_25x60_hs, rb_25x60_rs, rb_25x60_all); ltx_100x12 (row ltx_100x12_own: 5 pages, CELLS ht 2394.94444pt;
-     witnesses ltx_100x12_all, ltx_100x12_hs, ltx_100x12_rs). A KILL at LegalAll and not measured at LegalChosen, 6
-     documents: tct_1300_s0 (row tct_1300_s0_own: 3 pages, TWIN ht 1386.94444pt; witnesses tct_1300_s0_late);
-     tcd_1300_s0 (row tcd_1300_s0_own: 4 pages, TWIN ht 1386.94444pt; witnesses tcd_1300_s0_late); lst_45 (row
-     lst_45_own: 3 pages, TWIN ht 1167pt; witnesses lst_45_late); lt_100x12 (row lt_100x12_own: 5 pages, CELLS ht
-     2394.94444pt; witnesses lt_100x12_late); lt_100x22 (row lt_100x22_own: 8 pages, no size printed; witnesses
-     lt22m_k50all_late, lt22m_k50rs_late); lx_100x12 (row lx_100x12_own: 5 pages, CELLS ht 2394.94444pt; witnesses
-     lx_100x12_late). Not measured at either legality with no PASS at either legality (an admitted row leaves R Stuck,
-     by a wrapped sum or a coefficient read): documents poster, pv_3000, lt2_300x22, nobp_4000, hb_4000, sb_25x60.
+     fr_1100_latem, fr_1100_hyb_g07, fr_1100_hyb_g08, fr_1100_hyb_g09, fr_1100_hyb_g10; the split's call measured:
+     fr_1100_hyb_g06 / fr_1100_hyb_g07 (framed paragraph 7's line break (D1))); md_1100 (row md_1100_own: 3 pages, TWIN
+     ht 1170.94444pt; witnesses md_1100_all, md_1100_hs, md_1100_rs, md_1100_late, md_1100_latem; a stand-in over many
+     calls, every hybrid run halting assumed [I]); bm_1000 (row bm_1000_own: 7 pages, TWIN ht 1408.40479pt; witnesses
+     bm_1000_all, bm_1000_hs, bm_1000_rs; a stand-in over many calls, every hybrid run halting assumed [I]); mp_1200
+     (row mp_1200_own: 1 page, TWIN ht 566.05556pt; witnesses mp_1200_all, mp_1200_hs, mp_1200_rs; a stand-in over many
+     calls, every hybrid run halting assumed [I]); fl_1100 (row fl_1100_own: 2 pages, TWIN ht 774.94444pt; witnesses
+     fl_1100_all, fl_1100_hs, fl_1100_rs; a stand-in over many calls, every hybrid run halting assumed [I]);
+     tcd_1300_s470 (row tcd_1300_s470_own: 4 pages, TWIN ht 1386.94444pt; witnesses tcd_1300_s470_all, tcd_1300_s470_hs,
+     tcd_1300_s470_rs; a stand-in over many calls, every hybrid run halting assumed [I]); xl_100x12 (row xl_100x12_own:
+     5 pages, CELLS ht 2394.94444pt; witnesses xl_100x12_all, xl_100x12_hs, xl_100x12_rs; a stand-in over many calls,
+     every hybrid run halting assumed [I]); tabc_30x40 (row tabc_30x40_own: 2 pages, CELLS ht 851.05556pt; witnesses
+     tabc_30x40_all, tabc_30x40_hs, tabc_30x40_rs; a stand-in over many calls, every hybrid run halting assumed [I]);
+     pg_mpend (row pg_mpend_own: 2 pages, TWIN ht 1002.94444pt; witnesses pg_mpend_all, pg_mpend_hs, pg_mpend_rs; a
+     stand-in over many calls, every hybrid run halting assumed [I]); pg_figend (row pg_figend_own: 3 pages, TWIN ht
+     1002.94444pt; witnesses pg_figend_all, pg_figend_hs, pg_figend_rs; a stand-in over many calls, every hybrid run
+     halting assumed [I]); cjk_1500 (row cjk_1500_own: 1 page, TWIN ht 536.54323pt; witnesses cjk_1500_all, cjk_1500_hs,
+     cjk_1500_rs; a stand-in over many calls, every hybrid run halting assumed [I]); cw3_s480 (row cw3_s480_own: 4
+     pages, TWIN ht 1386.94444pt; witnesses cw3_s480_hs, cw3_s480_rs; a stand-in over many calls, every hybrid run
+     halting assumed [I]); cw3_s485 (row cw3_s485_own: 4 pages, TWIN ht 1386.94444pt; witnesses cw3_s485_hs,
+     cw3_s485_rs; a stand-in over many calls, every hybrid run halting assumed [I]); sec_s480 (row sec_s480_own: 4
+     pages, TWIN ht 1386.94444pt; witnesses sec_s480_hs, sec_s480_rs; a stand-in over many calls, every hybrid run
+     halting assumed [I]); img_s390 (row img_s390_own: 5 pages, TWIN ht 1386.94444pt; witnesses img_s390_hs,
+     img_s390_rs; a stand-in over many calls, every hybrid run halting assumed [I]); img_s480 (row img_s480_own: 5
+     pages, TWIN ht 1386.94444pt; witnesses img_s480_hs, img_s480_rs; a stand-in over many calls, every hybrid run
+     halting assumed [I]); nest_s0 (row nest_s0_own: 4 pages, TWIN ht 1386.94444pt; witnesses nest_s0_hs, nest_s0_rs; a
+     stand-in over many calls, every hybrid run halting assumed [I]); nest_s480 (row nest_s480_own: 5 pages, TWIN ht
+     1386.94444pt; witnesses nest_s480_hs, nest_s480_rs; a stand-in over many calls, every hybrid run halting assumed
+     [I]); nb_1200 (row nb_1200_own: 1 page, TWIN ht 566.05556pt; witnesses nb_1200_all, nb_1200_hs, nb_1200_rs; a
+     stand-in over many calls, every hybrid run halting assumed [I]); rb_25x60 (row rb_25x60_own: 1 page, no size
+     printed; witnesses rb_25x60_hs, rb_25x60_rs, rb_25x60_all; a stand-in over many calls, every hybrid run halting
+     assumed [I]); ltx_100x12 (row ltx_100x12_own: 5 pages, CELLS ht 2394.94444pt; witnesses ltx_100x12_all,
+     ltx_100x12_hs, ltx_100x12_rs; a stand-in over many calls, every hybrid run halting assumed [I]); rot_25x60 (row
+     rot_25x60_own: 1 page, no size printed; witnesses rot_25x60_hs, rot_25x60_rs, rot_25x60_all; a stand-in over many
+     calls, every hybrid run halting assumed [I]). A KILL at LegalAll and not measured at LegalChosen, 6 documents:
+     tct_1300_s0 (row tct_1300_s0_own: 3 pages, TWIN ht 1386.94444pt; witnesses tct_1300_s0_late; the split's call
+     measured: tct_1300_s0_all / tct_1300_s0_late (the dictated split (D3))); tcd_1300_s0 (row tcd_1300_s0_own: 4 pages,
+     TWIN ht 1386.94444pt; witnesses tcd_1300_s0_late; the split's call measured: tcd_1300_s0_all / tcd_1300_s0_late
+     (the dictated split (D3))); lst_45 (row lst_45_own: 3 pages, TWIN ht 1167pt; witnesses lst_45_late; the split's
+     call measured: lst_45_all / lst_45_late (the dictated split (D3))); lt_100x12 (row lt_100x12_own: 5 pages, CELLS ht
+     2394.94444pt; witnesses lt_100x12_late; the split's call measured: lt_100x12_all / lt_100x12_late (the dictated
+     split (D3))); lt_100x22 (row lt_100x22_own: 8 pages, no size printed; witnesses lt22m_k50all_late,
+     lt22m_k50rs_late; the split's call measured: lt22m_k50all_own / lt22m_k50all_late (the dictated split (D3));
+     lt22m_k50rs_own / lt22m_k50rs_late (the dictated split (D3))); lx_100x12 (row lx_100x12_own: 5 pages, CELLS ht
+     2394.94444pt; witnesses lx_100x12_late; the split's call measured: lx_100x12_all / lx_100x12_late (the dictated
+     split (D3))). Not measured at either legality with no PASS at either legality (an admitted row leaves R Stuck, by a
+     wrapped sum or a coefficient read): documents poster, pv_3000, lt2_300x22, nobp_4000, hb_4000, sb_25x60.
      THE OWNER'S ITEM (1), THE LEGALITY AND LegalChosen'S PARAMETER LIST (review 23's R23VP-3; review 24's R24VP-1): the
      documents the legality's choice matters to on the rows measured are those graded a KILL at LegalAll and not
      measured at LegalChosen in grades.tsv: documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12
      (each a KILL at LegalAll through a dictated late split, a decision no listed parameter moves; no row admitted at
-     LegalChosen is a witness); and 21 documents are a KILL at both legalities, each with a witness at hs or rs (\hsize
+     LegalChosen is a witness); and 22 documents are a KILL at both legalities, each with a witness at hs or rs (\hsize
      alone or \rightskip alone, each a listed parameter): documents fr_1100, md_1100, bm_1000, mp_1200, fl_1100,
      tcd_1300_s470, xl_100x12, tabc_30x40, pg_mpend, pg_figend, cjk_1500, cw3_s480, cw3_s485, sec_s480, img_s390,
-     img_s480, nest_s0, nest_s480, nb_1200, rb_25x60, ltx_100x12 (cjk_1500 is one page of CJK text in a minipage,
-     xl_100x12 an xltabular of 100 rows of 12 words). Which of the documents not measured at LegalChosen are a KILL
-     there is not measured.
+     img_s480, nest_s0, nest_s480, nb_1200, rb_25x60, ltx_100x12, rot_25x60 (cjk_1500 is one page of CJK text in a
+     minipage, xl_100x12 an xltabular of 100 rows of 12 words). The late-split KILLs rest on a split at one call, both
+     outcomes measured; of the KILLs at both legalities, fr_1100 rests on a measured hybrid chain and the others on a
+     stand-in over many calls, every hybrid run halting assumed [I] ((4)'s step (3)). Which of the documents not
+     measured at LegalChosen are a KILL there is not measured.
    - A DICTATED RUN STUCK INSIDE ITS SPAN (version 17; review 16, R16P-1 MEDIUM): it is no outcome at
      all (dout (b)'s exception). Version 16 said that where pdfTeX's own run was Stuck there too,
      LTwinsHalt failed and the document was GRAY, and left the other case unsaid: where pdfTeX's own
@@ -2802,9 +2878,11 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      the document still decided. Version 17 classes the run by its layout (Resumable's dstuck): if
      the layout is ABSURD, some line, box, page or insertion box of it past 2^31 sp (class (i), e.g. the one-line
      layout of a paragraph wider than 32768pt in all), it keeps no outcome (what the same material's other legal
-     layouts sum to after the call's return is the bullet above's: GRAY where a box or page sum passes 2^31 sp in the
-     continuation, a KILL where macro code reads a value of 2^30 sp or more, by its engine statements (1a) to (1d);
-     version 24, part 2: versions 17 to 23 classed the document here by where the material lies: withdrawn);
+     layouts sum to after the call's return is the bullet above's, by its engine statements (1a) to (1d): no PASS at
+     each legality that admits a layout whose continuation passes 2^31 sp in a box or page sum, GRAY unless a KILL
+     rests on other outcomes; a KILL where a read that tests ((1c)) halts on a value of 2^30 sp or more with R not
+     Stuck before it, at the call that splits ((1c), (4); version 25, fix part, the design check's C R25D-1); version
+     24, part 2: versions 17 to 23 classed the document here by where the material lies: withdrawn);
      otherwise (class (ii): a
      count-scaled room or height, a negative \splitmaxdepth's per-node term, an expansion ratio on
      an almost unstretchable line, a parameter sum) the call is dstuck, LTwinsHalt refuses it, and

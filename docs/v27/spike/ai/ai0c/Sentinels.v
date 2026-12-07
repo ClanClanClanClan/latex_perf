@@ -2,6 +2,21 @@
    version 19, part 3 block and §R (e), of version 20's part 2, in §R (h) and §O (h), and of version 21's part 2, in
    §O (l) to (n); review 20's, in §O (i) to (k) and §R (i), (j); review 21's, in §O (o)). What each section PROVES is
    said below, and no more is claimed here.
+   VERSION 25, FIX PART (the design check of parts 1 and 2, C R25D-6 LOW): this header and row B15b's text, no
+   statement. TABLE (B)'S READING, which every credit of that table rests on, is the one its probes state (version
+   24's Cells24.v, B15bProbe.v, B15bReading.v): a weakening of NoCapOut is DecisionSplit with NoCapOut not asked
+   wherever the condition holds of the split pass's role and start files, the role's index and LLoopPass's being
+   existential, so a pass lying at the cell's case by SOME derivation drops the conjunct. Table (A)'s reading, stated
+   in version 24's part 2 paragraph below, is the other one: a pass lying at the cell's case and at another case of
+   the axis keeps the conjunct. The two differ where a witness's split pass lies at two cases: B15's own row says
+   that this is not proved of its witnesses, and for row B15b's four RConfirm cells it is measured:
+   pq_split_conf_after_retry2's confirming pass from fsD also follows the FIRST retry pass, B15's case (the design
+   check's ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bReading.v, adopted, compiled on this commit's Coq files, Coq's
+   primitives only), so those four cells are refuted under table (B)'s reading and have no sentinel shown under table
+   (A)'s. The credit file says so cell by cell (~/.cache/lp-ai0c/v25/coq/cells_credit.tsv, by
+   ~/.cache/lp-ai0c/v25/coq/gen/tables25.py credit): PLANT 66, NO SENTINEL 276, NO SENTINEL (unmeasured) 462,
+   JUDGMENT 21, of 825 cells; under table (A)'s reading for those four, PLANT 62 and NO SENTINEL 280
+   (~/.cache/lp-ai0c/v25/coq/gen/credit_counts25.txt).
    VERSION 25, PART 2 (review 24's R24K-1 and R24C-4, LOW; brief section 2.4 and 2.5): this header and the tables'
    text, no statement. ROW B15b: review 24's definitional probe ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bProbe.v (its
    killmeaning lens's file, byte-copied, compiled on a copy of this commit's Coq files: rc 0, Coq's primitives only)
@@ -473,10 +488,17 @@
             cells RConfirm with k = S (S _) and fs0 in LLoopPass = llp_next with k = S O (pq_split_conf_after_retry2:
             Rpq k's split on the confirming pass after the second retry pass), each for DecisionSplit and
             DecisionSplitV, 8 cells; llp_next with k = S (S _), on both axes and for both predicates, 4 cells, is no
-            pass (S k < max_passes = 3) | [M, version 25, part 2: ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bProbe.v,
-            review 24's definitional probe (DecisionSplitW, DecisionSplitVW: the row's weakenings, C_retry2 and
-            C_conf_retry2), adopted and compiled on this tree, rc 0, Coq's primitives only; the 4 no-pass cells by
-            reading, AI0c.v's max_passes]
+            pass (S k < max_passes = 3); version 25, fix part (the design check's C R25D-6): the 4 RConfirm cells are
+            refuted under table (B)'s reading, Cells24.v's form (NoCapOut not asked wherever the condition holds, the
+            confirming pass at the cell's case by some derivation); pq_split_conf_after_retry2's confirming pass from
+            fsD also follows the FIRST retry pass, B15's case, so under table (A)'s reading (a pass at the cell's
+            case and at another case keeps the conjunct) no sentinel is shown for them | [M, version 25, part 2:
+            ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bProbe.v, review 24's definitional probe (DecisionSplitW,
+            DecisionSplitVW: the row's weakenings, C_retry2 and C_conf_retry2), adopted and compiled on this tree, rc
+            0, Coq's primitives only; the 4 no-pass cells by reading, AI0c.v's max_passes; version 25, fix part:
+            ~/.cache/lp-ai0c/v25/coq/tree/probes/B15bReading.v, the design check's definitional probe
+            (pq_conf_after_retry1_too, pp_fsA_loop1_too: the witness's start files fsA also lie after ONE failing
+            pass), adopted and compiled on this tree, Coq's primitives only]
        B16 the split's pass: the confirming pass (RConfirm), and the confirming pass after the first pass (RConfirm
            with k = O) | NoCapOut not asked on the confirming pass (nocapconfx) | §O cap_no_split (cap_pair_a and
            cap_pair_b, both at RConfirm) | [M, this part: ~/.cache/lp-ai0c/v21/coq/plants/nocapconfx and its probe;

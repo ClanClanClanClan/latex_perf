@@ -22,6 +22,9 @@
 #      outcome of AI0c.v's dout), not a definition; the change files' sites, which this script
 #      does not read, are twin/errs_ch.txt's, listed by hand.
 #   python3 -I -S precision_check.py <pdftex.web> <G.json> <G.roots> [<errs.txt>]   (version 21, fix part: -I -S)
+# Version 25, fix part (the design check of parts 1 and 2, B R25D-5 LOW): its one refusal that shows a line as python's repr (%r)
+# says so, "(python's repr)": repr quotes the text and escapes characters, so it is not the line's bytes (the decoding-site
+# list's row Y3).
 import re, sys, json, hashlib
 W, GJ, GR = sys.argv[1], sys.argv[2], sys.argv[3]
 EO = sys.argv[4] if len(sys.argv) > 4 else None
@@ -240,7 +243,7 @@ man = {}
 for l in open(GR).read().split('\n'):
     if not l: continue
     m = re.match(r'(roots|stop|input side): ([A-Za-z_][\w ]*)$', l)
-    if not m or m.group(1) in man: sys.exit('G.roots: not three lines "roots: ...", "stop: ...", "input side: ...": %r' % l)
+    if not m or m.group(1) in man: sys.exit('G.roots: not three lines "roots: ...", "stop: ...", "input side: ...": %r (python\'s repr)' % l)
     man[m.group(1)] = m.group(2).split()
 if sorted(man) != ['input side', 'roots', 'stop']: sys.exit('G.roots: lines missing')
 ROOTS, STOP, INPUT = man['roots'], set(man['stop']), set(man['input side'])

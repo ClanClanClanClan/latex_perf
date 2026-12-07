@@ -7,8 +7,10 @@
 # follow version 23's fix part's paragraph below), and version 25's RULE 1 paragraph (one filter, in the build's own zsh, for
 # every line of stage 2; the log checked byte by byte; the verdict printed only on exit 0: at stage 2's start, after the
 # re-execution), with its token check's printing rule (K35) and its section 1 items beside the code they change (K30's lookup
-# of csdp, K33's timers, root directory and access groups, the derivation's (b3) above psnap); the earlier versions' blocks
-# are their history.)
+# of csdp, K33's timers, root directory and access groups, the derivation's (b3) above psnap), and its FIX PART paragraph after
+# its part 2's (the design check of parts 1 and 2: K37, every directory on a pinned file's path, with the derivation's (a2) above
+# psnap; the modifiers Q and x and the flag b refused, K35; three print sites made faithful, FIDELITY); the earlier versions'
+# blocks are their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -286,8 +288,14 @@
 #     writes outside the log; a signal sent to the group reaches every program), and descriptors 1 and 2, where the log goes;
 #     the file-creation mask, standard input, the descriptors above 2 and the working directory are SET, and the resource
 #     limits, the signals ignored and blocked and the nice value are PRINTED, not checked; VERSION 25 (review 24's R24T-5):
-#     the interval timers and the root directory are TRUSTED, not checked, and the access groups PRINTED (K33). An attack that
-#     needs one of these capabilities is a question of this model, not a fault of the build.
+#     the interval timers and the root directory are TRUSTED, not checked, and the access groups PRINTED (K33); VERSION 25,
+#     FIX PART (the design check, B R25D-1 MEDIUM): a directory ABOVE a pinned program's resolved file is named by no lookup
+#     path, and a process may rename or write to it while the build runs; what that can change, the program a printed path
+#     runs, is CHECKED (K37: every directory on each pinned file's path, from /), and what stays TRUSTED is a volume mounted
+#     or unmounted, while the build runs, over a directory on such a path or above a PATH element (a mount changes what a
+#     path names and moves no change time), and, of each trusted program's installation, the directories its search paths
+#     name AND EVERY DIRECTORY ABOVE THEM: no process renames, replaces or mounts over one of them while the build runs. An
+#     attack that needs one of these capabilities is a question of this model, not a fault of the build.
 # What each check defeats (check: the adversary's capability it defeats [rows: ~/.cache/lp-ai0c/v21/build/plants/ for
 # version 21's, ~/.cache/lp-ai0c/v20/build/plants/ for version 20's, earlier versions' as NOTE.md §7 cites them]).
 # Version 21 (review 20, R20T-3 = R20C-3 LOW: version 20's table had no row for the listing check, which is what refused
@@ -307,7 +315,9 @@
 # its output, 0 differences: ~/.cache/lp-ai0c/v23/build/failsites23.txt); version 24: ~/.cache/lp-ai0c/v24/build/table/
 # failsites24.py (its output, 0 differences: ~/.cache/lp-ai0c/v24/build/table/failsites24.txt); version 25: ~/.cache/lp-ai0c/
 # v25/build/table/failsites25.py, version 24's with rule 1's and section 1's checks (K27's restated, K30's lookup, K35's and
-# K36's sites; its output, 0 differences: ~/.cache/lp-ai0c/v25/build/table/failsites25.txt):
+# K36's sites; its output, 0 differences: ~/.cache/lp-ai0c/v25/build/table/failsites25.txt); version 25, fix part: ~/.cache/lp-ai0c/
+# v25/fix/table/failsites25fix.py, part 1's with K37's sites, K35's new refusals and K28's statfs report (its output, 0 differences:
+# ~/.cache/lp-ai0c/v25/fix/table/failsites25fix.txt):
 #   [K01] env -i (the build re-executes itself with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, version 21: no
 #     TMPDIR; zsh sets HOME from the password database): every environment variable, a program-steering one of any name
 #     included (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
@@ -605,8 +615,8 @@
 #     finds nothing [psfb: review 22's sandboxed build with a late ps, reproduced on 324534c2 (ALL OK, the late ps run once);
 #     here ps is not run, the late ps never runs; the fallback measured in ~/.cache/lp-ai0c/v23/build/exp/fallback/; mutants.sh
 #     runs by build.sh's pins under it]; a program the trusted line runs must print its line (a failed exec is a refusal): uname
-#     and df, and since the fix part (B R23D-5 LOW: version 23's part 1 checked those two alone) perl's, python3's and git's
-#     reports too, each non-empty and printable ASCII;
+#     and df (version 25, fix part: python3's statfs report in df's place, B R25D-4), and since the fix part (B R23D-5 LOW:
+#     version 23's part 1 checked those two alone) perl's, python3's and git's reports too, each non-empty and printable ASCII;
 #   [K29] (version 23, rule 2; VCSDP-1) no pinned program setuid or setgid (mode 04000 or 02000): a sandbox denies such a file's
 #     exec (forbidden-exec-sugid) [psfbs: a setuid copy of uname first on PATH and an adversary's uname after it, sandboxed: on
 #     324534c2 the pinned uname's exec was denied and zsh ran the adversary's, never printed; here refused at the pin stage];
@@ -683,7 +693,10 @@
 #   [K35] (version 25, rule 1; review 24, R24T-1 MEDIUM) EVERY LINE WRITTEN BY A PRIMITIVE THAT WRITES ITS ARGUMENTS
 #     VERBATIM: the token check refuses, per file, an echo, a print without -r, with an option other than r, n and l or with
 #     no -- before its arguments, and every printf (rule 3, since version 22), and the parameter flag Q (read without -r is
-#     refused among the builtins' forms, K07): echo, print without -r, Q and read without -r decode backslash escapes or
+#     refused among the builtins' forms, K07), and (version 25, fix part, the design check's B R25D-2) the modifiers Q and x
+#     and the flag b, in ${...}, on an unbraced parameter and in a glob qualifier (the modifier Q decodes a value's $'...'
+#     escapes as the flag Q does; x and b add quoting or backslashes; the decoding-site list's row Z4 runs every flag and
+#     modifier on the escape forms): echo, print without -r, Q and read without -r decode backslash escapes or
 #     quoting inside a value (a PATH directory named with a literal backslash-n backslash-c cut a wrapper
 #     perl's pin, trusted and tool lines before its path and sha256 and printed the installation's perl record in their
 #     place, ALL OK on f78e62c3: ~/.cache/lp-ai0c/v25/build/logs/F1combo.out) [qcF: this token check on f78e62c3's
@@ -709,6 +722,17 @@
 #     rows/esc/; vt1: R24VT-1's PATH element
 #     rel\nALL OK\c, refused at the element check with the element printed as it is and no line reading ALL OK, rc 1,
 #     ~/.cache/lp-ai0c/v25/build/rows/vt1/; timer: K33's rows];
+#   [K37] (version 25, fix part; the design check of parts 1 and 2, B R25D-1 MEDIUM) EVERY DIRECTORY ON A PINNED FILE'S PATH
+#     (the derivation's (a2), above psnap): every directory on the path of each pinned file (PINX and each pinned name's
+#     resolved file), from / down, its device, inode and change time, recorded by pdrec at the pin stage before the file is
+#     hashed, and compared by pdchk at the tool lines and at the end: a directory on such a path renamed or replaced since
+#     the start, as its device or inode, or its change time and its parent's both moved, show (a rename moves both) [b2: the
+#     design check's plant, a link perl -> X/tgt/perl, X outside PATH, X/tgt swapped with X/evil after the tool lines and
+#     swapped back: on 5dd957be ALL OK with the swapped-in program run 29 times, ~/.cache/lp-ai0c/v25/dcheck/build/logs/
+#     b2.out; on the fix part's tree refused at the end, ~/.cache/lp-ai0c/v25/fix/rows/b2/; noise: a file made and removed in a
+#     directory on a pinned file's path whose parent does not change, ALL OK EXCEPT the manifest's commit (none mode),
+#     ~/.cache/lp-ai0c/v25/fix/rows/noise/]; NOT COMPARED: a directory's change time where its parent's did not move (the
+#     home directory's, where other programs make files);
 # THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
 # every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
 # <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
@@ -1010,6 +1034,28 @@
 #     lt_100x22_rs were GRAY at both legalities (version 24, withdrawn): document lt_100x22 is a KILL at LegalAll.
 #     The read site of rows pg_figend_hs and pg_mpend_hs names both installations' lines; the \advance clause names the sum
 #     it stores; the version 23 history clauses here and above the line are marked withdrawn on their lines.
+#   VERSION 25, FIX PART (the design check of parts 1 and 2: B R25D-1 MEDIUM, B R25D-2 to B R25D-5 LOW, and C R25D-1 MEDIUM,
+#     C R25D-2 to C R25D-8 LOW; ~/.cache/lp-ai0c/v25/fix/, STATE.txt and dcheck_dispositions.txt). B R25D-1: a directory ABOVE a
+#     pinned program's resolved file, outside every lookup path, swapped by one rename (renamex_np, RENAME_SWAP) after the tool
+#     lines and swapped back, ran another program under the printed path while that file's record, its sha256 and every listed
+#     field kept their values: ALL OK, the swapped-in perl run 29 times, the tie among those runs
+#     (~/.cache/lp-ai0c/v25/dcheck/build/logs/b2.out). Derivation (a) said what runs depends on the file and nothing else: it
+#     depends on every directory on the file's path too, which the kernel resolves again at each exec. K37 (pdrec, pdchk) now
+#     records every directory on each pinned file's path, from / down, at the pin stage and compares it at the tool lines and at
+#     the end: the same device and inode, and no directory whose change time moved together with its parent's (a rename moves
+#     both, and utimes sets neither back [M: ~/.cache/lp-ai0c/v25/fix/exp/renamectime/results.txt]); the derivation's (a2) says
+#     why that pair and not each directory's own change time (the home directory's moves whenever another program makes a file
+#     there), and the TRUSTED paragraph names what stays trusted (a mount over such a directory; an installation's library
+#     directories and those above them). B R25D-2: the modifiers Q (it decodes a value's $'...' escapes, as the flag Q does)
+#     and x (it adds quoting) and the flag b (it adds backslashes) are refused by the token check, in ${...}, on an unbraced
+#     parameter and in a glob qualifier (K35). B R25D-4: three print sites printed something other than a value's bytes: git
+#     rev-parse --show-toplevel read by a command substitution, which drops every trailing new-line (now gtop, a sentinel
+#     after it); the build directory's file system named by awk's blank-split fields of df's line (now statfs(2)'s own
+#     fields, read by python3's ctypes, and df is no longer run or pinned); a link's text that perl rendered without its
+#     backslash (now the backslash too, and the line names the rendering): FIDELITY's paragraph. The reader's paste values
+#     hold no colon and no equals sign (B R25D-3: zsh's EQUALS expansion after a colon in an assignment rewrote g:=perl).
+#     C R25D-7 (c): the dstuck LIMIT line's question says "its band halt". Comments elsewhere: the C lens's findings are in
+#     AI0c.v, Sentinels.v and the scripts under ~/.cache/lp-ai0c/v25/coq/ (claims.py, grade_docs.py, mk_text25.py).
 # THE TRANSFORMATION TABLE (rule 3; review 21, R21C-2 LOW: printf's escapes and the (#) flag built a coqc call without -q
 # from strings written here, past the check, review 21's m20, m22, m23, m25 and its row qprintf, ALL OK EXCEPT with the rc
 # file read). DERIVED by ~/.cache/lp-ai0c/v22/build/derive/derive_qc.py from zsh 5.9's own manual pages on this machine
@@ -1238,7 +1284,14 @@ fi
 #     back to its byte) applied to a printed value gives back the value's bytes, for every value that holds no new-line (a
 #     new-line ends a line: lkctl refuses one in the values it checks, and pname writes a fixed text for a name holding one)
 #     [M: the fidelity row, a PATH element holding every printable ASCII byte but the colon and every escape form echo, print
-#     and printf decode: ~/.cache/lp-ai0c/v25/build/rows/fid/];
+#     and printf decode: ~/.cache/lp-ai0c/v25/build/rows/fid/]. VERSION 25, FIX PART (the design check of parts 1 and 2, B
+#     R25D-4 LOW): FIDELITY holds of a value as the build READ it, so three sites that printed something else were changed:
+#     git rev-parse --show-toplevel's answer read by a command substitution, which drops every trailing new-line (gtop
+#     reads it with a sentinel: a name ending in a new-line reaches pname whole); the build directory's file system named by
+#     awk's blank-split fields of df's line (statfs(2)'s own fields now, by python3's ctypes); a link's text and a tree's
+#     name that perl renders as \xHH before the filter (needed where a value may hold a new-line): the backslash too is
+#     written \x5c there now, and the line names the rendering, so the inverse applied twice gives the bytes (the
+#     decoding-site list's rows P4 and Y3 list every helper rendering: ~/.cache/lp-ai0c/v25/build/decode/decode.txt);
 #   - THE VERDICT. The group prints ALL OK (or ALL OK EXCEPT ...) as its last line, as before; the filter holds it, and the
 #     top-level zsh prints it only if the group exited 0, the filter exited 0 and rendered every line, and the held line is
 #     that verdict; otherwise it prints the held line (a verdict line as "not the build's verdict: ...") and a FAIL line, and
@@ -1504,6 +1557,19 @@ unset -m 'GIT_*'
 # gcfgtextconv, gcfgfilter and gcfglazy measure for every git command run here, each sink empty.
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_PAGER=cat
 gq() { git -c core.fsmonitor=false "$@" }
+# version 25, fix part (the design check of parts 1 and 2, B R25D-4 LOW): a command substitution drops EVERY trailing new-line, so
+# version 24's pname "$(gq rev-parse --show-toplevel)" tested a name that was not git's answer where the checkout's top-level
+# directory's name ends in a new-line [M: ~/.cache/lp-ai0c/v25/dcheck/build/micro/]: gtop reads git's answer with one byte after it,
+# removes that byte and the one new-line git ends its line with, and gives pname the name, a new-line in it kept (pname then
+# writes its fixed text); nl is one new-line, made by joining two empty words with (F)
+gtop() {  # REPLY = git rev-parse --show-toplevel's answer as pname prints it (the checkout's top-level directory)
+  local t nl e2=("" "")
+  nl=${(F)e2}
+  t=$(gq rev-parse --show-toplevel 2>&1; print -rn -- .)
+  t=${t%.}
+  [[ ${t[-1]} == "$nl" ]] && t=${t[1,-2]}
+  pname "$t"
+}
 sha256() {  # $1 = a file, or - for stdin
   perl -MDigest::SHA -e 'my $d = Digest::SHA->new(256);
     if ($ARGV[0] eq "-") { binmode STDIN; $d->addfile(*STDIN) } else { $d->addfile($ARGV[0], "b") }
@@ -1575,7 +1641,7 @@ zmodload -F zsh/mapfile p:mapfile || { print -r -- "FAIL: zsh could not load zsh
 # Seatbelt sandbox denies, and zsh then ran a later PATH match: ~/.cache/lp-ai0c/review22/verify/csdp/psfb/, reproduced on 324534c2
 # in ~/.cache/lp-ai0c/v23/build/plants/psfb/), so it is not pinned; the trusted line names /bin/zsh, which the re-exec runs by its
 # absolute path
-PINW=(awk cat cmp "coqc" "coqchk" cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname)
+PINW=(awk cat cmp "coqc" "coqchk" cp cut diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname)
 PINX=(/bin/zsh /usr/bin/env /sbin/sha256)
 # the sha256 of each Mach-O magic's four bytes (thin 32- and 64-bit, either byte order, universal and fat64), so that zsh names
 # a file's magic by /sbin/sha256 alone (the token check refuses every way to make a byte from a code: rule 3); version 24: the
@@ -1669,6 +1735,37 @@ pfind() {  # $1 = a name: REPLY = the file a fresh search of the start's PATH's 
   for d in $opath; do [[ -f $d/$1 && -x $d/$1 ]] && { REPLY=$d/$1; return 0; }; done
   return 1
 }
+# VERSION 25, FIX PART (K37; the derivation's (a2), above psnap; the design check's B R25D-1 MEDIUM): every directory on each pinned
+# file's path, from / down, recorded before the file is hashed (pinone; /sbin/sha256's own path first, before it hashes anything): pdl
+# lists them, pd0 holds each one's device and inode, pt0 its change time; pdchk compares them at the tool lines and at the end
+pdl=()
+typeset -A pd0 pt0 pdn pdt
+pdrec() {  # $1 = a pinned file's absolute path: each directory on it, from / to the file's directory, joins pdl with its device, inode and change time; 1 if one cannot be read, is no directory or is a link
+  local d c
+  local -A s
+  for c in / ${(s:/:)${1:h}}; do
+    if [[ $c == / ]]; then d=/; elif [[ $d == / ]]; then d=/$c; else d=$d/$c; fi
+    (( ${pdl[(Ie)$d]} )) && continue
+    zstat -L -H s $d 2>/dev/null && [[ -d $d && -z ${s[link]:-} ]] || return 1
+    pdl+=($d); pd0[$d]="${s[device]} ${s[inode]}"; pt0[$d]=${s[ctime]}
+  done
+}
+pdchk() {  # $1 = when: every directory pdrec recorded stat-ed again; refused where its device or inode differs, or where its change time and its parent's both moved (a rename moves both: the derivation's (a2))
+  local d p w=()
+  local -A s
+  for d in $pdl; do
+    if zstat -L -H s $d 2>/dev/null && [[ -d $d && -z ${s[link]:-} ]]; then pdn[$d]="${s[device]} ${s[inode]}"; pdt[$d]=${s[ctime]}
+    else pdn[$d]=gone; pdt[$d]=gone; fi
+  done
+  for d in $pdl; do
+    p=${d:h}
+    if [[ ${pdn[$d]} != ${pd0[$d]} ]]; then w+=($d)
+    elif [[ $d != / && ${pdt[$d]} != ${pt0[$d]} && ${pdt[$p]} != ${pt0[$p]} ]]; then w+=($d); fi
+  done
+  (( ${#w} == 0 )) && return 0
+  for d in $w; do pname $d; print -r -- "now:   $REPLY: device and inode ${pdn[$d]}, change time ${pdt[$d]}, its parent's ${pdt[${d:h}]} (at the start ${pd0[$d]}, ${pt0[$d]} and ${pt0[${d:h}]})"; done | head -4
+  print -r -- "FAIL: $1: a directory on a pinned file's path was replaced, or renamed and renamed back, since the start (its device or inode differs, or its change time and its parent's both moved: a rename moves both; the lines above; version 25, fix part, K37)"; exit 1
+}
 typeset -A pinp pinr pinst pinsh pinkd   # per name: the PATH answer and its resolved file; per file: its zstat record, sha256 and kind
 pinf=()   # every file pinned: PINX and the resolved files of PINW
 # version 22, fix part (the design check of part 1, B R22D-1 MEDIUM): A PINNED PROGRAM IS NO LAUNCHER, refused here, before any
@@ -1684,6 +1781,7 @@ pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 an
   [[ $f == /* && -f $f ]] || { print -r -- "FAIL: $f is not a file's absolute path"; exit 1; }
   (( ${pinf[(Ie)$f]} )) && return 0
   pstat $f || { print -r -- "FAIL: zstat could not read $f"; exit 1; }; pinst[$f]=$REPLY
+  pdrec $f || { print -r -- "FAIL: a directory on the path of $f cannot be read, is no directory or is a symbolic link: its binding cannot be recorded (version 25, fix part, K37)"; exit 1; }
   psha $f || { print -r -- "FAIL: /sbin/sha256 could not hash $f"; exit 1; }; pinsh[$f]=$REPLY
   pmacho $f ${${(s: :)pinst[$f]}[7]}; m=$?; k=$REPLY
   (( m == 2 )) && { print -r -- "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
@@ -1700,6 +1798,8 @@ pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 an
   pinkd[$f]="its header parsed as a Mach-O executable: $k; no #! line, no xcrun library and no Python framework stub among its bytes (K26's three launcher marks)"
   pinf+=($f)
 }
+# version 25, fix part (K37): /sbin/sha256's own path recorded first, before it hashes anything
+pdrec /sbin/sha256 || { print -r -- "FAIL: a directory on the path of /sbin/sha256 cannot be read, is no directory or is a symbolic link: its binding cannot be recorded (version 25, fix part, K37)"; exit 1; }
 for x in $PINX; do pinone $x; done
 for w in $PINW; do
   pfind $w || { print -r -- "FAIL: PATH finds no $w (a fresh search of its elements)"; exit 1; }
@@ -1769,7 +1869,29 @@ GITX=${pinr[git]} PYX=${pinr[python3]}
 #       what runs depends on that file and on nothing a PATH directory lists: its zstat record (device, inode, mode, link
 #       count, owner, group, size, modification and change times) and its sha256, compared by pinchk's loop over the pinned
 #       files, not by the listing. A file written in place and restored, or renamed away and back, between two hashes has a
-#       later change time, which utimes cannot set back [M: ~/.cache/lp-ai0c/v24/build/exp/r3/results.txt].
+#       later change time, which utimes cannot set back [M: ~/.cache/lp-ai0c/v24/build/exp/r3/results.txt]. AND ON EVERY
+#       DIRECTORY ON THAT PATH (version 25, fix part: versions 24 and 25 said "on that file" alone, the design check's B
+#       R25D-1 MEDIUM), which the kernel resolves again at each exec: (a2).
+#   (a2) VERSION 25, FIX PART (the design check of parts 1 and 2, B R25D-1 MEDIUM): A DIRECTORY ON A PINNED FILE'S PATH. A
+#       link perl -> X/tgt/perl in a PATH directory, X named by no lookup path, and X/tgt swapped with X/evil by one rename
+#       after the tool lines and swapped back: the printed path X/tgt/perl ran X/evil/perl's program 29 times, the tie among
+#       them, while X/tgt/perl's whole record, its sha256 and every listed field kept their values, ALL OK
+#       (~/.cache/lp-ai0c/v25/dcheck/build/logs/b2.out). What runs from the path depends on the binding of each directory on
+#       it in its parent. A rename moves the change time of the directory renamed (its mtime stays) and of the directory it
+#       leaves or enters (both its times); a swap by renamex_np's RENAME_SWAP moves the swapped directories' change times and
+#       their parent's; utimes sets no change time [M: ~/.cache/lp-ai0c/v25/fix/exp/renamectime/results.txt]. A directory
+#       can leave its name only by a rename (it is not empty: it holds the path's next directory or the file, so neither
+#       rmdir nor a rename over it applies, and a directory has no second hard link here). So a directory on the path
+#       renamed or swapped away and back between two instants has, at the second, a later change time, AND SO HAS ITS
+#       PARENT. K37 compares exactly that: pdrec records, at the pin stage and before the file is hashed, every directory
+#       on each pinned file's path from / down (its device, inode and change time), and pdchk, at the tool lines and at the
+#       end, refuses a directory whose device or inode differs, or whose change time moved TOGETHER WITH ITS PARENT'S. Each
+#       one's own change time alone is NOT COMPARED: it moves whenever an entry is made in the directory (the home
+#       directory, which is on coqc's and python3's paths here, gains files from other programs), and refusing that would
+#       refuse builds that are right (rule 3); the parent's alone neither: a sibling's change. LIMITS: zstat's resolution is
+#       the second ((d)'s limit: a rename made in the same second as the directory's last change before the record is not
+#       seen); a volume mounted over a directory on the path changes what the path names and moves no change time (TRUSTED:
+#       the OS's file system; the TRUSTED paragraph).
 #   (b) THE PIN LINES' ANSWERS. A pin line says "name, PATH's answer -> the resolved file", and the lines after each re-check
 #       say every name still resolves so: the first PATH directory holding a regular executable file of that name, then the
 #       links from it to the file. That depends on (b1) THE ENTRY OF THAT NAME IN EACH PATH DIRECTORY, looked up by the file
@@ -1807,8 +1929,12 @@ GITX=${pinr[git]} PYX=${pinr[python3]}
 #   they do). Such an entry's BYTES were never compared (the listing held its size and times): where it is a file of an
 #   installation (the switch's bin/ holds the OCaml tools and csdpcert beside coqc), it is that installation's, TRUSTED like
 #   the files under its lib/, which no listing ever held; no program here runs one by name (PATH is one empty directory). A
-#   directory ABOVE a PATH element or above a resolved file is listed neither now nor before (the TRUSTED paragraph: no process
-#   but the build's own writes, while it runs, to a directory a lookup path names).
+#   directory ABOVE a resolved file is K37's ((a2); version 24 and part 1 of version 25 said here that the TRUSTED paragraph
+#   covered it, which it did not: the design check's B R25D-1 MEDIUM). A directory ABOVE a PATH element is listed neither now
+#   nor before: what depends on it is the answer of a search of the start's PATH, made afresh at the tool lines and at the end
+#   (pinchk's pfind), and between those instants nothing resolves a name by the start's PATH (K28); where a PATH element is
+#   also the directory of a resolved file (the switch's bin/, python3's bin/), the directories above it are on that file's
+#   path, K37's.
 pchain() {  # $1 = an absolute path: REPLY = one line per symbolic link met in resolving it, component by component as the kernel
   # does ("C <the link> <its lstat> <its text>"), pres = the path it resolves to; 1 if a component cannot be read or 40 links are passed
   local todo cur= c nx k=0 t out=()
@@ -1868,6 +1994,7 @@ psnap || { print -r -- "FAIL: a PATH directory could not be listed, or the links
 snap0=$REPLY; snapl=(${(f)snap0})
 snaps=$(print -rn -- $snap0 | /sbin/sha256 -q)
 print -r -- "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent, each its device, inode, change time and link text; ${#${(@M)snapl:#E *}} entries, each its name, type and a link's text; ${#${(@M)snapl:#L *}} entries bearing a pinned name and ${#${(@M)snapl:#C *}} links on the pinned names' chains, each its whole lstat: version 24, rule 3): sha256 $snaps over the listing, compared at the tool lines and at the end; no csdp, by a lookup of that name in each directory (the file system folding case and normalization as for coqc's own search: a directory that may be searched and not listed included) and by a listed name compared without ASCII case (version 25); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
+print -r -- "pin: every directory on a pinned file's path, from / down (${#pdl} directories, on the paths of ${#pinf} pinned files), each its device, inode and change time (version 25, fix part, K37): compared at the tool lines and at the end, where a directory must have its start's device and inode and must not have its change time moved together with its parent's (a rename moves both)"
 print -r -- "pin: PATH is now one empty directory, /private/var/empty ($pev0), for this build and every program it runs: a command runs only by the file zsh's table pins (a failed exec finds no other), and a child's lookup by name finds nothing (version 23, rule 2)"
 # VERSION 23, RULE 1: THE ESCAPE FILTER. Version 23 printed every line from here to the end through the pinned perl, which wrote
 # every byte outside printable ASCII (0x20-0x7e) but the new-line, and the backslash of a "\x", as \xHH; the env, lookup and pin
@@ -1889,6 +2016,7 @@ pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed an
     pstat $f && [[ $REPLY == ${pinst[$f]} ]] || { print -r -- "FAIL: $1: the pinned file $f changed or is gone (zstat ${REPLY:-none}; at the start ${pinst[$f]})"; exit 1; }
     psha $f && [[ $REPLY == ${pinsh[$f]} ]] || { print -r -- "FAIL: $1: the pinned file $f's sha256 is ${REPLY:-none}, not ${pinsh[$f]}, printed at the start"; exit 1; }
   done
+  pdchk $1
   psnap && [[ $REPLY == $snap0 ]] || {
     d=(${(f)REPLY}); for f in ${d:|snapl}; do pname $f; print -r -- "now:   $REPLY"; done | head -4; for f in ${snapl:|d}; do pname $f; print -r -- "start: $REPLY"; done | head -4
     print -r -- "FAIL: $1: a PATH directory changed since the start (an entry added, removed, renamed, replaced or re-pointed, the directory itself, an entry bearing a pinned name, or a link on a pinned name's chain: the lines above; version 24, rule 3: an entry's own times, size or mode, where it bears no pinned name, are not compared)"; exit 1; }
@@ -1937,7 +2065,21 @@ gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { print -r -- "FAIL: 
 # version 23 (rule 2; VCSDP-1): ps is not run (above), and a program the trusted line runs must print its line: under (A) a failed exec
 # finds no other program, so an empty answer is a refusal, not a "?" (a sandbox that denies uname's exec: the row psfbx)
 osn=$(uname -srm 2>/dev/null) && [[ -n $osn ]] || { print -r -- "FAIL: uname -srm printed nothing (its exec failed, or it did): the trusted line names the OS"; exit 1; }
-fsn=$(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}' -) && [[ -n $fsn ]] || { print -r -- "FAIL: df -P . | awk printed nothing (an exec failed, or they did): the trusted line names the build directory's file system"; exit 1; }
+# version 25, fix part (the design check of parts 1 and 2, B R25D-4 LOW): version 24 named the file system by awk's first and sixth
+# blank-separated fields of df -P's line, which cut a mount point at its first blank and shift where a file system's name holds
+# one [M: ~/.cache/lp-ai0c/v25/dcheck/build/micro/]; now statfs(2)'s own f_mntfromname, f_mntonname and f_fstypename, read by the
+# pinned python3 through ctypes (the struct is sys/mount.h's __DARWIN_STRUCT_STATFS64, the layout of statfs on arm64 and of
+# statfs$INODE64 on x86_64 [R: the SDK's sys/mount.h l.105-123]), each a C string, and a report that is empty or holds a byte
+# outside printable ASCII refused as the other trusted reports are; df is no longer run or pinned
+fsn=$(python3 -I -S -c 'import ctypes, sys
+class S(ctypes.Structure):
+    _fields_ = [("bsize", ctypes.c_uint32), ("iosize", ctypes.c_int32), ("blocks", ctypes.c_uint64), ("bfree", ctypes.c_uint64), ("bavail", ctypes.c_uint64), ("files", ctypes.c_uint64), ("ffree", ctypes.c_uint64), ("fsid", ctypes.c_int32 * 2), ("owner", ctypes.c_uint32), ("type", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("fssubtype", ctypes.c_uint32), ("fstypename", ctypes.c_char * 16), ("mntonname", ctypes.c_char * 1024), ("mntfromname", ctypes.c_char * 1024), ("flags_ext", ctypes.c_uint32), ("reserved", ctypes.c_uint32 * 7)]
+lib = ctypes.CDLL(None, use_errno=True)
+try: f = lib["statfs$INODE64"]
+except AttributeError: f = lib["statfs"]
+s = S()
+if f(b".", ctypes.byref(s)) != 0: sys.exit(2)
+sys.stdout.buffer.write(s.mntfromname + b" on " + s.mntonname + b" (" + s.fstypename + b")")' 2>/dev/null) && [[ -n $fsn && $fsn != *[^\ -~]* ]] || { print -r -- "FAIL: python3's statfs(2) report of the build directory's file system is empty or holds a byte outside printable ASCII (its exec failed, or the call did, or it printed more than one line): not printed (version 25, fix part)"; exit 1; }
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then psha /etc/zshenv; ze="sha256 $REPLY"; else ze=absent; fi
 print -r -- "trusted: zsh $ZSH_VERSION, /bin/zsh (pinned above; the re-exec runs it by its absolute path), started with -f, zsh's loaded modules ${(j: :)${(@ok)modules[(R)loaded]}}; /etc/zshenv $ze; /usr/bin/env (pinned above); the OS $osn, whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system $fsn"
 # version 23, fix part (the design check of part 1, B R23D-5 LOW: K28 said every program the trusted line runs must print its
@@ -2255,7 +2397,7 @@ my @ALLOW = ();   # version 20: build.sh's variables that may name a command (no
 # THE SHELL and PARAMETERS USED BY THE SHELL, that the scripts may not read (every one but those the scripts read, each with
 # its reason in build.sh's header: HOME, PWD, USERNAME, ZSH_VERSION, path, fpath, module_path, cdpath, the positional and
 # special ones); the zsh/parameter tables whose values are text a script wrote (read with (k) alone)
-my %EXT = map { $_ => 1 } (qw(awk cat cmp cp cut df diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname), map { 'co' . 'q' . $_ } ('c', 'chk'));
+my %EXT = map { $_ => 1 } (qw(awk cat cmp cp cut diff getconf git grep head mkdir mktemp paste perl pgrep python3 rm sed sort tail uname), map { 'co' . 'q' . $_ } ('c', 'chk'));
 my %SPECIAL = map { $_ => 1 } qw(- match mbegin mend MATCH MBEGIN MEND ARGC argv status pipestatus CPUTYPE EGID EUID ERRNO FUNCNEST GID HISTCMD HOST LINENO LOGNAME MACHTYPE OLDPWD OPTARG OPTIND OSTYPE PPID RANDOM SECONDS SHLVL signals TRY_BLOCK_ERROR TRY_BLOCK_INTERRUPT TTY TTYIDLE UID VENDOR zsh_eval_context ZSH_EVAL_CONTEXT ZSH_ARGZERO ZSH_EXECUTION_STRING ZSH_NAME ZSH_PATCHLEVEL zsh_scheduled_events ZSH_SCRIPT ZSH_SUBSHELL ARGV0 BAUD CDPATH COLUMNS CORRECT_IGNORE CORRECT_IGNORE_FILE DIRSTACKSIZE ENV FCEDIT fignore FIGNORE FPATH histchars HISTCHARS HISTFILE HISTORY_IGNORE HISTSIZE IFS KEYBOARD_HACK KEYTIMEOUT LANG LC_ALL LC_COLLATE LC_CTYPE LC_MESSAGES LC_NUMERIC LC_TIME LINES LISTMAX MAIL MAILCHECK mailpath MAILPATH manpath MANPATH MODULE_PATH NULLCMD POSTEDIT PROMPT PROMPT2 PROMPT3 PROMPT4 prompt PROMPT_EOL_MARK PS1 PS2 PS3 PS4 psvar PSVAR READNULLCMD REPORTMEMORY REPORTTIME reply RPROMPT RPROMPT2 RPS1 RPS2 SAVEHIST SPROMPT STTY TERM TERMINFO TERMINFO_DIRS TIMEFMT TMOUT TMPSUFFIX WORDCHARS ZBEEP ZDOTDIR zle_bracketed_paste zle_highlight ZLE_LINE_ABORTED ZLE_REMOVE_SUFFIX_CHARS ZLE_SPACE_SUFFIX_CHARS ZLE_RPROMPT_INDENT);
 my %TEXTTAB = map { $_ => 1 } qw(functions dis_functions aliases dis_aliases galiases dis_galiases saliases dis_saliases history historywords jobtexts);
 # VERSION 23, RULE 3 (brief §0.3; review 22, R22C-1, R22V-1, R22V-2 LOW): READS-BY-NAME, the features that read a parameter NAMED
@@ -2910,6 +3052,9 @@ for my $f (@ARGV) {
     # version 25 (rule 1; the decoding-site list): Q too, which removes one level of quoting and so DECODES a value's $'...'
     # escapes (${(Q)x} of $'\x41\n' is A and a new-line [M: ~/.cache/lp-ai0c/v25/build/exp/dec/q.zsh]); not used here
     push @bad, "$f:" . $lnof->($j) . ": the parameter flag Q (it removes quoting, and so decodes a value's \$'...' escapes: a value printed after it is not the value's bytes): rule 1 (version 25)" if $fl =~ /Q/;
+    # version 25, fix part (the design check of parts 1 and 2, B R25D-2 LOW): and b, which writes a backslash before each pattern
+    # character of the value (~/.cache/lp-ai0c/v25/dcheck/build/qc/pp/: p63; the decoding-site list's row Z4 runs every flag); not used here
+    push @bad, "$f:" . $lnof->($j) . ": the parameter flag b (it writes a backslash before each pattern character: a value printed after it is not the value's bytes): rule 1 (version 25, fix part)" if $fl =~ /b/;
     push @bad, "$f:" . $lnof->($j) . ": the parameter flag P (it reads the parameter its operand's VALUE names, any parameter, a refused one too): rule 3 (READS-BY-NAME)" if $fl =~ /P/;
   }
   # (a) print without -r and echo, where their output becomes a value: inside a command or process substitution, in a pipeline,
@@ -3051,6 +3196,10 @@ for my $f (@ARGV) {
         while ($r =~ /(?:\A|:)F(.)(.*?)\1/g) { push @arith, [$2, $j, 'A'] }
         # version 23, fix part (B R23D-1 LOW): the modifier q CREATES (x$'\n'y for a new-line: derive_create.py), refused
         push @bad, "$f:" . $lnof->($j) . ": the modifier q (it creates characters the value does not hold: \$'\\n' for a new-line, a tab or any control byte): rule 3 (CREATE)" if $r =~ /(?:\A|:)q/;
+        # version 25, fix part (the design check of parts 1 and 2, B R25D-2 LOW): the modifier Q removes one level of quoting, so it
+        # DECODES a value's $'...' escapes as the flag Q does (${x:Q} of $'\x41\n'z is A, a new-line and z [M:
+        # ~/.cache/lp-ai0c/v25/dcheck/build/qc/pp/: p11, p49, p59, p60]), and x quotes as q does, breaking at blanks; not used here
+        push @bad, "$f:" . $lnof->($j) . ": the modifier $1 (Q removes quoting and so decodes a value's \$'...' escapes; x adds quoting: a value printed after it is not the value's bytes): rule 1 (version 25, fix part)" if $r =~ /(?:\A|:)([Qx])/;
       } else {   # an offset, and a length
         my ($o, $l2) = split /:/, $r, 2; push @arith, [$o, $j, 'A']; push @arith, [$l2, $j, 'A'] if defined $l2;
       }
@@ -3098,7 +3247,8 @@ for my $f (@ARGV) {
   # a glob qualifier's subscript [beg,end] (arithmetic): not used here; version 23, fix part (B R23D-1 LOW): nor a glob qualifier's
   # modifier q (x$'\n'y for a file named with a new-line, made from text written here)
   for my $j (1 .. $n - 1) { next unless $x[$j] eq 'c' && substr($sk, $j - 1, 2) =~ /\A[^\s;&|(!<>=\$\{]\(/ && $ctx[$j] =~ /[TPKL]/; my $e = index($sk, ')', $j); next if $e < 0; my $in = substr($sk, $j, $e - $j); push @bad, "$f:" . $lnof->($j) . ": a glob qualifier's subscript [...] (an arithmetic operand): not used here: rule 3 (READS-BY-NAME)" if $in =~ /\A\([^|\s]*\[/;
-    push @bad, "$f:" . $lnof->($j) . ": a glob qualifier's modifier q (it creates \$'\\n' for a new-line in a file's name): rule 3 (CREATE)" if $in =~ /\A\([^|\s]*:q/ }
+    push @bad, "$f:" . $lnof->($j) . ": a glob qualifier's modifier q (it creates \$'\\n' for a new-line in a file's name): rule 3 (CREATE)" if $in =~ /\A\([^|\s]*:q/;
+    push @bad, "$f:" . $lnof->($j) . ": a glob qualifier's modifier $1 (Q decodes a name's quoting, x adds quoting: a name printed after it is not the name's bytes): rule 1 (version 25, fix part)" if $in =~ /\A\([^|\s]*:([Qx])/ }
   # version 23, fix part (B R23D-1 LOW): an unbraced parameter's modifiers ($name:q, $name[1]:h:q, "$name:q"): zsh applies them in
   # code and in double quotes alike [M: ~/.cache/lp-ai0c/v23/fix/exp/d3.zsh]; the modifier q refused
   while ($sk =~ /\$([A-Za-z_][A-Za-z0-9_]*|[0-9]|[#?!@*_-])/g) {
@@ -3107,6 +3257,7 @@ for my $f (@ARGV) {
     next unless substr($sk, $q, 1) eq ':';
     my ($run) = substr($sk, $q) =~ /\A([^\s"'`;&|()<>{}\$\\]*)/;
     push @bad, "$f:" . $lnof->($p0) . ": the modifier q on an unbraced parameter (it creates \$'\\n' for a new-line, a tab or any control byte): rule 3 (CREATE)" if $run =~ /:q/;
+    push @bad, "$f:" . $lnof->($p0) . ": the modifier $1 on an unbraced parameter (Q decodes a value's \$'...' escapes, x adds quoting: a value printed after it is not the value's bytes): rule 1 (version 25, fix part)" if $run =~ /:([Qx])/;
   }
   # the names an arithmetic operand assigns ((( x = ... )), x++, for (( i = ... ))): assigned names too
   for my $a (@arith) { next unless $a->[2] eq 'A'; my $t = $unexp->($a->[0]);
@@ -3279,7 +3430,7 @@ px=(${pw:|rb})
 print -r -- "tool: by file (version 24, rule 2), the literal command words that are no builtin, reserved word or function of the file, and rm, which its EXIT trap runs: build.sh's ${#rb} (${rb[*]}), each in the list its own hash line pins, the pinned word list's ${#pw} names; mutants/mutants.sh's ${#rmu}, exactly the list its own hash line pins (${hm[*]}), each a pinned word; the pinned words build.sh does not run itself, pinned for mutants/mutants.sh: ${px[*]:-none}; the path words ${(ou)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
 for w in $PINW; do pinline ${pinr[$w]}; print -r -- "tool: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
 pinchk "at the tool lines"
-print -r -- "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory of the start's PATH its start's listing and no csdp (by lookup and by listing), and PATH is still the one empty directory"
+print -r -- "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory on a pinned file's path its start's device and inode and no change time moved together with its parent's (K37), every directory of the start's PATH its start's listing and no csdp (by lookup and by listing), and PATH is still the one empty directory"
 # Version 21 (brief §0.2; review 20, R20C-1 LOW): EVERY COMMAND WORD IS JUDGED BY THE FILE IT RUNS, not by its
 # spelling. The token check reads names, and a name is not a file: on this case-insensitive file system (APFS) a
 # build.sh line `... COQC Rc.v` ran coqc without -q while the check passed it and the log said -q on every coqc call
@@ -3456,7 +3607,7 @@ sub tree {   # ($id, $path): the tree's entries [mode, name, id], each tree re-h
     # lines hold one record per line, so a name holding a new-line character (or any control character) could read as
     # two records: a commit whose tree held "NOTE.md\n100644 blob <id>\t<path>/Proofs.v" printed the digest of a copy
     # whose Proofs.v was not its blob
-    if ($n =~ /[\x00-\x1f\x7f]/) { (my $e = $n) =~ s/([\x00-\x1f\x7f\\])/sprintf('\\x%02x', ord $1)/ge; refuse("the tree $tid ($label, $w) holds a name with a control character (a byte below 0x20, or 0x7f): '$e'") }
+    if ($n =~ /[\x00-\x1f\x7f]/) { (my $e = $n) =~ s/([\x00-\x1f\x7f\\])/sprintf('\\x%02x', ord $1)/ge; refuse("the tree $tid ($label, $w) holds a name with a control character (a byte below 0x20, or 0x7f): '$e' (the name as perl renders it: each control character and each backslash written \\xHH)") }
     my $k = $m eq '40000' ? "$n/" : $n;
     (!$nm{$n}++ && (!defined $prev || ($prev cmp $k) < 0)) or refuse("the tree $tid ($label, $w): its entries are not in git's order, or a name repeats ($n)");
     $prev = $k; push @e, [$m, $n, $id];
@@ -3566,7 +3717,10 @@ done
 for q in ${H2:h} $H2 $H2/Syntax.v $H2/Values.v $H2/Interp.v; do [[ -L $q ]] && lnk+=($q); done
 lnk+=(**/*(D@N) $H2/**/*(D@N)); lnk=(${(u)lnk})
 if (( ${#lnk} )); then
-  for x in $lnk; do pname $x; print -r -- "a symbolic link: $REPLY -> $(perl -e 'my $t = readlink $ARGV[0]; $t = "?" unless defined $t; $t =~ s/([^\x20-\x7e])/sprintf("\\x%02x", ord $1)/ge; print $t' -- $x)"; done
+  # version 25, fix part (the design check of parts 1 and 2, B R25D-4 LOW): perl renders the link's text before the filter, so a
+  # backslash in it is written \x5c too (version 24 left it, and "\x1b" in a text and an ESC byte printed alike), and the line says
+  # whose rendering it is: the filter's inverse applied twice gives the text's bytes
+  for x in $lnk; do pname $x; print -r -- "a symbolic link: $REPLY -> $(perl -e 'my $t = readlink $ARGV[0]; $t = "?" unless defined $t; $t =~ s/([^\x20-\x5b\x5d-\x7e])/sprintf("\\x%02x", ord $1)/ge; print $t' -- $x) (its text as perl renders it: each byte outside printable ASCII and each backslash written \xHH)"; done
   print -r -- "FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything under this directory or under h2/coq)"; exit 1
 fi
 print -r -- "ok no symbolic link: the build root, the ${#SRCLIST} sources and ${#DOCLIST} other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)"
@@ -3739,7 +3893,7 @@ if [[ $gmode == none ]]; then
 else
   # version 23, fix part (the design check of part 1, B R23D-4 LOW): git's view of the checkout's path (its physical path, which a
   # symbolic link to an ancestor named with a new-line made three lines of this log) is printed through pname, here and below
-  if [[ $gmode == checkout ]]; then pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the manifest is compared with $REV, HEAD of git's checkout here ($REPLY)"
+  if [[ $gmode == checkout ]]; then gtop; print -r -- "git: the manifest is compared with $REV, HEAD of git's checkout here ($REPLY)"
   else print -r -- "git: the manifest is compared with $REV, AI0C_REV in AI0C_GIT_DIR ($AI0C_GIT_DIR)"; fi
   mc=$(perl $tmpd/manifest.pl $tmpd/manifest.in $tmpd/w.rev/walk.z); rc=$?
   if (( rc != 0 )); then
@@ -3784,7 +3938,7 @@ treeat() {  # $1 = a walk's out.txt, $2 = a path
 }
 if gq $HA cat-file -e "$H2REV^{commit}" 2>/dev/null; then
   if [[ $gmode == given ]]; then print -r -- "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-  else pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the repository that sees $H2REV here is $REPLY (git rev-parse --show-toplevel)"; fi
+  else gtop; print -r -- "git: the repository that sees $H2REV here is $REPLY (git rev-parse --show-toplevel)"; fi
   tiewalk H2REV $H2REV $tmpd/w.h2 $tmpd/w.h2/x x:$PH/Syntax.v x:$PH/Values.v x:$PH/Interp.v -- $HA
   tiecross H2REV $H2REV $tmpd/w.h2 $PH/Syntax.v $PH/Values.v $PH/Interp.v -- $HA
   : > $tmpd/h2.git || exit 1
@@ -3821,7 +3975,7 @@ OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
 # from the file the tie wrote, the blob re-hashed in perl with every tree on its path (version 19's ran git show)
 if gq $HA cat-file -e "$OREV^{commit}" 2>/dev/null; then
   if [[ $gmode == given ]]; then print -r -- "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-  else pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the repository that sees $OREV here is $REPLY (git rev-parse --show-toplevel)"; fi
+  else gtop; print -r -- "git: the repository that sees $OREV here is $REPLY (git rev-parse --show-toplevel)"; fi
   tiewalk OREV $OREV $tmpd/w.or $tmpd/w.or/x x:scripts/tools/_oracle.py -- $HA
   tiecross OREV $OREV $tmpd/w.or scripts/tools/_oracle.py -- $HA
   tn=(${=tien[OREV]})
@@ -4250,7 +4404,12 @@ print -r -- "dout: LIMIT (NOTE section 6): pdfTeX's own outcome is its own decis
 # ~/.cache/lp-ai0c/v25/coq/grades/grades.tsv has it (grade_docs.py; claims/claims.py checks it); the KILL clause checks
 # R's state first; \advance's clause names the sum (its operand is read by scan_dimen, which tests it: review 24's
 # rb_25x60 rows halt at \@begin@tempboxa's \advance\totalheight\depth); a read site names both installations.
-print -r -- "dstuck: LIMIT (NOTE section 5, section 6): dstuck (AI0c.v section 3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span. AFTER THE CALL'S RETURN (version 24: engine statements and measured instances; no environment is classed by name, since what reads a box or a page is macro code, and which of it runs depends on the D1, D2 and D3 decisions, on where the material falls on the page and on its content). ENGINE: vpackage sums a vertical list's boxes and rules, kerns and glue with no test (pdftex.web l.21317, l.21309, l.21323-21324), and build_page sums the current page at l.28220 and l.28251 and tests for a too-full page only at a legal breakpoint (l.28254); past 2^31 sp R is Stuck at such a sum (toy/SumSites.v: bp0_stuck, vp0_stuck), so pdfTeX's own continuation is Stuck there, LTwinsHalt fails and the document has no PASS at each legality that admits that layout; from 2^30 sp to 2^31 sp (the band) no sum is Stuck and none raises anything (bp0_band, vp0_band), and the tests the derived table has for a value there are these (the list is the table's, rows S15, S19, S20, S21 and S23, not a proof that pdfTeX has no other): scan_dimen at Dimension too large for a dimension read with no coefficient (l.10425, l.10627-10632; with a coefficient n+f the fraction's product is computed first and with no test, R Stuck once f*v reaches about 2^30 sp, xn_over_d l.2444-2460, toy/XnProbe.v, and otherwise the error comes once n*v plus that product would pass 2^30-1 sp, l.10540, l.2406-2414), an e-TeX expression's sum or product at Arithmetic overflow (l.38965-38969; add_or_sub, l.39140-39147; the product, l.39177-39179), \\multiply on a register at Arithmetic overflow for any multiplier but 0 (l.32108-32110, l.2411, l.32029-32035; row eng_mul1_own: rc 1), ship_out at Huge page cannot be shipped out (l.15059-15062; pdf_ship_out, l.19152-19154); NOT EVERY READ TESTS: the sum \\advance stores (l.32081; its operand is read by scan_dimen, which tests it), \\divide by a number other than 0 (l.2419-2435), a glue's width taken from an internal dimension (scan_glue, l.10652-10660) and an integer taken from one (scan_int, l.10272-10273) pass a band value on with no error (rows eng_adv_own, eng_div1_own, eng_skipht_own, eng_vskipht_own, eng_ifnumht_own: rc 0); a D3 split packs its split-off part with no test of its natural size (vsplit, l.27742-27749), and no listed parameter moves D3; a halt at one of those tests, where R is not Stuck before it, is a halting outcome the own layout does not have, a KILL (a read whose fraction's product leaves R Stuck at xn_over_d is GRAY unless a KILL rests on other outcomes, not a KILL: version 25, review 24's R24VK-3); the 32 sites, derived from pdftex.web, with what pdfTeX tests at each and the step that makes R Stuck: ~/.cache/lp-ai0c/v24/coq/sumsites.tsv. ROWS OF THE KERNEL'S PAGE CODE: rows pg_figend_hs and pg_mpend_hs halt, rc 1, at latex.ltx l.21288 on the laptop, l.20841 on the oracle (this laptop's TeX Live 2026, LaTeX2e 2026-11-01; the pinned oracle's LaTeX2e 2026-06-01), where the kernel places a float or a marginal note on a band page; rows pg_ftn_all, pg_ftn_hs and pg_ftn_rs, a band page with a footnote, did not end in 90 s. INSTANCES (version 25): ~/.cache/lp-ai0c/v25/coq/instances/instances25_tl2026-laptop.tsv, 277 rows of a fixed battery, and the pinned oracle's cells of version 24's 234 rows (instances25_oracle.tsv): each row's measured cells and no grade, not a classification; a result is said of ROWS, by id, and of no environment and no shape: one text falls in two rows with its start position on the page alone differing (rows cw3_s480_hs and cw3_s480_rs: rc 1; rows cw3_s440_hs and cw3_s440_rs, the same text 40pt higher: rc 0), and a stand-in (hs: \\hsize=0pt alone; rs: \\rightskip=\\hsize alone) is a document, not the dictated run. GRADES (version 25): a grade at a legality is a DOCUMENT's, computed from all its rows by ~/.cache/lp-ai0c/v25/coq/grades/grade_docs.py (grades.tsv; AI0c.v section 8 (4) states its rule): a KILL needs a row the legality admits that halts with R not Stuck before the halt, and a document with no such row is not measured at that legality, never GRAY by inference; GRAY is not monotone in the legality. THE OWNER'S ITEM (6), a question not decided here: should a legal layout that makes a box or a page absurd after its call's return be no outcome, and from 2^31 sp, R's range, or from 2^30 sp, TeX's largest dimension, which would also decide the band's coefficient reads that leave R Stuck? Its reaches are a lower bound, measured so far and not closed; on this laptop 21 documents are a KILL at both legalities and 6 documents a KILL at LegalAll and not measured at LegalChosen (AI0c.v section 8 (4) and the owner's item (6) name each); document lt_100x22, a longtable of 100 rows with a wrapped cell of 22 words, 8 pages under its own layout, is a KILL at LegalAll and not measured at LegalChosen, so at the 2^31 sp threshold it is a KILL at LegalAll and only a 2^30 sp threshold would make it no outcome; documents cjk_1500 and xl_100x12, one page of CJK text in a minipage and an xltabular of 100 rows of 12 words, are a KILL at both legalities; documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12, a KILL at LegalAll and not measured at LegalChosen, weigh on the owner's item (1) too"
+# Version 25, fix part (the design check of parts 1 and 2, C R25D-3 and C R25D-7 (c) LOW): the line counts the battery's rows
+# (a rotated tabular and document fr_1100's hybrid chain added), says at which call a DecisionSplit's two outcomes part (one call
+# where two measured rows differ at one call; otherwise every hybrid run halting is assumed, [I]: AI0c.v section 8 (1c) and (4)),
+# and that a 2^30 sp
+# threshold would make lt_100x22's BAND HALT no outcome (part 2 wrote "it", the document).
+print -r -- "dstuck: LIMIT (NOTE section 5, section 6): dstuck (AI0c.v section 3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span. AFTER THE CALL'S RETURN (version 24: engine statements and measured instances; no environment is classed by name, since what reads a box or a page is macro code, and which of it runs depends on the D1, D2 and D3 decisions, on where the material falls on the page and on its content). ENGINE: vpackage sums a vertical list's boxes and rules, kerns and glue with no test (pdftex.web l.21317, l.21309, l.21323-21324), and build_page sums the current page at l.28220 and l.28251 and tests for a too-full page only at a legal breakpoint (l.28254); past 2^31 sp R is Stuck at such a sum (toy/SumSites.v: bp0_stuck, vp0_stuck), so pdfTeX's own continuation is Stuck there, LTwinsHalt fails and the document has no PASS at each legality that admits that layout; from 2^30 sp to 2^31 sp (the band) no sum is Stuck and none raises anything (bp0_band, vp0_band), and the tests the derived table has for a value there are these (the list is the table's, rows S15, S19, S20, S21 and S23, not a proof that pdfTeX has no other): scan_dimen at Dimension too large for a dimension read with no coefficient (l.10425, l.10627-10632; with a coefficient n+f the fraction's product is computed first and with no test, R Stuck once f*v reaches about 2^30 sp, xn_over_d l.2444-2460, toy/XnProbe.v, and otherwise the error comes once n*v plus that product would pass 2^30-1 sp, l.10540, l.2406-2414), an e-TeX expression's sum or product at Arithmetic overflow (l.38965-38969; add_or_sub, l.39140-39147; the product, l.39177-39179), \\multiply on a register at Arithmetic overflow for any multiplier but 0 (l.32108-32110, l.2411, l.32029-32035; row eng_mul1_own: rc 1), ship_out at Huge page cannot be shipped out (l.15059-15062; pdf_ship_out, l.19152-19154); NOT EVERY READ TESTS: the sum \\advance stores (l.32081; its operand is read by scan_dimen, which tests it), \\divide by a number other than 0 (l.2419-2435), a glue's width taken from an internal dimension (scan_glue, l.10652-10660) and an integer taken from one (scan_int, l.10272-10273) pass a band value on with no error (rows eng_adv_own, eng_div1_own, eng_skipht_own, eng_vskipht_own, eng_ifnumht_own: rc 0); a D3 split packs its split-off part with no test of its natural size (vsplit, l.27742-27749), and no listed parameter moves D3; a halt at one of those tests, where R is not Stuck before it, is a halting outcome the own layout does not have, a KILL (a read whose fraction's product leaves R Stuck at xn_over_d is GRAY unless a KILL rests on other outcomes, not a KILL: version 25, review 24's R24VK-3); the 32 sites, derived from pdftex.web, with what pdfTeX tests at each and the step that makes R Stuck: ~/.cache/lp-ai0c/v24/coq/sumsites.tsv. ROWS OF THE KERNEL'S PAGE CODE: rows pg_figend_hs and pg_mpend_hs halt, rc 1, at latex.ltx l.21288 on the laptop, l.20841 on the oracle (this laptop's TeX Live 2026, LaTeX2e 2026-11-01; the pinned oracle's LaTeX2e 2026-06-01), where the kernel places a float or a marginal note on a band page; rows pg_ftn_all, pg_ftn_hs and pg_ftn_rs, a band page with a footnote, did not end in 90 s. INSTANCES (version 25): ~/.cache/lp-ai0c/v25/coq/instances/instances25_tl2026-laptop.tsv, 292 rows of a fixed battery, and the pinned oracle's cells of version 24's 234 rows (instances25_oracle.tsv): each row's measured cells and no grade, not a classification; a result is said of ROWS, by id, and of no environment and no shape: one text falls in two rows with its start position on the page alone differing (rows cw3_s480_hs and cw3_s480_rs: rc 1; rows cw3_s440_hs and cw3_s440_rs, the same text 40pt higher: rc 0), and a stand-in (hs: \\hsize=0pt alone; rs: \\rightskip=\\hsize alone) is a document, not the dictated run. GRADES (version 25): a grade at a legality is a DOCUMENT's, computed from all its rows by ~/.cache/lp-ai0c/v25/coq/grades/grade_docs.py (grades.tsv; AI0c.v section 8 (4) states its rule): a KILL needs a row the legality admits that halts with R not Stuck before the halt, and its split lies at one call where that row and a row that compiles differ at one call (both measured: 7 documents) and otherwise only where every hybrid run between the layouts halts (assumed, not measured); a document with no such row is not measured at that legality, never GRAY by inference; GRAY is not monotone in the legality. THE OWNER'S ITEM (6), a question not decided here: should a legal layout that makes a box or a page absurd after its call's return be no outcome, and from 2^31 sp, R's range, or from 2^30 sp, TeX's largest dimension, which would also decide the band's coefficient reads that leave R Stuck? Its reaches are a lower bound, measured so far and not closed; on this laptop 22 documents are a KILL at both legalities and 6 documents a KILL at LegalAll and not measured at LegalChosen (AI0c.v section 8 (4) and the owner's item (6) name each); document lt_100x22, a longtable of 100 rows with a wrapped cell of 22 words, 8 pages under its own layout, is a KILL at LegalAll and not measured at LegalChosen, so at the 2^31 sp threshold it is a KILL at LegalAll and only a 2^30 sp threshold would make its band halt no outcome; documents cjk_1500 and xl_100x12, one page of CJK text in a minipage and an xltabular of 100 rows of 12 words, are a KILL at both legalities; documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12, a KILL at LegalAll and not measured at LegalChosen, weigh on the owner's item (1) too"
 # Version 19, part 3 (B R19D-1): every tree program before stage 1 has run (gen_loop_table.py, and gscan.py and
 # precision_check.py where pdftex.web is found); what they could change is checked now, before any source text is
 # read: every source and every fresh copy still has its printed sha256 and the manifest is unchanged, so stage 1's
@@ -5526,7 +5685,7 @@ print -r -- "ok the build wrote no file in this directory; the ${#SRCLIST} sourc
 # printed at the start (zstat record and sha256), and every PATH directory has the start's listing: a program that replaced
 # or deleted itself while the build ran, or a file added to a PATH directory, is refused here (review 21's selfdel)
 pinchk "at the end"
-print -r -- "pin: at the end every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, every directory of the start's PATH its start's listing (sha256 $snaps) and no csdp (by lookup and by listing), and PATH is still the one empty directory"
+print -r -- "pin: at the end every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, every one of the ${#pdl} directories on their paths its start's device and inode and no change time moved together with its parent's (K37), every directory of the start's PATH its start's listing (sha256 $snaps) and no csdp (by lookup and by listing), and PATH is still the one empty directory"
 if (( ${#exc} )); then print -r -- "ALL OK EXCEPT ${(j:; :)exc}"; else print -r -- "ALL OK"; fi
 } 2>&1 | {
   # THE FILTER (version 25, rule 1: the derivation at the group's start): the top-level zsh, one line at a time, one line late

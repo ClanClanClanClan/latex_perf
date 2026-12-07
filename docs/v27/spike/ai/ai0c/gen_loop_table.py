@@ -45,6 +45,10 @@ Version 23 (brief §0, rules 1 and 2; review 22, R22T-3, VCSDP-1): what this fil
 reaches build.sh's log through build.sh's escape filter, which writes every control byte as \\xHH, so no byte of the
 excerpt or of an argument reaches the log raw; and it runs with PATH one empty directory, /private/var/empty (it runs no
 program, and none could be found by name: build.sh's sandbox census, L19).
+Version 25 (brief section 0, rule 1; review 24, R24T-1): it prints with print() and write() of str values, and no value is
+ever a format (its formats are literals: the decoding-site list's row Y1, ~/.cache/lp-ai0c/v25/build/decode/decode.txt);
+build.sh's filter is now run by build.sh's own zsh, which renders every byte outside printable ASCII as \\xHH and checks
+every line before it prints it.
 """
 import sys
 

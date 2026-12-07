@@ -4,7 +4,11 @@
 # version 21, version 22 and version 23 blocks (their fix parts included: version 22's and version 23's fix parts, the design
 # checks of their parts 1 and 2) at the end of this header, with version 24's RULE 2 and RULE 3 paragraphs, which stand in
 # those blocks and beside the code they describe (version 24's part 2 and fix part changed no code: their two paragraphs
-# follow version 23's fix part's paragraph below); the earlier versions' blocks are their history.)
+# follow version 23's fix part's paragraph below), and version 25's RULE 1 paragraph (one filter, in the build's own zsh, for
+# every line of stage 2; the log checked byte by byte; the verdict printed only on exit 0: at stage 2's start, after the
+# re-execution), with its token check's printing rule (K35) and its section 1 items beside the code they change (K30's lookup
+# of csdp, K33's timers, root directory and access groups, the derivation's (b3) above psnap); the earlier versions' blocks
+# are their history.)
 # h2/coq's Syntax.v, Values.v and Interp.v, then audit it. No generated program (Prog*.v)
 # is needed: the statements take the program as a parameter.
 #   AI0c.v       the statements and the named protocol tests
@@ -242,7 +246,10 @@
 #     compares the printed sha256s: the printed programs ARE the reader's installation, and the reader compares the pin,
 #     trusted and tool lines with it (version 24, review 23's R23T-2: EACH LINE'S NAME AND PATH WITH ITS sha256, not the sha256
 #     alone: a wrapper named perl is printed with its own path and sha256, and a line whose sha256 is some other program's,
-#     cmp's line holding /usr/bin/true's, is not that program; the wrapper is a LIMIT, K31's row). perl's and python3's reports of the file they run from (version 20, fix part: the
+#     cmp's line holding /usr/bin/true's, is not that program; the wrapper is a LIMIT, K31's row; VERSION 25, RULE 1, review
+#     24's R24T-1 MEDIUM: those lines are printed VERBATIM, by print -r --, and through a filter that is the build's own zsh,
+#     not the pinned perl: version 24 printed them with echo, which decoded a backslash-n backslash-c in a PATH directory's
+#     name, and the installation's perl record stood in a wrapper's place, K35, K36). perl's and python3's reports of the file they run from (version 20, fix part: the
 #     design check's R20D-5) are BELTS, printed "(its own report)": a program that answers the check itself passes it
 #     (review 21's R21T-3, machowrap), and the defence against it is the printed path and sha256; a script's interpreter,
 #     its #! line, is printed with it (each program a Mach-O executable or a #! script whose interpreter is one: version 21,
@@ -278,7 +285,8 @@
 #     pin stage: K33), the controlling terminal, the session and the process group (a program that opens /dev/tty reads and
 #     writes outside the log; a signal sent to the group reaches every program), and descriptors 1 and 2, where the log goes;
 #     the file-creation mask, standard input, the descriptors above 2 and the working directory are SET, and the resource
-#     limits, the signals ignored and blocked and the nice value are PRINTED, not checked. An attack that
+#     limits, the signals ignored and blocked and the nice value are PRINTED, not checked; VERSION 25 (review 24's R24T-5):
+#     the interval timers and the root directory are TRUSTED, not checked, and the access groups PRINTED (K33). An attack that
 #     needs one of these capabilities is a question of this model, not a fault of the build.
 # What each check defeats (check: the adversary's capability it defeats [rows: ~/.cache/lp-ai0c/v21/build/plants/ for
 # version 21's, ~/.cache/lp-ai0c/v20/build/plants/ for version 20's, earlier versions' as NOTE.md §7 cites them]).
@@ -296,7 +304,10 @@
 # 22, fix part: ~/.cache/lp-ai0c/v22/fix/build/failsites22fix.py, part 1's with the checks of K26 and of the token check's
 # new refusals (its output, 0 differences: ~/.cache/lp-ai0c/v22/fix/build/failsites22fix.txt); version 23: ~/.cache/lp-ai0c/v23/
 # build/failsites23.py, the fix part's with rules 1-3's checks (K27-K30, K19's and K26's new refusals, K07's READS-BY-NAME ones;
-# its output, 0 differences: ~/.cache/lp-ai0c/v23/build/failsites23.txt):
+# its output, 0 differences: ~/.cache/lp-ai0c/v23/build/failsites23.txt); version 24: ~/.cache/lp-ai0c/v24/build/table/
+# failsites24.py (its output, 0 differences: ~/.cache/lp-ai0c/v24/build/table/failsites24.txt); version 25: ~/.cache/lp-ai0c/
+# v25/build/table/failsites25.py, version 24's with rule 1's and section 1's checks (K27's restated, K30's lookup, K35's and
+# K36's sites; its output, 0 differences: ~/.cache/lp-ai0c/v25/build/table/failsites25.txt):
 #   [K01] env -i (the build re-executes itself with PATH, AI0C_GIT_DIR, AI0C_REV and PDFTEX_WEB alone, version 21: no
 #     TMPDIR; zsh sets HOME from the password database): every environment variable, a program-steering one of any name
 #     included (PERL5OPT, PERL5LIB and PERLIO, read by every perl here, the walk's included; DYLD_INSERT_LIBRARIES; GIT_*;
@@ -424,8 +435,9 @@
 #     which must be readable from the file's text (K32); a function of this file must be that function wherever its name
 #     runs (defined once, at a line's start, outside every other function's body, and before every literal use of its name
 #     in the file's text: K32; a definition inside a compound command is read as unconditional, a LIMIT: as zsh parses
-#     the files, 14 of build.sh's are inside the escape filter's brace group, whose lines run in order, and none is inside
-#     an if, a loop, a case or another function); the token check also prints, per file, its command words, its functions,
+#     the files, 14 of build.sh's were inside the escape filter's brace group (version 24), and since version 25 all 30 are
+#     inside the brace group that holds stage 2 (the filter's left side), whose lines run in order, and none is inside an
+#     if, a loop, a case or another function [M: ~/.cache/lp-ai0c/v25/build/derive/fnnest.txt]); the token check also prints, per file, its command words, its functions,
 #     its EXIT trap and that list (the V, G, T and H lines), which build.sh compares by file (K32) [the 757 probes and this
 #     part's, re-run on this check: no HOLE, ~/.cache/lp-ai0c/v24/build/qc/all.v24.out; the pairs of files:
 #     ~/.cache/lp-ai0c/v24/build/qc/pairs/run.out];
@@ -571,8 +583,9 @@
 #     23, fix part, B R23D-5 LOW: cdpath and that home were checked and not listed) and this file's path refused before the first line is
 #     printed if it holds a byte outside 0x20-0x7e, and every pinned program's resolved file (a link's target) before its pin
 #     line [ctl, escal (the verifier's 120-column redraw, both elements and each alone): refused at the control byte, before
-#     any line, the sinks empty]; THE ESCAPE FILTER, a setting whose one FAIL site is the filter's own exit: every line after the
-#     pin lines passes through the pinned perl, which writes a control byte, 0x7f, a malformed UTF-8 byte, a C1, bidirectional
+#     any line, the sinks empty]; version 25 (rule 1): no line is printed before the filter any more, and the check stays, a
+#     belt, and what keeps a value's new-line from making a second line of the log; THE ESCAPE FILTER (versions 23 and 24;
+#     K36's row since version 25): every line after the pin lines passed through the pinned perl, which writes a control byte, 0x7f, a malformed UTF-8 byte, a C1, bidirectional
 #     or separator character and the backslash of a "\x" as \xHH [M: ~/.cache/lp-ai0c/v23/build/exp/filter/]; the print sites
 #     derived from this file, mutants/mutants.sh, the helpers and the reader, each before the filter on checked values or after
 #     it: ~/.cache/lp-ai0c/v23/build/prints/ (0 raw sites); version 23, fix part (the design check of part 1, B R23D-4 LOW: the
@@ -601,7 +614,12 @@
 #     the start's PATH, at the start, at the tool lines and at the end: micromega's csdpcert runs csdp wherever a search of PATH
 #     finds one (a belt under K28: no child sees the start's PATH) [xsos: refused at the pin stage, its csdp never run];
 #     version 24 (rule 3): and between those instants, by the directory's own change time, which an entry added and removed
-#     moves (K34) [r3's csdp: a csdp added and removed between the start and the tool lines, refused];
+#     moves (K34) [r3's csdp: a csdp added and removed between the start and the tool lines, refused]; version 25 (section
+#     1.2; review 24, R24T-3 LOW: a listing misses a csdp in a directory that may be searched and not read, mode 0311, and one
+#     named with U+017F, which APFS folds to s and zsh's :l does not; on f78e62c3 both passed, ALL OK, ~/.cache/lp-ai0c/v25/
+#     build/logs/F1combo.out): and none found by a lookup of the name csdp in each directory, the file system folding case
+#     and normalization as it does for coqc's own search [csdp0311, csdplongs: each refused at the pin stage, nothing run,
+#     ~/.cache/lp-ai0c/v25/build/rows/csdp0311/, rows/csdplongs/ (their plants: rows/csdp/)];
 #   [K31] (version 24, rule 2; review 23's verification, R23VT-1 LOW) THE HEADER PARSE: every pinned program's header parses as a
 #     Mach-O executable, read by zsh and /sbin/sha256 before any pinned program runs (a thin 64-bit file's magic and its
 #     filetype MH_EXECUTE; a universal file's slice count, each slice inside the file, each slice's thin magic and filetype),
@@ -642,7 +660,12 @@
 #     build/repro/vt3/; here the whole build runs with the mask set and the caller's 0277 printed, ALL OK EXCEPT the
 #     manifest's commit (none mode): ~/.cache/lp-ai0c/v24/build/rows/umask0277/; nofile: a caller's limit of 20 open files,
 #     printed, the whole build running (ALL OK EXCEPT, none mode); with 10, zsh cannot open build.sh and no line runs:
-#     ~/.cache/lp-ai0c/v24/build/rows/nofile/];
+#     ~/.cache/lp-ai0c/v24/build/rows/nofile/]; version 25 (section 1.4; review 24, R24T-5 LOW): the interval timers and the
+#     root directory, TRUSTED and not checked, and the access groups, in perl's report, join the inventory (the list above the
+#     pin stage): a caller's timer kills the top-level zsh, the log's only writer, so the log ends with no verdict line, and
+#     no line follows the build's exit [timer1, timer60: on f78e62c3 a 30 s timer gave its caller 142 after 155 lines and the
+#     orphaned group wrote on to ALL OK, ~/.cache/lp-ai0c/v25/build/logs/F4alarm30.out; here ~/.cache/lp-ai0c/v25/build/rows/
+#     timer60/, rows/timer1/];
 #   [K34] (version 24, rule 3; review 23, R23C-3 LOW) THE PATH LISTING'S COMPARED FIELDS, derived above psnap (which resolution
 #     or executed file each protects): each PATH element's device, inode, change time and link text; each entry's name,
 #     type and link text; the whole lstat of each entry bearing a pinned name and of each link on a pinned name's chain
@@ -652,7 +675,40 @@
 #     repoint, latename, csdp and swap, each refused at the tool lines; c3: the change time of an unrelated file and the
 #     times of an unrelated directory entry moved during the build, ALL OK (~/.cache/lp-ai0c/v24/build/rows/c3/), where
 #     fd886443 failed (~/.cache/lp-ai0c/v24/build/repro/c3/build.fd88.out)]; NOT compared, since no resolution and no
-#     executed file depends on it: another entry's device, inode, mode, link count, size and times;
+#     executed file depends on it: another entry's device, inode, mode, link count, size and times; version 25 (section
+#     1.3; review 24, R24T-4 LOW): a link entry whose target lies outside PATH changes the answer while no listed field
+#     moves (the derivation's (b3)): K23's fresh search at the tool lines and at the end refuses it, and between them no
+#     name is resolved by the start's PATH (K28) [link: the target made after the pin lines, refused at the tool lines,
+#     ~/.cache/lp-ai0c/v25/build/rows/link/build.out];
+#   [K35] (version 25, rule 1; review 24, R24T-1 MEDIUM) EVERY LINE WRITTEN BY A PRIMITIVE THAT WRITES ITS ARGUMENTS
+#     VERBATIM: the token check refuses, per file, an echo, a print without -r, with an option other than r, n and l or with
+#     no -- before its arguments, and every printf (rule 3, since version 22), and the parameter flag Q (read without -r is
+#     refused among the builtins' forms, K07): echo, print without -r, Q and read without -r decode backslash escapes or
+#     quoting inside a value (a PATH directory named with a literal backslash-n backslash-c cut a wrapper
+#     perl's pin, trusted and tool lines before its path and sha256 and printed the installation's perl record in their
+#     place, ALL OK on f78e62c3: ~/.cache/lp-ai0c/v25/build/logs/F1combo.out) [qcF: this token check on f78e62c3's
+#     build.sh and mutants.sh refuses 413 sites, among them build.sh l.1586 and l.1587, the pin lines' two echo commands,
+#     ~/.cache/lp-ai0c/v25/build/rows/qcF/qcF.out; echo: the judge's plant, the wrapper perl in a PATH directory named
+#     with backslash-n backslash-c, a LIMIT as machowrap is: ALL OK EXCEPT the manifest's commit (none mode), the wrapper's
+#     own path and sha256 in its pin and tool lines and its path in the trusted line, ~/.cache/lp-ai0c/v25/build/rows/echo/
+#     build.out]; the decoding-site list (every place a value could be
+#     decoded before the filter sees it, each closed or naming its rendering, 0 open): ~/.cache/lp-ai0c/v25/build/decode/
+#     decode.txt; the derived print sites, each with its primitive (0 raw, 0 decoding): ~/.cache/lp-ai0c/v25/build/prints/
+#     prints.txt;
+#   [K36] (version 25, rule 1; review 24, R24T-1 MEDIUM, R24VT-1 and R24T-5 LOW) THE FILTER AND THE LOG'S BYTE CHECK (the
+#     derivation at stage 2's start): every line of stage 2, line 1 (the env line) included, passes one filter run by the
+#     top-level zsh, which renders every byte outside printable ASCII but the new-line, and the backslash of a "\x", as
+#     \xHH, checks each rendered line before print -r writes it (the filter met bytes or lines it could not render), holds
+#     the last line, and prints the verdict only when the build exits 0 (the filter exited; the build's group exited and its
+#     last line is not its verdict); an earlier line that reads ALL OK is printed as not the build's verdict; FIDELITY:
+#     the filter's inverse gives back a printed value's bytes [fid: a PATH element holding every printable ASCII byte but
+#     the colon and every escape form echo, print and printf decode, ALL OK EXCEPT the manifest's commit (none mode), each
+#     line printing it decoding to its bytes,
+#     ~/.cache/lp-ai0c/v25/build/rows/fid/; esc: review 24's verifier's element named with a literal backslash-e[31m, no
+#     byte outside printable ASCII in the log, ALL OK EXCEPT the manifest's commit (none mode), ~/.cache/lp-ai0c/v25/build/
+#     rows/esc/; vt1: R24VT-1's PATH element
+#     rel\nALL OK\c, refused at the element check with the element printed as it is and no line reading ALL OK, rc 1,
+#     ~/.cache/lp-ai0c/v25/build/rows/vt1/; timer: K33's rows];
 # THE TIE (brief §1; review 19, R19T-1 MEDIUM). For REV (HEAD or AI0C_REV), H2REV and OREV, walk.pl (below) reads
 # every object on the path with `git cat-file <type> <id>`, its raw bytes, and re-hashes it: the SHA-1 of "<type>
 # <length>\0" and the bytes must be its id; it parses the commit's tree line and every tree's entries from those bytes
@@ -1091,7 +1147,7 @@
 # an external program before any `unset _`); the arithmetic assignment of a number through a value (t06, refused here for the
 # same reason only); a string another program runs as code; a file the script itself makes that a command runs. The log's rc
 # line says so.
-[[ -o rcs ]] && { echo "FAIL: zsh read its startup files (ZDOTDIR's .zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
+[[ -o rcs ]] && { print -r -- "FAIL: zsh read its startup files (ZDOTDIR's .zshenv, ~/.zshenv) before build.sh's first line: run it as ./build.sh or zsh -f ./build.sh"; exit 1; }
 # version 23 (rule 3, READS-BY-NAME; review 22's verification, R22V-1 LOW): zsh sets $_ to the last argument of the last command, an
 # external program's literal $ among them, and arithmetic reads _ by name wherever a value names it (u=_; (( z = u ))): unset, _
 # loses its special meaning and stays unset [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh], before the first program runs
@@ -1100,15 +1156,15 @@ unset _
 # from the environment [M: ~/.cache/lp-ai0c/v21/build/STATE.txt]; its elements must be absolute (the lookup inventory)
 # version 23 (rule 1): no FAIL line before the printable-ASCII check below prints a value it has not checked (an element is
 # named by its index)
-k=0; for e in "${module_path[@]}"; do (( ++k )); [[ $e == /* ]] || { echo "FAIL: module_path's element $k is not an absolute path: zsh would load its modules from a directory that depends on the current directory"; exit 1; }; done
+k=0; for e in "${module_path[@]}"; do (( ++k )); [[ $e == /* ]] || { print -r -- "FAIL: module_path's element $k is not an absolute path: zsh would load its modules from a directory that depends on the current directory"; exit 1; }; done
 (( ${+functions} && ${+aliases} && ${+galiases} && ${+saliases} )) \
-  || { echo "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
+  || { print -r -- "FAIL: zsh/parameter's tables of functions and aliases are not available"; exit 1; }
 [[ ${(j: :)${(ok)aliases}} == "run-help which-command" && ${aliases[run-help]} == man && ${aliases[which-command]} == whence && -z ${(k)functions}${(k)galiases}${(k)saliases} ]] \
-  || { echo "FAIL: a function or alias is defined before build.sh's first line (${#${(k)functions}} functions, ${#${(k)aliases}} aliases, zsh's two being run-help=man and which-command=whence, ${#${(k)galiases}} global and ${#${(k)saliases}} suffix aliases; version 23, rule 1: their names, which a startup file wrote, are not printed)"; exit 1; }
+  || { print -r -- "FAIL: a function or alias is defined before build.sh's first line (${#${(k)functions}} functions, ${#${(k)aliases}} aliases, zsh's two being run-help=man and which-command=whence, ${#${(k)galiases}} global and ${#${(k)saliases}} suffix aliases; version 23, rule 1: their names, which a startup file wrote, are not printed)"; exit 1; }
 (( ${+dis_builtins} && ${+dis_reswords} && ${+dis_aliases} && ${+dis_galiases} && ${+dis_saliases} && ${+dis_functions} && ${+dis_patchars} )) \
-  || { echo "FAIL: zsh/parameter's tables of disabled builtins, reserved words, aliases, functions and pattern characters are not available"; exit 1; }
+  || { print -r -- "FAIL: zsh/parameter's tables of disabled builtins, reserved words, aliases, functions and pattern characters are not available"; exit 1; }
 [[ -z ${(k)dis_builtins}${(k)dis_reswords}${(k)dis_aliases}${(k)dis_galiases}${(k)dis_saliases}${(k)dis_functions}${(j::)dis_patchars} ]] \
-  || { echo "FAIL: a builtin, reserved word, alias, function or pattern character is disabled before build.sh's first line (${#${(k)dis_builtins}} builtins, ${#${(k)dis_reswords}} reserved words, ${#dis_patchars} pattern characters; version 23, rule 1: not printed by name)"; exit 1; }
+  || { print -r -- "FAIL: a builtin, reserved word, alias, function or pattern character is disabled before build.sh's first line (${#${(k)dis_builtins}} builtins, ${#${(k)dis_reswords}} reserved words, ${#dis_patchars} pattern characters; version 23, rule 1: not printed by name)"; exit 1; }
 # Version 20 (brief §0.2): THE ENVIRONMENT IS A CLOSED LIST. Every program here reads variables of its own (perl
 # PERL5OPT, PERL5LIB and PERLIO, which would run planted code in every perl here, the tie's included; the dynamic
 # loader DYLD_INSERT_LIBRARIES; git GIT_*; coqc COQ* and OCAML*; and more), so the build re-executes itself once,
@@ -1133,20 +1189,140 @@ if [[ ${1:-} != --env-clean ]]; then
   [[ ${parameters[AI0C_REV]:-} == *export* ]] && ea+=("AI0C_REV=$AI0C_REV")
   [[ ${parameters[PDFTEX_WEB]:-} == *export* ]] && ea+=("PDFTEX_WEB=$PDFTEX_WEB")
   exec /usr/bin/env -i /bin/zsh -f ${0:a} --env-clean $ea
-  echo "FAIL: build.sh could not re-execute itself under /usr/bin/env -i"; exit 1
+  print -r -- "FAIL: build.sh could not re-execute itself under /usr/bin/env -i"; exit 1
 fi
+# VERSION 25, RULE 1 (brief sections 0.1 and 1.1; review 24: R24T-1 MEDIUM, R24VT-1 and R24T-5 LOW): ONE FILTER, IN THE BUILD'S
+# OWN ZSH, FOR EVERY LINE OF STAGE 2, AND THE LOG CHECKED BYTE BY BYTE. Version 24 printed the env, lookup and pin lines before
+# its filter, and printed with echo, which DECODES backslash escapes inside a value it prints: a PATH directory named with a
+# literal backslash-n backslash-c (printable ASCII, which K27 passed) cut the pin, trusted and tool lines of a wrapper perl run
+# from it before its own path and sha256, and the installation's perl record stood in that place, ALL OK (review 24's
+# ~/.cache/lp-ai0c/review24/calibrate/logs/echo.out; reproduced on f78e62c3: ~/.cache/lp-ai0c/v25/build/logs/F1combo.out);
+# a literal \e[31m in a PATH element reached line 1 as an ESC byte (review 24's verify/trust/logs/hide2.out), and a FAIL
+# line ended a failing log with an "ALL OK" line (R24VT-1: ~/.cache/lp-ai0c/v25/build/logs/F2vt1.out). Now:
+#   - EVERY LINE IS PRINTED BY A PRIMITIVE THAT WRITES ITS ARGUMENTS VERBATIM, print -r -- (no echo, no print without -r,
+#     no printf in this file or in mutants/mutants.sh; the token check refuses each, K35), and the helpers print a value
+#     only as a value, never as a format (the decoding-site list: ~/.cache/lp-ai0c/v25/build/decode/decode.txt);
+#   - EVERYTHING BELOW, TO THIS FILE'S LAST LINES, IS THE LEFT SIDE OF ONE PIPELINE whose right side is THE FILTER, a brace
+#     group that the top-level zsh runs in itself (zsh runs a pipeline's last element in the current shell [M:
+#     ~/.cache/lp-ai0c/v25/build/exp/zf/t1.zsh]). The filter reads each line and writes the backslash of every "\x" and
+#     every byte outside printable ASCII (0x20-0x7e) but the new-line as \xHH, one per byte, version 23's rendering, a
+#     byte's value read as its sha256 by /sbin/sha256 in the table BYTE (the token check allows zsh no byte-to-number
+#     operation: pmacho's comment, below); then it CHECKS the rendered line (a byte outside printable ASCII left in it, or a
+#     byte the table did not name: the line is not printed, a fixed text stands in its place, and it is counted); then it
+#     prints it with print -r, one line late: it holds the last line. The filter is the top-level zsh, TRUSTED, not the
+#     pinned perl: a wrapper perl (K31's LIMIT, printed with its own path and sha256) ran version 23's filter itself, and a
+#     filter that the pin lines pass through must not be a program those lines pin [I];
+#   - WHERE THE CHECK SEES EVERY BYTE (the derivation). From the pipeline's start the caller's descriptor 1, the log, is
+#     written by the top-level zsh alone: the group's descriptors 1 and 2 are the pipe (2>&1), every program runs inside the
+#     group, and the group closes every descriptor above 2 before any program runs (K33); the top-level zsh writes the
+#     filter's lines and, after the pipeline, the held line and fixed text. So the check, made on each line before print -r
+#     writes it, sees every byte the log receives from the build after its startup checks. Before the pipeline there are only
+#     the startup checks' refusals (the lines above, stage 1's and stage 2's: fixed text and integers, each printed by print
+#     -r -- and followed by exit 1; the derived print list: ~/.cache/lp-ai0c/v25/build/prints/prints.txt) and the top-level
+#     zsh's own diagnostics on the caller's descriptor 2 (none is expected: every command it runs is a builtin on values it
+#     set; a LIMIT). So THE LOG IS PRINTABLE ASCII AND NEW-LINES is now a checked property of every line after the startup
+#     checks, line 1 (the env line) included, not a property by construction;
+#   - FIDELITY. The rendering is injective: every "\x" in the log begins an escape \xHH, so the filter's inverse (each \xHH
+#     back to its byte) applied to a printed value gives back the value's bytes, for every value that holds no new-line (a
+#     new-line ends a line: lkctl refuses one in the values it checks, and pname writes a fixed text for a name holding one)
+#     [M: the fidelity row, a PATH element holding every printable ASCII byte but the colon and every escape form echo, print
+#     and printf decode: ~/.cache/lp-ai0c/v25/build/rows/fid/];
+#   - THE VERDICT. The group prints ALL OK (or ALL OK EXCEPT ...) as its last line, as before; the filter holds it, and the
+#     top-level zsh prints it only if the group exited 0, the filter exited 0 and rendered every line, and the held line is
+#     that verdict; otherwise it prints the held line (a verdict line as "not the build's verdict: ...") and a FAIL line, and
+#     exits with the group's status, or 1. An earlier line that reads ALL OK (a program's output, a line written after the
+#     verdict) is printed as "not the build's verdict (a line before its last): ...". So NO LINE OF THE LOG READS ALL OK, OR
+#     BEGINS "ALL OK EXCEPT ", UNLESS THE BUILD EXITS 0 (R24VT-1);
+#   - NO LINE FOLLOWS THE BUILD'S EXIT. The top-level zsh writes its last line before it exits, and it is the log's only
+#     writer: if it is killed (an inherited interval timer: K33, TRUSTED), the log ends there, and the group, still running,
+#     writes into a pipe no process reads, which raises SIGPIPE in the writer (the group's zsh, or a program it runs, dies)
+#     and writes nothing to the log; its temporary directory stays (the EXIT trap does not run on a signal's death) [M:
+#     ~/.cache/lp-ai0c/v25/build/rows/timer60/: the group gone 14 s after its caller's 142, no line added; rows/timer1/]
+#     (version 24 ran the filter
+#     as a program the group's pipeline started: an orphaned group's filter wrote ALL OK after the caller had its status,
+#     R24T-5).
+# The tables the filter reads, BYTE and HEX, are defined here, above the group; pmacho's comment, below, says how BYTE was made
+typeset -A BYTE
+BYTE=(
+      6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d 0 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a 1 dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986 2 084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5 3
+      e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71 4 e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743db 5 67586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf6 6 ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879 7
+      beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a 8 2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9 9 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b 10 e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6 11
+      ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977 12 9d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4 13 4d7b3ef7300acf70c892d8327db8272f54434adbc61a4e130a563cb59a0d0f47 14 dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8 15
+      c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3 16 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a 17 f299791cddd3d6664f6670842812ef6053eb6501bd6282a476bbbf3ee91e750c 18 ab897fbdedfa502b2d839b6a56100887dccdc507555c282e59589e06300a62e2 19
+      83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d879 20 2f0fd1e89b8de1d57292742ec380ea47066e307ad645f5bc3adad8a06ff58608 21 7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba 22 8f11b05da785e43e713d03774c6bd3405d99cd3024af334ffd68db663aa37034 23
+      452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f 24 68aa2e2ee5dff96e3355e6c7ee373e3d6a4e17f75f9518d843709c0c9bc3e3d4 25 58f7b0780592032e4d8602a3e8690fb2c701b2e1dd546e703445aabd6469734d 26 77adfc95029e73b173f60e556f915b0cd8850848111358b1c370fb7c154e61fd 27
+      bd4fc42a21f1f860a1030e6eba23d53ecab71bd19297ab6c074381d4ecee0018 28 1f18d650d205d71d934c3646ff5fac1c096ba52eba4cf758b865364f4167d3cd 29 9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a 30 ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e 31
+      36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068 32 bb7208bc9b5d7c04f1236a82a0093a5e33f40423d5ba8d4266f7092c3ba43b62 33 8a331fdde7032f33a71e1b2e257d80166e348e00fcb17914f48bdb57a1c63007 34 334359b90efed75da5f0ada1d5e6b256f4a6bd0aee7eb39c0f90182a021ffc8b 35
+      09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b 36 bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec 37 951dcee3a7a4f3aac67ec76a2ce4469cc76df650f134bf2572bf60a65c982338 38 265fda17a34611b1533d8a281ff680dc5791b0ce0a11c25b35e11c8e75685509 39
+      32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9 40 ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee 41 684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1 42 a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b 43
+      d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7 44 3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112 45 cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8 46 8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1 47
+      5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 48 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b 49 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 50 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce 51
+      4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a 52 ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d 53 e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683 54 7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451 55
+      2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3 56 19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7 57 e7ac0786668e0ff0f02b62bd04f45ff636fd82db63b1104601c975dc005f3a67 58 41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4 59
+      dabd3aff769f07eb2965401eb029974ebba3407afd02b26ddb564ea5f8efae72 60 380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3 61 62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221 62 8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1 63
+      c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae 64 559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd 65 df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c 66 6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d 67
+      3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43 68 a9f51566bd6705f7ea6ad54bb9deb449f795582d6529a0e22207b8981233ec58 69 f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9 70 333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3 71
+      44bd7ae60f478fae1061e11a7739f4b94d1daf917982d33b6fc8a01a63f89c21 72 a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c 73 6da43b944e494e885e69af021f93c6d9331c78aa228084711429160a5bbd15b5 74 86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177 75
+      72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa 76 08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1 77 8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b 78 c4694f2e93d5c4e7d51f9c5deb75e6cc8be5e1114178c6a45b6fc2c566a0aa8c 79
+      5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2 80 4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260 81 8c2574892063f995fdf756bce07f46c1a5193e54cd52837ed91e32008ccf41ac 82 8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643 83
+      e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3 84 a25513c7e0f6eaa80a3337ee18081b9e2ed09e00af8531c8f7bb2542764027e7 85 de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc 86 fcb5f40df9be6bae66c1d77a6c15968866a9e6cbd7314ca432b019d17392f6f4 87
+      4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015 88 18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552 89 bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83 90 245843abef9e72e7efac30138a994bf6301e7e1d7d7042a33d42e863d2638811 91
+      a9253dc8529dd214e5f22397888e78d3390daa47593e26f68c18f97fd7a3876b 92 cfae0d4248f7142f7b17f826cd7a519280e312577690e957830d23dcf35a3fff 93 74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb 94 d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde 95
+      8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3 96 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 97 3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d 98 2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6 99
+      18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4 100 3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea 101 252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111 102 cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29 103
+      aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123 104 de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7 105 189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7 106 8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a 107
+      acac86c0e609ca906f632b0e2dacccb2b77d22b0621f20ebece1a4835b93f6f0 108 62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a 109 1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9 110 65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2 111
+      148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940 112 8e35c2cd3bf6641bdb0e2050b76932cbb2e6034a0ddacc1d9bea82a6ba57f7cf 113 454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1 114 043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89 115
+      e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8 116 0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6 117 4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080 118 50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326 119
+      2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 120 a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa 121 594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06 122 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96 123
+      cbe5cfdf7c2118a9c3d78ef1d684f3afa089201352886449a06a6511cfef74a7 124 d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2 125 7ace431cb61584cb9b8dc7ec08cf38ac0a2d649660be86d349fb43108b542fa4 126 620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731 127
+      76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71 128 591b7cc95037822dec5a4d593a2e2e8b19c07ddd2570e5699003d17f14c440a6 129 a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce 130 5ee0dd4d4840229fab4a86438efbcaf1b9571af94f5ace5acc94de19e98ea9ab 131
+      aaa8e61e7faf37dd77cc5f907b38146741994b27d5b1978679af68b43f55e7c5 132 c00e7f889cfc9216ec818bf2e1682fc6af0d89939c91776669478caf27c9727c 133 3cbdaf66b3dd2b174788a2f17f938b52dda93a2a97440cead19332cbfacba7c8 134 4bfa260a661d68110a7a0a45264d2d43af9727de925cc2e09fb687b3651efe9d 135
+      4f362f9093bb8e7012f466224ff1237c0746d8c8f660b16699f5036ccba9c64a 136 e9b0c031f0493d3fd6b0b668260c79e7efe734bfd4b4115f9d82bc3be609c294 137 2d3193691934124461809fb9bc7e671215099fc7d961bfbe31943d40d477c890 138 3ebe1b59762a1c8020c1efe3747dd07f0e30617ed60b4e6a5bee16b6ea421dd0 139
+      9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648 140 075198bfe61765d35f990debe90959d438a943ceeb9d39440e7db5455d449086 141 949f94d858ef6ad1333164d796a0d777fd82f9155ece7d6fad68c0b992f0e7af 142 5e37305c587caf07e99a08e1efd0749fd3bbbb855752e4d568ac2dbfc2025464 143
+      9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd 144 7da59d0dfbe21f43e842e8afb43e12a6445bbac07c2fc26984c71d0de3f99c9c 145 956062137518b270d730d4753000896de17c100a42f9e24f5acee2faa75d5fdd 146 d16bd22f7196c0a70f4b12aa0b290c4c4acecd5d6ba350ecc8447fbdf4c3819b 147
+      67c872d4912c71f15d2d6134ddf1d33d46f4bab2b56fe787522e7e4c9b58657d 148 5bad0d1132ac152cf657be8918ae163578448d56d40def9a590fe3dcab0c339b 149 84873854dba02cf6a765a6277a311301b2656a7f770851828fe792ecef9092e3 150 2a0ab732b4e9d85ef7dc25303b64ab527c25a4d77815ebb579f396ec6caccad3 151
+      79bec7ff3e69d1b470eb8684f2005a867a7980222474cbc1afd26a9a4f206d4a 152 fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558 153 0605d1534eb8995fe8fc7dcf1fac025ea5e26fc26d6b1fc2c79aa0f04159ef41 154 8d36bbb3d6fbf24f38ba020d9ceeef5d4562f5f26629f66b076ff395c438695e 155
+      6e3faf1e27d45fca70234ae8f6f0a734622cff8a6ea824b7f60d3ffafa2a4654 156 9d277175737fb50041e75f641acf94d10df9b9721db8fffe874ab57f8ffb062e 157 35af2d15ebde4d67b29569ec19749e813c76f02286afc5a2a9871c2bfbdaab32 158 1f184f101c67d585ba00d24cfde36863f747fbab9e84af7760ec771e9b36ca51 159
+      c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0 160 8a8950f7623663222542c9469c73be3c4c81bbdf019e2c577590a61f2ce9a157 161 0a43b22d89fa2499be5c7704c9bf273260b0ca9588e4cd1897cd80f9c96cd97a 162 6d90fbacc073ee0b4c43f3a3291cecda33764f6d66d14224ad60f471f2c8334b 163
+      88aa3e3b1f22c616b1817981215e7d1e75fa32b22233ebb8477f64600a5ace1f 164 6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32 165 fe1dcd3abfcd6b1655a026e60a05d03a7f71e4b6070f36e6c7e9c4b6f3d3bf1b 166 2dbf9365a0b09d85bbd6176d8b2332aa5ae97bef652712473bc69165e74b22ed 167
+      74e1ade320c66075468e17cfab33f41e8e0eaca45edb6dd7b086c49a358d2a69 168 9e8e8c37a53bac77a653d590b783b2508e8ed2fed040a278bf4f4703bbd5d82d 169 bceef655b5a034911f1c3718ce056531b45ef03b4c7b1f15629e867294011a7d 170 087d80f7f182dd44f184aa86ca34488853ebcc04f0c60d5294919a466b463831 171
+      ee6bb86b44339392bae631c8f61dd8f009243c635adab33c0b20923a2794bf22 172 22adaf058a2cb668b15cb4c1f30e7cc720bbe38c146544169db35fbf630389c4 173 19753a9b7681b36104c1f79dfc8a6a1eccc088b8c7d2903a446d81694d2fb3a9 174 5a6e7a4754af8e7f47fc9493040d853e7b01e39d537cb1dd353c93b7ae58eb3d 175
+      f4f97c88c409dcf3789b5b518da3f7d266c488066e97a606e38a150779880735 176 149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d 177 9be3799f24592e94e1f7991e5f312648a509ce2fb1edbafa50a66b65c916539a 178 65f15821061635e6807f06701bf0a12d8e89dcff88df5968bd0822c9dbb52f1c 179
+      27952171c7fcdf0ddc765ab4f4e1c537cb29e5e533d57b3456257ee785c81711 180 892f60b39450a0e770f00a836761c8e964fd74671ae2cc51cff36cde4f914c12 181 ca41841c5c98e34f4a3ae83d9220940395301a9616f69d6672b04ea322f28eb0 182 4d6a8e90039fc9782a1bbbd3cced923633e38eb83cf857d2e795e9ea13ef7d4d 183
+      d3bb0d59e354ea843e790801303a46e880219996c6850ddd4c85a83e08c41d92 184 04d6c0c946716aac894fc1653383543a91faab601302cf011607c82f06304651 185 281c93990bac2c69cf372c9a3b66c406c86cca826d6407b68e644da22eef8186 186 cbecda1c7d37d4c0aa5466243bb4a0018c31bf06d74fa7338290dd3068db4fed 187
+      26e5bfe4b0686167e3e4e0aac40cbae03515171d375f91ea563c9c044e9c5cc7 188 68325720aabd7c82f30f554b313d0570c95accbb7dc4b5aae11204c08ffe732b 189 478508483cbb05defd7dcdac355dadf06282a6f2e14342cccba99e840202f943 190 b12dc850a3b0a3b79fc2255e175241ce20489fe45df93ff35c42c6c348df4fbf 191
+      e4ff5e7d7a7f08e9800a3e25cb774533cb20040df30b6ba10f956f9acd0eb3f7 192 d1bbd73bb09190bfb883056771e22e997541ed20079793bf33975fe1654581c3 193 c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b 194 ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e 195
+      d1211001882d2ce16a8553e449b6c8b7f71e61836efc2e416143808f20e721e7 196 5a0ec31daa84fa27666da56af259b9351086bba0b9ab4aa6007e3e6fb1866b47 197 49994461d6b46390f014c8c5275a8591ef8764760afe2739cee23f6fbe285778 198 3340883aad3038dd993b3c94d2d32c3b20e07859969aca411f7f93ab8847c746 199
+      7c5bd2d144fdde498406edcb9fe60ce65b0dfa5f2dd7a7617f505e3d46d68bdb 200 4fb733bedb74fec8d65bedf056b935189a289e928b3302bec38a281814de523a 201 13598656f10fa962b75f6c4587a61a067c14c1ef7dc9ca3703da76bae4c1beb1 202 383e5d7d58caa41ce723cf16af471b38f6ee9065c032d07fa6bef1678cb72f1d 203
+      1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6 204 9a7b7b3a5d50781b4f4768cd7ce223168f6b449b78ad6ac594db5788c3b805d1 205 c337ded6f56c07205fb7b391654d7d463c9e0c726869523ae6024c9bec878878 206 7a4a4b50f5121ed5310ece45a7eeb7af5545af63ee2ae52add4f37788f075b1d 207
+      d4b0c0a4a8cc6c257aed34d16d39dd3c2d3539ed67fd4badd40aef16c1591715 208 b5c9a5f48292e3fbc1b4b3cd495d76cf68697ad02baf09c1740d37250f776599 209 85f97e04d754c81dac21f0ce857adc81170d08c6cfef7cf90edbbabf39d9671a 210 28969cdfa74a12c82f3bad960b0b000aca2ac329deea5c2328ebc6f2ba9802c1 211
+      528a84ce6b18eb7d0e54be01379122a76dfdca14c97f02e0424aabf0220d9f51 212 cdce9374e0fecee1655cbc7207b0ed392201941f084c4b5672e917a99c7b2b26 213 0a2c6ea0370d1d49c411a6e2396695fcd4eab03d96e9e7a8a3ec1ec312d9ab38 214 414a21e525a759e3ffeb22556be6348a92d5a13e40b61a0805f36f18c2909513 215
+      af193a8cdcd0e3fb39e71147e59efa5cad40763d2611f5beff34a274f514362f 216 19152ddfba193b5b09fcb80d1bba5248f36027c06e81670db5a7146fb654d4ec 217 5d5c7d20a3aab9c158f23304df4bec3bd9d56c517db3caeaa519d4d05624d7a0 218 b7d25296e7bc6a6bf66da09b1c5ed273d99e3a9fc6d43e46ccb8b358fa13d4e9 219
+      fb95aa98d6e6c5827a57ec17b978d647fcc01d98c357b7e64989af57339e9ac3 220 2795044ce0f83f718bc79c5f2add1e52521978df91ce9b7f82c9097191d33602 221 7941cb07924fdc7b710e11d98d82850e89566e1c3cb980517ffe4b430f86dfd5 222 2ea970ff63aec5d7a014ca6447ec743d3ba37450b85ebdcbb582b089b0194fa2 223
+      7d8c5da7fd418379048e430b33dc8ffcda739e44326b8a5d647dc0ad81ed2157 224 f031efa58744e97a34555ca98621d4e8a52ceb5f20b891d5c44ccae0daaaa644 225 30a5bfa58e128af9e5a4955725d8ad26d4d574a537b58b7dc6d357acad578572 226 457e4854863e7efaa03266ad781822ecce69df31a511786118c10771a87e69f2 227
+      5e1effe9b7bab73dce628ccd9f0cbbb16c1e6efc6c4f311e59992a467bc119fd 228 ab61ba11a38b007ff98baa3ab20e2a584e15269fd428db3c857e2a2d568b5725 229 0a3aaee7ccfb1a64f6d7bcd46657c27cb1f4569ae9e7c03445bd6c6fd013109b 230 d0752b60adb148ca0b3b4d2591874e2dabd346373e731c27463d65b449cc234c 231
+      e6f207509afa3908da116ce61a7576954248d9fe64a3c652b493cca57ce36e2e 232 de2e331d891ae267a7009cb45b4e8830f170e0c937288ea2731a1941c7a53b0d 233 3ad4e44a4306fb62b2df0ab7069c67b9a0f8c8eff9f1cba8e7f851199df720c9 234 f8d20e598df20877e4d826246fc31ffb4615cbc059aec9ec8e5b28951d844a3f 235
+      45f83d17e10b34fca01eb8f4454dac34a777d9404a464e732cf4abf2c0da94c4 236 f3df1f9c358ae8eceb8fce7c00614288d113ad55315f4ebb909774a7daadfc84 237 94455e3ed9f716bea425ef99b51fae47128769a1a0cd04244221e4e14631ab83 238 4d4d75d742863ab9656f3d5f76dff8589c3922e95a24ea6812157ffe4aaa3b6b 239
+      fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef 240 d4f09e5c5af99a24c7e304ca7997d26cb00901697de08a49be0d46ab5839b614 241 966c7c47125c74575a9a1153b799faf55be33a04e3d9f98760a3eeac377103df 242 782e02029374527bd2a5fe7b9545df6c2911078e337a62573970b178d93db481 243
+      2017ff3461395672aa0aa4f64894fd2f95a4b120e2690e8951656d79adc2eed2 244 27abdeddfe8503496adeb623466caa47da5f63abd2bc6fa19f6cfcb73ecfed70 245 b0b2988b6bbe724bacda5e9e524736de0bc7dae41c46b4213c50e1d35d4e5f13 246 50868f20258bbc9cce0da2719e8654c108733dd2f663b8737c574ec0ead93eb3 247
+      e596a8e5c49dd20a79bd0c1a7dd190a674507d1129785746fcc1c5e64cd8416c 248 d52022534fa2dba3bb8a45809c425f42a5dd8786ef8d206fcff19c1fd66725b4 249 aa7225e7d5b0a2552bbb58880b3ec00c286995b801a7aeb69281e76a8b4908de 250 04b8d34e20e604cadb04b9db8f6778c35f45a2d2a3335ea517dafe8c9cd9b06e 251
+      98722e2ebed8ed3d3652e11e4181f0dccc1ce7d192d8f1db370af8ec4a4e174a 252 3e151409ace91cb3394fecd59e92b5dc42c0aad29993a1858f2f70a0866a539b 253 aa687b58b0e73e2e383f8c500d75b591e188efe0168b3ffbcd3771caaa6dd4c7 254 a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89 255)
+MHX=26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece
+HEX=(0 1 2 3 4 5 6 7 8 9 a b c d e f)
+{
 shift
 ka=0
 for a in "$@"; do
   (( ++ka )); k=${a%%=*}
   [[ $a == *=* ]] && (( ${ekeep[(Ie)$k]} )) \
-    || { echo "FAIL: build.sh --env-clean takes NAME=VALUE arguments for ${ekeep[*]} alone, and its argument $ka is not one (version 23: not printed): run build.sh without --env-clean"; exit 1; }
+    || { print -r -- "FAIL: build.sh --env-clean takes NAME=VALUE arguments for ${ekeep[*]} alone, and its argument $ka is not one (version 23: not printed): run build.sh without --env-clean"; exit 1; }
   export "$a"
 done
 eown=(HOME LOGNAME OLDPWD PWD SHLVL)
 enow=(${(k)parameters[(R)*export*]}); ebad=(${enow:|ekeep}); ebad=(${ebad:|eown})
 ebn="${(o)ebad[*]}"; [[ $ebn == *[^A-Za-z0-9_\ ]* ]] && ebn="their names not printed: version 23, rule 1"
-(( ${#ebad} == 0 )) || { echo "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own ($ebn): run build.sh without --env-clean"; exit 1; }
+(( ${#ebad} == 0 )) || { print -r -- "FAIL: the environment holds ${#ebad} variables besides ${ekeep[*]} and zsh's own ($ebn): run build.sh without --env-clean"; exit 1; }
 # VERSION 24, RULE 2 (brief section 0.2; review 23's verification, R23VT-3 LOW): THE INHERITED PROCESS STATE. env -i closes the
 # environment and nothing else: a process also inherits, across fork and execve (execve(2); zshbuiltins(1): umask, ulimit, exec,
 # trap), its file-creation mask, its resource limits, its working directory, its open file descriptors, its signal mask and
@@ -1174,7 +1350,21 @@ ebn="${(o)ebad[*]}"; [[ $ebn == *[^A-Za-z0-9_\ ]* ]] && ebn="their names not pri
 #     no relative lookup element);
 #   - the controlling terminal, the session and the process group: TRUSTED, NOT CHECKED (the threat model above): a program
 #     that opens /dev/tty reads and writes outside the log, and a signal sent to the group reaches every program; nothing here
-#     sets or prints them.
+#     sets or prints them;
+#   - VERSION 25 (section 1.4; review 24, R24T-5 LOW: macOS execve(2) lists among the inherited attributes the interval
+#     timers, the root directory and the access groups, which version 24's list did not name), each:
+#     - the INTERVAL TIMERS (ITIMER_REAL, ITIMER_VIRTUAL, ITIMER_PROF): TRUSTED, NOT CHECKED. A timer survives execve, so the
+#       caller's reaches the re-executed zsh; zsh has no builtin that reads or clears one, a child does not inherit it (fork
+#       clears the timers), and no pinned perl runs in the re-execution's chain (/usr/bin/env -i execs /bin/zsh) whose
+#       setitimer could clear it, so none is cleared. One that fires kills the top-level zsh (SIGALRM, SIGVTALRM or SIGPROF:
+#       its caller sees 142, 154 or 155), which is the log's only writer (the filter's derivation, at stage 2's start): the
+#       log ends there with no verdict line, and the group, orphaned, writes into a pipe no process reads [M: on f78e62c3 a
+#       timer of 30 s gave its caller 142 after 155 lines and the orphaned group went on to 227 lines and ALL OK,
+#       ~/.cache/lp-ai0c/v25/build/logs/F4alarm30.out; here ~/.cache/lp-ai0c/v25/build/rows/timer60/, rows/timer1/];
+#     - the ROOT DIRECTORY (chroot): TRUSTED, NOT CHECKED (only the superuser sets it; every path here would name a file under
+#       it);
+#     - the ACCESS GROUPS (the real and effective group ids and the supplementary groups): PRINTED, in perl's report (the
+#       trusted line), not set (they decide which files the build may read and write, as the mask does which it makes).
 um0=$(umask)
 umask 022
 exec < /dev/null
@@ -1182,11 +1372,13 @@ nfd=(); for e in /dev/fd/*(N); do fd=${e:t}; [[ $fd == <3-> ]] && { exec {fd}>&-
 liml=(); for l in ${(f)"$(ulimit -a)"}; do x=(${=l}); liml+=("${x[*]}"); done
 lim="${(j:; :)liml}"
 [[ -n $um0 && $um0 != *[^0-7]* && -n $lim && $lim != *[^\ -~]* ]] \
-  || { echo "FAIL: zsh's umask or ulimit -a printed nothing, or a byte this build does not expect (an octal number; printable ASCII): the trusted line prints the caller's file-creation mask and the resource limits (version 24, rule 2)"; exit 1; }
+  || { print -r -- "FAIL: zsh's umask or ulimit -a printed nothing, or a byte this build does not expect (an octal number; printable ASCII): the trusted line prints the caller's file-creation mask and the resource limits (version 24, rule 2)"; exit 1; }
 # VERSION 23, RULE 1 (brief §0.1; review 22, R22T-3 LOW: a PATH element holding ESC[63D printed the planted perl's pin, trusted and
 # tool lines so that a terminal showed /opt/local/bin/perl, ALL OK; reproduced on 324534c2 in ~/.cache/lp-ai0c/v23/build/plants/ctl/):
-# NO ADVERSARY-CONTROLLED BYTE REACHES THE LOG RAW. Before the first line is printed, every value a line before the escape filter
-# (below) prints, or that names a file those lines print, must be PRINTABLE ASCII (0x20-0x7e): every PATH, fpath and module_path
+# NO ADVERSARY-CONTROLLED BYTE REACHES THE LOG RAW (version 25, rule 1: since every line of stage 2 now passes the filter, the
+# derivation at stage 2's start, this check is a belt, and what keeps a value's new-line from making a second line of the
+# log). Before the first line is printed, every value a line before the escape filter (version 23's) printed, or that names a
+# file those lines print, must be PRINTABLE ASCII (0x20-0x7e): every PATH, fpath and module_path
 # element, AI0C_GIT_DIR, AI0C_REV, PDFTEX_WEB, HOME, PWD, USERNAME and this file's path (the build directory). A byte below 0x20
 # or 0x7f moves a terminal's cursor or erases (ESC, CR, BS) and a new-line makes a second line; the brief's rule is those bytes, and
 # this check is wider, every byte outside 0x20-0x7e, since a non-ASCII one can reorder what a terminal shows (U+202E RIGHT-TO-LEFT
@@ -1198,7 +1390,7 @@ lkctl() {  # $1 = what is checked, then its values: each must be printable ASCII
   local w=$1 e k=0; shift
   for e in "$@"; do
     (( ++k ))
-    [[ $e == *[^\ -~]* ]] && { echo "FAIL: $w (value $k of $#) holds a byte that is not printable ASCII (a byte below 0x20, 0x7f, or a non-ASCII byte: a terminal moves its cursor, erases, starts a line or reorders text there): refused before the first line is printed, which would print it (version 23, rule 1)"; exit 1; }
+    [[ $e == *[^\ -~]* ]] && { print -r -- "FAIL: $w (value $k of $#) holds a byte that is not printable ASCII (a byte below 0x20, 0x7f, or a non-ASCII byte: a terminal moves its cursor, erases, starts a line or reorders text there): refused before the first line is printed, which would print it (version 23, rule 1)"; exit 1; }
   done
 }
 pname() {  # $1 = a name from a listing (a copy's file, a PATH directory's entry): REPLY = the name, or a fixed text if it holds a byte
@@ -1222,7 +1414,7 @@ lkctl "HOME" "$HOME"; lkctl "PWD" "$PWD"; lkctl "USERNAME" "$USERNAME"; lkctl "b
 lkabs() {  # $1 = the lookup's name, then its elements: every one must begin with /
   local w=$1 e; shift
   for e in "$@"; do
-    [[ $e == /* ]] || { echo "FAIL: $w holds the element '$e', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that depends on it): every element of a lookup path must begin with /"; exit 1; }
+    [[ $e == /* ]] || { print -r -- "FAIL: $w holds the element '$e', not an absolute path (an empty element and . are the current directory, and any other relative element names a directory that depends on it): every element of a lookup path must begin with /"; exit 1; }
   done
 }
 lkabs "PATH" "${path[@]}"; lkabs "fpath" "${fpath[@]}"; lkabs "module_path" "${module_path[@]}"
@@ -1230,12 +1422,12 @@ cdp0=("${cdpath[@]}"); cdpath=()
 # version 21, fix part (the design check's R21D-8 LOW): PDFTEX_WEB, the one variable env -i keeps that names a file, is a
 # lookup too (L16): set, it must be an absolute path (the file's path and kind are printed where stage 0 reads it)
 [[ -z ${PDFTEX_WEB:-} || $PDFTEX_WEB == /* ]] \
-  || { echo "FAIL: PDFTEX_WEB is '$PDFTEX_WEB', not an absolute path (a relative path names a file that depends on the current directory)"; exit 1; }
+  || { print -r -- "FAIL: PDFTEX_WEB is '$PDFTEX_WEB', not an absolute path (a relative path names a file that depends on the current directory)"; exit 1; }
 # Version 22 (brief §0 rule 1; review 21, R21T-1 MEDIUM): HOME is checked by zsh itself. ~USERNAME, zsh's tilde expansion
 # of the name zsh sets from the real user id, asks the password database (getpwnam) for that user's home; version 21 asked
 # perl here (`hpw=$(perl ...)`), the first PATH program the build ran, before any program was printed and before the
 # switch's bin/ was prepended (review 21's selfdel: a planted perl that unlinked itself on that first call)
-[[ -n $hpw && $HOME == $hpw && $HOME == /* ]] || { echo "FAIL: HOME is $HOME, not the password database's home $hpw (zsh's tilde expansion of USERNAME; an absolute path)"; exit 1; }
+[[ -n $hpw && $HOME == $hpw && $HOME == /* ]] || { print -r -- "FAIL: HOME is $HOME, not the password database's home $hpw (zsh's tilde expansion of USERNAME; an absolute path)"; exit 1; }
 set -u
 cd ${0:a:h}
 here=$PWD
@@ -1307,9 +1499,9 @@ sha256() {  # $1 = a file, or - for stdin
 }
 # Version 20 (brief §2): the TRUSTED items, each printed with its absolute path and its version (the threat model,
 # above); the tool line below the token check names every other program PATH finds for a command word here
-echo "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}}: PATH=$PATH; HOME=$HOME, the password database's"
+print -r -- "env: the build runs under /usr/bin/env -i with exactly ${(j: :)${(@o)enow}}: PATH=$PATH; HOME=$HOME, the password database's"
 zml=(); for k in ${(ok)modules}; do [[ ${modules[$k]} == loaded ]] && zml+=($k); done   # sorted by name
-echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version 21: an empty, \".\" or relative element is refused before any PATH program runs); fpath (${fpath[*]}) and module_path (${module_path[*]}) absolute, zsh's loaded modules ${zml[*]}; cdpath emptied (it was (${cdp0[*]}))"
+print -r -- "lookup: PATH's ${#path} elements are absolute paths (the env line; version 21: an empty, \".\" or relative element is refused before any PATH program runs); fpath (${fpath[*]}) and module_path (${module_path[*]}) absolute, zsh's loaded modules ${zml[*]}; cdpath emptied (it was (${cdp0[*]}))"
 # VERSION 22, RULE 1 (brief §0.1, §1.1; review 21: R21T-1 MEDIUM, R21T-2, R21T-3 LOW): PRINT BEFORE RUN, RUN WHAT WAS
 # PRINTED, REFUSE ANY CHANGE BY THE END. Version 21 printed each program from a lookup made AFTER the build had run it: its
 # first PATH program ran before any line was printed, so a planted perl in an absolute PATH directory that unlinked itself on
@@ -1365,8 +1557,8 @@ echo "lookup: PATH's ${#path} elements are absolute paths (the env line; version
 #     Homebrew's git; version 22, fix part: Apple's /usr/bin/git is a launcher, refused, K26),
 #     and the OS's programs of the sealed system volume cannot be hard-linked from another volume (ln /usr/bin/awk into this
 #     user's home: Operation not permitted [M]). Every pin line prints the link count.
-zmodload -F zsh/stat b:zstat || { echo "FAIL: zsh could not load zsh/stat's zstat from module_path (${module_path[*]})"; exit 1; }
-zmodload -F zsh/mapfile p:mapfile || { echo "FAIL: zsh could not load zsh/mapfile's mapfile from module_path (${module_path[*]})"; exit 1; }
+zmodload -F zsh/stat b:zstat || { print -r -- "FAIL: zsh could not load zsh/stat's zstat from module_path (${module_path[*]})"; exit 1; }
+zmodload -F zsh/mapfile p:mapfile || { print -r -- "FAIL: zsh could not load zsh/mapfile's mapfile from module_path (${module_path[*]})"; exit 1; }
 # version 23 (rule 2; review 22's verification, VCSDP-1 LOW): ps is no longer run (it was the one setuid pinned file, whose exec any
 # Seatbelt sandbox denies, and zsh then ran a later PATH match: ~/.cache/lp-ai0c/review22/verify/csdp/psfb/, reproduced on 324534c2
 # in ~/.cache/lp-ai0c/v23/build/plants/psfb/), so it is not pinned; the trusted line names /bin/zsh, which the re-exec runs by its
@@ -1411,73 +1603,8 @@ pstat() {  # $1 = a path: REPLY = "<device> <inode> <mode> <links> <uid> <gid> <
 # code: rule 3), so a byte's value is read as the sha256 of that one byte, by /sbin/sha256, looked up in the table BYTE, the
 # 256 one-byte strings' sha256s (written by ~/.cache/lp-ai0c/v24/build/derive/bytetable.py, whose check mode compares this
 # file's table with them), and MHX is the sha256 of MH_EXECUTE's four bytes
-typeset -A BYTE
-BYTE=(
-      6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d 0 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a 1 dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986 2 084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5 3
-      e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71 4 e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743db 5 67586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf6 6 ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879 7
-      beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a 8 2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9 9 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b 10 e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6 11
-      ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977 12 9d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4 13 4d7b3ef7300acf70c892d8327db8272f54434adbc61a4e130a563cb59a0d0f47 14 dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8 15
-      c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3 16 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a 17 f299791cddd3d6664f6670842812ef6053eb6501bd6282a476bbbf3ee91e750c 18 ab897fbdedfa502b2d839b6a56100887dccdc507555c282e59589e06300a62e2 19
-      83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d879 20 2f0fd1e89b8de1d57292742ec380ea47066e307ad645f5bc3adad8a06ff58608 21 7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba 22 8f11b05da785e43e713d03774c6bd3405d99cd3024af334ffd68db663aa37034 23
-      452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f 24 68aa2e2ee5dff96e3355e6c7ee373e3d6a4e17f75f9518d843709c0c9bc3e3d4 25 58f7b0780592032e4d8602a3e8690fb2c701b2e1dd546e703445aabd6469734d 26 77adfc95029e73b173f60e556f915b0cd8850848111358b1c370fb7c154e61fd 27
-      bd4fc42a21f1f860a1030e6eba23d53ecab71bd19297ab6c074381d4ecee0018 28 1f18d650d205d71d934c3646ff5fac1c096ba52eba4cf758b865364f4167d3cd 29 9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a 30 ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e 31
-      36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068 32 bb7208bc9b5d7c04f1236a82a0093a5e33f40423d5ba8d4266f7092c3ba43b62 33 8a331fdde7032f33a71e1b2e257d80166e348e00fcb17914f48bdb57a1c63007 34 334359b90efed75da5f0ada1d5e6b256f4a6bd0aee7eb39c0f90182a021ffc8b 35
-      09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b 36 bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec 37 951dcee3a7a4f3aac67ec76a2ce4469cc76df650f134bf2572bf60a65c982338 38 265fda17a34611b1533d8a281ff680dc5791b0ce0a11c25b35e11c8e75685509 39
-      32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9 40 ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee 41 684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1 42 a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b 43
-      d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7 44 3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112 45 cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8 46 8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1 47
-      5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 48 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b 49 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 50 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce 51
-      4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a 52 ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d 53 e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683 54 7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451 55
-      2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3 56 19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7 57 e7ac0786668e0ff0f02b62bd04f45ff636fd82db63b1104601c975dc005f3a67 58 41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4 59
-      dabd3aff769f07eb2965401eb029974ebba3407afd02b26ddb564ea5f8efae72 60 380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3 61 62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221 62 8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1 63
-      c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae 64 559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd 65 df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c 66 6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d 67
-      3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43 68 a9f51566bd6705f7ea6ad54bb9deb449f795582d6529a0e22207b8981233ec58 69 f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9 70 333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3 71
-      44bd7ae60f478fae1061e11a7739f4b94d1daf917982d33b6fc8a01a63f89c21 72 a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c 73 6da43b944e494e885e69af021f93c6d9331c78aa228084711429160a5bbd15b5 74 86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177 75
-      72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa 76 08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1 77 8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b 78 c4694f2e93d5c4e7d51f9c5deb75e6cc8be5e1114178c6a45b6fc2c566a0aa8c 79
-      5c62e091b8c0565f1bafad0dad5934276143ae2ccef7a5381e8ada5b1a8d26d2 80 4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260 81 8c2574892063f995fdf756bce07f46c1a5193e54cd52837ed91e32008ccf41ac 82 8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643 83
-      e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3 84 a25513c7e0f6eaa80a3337ee18081b9e2ed09e00af8531c8f7bb2542764027e7 85 de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc 86 fcb5f40df9be6bae66c1d77a6c15968866a9e6cbd7314ca432b019d17392f6f4 87
-      4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015 88 18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552 89 bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83 90 245843abef9e72e7efac30138a994bf6301e7e1d7d7042a33d42e863d2638811 91
-      a9253dc8529dd214e5f22397888e78d3390daa47593e26f68c18f97fd7a3876b 92 cfae0d4248f7142f7b17f826cd7a519280e312577690e957830d23dcf35a3fff 93 74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb 94 d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde 95
-      8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3 96 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 97 3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d 98 2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6 99
-      18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4 100 3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea 101 252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111 102 cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29 103
-      aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123 104 de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7 105 189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7 106 8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a 107
-      acac86c0e609ca906f632b0e2dacccb2b77d22b0621f20ebece1a4835b93f6f0 108 62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a 109 1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9 110 65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2 111
-      148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940 112 8e35c2cd3bf6641bdb0e2050b76932cbb2e6034a0ddacc1d9bea82a6ba57f7cf 113 454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1 114 043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89 115
-      e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8 116 0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6 117 4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080 118 50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326 119
-      2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 120 a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa 121 594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06 122 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96 123
-      cbe5cfdf7c2118a9c3d78ef1d684f3afa089201352886449a06a6511cfef74a7 124 d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2 125 7ace431cb61584cb9b8dc7ec08cf38ac0a2d649660be86d349fb43108b542fa4 126 620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731 127
-      76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71 128 591b7cc95037822dec5a4d593a2e2e8b19c07ddd2570e5699003d17f14c440a6 129 a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce 130 5ee0dd4d4840229fab4a86438efbcaf1b9571af94f5ace5acc94de19e98ea9ab 131
-      aaa8e61e7faf37dd77cc5f907b38146741994b27d5b1978679af68b43f55e7c5 132 c00e7f889cfc9216ec818bf2e1682fc6af0d89939c91776669478caf27c9727c 133 3cbdaf66b3dd2b174788a2f17f938b52dda93a2a97440cead19332cbfacba7c8 134 4bfa260a661d68110a7a0a45264d2d43af9727de925cc2e09fb687b3651efe9d 135
-      4f362f9093bb8e7012f466224ff1237c0746d8c8f660b16699f5036ccba9c64a 136 e9b0c031f0493d3fd6b0b668260c79e7efe734bfd4b4115f9d82bc3be609c294 137 2d3193691934124461809fb9bc7e671215099fc7d961bfbe31943d40d477c890 138 3ebe1b59762a1c8020c1efe3747dd07f0e30617ed60b4e6a5bee16b6ea421dd0 139
-      9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648 140 075198bfe61765d35f990debe90959d438a943ceeb9d39440e7db5455d449086 141 949f94d858ef6ad1333164d796a0d777fd82f9155ece7d6fad68c0b992f0e7af 142 5e37305c587caf07e99a08e1efd0749fd3bbbb855752e4d568ac2dbfc2025464 143
-      9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd 144 7da59d0dfbe21f43e842e8afb43e12a6445bbac07c2fc26984c71d0de3f99c9c 145 956062137518b270d730d4753000896de17c100a42f9e24f5acee2faa75d5fdd 146 d16bd22f7196c0a70f4b12aa0b290c4c4acecd5d6ba350ecc8447fbdf4c3819b 147
-      67c872d4912c71f15d2d6134ddf1d33d46f4bab2b56fe787522e7e4c9b58657d 148 5bad0d1132ac152cf657be8918ae163578448d56d40def9a590fe3dcab0c339b 149 84873854dba02cf6a765a6277a311301b2656a7f770851828fe792ecef9092e3 150 2a0ab732b4e9d85ef7dc25303b64ab527c25a4d77815ebb579f396ec6caccad3 151
-      79bec7ff3e69d1b470eb8684f2005a867a7980222474cbc1afd26a9a4f206d4a 152 fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558 153 0605d1534eb8995fe8fc7dcf1fac025ea5e26fc26d6b1fc2c79aa0f04159ef41 154 8d36bbb3d6fbf24f38ba020d9ceeef5d4562f5f26629f66b076ff395c438695e 155
-      6e3faf1e27d45fca70234ae8f6f0a734622cff8a6ea824b7f60d3ffafa2a4654 156 9d277175737fb50041e75f641acf94d10df9b9721db8fffe874ab57f8ffb062e 157 35af2d15ebde4d67b29569ec19749e813c76f02286afc5a2a9871c2bfbdaab32 158 1f184f101c67d585ba00d24cfde36863f747fbab9e84af7760ec771e9b36ca51 159
-      c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0 160 8a8950f7623663222542c9469c73be3c4c81bbdf019e2c577590a61f2ce9a157 161 0a43b22d89fa2499be5c7704c9bf273260b0ca9588e4cd1897cd80f9c96cd97a 162 6d90fbacc073ee0b4c43f3a3291cecda33764f6d66d14224ad60f471f2c8334b 163
-      88aa3e3b1f22c616b1817981215e7d1e75fa32b22233ebb8477f64600a5ace1f 164 6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32 165 fe1dcd3abfcd6b1655a026e60a05d03a7f71e4b6070f36e6c7e9c4b6f3d3bf1b 166 2dbf9365a0b09d85bbd6176d8b2332aa5ae97bef652712473bc69165e74b22ed 167
-      74e1ade320c66075468e17cfab33f41e8e0eaca45edb6dd7b086c49a358d2a69 168 9e8e8c37a53bac77a653d590b783b2508e8ed2fed040a278bf4f4703bbd5d82d 169 bceef655b5a034911f1c3718ce056531b45ef03b4c7b1f15629e867294011a7d 170 087d80f7f182dd44f184aa86ca34488853ebcc04f0c60d5294919a466b463831 171
-      ee6bb86b44339392bae631c8f61dd8f009243c635adab33c0b20923a2794bf22 172 22adaf058a2cb668b15cb4c1f30e7cc720bbe38c146544169db35fbf630389c4 173 19753a9b7681b36104c1f79dfc8a6a1eccc088b8c7d2903a446d81694d2fb3a9 174 5a6e7a4754af8e7f47fc9493040d853e7b01e39d537cb1dd353c93b7ae58eb3d 175
-      f4f97c88c409dcf3789b5b518da3f7d266c488066e97a606e38a150779880735 176 149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d 177 9be3799f24592e94e1f7991e5f312648a509ce2fb1edbafa50a66b65c916539a 178 65f15821061635e6807f06701bf0a12d8e89dcff88df5968bd0822c9dbb52f1c 179
-      27952171c7fcdf0ddc765ab4f4e1c537cb29e5e533d57b3456257ee785c81711 180 892f60b39450a0e770f00a836761c8e964fd74671ae2cc51cff36cde4f914c12 181 ca41841c5c98e34f4a3ae83d9220940395301a9616f69d6672b04ea322f28eb0 182 4d6a8e90039fc9782a1bbbd3cced923633e38eb83cf857d2e795e9ea13ef7d4d 183
-      d3bb0d59e354ea843e790801303a46e880219996c6850ddd4c85a83e08c41d92 184 04d6c0c946716aac894fc1653383543a91faab601302cf011607c82f06304651 185 281c93990bac2c69cf372c9a3b66c406c86cca826d6407b68e644da22eef8186 186 cbecda1c7d37d4c0aa5466243bb4a0018c31bf06d74fa7338290dd3068db4fed 187
-      26e5bfe4b0686167e3e4e0aac40cbae03515171d375f91ea563c9c044e9c5cc7 188 68325720aabd7c82f30f554b313d0570c95accbb7dc4b5aae11204c08ffe732b 189 478508483cbb05defd7dcdac355dadf06282a6f2e14342cccba99e840202f943 190 b12dc850a3b0a3b79fc2255e175241ce20489fe45df93ff35c42c6c348df4fbf 191
-      e4ff5e7d7a7f08e9800a3e25cb774533cb20040df30b6ba10f956f9acd0eb3f7 192 d1bbd73bb09190bfb883056771e22e997541ed20079793bf33975fe1654581c3 193 c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b 194 ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e 195
-      d1211001882d2ce16a8553e449b6c8b7f71e61836efc2e416143808f20e721e7 196 5a0ec31daa84fa27666da56af259b9351086bba0b9ab4aa6007e3e6fb1866b47 197 49994461d6b46390f014c8c5275a8591ef8764760afe2739cee23f6fbe285778 198 3340883aad3038dd993b3c94d2d32c3b20e07859969aca411f7f93ab8847c746 199
-      7c5bd2d144fdde498406edcb9fe60ce65b0dfa5f2dd7a7617f505e3d46d68bdb 200 4fb733bedb74fec8d65bedf056b935189a289e928b3302bec38a281814de523a 201 13598656f10fa962b75f6c4587a61a067c14c1ef7dc9ca3703da76bae4c1beb1 202 383e5d7d58caa41ce723cf16af471b38f6ee9065c032d07fa6bef1678cb72f1d 203
-      1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6 204 9a7b7b3a5d50781b4f4768cd7ce223168f6b449b78ad6ac594db5788c3b805d1 205 c337ded6f56c07205fb7b391654d7d463c9e0c726869523ae6024c9bec878878 206 7a4a4b50f5121ed5310ece45a7eeb7af5545af63ee2ae52add4f37788f075b1d 207
-      d4b0c0a4a8cc6c257aed34d16d39dd3c2d3539ed67fd4badd40aef16c1591715 208 b5c9a5f48292e3fbc1b4b3cd495d76cf68697ad02baf09c1740d37250f776599 209 85f97e04d754c81dac21f0ce857adc81170d08c6cfef7cf90edbbabf39d9671a 210 28969cdfa74a12c82f3bad960b0b000aca2ac329deea5c2328ebc6f2ba9802c1 211
-      528a84ce6b18eb7d0e54be01379122a76dfdca14c97f02e0424aabf0220d9f51 212 cdce9374e0fecee1655cbc7207b0ed392201941f084c4b5672e917a99c7b2b26 213 0a2c6ea0370d1d49c411a6e2396695fcd4eab03d96e9e7a8a3ec1ec312d9ab38 214 414a21e525a759e3ffeb22556be6348a92d5a13e40b61a0805f36f18c2909513 215
-      af193a8cdcd0e3fb39e71147e59efa5cad40763d2611f5beff34a274f514362f 216 19152ddfba193b5b09fcb80d1bba5248f36027c06e81670db5a7146fb654d4ec 217 5d5c7d20a3aab9c158f23304df4bec3bd9d56c517db3caeaa519d4d05624d7a0 218 b7d25296e7bc6a6bf66da09b1c5ed273d99e3a9fc6d43e46ccb8b358fa13d4e9 219
-      fb95aa98d6e6c5827a57ec17b978d647fcc01d98c357b7e64989af57339e9ac3 220 2795044ce0f83f718bc79c5f2add1e52521978df91ce9b7f82c9097191d33602 221 7941cb07924fdc7b710e11d98d82850e89566e1c3cb980517ffe4b430f86dfd5 222 2ea970ff63aec5d7a014ca6447ec743d3ba37450b85ebdcbb582b089b0194fa2 223
-      7d8c5da7fd418379048e430b33dc8ffcda739e44326b8a5d647dc0ad81ed2157 224 f031efa58744e97a34555ca98621d4e8a52ceb5f20b891d5c44ccae0daaaa644 225 30a5bfa58e128af9e5a4955725d8ad26d4d574a537b58b7dc6d357acad578572 226 457e4854863e7efaa03266ad781822ecce69df31a511786118c10771a87e69f2 227
-      5e1effe9b7bab73dce628ccd9f0cbbb16c1e6efc6c4f311e59992a467bc119fd 228 ab61ba11a38b007ff98baa3ab20e2a584e15269fd428db3c857e2a2d568b5725 229 0a3aaee7ccfb1a64f6d7bcd46657c27cb1f4569ae9e7c03445bd6c6fd013109b 230 d0752b60adb148ca0b3b4d2591874e2dabd346373e731c27463d65b449cc234c 231
-      e6f207509afa3908da116ce61a7576954248d9fe64a3c652b493cca57ce36e2e 232 de2e331d891ae267a7009cb45b4e8830f170e0c937288ea2731a1941c7a53b0d 233 3ad4e44a4306fb62b2df0ab7069c67b9a0f8c8eff9f1cba8e7f851199df720c9 234 f8d20e598df20877e4d826246fc31ffb4615cbc059aec9ec8e5b28951d844a3f 235
-      45f83d17e10b34fca01eb8f4454dac34a777d9404a464e732cf4abf2c0da94c4 236 f3df1f9c358ae8eceb8fce7c00614288d113ad55315f4ebb909774a7daadfc84 237 94455e3ed9f716bea425ef99b51fae47128769a1a0cd04244221e4e14631ab83 238 4d4d75d742863ab9656f3d5f76dff8589c3922e95a24ea6812157ffe4aaa3b6b 239
-      fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef 240 d4f09e5c5af99a24c7e304ca7997d26cb00901697de08a49be0d46ab5839b614 241 966c7c47125c74575a9a1153b799faf55be33a04e3d9f98760a3eeac377103df 242 782e02029374527bd2a5fe7b9545df6c2911078e337a62573970b178d93db481 243
-      2017ff3461395672aa0aa4f64894fd2f95a4b120e2690e8951656d79adc2eed2 244 27abdeddfe8503496adeb623466caa47da5f63abd2bc6fa19f6cfcb73ecfed70 245 b0b2988b6bbe724bacda5e9e524736de0bc7dae41c46b4213c50e1d35d4e5f13 246 50868f20258bbc9cce0da2719e8654c108733dd2f663b8737c574ec0ead93eb3 247
-      e596a8e5c49dd20a79bd0c1a7dd190a674507d1129785746fcc1c5e64cd8416c 248 d52022534fa2dba3bb8a45809c425f42a5dd8786ef8d206fcff19c1fd66725b4 249 aa7225e7d5b0a2552bbb58880b3ec00c286995b801a7aeb69281e76a8b4908de 250 04b8d34e20e604cadb04b9db8f6778c35f45a2d2a3335ea517dafe8c9cd9b06e 251
-      98722e2ebed8ed3d3652e11e4181f0dccc1ce7d192d8f1db370af8ec4a4e174a 252 3e151409ace91cb3394fecd59e92b5dc42c0aad29993a1858f2f70a0866a539b 253 aa687b58b0e73e2e383f8c500d75b591e188efe0168b3ffbcd3771caaa6dd4c7 254 a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89 255)
-MHX=26b25d457597a7b0463f9620f666dd10aa2c4373a505967c7c8d70922a2d6ece
+# (the table BYTE and MHX are defined above the group, where the filter, run by the top-level zsh, reads BYTE too:
+# version 25, rule 1)
 pbyte() {  # $1 = one byte: REPLY = its value (0-255), by /sbin/sha256 and the BYTE table; 1 if it cannot
   local hs
   hs=$(print -rn -- $1 | /sbin/sha256 -q 2>/dev/null)
@@ -1542,49 +1669,49 @@ pinf=()   # every file pinned: PINX and the resolved files of PINW
 pinone() {  # $1 = a file's absolute path, links resolved: its record, sha256 and kind, or FAIL
   local f=$1 k m
   lkctl "a pinned program's resolved file (a link's target)" "$f"   # version 23, rule 1: before its pin line prints it
-  [[ $f == /* && -f $f ]] || { echo "FAIL: $f is not a file's absolute path"; exit 1; }
+  [[ $f == /* && -f $f ]] || { print -r -- "FAIL: $f is not a file's absolute path"; exit 1; }
   (( ${pinf[(Ie)$f]} )) && return 0
-  pstat $f || { echo "FAIL: zstat could not read $f"; exit 1; }; pinst[$f]=$REPLY
-  psha $f || { echo "FAIL: /sbin/sha256 could not hash $f"; exit 1; }; pinsh[$f]=$REPLY
+  pstat $f || { print -r -- "FAIL: zstat could not read $f"; exit 1; }; pinst[$f]=$REPLY
+  psha $f || { print -r -- "FAIL: /sbin/sha256 could not hash $f"; exit 1; }; pinsh[$f]=$REPLY
   pmacho $f ${${(s: :)pinst[$f]}[7]}; m=$?; k=$REPLY
-  (( m == 2 )) && { echo "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
-  (( m == 0 )) || { echo "FAIL: $f does not parse as a Mach-O executable ($k): zsh and perl run with /bin/sh, a program no line here prints, a file the kernel refuses with ENOEXEC, one that holds neither a Mach-O header of filetype MH_EXECUTE nor a #! line, four magic bytes and then text among them (version 24, rule 2)"; exit 1; }
-  [[ ${mapfile[$f]} == *"/usr/lib/libxcselect.dylib"* ]] && { echo "FAIL: $f is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary directory's xcrun_db) or its developer directory names, which no pin line prints (Apple's /usr/bin/git and /usr/bin/python3 are such shims): put an installation's own program first on PATH"; exit 1; }
+  (( m == 2 )) && { print -r -- "FAIL: $f is a #! script, a launcher: it runs its interpreter and runs programs by name from its own text (a version manager's shim chooses its program from files of the current directory and its parents), which no pin line prints; every pinned program must be a Mach-O executable"; exit 1; }
+  (( m == 0 )) || { print -r -- "FAIL: $f does not parse as a Mach-O executable ($k): zsh and perl run with /bin/sh, a program no line here prints, a file the kernel refuses with ENOEXEC, one that holds neither a Mach-O header of filetype MH_EXECUTE nor a #! line, four magic bytes and then text among them (version 24, rule 2)"; exit 1; }
+  [[ ${mapfile[$f]} == *"/usr/lib/libxcselect.dylib"* ]] && { print -r -- "FAIL: $f is a launcher: its bytes name /usr/lib/libxcselect.dylib, xcrun's library, so it runs the program xcrun's cache (the per-user temporary directory's xcrun_db) or its developer directory names, which no pin line prints (Apple's /usr/bin/git and /usr/bin/python3 are such shims): put an installation's own program first on PATH"; exit 1; }
   # version 23 (review 22, R22T-4 LOW): a Python framework stub is a launcher too, a Mach-O file that runs the Python.app it names
   # (its bytes hold __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python: the python.org and Homebrew framework builds' bin/
   # python3; conda's python3.13 holds the first only, and is the interpreter itself [M: ~/.cache/lp-ai0c/v23/build/STATE.txt])
-  [[ ${mapfile[$f]} == *__PYVENV_LAUNCHER__* && ${mapfile[$f]} == *Python.app/Contents/MacOS/Python* ]] && { echo "FAIL: $f is a launcher: a Python framework stub (its bytes name __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python), which runs the interpreter inside Python.app, a file no pin line prints: put the interpreter itself first on PATH"; exit 1; }
+  [[ ${mapfile[$f]} == *__PYVENV_LAUNCHER__* && ${mapfile[$f]} == *Python.app/Contents/MacOS/Python* ]] && { print -r -- "FAIL: $f is a launcher: a Python framework stub (its bytes name __PYVENV_LAUNCHER__ and Python.app/Contents/MacOS/Python), which runs the interpreter inside Python.app, a file no pin line prints: put the interpreter itself first on PATH"; exit 1; }
   # version 23 (rule 2; VCSDP-1): no pinned file is setuid or setgid (mode 04000 or 02000): a Seatbelt sandbox denies the exec of
   # such a file (forbidden-exec-sugid), and a failed exec must find no other program (PATH is one empty directory after the pin lines)
   m=${${(s: :)pinst[$f]}[3]}
-  [[ ${m[-4]} == [2-7] ]] && { echo "FAIL: $f is setuid or setgid (mode $m): a sandbox around the build denies its exec, and no pinned program may be one whose exec the OS refuses by default"; exit 1; }
+  [[ ${m[-4]} == [2-7] ]] && { print -r -- "FAIL: $f is setuid or setgid (mode $m): a sandbox around the build denies its exec, and no pinned program may be one whose exec the OS refuses by default"; exit 1; }
   pinkd[$f]="its header parsed as a Mach-O executable: $k; no #! line, no xcrun library and no Python framework stub among its bytes (K26's three launcher marks)"
   pinf+=($f)
 }
 for x in $PINX; do pinone $x; done
 for w in $PINW; do
-  pfind $w || { echo "FAIL: PATH finds no $w (a fresh search of its elements)"; exit 1; }
+  pfind $w || { print -r -- "FAIL: PATH finds no $w (a fresh search of its elements)"; exit 1; }
   pinp[$w]=$REPLY
-  [[ $(whence -p -- $w) == ${pinp[$w]} ]] || { echo "FAIL: zsh's search (whence -p) finds $(whence -p -- $w) for $w, a fresh search of PATH ${pinp[$w]}"; exit 1; }
+  [[ $(whence -p -- $w) == ${pinp[$w]} ]] || { print -r -- "FAIL: zsh's search (whence -p) finds $(whence -p -- $w) for $w, a fresh search of PATH ${pinp[$w]}"; exit 1; }
   pinr[$w]=${pinp[$w]:A}
   pinone ${pinr[$w]}
 done
 # the installation's directory, where a program locates files from the directory it is run from (the header): coqc's and
 # coqchk's the switch's bin/, by device and inode; python3's the bin/ under the prefix its own bytes hold (checked below, by
 # the pinned perl, before any python3 runs)
-pstat $HOME/.opam/l0-testing/bin || { echo "FAIL: the switch's bin/ cannot be read"; exit 1; }
+pstat $HOME/.opam/l0-testing/bin || { print -r -- "FAIL: the switch's bin/ cannot be read"; exit 1; }
 x=(${=REPLY}); swd="${x[1]} ${x[2]}"
 for w in "coqc" "coqchk"; do
-  [[ ${pinp[$w]} == $HOME/.opam/l0-testing/bin/$w ]] || { echo "FAIL: PATH's $w is ${pinp[$w]}, not the opam switch's $HOME/.opam/l0-testing/bin/$w"; exit 1; }
+  [[ ${pinp[$w]} == $HOME/.opam/l0-testing/bin/$w ]] || { print -r -- "FAIL: PATH's $w is ${pinp[$w]}, not the opam switch's $HOME/.opam/l0-testing/bin/$w"; exit 1; }
   pstat ${pinr[$w]:h} && x=(${=REPLY}) && [[ "${x[1]} ${x[2]}" == $swd ]] \
-    || { echo "FAIL: $w's file ${pinr[$w]} is not in the switch's bin/ (by device and inode): coqc and coqchk locate their library and coq_environment.txt from the directory they are run from"; exit 1; }
+    || { print -r -- "FAIL: $w's file ${pinr[$w]} is not in the switch's bin/ (by device and inode): coqc and coqchk locate their library and coq_environment.txt from the directory they are run from"; exit 1; }
 done
 pinline() {  # $1 = a pinned file: its record, as the pin lines print it
   local s=(${=pinst[$1]})
   REPLY="device ${s[1]}, inode ${s[2]}, links ${s[4]}, mode ${s[3]}, size ${s[7]}, sha256 ${pinsh[$1]}; ${pinkd[$1]}"
 }
-for x in $PINX; do pinline $x; echo "pin: $x, run by its absolute path ($REPLY)"; done
-for w in $PINW; do pinline ${pinr[$w]}; echo "pin: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
+for x in $PINX; do pinline $x; print -r -- "pin: $x, run by its absolute path ($REPLY)"; done
+for w in $PINW; do pinline ${pinr[$w]}; print -r -- "pin: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
 # VERSION 23, RULE 2 (brief §0.2, option (A); review 22's verification, VCSDP-1 LOW, and R22T-1, R22C-2, R22T-2, R22VT-1 LOW): NO
 # PROGRAM RUNS BY A PATH SEARCH, NOT EVEN AFTER A FAILED EXEC, AND NO CHILD FINDS A PROGRAM BY NAME. zsh runs the next PATH match
 # when the exec of a hashed file FAILS, not only when the file is gone (under a Seatbelt sandbox the exec of the setuid /bin/ps is
@@ -1603,7 +1730,7 @@ pev() {  # REPLY = /private/var/empty's lstat record, or 1 if it is not one empt
   [[ -d /private/var/empty && ! -L /private/var/empty && ! -w /private/var/empty && ${s[uid]} == 0 && ${#e} == 0 ]] || return 1
   REPLY="device ${s[device]}, inode ${s[inode]}, mode ${s[mode]}, owner ${s[uid]}, modified ${s[mtime]}, changed ${s[ctime]}, no entry"
 }
-pev || { echo "FAIL: /private/var/empty is not one empty directory of root's that this user cannot write (a directory, not a link, owner 0, no entry): PATH cannot become an empty directory (version 23, rule 2)"; exit 1; }
+pev || { print -r -- "FAIL: /private/var/empty is not one empty directory of root's that this user cannot write (a directory, not a link, owner 0, no entry): PATH cannot become an empty directory (version 23, rule 2)"; exit 1; }
 pev0=$REPLY
 PATH=/private/var/empty
 pinh=(); for w in $PINW; do pinh+=("$w=${pinr[$w]}"); done
@@ -1639,7 +1766,18 @@ GITX=${pinr[git]} PYX=${pinr[python3]}
 #       and taken away again: its change time); and on (b2) EVERY SYMBOLIC LINK MET IN RESOLVING THE ANSWER, component by
 #       component as the kernel does, to the resolved file: its whole lstat and its text, the C lines (the walk must end at
 #       the file the pin line prints). pinchk also runs the search again (pfind, :A, whence -p, zsh's table).
-#   (c) WHICH NAMES A PATH DIRECTORY HOLDS. No entry named csdp, without case (K30's belt); and, where the directory of a
+#       (b3) VERSION 25 (section 1.3; review 24, R24T-4 LOW): A LINK ENTRY WHOSE TARGET LIES OUTSIDE PATH. An earlier PATH
+#       directory's entry perl -> a file in a directory no lookup path names, absent at the start: pfind passes it (no regular
+#       executable file there), and when the target appears, the fresh search's answer becomes that entry, while every listed
+#       field keeps its value (the entry's lstat and link text are the L line's, unchanged; the target's directory is listed
+#       nowhere) [M: on f78e62c3's own pfind, pchain and psnap, the listing's sha256 the same before, with and after the target,
+#       ~/.cache/lp-ai0c/v25/build/rows/F/r24t4/result.txt]. What protects the pin line's answer there is not the listing: it is
+#       pinchk's FRESH SEARCH (pfind, then :A, compared with the start's answer and resolved file) at the tool lines and at the
+#       end; between those instants nothing resolves a name by the start's PATH (PATH is one empty directory, K28, and opath is
+#       read by pfind and psnap alone), so no program runs from the new answer [M: the target made between the pin lines and
+#       the tool lines, refused at the tool lines: ~/.cache/lp-ai0c/v25/build/rows/link/build.out].
+#   (c) WHICH NAMES A PATH DIRECTORY HOLDS. No entry named csdp, without case, and (version 25) none found by a lookup of that
+#       name (K30's belt; a lookup is the file system's own answer, which no listing field holds); and, where the directory of a
 #       pinned program's resolved file is itself a PATH directory (the switch's bin/ and python3's bin/ are, on this
 #       machine), the files that program would locate beside itself and that were absent at the start (coq_environment.txt:
 #       K06; pyvenv.cfg: K24). These depend on every entry's NAME, compared with its TYPE and a link's TEXT, the E lines (an
@@ -1680,7 +1818,7 @@ pchain() {  # $1 = an absolute path: REPLY = one line per symbolic link met in r
   done
   pres=${cur:-/}; REPLY=${(F)out}
 }
-psnap() {  # REPLY = the listing, one line per element (D, R), per entry (E), per entry of a pinned name (L) and per link on a pinned name's chain (C); pcsdp = the entries named csdp
+psnap() {  # REPLY = the listing, one line per element (D, R), per entry (E), per entry of a pinned name (L) and per link on a pinned name's chain (C); pcsdp = every csdp found (version 25: by a lookup of that name in each directory, and by a listed name compared without ASCII case)
   local d e w m t l=() c=()
   local -A s
   pcsdp=()
@@ -1695,6 +1833,12 @@ psnap() {  # REPLY = the listing, one line per element (D, R), per entry (E), pe
         l+=("E $d ${e:t} $t ${s[link]:-}")
         [[ ${e:t:l} == csdp ]] && pcsdp+=($e)
       done
+      # version 25 (section 1.2; review 24, R24T-3 LOW): a listing misses a csdp that a search finds: a directory this user may
+      # search and not read (mode 0311) lists no entry to the glob above, and APFS's lookup folds a name zsh's :l does not
+      # (U+017F, the long s, to s: an entry "c<U+017F>dp" is found by a lookup of csdp [M: ~/.cache/lp-ai0c/review24/trust/r3/;
+      # ~/.cache/lp-ai0c/v25/build/rows/csdp/]). So csdp is also LOOKED UP in each directory by its name, as coqc's micromega
+      # searches for it: the file system answers, folding case and Unicode normalization as it folds them for any program
+      [[ -e $d/csdp || -L $d/csdp ]] && pcsdp+=($d/csdp)
       for w in $PINW; do
         zstat -L -H s $d/$w 2>/dev/null && l+=("L $d $w ${s[device]} ${s[inode]} ${s[mode]} ${s[nlink]} ${s[uid]} ${s[gid]} ${s[size]} ${s[mtime]} ${s[ctime]} ${s[link]:-}")
       done
@@ -1707,52 +1851,36 @@ psnap() {  # REPLY = the listing, one line per element (D, R), per entry (E), pe
   l+=(${(u)c})
   REPLY=${(F)l}
 }
-psnap || { echo "FAIL: a PATH directory could not be listed, or the links from a pinned name's PATH answer do not lead to the file its pin line prints"; exit 1; }
-(( ${#pcsdp} == 0 )) || { echo "FAIL: the start's PATH holds an entry named csdp (${#pcsdp} in all, compared without case): coqc's micromega runs csdpcert, and csdpcert csdp, wherever a search of PATH finds one, a program no line prints (review 22, R22T-1; version 23, rule 2)"; exit 1; }
+psnap || { print -r -- "FAIL: a PATH directory could not be listed, or the links from a pinned name's PATH answer do not lead to the file its pin line prints"; exit 1; }
+(( ${#pcsdp} == 0 )) || { print -r -- "FAIL: the start's PATH holds an entry named csdp (${#pcsdp} found, by a lookup of the name csdp in each directory, which the file system answers folding case and normalization as it does for coqc's own search, and by a listed name compared without ASCII case; version 25): coqc's micromega runs csdpcert, and csdpcert csdp, wherever a search of PATH finds one, a program no line prints (review 22, R22T-1; version 23, rule 2)"; exit 1; }
 snap0=$REPLY; snapl=(${(f)snap0})
 snaps=$(print -rn -- $snap0 | /sbin/sha256 -q)
-echo "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent, each its device, inode, change time and link text; ${#${(@M)snapl:#E *}} entries, each its name, type and a link's text; ${#${(@M)snapl:#L *}} entries bearing a pinned name and ${#${(@M)snapl:#C *}} links on the pinned names' chains, each its whole lstat: version 24, rule 3): sha256 $snaps over the listing, compared at the tool lines and at the end; no entry named csdp (without case); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
-echo "pin: PATH is now one empty directory, /private/var/empty ($pev0), for this build and every program it runs: a command runs only by the file zsh's table pins (a failed exec finds no other), and a child's lookup by name finds nothing (version 23, rule 2)"
-# VERSION 23, RULE 1: THE ESCAPE FILTER. Every line from here to the end, the build's and its programs' (stdout and stderr), is
-# printed through the pinned perl (run by zsh's table), which writes EVERY BYTE OUTSIDE PRINTABLE ASCII (0x20-0x7e) BUT THE
-# NEW-LINE, and the backslash of a "\x", as \xHH, one per byte: an injective rendering, every \x in the log beginning an escape,
-# so THE LOG IS PRINTABLE ASCII AND NEW-LINES [M: ~/.cache/lp-ai0c/v23/fix/exp/filter/]. (Version 23's part 1 wrote only the
-# control bytes, malformed UTF-8 and the C1, bidirectional and separator characters so, and passed U+200B and the other
-# invisible characters raw: the design check of part 1, B R23D-4 LOW; this file's own lines now hold no non-ASCII byte, "section"
-# written for the section sign, so every \x in the log is an escape of a byte a program or a value wrote.) A new-line ENDS A
-# LINE: a value the build prints INSIDE one of its own lines is printable ASCII by construction (checked by lkctl before the
-# first line, a number or a sha256 by its form, text written here, or a name through pname: a name from a listing, and since the
-# fix part git's view of the checkout's path, rev-parse --show-toplevel, which version 23's part 1 printed raw, so that a
-# checkout reached through a symbolic link to a directory named with a new-line ended ALL OK with three lines of the
-# directory's name: B R23D-4's row toplevel, ~/.cache/lp-ai0c/v23/dcheck/build/runs/toplevel.out), and a program's output (a
-# pinned installation's report, git's stderr, coqc's messages) is printed as its own lines, whose new-lines are its lines
-# (the derived list of every command substitution a line embeds: ~/.cache/lp-ai0c/v23/fix/prints/). A file's name (a copy's extra file, a PATH directory's entry), a program's output
-# and git's stderr reach the log through it; a line before it prints only values checked above (lkctl) or numbers and sha256s
-# checked by their form, or text written here (the derived print sites: ~/.cache/lp-ai0c/v23/build/prints/). The group below
-# is the left side of one pipeline whose right side is the filter: zsh waits for both before this file's last line exits with
-# the group's status (pipestatus, the integers zsh sets, read there alone), so no line follows the build's exit [M: exp/filter/
-# t4.zsh; a process substitution's filter wrote after zsh had exited, t1.zsh]. The token check, which reads this file as written,
-# reads the group as top-level code
-{
+print -r -- "pin: every PATH directory listed by zsh (${#${(@M)snapl:#D *}} elements, ${#${(@M)snapl:#D * absent}} of them absent, each its device, inode, change time and link text; ${#${(@M)snapl:#E *}} entries, each its name, type and a link's text; ${#${(@M)snapl:#L *}} entries bearing a pinned name and ${#${(@M)snapl:#C *}} links on the pinned names' chains, each its whole lstat: version 24, rule 3): sha256 $snaps over the listing, compared at the tool lines and at the end; no csdp, by a lookup of that name in each directory (the file system folding case and normalization as for coqc's own search: a directory that may be searched and not listed included) and by a listed name compared without ASCII case (version 25); zsh's command table pinned: hash -- ${#pinh} names, each its resolved file (above)"
+print -r -- "pin: PATH is now one empty directory, /private/var/empty ($pev0), for this build and every program it runs: a command runs only by the file zsh's table pins (a failed exec finds no other), and a child's lookup by name finds nothing (version 23, rule 2)"
+# VERSION 23, RULE 1: THE ESCAPE FILTER. Version 23 printed every line from here to the end through the pinned perl, which wrote
+# every byte outside printable ASCII (0x20-0x7e) but the new-line, and the backslash of a "\x", as \xHH; the env, lookup and pin
+# lines above it were printed before it, with echo (review 24, R24T-1 MEDIUM: echo decoded the escapes a printed value held).
+# Version 25 (rule 1) prints every line of stage 2 through ONE filter, with the same rendering, run by the top-level zsh itself:
+# its derivation is at the group's start, above (the line after the re-execution); the group holds the whole of stage 2
 pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed and hashed again, every PATH directory listed again
   local w f d
   # version 23 (rule 2): PATH is still the one empty directory, which still has its start's record and no entry
   [[ $PATH == /private/var/empty ]] && pev && [[ $REPLY == $pev0 ]] \
-    || { echo "FAIL: $1: PATH is no longer the one empty directory /private/var/empty with its start's record ($pev0): a name could be found along it"; exit 1; }
+    || { print -r -- "FAIL: $1: PATH is no longer the one empty directory /private/var/empty with its start's record ($pev0): a name could be found along it"; exit 1; }
   for w in $PINW; do
     pfind $w && [[ $REPLY == ${pinp[$w]} && ${REPLY:A} == ${pinr[$w]} ]] \
-      || { echo "FAIL: $1: a fresh search of the start's PATH now finds ${REPLY:-no file} for $w, not ${pinp[$w]} (${pinr[$w]}), the file printed at the start"; exit 1; }
+      || { print -r -- "FAIL: $1: a fresh search of the start's PATH now finds ${REPLY:-no file} for $w, not ${pinp[$w]} (${pinr[$w]}), the file printed at the start"; exit 1; }
     [[ $(whence -p -- $w) == ${pinr[$w]} && ${commands[$w]:-} == ${pinr[$w]} ]] \
-      || { echo "FAIL: $1: zsh's table now runs $(whence -p -- $w) for $w, not ${pinr[$w]}, the file pinned at the start"; exit 1; }
+      || { print -r -- "FAIL: $1: zsh's table now runs $(whence -p -- $w) for $w, not ${pinr[$w]}, the file pinned at the start"; exit 1; }
   done
   for f in $pinf; do
-    pstat $f && [[ $REPLY == ${pinst[$f]} ]] || { echo "FAIL: $1: the pinned file $f changed or is gone (zstat ${REPLY:-none}; at the start ${pinst[$f]})"; exit 1; }
-    psha $f && [[ $REPLY == ${pinsh[$f]} ]] || { echo "FAIL: $1: the pinned file $f's sha256 is ${REPLY:-none}, not ${pinsh[$f]}, printed at the start"; exit 1; }
+    pstat $f && [[ $REPLY == ${pinst[$f]} ]] || { print -r -- "FAIL: $1: the pinned file $f changed or is gone (zstat ${REPLY:-none}; at the start ${pinst[$f]})"; exit 1; }
+    psha $f && [[ $REPLY == ${pinsh[$f]} ]] || { print -r -- "FAIL: $1: the pinned file $f's sha256 is ${REPLY:-none}, not ${pinsh[$f]}, printed at the start"; exit 1; }
   done
   psnap && [[ $REPLY == $snap0 ]] || {
-    d=(${(f)REPLY}); for f in ${d:|snapl}; do pname $f; echo "now:   $REPLY"; done | head -4; for f in ${snapl:|d}; do pname $f; echo "start: $REPLY"; done | head -4
-    echo "FAIL: $1: a PATH directory changed since the start (an entry added, removed, renamed, replaced or re-pointed, the directory itself, an entry bearing a pinned name, or a link on a pinned name's chain: the lines above; version 24, rule 3: an entry's own times, size or mode, where it bears no pinned name, are not compared)"; exit 1; }
-  (( ${#pcsdp} == 0 )) || { echo "FAIL: $1: the start's PATH holds an entry named csdp (compared without case; version 23, rule 2)"; exit 1; }
+    d=(${(f)REPLY}); for f in ${d:|snapl}; do pname $f; print -r -- "now:   $REPLY"; done | head -4; for f in ${snapl:|d}; do pname $f; print -r -- "start: $REPLY"; done | head -4
+    print -r -- "FAIL: $1: a PATH directory changed since the start (an entry added, removed, renamed, replaced or re-pointed, the directory itself, an entry bearing a pinned name, or a link on a pinned name's chain: the lines above; version 24, rule 3: an entry's own times, size or mode, where it bears no pinned name, are not compared)"; exit 1; }
+  (( ${#pcsdp} == 0 )) || { print -r -- "FAIL: $1: the start's PATH holds an entry named csdp (by a lookup of that name or a listed name compared without ASCII case; versions 23 and 25)"; exit 1; }
 }
 # Version 21, fix part (the design check's R21D-1 MEDIUM) and version 22 (rule 1): python3 READS FILES RELATIVE TO THE PATH IT
 # IS RUN BY. It is run by its resolved file's path (above), so a symbolic link from another directory locates nothing there;
@@ -1765,9 +1893,9 @@ pinchk() {  # $1 = when: every name resolved again, every pinned file stat-ed an
 # the pin lines: K26), and coqc's coq_environment.txt is refused beside it (K06)
 pyp=${PYX:h:h}
 perl -e 'open my $h, "<:raw", $ARGV[0] or exit 2; local $/; my $b = <$h>; close $h; exit(index($b, "\0" . $ARGV[1] . "\0") >= 0 ? 0 : 1)' -- $PYX $pyp \
-  || { echo "FAIL: python3, run as $PYX, would take $pyp as its prefix (the directory above its bin/), which its own bytes do not hold as the prefix its installation compiled in: a hard link or a copy of an installation's python3 in another directory (review 21's pyhard), refused before any python3 runs"; exit 1; }
+  || { print -r -- "FAIL: python3, run as $PYX, would take $pyp as its prefix (the directory above its bin/), which its own bytes do not hold as the prefix its installation compiled in: a hard link or a copy of an installation's python3 in another directory (review 21's pyhard), refused before any python3 runs"; exit 1; }
 for f in ${PYX:h}/pyvenv.cfg ${pyp}/pyvenv.cfg; do
-  [[ -e $f || -L $f ]] && { echo "FAIL: $f exists: python3 ($PYX) would run as a virtual environment (its home moves the standard library; its site-packages' .pth files run as code)"; exit 1; }
+  [[ -e $f || -L $f ]] && { print -r -- "FAIL: $f exists: python3 ($PYX) would run as a virtual environment (its home moves the standard library; its site-packages' .pth files run as code)"; exit 1; }
 done
 # Version 20, fix part (R20D-5) and version 22 (review 21, R21T-3 LOW): perl's and python3's OWN REPORTS of the file they run
 # from must be the pinned file (the same device and inode): a BELT against a wrapper that execs the real program, which
@@ -1776,11 +1904,11 @@ done
 # above, which the reader compares with their installation (the threat model), and the line below prints the report as
 # "(its own report)"
 perl -e 'my @a = stat $^X; my @b = stat $ARGV[0]; exit((@a && @b && $a[0] == $b[0] && $a[1] == $b[1]) ? 0 : 1)' -- ${pinr[perl]} \
-  || { echo "FAIL: perl's own report of the file it runs from, $(perl -e 'print $^X'), is not the pinned file ${pinr[perl]} (a belt: a wrapper that runs another perl)"; exit 1; }
+  || { print -r -- "FAIL: perl's own report of the file it runs from, $(perl -e 'print $^X'), is not the pinned file ${pinr[perl]} (a belt: a wrapper that runs another perl)"; exit 1; }
 python3 -I -S -c 'import os, sys; a = os.stat(sys.executable); b = os.stat(sys.argv[1]); sys.exit(0 if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) else 1)' $PYX \
-  || { echo "FAIL: python3's own report of the file it runs from, $(python3 -I -S -c 'import sys; print(sys.executable)'), is not the pinned file $PYX (a belt: a wrapper that runs another python3)"; exit 1; }
+  || { print -r -- "FAIL: python3's own report of the file it runs from, $(python3 -I -S -c 'import sys; print(sys.executable)'), is not the pinned file $PYX (a belt: a wrapper that runs another python3)"; exit 1; }
 python3 -I -S -c 'import os, sys; r = os.path.realpath; p = r(sys.argv[1]); sys.exit(0 if all(r(x) == p for x in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix)) and all(r(e) == p or r(e).startswith(p + "/") for e in sys.path) else 1)' $pyp \
-  || { echo "FAIL: python3's prefixes or sys.path are not its installation's, $pyp ($(python3 -I -S -c 'import sys; print(sys.prefix, sys.base_prefix, sys.path)'))"; exit 1; }
+  || { print -r -- "FAIL: python3's prefixes or sys.path are not its installation's, $pyp ($(python3 -I -S -c 'import sys; print(sys.prefix, sys.base_prefix, sys.path)'))"; exit 1; }
 # version 21 (brief §0.1): perl's @INC (use and require: strict, warnings, Digest::SHA, Fcntl, Time::HiRes, Config, before
 # the first of them loads), python3 -I -S's sys.path (import; -I: no script directory, no working directory, no user site,
 # no PYTHON* variable; -S: no site) and git's exec-path (the directory of its helper programs) are lookup paths: each
@@ -1788,43 +1916,43 @@ python3 -I -S -c 'import os, sys; r = os.path.realpath; p = r(sys.argv[1]); sys.
 # PYTHONPATH and GIT_EXEC_PATH never reach them: env -i). They are SEARCH PATHS: the log prints them, not the module
 # files loaded from them (the installation's, TRUSTED: the design check's R21D-2)
 pinc=$(perl -e 'my @b = grep { ref $_ || !m{\A/} } @INC; print join(" ", map { ref $_ ? "(a code reference)" : "$_" } @INC); exit(@b ? 1 : 0)') \
-  || { echo "FAIL: perl's @INC holds an element that is not an absolute path ($pinc): every element of a lookup path must begin with /"; exit 1; }
+  || { print -r -- "FAIL: perl's @INC holds an element that is not an absolute path ($pinc): every element of a lookup path must begin with /"; exit 1; }
 perl -MConfig -e 'exit($Config{userelocatableinc} ? 1 : 0)' \
-  || { echo "FAIL: perl is built relocatable (userelocatableinc): its @INC depends on the path it is invoked by"; exit 1; }
+  || { print -r -- "FAIL: perl is built relocatable (userelocatableinc): its @INC depends on the path it is invoked by"; exit 1; }
 ysp=$(python3 -I -S -c 'import sys; print(" ".join(sys.path)); sys.exit(1 if [p for p in sys.path if not p.startswith("/")] else 0)') \
-  || { echo "FAIL: python3 -I -S's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
-gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { echo "FAIL: git --exec-path"; exit 1; }
+  || { print -r -- "FAIL: python3 -I -S's sys.path holds an element that is not an absolute path ($ysp): every element of a lookup path must begin with /"; exit 1; }
+gxp=$(gq --exec-path) && lkabs "git's exec-path" "$gxp" || { print -r -- "FAIL: git --exec-path"; exit 1; }
 # version 23 (rule 2; VCSDP-1): ps is not run (above), and a program the trusted line runs must print its line: under (A) a failed exec
 # finds no other program, so an empty answer is a refusal, not a "?" (a sandbox that denies uname's exec: the row psfbx)
-osn=$(uname -srm 2>/dev/null) && [[ -n $osn ]] || { echo "FAIL: uname -srm printed nothing (its exec failed, or it did): the trusted line names the OS"; exit 1; }
-fsn=$(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}' -) && [[ -n $fsn ]] || { echo "FAIL: df -P . | awk printed nothing (an exec failed, or they did): the trusted line names the build directory's file system"; exit 1; }
+osn=$(uname -srm 2>/dev/null) && [[ -n $osn ]] || { print -r -- "FAIL: uname -srm printed nothing (its exec failed, or it did): the trusted line names the OS"; exit 1; }
+fsn=$(df -P . 2>/dev/null | awk 'NR == 2 {print $1 " on " $6}' -) && [[ -n $fsn ]] || { print -r -- "FAIL: df -P . | awk printed nothing (an exec failed, or they did): the trusted line names the build directory's file system"; exit 1; }
 if [[ -e /etc/zshenv || -L /etc/zshenv ]]; then psha /etc/zshenv; ze="sha256 $REPLY"; else ze=absent; fi
-echo "trusted: zsh $ZSH_VERSION, /bin/zsh (pinned above; the re-exec runs it by its absolute path), started with -f, zsh's loaded modules ${(j: :)${(@ok)modules[(R)loaded]}}; /etc/zshenv $ze; /usr/bin/env (pinned above); the OS $osn, whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system $fsn"
+print -r -- "trusted: zsh $ZSH_VERSION, /bin/zsh (pinned above; the re-exec runs it by its absolute path), started with -f, zsh's loaded modules ${(j: :)${(@ok)modules[(R)loaded]}}; /etc/zshenv $ze; /usr/bin/env (pinned above); the OS $osn, whose /sbin/sha256 (pinned above) hashes every pinned file, the build directory's file system $fsn"
 # version 23, fix part (the design check of part 1, B R23D-5 LOW: K28 said every program the trusted line runs must print its
 # line, which the code checked for uname and df alone): perl's, python3's and git's reports too must be non-empty and printable
 # ASCII (one line: a new-line in a report would make a second line of the log), else a refusal that prints none of it
-tpl=$(perl -MDigest::SHA -e 'printf "%vd, the file it runs from %s (its own report), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}' 2>/dev/null) && [[ -n $tpl && $tpl != *[^\ -~]* ]] || { echo "FAIL: perl's report for the trusted line is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
-tpy=$(python3 -I -S -c 'import sys; print(sys.version.split()[0] + ", the file it runs from " + sys.executable + " (its own report), its prefix " + sys.prefix)' 2>/dev/null) && [[ -n $tpy && $tpy != *[^\ -~]* ]] || { echo "FAIL: python3's report for the trusted line is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
-tgv=$(gq --version 2>/dev/null) && [[ -n $tgv && $tgv != *[^\ -~]* ]] || { echo "FAIL: git --version printed nothing, or a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
-echo "trusted: perl ${pinr[perl]} (pinned above), $tpl, not relocatable"
-echo "trusted: python3 $PYX (pinned above), $tpy, the prefix its own bytes hold, no pyvenv.cfg"
+tpl=$(perl -MDigest::SHA -e 'printf "%vd, the file it runs from %s (its own report), Digest::SHA %s (%s)", $^V, $^X, $Digest::SHA::VERSION, $INC{"Digest/SHA.pm"}' 2>/dev/null) && [[ -n $tpl && $tpl != *[^\ -~]* ]] || { print -r -- "FAIL: perl's report for the trusted line is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
+tpy=$(python3 -I -S -c 'import sys; print(sys.version.split()[0] + ", the file it runs from " + sys.executable + " (its own report), its prefix " + sys.prefix)' 2>/dev/null) && [[ -n $tpy && $tpy != *[^\ -~]* ]] || { print -r -- "FAIL: python3's report for the trusted line is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
+tgv=$(gq --version 2>/dev/null) && [[ -n $tgv && $tgv != *[^\ -~]* ]] || { print -r -- "FAIL: git --version printed nothing, or a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
+print -r -- "trusted: perl ${pinr[perl]} (pinned above), $tpl, not relocatable"
+print -r -- "trusted: python3 $PYX (pinned above), $tpy, the prefix its own bytes hold, no pyvenv.cfg"
 gbo=(${(M)${(f)"$(gq version --build-options 2>&1)"}:#SHA-1: *})
-echo "trusted: git $GITX (pinned above), $tgv, ${gbo[1]:-no SHA-1 line in git version --build-options}"
+print -r -- "trusted: git $GITX (pinned above), $tgv, ${gbo[1]:-no SHA-1 line in git version --build-options}"
 [[ ${gbo[1]:-} == "SHA-1: SHA1_DC" ]] \
-  || echo "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
-echo "lookup: perl's @INC ($pinc), python3 -I -S's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path (search paths: the modules loaded from them are the installation's, TRUSTED)"
+  || print -r -- "git: LIMIT: git's SHA-1 is not SHA1_DC (${gbo[1]:-none}), so the tie's git hash-object belt detects no collision attack; SHA-1 is TRUSTED (the threat model)"
+print -r -- "lookup: perl's @INC ($pinc), python3 -I -S's sys.path ($ysp) and git's exec-path ($gxp): every element an absolute path (search paths: the modules loaded from them are the installation's, TRUSTED)"
 # version 24 (rule 2; R23VT-3): what a program this build runs inherits besides the environment (the list above the pin stage):
 # the pinned perl, run as a pipeline's first command like any command here (a command substitution would reset the ignored
-# signals [M]), reports the descriptors it has open, the signals it finds ignored and blocked, and its nice value (POSIX, of
-# perl's installation, for the signal mask); a descriptor besides 0, 1 and 2 is refused: every one above 2 was closed above
+# signals [M]), reports the descriptors it has open, the signals it finds ignored and blocked, its nice value and (version 25)
+# its access groups (POSIX, of perl's installation, for the signal mask and the groups); a descriptor besides 0, 1 and 2 is refused: every one above 2 was closed above
 inh=
 perl -e 'use POSIX (); my $o = POSIX::SigSet->new; POSIX::sigprocmask(POSIX::SIG_BLOCK(), POSIX::SigSet->new, $o) or exit 3;
   my @b = grep { $o->ismember($_) } 1 .. 31; my @i = sort grep { defined $SIG{$_} && $SIG{$_} eq "IGNORE" } keys %SIG;
   opendir my $d, "/dev/fd" or exit 4; my $me = fileno($d) // -1; my @f = sort { $a <=> $b } grep { /\A[0-9]+\z/ && $_ != $me } readdir $d; closedir $d;
-  print "descriptors @f; signals ignored: ", (@i ? "@i" : "none"), "; signals blocked: ", (@b ? "@b" : "none"), "; nice value ", getpriority(0, 0), "\n"' 2>/dev/null | IFS= read -r inh
-[[ -n $inh && $inh != *[^\ -~]* ]] || { echo "FAIL: perl's report of the process state a program here inherits is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
-[[ $inh == "descriptors 0 1 2; "* ]] || { echo "FAIL: a program this build runs has a descriptor open besides 0, 1 and 2 (perl's report: ${inh%%;*}): a descriptor the caller left open reached it, which the closing above was to prevent (version 24, rule 2)"; exit 1; }
-echo "trusted: the process state a caller hands down besides the environment (version 24, rule 2): the file-creation mask SET to 022 (the caller's was $um0); standard input SET to /dev/null and every descriptor above 2 closed (${#nfd} closed here), a program run here having $inh (perl's own report; perl ignores FPE itself); the resource limits, as zsh's ulimit -a prints them, not set: $lim; the working directory SET to the build directory; the controlling terminal, the session and the process group: TRUSTED, not checked"
+  print "descriptors @f; signals ignored: ", (@i ? "@i" : "none"), "; signals blocked: ", (@b ? "@b" : "none"), "; nice value ", getpriority(0, 0), "; access groups: gid ", POSIX::getgid(), ", effective gid ", POSIX::getegid(), ", supplementary ", join(" ", POSIX::getgroups()), "\n"' 2>/dev/null | IFS= read -r inh
+[[ -n $inh && $inh != *[^\ -~]* ]] || { print -r -- "FAIL: perl's report of the process state a program here inherits is empty or holds a byte outside printable ASCII (its exec failed, or it printed more than one line): not printed"; exit 1; }
+[[ $inh == "descriptors 0 1 2; "* ]] || { print -r -- "FAIL: a program this build runs has a descriptor open besides 0, 1 and 2 (perl's report: ${inh%%;*}): a descriptor the caller left open reached it, which the closing above was to prevent (version 24, rule 2)"; exit 1; }
+print -r -- "trusted: the process state a caller hands down besides the environment (version 24, rule 2): the file-creation mask SET to 022 (the caller's was $um0); standard input SET to /dev/null and every descriptor above 2 closed (${#nfd} closed here), a program run here having $inh (perl's own report; perl ignores FPE itself); the resource limits, as zsh's ulimit -a prints them, not set: $lim; the working directory SET to the build directory; the controlling terminal, the session and the process group: TRUSTED, not checked; the interval timers (real, virtual, profiling) and the root directory: TRUSTED, not checked (version 25: zsh can neither read nor clear a timer, and one that fires ends the log with no verdict); the access groups: in perl's report above"
 H2=../../h2/coq
 FILES=(AI0c Proofs Holes Toy Split Sentinels LoopTable)
 AUD=($FILES Check)   # the libraries coqchk and the audit cover: Check.v's bindings included
@@ -1836,7 +1964,7 @@ trap 'rm -rf $tmpd' EXIT
 # header said TMPDIR held it "(printed)", and nothing printed it. It must be an absolute path to a directory of this user's
 # that is not a link, and it is printed (so this line differs from run to run)
 [[ $tmpd == /* && -d $tmpd && ! -L $tmpd && -O $tmpd ]] \
-  || { echo "FAIL: mktemp -d's directory $tmpd is not an absolute path to a directory of this user's (not a link)"; exit 1; }
+  || { print -r -- "FAIL: mktemp -d's directory $tmpd is not an absolute path to a directory of this user's (not a link)"; exit 1; }
 # version 22 (brief §0 rule 2; review 21, R21T-4, R21T-5 LOW): THE TEMPORARY FILES. zsh writes each here-document (and
 # here-string) to a file named by TMPPREFIX and reads it back; under env -i TMPPREFIX is /tmp/zsh [M: review 21's
 # exp/tmpprefix; ~/.cache/lp-ai0c/v22/build/exp/zshhash/t2.zsh: a missing TMPPREFIX directory makes a here-document fail],
@@ -1849,7 +1977,7 @@ TMPPREFIX=$tmpd/zsh
 typeset -r TMPPREFIX
 mkdir $tmpd/tmp || exit 1
 export TMPDIR=$tmpd/tmp
-echo "tmp: the build's temporary directory is $tmpd (mktemp -d's, in the per-user temporary directory $(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/"
+print -r -- "tmp: the build's temporary directory is $tmpd (mktemp -d's, in the per-user temporary directory $(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)); zsh's here-document files are its zsh* (TMPPREFIX), its children's TMPDIR its tmp/"
 for w in $PINW; do print -r -- "$w ${pinr[$w]}"; done > $tmpd/pins.txt
 # version 18 (R17T-1): the build's start, which every compiled .vo must postdate
 : > $tmpd/start || exit 1
@@ -1858,13 +1986,13 @@ export XDG_DATA_HOME=$tmpd/xdg XDG_DATA_DIRS=$tmpd/xdg XDG_CONFIG_HOME=$tmpd/xdg
 # version 18 (review 17, R17C-3): every call is written out, so that the token check below reads each
 # invocation literally (version 17 ran `$tool --version` and `$tool -where` for both tools)
 whereok() {  # $1 = the tool, $2 = the first line of its --version, $3 = its -where, $4 = that call's rc
-  echo $2
-  [[ $2 == *"version 8.18.0"* ]] || { echo "FAIL: $1 8.18.0 required"; exit 1; }
-  (( $4 == 0 )) || { cat $tmpd/where.err; echo "FAIL: $1 -where"; exit 1; }
+  print -r -- $2
+  [[ $2 == *"version 8.18.0"* ]] || { print -r -- "FAIL: $1 8.18.0 required"; exit 1; }
+  (( $4 == 0 )) || { cat $tmpd/where.err; print -r -- "FAIL: $1 -where"; exit 1; }
   [[ $3 == $HOME/.opam/l0-testing/lib/coq ]] \
-    || { echo "FAIL: $1 -where is $3, not the opam switch's $HOME/.opam/l0-testing/lib/coq"; exit 1; }
-  [[ -s $tmpd/where.err ]] && { head -5 $tmpd/where.err; echo "FAIL: $1 -where printed to stderr"; exit 1; }
-  echo "$1 -where $3"
+    || { print -r -- "FAIL: $1 -where is $3, not the opam switch's $HOME/.opam/l0-testing/lib/coq"; exit 1; }
+  [[ -s $tmpd/where.err ]] && { head -5 $tmpd/where.err; print -r -- "FAIL: $1 -where printed to stderr"; exit 1; }
+  print -r -- "$1 -where $3"
 }
 ver=$(coqc -q --version | head -1); cw=$(coqc -q -where 2>$tmpd/where.err); whereok "coqc" "$ver" "$cw" $?
 ver=$(coqchk --version | head -1); cw=$(coqchk -where 2>$tmpd/where.err); whereok "coqchk" "$ver" "$cw" $?
@@ -1883,20 +2011,20 @@ cw=$HOME/.opam/l0-testing/lib/coq   # what both printed
 # writes .coq-native files or runs ocamlfind. Exploiting the file needs write access to the switch's
 # bin/, the trust coqc itself takes; the check makes it visible, not impossible.
 for t in "coqc" "coqchk"; do
-  ex=$(whence -p -- $t) || { echo "FAIL: PATH finds no $t"; exit 1; }
-  [[ $ex == $HOME/.opam/l0-testing/bin/$t ]] || { echo "FAIL: PATH's $t is $ex, not the opam switch's $HOME/.opam/l0-testing/bin/$t"; exit 1; }
+  ex=$(whence -p -- $t) || { print -r -- "FAIL: PATH finds no $t"; exit 1; }
+  [[ $ex == $HOME/.opam/l0-testing/bin/$t ]] || { print -r -- "FAIL: PATH's $t is $ex, not the opam switch's $HOME/.opam/l0-testing/bin/$t"; exit 1; }
   for d in ${ex:h} ${ex:A:h}; do
     [[ -e $d/coq_environment.txt || -L $d/coq_environment.txt ]] \
-      && { echo "FAIL: $d/coq_environment.txt exists beside $t, which reads COQLIB, COQCORELIB and COQPATH from it"; exit 1; }
+      && { print -r -- "FAIL: $d/coq_environment.txt exists beside $t, which reads COQLIB, COQCORELIB and COQPATH from it"; exit 1; }
   done
 done
-cfg=$(coqc -q -config 2>&1) || { print -r -- "$cfg" | tail -3; echo "FAIL: coqc -config"; exit 1; }
+cfg=$(coqc -q -config 2>&1) || { print -r -- "$cfg" | tail -3; print -r -- "FAIL: coqc -config"; exit 1; }
 ccl=(${${(M)${(f)cfg}:#COQCORELIB=*}#COQCORELIB=}); cnd=(${${(M)${(f)cfg}:#COQ_NATIVE_COMPILER_DEFAULT=*}#*=})
 cclw=$HOME/.opam/l0-testing/lib/coq-core
 (( ${#ccl} == 1 )) && [[ ${ccl[1]:A} == "${cclw:A}" ]] \
-  || { print -rl -- ${(M)${(f)cfg}:#COQCORELIB=*}; echo "FAIL: coqc -config's COQCORELIB is not the opam switch's lib/coq-core"; exit 1; }
-[[ ${(j: :)cnd} == no ]] || { echo "FAIL: coqc -config's COQ_NATIVE_COMPILER_DEFAULT is ${(j: :)cnd}, not no"; exit 1; }
-echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
+  || { print -rl -- ${(M)${(f)cfg}:#COQCORELIB=*}; print -r -- "FAIL: coqc -config's COQCORELIB is not the opam switch's lib/coq-core"; exit 1; }
+[[ ${(j: :)cnd} == no ]] || { print -r -- "FAIL: coqc -config's COQ_NATIVE_COMPILER_DEFAULT is ${(j: :)cnd}, not no"; exit 1; }
+print -r -- "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as PATH finds them and with symlinks resolved), and coqc -config reports COQCORELIB=${ccl[1]} (the switch's lib/coq-core), COQ_NATIVE_COMPILER_DEFAULT=no"
 # Version 21 (brief §0.1): findlib, which coqc's plugin loading uses (linked into coqc, its configuration file compiled
 # in as the switch's lib/findlib.conf; an OCAMLFIND_CONF naming a missing file made coqc fail with findlib's "Config
 # file not found" [M: ~/.cache/lp-ai0c/v21/build/exp/fl/]), looks plugins up along OCAMLPATH, which is unset (and env -i
@@ -1905,12 +2033,12 @@ echo "env: no coq_environment.txt beside coqc or coqchk (the switch's bin/, as P
 # ocamlfind runs only to compile, which nothing here does (native compilation is off, Extraction TestCompile belted)
 flc=$HOME/.opam/l0-testing/lib/findlib.conf
 [[ -f $flc && ! -L $flc && ! -e $flc.d && ! -L $flc.d ]] \
-  || { echo "FAIL: the switch's $flc is not a regular file, or a $flc.d exists beside it"; exit 1; }
+  || { print -r -- "FAIL: the switch's $flc is not a regular file, or a $flc.d exists beside it"; exit 1; }
 flv=$(perl -e 'open my $h, "<", $ARGV[0] or exit 2; my (@v, $n); while (<$h>) { next unless /\A\s*(path|destdir)\s*=\s*"([^"]*)"\s*\z/; my ($k, $l) = ($1, $2); $n++; push @v, map { "$k $_" } split /:/, $l, -1 } print "$_\n" for @v; exit($n ? 0 : 1)' -- $flc) \
-  || { echo "FAIL: the switch's findlib.conf names no path or destdir"; exit 1; }
+  || { print -r -- "FAIL: the switch's findlib.conf names no path or destdir"; exit 1; }
 flvv=("${(@f)flv}"); lkabs "findlib.conf's path and destdir" "${(@)flvv#* }"
-psha $flc || { echo "FAIL: /sbin/sha256 could not hash $flc"; exit 1; }
-echo "lookup: findlib.conf $flc (sha256 $REPLY): ${(j:; :)${(f)flv}}, every element an absolute path; no findlib.conf.d; OCAMLPATH and OCAMLFIND_CONF unset"
+psha $flc || { print -r -- "FAIL: /sbin/sha256 could not hash $flc"; exit 1; }
+print -r -- "lookup: findlib.conf $flc (sha256 $REPLY): ${(j:; :)${(f)flv}}, every element an absolute path; no findlib.conf.d; OCAMLPATH and OCAMLFIND_CONF unset"
 # Version 18 (review 17, R17C-3): THE TOKEN CHECK. Version 17's rc test (below) compiles its own file
 # with -q, so it sees no rc whatever another call does, and nothing checked the other calls (review
 # 17's rcq: stage 0's compile without -q read a planted .coqrc, and the log still said "-q on every
@@ -2601,6 +2729,9 @@ for my $f (@ARGV) {
         $fx = 'path' if $v eq 'export' && $isb && "@w2" eq 'PATH=$HOME/.opam/l0-testing/bin:$PATH';
         unless ($fx) {
           for my $o (@opt) { $why //= "$v $o (a listing or printing form, or an option the scripts do not use: typeset -p, -m, -f and + print parameters' values)" unless $o =~ $okopt{$v} }
+          # version 25 (rule 1; the decoding-site list): read without -r removes a backslash from what it reads and joins a line
+          # that ends in one (a\x41b is read as ax41b [M: ~/.cache/lp-ai0c/v25/build/exp/dec/q.zsh]): every read here has -r
+          $why //= "read without -r (it removes the backslashes of what it reads, so a value is not the bytes read: rule 1, version 25)" if $v eq 'read' && !grep({ /r/ } @opt);
           if ($v eq 'zstat') { $why //= "zstat with no -H or -A name" unless @nm } else { push @nm, @w2[$k .. $#w2] }
           $why //= "$v with no name (a listing form: it prints parameters' values)" if !@nm && $v ne 'zstat';
           for my $w (@nm) { my ($id, $e) = $nmok->($w); $why //= $e if $e; $why //= "$v names $id, which no assignment may target (a zsh/parameter table, zsh/mapfile's mapfile, or a parameter zsh uses: it changes what zsh runs, reads or writes)" if defined $id && $PROT{$id};
@@ -2621,6 +2752,19 @@ for my $f (@ARGV) {
       if ($v eq 'print' && $os =~ /([fPbesSvz])/) { push @bad, "$f:" . $lnof->($l) . ": print -$1 (it makes characters its arguments do not hold, or assigns or pushes its output): rule 3" }
       if ($v eq 'echo' && $os =~ /e/) { push @bad, "$f:" . $lnof->($l) . ": echo -e (escapes): rule 3" }
       push @escsite, [$l, $j, $v] unless ($v eq 'print' && $os =~ /[rR]/) || ($v eq 'echo' && $os =~ /E/);
+      # VERSION 25, RULE 1 (brief sections 0.1 and 1.1; review 24, R24T-1 MEDIUM: echo printed a PATH value's literal backslash-n
+      # backslash-c as a new-line and the end of its output, and the pin line of a wrapper perl showed the installation's perl
+      # record): EVERY LINE IS WRITTEN BY A PRIMITIVE THAT WRITES ITS ARGUMENTS VERBATIM. echo, and print without -r, decode
+      # backslash escapes inside the values they print, anywhere, not only where their output becomes a value: echo is refused,
+      # and print must have -r, no option but r, n and l, and -- before its arguments (a value that begins with - would be read
+      # as print's options); printf is refused above in every form (rule 3, version 22: its format's escapes), so no format here
+      # holds a value. Per file, as the by-file comparison (K32): each refusal names its file and line (K35)
+      if ($v eq 'echo') { push @bad, "$f:" . $lnof->($l) . ": echo (it decodes backslash escapes inside the values it prints: \\n a new-line, \\c the end of its output; write print -r --): rule 1 (version 25)" }
+      if ($v eq 'print') {
+        my ($o2, $dd) = ('', 0);
+        for my $w (split ' ', $rest) { if ($w eq '--') { $dd = 1; last } last if $w !~ /\A-[A-Za-z]+\z/; $o2 .= substr($w, 1) }
+        push @bad, "$f:" . $lnof->($l) . ": print with the options '$o2' and " . ($dd ? '' : 'no ') . "-- before its arguments: print must have -r, no option but r, n and l, and -- (print without -r decodes backslash escapes inside the values it prints, and a value that begins with - is read as an option): rule 1 (version 25)" unless $o2 =~ /r/ && $o2 !~ /[^rnl]/ && $dd;
+      }
     }
     push @calls, [$v, $l] if defined $v;
     if (defined $v && $ARGARITH{$v}) { my ($rest) = substr($sk, $j) =~ /\A([^\n;&|)}]*)/; my @aw = split ' ', $rest; shift @aw if $v eq 'shift' && @aw && $aw[0] eq '-p'; push @argar, [$aw[0], $l] if @aw;
@@ -2751,6 +2895,9 @@ for my $f (@ARGV) {
     my $fl = $flagset->($sk, $j);
     if (!defined $fl) { push @bad, "$f:" . $lnof->($j) . ": a parameter flag group not read here: rule 3"; next }
     push @bad, "$f:" . $lnof->($j) . ": the parameter flag $1 (it creates characters the value does not hold: a character code, prompt or print escapes, quoting (\$'\\n' for a new-line: q and D), a visible form, or a pattern from a flag's argument): rule 3" if $fl =~ /([#%gpqDV~_])/;
+    # version 25 (rule 1; the decoding-site list): Q too, which removes one level of quoting and so DECODES a value's $'...'
+    # escapes (${(Q)x} of $'\x41\n' is A and a new-line [M: ~/.cache/lp-ai0c/v25/build/exp/dec/q.zsh]); not used here
+    push @bad, "$f:" . $lnof->($j) . ": the parameter flag Q (it removes quoting, and so decodes a value's \$'...' escapes: a value printed after it is not the value's bytes): rule 1 (version 25)" if $fl =~ /Q/;
     push @bad, "$f:" . $lnof->($j) . ": the parameter flag P (it reads the parameter its operand's VALUE names, any parameter, a refused one too): rule 3 (READS-BY-NAME)" if $fl =~ /P/;
   }
   # (a) print without -r and echo, where their output becomes a value: inside a command or process substitution, in a pipeline,
@@ -2769,9 +2916,10 @@ for my $f (@ARGV) {
   # before the definition in the file's text (a use inside an earlier function's body is refused too: conservative). All 38
   # definitions of the two files meet it. NOT read here (a LIMIT): a definition at a line's start INSIDE a compound command
   # (an if, a loop, a brace group) is taken as unconditional. As zsh itself parses the two files (each file's text made a
-  # function's body and printed back by zsh), 24 of the 38 are at the top level and build.sh's other 14 are inside the escape
-  # filter's brace group alone, whose lines run in order; none is inside an if, a loop, a case or another function
-  # [M: ~/.cache/lp-ai0c/v24/build/derive/fnnest.txt]
+  # function's body and printed back by zsh), version 24: 24 of the 38 at the top level and build.sh's other 14 inside the
+  # escape filter's brace group alone [M: ~/.cache/lp-ai0c/v24/build/derive/fnnest.txt]; version 25: mutants.sh's 8 at the
+  # top level and build.sh's 30 inside the brace group that holds stage 2 (the filter's left side) alone, whose lines run in
+  # order; none is inside an if, a loop, a case or another function [M: ~/.cache/lp-ai0c/v25/build/derive/fnnest.txt]
   for my $d (@fdef) {
     my ($nm, $at) = @$d; $fdn{$nm}++; $fd1{$nm} = $at unless exists $fd1{$nm};
     my $bol = rindex($sk, "\n", $at - 1) + 1;
@@ -3068,10 +3216,10 @@ print "L ", ($nnl // 0), " ", ($ncw // 0), " allow-list: ", (@ALLOW ? join(' ', 
 print "N $nc $nk $nm\n"; exit 0;
 PERL
 qc=$(perl $tmpd/qcheck.pl build.sh mutants/mutants.sh); rc=$?
-(( rc == 0 )) || { print -r -- "$qc" | head -8; echo "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc $rc)"; exit 1; }
+(( rc == 0 )) || { print -r -- "$qc" | head -8; print -r -- "FAIL: the token check: a coqc call whose first argument is not -q, a coqchk call of another form, or another use of a Coq executable (rc $rc)"; exit 1; }
 ql=(${=${(M)${(f)qc}:#N *}#N }); qn=(${=${(M)${(f)qc}:#L *}#L }); qw=(${${(M)${(f)qc}:#W *}#W }); qf=(${${(M)${(f)qc}:#F *}#F })
-(( ${#ql} == 3 && ql[1] >= 20 && ql[2] >= 3 )) || { print -r -- "$qc"; echo "FAIL: the token check read ${ql[1]:-no} coqc and ${ql[2]:-no} coqchk calls (at least 20 and 3)"; exit 1; }
-(( ${#qn} >= 4 && ${#qw} >= 20 )) || { print -r -- "$qc" | tail -3; echo "FAIL: the token check printed no count of command words"; exit 1; }
+(( ${#ql} == 3 && ql[1] >= 20 && ql[2] >= 3 )) || { print -r -- "$qc"; print -r -- "FAIL: the token check read ${ql[1]:-no} coqc and ${ql[2]:-no} coqchk calls (at least 20 and 3)"; exit 1; }
+(( ${#qn} >= 4 && ${#qw} >= 20 )) || { print -r -- "$qc" | tail -3; print -r -- "FAIL: the token check printed no count of command words"; exit 1; }
 # Version 22 (rule 1): the token check's command words ARE the pinned word list. Every literal command word of build.sh and
 # mutants/mutants.sh that is no builtin, reserved word or function the scripts define (whence -w; the token check's F
 # lines), and rm, which the EXIT traps run, must be a PINW name and every PINW name one of them; a word with a / is a path
@@ -3105,21 +3253,21 @@ for f in build.sh mutants/mutants.sh; do
   done
   tw=(${(ou)tw}); ho=(${(ou)qh[2,-1]}); tx=(${tw:|ho})
   (( ${#qh} >= 2 && ${#tx} == 0 )) \
-    || { echo "FAIL: the token check: $f runs a literal command word that is no builtin, reserved word or function of that file and is not in the list its own hash line pins: ${tx[*]:-none} (its words: ${tw[*]:-none}; its list: ${ho[*]:-none}; version 24, rule 2: PATH is one empty directory, so a word outside its file's own list finds no program)"; exit 1; }
+    || { print -r -- "FAIL: the token check: $f runs a literal command word that is no builtin, reserved word or function of that file and is not in the list its own hash line pins: ${tx[*]:-none} (its words: ${tw[*]:-none}; its list: ${ho[*]:-none}; version 24, rule 2: PATH is one empty directory, so a word outside its file's own list finds no program)"; exit 1; }
   qown[$f]="${ho[*]}"; qrun[$f]="${tw[*]}"
 done
 qx=(${=${(M)${(f)qc}:#X *}#X }); qx=(${(ou)qx}); hm=(${=qown[mutants/mutants.sh]}); rb=(${=qrun[build.sh]}); rmu=(${=qrun[mutants/mutants.sh]})
 hx=(${hm:|PINW}); mx=(${hm:|rmu}); px=(${pw:|rb}); px=(${px:|hm})
 [[ ${qown[build.sh]} == ${(j: :)pw} && ${(j: :)qx} == ${(j: :)pw} && ${#hx} == 0 && ${#mx} == 0 && ${#px} == 0 ]] \
-  || { echo "FAIL: the token check: the list build.sh's hash line pins, as its text gives it (${qown[build.sh]}), or the token check's table of external programs (${qx[*]}), is not the pinned word list PINW (${pw[*]}); or mutants/mutants.sh's own list holds a name outside PINW (${hx[*]:-none}) or one it does not run (${mx[*]:-none}); or PINW holds a name that build.sh does not run and mutants/mutants.sh does not pin (${px[*]:-none}): a program the build runs was not resolved and printed before the first one ran, or one printed is not run"; exit 1; }
+  || { print -r -- "FAIL: the token check: the list build.sh's hash line pins, as its text gives it (${qown[build.sh]}), or the token check's table of external programs (${qx[*]}), is not the pinned word list PINW (${pw[*]}); or mutants/mutants.sh's own list holds a name outside PINW (${hx[*]:-none}) or one it does not run (${mx[*]:-none}); or PINW holds a name that build.sh does not run and mutants/mutants.sh does not pin (${px[*]:-none}): a program the build runs was not resolved and printed before the first one ran, or one printed is not run"; exit 1; }
 tpx=(${tp:|PINX}); tpx=(${tpx:#mutants/mutants.sh})
 (( ${#tpx} == 0 )) \
-  || { echo "FAIL: the token check's path words (${tp[*]}) are not the pinned ones (${PINX[*]}) and mutants/mutants.sh: a program the build runs by a path was not stat-ed, hashed and printed before the first one ran"; exit 1; }
+  || { print -r -- "FAIL: the token check's path words (${tp[*]}) are not the pinned ones (${PINX[*]}) and mutants/mutants.sh: a program the build runs by a path was not stat-ed, hashed and printed before the first one ran"; exit 1; }
 px=(${pw:|rb})
-echo "tool: by file (version 24, rule 2), the literal command words that are no builtin, reserved word or function of the file, and rm, which its EXIT trap runs: build.sh's ${#rb} (${rb[*]}), each in the list its own hash line pins, the pinned word list's ${#pw} names; mutants/mutants.sh's ${#rmu}, exactly the list its own hash line pins (${hm[*]}), each a pinned word; the pinned words build.sh does not run itself, pinned for mutants/mutants.sh: ${px[*]:-none}; the path words ${(ou)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
-for w in $PINW; do pinline ${pinr[$w]}; echo "tool: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
+print -r -- "tool: by file (version 24, rule 2), the literal command words that are no builtin, reserved word or function of the file, and rm, which its EXIT trap runs: build.sh's ${#rb} (${rb[*]}), each in the list its own hash line pins, the pinned word list's ${#pw} names; mutants/mutants.sh's ${#rmu}, exactly the list its own hash line pins (${hm[*]}), each a pinned word; the pinned words build.sh does not run itself, pinned for mutants/mutants.sh: ${px[*]:-none}; the path words ${(ou)tp[*]}: the pinned ones and mutants/mutants.sh, a source run by its #! interpreter /bin/zsh"
+for w in $PINW; do pinline ${pinr[$w]}; print -r -- "tool: $w ${pinp[$w]} -> ${pinr[$w]} ($REPLY)"; done
 pinchk "at the tool lines"
-echo "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory of the start's PATH its start's listing and no entry named csdp, and PATH is still the one empty directory"
+print -r -- "pin: at the tool lines every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every pinned file has its start's zstat record and sha256, every directory of the start's PATH its start's listing and no csdp (by lookup and by listing), and PATH is still the one empty directory"
 # Version 21 (brief §0.2; review 20, R20C-1 LOW): EVERY COMMAND WORD IS JUDGED BY THE FILE IT RUNS, not by its
 # spelling. The token check reads names, and a name is not a file: on this case-insensitive file system (APFS) a
 # build.sh line `... COQC Rc.v` ran coqc without -q while the check passed it and the log said -q on every coqc call
@@ -3147,7 +3295,7 @@ cwf=(); cwnf=(); for w in ${(u)cwl}; do
   elif cwx=$(whence -p -- $w); then cwf+=("$w" "$cwx")
   else cwnf+=("$w"); fi
 done
-(( ${#cwnf} == 0 )) || { echo "FAIL: a literal command word of build.sh or mutants/mutants.sh that is no builtin, reserved word or function of its file names no file zsh's pinned table runs: ${cwnf[*]} (a file made later would run under it)"; exit 1; }
+(( ${#cwnf} == 0 )) || { print -r -- "FAIL: a literal command word of build.sh or mutants/mutants.sh that is no builtin, reserved word or function of its file names no file zsh's pinned table runs: ${cwnf[*]} (a file made later would run under it)"; exit 1; }
 cwo=$(perl -MDigest::SHA -e 'my ($bin, @p) = @ARGV; my ($C, $K) = map { "co" . "q" . $_ } ("c", "chk");
   opendir my $d, $bin or exit 2; my @cx = sort grep { /\Acoq/i && -f "$bin/$_" } readdir $d; closedir $d;
   my (%di, %sh, @bad);
@@ -3161,22 +3309,22 @@ cwo=$(perl -MDigest::SHA -e 'my ($bin, @p) = @ARGV; my ($C, $K) = map { "co" . "
 cwn=${${(M)${(f)cwo}:#N *}#N }; cwc=(${=${(M)${(f)cwo}:#X *}#X })
 if (( rc != 0 )) || [[ $cwn != <1-> ]] || (( ${#cwc} < 3 )); then
   print -rl -- ${(M)${(f)cwo}:#BAD *} | head -5
-  echo "FAIL: a literal command word runs a Coq executable of the switch under another name (its file, by device and inode or by sha256: the token check reads the calls of coqc and coqchk by those names alone), or the comparison could not run (rc $rc)"; exit 1
+  print -r -- "FAIL: a literal command word runs a Coq executable of the switch under another name (its file, by device and inode or by sha256: the token check reads the calls of coqc and coqchk by those names alone), or the comparison could not run (rc $rc)"; exit 1
 fi
-echo "command words: the $cwn files that zsh's pinned table runs for the literal command words of build.sh and of mutants/mutants.sh that are no builtin, reserved word or function of their file, and rm (each in its file's own list: the tool line above), and their path words, each compared by device and inode and by sha256 with the switch's ${cwc[1]} Coq executables (${cwc[2,-1]}): none is one but coqc's and coqchk's, under those names"
+print -r -- "command words: the $cwn files that zsh's pinned table runs for the literal command words of build.sh and of mutants/mutants.sh that are no builtin, reserved word or function of their file, and rm (each in its file's own list: the tool line above), and their path words, each compared by device and inode and by sha256 with the switch's ${cwc[1]} Coq executables (${cwc[2,-1]}): none is one but coqc's and coqchk's, under those names"
 # version 17 (review 16, R16T-3): no rc file is read (the header above); the compiled Test prints
 # the option's value, which an rc setting it would change
 print -r -- "Test Printing Width." > $tmpd/Rc.v
-rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; echo "FAIL: the rc test did not compile"; exit 1; }
+rco=$(cd $tmpd && coqc -q Rc.v 2>&1) || { print -r -- "$rco" | tail -3; print -r -- "FAIL: the rc test did not compile"; exit 1; }
 [[ $rco == "Current value of Printing Width is 78" ]] \
-  || { print -r -- "$rco" | head -3; echo "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
-[[ -z $(print -rl -- $tmpd/xdg/*(DN)) ]] || { echo "FAIL: the XDG directory is not empty"; exit 1; }
+  || { print -r -- "$rco" | head -3; print -r -- "FAIL: coqc read an rc file (a compiled Test Printing Width is not Coq's default 78)"; exit 1; }
+[[ -z $(print -rl -- $tmpd/xdg/*(DN)) ]] || { print -r -- "FAIL: the XDG directory is not empty"; exit 1; }
 # version 24 (brief section 1.3; review 23, R23C-4 LOW): this line opened "coqc reads no rc file: -q first on every one of the N
 # coqc calls", which says more than the token check reads: a coqc call that run-time DATA builds (review 22's qunder, its
 # second line: a program's output evaluated in arithmetic) is written in no script, passes the check and reads the rc file,
 # the build ending ALL OK EXCEPT with this line printed [M: the LIMIT row ~/.cache/lp-ai0c/v24/build/rows/q_underval/]. The
 # opening now says what was read: no coqc call WRITTEN in the scripts lacks -q
-echo "rc: no coqc call written in the scripts lacks -q: -q is first on each of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78; the token check reads the scripts' text, not run-time DATA (a value from a file, a program's output or the environment that zsh evaluates: the header's list, version 23), so a coqc call that such data builds is not among those read (a LIMIT)"
+print -r -- "rc: no coqc call written in the scripts lacks -q: -q is first on each of the ${ql[1]} coqc calls in build.sh and mutants/mutants.sh (the token check; ${ql[2]} coqchk calls, which take no -q, and ${ql[3]} quoted mentions; every command word a literal: ${qn[2]} literal command words, ${qn[1]} non-literal ones on the ${qn[3,-1]}), XDG_CONFIG_HOME the empty directory; a compiled Test Printing Width prints Coq's default 78; the token check reads the scripts' text, not run-time DATA (a value from a file, a program's output or the environment that zsh evaluates: the header's list, version 23), so a coqc call that such data builds is not among those read (a LIMIT)"
 exc=()   # what this copy cannot check; the last line names each
 # 0. h2/coq's Syntax.v, Values.v and Interp.v are part of what AI0c.v's statements mean (a
 #    helper defined there shadows a standard one inside AI0c.v, which Imports PS after
@@ -3213,20 +3361,20 @@ P=docs/v27/spike/ai/ai0c PH=docs/v27/spike/h2/coq
 GA=()
 if [[ $(gq rev-parse --show-prefix 2>/dev/null) == $P/ ]]; then
   [[ -z ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]] \
-    || { echo "FAIL: AI0C_GIT_DIR or AI0C_REV is set, but git's checkout here is $P, whose commit is HEAD"; exit 1; }
+    || { print -r -- "FAIL: AI0C_GIT_DIR or AI0C_REV is set, but git's checkout here is $P, whose commit is HEAD"; exit 1; }
   gmode=checkout
   # version 23 (review 22, R22C-4 LOW): git's stderr here goes to /dev/null, as at the given mode's rev-parse below (version 22 left
   # it uncaptured, so a repository config's warning reached the log, a line class no derivation saw)
   REV=$(gq rev-parse --verify --quiet "HEAD^{commit}" 2>/dev/null) && [[ ${#REV} == 40 && $REV != *[^0-9a-f]* ]] \
-    || { echo "FAIL: git's checkout here has no HEAD commit (a full 40-hex id)"; exit 1; }
+    || { print -r -- "FAIL: git's checkout here has no HEAD commit (a full 40-hex id)"; exit 1; }
 elif [[ -n ${AI0C_GIT_DIR:-}${AI0C_REV:-} ]]; then
   [[ ${AI0C_GIT_DIR:-} == /* && -d ${AI0C_GIT_DIR:-} ]] \
-    || { echo "FAIL: AI0C_GIT_DIR is not a directory's absolute path (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
+    || { print -r -- "FAIL: AI0C_GIT_DIR is not a directory's absolute path (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
   [[ ${#${AI0C_REV:-}} == 40 && ${AI0C_REV:-} != *[^0-9a-f]* ]] \
-    || { echo "FAIL: AI0C_REV is not a commit's full 40-hex id (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
+    || { print -r -- "FAIL: AI0C_REV is not a commit's full 40-hex id (AI0C_GIT_DIR and AI0C_REV are set together)"; exit 1; }
   gmode=given; GA=(--git-dir=$AI0C_GIT_DIR); REV=$AI0C_REV
   [[ $(gq $GA rev-parse --verify --quiet "$REV^{commit}" 2>/dev/null) == $REV ]] \
-    || { echo "FAIL: AI0C_GIT_DIR ($AI0C_GIT_DIR) holds no commit $REV"; exit 1; }
+    || { print -r -- "FAIL: AI0C_GIT_DIR ($AI0C_GIT_DIR) holds no commit $REV"; exit 1; }
 else
   gmode=none; REV=
 fi
@@ -3356,25 +3504,25 @@ tiewalk() {  # $1 = label, $2 = commit, $3 = the walk's directory, $4 = the copy
   if (( rc != 0 )); then
     print -rl -- ${(M)${(f)wo}:#X *} | head -4
     local xl=(${(M)${(f)wo}:#X *}); (( ${#xl} )) || print -r -- "$wo" | tail -3
-    echo "FAIL: the tie: $lb $c: an object on the path from the commit to the files the build reads is not the object its id names (re-hashed in perl from git cat-file's bytes), or the walk found what the build cannot read (rc $rc)"; exit 1
+    print -r -- "FAIL: the tie: $lb $c: an object on the path from the commit to the files the build reads is not the object its id names (re-hashed in perl from git cat-file's bytes), or the walk found what the build cannot read (rc $rc)"; exit 1
   fi
   local nl=(${=${(M)${(f)wo}:#N $lb *}#N $lb })
   (( ${#nl} == 4 && nl[1] == 1 + nl[2] + nl[3] && nl[4] == nl[1] && nl[2] >= 1 )) \
-    || { print -r -- "$wo" | tail -3; echo "FAIL: the tie: $lb's walk printed no count line of the expected form"; exit 1; }
+    || { print -r -- "$wo" | tail -3; print -r -- "FAIL: the tie: $lb's walk printed no count line of the expected form"; exit 1; }
   tien[$lb]="${(j: :)nl}"
 }
 tiecross() {  # $1 = label, $2 = commit, $3 = the walk's directory, then the paths ls-tree lists, --, gq's repository arguments: the belt
   local lb=$1 c=$2 d=$3; shift 3
   gq "${@[${@[(i)--]}+1,-1]}" ls-tree -r -z --full-tree $c -- "${@[1,${@[(i)--]}-1]}" > $d/git.z 2> $d/git.err \
-    || { head -3 $d/git.err; echo "FAIL: git ls-tree -r -z --full-tree $c (the tie's cross-check)"; exit 1; }
+    || { head -3 $d/git.err; print -r -- "FAIL: git ls-tree -r -z --full-tree $c (the tie's cross-check)"; exit 1; }
   cmp -s $d/git.z $d/walk.z \
-    || { echo "FAIL: git ls-tree -r -z --full-tree $c does not print perl's walk of $lb (a belt: git's own reading of the trees disagrees with the re-hashed objects)"; exit 1; }
+    || { print -r -- "FAIL: git ls-tree -r -z --full-tree $c does not print perl's walk of $lb (a belt: git's own reading of the trees disagrees with the re-hashed objects)"; exit 1; }
 }
 if [[ $gmode != none ]]; then
   tiewalk REV $REV $tmpd/w.rev - d:$P f:$PH/Syntax.v f:$PH/Values.v f:$PH/Interp.v -- $GA
   tiecross REV $REV $tmpd/w.rev $P $PH/Syntax.v $PH/Values.v $PH/Interp.v -- $GA
   tn=(${=tien[REV]})
-  echo "ok the tie: $REV's commit object and the ${tn[2]} trees from its root tree to all of $P and to h2/coq's three files, ${tn[1]} objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, ${gbo[1]:-SHA-1}); the walk over them is perl's: $(grep -c '^E ' $tmpd/w.rev/out.txt) entries; git ls-tree -r -z prints exactly that walk (a belt)"
+  print -r -- "ok the tie: $REV's commit object and the ${tn[2]} trees from its root tree to all of $P and to h2/coq's three files, ${tn[1]} objects, each re-hashed in perl from git cat-file's raw bytes (and agreed by git hash-object, ${gbo[1]:-SHA-1}); the walk over them is perl's: $(grep -c '^E ' $tmpd/w.rev/out.txt) entries; git ls-tree -r -z prints exactly that walk (a belt)"
 fi
 # Since version 9 (review 8, R8C-2, R8F-4): the sha256 of every source file the build reads
 # in this directory, the generator and the vendored oracle excerpt included, so that no
@@ -3406,15 +3554,15 @@ done
 for q in ${H2:h} $H2 $H2/Syntax.v $H2/Values.v $H2/Interp.v; do [[ -L $q ]] && lnk+=($q); done
 lnk+=(**/*(D@N) $H2/**/*(D@N)); lnk=(${(u)lnk})
 if (( ${#lnk} )); then
-  for x in $lnk; do pname $x; echo "a symbolic link: $REPLY -> $(perl -e 'my $t = readlink $ARGV[0]; $t = "?" unless defined $t; $t =~ s/([^\x20-\x7e])/sprintf("\\x%02x", ord $1)/ge; print $t' -- $x)"; done
-  echo "FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything under this directory or under h2/coq)"; exit 1
+  for x in $lnk; do pname $x; print -r -- "a symbolic link: $REPLY -> $(perl -e 'my $t = readlink $ARGV[0]; $t = "?" unless defined $t; $t =~ s/([^\x20-\x7e])/sprintf("\\x%02x", ord $1)/ge; print $t' -- $x)"; done
+  print -r -- "FAIL: a symbolic link among the files the build reads or the directories that hold them (the build root, a listed path or a directory on it, h2/coq's, anything under this directory or under h2/coq)"; exit 1
 fi
-echo "ok no symbolic link: the build root, the ${#SRCLIST} sources and ${#DOCLIST} other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)"
+print -r -- "ok no symbolic link: the build root, the ${#SRCLIST} sources and ${#DOCLIST} other listed file, every directory on their paths, h2/coq and its directory and three files, and anything under this directory or under h2/coq (a hard link is the file itself: the manifest hashes its bytes)"
 typeset -A srcsha   # version 18: each source's sha256 as printed, which the end compares
 for f in $SRCLIST; do
-  [[ -f $f ]] || { echo "FAIL: the source $f is missing"; exit 1; }
+  [[ -f $f ]] || { print -r -- "FAIL: the source $f is missing"; exit 1; }
   srcsha[$f]=$(sha256 $f)
-  echo "sha256 $f ${srcsha[$f]}"
+  print -r -- "sha256 $f ${srcsha[$f]}"
 done
 # Version 18 (review 17, R17T-1): the files of this directory that the build reads nowhere, and what
 # the directory holds now (the end requires the same: the build writes nothing here)
@@ -3437,11 +3585,11 @@ else
 fi
 xtra=(${trk:|listed}); xmis=(${listed:|trk}); xuniq=(${(u)listed})   # zsh: ${#${...}} would count characters
 if (( ${#xtra} || ${#xmis} || ${#trk} != ${#listed} || ${#xuniq} != ${#listed} )); then
-  for x in $xtra; do pname $x; echo "$what, not listed by the build (SRCLIST or DOCLIST): $REPLY"; done
-  for x in $xmis; do pname $x; echo "listed by the build, not $what: $REPLY"; done
-  echo "FAIL: this directory's ${what} files are not exactly the build's SRCLIST and DOCLIST"; exit 1
+  for x in $xtra; do pname $x; print -r -- "$what, not listed by the build (SRCLIST or DOCLIST): $REPLY"; done
+  for x in $xmis; do pname $x; print -r -- "listed by the build, not $what: $REPLY"; done
+  print -r -- "FAIL: this directory's ${what} files are not exactly the build's SRCLIST and DOCLIST"; exit 1
 fi
-echo "ok $how are exactly SRCLIST's ${#SRCLIST} and DOCLIST's ${#DOCLIST} (${DOCLIST[*]}, which no stage reads)"
+print -r -- "ok $how are exactly SRCLIST's ${#SRCLIST} and DOCLIST's ${#DOCLIST} (${DOCLIST[*]}, which no stage reads)"
 # Version 18 (review 17, R17T-1): the FRESH DIRECTORY, holding only the build's Coq sources, copied, each
 # byte for byte the file hashed above; stage 0 compiles them there and every later stage loads AI0c
 # from it alone
@@ -3449,25 +3597,25 @@ AID=$tmpd/fresh
 mkdir $AID || exit 1
 csrc=(${^FILES}.v Check.v)
 for f in $csrc; do
-  cp $f $AID/$f && cmp -s $f $AID/$f || { echo "FAIL: $f could not be copied into the fresh directory"; exit 1; }
+  cp $f $AID/$f && cmp -s $f $AID/$f || { print -r -- "FAIL: $f could not be copied into the fresh directory"; exit 1; }
 done
 aidf=($AID/*(DN:t))
 xtra=(${aidf:|csrc})
-(( ${#aidf} == ${#csrc} && ${#xtra} == 0 )) || { print -r -- "${aidf[*]}"; echo "FAIL: the fresh directory holds other files than the build's Coq sources"; exit 1; }
-echo "ok the fresh directory holds only the build's ${#csrc} Coq sources (${csrc[*]}), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone"
+(( ${#aidf} == ${#csrc} && ${#xtra} == 0 )) || { print -r -- "${aidf[*]}"; print -r -- "FAIL: the fresh directory holds other files than the build's Coq sources"; exit 1; }
+print -r -- "ok the fresh directory holds only the build's ${#csrc} Coq sources (${csrc[*]}), each byte for byte the file hashed above; stage 0 compiles them there, and every coqc and coqchk call loads AI0c from it alone"
 # version 19 (review 18, R18P-3 LOW): each hash line is appended inside the loop, so that a FAIL line reaches the
 # log (version 18 redirected the whole loop into $tmpd/h2.sha256, FAIL lines included)
 : > $tmpd/h2.sha256 || exit 1
 for f in Syntax Values Interp; do
-  [[ -f $H2/$f.v ]] || { echo "FAIL: $H2/$f.v is missing"; exit 1; }
-  cp $H2/$f.v $PSD/$f.v || { echo "FAIL: $H2/$f.v could not be copied into the fresh PS directory"; exit 1; }
+  [[ -f $H2/$f.v ]] || { print -r -- "FAIL: $H2/$f.v is missing"; exit 1; }
+  cp $H2/$f.v $PSD/$f.v || { print -r -- "FAIL: $H2/$f.v could not be copied into the fresh PS directory"; exit 1; }
   print -r -- "$(sha256 $PSD/$f.v)  $f.v" >> $tmpd/h2.sha256
 done
 if ! cmp -s $tmpd/h2.sha256 h2.sha256; then
   diff h2.sha256 $tmpd/h2.sha256 | sed 's/^/  /'
-  echo "FAIL: h2/coq's Syntax.v, Values.v and Interp.v are not the files h2.sha256 pins"; exit 1
+  print -r -- "FAIL: h2/coq's Syntax.v, Values.v and Interp.v are not the files h2.sha256 pins"; exit 1
 fi
-for l in ${(f)"$(<h2.sha256)"}; do echo "pin ${l#*  } ${l%%  *}"; done
+for l in ${(f)"$(<h2.sha256)"}; do print -r -- "pin ${l#*  } ${l%%  *}"; done
 # Version 19 (brief §0, §1.2, §1.4, §1.5; review 18, R18T-1 MEDIUM, R18T-2 = R18C-1 = B R18D-1 MEDIUM, B R18D-2 =
 # R18C-3 LOW): THE MANIFEST, which ALL OK certifies: (path, git mode, git blob id, sha256) of every file the build
 # reads from the repository, SRCLIST's, DOCLIST's and h2/coq's three, computed here from the very bytes compiled
@@ -3530,21 +3678,21 @@ for f in $SRCLIST $DOCLIST; do
 done
 for f in Syntax Values Interp; do print -r -- "$PH/$f.v $PSD/$f.v" >> $tmpd/manifest.in; done
 mo=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
-(( rc == 0 )) || { print -r -- "$mo" | head -3; echo "FAIL: the manifest could not be computed (rc $rc)"; exit 1; }
+(( rc == 0 )) || { print -r -- "$mo" | head -3; print -r -- "FAIL: the manifest could not be computed (rc $rc)"; exit 1; }
 mfe=(${(M)${(f)mo}:#M *}); mdig=${${(M)${(f)mo}:#D *}#D }
 (( ${#mfe} == ${#listed} + 3 )) && [[ ${#mdig} == 64 && $mdig != *[^0-9a-f]* ]] \
-  || { print -r -- "$mo" | head -3; echo "FAIL: the manifest has ${#mfe} entries for the ${#listed} listed files and h2/coq's three"; exit 1; }
+  || { print -r -- "$mo" | head -3; print -r -- "FAIL: the manifest has ${#mfe} entries for the ${#listed} listed files and h2/coq's three"; exit 1; }
 typeset -A h2sha; for l in ${(f)"$(<$tmpd/h2.sha256)"}; do h2sha[$PH/${l#*  }]=${l%%  *}; done
 for e in $mfe; do
   ee=(${=e}); print -r -- "manifest ${ee[2]} ${ee[3]} ${ee[4]} ${ee[5]}"
   f=${ee[5]#$P/}
   if [[ ${ee[5]} == $P/* ]] && (( ${+srcsha[$f]} )); then
-    [[ ${srcsha[$f]} == ${ee[4]} ]] || { echo "FAIL: ${ee[5]}'s sha256 in the manifest is not the one printed above"; exit 1; }
+    [[ ${srcsha[$f]} == ${ee[4]} ]] || { print -r -- "FAIL: ${ee[5]}'s sha256 in the manifest is not the one printed above"; exit 1; }
   elif (( ${+h2sha[${ee[5]}]} )); then
-    [[ ${h2sha[${ee[5]}]} == ${ee[4]} ]] || { echo "FAIL: ${ee[5]}'s sha256 in the manifest is not the PS directory's copy's"; exit 1; }
+    [[ ${h2sha[${ee[5]}]} == ${ee[4]} ]] || { print -r -- "FAIL: ${ee[5]}'s sha256 in the manifest is not the PS directory's copy's"; exit 1; }
   fi
 done
-echo "manifest: ${#mfe} entries (SRCLIST's ${#SRCLIST}, DOCLIST's ${#DOCLIST}, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest $mdig (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)"
+print -r -- "manifest: ${#mfe} entries (SRCLIST's ${#SRCLIST}, DOCLIST's ${#DOCLIST}, h2/coq's 3), each from the bytes compiled or read here, with no git and no filter; digest $mdig (the sha256 over the entries sorted by path, each as git ls-tree -r writes it)"
 # version 19, part 3 (B R19D-1): each entry's sha256 by its path (the compile loop below checks each fresh copy
 # against it, before and after its compile); bytesok, the re-check of every source, every fresh copy and the whole
 # manifest (once every tree program before stage 1 has run, and at the end); treerun, which runs one of the tree's
@@ -3553,16 +3701,16 @@ echo "manifest: ${#mfe} entries (SRCLIST's ${#SRCLIST}, DOCLIST's ${#DOCLIST}, h
 typeset -A msha; for e in $mfe; do ee=(${=e}); msha[${ee[5]}]=${ee[4]}; done
 bytesok() {  # $1 = when (for the FAIL line)
   local f mo1 rc
-  for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { echo "FAIL: $f changed $1 (its sha256 is not the one printed above)"; exit 1; }; done
-  for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { echo "FAIL: the fresh directory's copy of $f changed $1"; exit 1; }; done
+  for f in $SRCLIST; do [[ $(sha256 $f) == ${srcsha[$f]} ]] || { print -r -- "FAIL: $f changed $1 (its sha256 is not the one printed above)"; exit 1; }; done
+  for f in $csrc; do [[ $(sha256 $AID/$f) == ${srcsha[$f]} ]] || { print -r -- "FAIL: the fresh directory's copy of $f changed $1"; exit 1; }; done
   mo1=$(perl $tmpd/manifest.pl $tmpd/manifest.in); rc=$?
   if (( rc != 0 )) || [[ $mo1 != $mo ]]; then
     diff <(print -r -- "$mo") <(print -r -- "$mo1") | head -6
-    echo "FAIL: a file the manifest lists changed $1 (rc $rc)"; exit 1
+    print -r -- "FAIL: a file the manifest lists changed $1 (rc $rc)"; exit 1
   fi
 }
 cpok() {  # $1 = a fresh copy, $2 = its path in the manifest, $3 = before or after
-  [[ $(sha256 $1) == ${msha[$2]} ]] || { echo "FAIL: ${1:t}, the copy compiled, is not its manifest entry's bytes $3 its compile"; exit 1; }
+  [[ $(sha256 $1) == ${msha[$2]} ]] || { print -r -- "FAIL: ${1:t}, the copy compiled, is not its manifest entry's bytes $3 its compile"; exit 1; }
 }
 treerun() {  # $1 = the output file, then the command (a tree program)
   local o=$1 pg rc prc; shift
@@ -3570,25 +3718,25 @@ treerun() {  # $1 = the output file, then the command (a tree program)
   pg=$!; wait $pg; rc=$?
   pgrep -g $pg > $tmpd/treerun.left 2>&1; prc=$?
   local what=${${(M)@:#*.py}[1]:-$1}   # the tree program's file (the command, python3 -I -S <file> ...)
-  (( prc == 1 )) || { cat $tmpd/treerun.left | head -3; echo "FAIL: a process of ${what:t}'s group outlived it, or pgrep could not run (pgrep rc $prc): a tree program must leave no process behind"; exit 1; }
+  (( prc == 1 )) || { cat $tmpd/treerun.left | head -3; print -r -- "FAIL: a process of ${what:t}'s group outlived it, or pgrep could not run (pgrep rc $prc): a tree program must leave no process behind"; exit 1; }
   return $rc
 }
 if [[ $gmode == none ]]; then
   exc+=("the manifest's commit: no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set; the manifest's digest is $mdig, a commit C's when the reader's protocol (NOTE.md section 5) prints it for C: zsh -f reader.zsh digest <C's repository> C, which walks C's objects in perl, re-hashing each (SHA-1 and SHA-256 TRUSTED); or check this copy with reader.zsh check and build it with AI0C_GIT_DIR and AI0C_REV set")
-  echo "manifest: NOT CHECKED here: that it is a commit's tree (no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set)"
+  print -r -- "manifest: NOT CHECKED here: that it is a commit's tree (no git checkout of $P here, and AI0C_GIT_DIR and AI0C_REV are not set)"
 else
   # version 23, fix part (the design check of part 1, B R23D-4 LOW): git's view of the checkout's path (its physical path, which a
   # symbolic link to an ancestor named with a new-line made three lines of this log) is printed through pname, here and below
-  if [[ $gmode == checkout ]]; then pname "$(gq rev-parse --show-toplevel 2>&1)"; echo "git: the manifest is compared with $REV, HEAD of git's checkout here ($REPLY)"
-  else echo "git: the manifest is compared with $REV, AI0C_REV in AI0C_GIT_DIR ($AI0C_GIT_DIR)"; fi
+  if [[ $gmode == checkout ]]; then pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the manifest is compared with $REV, HEAD of git's checkout here ($REPLY)"
+  else print -r -- "git: the manifest is compared with $REV, AI0C_REV in AI0C_GIT_DIR ($AI0C_GIT_DIR)"; fi
   mc=$(perl $tmpd/manifest.pl $tmpd/manifest.in $tmpd/w.rev/walk.z); rc=$?
   if (( rc != 0 )); then
     print -rl -- ${${(M)${(f)mc}:#X *}#X } | head -12
-    echo "FAIL: the manifest is not $REV's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is not a regular file there, or the files differ; rc $rc)"; exit 1
+    print -r -- "FAIL: the manifest is not $REV's tree as perl's walk reads it (the bytes read here are not that commit's blobs, a file is not a regular file there, or the files differ; rc $rc)"; exit 1
   fi
   [[ $(sha256 $tmpd/w.rev/walk.txt) == $mdig ]] \
-    || { echo "FAIL: perl's walk of $REV, each entry as git ls-tree -r writes it, does not hash to the manifest's digest"; exit 1; }
-  echo "ok the manifest is $REV's tree as perl's walk reads it (the tie): each of its ${#mfe} entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under $P is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest"
+    || { print -r -- "FAIL: perl's walk of $REV, each entry as git ls-tree -r writes it, does not hash to the manifest's digest"; exit 1; }
+  print -r -- "ok the manifest is $REV's tree as perl's walk reads it (the tie): each of its ${#mfe} entries is that tree's entry (a regular file, the same mode and blob id), every path the tree holds under $P is one of them, and the walk, each entry as git ls-tree -r writes it, hashes to its digest"
   # (a belt) no git attribute applies to a file the build reads: export-subst, ident, eol, text, filter or
   # working-tree-encoding rewrite a checkout's or an archive's bytes (the comparison above refuses the bytes
   # they rewrite; this names the attribute), in the working tree's view (gmode checkout) and in the commit's
@@ -3601,10 +3749,10 @@ else
   fi
   if [[ -n $ca$cs ]]; then
     print -rl -- ${(f)ca} ${(f)cs} | head -8
-    echo "FAIL: a git attribute applies to a file the build reads (git check-attr -a; export-subst, ident, eol, text, filter and working-tree-encoding rewrite a checkout's or an archive's bytes)"; exit 1
+    print -r -- "FAIL: a git attribute applies to a file the build reads (git check-attr -a; export-subst, ident, eol, text, filter and working-tree-encoding rewrite a checkout's or an archive's bytes)"; exit 1
   fi
   av=; [[ $gmode == checkout ]] && av="the working tree's view and "
-  echo "ok git check-attr -a: no attribute applies to any of the ${#rp} files the build reads, in ${av}$REV's"
+  print -r -- "ok git check-attr -a: no attribute applies to any of the ${#rp} files the build reads, in ${av}$REV's"
 fi
 # Version 19 (brief §1.5): with AI0C_GIT_DIR and AI0C_REV set (gmode given) both provenance items are checked as
 # where git sees the commits, through AI0C_GIT_DIR (HA below). Version 20 (brief §1.1): by the tie: H2REV's three
@@ -3623,29 +3771,29 @@ treeat() {  # $1 = a walk's out.txt, $2 = a path
   (( ${#ids} == 1 )) && print -r -- ${ids[1]}
 }
 if gq $HA cat-file -e "$H2REV^{commit}" 2>/dev/null; then
-  if [[ $gmode == given ]]; then echo "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-  else pname "$(gq rev-parse --show-toplevel 2>&1)"; echo "git: the repository that sees $H2REV here is $REPLY (git rev-parse --show-toplevel)"; fi
+  if [[ $gmode == given ]]; then print -r -- "git: the repository that sees $H2REV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
+  else pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the repository that sees $H2REV here is $REPLY (git rev-parse --show-toplevel)"; fi
   tiewalk H2REV $H2REV $tmpd/w.h2 $tmpd/w.h2/x x:$PH/Syntax.v x:$PH/Values.v x:$PH/Interp.v -- $HA
   tiecross H2REV $H2REV $tmpd/w.h2 $PH/Syntax.v $PH/Values.v $PH/Interp.v -- $HA
   : > $tmpd/h2.git || exit 1
   for f in Syntax Values Interp; do print -r -- "$(sha256 $tmpd/w.h2/x/$PH/$f.v)  $f.v" >> $tmpd/h2.git; done
   cmp -s $tmpd/h2.git h2.sha256 \
-    || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; echo "FAIL: h2.sha256 is not $H2REV's h2/coq (its three blobs, re-hashed in perl)"; exit 1; }
+    || { diff h2.sha256 $tmpd/h2.git | sed 's/^/  /'; print -r -- "FAIL: h2.sha256 is not $H2REV's h2/coq (its three blobs, re-hashed in perl)"; exit 1; }
   tn=(${=tien[H2REV]})
   h2t=$(treeat $tmpd/w.h2/out.txt $PH)
   if [[ $gmode != none ]]; then
     rvt=$(treeat $tmpd/w.rev/out.txt $PH)
     [[ ${#h2t} == 40 && $rvt == $h2t ]] \
-      || { echo "FAIL: $REV's h2/coq is the tree ${rvt:-?}, $H2REV's is ${h2t:-?} (both re-hashed in perl): not the same"; exit 1; }
-    echo "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; $REV's h2/coq is $H2REV's: the same tree object $h2t in both walks"
+      || { print -r -- "FAIL: $REV's h2/coq is the tree ${rvt:-?}, $H2REV's is ${h2t:-?} (both re-hashed in perl): not the same"; exit 1; }
+    print -r -- "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; $REV's h2/coq is $H2REV's: the same tree object $h2t in both walks"
   else
     exc+=("h2/coq's tree: no commit here to compare with $H2REV's")
-    echo "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; NOT CHECKED here: that a commit's h2/coq is $H2REV's (no commit is compared here)"
+    print -r -- "ok the tie: $H2REV's commit object, ${tn[2]} trees and three blobs, ${tn[1]} objects, re-hashed in perl; h2.sha256 is $H2REV's three blobs' sha256; NOT CHECKED here: that a commit's h2/coq is $H2REV's (no commit is compared here)"
   fi
 else
   exc+=("h2.sha256's provenance: git cannot see $H2REV here")
-  echo "git: no repository here sees $H2REV"
-  echo "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
+  print -r -- "git: no repository here sees $H2REV"
+  print -r -- "ok h2/coq's three files are h2.sha256's; NOT CHECKED here: that h2.sha256 is $H2REV's h2/coq"
 fi
 # LoopTable.v must be what the generator makes from the vendored oracle excerpt, and the
 # excerpt must be the oracle's code at 15c59737 wherever git can see that revision (in a
@@ -3654,32 +3802,32 @@ fi
 # Version 20: OABB must be OREV's prefix (version 19 also required git to resolve it to OREV, since
 # gen_loop_table.py --extract then ran `git show OABB:scripts/tools/_oracle.py`; no git command reads it now).
 OREV=15c597379f72c298c59488cc7ef8217e8e9dcf60 OABB=15c59737
-[[ $OREV == $OABB* ]] || { echo "FAIL: the abbreviation $OABB is not a prefix of $OREV"; exit 1; }
+[[ $OREV == $OABB* ]] || { print -r -- "FAIL: the abbreviation $OABB is not a prefix of $OREV"; exit 1; }
 # Version 19, part 3 (B R19D-1 MEDIUM): the excerpt is compared with OREV's text BEFORE anything runs it (parts 1
 # and 2 ran the generator, which runs the excerpt's body, first): gen_loop_table.py --extract writes the excerpt that
 # OREV's _oracle.py holds, without running the committed one. Version 20 (brief §1.1): it reads OREV's _oracle.py
 # from the file the tie wrote, the blob re-hashed in perl with every tree on its path (version 19's ran git show)
 if gq $HA cat-file -e "$OREV^{commit}" 2>/dev/null; then
-  if [[ $gmode == given ]]; then echo "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
-  else pname "$(gq rev-parse --show-toplevel 2>&1)"; echo "git: the repository that sees $OREV here is $REPLY (git rev-parse --show-toplevel)"; fi
+  if [[ $gmode == given ]]; then print -r -- "git: the repository that sees $OREV here is AI0C_GIT_DIR, $AI0C_GIT_DIR"
+  else pname "$(gq rev-parse --show-toplevel 2>&1)"; print -r -- "git: the repository that sees $OREV here is $REPLY (git rev-parse --show-toplevel)"; fi
   tiewalk OREV $OREV $tmpd/w.or $tmpd/w.or/x x:scripts/tools/_oracle.py -- $HA
   tiecross OREV $OREV $tmpd/w.or scripts/tools/_oracle.py -- $HA
   tn=(${=tien[OREV]})
-  echo "ok the tie: $OREV's commit object, ${tn[2]} trees and scripts/tools/_oracle.py's blob, ${tn[1]} objects, re-hashed in perl"
+  print -r -- "ok the tie: $OREV's commit object, ${tn[2]} trees and scripts/tools/_oracle.py's blob, ${tn[1]} objects, re-hashed in perl"
   treerun $tmpd/extract.out $PYX -I -S gen_loop_table.py --extract $OABB $tmpd/oracle_excerpt.py $tmpd/w.or/x/scripts/tools/_oracle.py \
-    || { cat $tmpd/extract.out | tail -3; echo "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
+    || { cat $tmpd/extract.out | tail -3; print -r -- "FAIL: could not extract the oracle's code at $OREV"; exit 1; }
   cmp -s $tmpd/oracle_excerpt.py oracle_excerpt.py \
-    || { echo "FAIL: oracle_excerpt.py is not the oracle's code at $OREV (compared before anything runs it)"; exit 1; }
+    || { print -r -- "FAIL: oracle_excerpt.py is not the oracle's code at $OREV (compared before anything runs it)"; exit 1; }
   oexc="oracle_excerpt.py is ${OREV}:scripts/tools/_oracle.py's code (its blob re-hashed in perl; $OABB, as its header names it, is that id's prefix), compared before the generator ran it"
 else
   exc+=("the oracle excerpt's provenance: git cannot see $OREV here (the excerpt ran unchecked, as build code)")
-  echo "git: no repository here sees $OREV"
+  print -r -- "git: no repository here sees $OREV"
   oexc="NOT CHECKED here: that oracle_excerpt.py is the oracle's code (it ran unchecked, as build code)"
 fi
 treerun $tmpd/gen.out $PYX -I -S gen_loop_table.py $tmpd/LoopTable.v \
-  || { cat $tmpd/gen.out | tail -3; echo "FAIL: gen_loop_table.py"; exit 1; }
-cmp -s $tmpd/LoopTable.v LoopTable.v || { echo "FAIL: LoopTable.v is not the generator's output"; exit 1; }
-echo "ok LoopTable.v is gen_loop_table.py's output; $oexc"
+  || { cat $tmpd/gen.out | tail -3; print -r -- "FAIL: gen_loop_table.py"; exit 1; }
+cmp -s $tmpd/LoopTable.v LoopTable.v || { print -r -- "FAIL: LoopTable.v is not the generator's output"; exit 1; }
+print -r -- "ok LoopTable.v is gen_loop_table.py's output; $oexc"
 # Since version 12 (review 11, R11F-3): G.txt must be what gscan.py makes from pdftex.web,
 # which is not in the repository; twin/pdftex.web.sha256 pins its sha256. Where a file with
 # that sha256 is found ($PDFTEX_WEB, else the spike's source tree, whose absence is not a
@@ -3703,23 +3851,23 @@ web=${PDFTEX_WEB:-$HOME/.cache/lp-spike-h1/src/texk/web2c/pdftexdir/pdftex.web}
 # not a link (its bytes are then pinned by twin/pdftex.web.sha256, below)
 wsrc=${PDFTEX_WEB:+PDFTEX_WEB}; [[ -n $wsrc ]] || wsrc="the default path, PDFTEX_WEB unset"
 if [[ -e $web || -L $web ]]; then
-  [[ -f $web && ! -L $web ]] || { echo "FAIL: pdftex.web's path $web ($wsrc) is not a regular file, or is a link"; exit 1; }
-  echo "pdftex.web: $web ($wsrc), a regular file, not a link"
-else echo "pdftex.web: $web ($wsrc): no file there"; fi
+  [[ -f $web && ! -L $web ]] || { print -r -- "FAIL: pdftex.web's path $web ($wsrc) is not a regular file, or is a link"; exit 1; }
+  print -r -- "pdftex.web: $web ($wsrc), a regular file, not a link"
+else print -r -- "pdftex.web: $web ($wsrc): no file there"; fi
 wl=$(<twin/pdftex.web.sha256); wsha=${wl%%  *}
 [[ ${#wsha} == 64 && $wsha != *[^0-9a-f]* && $wl == "$wsha  pdftex.web" ]] \
-  || { echo "FAIL: twin/pdftex.web.sha256 is not one line '<sha256>  pdftex.web'"; exit 1; }
+  || { print -r -- "FAIL: twin/pdftex.web.sha256 is not one line '<sha256>  pdftex.web'"; exit 1; }
 grep -q "^# G, generated by gscan.py (version 13) from pdftex.web (sha256 $wsha)" twin/G.txt \
-  || { echo "FAIL: twin/G.txt's first line does not name pdftex.web's pinned sha256"; exit 1; }
+  || { print -r -- "FAIL: twin/G.txt's first line does not name pdftex.web's pinned sha256"; exit 1; }
 grm=(${(f)"$(<twin/G.roots)"})
 (( ${#grm} == 3 )) && [[ ${grm[1]} == "roots: "[a-z]* && ${grm[2]} == "stop: "[a-z]* && ${grm[3]} == "input side: "[a-z]* ]] \
-  || { echo "FAIL: twin/G.roots is not the three lines 'roots: ...', 'stop: ...', 'input side: ...'"; exit 1; }
+  || { print -r -- "FAIL: twin/G.roots is not the three lines 'roots: ...', 'stop: ...', 'input side: ...'"; exit 1; }
 grh=(${(f)"$(grep -E '^# (roots|stop|input side): ' twin/G.txt)"})
 if [[ ${(F)grh} != ${(F)${grm/#/# }} ]]; then
   diff <(print -rl -- ${grm/#/# }) <(print -rl -- $grh) | sed 's/^/  /'
-  echo "FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'"; exit 1
+  print -r -- "FAIL: twin/G.txt's roots, stop and input-side sets are not twin/G.roots'"; exit 1
 fi
-echo "ok twin/G.txt's roots, stop and input-side sets are twin/G.roots' (${#${=grm[1]#roots: }} roots, ${#${=grm[2]#stop: }} stop, ${#${=grm[3]#input side: }} input)"
+print -r -- "ok twin/G.txt's roots, stop and input-side sets are twin/G.roots' (${#${=grm[1]#roots: }} roots, ${#${=grm[2]#stop: }} stop, ${#${=grm[3]#input side: }} input)"
 # Version 14 (brief §3; review 13, R13T-2, R13P-2): twin/errs.txt, the ERROR SITES of the spans'
 # closures (every routine there that calls error, pdf_error, succumb, overflow, fatal_error,
 # confusion or char_warning, with the lines), which precision_check.py writes from its own call
@@ -3729,13 +3877,13 @@ echo "ok twin/G.txt's roots, stop and input-side sets are twin/G.roots' (${#${=g
 # version 14's named only G.txt). Evidence of which spans can raise an error that halts the run
 # (a DHalt), not a definition; twin/errs_ch.txt lists the change files' sites by hand.
 grep -q "^# errs, generated by precision_check.py (version 14) from pdftex.web (sha256 $wsha) and twin/G.roots: " twin/errs.txt \
-  || { echo "FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots"; exit 1; }
+  || { print -r -- "FAIL: twin/errs.txt's first line does not name pdftex.web's pinned sha256 and twin/G.roots"; exit 1; }
 geh=(${(f)"$(grep -E '^# (roots|stop|input side): ' twin/errs.txt)"})
 if [[ ${(F)geh} != ${(F)${grm/#/# }} ]]; then
   diff <(print -rl -- ${grm/#/# }) <(print -rl -- $geh) | sed 's/^/  /'
-  echo "FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'"; exit 1
+  print -r -- "FAIL: twin/errs.txt's roots, stop and input-side sets are not twin/G.roots'"; exit 1
 fi
-echo "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(grep -c '^layout ' twin/errs.txt) layout and $(grep -c '^input ' twin/errs.txt) input-side routines listed as calling an error routine"
+print -r -- "ok twin/errs.txt's roots, stop and input-side sets are twin/G.roots'; $(grep -c '^layout ' twin/errs.txt) layout and $(grep -c '^input ' twin/errs.txt) input-side routines listed as calling an error routine"
 # Version 15 (brief §1 (h); review 14, R14P-4): twin/tests.txt, the CHOOSING TESTS of the decision
 # spans that AI0c.v's dout (§3, item (b)) dictates, one line per test, `D<k> l.<n> <the exact text
 # of pdftex.web line n> | <what the decision dictates>`, the tests left to pdfTeX's code marked
@@ -3793,8 +3941,8 @@ print defined $web ? "$n texts, each byte for byte pdftex.web's line\n"
 exit 0;
 PERL
 tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d "$tests_keys"); rc=$?
-(( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt (its header, count, form or keys; rc $rc)"; exit 1; }
-echo "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
+(( rc == 0 )) || { print -r -- "$tt"; print -r -- "FAIL: twin/tests.txt (its header, count, form or keys; rc $rc)"; exit 1; }
+print -r -- "ok twin/tests.txt: its first line names pdftex.web's pinned sha256; $tt"
 # Version 16 (brief §1 (b); review 15, R15K-1): twin/caps.txt, every OVERFLOW SITE of pdftex.web
 # (each line holding `overflow("`), one line each, `<key> l.<n> <the exact text of pdftex.web line
 # n> | <why>`, key `cap_<name>` for a site of a cumulative capacity AI0c.v's CapErr names and `out`
@@ -3960,35 +4108,35 @@ if (defined $web) {
 exit 0;
 PERL
 ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.v $tmpd/caps.names); rc=$?
-(( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt (its header, count, form or keys; rc $rc)"; exit 1; }
-echo "ok twin/caps.txt: its first line names pdftex.web's pinned sha256; $ct"
+(( rc == 0 )) || { print -r -- "$ct"; print -r -- "FAIL: twin/caps.txt (its header, count, form or keys; rc $rc)"; exit 1; }
+print -r -- "ok twin/caps.txt: its first line names pdftex.web's pinned sha256; $ct"
 if [[ -f $web && $(sha256 $web) == $wsha ]]; then
   tt=$(perl $tmpd/tests.pl twin/tests.txt "$tests_h" $tests_n $tests_d "$tests_keys" $web); rc=$?
-  (( rc == 0 )) || { print -r -- "$tt"; echo "FAIL: twin/tests.txt is not pdftex.web's lines (rc $rc)"; exit 1; }
-  echo "ok twin/tests.txt's $tt"
+  (( rc == 0 )) || { print -r -- "$tt"; print -r -- "FAIL: twin/tests.txt is not pdftex.web's lines (rc $rc)"; exit 1; }
+  print -r -- "ok twin/tests.txt's $tt"
   ct=$(perl $tmpd/caps.pl twin/caps.txt "$caps_h" $caps_n "$caps_keys" $tmpd/CapsV.web $tmpd/caps.names.web $web); rc=$?
-  (( rc == 0 )) || { print -r -- "$ct"; echo "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc $rc)"; exit 1; }
-  echo "ok twin/caps.txt's $ct"
+  (( rc == 0 )) || { print -r -- "$ct"; print -r -- "FAIL: twin/caps.txt is not pdftex.web's overflow sites (rc $rc)"; exit 1; }
+  print -r -- "ok twin/caps.txt's $ct"
   treerun $tmpd/gscan.out $PYX -I -S twin/gscan.py $web $tmpd/gscan; rc=$?; gs=$(<$tmpd/gscan.out)
   (( rc == 0 )) && [[ ${${(f)gs}[-1]} == "RECALL PASS" ]] \
-    || { print -r -- "$gs" | tail -3; echo "FAIL: gscan.py's recall check (rc $rc)"; exit 1; }
+    || { print -r -- "$gs" | tail -3; print -r -- "FAIL: gscan.py's recall check (rc $rc)"; exit 1; }
   cmp -s $tmpd/gscan/G.txt twin/G.txt \
-    || { diff twin/G.txt $tmpd/gscan/G.txt | head -5; echo "FAIL: twin/G.txt is not gscan.py's output"; exit 1; }
+    || { diff twin/G.txt $tmpd/gscan/G.txt | head -5; print -r -- "FAIL: twin/G.txt is not gscan.py's output"; exit 1; }
   treerun $tmpd/precision.out $PYX -I -S twin/precision_check.py $web $tmpd/gscan/G.json twin/G.roots $tmpd/gscan/errs.txt; rc=$?; pc=$(<$tmpd/precision.out)
   (( rc == 0 )) && [[ $(print -r -- "$pc" | grep -c ' confirmed, 0 not$') == 2 ]] \
     && [[ $(print -r -- "$pc" | grep -c "^completeness: .*, 0 differences from G.json's closure$") == 1 ]] \
     && [[ $(print -r -- "$pc" | grep -c '^errors: [0-9]* layout routines and [0-9]* input-side routines call ') == 1 ]] \
-    || { print -r -- "$pc" | grep -v '^  ' | tail -3; print -r -- "$pc" | grep '^  ' | head -5; echo "FAIL: precision_check.py (rc $rc)"; exit 1; }
+    || { print -r -- "$pc" | grep -v '^  ' | tail -3; print -r -- "$pc" | grep '^  ' | head -5; print -r -- "FAIL: precision_check.py (rc $rc)"; exit 1; }
   cmp -s $tmpd/gscan/errs.txt twin/errs.txt \
-    || { diff twin/errs.txt $tmpd/gscan/errs.txt | head -5; echo "FAIL: twin/errs.txt is not precision_check.py's output"; exit 1; }
-  echo "ok twin/G.txt is gscan.py's output on pdftex.web ($wsha); ${${(f)gs}[-2]}"
-  for l in ${(f)pc}; do echo "ok $l"; done
-  echo "ok twin/errs.txt is precision_check.py's output"
+    || { diff twin/errs.txt $tmpd/gscan/errs.txt | head -5; print -r -- "FAIL: twin/errs.txt is not precision_check.py's output"; exit 1; }
+  print -r -- "ok twin/G.txt is gscan.py's output on pdftex.web ($wsha); ${${(f)gs}[-2]}"
+  for l in ${(f)pc}; do print -r -- "ok $l"; done
+  print -r -- "ok twin/errs.txt is precision_check.py's output"
 else
   # version 15 (review 14, R14T-2): the exception names every file whose body only pdftex.web
   # checks: G.txt (gscan.py's output), errs.txt (precision_check.py's) and tests.txt's texts
   exc+=("twin/G.txt's, twin/errs.txt's, twin/tests.txt's and twin/caps.txt's provenance: no pdftex.web with the pinned sha256 here")
-  echo "gscan: LIMIT (NOTE section 7): no pdftex.web with sha256 $wsha at $web, so twin/G.txt, twin/errs.txt's site lines, twin/tests.txt's texts and twin/caps.txt's texts and completeness are NOT CHECKED here"
+  print -r -- "gscan: LIMIT (NOTE section 7): no pdftex.web with sha256 $wsha at $web, so twin/G.txt, twin/errs.txt's site lines, twin/tests.txt's texts and twin/caps.txt's texts and completeness are NOT CHECKED here"
 fi
 # what no copy checks (version 12, part 3): pdfTeX is built from pdftex.web with web2c's
 # change files tied in (pdftexdir/change-files.txt: tex.ch0, tex.ch, tex.ch1, tex.pch, and
@@ -3999,10 +4147,10 @@ fi
 # vf_packet_length), whose state G does not list
 # version 14 (brief §3): nor do precision_check.py's error sites (twin/errs.txt); the change files'
 # error sites in the spans' closures are twin/errs_ch.txt's, read by hand, which nothing checks
-echo "gscan: LIMIT (NOTE section 7): the scan and twin/errs.txt read pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand; the change files' error sites in the spans' closures listed by hand in twin/errs_ch.txt, which nothing checks), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
-echo "gscan: LIMIT (NOTE section 7): twin/G.roots, twin/gscan.py and twin/G.txt changed together pass, and so do twin/errs.txt and twin/precision_check.py (co-located pins; their sha256 lines show it)"
-echo "tests: LIMIT (NOTE section 7): twin/tests.txt changed together with build.sh's pinned counts and keys passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)"
-echo "caps: LIMIT (NOTE section 7): twin/caps.txt changed (with build.sh's pinned counts and keys where its lines or keys change) together with AI0c.v's CapErr bytes and Check.v's pins of them, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)"
+print -r -- "gscan: LIMIT (NOTE section 7): the scan and twin/errs.txt read pdftex.web alone, not web2c's change files tied into the built pdfTeX (three tex.ch names taken by hand; the change files' error sites in the spans' closures listed by hand in twin/errs_ch.txt, which nothing checks), nor the C library its routines call (pdf_char_used, vf_packet_length and the like: C-side state G does not list)"
+print -r -- "gscan: LIMIT (NOTE section 7): twin/G.roots, twin/gscan.py and twin/G.txt changed together pass, and so do twin/errs.txt and twin/precision_check.py (co-located pins; their sha256 lines show it)"
+print -r -- "tests: LIMIT (NOTE section 7): twin/tests.txt changed together with build.sh's pinned counts and keys passes where pdftex.web is not found, and what each test dictates is prose, which nothing checks (co-located pins; their sha256 lines show it)"
+print -r -- "caps: LIMIT (NOTE section 7): twin/caps.txt changed (with build.sh's pinned counts and keys where its lines or keys change) together with AI0c.v's CapErr bytes and Check.v's pins of them, passes where pdftex.web is not found, and why each overflow site is in or out is prose, which nothing checks (co-located pins; their sha256 lines show it)"
 # Version 14, part 2a (brief §2): the capacities clause of Resumable's dout (AI0c.v §3) is trusted,
 # not checked: an outcome of a decision span that overflows where pdfTeX's own does not. Version 15
 # (brief §1 (g); review 14, R14K-5): only AI-5's four capacities are trusted out; every other
@@ -4014,7 +4162,7 @@ echo "caps: LIMIT (NOTE section 7): twin/caps.txt changed (with build.sh's pinne
 # alone; version 17 (review 16, R16K-1): on the split pass ONLY (version 16 read every later pass
 # too), a later pass being pdfTeX's own fresh run, whose overflow is the layout's or one of the
 # numbering, transcript, name and pool LIMIT's channels.
-echo "dout: LIMIT (NOTE section 6): the capacities clause (AI0c.v section 3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair either of whose split passes has a first error that is a cumulative capacity's (NoCapOut, CapErr), in either direction; a later pass's overflow is not excluded (version 17), and one that the numbering, transcript, name or pool channels cause rests on this LIMIT"
+print -r -- "dout: LIMIT (NOTE section 6): the capacities clause (AI0c.v section 3, dout) trusts OUT, for the PASS, every decision outcome that exceeds AI-5's main-memory bound, font_max, font_mem_size or the string pool where pdfTeX's own outcome of the call does not (pdftex.web l.17418-17419, l.17445-17446, l.13215-13216, l.17408); for the KILL, DecisionSplit and DecisionSplitV refuse in Coq any pair either of whose split passes has a first error that is a cumulative capacity's (NoCapOut, CapErr), in either direction; a later pass's overflow is not excluded (version 17), and one that the numbering, transcript, name or pool channels cause rests on this LIMIT"
 # Version 15, part 2 (review 15, R15A-2): pdfTeX's own search loads expanded font instances for
 # candidate lines it never chooses (try_break, l.25197-25198), which the dictated run of its own
 # decision does not load, so a later font's or string's number differs (AI0c.v §3, dout (f)).
@@ -4054,7 +4202,7 @@ echo "dout: LIMIT (NOTE section 6): the capacities clause (AI0c.v section 3, dou
 # pair is known (by reading). A one-layout pair differs only between P1 and P2, or between P2 and P3 where \lastlinefit does
 # not act: versions 22 and 23 said "that differ in pi", wider than dout (a) allows, since where \lastlinefit acts P3's
 # background enters the last line's \parfillskip (pdftex.web l.40090-40093, l.40162-40167).
-echo "dout: LIMIT (NOTE section 6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS, the TRANSCRIPT, the instances' NAMES and the POOL's silent bounds: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), which a later base font of the same name and size finds by name and rebinds (tfm_lookup, l.17500-17525; copy_expand_params, l.17465-17499), changing a later paragraph's breaks, and whose strings bring the pool nearer the bound at which print_char and show_token_list drop characters silently (l.1643, l.15782-15786); and under \\\\tracingparagraphs>0 it writes feasible breaks the dictated run does not, and its trace tells apart two legal decisions of one layout (the pass: a P1 start prints firstpass and a P2 start no header, l.25447-25453, so any two decisions with equal h and B that differ only between P1 and P2, or between P2 and P3 where \\\\lastlinefit does not act, (P1, false, B) and (P2, false, B) among them; two decisions that differ in h are two layouts where hyphenate makes a discretionary, by the discretionaries L(h) keeps, and one layout where it makes none: version 23, review 22's R22K-1; version 24, review 23's R23K-3), as under \\\\tracingpages>0 a page-builder call's record without a fire, which sets least_page_cost, marked in the trace with a # (l.28290), and best_page_break, best_size and best_ins_ptr, which fire_up alone reads (l.28265-28270), is one layout with a non-record where a later record overwrites them before a fire (version 23, review 22's R22K-3; its fix part's wording), so the transcript read back also splits two decisions of one layout (version 22: review 21, R21K-2), and under \\\\tracingstats>1 every ship_out's memory report prints the main memory the search grew (hi_mem_min-lo_mem_max-1, l.15036-15037), so a document whose graded outcome reads its own log, or, after such a paragraph, a font or string number, a later paragraph in a second expanded base font of the instance's name and size, or a string built near a full pool, can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these, nor (version 17: NoCapOut reads the split pass alone) a later pass's capacity overflow that one of them causes"
+print -r -- "dout: LIMIT (NOTE section 6): pdfTeX's own outcome is its own decision's dictated outcome only up to font and string NUMBERS, the TRANSCRIPT, the instances' NAMES and the POOL's silent bounds: under \\pdfadjustspacing>1 and \\pdfprotrudechars>1 its search loads expanded font instances for candidate lines it never chooses (pdftex.web l.25197-25198), which a later base font of the same name and size finds by name and rebinds (tfm_lookup, l.17500-17525; copy_expand_params, l.17465-17499), changing a later paragraph's breaks, and whose strings bring the pool nearer the bound at which print_char and show_token_list drop characters silently (l.1643, l.15782-15786); and under \\tracingparagraphs>0 it writes feasible breaks the dictated run does not, and its trace tells apart two legal decisions of one layout (the pass: a P1 start prints firstpass and a P2 start no header, l.25447-25453, so any two decisions with equal h and B that differ only between P1 and P2, or between P2 and P3 where \\lastlinefit does not act, (P1, false, B) and (P2, false, B) among them; two decisions that differ in h are two layouts where hyphenate makes a discretionary, by the discretionaries L(h) keeps, and one layout where it makes none: version 23, review 22's R22K-1; version 24, review 23's R23K-3), as under \\tracingpages>0 a page-builder call's record without a fire, which sets least_page_cost, marked in the trace with a # (l.28290), and best_page_break, best_size and best_ins_ptr, which fire_up alone reads (l.28265-28270), is one layout with a non-record where a later record overwrites them before a fire (version 23, review 22's R22K-3; its fix part's wording), so the transcript read back also splits two decisions of one layout (version 22: review 21, R21K-2), and under \\tracingstats>1 every ship_out's memory report prints the main memory the search grew (hi_mem_min-lo_mem_max-1, l.15036-15037), so a document whose graded outcome reads its own log, or, after such a paragraph, a font or string number, a later paragraph in a second expanded base font of the instance's name and size, or a string built near a full pool, can show a DecisionSplit on one layout; and where its search halts before deciding, one residual of dout (f)'s resolution (an edge instance of a font without autoexpand that only a dictated run loads) may leave its halt no dout outcome; no Coq check excludes these, nor (version 17: NoCapOut reads the split pass alone) a later pass's capacity overflow that one of them causes"
 # Version 17 (review 16, R16P-1; brief §2 (b)): Resumable's dstuck field is TRUSTED prose (AI0c.v
 # §3), like dout; version 17, part 2 (review 17's design checks, R17S-2) prints it as a LIMIT, and
 # (R17S-1 MEDIUM) the continuation's absurd box with it: the class (i) rule stops at the span.
@@ -4081,13 +4229,13 @@ echo "dout: LIMIT (NOTE section 6): pdfTeX's own outcome is its own decision's d
 # \multiply's test is a fourth (the table's row S21) and scan_glue's and scan_int's reads make none (the rows eng_*), so it
 # now lists the tests the derived table has and says that the list is the table's, not a proof that there is no other. The
 # reaches of the owner's item (6) are counted from the table (instances/mk_text.py) and named in AI0c.v section 8.
-echo "dstuck: LIMIT (NOTE section 5, section 6): dstuck (AI0c.v section 3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\\\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span. AFTER THE CALL'S RETURN (version 24: engine statements and measured instances; no environment is classed by name, since what reads a box or a page is macro code, and which of it runs depends on the D1, D2 and D3 decisions, on where the material falls on the page and on its content). ENGINE: vpackage sums a vertical list's boxes and rules, kerns and glue with no test (pdftex.web l.21317, l.21309, l.21323-21324), and build_page sums the current page at l.28220 and l.28251 and tests for a too-full page only at a legal breakpoint (l.28254); past 2^31 sp R is Stuck at such a sum (toy/SumSites.v: bp0_stuck, vp0_stuck), so pdfTeX's own continuation is Stuck there, LTwinsHalt fails and the document has no PASS at either legality; from 2^30 sp to 2^31 sp (the band) no sum is Stuck and none raises anything (bp0_band, vp0_band), and the tests the derived table has for a value there are these (the list is the table's, rows S15, S19, S20, S21 and S23, not a proof that pdfTeX has no other): scan_dimen at Dimension too large for a dimension read with no coefficient (l.10425, l.10627-10632; with a coefficient n+f the fraction's product is computed first and with no test, R Stuck once f*v reaches about 2^30 sp, xn_over_d l.2444-2460, toy/XnProbe.v, and otherwise the error comes once n*v plus that product would pass 2^30-1 sp, l.10540, l.2406-2414), an e-TeX expression's sum or product at Arithmetic overflow (l.38965-38969; add_or_sub, l.39140-39147; the product, l.39177-39179), \\\\multiply on a register at Arithmetic overflow for any multiplier but 0 (l.32108-32110, l.2411, l.32029-32035; row eng_mul1_own: rc 1), ship_out at Huge page cannot be shipped out (l.15059-15062; pdf_ship_out, l.19152-19154); NOT EVERY READ TESTS: \\\\advance (l.32081), \\\\divide by a number other than 0 (l.2419-2435), a glue's width taken from an internal dimension (scan_glue, l.10652-10660) and an integer taken from one (scan_int, l.10272-10273) pass a band value on with no error (rows eng_adv_own, eng_div1_own, eng_skipht_own, eng_vskipht_own, eng_ifnumht_own: rc 0); a D3 split packs its split-off part with no test of its natural size (vsplit, l.27742-27749), and no listed parameter moves D3; a halt at one of those tests is a halting outcome the own layout does not have, a KILL; the 32 sites, derived from pdftex.web, with what pdfTeX tests at each and the step that makes R Stuck: ~/.cache/lp-ai0c/v24/coq/sumsites.tsv. ROWS OF THE KERNEL'S PAGE CODE: rows pg_figend_hs and pg_mpend_hs halt, rc 1, at latex.ltx l.21288, where the kernel places a float or a marginal note on a band page; rows pg_ftn_all, pg_ftn_hs and pg_ftn_rs, a band page with a footnote, did not end in 90 s. INSTANCES: ~/.cache/lp-ai0c/v24/coq/instances.tsv: 234 rows of a fixed battery measured on this installation, not a classification. A result is said of ROWS, by id, and of no environment and no shape (version 24, fix part): one text falls in two rows with its start position on the page alone differing (rows cw3_s480_hs and cw3_s480_rs: rc 1; rows cw3_s440_hs and cw3_s440_rs, the same text 40pt higher: rc 0), and a stand-in (hs: \\\\hsize=0pt alone; rs: \\\\rightskip=\\\\hsize alone) is a document, not the dictated run. THE OWNER'S ITEM (6), a question not decided here: should a legal layout that makes a box or a page absurd after its call's return be no outcome, and from 2^31 sp, R's range, or from 2^30 sp, TeX's largest dimension? Its reaches are a lower bound, measured so far; the list has grown in each of reviews 22 and 23 and in version 24's design check and is not closed: under one listed parameter 38 rows of 19 documents halt at a read and 11 rows of 6 documents print a wrapped size (AI0c.v section 8 (3a), (3f) and the owner's item (6) name each with its own-layout row's pages); rows lt_100x22_hs and lt_100x22_rs, GRAY at both legalities, are a longtable of 100 rows with a wrapped cell of 22 words, 8 pages under its own layout; rows cjk_1500_hs, cjk_1500_rs, xl_100x12_hs and xl_100x12_rs, each a KILL at both legalities, are one page of CJK text in a minipage and an xltabular of 100 rows of 12 words, and also weigh on the owner's item (1)"
+print -r -- "dstuck: LIMIT (NOTE section 5, section 6): dstuck (AI0c.v section 3) is trusted prose that nothing checks against AI-7: which dictated runs are Stuck on realistic material (class (ii): a count-scaled room or height, a negative \\splitmaxdepth's per-node term, an expansion ratio on an almost unstretchable line, a parameter sum; ~/.cache/lp-ai0c/v17/design/stuck/inventory.md) and which only on an ABSURD layout (class (i): a line, box, page or insertion box of it past 2^31 sp), which keeps no outcome and which the PASS does NOT cover; Coq sees only that LTwinsHalt refuses a reached dstuck call (no PASS) and that ChosenSub carries it to LegalChosen; and the class (i) rule stops at the span. AFTER THE CALL'S RETURN (version 24: engine statements and measured instances; no environment is classed by name, since what reads a box or a page is macro code, and which of it runs depends on the D1, D2 and D3 decisions, on where the material falls on the page and on its content). ENGINE: vpackage sums a vertical list's boxes and rules, kerns and glue with no test (pdftex.web l.21317, l.21309, l.21323-21324), and build_page sums the current page at l.28220 and l.28251 and tests for a too-full page only at a legal breakpoint (l.28254); past 2^31 sp R is Stuck at such a sum (toy/SumSites.v: bp0_stuck, vp0_stuck), so pdfTeX's own continuation is Stuck there, LTwinsHalt fails and the document has no PASS at either legality; from 2^30 sp to 2^31 sp (the band) no sum is Stuck and none raises anything (bp0_band, vp0_band), and the tests the derived table has for a value there are these (the list is the table's, rows S15, S19, S20, S21 and S23, not a proof that pdfTeX has no other): scan_dimen at Dimension too large for a dimension read with no coefficient (l.10425, l.10627-10632; with a coefficient n+f the fraction's product is computed first and with no test, R Stuck once f*v reaches about 2^30 sp, xn_over_d l.2444-2460, toy/XnProbe.v, and otherwise the error comes once n*v plus that product would pass 2^30-1 sp, l.10540, l.2406-2414), an e-TeX expression's sum or product at Arithmetic overflow (l.38965-38969; add_or_sub, l.39140-39147; the product, l.39177-39179), \\multiply on a register at Arithmetic overflow for any multiplier but 0 (l.32108-32110, l.2411, l.32029-32035; row eng_mul1_own: rc 1), ship_out at Huge page cannot be shipped out (l.15059-15062; pdf_ship_out, l.19152-19154); NOT EVERY READ TESTS: \\advance (l.32081), \\divide by a number other than 0 (l.2419-2435), a glue's width taken from an internal dimension (scan_glue, l.10652-10660) and an integer taken from one (scan_int, l.10272-10273) pass a band value on with no error (rows eng_adv_own, eng_div1_own, eng_skipht_own, eng_vskipht_own, eng_ifnumht_own: rc 0); a D3 split packs its split-off part with no test of its natural size (vsplit, l.27742-27749), and no listed parameter moves D3; a halt at one of those tests is a halting outcome the own layout does not have, a KILL; the 32 sites, derived from pdftex.web, with what pdfTeX tests at each and the step that makes R Stuck: ~/.cache/lp-ai0c/v24/coq/sumsites.tsv. ROWS OF THE KERNEL'S PAGE CODE: rows pg_figend_hs and pg_mpend_hs halt, rc 1, at latex.ltx l.21288, where the kernel places a float or a marginal note on a band page; rows pg_ftn_all, pg_ftn_hs and pg_ftn_rs, a band page with a footnote, did not end in 90 s. INSTANCES: ~/.cache/lp-ai0c/v24/coq/instances.tsv: 234 rows of a fixed battery measured on this installation, not a classification. A result is said of ROWS, by id, and of no environment and no shape (version 24, fix part): one text falls in two rows with its start position on the page alone differing (rows cw3_s480_hs and cw3_s480_rs: rc 1; rows cw3_s440_hs and cw3_s440_rs, the same text 40pt higher: rc 0), and a stand-in (hs: \\hsize=0pt alone; rs: \\rightskip=\\hsize alone) is a document, not the dictated run. THE OWNER'S ITEM (6), a question not decided here: should a legal layout that makes a box or a page absurd after its call's return be no outcome, and from 2^31 sp, R's range, or from 2^30 sp, TeX's largest dimension? Its reaches are a lower bound, measured so far; the list has grown in each of reviews 22 and 23 and in version 24's design check and is not closed: under one listed parameter 38 rows of 19 documents halt at a read and 11 rows of 6 documents print a wrapped size (AI0c.v section 8 (3a), (3f) and the owner's item (6) name each with its own-layout row's pages); rows lt_100x22_hs and lt_100x22_rs, GRAY at both legalities, are a longtable of 100 rows with a wrapped cell of 22 words, 8 pages under its own layout; rows cjk_1500_hs, cjk_1500_rs, xl_100x12_hs and xl_100x12_rs, each a KILL at both legalities, are one page of CJK text in a minipage and an xltabular of 100 rows of 12 words, and also weigh on the owner's item (1)"
 # Version 19, part 3 (B R19D-1): every tree program before stage 1 has run (gen_loop_table.py, and gscan.py and
 # precision_check.py where pdftex.web is found); what they could change is checked now, before any source text is
 # read: every source and every fresh copy still has its printed sha256 and the manifest is unchanged, so stage 1's
 # belts, which read the sources here, read the very bytes stage 0 compiles
 bytesok "while the tree's programs ran (gen_loop_table.py, gscan.py, precision_check.py)"
-echo "ok after the tree's programs (each in a process group of its own, none left a process behind): the ${#SRCLIST} sources and the fresh directory's ${#csrc} copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes"
+print -r -- "ok after the tree's programs (each in a process group of its own, none left a process behind): the ${#SRCLIST} sources and the fresh directory's ${#csrc} copies still have the sha256 printed above, and the manifest computed again is unchanged; the belts below read these bytes"
 # 1. (Since version 19, brief §2.1: run before stage 0's first coqc, over the sources and h2/coq's three files.)
 #    A belt: no assumption, checker-weakening, search-hiding, locality, file-loading,
 #    module-including, notation, hint, class, instance or coercion command in any file,
@@ -4102,8 +4250,8 @@ belt() {  # $1 = how a match ends (W: a character that is no letter or _, or the
   if [[ $end == W ]]; then grep -nE "${re}([^A-Za-z_]|$)" "$@"
   elif [[ $end == N ]]; then grep -nE "${re}([^A-Za-z0-9_']|$)" "$@"
   else grep -nE "$re" "$@"; fi; rc=$?
-  if (( rc == 0 )); then echo "FAIL: a forbidden command ($what)"; exit 1; fi
-  if (( rc != 1 )); then echo "FAIL: the grep could not run (rc $rc)"; exit 1; fi
+  if (( rc == 0 )); then print -r -- "FAIL: a forbidden command ($what)"; exit 1; fi
+  if (( rc != 1 )); then print -r -- "FAIL: the grep could not run (rc $rc)"; exit 1; fi
 }
 belt W "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conjecture|Conjectures|Module|Unset|bypass_check|Blacklist|Strategy|Opaque|Transparent)" \
      "assumption, module, flag, search blacklist or reduction strategy" $SRCS
@@ -4181,8 +4329,8 @@ exit($hit ? 1 : 0);
 PERL
 mkdir $tmpd/blank || exit 1
 perl $tmpd/decl.pl $tmpd/blank $SRCS; rc=$?
-if (( rc == 1 )); then echo "FAIL: a forbidden command (a := in a record, class or inductive declaration other than its own: a manifest field or a let binder)"; exit 1; fi
-if (( rc != 0 )); then echo "FAIL: the declaration scan could not run (rc $rc)"; exit 1; fi
+if (( rc == 1 )); then print -r -- "FAIL: a forbidden command (a := in a record, class or inductive declaration other than its own: a manifest field or a let binder)"; exit 1; fi
+if (( rc != 0 )); then print -r -- "FAIL: the declaration scan could not run (rc $rc)"; exit 1; fi
 # Version 17 (brief §3; review 16, R16T-1): THE SWEEP of every check here and in mutants/mutants.sh
 # that reads Coq source, for a regex over the raw text (comments included) or anchored at column 0:
 #   - caps.pl (stage 0): CONVERTED. It reads twin/caps.txt alone; AI0c.v's bytes are Coq values
@@ -4292,8 +4440,8 @@ print scalar(@sites) . " site lines of " . scalar(@l) . " layout rows, each cite
 exit 0;
 PERL
 ec=$(perl $tmpd/errcite.pl AI0c.v $tmpd/blank/AI0c.v twin/errs.txt twin/errs_ch.txt); rc=$?
-(( rc == 0 )) || { print -r -- "$ec"; echo "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
-echo "ok twin/errs.txt's $ec"
+(( rc == 0 )) || { print -r -- "$ec"; print -r -- "FAIL: an error site of twin/errs.txt or twin/errs_ch.txt is not cited in AI0c.v's dout prose (rc $rc)"; exit 1; }
+print -r -- "ok twin/errs.txt's $ec"
 # Version 17 (brief §3; review 16, R16T-1): the form of AI0c.v's cap_ definitions, on decl.pl's
 # comment-blanked text, matched anywhere (no column anchor): every defining command of a cap_ name is
 # a byte list `Definition cap_<name> : list Z := [<integers>].` of a name twin/caps.txt's lines give
@@ -4319,8 +4467,8 @@ cf=$(perl -e 'my ($b, $nf) = @ARGV; open my $h, "<", $b or exit 2; local $/; my 
   $names or push @bad, "no Definition cap_names : list (list Z) := [<cap_ names>].";
   if (@bad) { print "$_\n" for @bad; exit 1 }
   print scalar(keys %got) . " byte lists and cap_names\n"; exit 0' -- $tmpd/blank/AI0c.v $tmpd/caps.names); rc=$?
-(( rc == 0 )) || { print -r -- "$cf" | head -5; echo "FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc $rc)"; exit 1; }
-echo "caps: AI0c.v's cap_ definitions on the comment-blanked text, matched anywhere: $cf, each of the bracketed form, for exactly twin/caps.txt's names and part definitions (and cap_val, cap_ok_sound_stmt, not CapErr's); their values are stage 3b's"
+(( rc == 0 )) || { print -r -- "$cf" | head -5; print -r -- "FAIL: a cap_ definition of AI0c.v is not of twin/caps.txt's bracketed-bytes form (rc $rc)"; exit 1; }
+print -r -- "caps: AI0c.v's cap_ definitions on the comment-blanked text, matched anywhere: $cf, each of the bracketed form, for exactly twin/caps.txt's names and part definitions (and cap_val, cap_ok_sound_stmt, not CapErr's); their values are stage 3b's"
 # version 13, part 3 (review 12, R12T-1): the eliminator-name and Local belts again, on the
 # blanked text, where a comment is the blank Coq lexes it as and a match may span lines, so
 # `Definition (**) X_ind`, `Local (**) Definition` and a newline after the keyword are seen
@@ -4334,8 +4482,8 @@ belt0() {  # $1 = a perl regex over a whole blanked file, $2 = what it forbids, 
         while ($s =~ /$re/g) { my $ln = 1 + (() = substr($s, 0, $-[0]) =~ /\n/g);
           (my $m = $&) =~ s/\s+/ /g; print "$f:$ln:$m\n"; $hit++ } }
       exit($hit ? 0 : 1)' -- "$@" ); rc=$?
-  if (( rc == 0 )); then echo "FAIL: a forbidden command ($what)"; exit 1; fi
-  if (( rc != 1 )); then echo "FAIL: the blanked-text scan could not run (rc $rc)"; exit 1; fi
+  if (( rc == 0 )); then print -r -- "FAIL: a forbidden command ($what)"; exit 1; fi
+  if (( rc != 1 )); then print -r -- "FAIL: the blanked-text scan could not run (rc $rc)"; exit 1; fi
 }
 belt0 "(?<![A-Za-z0-9_'])(?:Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|Example|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance|Record|Structure|Inductive|CoInductive|Variant|Class|with)\\s+[A-Za-z0-9_']*_(?:ind|rect|rec|sind)(?![A-Za-z0-9_'])" \
       "a hand-written declaration of an eliminator's name" ${^FILES}.v mutants/*.v
@@ -4357,11 +4505,11 @@ belt0 "(?<![A-Za-z0-9_'.])Global(?![A-Za-z0-9_'])" "a Global command" $SRCS
       while ($s =~ /(?<![A-Za-z0-9_\x27.])((?:(?:Local|Global|Export)\s+)?(?:Set|Unset|Test|Add|Remove)\s+[A-Z].*?\.)(?=\s|\z)/gs) {
         (my $m = $1) =~ s/\s+/ /g; push @o, "$f: $m\n" } }
     print sort @o' -- $SRCS ) > $tmpd/options.found; rc=$?
-(( rc == 0 )) || { echo "FAIL: the option-command scan could not run (rc $rc)"; exit 1; }
+(( rc == 0 )) || { print -r -- "FAIL: the option-command scan could not run (rc $rc)"; exit 1; }
 cmp -s $tmpd/options.found options.allow \
-  || { diff options.allow $tmpd/options.found | sed 's/^/  /'; echo "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no file holds)"; exit 1; }
-echo "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own"
-echo "options: no Global command; the $(grep -c . $tmpd/options.found) option commands on the blanked text are exactly options.allow's ($(sed 's/^\([^:]*\): \(.*\)$/\2 in \1/' options.allow | paste -sd ';' - | sed 's/;/; /g'))"
+  || { diff options.allow $tmpd/options.found | sed 's/^/  /'; print -r -- "FAIL: a forbidden command (an option command options.allow does not list, or a line of options.allow no file holds)"; exit 1; }
+print -r -- "grep: ${#SRCS} files, no assumption, checker-weakening, hiding, local, loading, notation, hint, class or coercion command, no command that changes coqc's working directory or load path or writes a file, no := in a record, class or inductive declaration but its own"
+print -r -- "options: no Global command; the $(grep -c . $tmpd/options.found) option commands on the blanked text are exactly options.allow's ($(sed 's/^\([^:]*\): \(.*\)$/\2 in \1/' options.allow | paste -sd ';' - | sed 's/;/; /g'))"
 # Version 19 (brief §2.1; B R18D-3 = R18C-4 LOW): the same source-text checks over h2/coq's three files, read as
 # the fresh PS directory's copies (the bytes stage 0 compiles) and named h2/coq/<f>.v: the raw-text belts above
 # (the hypothesis belt, AI0c.v's, included), decl.pl's blanking with belt0's eliminator-name, Local and Global
@@ -4376,8 +4524,8 @@ belth() {  # belt() over the PS directory's copies of h2/coq's three files: $1 =
   if [[ $end == W ]]; then out=$(cd $PSD && grep -nE -- "${re}([^A-Za-z_]|$)" $H2F)
   elif [[ $end == N ]]; then out=$(cd $PSD && grep -nE -- "${re}([^A-Za-z0-9_']|$)" $H2F)
   else out=$(cd $PSD && grep -nE -- "$re" $H2F); fi; rc=$?
-  if (( rc == 0 )); then print -rl -- ${${(f)out}/#/h2/coq/}; echo "FAIL: a forbidden command in h2/coq ($what)"; exit 1; fi
-  if (( rc != 1 )); then echo "FAIL: the grep over h2/coq could not run (rc $rc)"; exit 1; fi
+  if (( rc == 0 )); then print -rl -- ${${(f)out}/#/h2/coq/}; print -r -- "FAIL: a forbidden command in h2/coq ($what)"; exit 1; fi
+  if (( rc != 1 )); then print -r -- "FAIL: the grep over h2/coq could not run (rc $rc)"; exit 1; fi
 }
 belth W "(^|[^A-Za-z_])(Admitted|admit|Admit|Axiom|Axioms|Parameter|Parameters|Conjecture|Conjectures|Module|Unset|bypass_check|Blacklist|Strategy|Opaque|Transparent)" \
       "assumption, module, flag, search blacklist or reduction strategy"
@@ -4398,7 +4546,7 @@ belth - "(^|[^A-Za-z0-9_'])([xw](sos|psatz)[A-Za-z0-9_']*|Ltac1[[:space:]]*[.][[
 mkdir $tmpd/blankh2 || exit 1
 dh=$(cd $PSD && perl $tmpd/decl.pl $tmpd/blankh2 $H2F); rc=$?
 (( rc == 0 || rc == 1 )) && [[ -f $tmpd/blankh2/Syntax.v && -f $tmpd/blankh2/Values.v && -f $tmpd/blankh2/Interp.v ]] \
-  || { echo "FAIL: decl.pl could not blank h2/coq's three files (rc $rc)"; exit 1; }
+  || { print -r -- "FAIL: decl.pl could not blank h2/coq's three files (rc $rc)"; exit 1; }
 dhl=(${(f)dh}); dhl=(${dhl%%:[A-Z]*})
 for b in "(?<![A-Za-z0-9_'])(?:Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|Example|Corollary|Remark|Fact|Proposition|Property|Program|Function|Instance|Record|Structure|Inductive|CoInductive|Variant|Class|with)\\s+[A-Za-z0-9_']*_(?:ind|rect|rec|sind)(?![A-Za-z0-9_'])" \
          "(?<![A-Za-z0-9_'])Local\\s+(?:Definition|Theorem|Lemma|Fixpoint|CoFixpoint|Inductive|CoInductive|Variant|Record|Structure|Class|Instance|Example|Corollary|Remark|Fact|Proposition|Let|Notation|Ltac|Canonical|Coercion|Arguments|Hint|Existing|Set)(?![A-Za-z0-9_'])" \
@@ -4407,25 +4555,25 @@ for b in "(?<![A-Za-z0-9_'])(?:Definition|Fixpoint|CoFixpoint|Let|Lemma|Theorem|
       for my $f (@ARGV) { open my $h, "<", $f or exit 2; local $/; my $s = <$h>; close $h;
         while ($s =~ /$re/g) { my $ln = 1 + (() = substr($s, 0, $-[0]) =~ /\n/g); (my $m = $&) =~ s/\s+/ /g; print "h2/coq/$f:$ln:$m\n"; $hit++ } }
       exit($hit ? 0 : 1)' -- $H2F); rc=$?
-  (( rc == 0 )) && { print -r -- "$bo"; echo "FAIL: a forbidden command in h2/coq (a hand-written eliminator's name, a Local declaration or a Global command, on the blanked text)"; exit 1; }
-  (( rc == 1 )) || { echo "FAIL: the blanked-text scan over h2/coq could not run (rc $rc)"; exit 1; }
+  (( rc == 0 )) && { print -r -- "$bo"; print -r -- "FAIL: a forbidden command in h2/coq (a hand-written eliminator's name, a Local declaration or a Global command, on the blanked text)"; exit 1; }
+  (( rc == 1 )) || { print -r -- "FAIL: the blanked-text scan over h2/coq could not run (rc $rc)"; exit 1; }
 done
 ho=$(cd $tmpd/blankh2 && perl -e 'my @o;
     for my $f (@ARGV) { open my $h, "<", $f or exit 2; local $/; my $s = <$h>; close $h;
       while ($s =~ /(?<![A-Za-z0-9_\x27.])((?:(?:Local|Global|Export)\s+)?(?:Set|Unset|Test|Add|Remove)\s+[A-Z].*?\.)(?=\s|\z)/gs) {
         (my $m = $1) =~ s/\s+/ /g; push @o, "h2/coq/$f: $m\n" } }
     print sort @o' -- $H2F); rc=$?
-(( rc == 0 )) || { echo "FAIL: the option-command scan over h2/coq could not run (rc $rc)"; exit 1; }
-[[ -z $ho ]] || { print -r -- "$ho" | head -5; echo "FAIL: a forbidden command in h2/coq (an option command)"; exit 1; }
-echo "grep: h2/coq's ${#H2F} files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (${#dhl} declaration${${${#dhl}:#1}:+s} with a second :=: ${dhl[*]})"
+(( rc == 0 )) || { print -r -- "FAIL: the option-command scan over h2/coq could not run (rc $rc)"; exit 1; }
+[[ -z $ho ]] || { print -r -- "$ho" | head -5; print -r -- "FAIL: a forbidden command in h2/coq (an option command)"; exit 1; }
+print -r -- "grep: h2/coq's ${#H2F} files (the PS directory's copies, before stage 0 compiles them): the same belts, none matched; no option command; decl.pl's := rule not applied there (${#dhl} declaration${${${#dhl}:#1}:+s} with a second :=: ${dhl[*]})"
 
 # Stage 0 (version 19: after stage 1's source-text checks, brief §2.1): h2/coq's three files, compiled in the fresh
 # PS directory
 for f in Syntax Values Interp; do
   cpok $PSD/$f.v $PH/$f.v before
-  ( cd $PSD && coqc -q -Q $PSD PS $f.v ) || { echo "FAIL $f.v"; exit 1; }   # version 21: -Q names $PSD, not .
+  ( cd $PSD && coqc -q -Q $PSD PS $f.v ) || { print -r -- "FAIL $f.v"; exit 1; }   # version 21: -Q names $PSD, not .
   cpok $PSD/$f.v $PH/$f.v after
-  echo "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory; the copy its manifest entry's bytes before and after)"
+  print -r -- "ok $H2/$f.v (compiled as PS.$f in the fresh PS directory; the copy its manifest entry's bytes before and after)"
 done
 psdok() {  # the fresh PS directory holds only the three pinned files and their compiled forms (version 18:
           # its dot files too, the three .<f>.aux, which version 17's listing left out)
@@ -4433,10 +4581,10 @@ psdok() {  # the fresh PS directory holds only the three pinned files and their 
   for x in Syntax Values Interp; do psw+=($x.v $x.vo $x.vos $x.vok $x.glob .$x.aux); done
   x=(${psf:|psw}); y=(${psw:|psf})
   (( ${#psf} == ${#psw} && ${#x} == 0 && ${#y} == 0 )) \
-    || { print -r -- "${psf[*]}"; echo "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
+    || { print -r -- "${psf[*]}"; print -r -- "FAIL: the fresh PS directory holds other files than the three pinned ones and their compiled forms"; exit 1; }
 }
 psdok
-echo "ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it"
+print -r -- "ok PS is the fresh directory holding only h2.sha256's three files, compiled there; every -Q ... PS below names it"
 # Version 18 (review 17, R17T-1): each file is compiled in the FRESH directory, from it as the working
 # directory (so its warnings name ./<f>.v as before), loading AI0c from it alone; then <fresh>/<f>.vo must
 # exist and be newer than $tmpd/start (a Cd or any command that moved coqc's output elsewhere fails
@@ -4446,11 +4594,11 @@ newer() {  # $1 is newer than the build's start (sub-second modification times)
 }
 for f in $FILES Check; do
   cpok $AID/$f.v $P/$f.v before
-  ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { echo "FAIL $f.v"; exit 1; }
+  ( cd $AID && coqc -q -Q $PSD PS -Q $AID AI0c $f.v >/dev/null ) || { print -r -- "FAIL $f.v"; exit 1; }
   cpok $AID/$f.v $P/$f.v after
-  [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { echo "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
-  newer $AID/$f.vo || { echo "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
-  echo "ok $f.v (compiled in the fresh directory, the copy its manifest entry's bytes before and after; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
+  [[ -f $AID/$f.vo && ! -L $AID/$f.vo ]] || { print -r -- "FAIL: $f.v compiled, but no $f.vo in the fresh directory (its output went elsewhere: a Cd, or another command that moves coqc's output)"; exit 1; }
+  newer $AID/$f.vo || { print -r -- "FAIL: the fresh directory's $f.vo is not newer than the build's start"; exit 1; }
+  print -r -- "ok $f.v (compiled in the fresh directory, the copy its manifest entry's bytes before and after; $f.vo sha256 $(sha256 $AID/$f.vo), written by this run)"
 done
 # and the fresh directory (and the PS directory) now hold exactly the sources and their compiled forms:
 # a command that wrote a file into either fails here (Redirect's .out, Extraction's .ml and .mli, Print
@@ -4465,12 +4613,12 @@ aidw=(); for f in $FILES Check; do aidw+=($f.v $f.vo $f.vos $f.vok $f.glob .$f.a
 aidf=($AID/*(DN:t)); mcache=(.lia.cache .nia.cache .nra.cache)
 xtra=(${aidf:|aidw}); xtra=(${xtra:|mcache}); xmis=(${aidw:|aidf}); xc=(${aidf:*mcache})
 if (( ${#aidf} != ${#aidw} + ${#xc} || ${#xtra} || ${#xmis} )); then
-  for x in $xtra; do echo "in the fresh directory, not a source or its compiled form: $x"; done
-  for x in $xmis; do echo "not in the fresh directory: $x"; done
-  echo "FAIL: the fresh directory does not hold exactly the ${#csrc} sources and their compiled forms"; exit 1
+  for x in $xtra; do print -r -- "in the fresh directory, not a source or its compiled form: $x"; done
+  for x in $xmis; do print -r -- "not in the fresh directory: $x"; done
+  print -r -- "FAIL: the fresh directory does not hold exactly the ${#csrc} sources and their compiled forms"; exit 1
 fi
 psdok
-echo "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} .vo, .vos, .vok, .glob and .aux files${xc:+ and micromega's ${(j:, :)xc}}, the PS directory its three and their compiled forms: no compile wrote another file into either"
+print -r -- "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} .vo, .vos, .vok, .glob and .aux files${xc:+ and micromega's ${(j:, :)xc}}, the PS directory its three and their compiled forms: no compile wrote another file into either"
 
 # 2. coqchk, Coq's independent kernel checker, re-checks every library and lists every
 #    axiom they rest on, FULLY QUALIFIED: none may be declared outside Coq's own standard
@@ -4480,7 +4628,7 @@ echo "ok the fresh directory holds exactly the ${#csrc} sources, their ${#csrc} 
 #    (coqchk too puts its working directory on the load path)
 mkdir $tmpd/chk || exit 1
 chk=$(cd $tmpd/chk && coqchk -silent -o -Q $PSD PS -Q $AID AI0c ${(@)AUD/#/AI0c.} 2>&1) \
-  || { print -r -- "$chk" | tail -5; echo "FAIL: coqchk"; exit 1; }
+  || { print -r -- "$chk" | tail -5; print -r -- "FAIL: coqchk"; exit 1; }
 gram=$(print -r -- "$chk" | awk '
   BEGIN { st = 0; hdr = 0; n = 0; bad = 0 }
   /^\* Axioms:$/ { hdr++; st = 1; next }
@@ -4492,17 +4640,17 @@ gram=$(print -r -- "$chk" | awk '
   /^\* Inductives whose positivity is assumed: <none>$/ { next }
   { print "unexpected: " $0; bad++ }
   END { print "headers " hdr " axioms " n " bad " bad }')
-print -r -- "$gram" | grep '^unexpected' && { echo "FAIL: coqchk's summary has lines it should not"; exit 1; }
-[[ $gram == *"headers 1 axioms "*" bad 0" ]] || { print -r -- "$gram"; echo "FAIL: coqchk's summary"; exit 1; }
+print -r -- "$gram" | grep '^unexpected' && { print -r -- "FAIL: coqchk's summary has lines it should not"; exit 1; }
+[[ $gram == *"headers 1 axioms "*" bad 0" ]] || { print -r -- "$gram"; print -r -- "FAIL: coqchk's summary"; exit 1; }
 nax=${${gram#*axioms }%% *}
 for need in "* Theory: Set is predicative" "relying on type-in-type: <none>" \
             "relying on unsafe (co)fixpoints: <none>" "positivity is assumed: <none>"; do
-  [[ $chk == *"$need"* ]] || { echo "FAIL: coqchk does not report \"$need\""; exit 1; }
+  [[ $chk == *"$need"* ]] || { print -r -- "FAIL: coqchk does not report \"$need\""; exit 1; }
 done
-(( nax >= 100 )) || { echo "FAIL: only $nax axioms listed; the parser missed the block"; exit 1; }
+(( nax >= 100 )) || { print -r -- "FAIL: only $nax axioms listed; the parser missed the block"; exit 1; }
 foreign=$(print -r -- "$chk" | awk '/^\* Axioms:$/{on=1; next} on && /^    /{print substr($0,5); next} {on=0}' | grep -v '^Coq\.')
-if [[ -n $foreign ]]; then print -r -- "$foreign"; echo "FAIL: an axiom outside Coq's library"; exit 1; fi
-echo "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's standard library"
+if [[ -n $foreign ]]; then print -r -- "$foreign"; print -r -- "FAIL: an axiom outside Coq's library"; exit 1; fi
+print -r -- "coqchk: libraries re-checked; $nax axioms in their closure, all in Coq's standard library"
 
 # 3. Check.v (review 6, A6-2, A6-3, R6C-6). Its form is parsed: after its three preamble
 #    lines (the AI0c libraries Required, NOT Imported, so no AI0c name can shadow a
@@ -4737,29 +4885,29 @@ print "N $_\n" for grep { my $x = $_; !grep { $_ eq $x } @heads } @names;
 print "G ", scalar(keys %edge), " $nedge ", scalar(@cyc), "\n";
 print "A $_->[0] $_->[1]\n" for @alias;
 PERL
-cv=$(perl $tmpd/checkv.pl Check.v Check.heads Check.defs $tmpd/Stand.v $FILES 2>&1) || { print -r -- "$cv"; echo "FAIL: Check.v's form"; exit 1; }
+cv=$(perl $tmpd/checkv.pl Check.v Check.heads Check.defs $tmpd/Stand.v $FILES 2>&1) || { print -r -- "$cv"; print -r -- "FAIL: Check.v's form"; exit 1; }
 sl=$(print -r -- "$cv" | sed -n 's/^S //p'); csha=(${=sl})
-(( ${#csha} == 2 )) || { print -r -- "$cv" | head -3; echo "FAIL: Check.v's form: no sha256 line"; exit 1; }
+(( ${#csha} == 2 )) || { print -r -- "$cv" | head -3; print -r -- "FAIL: Check.v's form: no sha256 line"; exit 1; }
 cheads=(${(f)"$(print -r -- "$cv" | sed -n 's/^H //p')"})
 cnames=(${(f)"$(print -r -- "$cv" | sed -n 's/^N //p')"})
 neq=$(print -r -- "$cv" | sed -n 's/^E //p')
-[[ $neq == <1-> ]] || { echo "FAIL: Check.v's form: no equation count"; exit 1; }
+[[ $neq == <1-> ]] || { print -r -- "FAIL: Check.v's form: no equation count"; exit 1; }
 nind=$(print -r -- "$cv" | sed -n 's/^I //p')
-[[ $nind == <1-> ]] || { echo "FAIL: Check.v's form: no eliminator count"; exit 1; }
+[[ $nind == <1-> ]] || { print -r -- "FAIL: Check.v's form: no eliminator count"; exit 1; }
 lv=$tmpd/Loc.v
-print "From AI0c Require ${FILES[*]}.\nSet Printing Width 1000." > $lv
-for q in $cheads $cnames; do print "Locate $q." >> $lv; done
+print -rl -- "From AI0c Require ${FILES[*]}." "Set Printing Width 1000." > $lv
+for q in $cheads $cnames; do print -r -- "Locate $q." >> $lv; done
 lo=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Loc.v 2>&1) \
-  || { print -r -- "$lo" | tail -3; echo "FAIL: Check.v's Locate did not compile"; exit 1; }
+  || { print -r -- "$lo" | tail -3; print -r -- "FAIL: Check.v's Locate did not compile"; exit 1; }
 lol=(${(f)lo})
 (( ${#lol} == ${#cheads} + ${#cnames} )) \
-  || { print -r -- "$lo" | grep -vE '^(Constant|Inductive|Constructor) AI0c\.'; echo "FAIL: Locate printed ${#lol} lines for $(( ${#cheads} + ${#cnames} )) names"; exit 1; }
+  || { print -r -- "$lo" | grep -vE '^(Constant|Inductive|Constructor) AI0c\.'; print -r -- "FAIL: Locate printed ${#lol} lines for $(( ${#cheads} + ${#cnames} )) names"; exit 1; }
 i=0
 for q in $cheads $cnames; do
   i=$(( i + 1 )); l=${lol[$i]}; kind=${l%% *}; rest=${${l#* }%% *}
   if (( i <= ${#cheads} )); then okk=(Constant); else okk=(Constant Inductive Constructor); fi
   if [[ $rest != $q || ${okk[(Ie)$kind]} == 0 || ( $l != "$kind $q" && $l != "$kind $q (shorter name to refer to it in current context is "*")" ) ]]; then
-    print -r -- "$l"; echo "FAIL: Check.v's $q is not a $okk[*] of that name"; exit 1
+    print -r -- "$l"; print -r -- "FAIL: Check.v's $q is not a $okk[*] of that name"; exit 1
   fi
 done
 # each statement elaborated alone (Stand.v); a failure names the binding at Coq's error line
@@ -4769,9 +4917,9 @@ if (( rc != 0 )); then
   who=$(print -r -- "$cv" | awk -v l="$eln" '$1 == "M" && l != "" && $2 <= l+0 && l+0 <= $3 { print $4 " " $5; exit }')
   print -r -- "$st" | grep -v '^Warning' | head -8
   case $who in
-    statement\ *) echo "FAIL: Check.v's statement of ${who#* } does not elaborate alone" ;;
-    binding\ *) echo "FAIL: Check.v's ${who#* } is not bound by the statement it elaborates to alone" ;;
-    *) echo "FAIL: Check.v's statements do not elaborate alone (Stand.v line ${eln:-?})" ;;
+    statement\ *) print -r -- "FAIL: Check.v's statement of ${who#* } does not elaborate alone" ;;
+    binding\ *) print -r -- "FAIL: Check.v's ${who#* } is not bound by the statement it elaborates to alone" ;;
+    *) print -r -- "FAIL: Check.v's statements do not elaborate alone (Stand.v line ${eln:-?})" ;;
   esac
   exit 1
 fi
@@ -4782,19 +4930,19 @@ nsort=$(print -r -- "$sorts" | grep -c .)
 nprop=$(print -r -- "$sorts" | grep -c '^Prop ')
 ntype=(${(f)"$(print -r -- "$sorts" | grep -v '^Prop ' | awk '{print $2}')"})
 (( nsort == nbind && nbind == ${#cheads} + neq )) \
-  || { echo "FAIL: Stand.v: $nsort sorts for $nbind bindings (${#cheads} heads, $neq equations)"; exit 1; }
+  || { print -r -- "FAIL: Stand.v: $nsort sorts for $nbind bindings (${#cheads} heads, $neq equations)"; exit 1; }
 for x in ${(f)"$(print -r -- "$sorts" | grep -v '^Prop ')"}; do
-  [[ ${x%% *} == Type ]] || { echo "FAIL: Stand.v: S_${x#* }'s sort is ${x%% *}, neither Prop nor Type"; exit 1; }
+  [[ ${x%% *} == Type ]] || { print -r -- "FAIL: Stand.v: S_${x#* }'s sort is ${x%% *}, neither Prop nor Type"; exit 1; }
 done
-echo "Check.v: each of the $nbind statements elaborates alone (Stand.v sha256 $(sha256 $tmpd/Stand.v)): $nprop Props, ${#ntype} Types (${ntype[*]})"
-echo "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
-echo "Check.v: ${#cheads} bindings, each head a Constant, $nind of them eliminators; $neq definitional equations; the $(( neq + nind )) names they pin are exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
+print -r -- "Check.v: each of the $nbind statements elaborates alone (Stand.v sha256 $(sha256 $tmpd/Stand.v)): $nprop Props, ${#ntype} Types (${ntype[*]})"
+print -r -- "Check.v: sha256 ${csha[1]}; Check.heads: sha256 ${csha[2]}, ${#cheads} heads, exactly Check.v's"
+print -r -- "Check.v: ${#cheads} bindings, each head a Constant, $nind of them eliminators; $neq definitional equations; the $(( neq + nind )) names they pin are exactly Check.defs's; ${#cnames} more AI0c names in their statements, each a Constant, Inductive or Constructor"
 # version 14 (review 13, R13T-1): the pin graph (checkv.pl's G line: pins, edges, cycles, the
 # cycles refused there) and the ALIASES (its A lines), each head classified by Coq itself
 # (Constr.Unsafe.kind of the elaborated name, in Check.v's preamble): a constructor or an
 # inductive pins its alias, a constant (or anything else) is refused.
-gl=(${=${(M)${(f)cv}:#G *}#G }); (( ${#gl} == 3 )) || { echo "FAIL: Check.v's form: no pin graph line"; exit 1; }
-(( gl[3] == 0 )) || { echo "FAIL: Check.v's form: ${gl[3]} cycles in the pin graph"; exit 1; }
+gl=(${=${(M)${(f)cv}:#G *}#G }); (( ${#gl} == 3 )) || { print -r -- "FAIL: Check.v's form: no pin graph line"; exit 1; }
+(( gl[3] == 0 )) || { print -r -- "FAIL: Check.v's form: ${gl[3]} cycles in the pin graph"; exit 1; }
 al=(${(f)"$(print -r -- "$cv" | sed -n 's/^A //p')"}); ak=()
 if (( ${#al} )); then
   print -r -- "From Coq Require Import ZArith List Uint63.
@@ -4809,16 +4957,16 @@ Ltac2 kind (c : constr) : string :=
     print -r -- "Ltac2 Eval Message.print (Message.of_string (String.concat \"\" [\"K \"; kind constr:(@${a#* }); \" $a\"]))." >> $tmpd/Alias.v
   done
   ao=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Alias.v 2>&1) \
-    || { print -r -- "$ao" | tail -3; echo "FAIL: Check.v's aliases could not be classified"; exit 1; }
+    || { print -r -- "$ao" | tail -3; print -r -- "FAIL: Check.v's aliases could not be classified"; exit 1; }
   ak=(${(M)${(f)ao}:#K *})
-  (( ${#ak} == ${#al} )) || { print -r -- "$ao" | head -5; echo "FAIL: ${#ak} alias kinds for ${#al} aliases"; exit 1; }
+  (( ${#ak} == ${#al} )) || { print -r -- "$ao" | head -5; print -r -- "FAIL: ${#ak} alias kinds for ${#al} aliases"; exit 1; }
   for x in $ak; do
     xs=(${=x})
     [[ ${xs[2]} == (constructor|inductive) ]] \
-      || { echo "FAIL: Check.v's equation ${xs[3]} is an alias: its right side is ${xs[4]}, a ${xs[2]}, applied to its own variables only, so its pin is ${xs[4]}'s (aliases naming each other pin nothing: review 13, R13T-1)"; exit 1; }
+      || { print -r -- "FAIL: Check.v's equation ${xs[3]} is an alias: its right side is ${xs[4]}, a ${xs[2]}, applied to its own variables only, so its pin is ${xs[4]}'s (aliases naming each other pin nothing: review 13, R13T-1)"; exit 1; }
   done
 fi
-echo "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pins, ${gl[2]} edges, no cycle; ${#al} aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive${ak:+ (${(j:, :)${ak[@]#K }})}"
+print -r -- "Check.v: the pin graph (a pin's statement naming another pin): ${gl[1]} pins, ${gl[2]} edges, no cycle; ${#al} aliases (a right side that is one name applied to the fun's own variables only), each to a constructor or an inductive${ak:+ (${(j:, :)${ak[@]#K }})}"
 
 # 3b. CapErr's bytes as COQ VALUES (version 17; brief §3; review 16, R16T-1 MEDIUM). caps.pl wrote
 #    CapsV.v from twin/caps.txt alone (stage 0): one eq_refl Example per cap_ line, one per part
@@ -4839,19 +4987,19 @@ if (( rc != 0 )); then
   eln=$(print -r -- "$cvo" | sed -n 's/^File "[^"]*CapsV\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $tmpd/CapsV.v | sed -n 's/^Example \([^ ]*\) :.*/\1/p')
   print -r -- "$cvo" | grep -v '^Warning' | head -4
-  [[ $who == capm_* ]] && { echo "FAIL: CapErr's body does not read twin/caps.txt's capacity names with any prefix, new-line character, tail, context and line: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
-  [[ $who == capr_* ]] && { echo "FAIL: CapErr's body does not read the room form with any prefix, new-line character, middle, context and line: capr does not prove it CapErr (at $who)"; exit 1; }
-  [[ $who == capn_* ]] && { echo "FAIL: CapErr's body reads an overflow name twin/caps.txt lists as out: capn does not prove $who's message line not CapErr (at $who)"; exit 1; }
-  echo "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
+  [[ $who == capm_* ]] && { print -r -- "FAIL: CapErr's body does not read twin/caps.txt's capacity names with any prefix, new-line character, tail, context and line: capm does not prove $who's message line CapErr (at $who)"; exit 1; }
+  [[ $who == capr_* ]] && { print -r -- "FAIL: CapErr's body does not read the room form with any prefix, new-line character, middle, context and line: capr does not prove it CapErr (at $who)"; exit 1; }
+  [[ $who == capn_* ]] && { print -r -- "FAIL: CapErr's body reads an overflow name twin/caps.txt lists as out: capn does not prove $who's message line not CapErr (at $who)"; exit 1; }
+  print -r -- "FAIL: AI0c.v's CapErr bytes are not twin/caps.txt's as Coq values${who:+ (at $who)}"; exit 1
 fi
-[[ -z $cvo ]] || { print -r -- "$cvo" | head -3; echo "FAIL: CapsV.v printed output"; exit 1; }
-(( nce >= 10 )) || { echo "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
+[[ -z $cvo ]] || { print -r -- "$cvo" | head -3; print -r -- "FAIL: CapsV.v printed output"; exit 1; }
+(( nce >= 10 )) || { print -r -- "FAIL: CapsV.v holds only $nce Examples"; exit 1; }
 ncl=$(grep -c '^Example caps_cap_[a-z_]*_l' $tmpd/CapsV.v)
 (( nmx == ncl && nmx >= 7 && nnx == nol && nnx >= 20 && nrx == 1 && nex == nce + nmx + nnx + nrx )) \
-  || { echo "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines, $nnx capn Examples for $nol out lines and $nrx capr Examples ($nex Examples in all)"; exit 1; }
-echo "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $ncl cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
-echo "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"TeX capacity exceeded, sorry [<name>=\" after ANY prefix, under ANY new-line character, followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr; and by the one tactic capr, the room form \"Font <any bytes> not loaded: Not enough room left.\" on the same axes"
-echo "caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the $nnx Examples, one per out line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\", with any show_context lines and any line, is not CapErr (LIMIT, NOTE section 5: each out name is tied at that tail and prefix only, so a CapErr widened by an out name for another tail meets only proof shapes and Check.v's CapErr_eq pin, the conservative direction)"
+  || { print -r -- "FAIL: CapsV.v holds $nmx capm Examples of the fixed form for $ncl cap_ lines, $nnx capn Examples for $nol out lines and $nrx capr Examples ($nex Examples in all)"; exit 1; }
+print -r -- "caps: CapErr's byte lists are twin/caps.txt's as Coq values: Coq accepts the $nce eq_refl Examples of CapsV.v (sha256 $(sha256 $tmpd/CapsV.v)), $ncl cap_ lines, $(grep -c '^Example caps_part_' $tmpd/CapsV.v) part definitions and cap_names in caps.txt's order"
+print -r -- "caps: CapErr's body reads each of twin/caps.txt's capacity names: Coq accepts, by the one tactic capm (CapsV.v's header; it names no capacity), the $nmx Examples, one per cap_ line, that its message line \"TeX capacity exceeded, sorry [<name>=\" after ANY prefix, under ANY new-line character, followed by ANY bytes, with ANY show_context lines and ANY line, is CapErr; and by the one tactic capr, the room form \"Font <any bytes> not loaded: Not enough room left.\" on the same axes"
+print -r -- "caps: CapErr's body reads none of twin/caps.txt's out names: Coq accepts, by the one tactic capn (CapsV.v's header; it names no capacity), the $nnx Examples, one per out line, that its message line \"! TeX capacity exceeded, sorry [<name>=1].\", with any show_context lines and any line, is not CapErr (LIMIT, NOTE section 5: each out name is tied at that tail and prefix only, so a CapErr widened by an out name for another tail meets only proof shapes and Check.v's CapErr_eq pin, the conservative direction)"
 
 # 4a. What the statements mean is pinned, and nothing else is (version 10; review 9,
 #    R9F-1, R9F-3, R9C-F1), COMPUTED BY COQ: an Ltac2 search starts from the statement of
@@ -5030,35 +5178,35 @@ LTAC
 tb=(${(f)"$(print -r -- "$cv" | sed -n 's/^T //p')"})
 pb=(${(f)"$(print -r -- "$cv" | sed -n 's/^P //p')"})
 (( ${#tb} + ${#pb} == nbind && ${#tb} >= 100 && ${#pb} == neq + nind )) \
-  || { echo "FAIL: the search's roots: ${#tb} statements and ${#pb} pins for $nbind bindings ($neq equations, $nind eliminators)"; exit 1; }
-{ print "From AI0c Require ${FILES[*]} Check."
-  print -n "Ltac2 rootsT () := ["; sep=""
-  for b in $tb; do print -n "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print "]."
-  print -n "Ltac2 rootsP () := ["; sep=""
-  for b in $pb; do print -n "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print "]."
-  print 'Ltac2 Eval say (String.concat " " ["ROOTS"; Message.to_string (Message.of_int (List.length (rootsT ()))); Message.to_string (Message.of_int (List.length (rootsP ())))]).'
-  print 'Ltac2 Eval let s := bfs "A " (stmts (rootsT ()) []) [] in (say "A END"; let _ := bfs "B " (stmts (rootsP ()) []) s in say "B END").'
-  for f in $FILES; do print "Search is:Field inside AI0c.$f."; done } >> $rv
+  || { print -r -- "FAIL: the search's roots: ${#tb} statements and ${#pb} pins for $nbind bindings ($neq equations, $nind eliminators)"; exit 1; }
+{ print -r -- "From AI0c Require ${FILES[*]} Check."
+  print -rn -- "Ltac2 rootsT () := ["; sep=""
+  for b in $tb; do print -rn -- "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print -r -- "]."
+  print -rn -- "Ltac2 rootsP () := ["; sep=""
+  for b in $pb; do print -rn -- "${sep}root [@AI0c; @Check; @$b]"; sep="; "; done; print -r -- "]."
+  print -r -- 'Ltac2 Eval say (String.concat " " ["ROOTS"; Message.to_string (Message.of_int (List.length (rootsT ()))); Message.to_string (Message.of_int (List.length (rootsP ())))]).'
+  print -r -- 'Ltac2 Eval let s := bfs "A " (stmts (rootsT ()) []) [] in (say "A END"; let _ := bfs "B " (stmts (rootsP ()) []) s in say "B END").'
+  for f in $FILES; do print -r -- "Search is:Field inside AI0c.$f."; done } >> $rv
 ro=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Reach.v 2>&1) \
-  || { print -r -- "$ro" | grep -v '^Warning' | tail -5; echo "FAIL: the reachability search did not compile"; exit 1; }
+  || { print -r -- "$ro" | grep -v '^Warning' | tail -5; print -r -- "FAIL: the reachability search did not compile"; exit 1; }
 [[ $(print -r -- "$ro" | grep '^ROOTS ') == "ROOTS ${#tb} ${#pb}" ]] && print -r -- "$ro" | grep -qx 'A END' && print -r -- "$ro" | grep -qx 'B END' \
-  || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; echo "FAIL: the reachability search did not run to its end over ${#tb} + ${#pb} roots"; exit 1; }
+  || { print -r -- "$ro" | grep -vE '^(A|B) ' | head -5; print -r -- "FAIL: the reachability search did not run to its end over ${#tb} + ${#pb} roots"; exit 1; }
 rsel() { print -r -- "$ro" | sed -n "s/^$1 //p" | sort -u; }   # $1 = "A def", "B ind", ...
 opq=$(rsel '[AB] opaque')
-[[ -z $opq ]] || { print -r -- "$opq"; echo "FAIL: the statements reach an opaque AI0c constant (no equation can pin it)"; exit 1; }
+[[ -z $opq ]] || { print -r -- "$opq"; print -r -- "FAIL: the statements reach an opaque AI0c constant (no equation can pin it)"; exit 1; }
 # version 11 (review 10, R10T-1): a let in a reached inductive's or constructor's type
 lets=$(rsel '[AB] let')
-[[ -z $lets ]] || { print -r -- "$lets"; echo "FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let binder), which its eliminator's binding does not pin"; exit 1; }
+[[ -z $lets ]] || { print -r -- "$lets"; print -r -- "FAIL: a reached inductive's or constructor's type holds a let (a manifest field or a let binder), which its eliminator's binding does not pin"; exit 1; }
 outs=(${(f)"$(rsel '[AB] out')"})
 bad=(${outs:#(PS|Coq).*})
-(( ${#bad} == 0 )) || { print -l -- $bad; echo "FAIL: the statements reach a name outside AI0c, PS and Coq's library"; exit 1; }
+(( ${#bad} == 0 )) || { print -rl -- $bad; print -r -- "FAIL: the statements reach a name outside AI0c, PS and Coq's library"; exit 1; }
 # version 15 (review 14, R14T-1 (a)): each reached PS name's library, the longest PS library Coq
 # loads with the statements' libraries that is a prefix of it, must be PS.Syntax, PS.Values or
 # PS.Interp, h2.sha256's three; the libraries are printed
 print -r -- "From AI0c Require ${FILES[*]} Check.
 Print Libraries." > $tmpd/PSLib.v
-pl=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; echo "FAIL: Print Libraries after the statements' libraries"; exit 1; }
-[[ ${${(f)pl}[1]} == "Loaded library files: " ]] || { print -r -- "$pl" | head -2; echo "FAIL: Print Libraries' output"; exit 1; }
+pl=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c PSLib.v 2>&1) || { print -r -- "$pl" | tail -3; print -r -- "FAIL: Print Libraries after the statements' libraries"; exit 1; }
+[[ ${${(f)pl}[1]} == "Loaded library files: " ]] || { print -r -- "$pl" | head -2; print -r -- "FAIL: Print Libraries' output"; exit 1; }
 psl=(${(M)${(f)"$(print -r -- "$pl" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"}:#PS.*})
 psout=(${(M)outs:#PS.*}); pslib=(); psbad=()
 for q in $psout; do
@@ -5066,12 +5214,12 @@ for q in $psout; do
   if [[ $lib == PS.(Syntax|Values|Interp) ]]; then pslib+=($lib); else psbad+=("$q (library ${lib:-none})"); fi
 done
 if (( ${#psbad} )); then
-  print -l -- $psbad
-  echo "FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's three files)"; exit 1
+  print -rl -- $psbad
+  print -r -- "FAIL: the statements reach a PS name whose library is not PS.Syntax, PS.Values or PS.Interp (h2.sha256's three files)"; exit 1
 fi
-(( ${#psout} >= 1 )) || { echo "FAIL: the search stops at no PS name"; exit 1; }
+(( ${#psout} >= 1 )) || { print -r -- "FAIL: the search stops at no PS name"; exit 1; }
 pslu=(${(ou)pslib}); psls=(${(o)psl})
-echo "reach: the search stops at ${#psout} PS names, in the PS libraries ${(j:, :)pslu}; Coq loads ${#psls} PS libraries, ${(j:, :)psls}"
+print -r -- "reach: the search stops at ${#psout} PS names, in the PS libraries ${(j:, :)pslu}; Coq loads ${#psls} PS libraries, ${(j:, :)psls}"
 # Version 16, part 3 (brief §7; review 15, R15T-1): EVERY LIBRARY Coq loads with the statements'
 #    libraries (PSLib.v's Print Libraries above) must be AI0c's FILES or Check, h2.sha256's three
 #    under PS (PS.Syntax, PS.Values, PS.Interp), or a Coq.* library whose file, by Locate Library in
@@ -5083,7 +5231,7 @@ echo "reach: the search stops at ${#psout} PS names, in the PS libraries ${(j:, 
 #    printed.
 allf=(${(f)"$(print -r -- "$pl" | tail -n +2)"})
 alll=(${(f)"$(print -r -- "$pl" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
-(( ${#alll} == ${#allf} && ${#alll} >= 1 )) || { echo "FAIL: Print Libraries listed ${#alll} libraries in ${#allf} lines"; exit 1; }
+(( ${#alll} == ${#allf} && ${#alll} >= 1 )) || { print -r -- "FAIL: Print Libraries listed ${#alll} libraries in ${#allf} lines"; exit 1; }
 libok=(${FILES/#/AI0c.} AI0c.Check PS.Syntax PS.Values PS.Interp)
 libbad=(); libcoq=()
 for l in $alll; do
@@ -5092,33 +5240,33 @@ for l in $alll; do
   else libbad+=($l); fi
 done
 if (( ${#libbad} )); then
-  print -l -- $libbad
-  echo "FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.Values, PS.Interp or one of Coq's"; exit 1
+  print -rl -- $libbad
+  print -r -- "FAIL: Coq loads a library with the statements' libraries that is not AI0c's FILES or Check, PS.Syntax, PS.Values, PS.Interp or one of Coq's"; exit 1
 fi
-for l in $libok; do (( ${alll[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loads with the statements'"; exit 1; }; done
-(( ${#libcoq} >= 1 )) || { echo "FAIL: Coq loads none of its own libraries with the statements'"; exit 1; }
+for l in $libok; do (( ${alll[(Ie)$l]} )) || { print -r -- "FAIL: $l is not among the libraries Coq loads with the statements'"; exit 1; }; done
+(( ${#libcoq} >= 1 )) || { print -r -- "FAIL: Coq loads none of its own libraries with the statements'"; exit 1; }
 # Version 18 (review 17, R17T-1): Locate Library names, in the same context, the file each AI0c and PS
 # library is loaded from too, which must be the fresh directory's <f>.vo and the fresh PS directory's
 # (symlinks resolved on both sides: $tmpd may sit under one)
 libq=($libcoq ${AUD/#/AI0c.} PS.Syntax PS.Values PS.Interp)
 { print -r -- "From AI0c Require ${FILES[*]} Check."; for l in $libq; do print -r -- "Locate Library $l."; done } > $tmpd/LibAll.v
-la=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; echo "FAIL: Locate Library after the statements' libraries"; exit 1; }
+la=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c LibAll.v 2>&1) || { print -r -- "$la" | tail -3; print -r -- "FAIL: Locate Library after the statements' libraries"; exit 1; }
 export LIBCOQ=${(F)libq}
 lvo=(${(f)"$(print -r -- "$la" | perl -0ne 'my @l = split /\n/, $ENV{LIBCOQ};
   my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
     $1 eq $l[$i] or do { print "unexpected: $1 for $l[$i]\n"; exit }; print "$2\n"; $i++ }
   /\G\s*\z/gc or print "unexpected: ", substr($_, pos($_) // 0, 70), "\n"; print "n $i\n"')"})
-[[ ${lvo[-1]} == "n ${#libq}" && -z ${(M)lvo:#unexpected: *} ]] || { print -rl -- ${(M)lvo:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${lvo[-1]#n } files for ${#libq} libraries (${#libcoq} of Coq's, ${#AUD} AI0c's, 3 PS's)"; exit 1; }
-for v in ${lvo[1,${#libcoq}]}; do [[ $v == $cw/theories/*.vo && -f $v ]] || { echo "FAIL: a Coq library is loaded with the statements' from $v, not a .vo under $cw/theories"; exit 1; }; done
+[[ ${lvo[-1]} == "n ${#libq}" && -z ${(M)lvo:#unexpected: *} ]] || { print -rl -- ${(M)lvo:#unexpected: *} | head -3; print -r -- "FAIL: Locate Library named ${lvo[-1]#n } files for ${#libq} libraries (${#libcoq} of Coq's, ${#AUD} AI0c's, 3 PS's)"; exit 1; }
+for v in ${lvo[1,${#libcoq}]}; do [[ $v == $cw/theories/*.vo && -f $v ]] || { print -r -- "FAIL: a Coq library is loaded with the statements' from $v, not a .vo under $cw/theories"; exit 1; }; done
 i=${#libcoq}
 for l in ${libq[$(( ${#libcoq} + 1 )),-1]}; do
   i=$(( i + 1 )); v=${lvo[$i]}
   if [[ $l == AI0c.* ]]; then want=${AID:A}/${l#AI0c.}.vo; wd="fresh directory"; else want=${PSD:A}/${l#PS.}.vo; wd="fresh PS directory"; fi
-  [[ -f $v && ${v:A} == "$want" ]] || { echo "FAIL: $l is loaded from $v, not from the $wd's ${want:t}"; exit 1; }
+  [[ -f $v && ${v:A} == "$want" ]] || { print -r -- "FAIL: $l is loaded from $v, not from the $wd's ${want:t}"; exit 1; }
 done
 libown=(${alll:*libok})
-echo "libraries: Coq loads ${#alll} libraries with the statements' libraries, ${#libown} of them AI0c's and PS's (${(j:, :)libown}) and ${#libcoq} Coq's, each from a .vo under coqc -where's theories; no other; by Locate Library each of the ${#AUD} AI0c libraries is the fresh directory's .vo and each of the 3 PS libraries the fresh PS directory's"
-echo "libraries: Coq's ${#libcoq}: ${(j: :)libcoq}"
+print -r -- "libraries: Coq loads ${#alll} libraries with the statements' libraries, ${#libown} of them AI0c's and PS's (${(j:, :)libown}) and ${#libcoq} Coq's, each from a .vo under coqc -where's theories; no other; by Locate Library each of the ${#AUD} AI0c libraries is the fresh directory's .vo and each of the 3 PS libraries the fresh PS directory's"
+print -r -- "libraries: Coq's ${#libcoq}: ${(j: :)libcoq}"
 fld=(${(f)"$(print -r -- "$ro" | grep -E '^[A-Za-z0-9_]+\.[^ :]+:( |$)' | sed 's/:.*//' | sed 's/^/AI0c./' | sort -u)"})
 # a field is exempt from an equation only if Search lists it AND its body is a plain projection
 prj=(${(f)"$(rsel '[AB] proj')"}); pfld=(${fld:*prj})
@@ -5127,23 +5275,23 @@ bdef=(${(f)"$(rsel 'B def')"}); bind=(${(f)"$(rsel 'B ind')"})
 anp=(${${adef:*fld}:|pfld}); bnp=(${${bdef:*fld}:|pfld})   # reached fields that are not plain projections
 afld=(${adef:*pfld}); adef=(${adef:|pfld}); bfld=(${bdef:*pfld}); bdef=(${bdef:|pfld})
 (( ${#adef} >= 100 && ${#aind} >= 20 && ${#afld} >= 20 && ${#fld} >= 50 && ${#outs} >= 20 )) \
-  || { echo "FAIL: the search reached ${#adef} definitions, ${#aind} inductives, ${#afld} fields (of ${#fld}) and ${#outs} outside names"; exit 1; }
-for q in $anp $bnp; do echo "reach: the field $q is not a plain projection: it needs its own equation"; done
+  || { print -r -- "FAIL: the search reached ${#adef} definitions, ${#aind} inductives, ${#afld} fields (of ${#fld}) and ${#outs} outside names"; exit 1; }
+for q in $anp $bnp; do print -r -- "reach: the field $q is not a plain projection: it needs its own equation"; done
 cdefs=(${(f)"$(<Check.defs)"})
 reached=($adef $aind)
 allr=($reached $bdef $bind)
 unpinned=(${allr:|cdefs})
 if (( ${#unpinned} )); then
-  for q in $unpinned; do echo "reached, no pin in Check.v: $q"; done
-  echo "FAIL: an AI0c definition, inductive or record the statements reach has no equation or eliminator binding in Check.v"; exit 1
+  for q in $unpinned; do print -r -- "reached, no pin in Check.v: $q"; done
+  print -r -- "FAIL: an AI0c definition, inductive or record the statements reach has no equation or eliminator binding in Check.v"; exit 1
 fi
 unreached=(${cdefs:|reached})
 if (( ${#unreached} )); then
-  for q in $unreached; do echo "pinned, not reached: $q"; done
-  echo "FAIL: Check.v pins a name the statements do not reach"; exit 1
+  for q in $unreached; do print -r -- "pinned, not reached: $q"; done
+  print -r -- "FAIL: Check.v pins a name the statements do not reach"; exit 1
 fi
-echo "reach: from Check.v's ${#tb} statements but its pins, Coq's search reaches ${#adef} AI0c definitions and fixpoints, ${#aind} inductives and records (${#actor} constructors, ${#afld} of the ${#fld} record fields, each a plain projection; no let in their types), none opaque, and stops at ${#outs} names of PS and Coq's library; the ${#reached} definitions, inductives and records are exactly Check.defs's ${#cdefs} pins (each definition its equation, each inductive and record its eliminator binding, which pins its plain-projection fields); from the ${#pb} pins' own statements it reaches $(( ${#bdef} + ${#bind} + ${#bfld} )) AI0c objects more"
-echo "reach: LIMIT (NOTE section 7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it"
+print -r -- "reach: from Check.v's ${#tb} statements but its pins, Coq's search reaches ${#adef} AI0c definitions and fixpoints, ${#aind} inductives and records (${#actor} constructors, ${#afld} of the ${#fld} record fields, each a plain projection; no let in their types), none opaque, and stops at ${#outs} names of PS and Coq's library; the ${#reached} definitions, inductives and records are exactly Check.defs's ${#cdefs} pins (each definition its equation, each inductive and record its eliminator binding, which pins its plain-projection fields); from the ${#pb} pins' own statements it reaches $(( ${#bdef} + ${#bind} + ${#bfld} )) AI0c objects more"
+print -r -- "reach: LIMIT (NOTE section 7): an object changed TOGETHER with its pin passes this stage; Check.v's sha256 line above shows it"
 
 # 4b. Coq's standard library (version 11; review 10, R10T-2). The search above stops at the
 #    Coq.* names the statements reach, whose definitions are therefore TRUSTED (NOTE §5),
@@ -5159,23 +5307,23 @@ echo "reach: LIMIT (NOTE section 7): an object changed TOGETHER with its pin pas
 #    shows only in that line, a LIMIT (NOTE §7).
 TH=$cw/theories
 cq=(${(M)outs:#Coq.*})
-(( ${#cq} >= 20 )) || { echo "FAIL: the search stops at only ${#cq} of Coq's names"; exit 1; }
+(( ${#cq} >= 20 )) || { print -r -- "FAIL: the search stops at only ${#cq} of Coq's names"; exit 1; }
 libs=()
 for q in $cq; do
   p=${${q#Coq.}//.//}; lib=
   while [[ $p == */* ]]; do p=${p%/*}; [[ -f $TH/$p.vo ]] && { lib=$p; break; }; done
-  [[ -n $lib ]] || { echo "FAIL: the reached $q is in no library under $TH"; exit 1; }
+  [[ -n $lib ]] || { print -r -- "FAIL: the reached $q is in no library under $TH"; exit 1; }
   libs+=(Coq.${lib//\//.})
 done
 libs=(${(ou)libs})
 { print -r -- "Require ${libs[*]}."; print -r -- "Print Libraries." } > $tmpd/Lib.v
-lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: the reached libraries do not load"; exit 1; }
-[[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; echo "FAIL: Print Libraries' output (the reached libraries of Coq's)"; exit 1; }
+lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; print -r -- "FAIL: the reached libraries do not load"; exit 1; }
+[[ ${${(f)lb}[1]} == "Loaded library files: " ]] || { print -r -- "$lb" | head -2; print -r -- "FAIL: Print Libraries' output (the reached libraries of Coq's)"; exit 1; }
 loaded=(${(f)"$(print -r -- "$lb" | tail -n +2 | sed -n 's/^  \([^ ]*\)$/\1/p')"})
-(( ${#loaded} == ${#${(f)lb}} - 1 && ${#loaded} >= ${#libs} )) || { echo "FAIL: Print Libraries listed ${#loaded} libraries in $(( ${#${(f)lb}} - 1 )) lines"; exit 1; }
-for l in $libs; do (( ${loaded[(Ie)$l]} )) || { echo "FAIL: $l is not among the libraries Coq loaded"; exit 1; }; done
+(( ${#loaded} == ${#${(f)lb}} - 1 && ${#loaded} >= ${#libs} )) || { print -r -- "FAIL: Print Libraries listed ${#loaded} libraries in $(( ${#${(f)lb}} - 1 )) lines"; exit 1; }
+for l in $libs; do (( ${loaded[(Ie)$l]} )) || { print -r -- "FAIL: $l is not among the libraries Coq loaded"; exit 1; }; done
 { print -r -- "Require ${loaded[*]}."; for l in $loaded; do print -r -- "Locate Library $l."; done } > $tmpd/Lib.v
-lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; echo "FAIL: Locate Library"; exit 1; }
+lb=$(cd $tmpd && coqc -q Lib.v 2>&1) || { print -r -- "$lb" | tail -3; print -r -- "FAIL: Locate Library"; exit 1; }
 export LOADED=${(F)loaded}
 # each answer is `<lib> has been loaded from file <path>`, however Coq breaks its lines; the
 # libraries in the order asked, and nothing else in the output
@@ -5183,13 +5331,13 @@ vos=(${(f)"$(print -r -- "$lb" | perl -0ne 'my @l = split /\n/, $ENV{LOADED};
   my $i = 0; while (/\G\s*(\S+)\s+has\s+been\s+loaded\s+from\s+file\s+(\S+)/gc) {
     $1 eq $l[$i] or do { print "unexpected: $1 for $l[$i]\n"; exit }; print "$2\n"; $i++ }
   /\G\s*\z/gc or print "unexpected: ", substr($_, pos($_) // 0, 70), "\n"; print "n $i\n"')"})
-[[ ${vos[-1]} == "n ${#loaded}" && -z ${(M)vos:#unexpected: *} ]] || { print -rl -- ${(M)vos:#unexpected: *} | head -3; echo "FAIL: Locate Library named ${vos[-1]#n } files for ${#loaded} libraries"; exit 1; }
+[[ ${vos[-1]} == "n ${#loaded}" && -z ${(M)vos:#unexpected: *} ]] || { print -rl -- ${(M)vos:#unexpected: *} | head -3; print -r -- "FAIL: Locate Library named ${vos[-1]#n } files for ${#loaded} libraries"; exit 1; }
 vos=(${vos[1,-2]})
-for v in $vos; do [[ $v == $TH/*.vo && -f $v ]] || { echo "FAIL: a library is loaded from $v, not a .vo under $TH"; exit 1; }; done
+for v in $vos; do [[ $v == $TH/*.vo && -f $v ]] || { print -r -- "FAIL: a library is loaded from $v, not a .vo under $TH"; exit 1; }; done
 pv=($TH/Numbers/Cyclic/Int63/PrimInt63.v $TH/Floats/PrimFloat.v $TH/Array/PArray.v)
 stdl=$(for v in $vos $pv; do print -r -- "${v#$cw/} $(sha256 $v)"; done | LC_ALL=C sort)
-echo "stdlib: the search stops at ${#cq} of Coq's names, from ${#libs} libraries, which load ${#loaded}; sha256 $(print -r -- "$stdl" | sha256 -) over the sorted (path, sha256) of their ${#vos} .vo files and the ${#pv} .v files the primitive whitelist is read from, paths relative to coqc -where"
-echo "stdlib: LIMIT (NOTE section 7): nothing compares this sha256; a changed library file shows only in it"
+print -r -- "stdlib: the search stops at ${#cq} of Coq's names, from ${#libs} libraries, which load ${#loaded}; sha256 $(print -r -- "$stdl" | sha256 -) over the sorted (path, sha256) of their ${#vos} .vo files and the ${#pv} .v files the primitive whitelist is read from, paths relative to coqc -where"
+print -r -- "stdlib: LIMIT (NOTE section 7): nothing compares this sha256; a changed library file shows only in it"
 
 # 4c. Every pinned eliminator is the scheme Coq generates (version 13, part 3; review 12,
 #    R12T-1). Check.v pins an inductive or record <I> by its eliminator's binding
@@ -5207,41 +5355,41 @@ echo "stdlib: LIMIT (NOTE section 7): nothing compares this sha256; a changed li
 #    does not.
 elimi=(${(o)${${(M)cheads:#*_ind}%_ind}}); aindo=(${(o)aind})
 if [[ ${(j: :)elimi} != ${(j: :)aindo} ]]; then
-  for x in ${elimi:|aindo}; do echo "an eliminator binding pins $x, which stage 4a did not reach as an inductive"; done
-  for x in ${aindo:|elimi}; do echo "the reached inductive $x has no eliminator binding (${x##*.}_ind)"; done
-  echo "FAIL: the eliminator bindings' inductives (${#elimi}) are not the ${#aind} inductives and records the statements reach"; exit 1
+  for x in ${elimi:|aindo}; do print -r -- "an eliminator binding pins $x, which stage 4a did not reach as an inductive"; done
+  for x in ${aindo:|elimi}; do print -r -- "the reached inductive $x has no eliminator binding (${x##*.}_ind)"; done
+  print -r -- "FAIL: the eliminator bindings' inductives (${#elimi}) are not the ${#aind} inductives and records the statements reach"; exit 1
 fi
 sv=$tmpd/Scheme.v
-{ print "From AI0c Require ${FILES[*]}."
-  print "From Ltac2 Require Import Ltac2."
-  print 'Ltac2 say (s : string) : unit := Message.print (Message.of_string s).'
-  print 'Ltac2 rec concl (c : constr) : constr := match Constr.Unsafe.kind c with Constr.Unsafe.Prod _ t => concl t | _ => c end.'
-  print 'Ltac2 chk (n : string) (i : constr) (e : constr) (d : constr) (m : constr) : unit :='
-  print '  let isprop := Constr.equal (concl (Constr.type i)) constr:(Prop) in'
-  print '  let want := if isprop then m else d in'
-  print '  say (String.concat " " ["SCHEME"; n; if isprop then "Prop" else "Type";'
-  print '    if Constr.equal (Constr.type e) (Constr.type want) then "ok" else "differs"]).'
+{ print -r -- "From AI0c Require ${FILES[*]}."
+  print -r -- "From Ltac2 Require Import Ltac2."
+  print -r -- 'Ltac2 say (s : string) : unit := Message.print (Message.of_string s).'
+  print -r -- 'Ltac2 rec concl (c : constr) : constr := match Constr.Unsafe.kind c with Constr.Unsafe.Prod _ t => concl t | _ => c end.'
+  print -r -- 'Ltac2 chk (n : string) (i : constr) (e : constr) (d : constr) (m : constr) : unit :='
+  print -r -- '  let isprop := Constr.equal (concl (Constr.type i)) constr:(Prop) in'
+  print -r -- '  let want := if isprop then m else d in'
+  print -r -- '  say (String.concat " " ["SCHEME"; n; if isprop then "Prop" else "Type";'
+  print -r -- '    if Constr.equal (Constr.type e) (Constr.type want) then "ok" else "differs"]).'
   k=0
   for q in $aind; do
     k=$(( k + 1 ))
-    print "Scheme S${k}_d := Induction for $q Sort Prop."
-    print "Scheme S${k}_m := Minimality for $q Sort Prop."
-    print "Ltac2 Eval chk \"$q\" '@$q '@${q}_ind '@S${k}_d '@S${k}_m."
+    print -r -- "Scheme S${k}_d := Induction for $q Sort Prop."
+    print -r -- "Scheme S${k}_m := Minimality for $q Sort Prop."
+    print -r -- "Ltac2 Eval chk \"$q\" '@$q '@${q}_ind '@S${k}_d '@S${k}_m."
   done } > $sv
 so=$(cd $tmpd && coqc -q -Q $PSD PS -Q $AID AI0c Scheme.v 2>&1); rc=$?
 if (( rc != 0 )); then
   eln=$(print -r -- "$so" | sed -n 's/^File "[^"]*Scheme\.v", line \([0-9][0-9]*\),.*/\1/p' | head -1)
   print -r -- "$so" | grep -v '^Warning' | head -6
   who=; [[ -n $eln ]] && who=$(sed -n "${eln}p" $sv | sed -n 's/^Scheme [^ ]* := [A-Za-z]* for \([^ ]*\) Sort Prop\.$/\1/p; s/^Ltac2 Eval chk "\([^"]*\)".*/\1/p')
-  echo "FAIL: the eliminators' scheme check did not compile${who:+ (at $who)}"; exit 1
+  print -r -- "FAIL: the eliminators' scheme check did not compile${who:+ (at $who)}"; exit 1
 fi
 sch=(${(f)"$(print -r -- "$so" | grep '^SCHEME ')"})
 sok=(${(M)sch:#SCHEME * ok})
 if (( ${#sch} != ${#aind} || ${#sok} != ${#aind} )); then
-  print -l -- ${sch:#SCHEME * ok}
-  echo "FAIL: an eliminator binding's <I>_ind is not the scheme Coq generates for <I> (${#sok} of ${#aind} equal)"; exit 1
+  print -rl -- ${sch:#SCHEME * ok}
+  print -r -- "FAIL: an eliminator binding's <I>_ind is not the scheme Coq generates for <I> (${#sok} of ${#aind} equal)"; exit 1
 fi
-echo "schemes: each of the ${#aind} inductives and records the statements reach is pinned by its eliminator binding, and its <I>_ind's type is Constr.equal to the scheme Coq generates for it ($(print -rl -- $sch | grep -c ' Prop ok') Prop: Minimality; $(print -rl -- $sch | grep -c ' Type ok') Type: Induction)"
+print -r -- "schemes: each of the ${#aind} inductives and records the statements reach is pinned by its eliminator binding, and its <I>_ind's type is Constr.equal to the scheme Coq generates for it ($(print -rl -- $sch | grep -c ' Prop ok') Prop: Minimality; $(print -rl -- $sch | grep -c ' Type ok') Type: Induction)"
 
 # 4. Print Assumptions of EVERY constant Coq lists in each module, Check.v's bindings
 #    included, and of every name Check.v mentions, by its FULLY QUALIFIED name, with Coq's
@@ -5261,7 +5409,7 @@ echo "schemes: each of the ${#aind} inductives and records the statements reach 
 mkdir -p $tmpd/prim/Numbers/Cyclic/Int63 $tmpd/prim/Floats $tmpd/prim/Array $tmpd/primb/Numbers/Cyclic/Int63 $tmpd/primb/Floats $tmpd/primb/Array || exit 1
 for spec in Numbers/Cyclic/Int63/PrimInt63 Floats/PrimFloat Array/PArray; do cp $TH/$spec.v $tmpd/prim/$spec.v || exit 1; done
 ( cd $tmpd/prim && perl $tmpd/decl.pl $tmpd/primb Numbers/Cyclic/Int63/PrimInt63.v Floats/PrimFloat.v Array/PArray.v >/dev/null ); rc=$?
-(( rc == 0 || rc == 1 )) || { echo "FAIL: the primitive files could not be blanked (rc $rc)"; exit 1; }
+(( rc == 0 || rc == 1 )) || { print -r -- "FAIL: the primitive files could not be blanked (rc $rc)"; exit 1; }
 wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt63 \
                  Floats/PrimFloat:Coq.Floats.PrimFloat Array/PArray:Coq.Array.PArray; do
   perl -e 'my ($f, $base) = @ARGV; open my $h, "<", $f or exit 2; local $/; my $t = <$h>; close $h; my @m;
@@ -5269,28 +5417,28 @@ wl=$(for spec in Numbers/Cyclic/Int63/PrimInt63:Coq.Numbers.Cyclic.Int63.PrimInt
       if (defined $1) { push @m, $1 } elsif (defined $2) { @m && $m[-1] eq $2 or exit 3; pop @m } else { print join(".", $base, @m, $3), "\n" } }
     @m and exit 3' -- $tmpd/primb/${spec%%:*}.v ${spec#*:} || print -r -- "BAD $spec"
 done | sort -u)
-[[ $wl != *BAD* ]] || { echo "FAIL: the primitive files' Module and End do not nest"; exit 1; }
+[[ $wl != *BAD* ]] || { print -r -- "FAIL: the primitive files' Module and End do not nest"; exit 1; }
 nwl=$(print -r -- "$wl" | grep -c .)
-(( nwl >= 50 )) || { echo "FAIL: the primitive whitelist has $nwl names"; exit 1; }
+(( nwl >= 50 )) || { print -r -- "FAIL: the primitive whitelist has $nwl names"; exit 1; }
 # version 18 (R17T-1): the audit is compiled under $tmpd, loading AI0c from the fresh directory (version 17
 # compiled it here, with -Q . AI0c, so it read this directory's .vo files)
 mkdir $tmpd/aud || exit 1
 audit=$tmpd/aud/_audit.v
 names=()
 for f in $AUD; do
-  { print "From AI0c Require ${AUD[*]}."
-    print 'Remove Search Blacklist "Private_" "_subproof" "_subterm".'
-    print "Print Table Search Blacklist."
-    print "Search _ inside AI0c.$f." } > $audit
-  so=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$so" | tail -3; echo "FAIL: Search $f"; exit 1; }
+  { print -r -- "From AI0c Require ${AUD[*]}."
+    print -r -- 'Remove Search Blacklist "Private_" "_subproof" "_subterm".'
+    print -r -- "Print Table Search Blacklist."
+    print -r -- "Search _ inside AI0c.$f." } > $audit
+  so=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$so" | tail -3; print -r -- "FAIL: Search $f"; exit 1; }
   bl=$(print -r -- "$so" | head -1)
-  [[ $bl == "Current search blacklist :  is empty." ]] || { print -r -- "$bl"; echo "FAIL: the search blacklist is not empty"; exit 1; }
+  [[ $bl == "Current search blacklist :  is empty." ]] || { print -r -- "$bl"; print -r -- "FAIL: the search blacklist is not empty"; exit 1; }
   entries=$(print -r -- "$so" | tail -n +2 | grep -v '^ ' | grep -v '^$')
   nent=$(print -r -- "$entries" | grep -c .)
   ok=$(print -r -- "$entries" | grep -cE "^$f\.[^.: ]+:( |\$)")
   if (( nent != ok || nent == 0 )); then
     print -r -- "$entries" | grep -vE "^$f\.[^.: ]+:( |\$)" | head -5
-    echo "FAIL: $f: $nent Search entries, $ok of the form $f.<name> (a nested module's name is refused)"; exit 1
+    print -r -- "FAIL: $f: $nent Search entries, $ok of the form $f.<name> (a nested module's name is refused)"; exit 1
   fi
   for e in ${(f)entries}; do names+=("AI0c.${e%%:*}"); done
   if [[ $f == Check ]]; then
@@ -5300,43 +5448,43 @@ for f in $AUD; do
     cc=(${(o)${(f)"$(print -r -- "$entries" | sed 's/:.*//; s/^Check\.//')"}})
     cp=(${(o)tb} ${pb}); cp=(${(o)cp})
     if [[ ${(j: :)cc} != ${(j: :)cp} ]]; then
-      for x in ${cc:|cp}; do echo "compiled into Check, not parsed by checkv.pl: Check.$x"; done
-      for x in ${cp:|cc}; do echo "parsed by checkv.pl, not compiled into Check: Check.$x"; done
-      echo "FAIL: the Check library's ${#cc} constants are not the ${#cp} bindings checkv.pl parsed"; exit 1
+      for x in ${cc:|cp}; do print -r -- "compiled into Check, not parsed by checkv.pl: Check.$x"; done
+      for x in ${cp:|cc}; do print -r -- "parsed by checkv.pl, not compiled into Check: Check.$x"; done
+      print -r -- "FAIL: the Check library's ${#cc} constants are not the ${#cp} bindings checkv.pl parsed"; exit 1
     fi
     ncheck=${#cc}
   fi
 done
-(( ${ncheck:-0} == nbind )) || { echo "FAIL: the Check library's constants were not compared with checkv.pl's bindings"; exit 1; }
-echo "audit: the Check library's $ncheck constants are exactly the bindings checkv.pl parsed"
+(( ${ncheck:-0} == nbind )) || { print -r -- "FAIL: the Check library's constants were not compared with checkv.pl's bindings"; exit 1; }
+print -r -- "audit: the Check library's $ncheck constants are exactly the bindings checkv.pl parsed"
 nsearch=${#names}
 names+=($cheads $cnames)
 n=${#names}
-print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
-for name in $names; do print "Print Assumptions $name." >> $audit; done
-out=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$out" | tail -5; echo "FAIL: audit did not compile"; exit 1; }
+print -rl -- "From AI0c Require Import ${AUD[*]}." "Set Printing Width 1000." > $audit
+for name in $names; do print -r -- "Print Assumptions $name." >> $audit; done
+out=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1) || { print -r -- "$out" | tail -5; print -r -- "FAIL: audit did not compile"; exit 1; }
 blocks=$(print -r -- "$out" | grep -cE '^(Closed under the global context|Axioms:)$')
 closed=$(print -r -- "$out" | grep -c '^Closed under the global context$')
 heads=$(print -r -- "$out" | grep -v '^ ' | grep -vE '^(Closed under the global context|Axioms:)$')
 odd=$(print -r -- "$heads" | grep -vE "^[^ ]+( : .*| :)?$" | grep .)
-if [[ -n $odd ]]; then print -r -- "$odd"; echo "FAIL: unexpected Print Assumptions output"; exit 1; fi
+if [[ -n $odd ]]; then print -r -- "$odd"; print -r -- "FAIL: unexpected Print Assumptions output"; exit 1; fi
 used=$(print -r -- "$heads" | sed 's/ :.*//' | grep . | sort -u)
 nused=$(print -r -- "$used" | grep -c .)
-print "From AI0c Require Import ${AUD[*]}.\nSet Printing Width 1000." > $audit
-for a in ${(f)used}; do print "About $a." >> $audit; done
+print -rl -- "From AI0c Require Import ${AUD[*]}." "Set Printing Width 1000." > $audit
+for a in ${(f)used}; do print -r -- "About $a." >> $audit; done
 loc=$(cd $tmpd/aud && coqc -q -Q $PSD PS -Q $AID AI0c _audit.v 2>&1)
 res=$(print -r -- "$loc" | grep '^Expands to: ' | sed 's/^Expands to: //')
 nres=$(print -r -- "$res" | grep -c .)
 badloc=$(print -r -- "$res" | while read -r kind q; do
   [[ $kind == Constant ]] && print -r -- "$wl" | grep -qxF -- "$q" || print -r -- "$kind $q"; done)
-if [[ -n $badloc ]]; then print -r -- "$badloc"; echo "FAIL: an assumption that is not one of Coq's primitives"; exit 1; fi
-(( nres == nused )) || { echo "FAIL: $nused assumptions, $nres resolved"; exit 1; }
-(( blocks == n && nsearch >= 300 )) || { echo "FAIL: audit covered $blocks of $n names"; exit 1; }
-echo "audit: $nsearch constants in the ${#AUD} libraries and Check.v's $(( n - nsearch )) names, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
+if [[ -n $badloc ]]; then print -r -- "$badloc"; print -r -- "FAIL: an assumption that is not one of Coq's primitives"; exit 1; fi
+(( nres == nused )) || { print -r -- "FAIL: $nused assumptions, $nres resolved"; exit 1; }
+(( blocks == n && nsearch >= 300 )) || { print -r -- "FAIL: audit covered $blocks of $n names"; exit 1; }
+print -r -- "audit: $nsearch constants in the ${#AUD} libraries and Check.v's $(( n - nsearch )) names, $blocks blocks, $closed closed; $nused assumptions used, all among the $nwl Primitive declarations"
 
 # 5. The protocol tests discriminate: three wrong LoopRels proved wrong, eight wrong
 #    retries refused by the loop table, each at the table's own check.
-mutants/mutants.sh $PSD $tmpd/decl.pl $tmpd/pins.txt || { echo "FAIL: mutants"; exit 1; }
+mutants/mutants.sh $PSD $tmpd/decl.pl $tmpd/pins.txt || { print -r -- "FAIL: mutants"; exit 1; }
 
 # 6. Version 18 (review 17, R17T-1): what this run read and compiled is still what it hashed. The build
 #    wrote no file into this directory and removed none (every compile, coqchk and the audit ran under
@@ -5345,23 +5493,48 @@ mutants/mutants.sh $PSD $tmpd/decl.pl $tmpd/pins.txt || { echo "FAIL: mutants"; 
 #    changed what a stage read after it was hashed.
 here1=(**/*(DN^/))
 if [[ "${(j:/:)here1}" != "${(j:/:)here0}" ]]; then
-  for x in ${here1:|here0}; do pname $x; echo "written here during the build: $REPLY"; done
-  for x in ${here0:|here1}; do pname $x; echo "removed from here during the build: $REPLY"; done
-  echo "FAIL: the build changed which files this directory holds"; exit 1
+  for x in ${here1:|here0}; do pname $x; print -r -- "written here during the build: $REPLY"; done
+  for x in ${here0:|here1}; do pname $x; print -r -- "removed from here during the build: $REPLY"; done
+  print -r -- "FAIL: the build changed which files this directory holds"; exit 1
 fi
 # version 19: and every manifest entry, computed again from the same files, is unchanged (the PS directory's copies
 # of h2/coq's three and NOTE.md included: mode, blob id and sha256); version 19, part 3: by bytesok, as before stage 1
 bytesok "during the build"
-echo "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, the fresh directory's ${#csrc} copies too, and every one of the manifest's ${#mfe} entries its mode, blob id and sha256 (digest $mdig)"
+print -r -- "ok the build wrote no file in this directory; the ${#SRCLIST} sources still have the sha256 printed above, the fresh directory's ${#csrc} copies too, and every one of the manifest's ${#mfe} entries its mode, blob id and sha256 (digest $mdig)"
 # version 22 (rule 1): THE END RE-CHECK. Every name resolves to the file printed at the start, every pinned file is the file
 # printed at the start (zstat record and sha256), and every PATH directory has the start's listing: a program that replaced
 # or deleted itself while the build ran, or a file added to a PATH directory, is refused here (review 21's selfdel)
 pinchk "at the end"
-echo "pin: at the end every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, every directory of the start's PATH its start's listing (sha256 $snaps) and no entry named csdp, and PATH is still the one empty directory"
-if (( ${#exc} )); then echo "ALL OK EXCEPT ${(j:; :)exc}"; else echo "ALL OK"; fi
-} 2>&1 | perl -ne 'BEGIN { $| = 1 } s{(\\(?=x)|[^\x0a\x20-\x7e])}{sprintf("\\x%02x", ord $1)}ge; print' --
-# version 23 (rule 1): the group's status, and the filter's, which must be 0 (pipestatus: the integers zsh sets for the pipeline
-# just run, read in this one fixed form)
+print -r -- "pin: at the end every name resolves to the file printed at the start (a fresh search of the start's PATH, whence -p and zsh's table), every one of the ${#pinf} pinned files has its start's zstat record and sha256, every directory of the start's PATH its start's listing (sha256 $snaps) and no csdp (by lookup and by listing), and PATH is still the one empty directory"
+if (( ${#exc} )); then print -r -- "ALL OK EXCEPT ${(j:; :)exc}"; else print -r -- "ALL OK"; fi
+} 2>&1 | {
+  # THE FILTER (version 25, rule 1: the derivation at the group's start): the top-level zsh, one line at a time, one line late
+  vn=0; vbad=0; vheld=
+  while IFS= read -r vl || [[ -n $vl ]]; do
+    vo=${vl//\\x/\\x5cx}; vr=
+    while [[ $vo == *[^\ -~]* ]]; do
+      vp=${vo%%[^\ -~]*}; vc=${vo[${#vp}+1]}
+      vh=$(print -rn -- $vc | /sbin/sha256 -q 2>/dev/null)
+      vv=${BYTE[$vh]:-}
+      if [[ -n $vv ]]; then vr+="$vp\\x${HEX[vv/16+1]}${HEX[vv%16+1]}"; else vr+="$vp(a byte the table does not name)"; (( vbad += 1 )); fi
+      vo=${vo[${#vp}+2,-1]}
+    done
+    vr+=$vo
+    [[ $vr == *[^\ -~]* ]] && { vr="(a line the filter could not render to printable ASCII: not printed)"; (( vbad += 1 )); }
+    if (( vn )); then
+      if [[ $vheld == "ALL OK" || $vheld == "ALL OK EXCEPT "* ]]; then print -r -- "not the build's verdict (a line before its last): $vheld"; else print -r -- $vheld; fi
+    fi
+    vheld=$vr; (( vn += 1 )); vl=
+  done
+}
+# version 23 (rule 1): the group's status, and the filter's (pipestatus: the integers zsh sets for the pipeline just run, read in
+# this one fixed form); version 25 (rule 1): the verdict printed only when the build exits 0, every other line before it
 bps=("${pipestatus[@]}")
-(( ${#bps} == 2 && bps[2] == 0 )) || { echo "FAIL: the escape filter (the pinned perl) exited ${bps[2]:-?}: the lines above may be incomplete (version 23, rule 1)"; exit 1; }
-exit ${bps[1]}
+vok=0; [[ $vheld == "ALL OK" || $vheld == "ALL OK EXCEPT "* ]] && vok=1
+if (( ${#bps} == 2 && bps[1] == 0 && bps[2] == 0 && vbad == 0 && vok == 1 )); then print -r -- $vheld; exit 0; fi
+if (( vok == 1 )); then print -r -- "not the build's verdict (withheld: the build fails below): $vheld"; elif (( vn > 0 )); then print -r -- $vheld; fi
+(( vbad == 0 )) || print -r -- "FAIL: the filter met $vbad bytes or lines it could not render to printable ASCII (each named in its line above): the log is not checked printable ASCII (version 25, rule 1)"
+(( ${#bps} == 2 && bps[2] == 0 )) || print -r -- "FAIL: the filter exited ${bps[2]:-?}: the lines above may be incomplete (version 25, rule 1)"
+(( ${#bps} == 2 && bps[1] != 0 )) || (( vok == 1 )) || print -r -- "FAIL: the build's group exited ${bps[1]:-?} and its last line is not its verdict: a line was written after the verdict, or none was printed (version 25, rule 1)"
+(( ${#bps} == 2 && bps[1] != 0 )) && exit ${bps[1]}
+exit 1

@@ -76,8 +76,9 @@
 # /private/var/empty (rule 2: a failed exec, or a child's lookup by name, finds no program), so this file no longer searches PATH
 # for its nine names: each runs by the file build.sh's table ($3) names, which must be an absolute path to a regular executable
 # file, printable ASCII (rule 1), and PATH here must be that one empty directory (a belt: this file is build code, run by build.sh
-# alone). Its lines reach the log through build.sh's escape filter (rule 1).
-[[ -o rcs ]] && { echo "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
+# alone). Its lines reach the log through build.sh's escape filter (rule 1; version 25: build.sh's filter, run by build.sh's own
+# zsh, which renders and checks every line; every line here is written by print -r --, which writes its arguments verbatim, K35).
+[[ -o rcs ]] && { print -r -- "FAIL: zsh read its startup files before mutants.sh's first line: run it from build.sh"; exit 1; }
 # version 23 (rule 3, READS-BY-NAME; review 22's verification, R22V-1 LOW): zsh sets $_ to the last argument of the last command, an
 # external program's literal $ among them, and arithmetic reads _ by name wherever a value names it (u=_; (( z = u ))): unset, _
 # loses its special meaning and stays unset [M: ~/.cache/lp-ai0c/v23/build/exp/zsh/t3.zsh], before the first program runs
@@ -89,7 +90,7 @@ umask 022
 exec < /dev/null
 for e in /dev/fd/*(N); do fd=${e:t}; [[ $fd == <3-> ]] && { exec {fd}>&- } 2>/dev/null; done
 # version 23 (rule 3): each lookup path named literally (no (P), which the token check refuses)
-for e in "${path[@]}" "${fpath[@]}" "${module_path[@]}"; do [[ $e == /* ]] || { echo "FAIL: mutants.sh: an element of PATH, fpath or module_path is not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
+for e in "${path[@]}" "${fpath[@]}" "${module_path[@]}"; do [[ $e == /* ]] || { print -r -- "FAIL: mutants.sh: an element of PATH, fpath or module_path is not an absolute path: every element of a lookup path must begin with /"; exit 1; }; done
 cdpath=()
 set -u
 here=${0:a:h}
@@ -97,30 +98,30 @@ PSD=${1:-}
 DECL=${2:-}
 PINS=${3:-}
 [[ -n $PSD && $PSD == /* && -f $PSD/Syntax.vo && -f $PSD/Values.vo && -f $PSD/Interp.vo ]] \
-  || { echo "FAIL: mutants.sh takes the PS directory build.sh compiled (an absolute path holding Syntax.vo, Values.vo and Interp.vo)"; exit 1; }
+  || { print -r -- "FAIL: mutants.sh takes the PS directory build.sh compiled (an absolute path holding Syntax.vo, Values.vo and Interp.vo)"; exit 1; }
 [[ -n $DECL && $DECL == /* && -f $DECL ]] \
-  || { echo "FAIL: mutants.sh takes build.sh's decl.pl as its second argument (an absolute path)"; exit 1; }
+  || { print -r -- "FAIL: mutants.sh takes build.sh's decl.pl as its second argument (an absolute path)"; exit 1; }
 [[ -n $PINS && $PINS == /* && -f $PINS ]] \
-  || { echo "FAIL: mutants.sh takes build.sh's table of pinned programs as its third argument (an absolute path)"; exit 1; }
+  || { print -r -- "FAIL: mutants.sh takes build.sh's table of pinned programs as its third argument (an absolute path)"; exit 1; }
 cd $here/..
-[[ $HOME == /* ]] || { echo "FAIL: mutants.sh: HOME is not an absolute path"; exit 1; }
+[[ $HOME == /* ]] || { print -r -- "FAIL: mutants.sh: HOME is not an absolute path"; exit 1; }
 typeset -A pin
 for l in ${(f)"$(<$PINS)"}; do pin[${l%% *}]=${l#* }; done
 [[ ${(j: :)path} == /private/var/empty ]] \
-  || { echo "FAIL: mutants.sh: PATH is not build.sh's one empty directory /private/var/empty (version 23, rule 2: run it from build.sh)"; exit 1; }
+  || { print -r -- "FAIL: mutants.sh: PATH is not build.sh's one empty directory /private/var/empty (version 23, rule 2: run it from build.sh)"; exit 1; }
 mh=()
 for w in "coqc" cp cut grep mkdir mktemp perl rm sed; do
   r=${pin[$w]:-}
   [[ $r == /* && $r != *[^\ -~]* && -f $r && -x $r ]] \
-    || { echo "FAIL: mutants.sh: build.sh's table names no absolute, printable-ASCII path to an executable file for $w"; exit 1; }
+    || { print -r -- "FAIL: mutants.sh: build.sh's table names no absolute, printable-ASCII path to an executable file for $w"; exit 1; }
   mh+=("$w=$r")
 done
 hash -- "${mh[@]}"
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf $tmp' EXIT
-[[ $tmp == /* && -d $tmp && ! -L $tmp ]] || { echo "FAIL: mutants.sh: mktemp -d's directory $tmp is not an absolute path to a directory (not a link)"; exit 1; }
+[[ $tmp == /* && -d $tmp && ! -L $tmp ]] || { print -r -- "FAIL: mutants.sh: mktemp -d's directory $tmp is not an absolute path to a directory (not a link)"; exit 1; }
 TMPPREFIX=$tmp/zsh
-echo "ok mutants.sh: its ${#mh} programs are build.sh's pinned files, run by those files (zsh's table), with PATH build.sh's one empty directory"
+print -r -- "ok mutants.sh: its ${#mh} programs are build.sh's pinned files, run by those files (zsh's table), with PATH build.sh's one empty directory"
 fail=0
 cq() { coqc -q -Q $PSD PS -Q $PWD AI0c "$@"; }
 cqv() {  # version 18 (R17T-1): compile ./AI0c.v and require that this compile wrote ./AI0c.vo
@@ -162,22 +163,22 @@ for m in m1 m2 m3; do
   d=$tmp/$m; mkdir -p $d; cp AI0c.v mutants/Refute$M.v $d/
   mutate $m $d
   mkdir -p $d/.orig && cp AI0c.v $d/.orig/AI0c.v
-  if same_code $d/.orig/AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
+  if same_code $d/.orig/AI0c.v $d/AI0c.v; then print -r -- "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
   if [[ $m == m1 ]]; then
     if out=$(cd $d && cq AI0c.v 2>&1); then
-      echo "FAIL m1: AI0c.v's own tests did not catch it"; fail=1
+      print -r -- "FAIL m1: AI0c.v's own tests did not catch it"; fail=1
     else
       ex=$(example_at $d/AI0c.v $(errline "$out"))
-      if [[ $ex == *_rel ]]; then echo "ok m1: AI0c.v's relational test $ex refuses it"
-      else print -r -- "$out" | sed -n '1,3p'; echo "FAIL m1: refused outside a relational test ($ex)"; fail=1; fi
+      if [[ $ex == *_rel ]]; then print -r -- "ok m1: AI0c.v's relational test $ex refuses it"
+      else print -r -- "$out" | sed -n '1,3p'; print -r -- "FAIL m1: refused outside a relational test ($ex)"; fail=1; fi
     fi
   fi
   # the refutation needs the mutant's definitions, not its (now failing) relational tests
   perl -0pi -e 's/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
   if ( cd $d && cqv >/dev/null 2>&1 && cq Refute$M.v >/dev/null 2>&1 ); then
-    echo "ok $m: Refute$M.v proves loop_rel_agrees_stmt false under it"
+    print -r -- "ok $m: Refute$M.v proves loop_rel_agrees_stmt false under it"
   else
-    echo "FAIL $m: Refute$M.v does not compile against the mutant"; fail=1
+    print -r -- "FAIL $m: Refute$M.v does not compile against the mutant"; fail=1
   fi
 done
 jmutate() {  # $1 = mutant, $2 = directory
@@ -193,46 +194,46 @@ jmutate() {  # $1 = mutant, $2 = directory
   esac
 }
 tabline=$(grep -n '^Example loop_table_ok ' LoopTable.v | cut -d: -f1)
-[[ -n $tabline ]] || { echo "FAIL: LoopTable.v has no loop_table_ok"; exit 1; }
+[[ -n $tabline ]] || { print -r -- "FAIL: LoopTable.v has no loop_table_ok"; exit 1; }
 for m in j1 j2 j3 j4 j5 j6 j7 j8; do
   d=$tmp/$m; mkdir -p $d; cp AI0c.v LoopTable.v $d/
   jmutate $m $d
   mkdir -p $d/.orig && cp AI0c.v $d/.orig/AI0c.v
-  if same_code $d/.orig/AI0c.v $d/AI0c.v; then echo "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
+  if same_code $d/.orig/AI0c.v $d/AI0c.v; then print -r -- "FAIL $m: the mutation did not apply (the comment-blanked text is unchanged up to white space)"; fail=1; continue; fi
   # the mutant must be well-typed: AI0c.v without its own tests compiles
   perl -0pi -e 's/\nExample [A-Za-z0-9_]+\b[^.]*?:= eq_refl\.\n/\n/gs; s/\nExample [a-z0-9_]+_rel\b.*?\nQed\.\n/\n/gs' $d/AI0c.v
-  bl=$(blank $d/AI0c.v) || { echo "FAIL $m: the mutant could not be blanked"; fail=1; continue; }
-  if perl -0ne 'exit(/(?<![A-Za-z0-9_\x27.])Example(?![A-Za-z0-9_\x27])/ ? 0 : 1)' $bl; then echo "FAIL $m: a test was not removed"; fail=1; continue; fi
+  bl=$(blank $d/AI0c.v) || { print -r -- "FAIL $m: the mutant could not be blanked"; fail=1; continue; }
+  if perl -0ne 'exit(/(?<![A-Za-z0-9_\x27.])Example(?![A-Za-z0-9_\x27])/ ? 0 : 1)' $bl; then print -r -- "FAIL $m: a test was not removed"; fail=1; continue; fi
   if ! out=$(cd $d && cqv 2>&1); then
-    print -r -- "$out" | sed -n '1,3p'; echo "FAIL $m: the mutant is not well-typed"; fail=1; continue
+    print -r -- "$out" | sed -n '1,3p'; print -r -- "FAIL $m: the mutant is not well-typed"; fail=1; continue
   fi
   if out=$(cd $d && cq LoopTable.v 2>&1); then
-    echo "FAIL $m: the loop table did not catch it"; fail=1; continue
+    print -r -- "FAIL $m: the loop table did not catch it"; fail=1; continue
   fi
   ln=$(errline "$out")
   if [[ $ln != $tabline || $out != *'The term "eq_refl" has type'* || \
         $out != *'(cannot unify "table_failures" and "[]")'* ]]; then
-    print -r -- "$out" | sed -n '1,4p'; echo "FAIL $m: LoopTable.v failed for another reason"; fail=1; continue
+    print -r -- "$out" | sed -n '1,4p'; print -r -- "FAIL $m: LoopTable.v failed for another reason"; fail=1; continue
   fi
   { sed -n "1,$((tabline - 1))p" $d/LoopTable.v
-    print "Eval vm_compute in List.length table_failures." } > $d/Count.v
+    print -r -- "Eval vm_compute in List.length table_failures." } > $d/Count.v
   cnt=$(cd $d && cq Count.v 2>&1 | grep -oE '= [0-9]+%nat' | grep -oE '[0-9]+')
-  echo "ok $m: the loop table refuses it at loop_table_ok (${cnt:-?} of 340 rows wrong)"
-  [[ -n $cnt && $cnt -gt 0 ]] || { echo "FAIL $m: could not count the rows it gets wrong"; fail=1; }
+  print -r -- "ok $m: the loop table refuses it at loop_table_ok (${cnt:-?} of 340 rows wrong)"
+  [[ -n $cnt && $cnt -gt 0 ]] || { print -r -- "FAIL $m: could not count the rows it gets wrong"; fail=1; }
 done
 r=$tmp/real; mkdir -p $r; cp AI0c.v mutants/Refute*.v $r/
-( cd $r && cqv >/dev/null 2>&1 ) || { echo "FAIL: real AI0c.v (or its compile wrote no ./AI0c.vo)"; exit 1; }
+( cd $r && cqv >/dev/null 2>&1 ) || { print -r -- "FAIL: real AI0c.v (or its compile wrote no ./AI0c.vo)"; exit 1; }
 for M in M1 M2 M3; do
   if out=$(cd $r && cq Refute$M.v 2>&1); then
-    echo "FAIL: Refute$M.v compiles against the REAL AI0c.v"; fail=1
+    print -r -- "FAIL: Refute$M.v compiles against the REAL AI0c.v"; fail=1
   else
-    ln=$(errline "$out"); rb=$(blank $r/Refute$M.v) || { echo "FAIL: Refute$M.v could not be blanked"; fail=1; continue; }
+    ln=$(errline "$out"); rb=$(blank $r/Refute$M.v) || { print -r -- "FAIL: Refute$M.v could not be blanked"; fail=1; continue; }
     pf=$(perl -e 'open my $h, "<", $ARGV[0] or exit 2; local $/; my $t = <$h>; close $h;
       print 1 + (() = substr($t, 0, $-[0]) =~ /\n/g) if $t =~ /(?<![A-Za-z0-9_\x27.])Proof\s*\./' -- $rb)
     if [[ -n $ln && -n $pf ]] && (( ln > pf )) && [[ $out != *"Syntax error"* && $out != *"was not found"* && $out != *"Cannot find"* ]]; then
-      echo "ok: Refute$M.v fails inside its proof against the real AI0c.v (line $ln)"
+      print -r -- "ok: Refute$M.v fails inside its proof against the real AI0c.v (line $ln)"
     else
-      print -r -- "$out" | sed -n '1,3p'; echo "FAIL: Refute$M.v fails for another reason"; fail=1
+      print -r -- "$out" | sed -n '1,3p'; print -r -- "FAIL: Refute$M.v fails for another reason"; fail=1
     fi
   fi
 done

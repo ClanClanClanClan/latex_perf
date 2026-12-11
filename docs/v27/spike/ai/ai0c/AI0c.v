@@ -4,21 +4,21 @@
    output-routine summaries keyed by read set (§2.4, §3.3), over the types of Interp.v (h2/coq at f4f50725), with
    `step*` as a parameter.
 
+   VERSION 25, FIX PART 2 (2026-12-11; ~/.cache/lp-ai0c/v25/fix2/): comments only, no statement. The evidence ran the
+   battery on the pinned oracle too, and this laptop's TeX packages were updated on 2026-12-10: section 8's generated
+   blocks are regenerated from both installations' full tables (the fix part's oracle sentences came from version 24's
+   runs, 58 rows short), and every latex.ltx line number in this file names both installations.
    VERSION 25, FIX PART (the design check of parts 1 and 2: C R25D-1 MEDIUM, C R25D-2 to C R25D-8 LOW;
    ~/.cache/lp-ai0c/v25/fix/, dcheck_dispositions.txt): comments only, no statement. C R25D-1: the dictated-run bullet
-   of section 8 said, of a layout's continuation, "GRAY where a box or page sum passes 2^31 sp ..., a KILL where macro
-   code reads a value of 2^30 sp or more", with neither (1b)'s "unless a KILL rests on other outcomes" nor (1c)'s "where
-   R is not Stuck before the halt", and the self-check classed the sentence as history by a "withdrawn" that belongs to
-   the clause after it; the sentence now says what (1b) and (1c) say, and ~/.cache/lp-ai0c/v25/coq/claims/claims.py
-   scopes a history mark to its own clause and checks, rule R5, that a grade by a size or a read carries both hedges,
-   here, in Sentinels.v, build.sh, sumsites.tsv and the NOTE's sections 5 to 7 (two more sentences, in the header and in
-   dstuck's comment, now carry them). C R25D-3: (1c) and (4) state where a KILL's split call lies: at one call where the
-   witness and a compiling row differ at one call, both measured (document fr_1100's hybrid chain, the late splits whose
-   replacement ran once), and otherwise only where every hybrid run halts, the converse of split_runs that
-   DecisionSplit's comment says is not proved, [I] (grades.tsv's column says which). C R25D-2, C R25D-7, C R25D-8: §8's
-   generated blocks are regenerated from the battery's 292 rows (a rotated tabular and the hybrid chain added) with a
-   coefficient read's operand counted as a printed size, pairs counted as pairs, every read site with both installations
-   and a definition line glossed with the statement that reads it.
+   of section 8 graded a layout's continuation with neither (1b)'s "unless a KILL rests on other outcomes" nor (1c)'s
+   "where R is not Stuck before the halt", and the self-check classed the sentence as history by the next clause's
+   "withdrawn"; the sentence now says what (1b) and (1c) say, and ~/.cache/lp-ai0c/v25/coq/claims/claims.py scopes a
+   history mark to its own clause and checks, rule R5, that a grade by a size or a read carries both hedges. C R25D-3:
+   (1c) and (4) state where a KILL's split call lies: at one call where the witness and a compiling row differ at one
+   call, both measured (document fr_1100's hybrid chain, the late splits whose replacement ran once), and otherwise only
+   where every hybrid run halts, the converse of split_runs, which is not proved, [I] (grades.tsv's column says which).
+   C R25D-2, C R25D-7, C R25D-8: a rotated tabular and the hybrid chain join the battery (292 rows), a coefficient
+   read's operand is a printed size, pairs are counted as pairs.
    VERSION 25, PART 2 (review 24, R24P-1 = R24C-2 MEDIUM; R24C-3 = R24P-4, R24C-4, R24C-5, R24C-6, R24VC-1, R24K-1,
    R24K-2, R24K-3, R24VK-1, R24VK-2, R24VK-3, R24P-2, R24P-3, R24VP-1 LOW; brief section 0 rule 2, section 2): comments
    only, no statement. A GRADE AT A LEGALITY BELONGS TO A DOCUMENT and depends on all its layouts; GRAY is not monotone
@@ -2584,19 +2584,19 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      (3) MEASURED INSTANCES [M]: ~/.cache/lp-ai0c/v25/coq/instances/instances25_tl2026-laptop.tsv, one row per file of a
      FIXED BATTERY of 292 constructed files (instances/gen.py: version 24's 234 files byte for byte, and 58 of version
      25; instances/run_battery.zsh re-runs it on an installation; instances/mk_instances25.py writes the table), on this
-     laptop's TeX Live 2026 (pdfTeX 1.40.29, LaTeX2e 2026-11-01; the version lines are each row's, read from its log, or
-     for a run the alarm stopped from the terminal output: row pg_ftn_all); and
-     ~/.cache/lp-ai0c/v25/coq/instances/instances25_oracle.tsv, the same cells of version 24's runs of its 234 files on
-     the project's pinned oracle image (LaTeX2e 2026-06-01; ~/.cache/lp-ai0c/v24/evidence/instances/), where the 58 rows
-     of version 25 were not run. A ROW SAYS ONLY WHAT WAS MEASURED: rc on both passes, pages, every printed size and
-     which wrapped past 2^31 sp, the error line, the read site (file:line of the macro code on that installation,
-     written below as "<file> l.N on the laptop, l.M on the oracle") with the halting read's text and whether a
-     coefficient stands before its dimension, the layout (its D1 and D3 cells) and how a dictated decision was stood in
-     for (own; all: every breakpoint, stood in for by \hsize=0pt with the tolerances opened; hs: \hsize=0pt alone; rs:
-     \rightskip=\hsize alone; ps: \parshape 1 0pt 0pt alone; mix: some of a document's calls at a stand-in, the others
-     at their own decisions; a dictated late D3 split, stood in for by packing the whole box to the split's dimension),
-     and whether that split ran. NO ROW CARRIES A GRADE (version 25, brief rule 2; review 24's R24P-1 = R24C-2): a grade
-     at a legality belongs to a DOCUMENT and depends on all its layouts; (4) gives them.
+     laptop's TeX Live 2026 as of 2026-12-11 (pdfTeX 1.40.29, LaTeX2e 2026-11-01, tcolorbox 6.11.0; the version lines
+     are each row's, read from its log, or for a run the alarm stopped from the terminal output: row pg_ftn_all); and
+     ~/.cache/lp-ai0c/v25/coq/instances/instances25_oracle_run2.tsv, the same cells of the same files run on the
+     project's pinned oracle image (LaTeX2e 2026-06-01, tcolorbox 6.10.0; run 2 of
+     ~/.cache/lp-ai0c/v25/evidence/instances/). A ROW SAYS ONLY WHAT WAS MEASURED: rc on both passes, pages, every
+     printed size and which wrapped past 2^31 sp, the error line, the read site (file:line of the macro code on that
+     installation, written below as "<file> l.N on the laptop, l.M on the oracle") with the halting read's text and
+     whether a coefficient stands before its dimension, the layout (its D1 and D3 cells) and how a dictated decision was
+     stood in for (own; all: every breakpoint, stood in for by \hsize=0pt with the tolerances opened; hs: \hsize=0pt
+     alone; rs: \rightskip=\hsize alone; ps: \parshape 1 0pt 0pt alone; mix: some of a document's calls at a stand-in,
+     the others at their own decisions; a dictated late D3 split, stood in for by packing the whole box to the split's
+     dimension), and whether that split ran. NO ROW CARRIES A GRADE (version 25, brief rule 2; review 24's R24P-1 =
+     R24C-2): a grade at a legality belongs to a DOCUMENT and depends on all its layouts; (4) gives them.
      A STAND-IN IS A DOCUMENT, NOT A DICTATED RUN (version 24's design check, R24D-5). dout (e) chooses a decision under
      other values of the listed parameters and runs it with the document's OWN values. An hs file breaks at every
      breakpoint and also packs every line to 0pt; an rs file gives the breaker the same line width and packs each line
@@ -2614,19 +2614,19 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      (3a) ROWS THAT HALT AT A READ under one listed parameter (D1 hs, rs or ps): rc 1 at "Dimension too large" with no
      printed size wrapped, 44 rows, by read site: framed.sty l.379 on the laptop, l.379 on the oracle: fr_1100_hs,
      fr_1100_rs; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_hs, md_1100_rs;
-     beamerbaseframesize.sty l.219 on the laptop, l.219 on the oracle: bm_1000_hs, bm_1000_rs; latex.ltx l.16694 on the
-     laptop, l.16306 on the oracle (the line that defines \height; the statement that reads it is \@begin@tempboxa's
-     \totalheight\height, 3 lines below it in latex.ltx on each installation): mp_1200_hs, mp_1200_rs, cjk_1500_hs,
-     cjk_1500_rs, nb_1200_hs, nb_1200_rs; latex.ltx l.18205 on the laptop, l.17787 on the oracle: fl_1100_hs,
-     fl_1100_rs; tcbbreakable.code.tex l.538 on the laptop, l.538 on the oracle: tcd_1300_s470_hs, tcd_1300_s470_rs,
-     cw3_s480_hs, cw3_s480_rs, cw3_s485_hs, cw3_s485_rs, sec_s480_hs, sec_s480_rs, img_s390_hs, img_s390_rs,
-     img_s480_hs, img_s480_rs, nest_s0_hs, nest_s0_rs, nest_s480_hs, nest_s480_rs; latex.ltx l.16862 on the laptop,
-     l.16474 on the oracle: xl_100x12_hs, xl_100x12_rs, tabc_30x40_hs, tabc_30x40_rs; latex.ltx l.21288 on the laptop,
-     l.20841 on the oracle: pg_mpend_hs, pg_mpend_rs, pg_figend_hs, pg_figend_rs; latex.ltx l.16695 on the laptop (the
-     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
-     \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation): rb_25x60_hs, rb_25x60_rs;
-     latex.ltx l.16862 on the laptop (the oracle: not run): ltx_100x12_hs, ltx_100x12_rs; graphics.sty l.479 on the
-     laptop (the oracle: not run): rot_25x60_hs, rot_25x60_rs.
+     beamerbaseframesize.sty l.219 on the laptop, l.219 on the oracle: bm_1000_hs, bm_1000_rs; latex.ltx l.16694 on
+     the laptop, l.16306 on the oracle (the line that defines \height; the statement that reads it is
+     \@begin@tempboxa's \totalheight\height, 3 lines below it in latex.ltx on each installation): mp_1200_hs,
+     mp_1200_rs, cjk_1500_hs, cjk_1500_rs, nb_1200_hs, nb_1200_rs; latex.ltx l.18205 on the laptop, l.17787 on the
+     oracle: fl_1100_hs, fl_1100_rs; tcbbreakable.code.tex l.599 on the laptop, l.538 on the oracle: tcd_1300_s470_hs,
+     tcd_1300_s470_rs, cw3_s480_hs, cw3_s480_rs, cw3_s485_hs, cw3_s485_rs, sec_s480_hs, sec_s480_rs, img_s390_hs,
+     img_s390_rs, img_s480_hs, img_s480_rs, nest_s0_hs, nest_s0_rs, nest_s480_hs, nest_s480_rs; latex.ltx l.16862 on
+     the laptop, l.16474 on the oracle: xl_100x12_hs, xl_100x12_rs, tabc_30x40_hs, tabc_30x40_rs, ltx_100x12_hs,
+     ltx_100x12_rs; latex.ltx l.21288 on the laptop, l.20841 on the oracle: pg_mpend_hs, pg_mpend_rs, pg_figend_hs,
+     pg_figend_rs; latex.ltx l.16695 on the laptop, l.16307 on the oracle (the line that defines \depth; the statement
+     that reads it is \@begin@tempboxa's \advance\totalheight\depth, 3 lines below it in latex.ltx on each
+     installation): rb_25x60_hs, rb_25x60_rs; graphics.sty l.479 on the laptop, l.479 on the oracle: rot_25x60_hs,
+     rot_25x60_rs.
      (3b) ROWS THAT END rc 0 ON BOTH PASSES under one listed parameter, no printed size wrapped: with a printed size in
      the band, 68 rows: mc_1100_hs, mc_1100_rs, fn_1100_hs, fn_1100_rs, mn_1100_hs, mn_1100_rs, tct_1300_s0_hs,
      tct_1300_s0_rs, tct_1300_s200_hs, tct_1300_s200_rs, tct_1300_s470_hs, tct_1300_s470_rs, tcd_1300_s0_hs,
@@ -2642,26 +2642,26 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      at hs and at rs: s470 in (3a), s0, s200 in (3b); cw3 at hs and at rs: s480, s485 in (3a), s440, s500 in (3b); sec
      at hs and at rs: s480 in (3a), s470, s490 in (3b); img at hs and at rs: s390, s480 in (3a), s0, s360, s510 in (3b);
      nest at hs and at rs: s0, s480 in (3a), s490 in (3b).
-     (3d) A DICTATED LATE SPLIT (D3 late: layout all + late split, or a mix + late split; no listed parameter moves D3,
-     dout (e)). WHERE THE SPLIT RAN (its replacement's own message printed): rc 1, by read site: tcbbreakable.code.tex
-     l.538 on the laptop, l.538 on the oracle: tct_1300_s0_late, tcd_1300_s0_late, lst_45_late; longtable.sty l.231 on
-     the laptop, l.230 on the oracle: lt_100x12_late; longtable.sty l.231 on the laptop (the oracle: not run):
-     lt22m_k50all_late, lt22m_k50rs_late, lx_100x12_late; rc 0 on both passes: lt22m_k30all_late,
-     lt2m_k50all_late_probe, lt2m_k50rs_late_probe, mc_1100_latem, bm_1000_latem, fr_600_latem, md_600_latem; a printed
-     size wrapped: lt2_300x22_late_probe (rc 0/0). WHERE IT DID NOT RUN before the run ended (version 25's [SPLIT ...]
-     not printed: the run halted at a read of the whole box before the split, review 24's R24P-2): rc 1, by read site:
-     framed.sty l.379 on the laptop (the oracle: not run): fr_1100_latem; mdframed.sty l.1006 on the laptop (the oracle:
-     not run): md_1100_latem. WHERE THE LOG CANNOT SHOW IT (version 24's rows, whose [PATCHED ...] is \patchcmd's
-     success message at preamble time): rc 1, by read site: framed.sty l.379 on the laptop, l.379 on the oracle:
-     fr_1100_late; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_late; rc 0 on both passes:
-     mc_1100_late, bm_1000_late. Rows fr_1100_late and md_1100_late halt at framed.sty l.379 on the laptop, l.379 on the
-     oracle and mdframed.sty l.1006 on the laptop, l.1006 on the oracle, a read of the whole box before the replaced
-     split: they measure the all layout's read, not the split; rows fr_600_latem and md_600_latem, a box below 2^30 sp,
-     reach the replaced split. The replaced splits are framed.sty l.398 and mdframed.sty l.1069 on the laptop (the
-     oracle's lines of the two splits not read).
+     (3d) A DICTATED LATE SPLIT (D3 late: layout all + late split, or a mix + late split; no listed parameter moves
+     D3, dout (e)). WHERE THE SPLIT RAN (its replacement's own message printed): rc 1, by read site:
+     tcbbreakable.code.tex l.599 on the laptop, l.538 on the oracle: tct_1300_s0_late, tcd_1300_s0_late, lst_45_late;
+     longtable.sty l.231 on the laptop, l.230 on the oracle: lt_100x12_late, lt22m_k50all_late, lt22m_k50rs_late,
+     lx_100x12_late; rc 0 on both passes: lt22m_k30all_late, lt2m_k50all_late_probe, lt2m_k50rs_late_probe,
+     mc_1100_latem, bm_1000_latem, fr_600_latem, md_600_latem; a printed size wrapped: lt2_300x22_late_probe (rc
+     0/0). WHERE IT DID NOT RUN before the run ended (version 25's [SPLIT ...] not printed: the run halted at a read
+     of the whole box before the split, review 24's R24P-2): rc 1, by read site: framed.sty l.379 on the laptop,
+     l.379 on the oracle: fr_1100_latem; mdframed.sty l.1006 on the laptop, l.1006 on the oracle: md_1100_latem.
+     WHERE THE LOG CANNOT SHOW IT (version 24's rows, whose [PATCHED ...] is \patchcmd's success message at preamble
+     time): rc 1, by read site: framed.sty l.379 on the laptop, l.379 on the oracle: fr_1100_late; mdframed.sty
+     l.1006 on the laptop, l.1006 on the oracle: md_1100_late; rc 0 on both passes: mc_1100_late, bm_1000_late. Rows
+     fr_1100_late and md_1100_late halt at framed.sty l.379 on the laptop, l.379 on the oracle and mdframed.sty
+     l.1006 on the laptop, l.1006 on the oracle, a read of the whole box before the replaced split: they measure the
+     all layout's read, not the split; rows fr_600_latem and md_600_latem, a box below 2^30 sp, reach the replaced
+     split. The replaced splits are framed.sty l.398 and mdframed.sty l.1069, the same two files on both
+     installations.
      (3e) ROWS THE ALARM STOPPED after 90 s, no halting outcome measured: pg_ftn_hs, pg_ftn_rs, pg_ftn_all (review 23's
-     R23VK-1 traced the kernel's mark extraction, latex.ltx l.18585-18608 on the laptop, calling itself on the same
-     material): the loop class above.
+     R23VK-1 traced the kernel's mark extraction, latex.ltx l.18585-18608 on the laptop, l.18167-18190 on the oracle,
+     calling itself on the same material): the loop class above.
      (3f) ROWS THAT PRINT A WRAPPED SIZE, past 2^31 sp, under one listed parameter (R is Stuck at that sum, (1b)), while
      pdfTeX's own C arithmetic wraps and goes on: ending rc 0 on both passes: lt_100x22_hs, lt_100x22_rs,
      lt_100x22_hs_probe, lt_100x22_rs_probe, pv_3000_hs, pv_3000_rs, lt2_300x22_hs_probe, lt2_300x22_rs_probe,
@@ -2671,17 +2671,17 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      l.219 on the laptop, l.219 on the oracle: bm_1000_all; latex.ltx l.16694 on the laptop, l.16306 on the oracle (the
      line that defines \height; the statement that reads it is \@begin@tempboxa's \totalheight\height, 3 lines below it
      in latex.ltx on each installation): mp_1200_all, cjk_1500_all, nb_1200_all; latex.ltx l.18205 on the laptop,
-     l.17787 on the oracle: fl_1100_all; tcbbreakable.code.tex l.538 on the laptop, l.538 on the oracle:
-     tcd_1300_s470_all; latex.ltx l.16862 on the laptop, l.16474 on the oracle: xl_100x12_all, tabc_30x40_all; latex.ltx
-     l.21288 on the laptop, l.20841 on the oracle: pg_mpend_all, pg_figend_all; latex.ltx l.16695 on the laptop (the
-     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
-     \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation): rb_25x60_all; latex.ltx l.16862 on
-     the laptop (the oracle: not run): ltx_100x12_all; graphics.sty l.479 on the laptop (the oracle: not run):
-     rot_25x60_all; rc 0 on both passes: mc_1100_all, fn_1100_all, mn_1100_all, tct_1300_s0_all, tct_1300_s200_all,
-     tct_1300_s470_all, tcd_1300_s0_all, tcd_1300_s200_all, lst_45_all, lt_100x12_all, lt_100x12_all_probe,
-     st_100x12_all, xt_100x12_all, tblr_100x12_all, lx_100x12_all, pg_none_all, pv_2000_all, sb_25x60_all,
-     sb_25x60_all_probe, flH_1100_all, fr_600_all, md_600_all; a printed size wrapped: lt_100x22_all (rc 0),
-     lt_100x22_all_probe (rc 0), pv_3000_all (rc 0), lt2_300x22_all_probe (rc 0).
+     l.17787 on the oracle: fl_1100_all; tcbbreakable.code.tex l.599 on the laptop, l.538 on the oracle:
+     tcd_1300_s470_all; latex.ltx l.16862 on the laptop, l.16474 on the oracle: xl_100x12_all, tabc_30x40_all,
+     ltx_100x12_all; latex.ltx l.21288 on the laptop, l.20841 on the oracle: pg_mpend_all, pg_figend_all; latex.ltx
+     l.16695 on the laptop, l.16307 on the oracle (the line that defines \depth; the statement that reads it is
+     \@begin@tempboxa's \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation): rb_25x60_all;
+     graphics.sty l.479 on the laptop, l.479 on the oracle: rot_25x60_all; rc 0 on both passes: mc_1100_all,
+     fn_1100_all, mn_1100_all, tct_1300_s0_all, tct_1300_s200_all, tct_1300_s470_all, tcd_1300_s0_all,
+     tcd_1300_s200_all, lst_45_all, lt_100x12_all, lt_100x12_all_probe, st_100x12_all, xt_100x12_all, tblr_100x12_all,
+     lx_100x12_all, pg_none_all, pv_2000_all, sb_25x60_all, sb_25x60_all_probe, flH_1100_all, fr_600_all, md_600_all; a
+     printed size wrapped: lt_100x22_all (rc 0), lt_100x22_all_probe (rc 0), pv_3000_all (rc 0), lt2_300x22_all_probe
+     (rc 0).
      (3h) THE ENGINE'S TESTS ON A BAND VALUE, one statement a file (plain TeX, the rows eng_*; box 0 is 20000pt high,
      box 1 9000pt, box 3 21000pt, box 5 as the row's shape says; the statement is the row's shape cell): rc 1 at
      "Dimension too large": eng_dimht_own, eng_ifdimht_own, eng_kernht_own, eng_coef2_9000_own, eng_dimexpr_band_own,
@@ -2706,25 +2706,25 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g05 (mix: framed paragraphs 1-5 hs, the others own (the twin
      box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g06 (mix: framed paragraphs 1-6 hs, the others own (the twin
      box hs): rc 0/0; TWIN ht 21414.94444pt); fr_1100_hyb_g07 (mix: framed paragraphs 1-7 hs, the others own (the twin
-     box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not run); TWIN ht 21414.94444pt); fr_1100_hyb_g08 (mix:
-     framed paragraphs 1-8 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not
-     run); TWIN ht 21414.94444pt); fr_1100_hyb_g09 (mix: framed paragraphs 1-9 hs, the others own (the twin box hs): rc
-     1, framed.sty l.379 on the laptop (the oracle: not run); TWIN ht 21414.94444pt); fr_1100_hyb_g10 (mix: framed
-     paragraphs 1-10 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop (the oracle: not run);
+     box hs): rc 1, framed.sty l.379 on the laptop, l.379 on the oracle; TWIN ht 21414.94444pt); fr_1100_hyb_g08 (mix:
+     framed paragraphs 1-8 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop, l.379 on the
+     oracle; TWIN ht 21414.94444pt); fr_1100_hyb_g09 (mix: framed paragraphs 1-9 hs, the others own (the twin box hs):
+     rc 1, framed.sty l.379 on the laptop, l.379 on the oracle; TWIN ht 21414.94444pt); fr_1100_hyb_g10 (mix: framed
+     paragraphs 1-10 hs, the others own (the twin box hs): rc 1, framed.sty l.379 on the laptop, l.379 on the oracle;
      TWIN ht 21414.94444pt).
      (3k) A COEFFICIENT READ PRINTED (R24K-2): the _probe files of the scaled tabular set the same tabular in box 0 and
      print its depth and 0.9 times it, the read graphics.sty's \Gscale@box makes (\dp\tw@#2\dp\z@): sb_25x60_own_probe:
      f=0.9 n=0 vsp=46258563 product=635.26038pt; sb_25x60_hs_probe: f=0.9 n=0 vsp=1372379523 product=-13921.36311pt;
      sb_25x60_rs_probe: f=0.9 n=0 vsp=1372379523 product=-13921.36311pt; sb_25x60_all_probe: f=0.9 n=0 vsp=1372379523
      product=-13921.36311pt; rows sb_25x60_own, sb_25x60_hs, sb_25x60_rs, sb_25x60_all end rc 0/0 and rows rb_25x60_hs,
-     rb_25x60_rs, the same tabular under \resizebox{\textwidth}{!}, end rc 1 at latex.ltx l.16695 on the laptop (the
-     oracle: not run) (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
+     rb_25x60_rs, the same tabular under \resizebox{\textwidth}{!}, end rc 1 at latex.ltx l.16695 on the laptop, l.16307
+     on the oracle (the line that defines \depth; the statement that reads it is \@begin@tempboxa's
      \advance\totalheight\depth, 3 lines below it in latex.ltx on each installation).
      (3l) A HYBRID CHAIN (version 25, fix part; the design check's C R25D-3): rows fr_1100_hyb_g00 to fr_1100_hyb_g10
      are document fr_1100 with framed paragraphs 1 to N at hs and the others at their own width (the twin box at hs in
      each), N = 0 to 10, so that two successive rows differ at ONE call, paragraph N's line break, and are continued by
      pdfTeX's own decisions: rc 0 on both passes: fr_1100_hyb_g00, fr_1100_hyb_g01, fr_1100_hyb_g02, fr_1100_hyb_g03,
-     fr_1100_hyb_g04, fr_1100_hyb_g05, fr_1100_hyb_g06; rc 1, framed.sty l.379 on the laptop (the oracle: not run):
+     fr_1100_hyb_g04, fr_1100_hyb_g05, fr_1100_hyb_g06; rc 1, framed.sty l.379 on the laptop, l.379 on the oracle:
      fr_1100_hyb_g07, fr_1100_hyb_g08, fr_1100_hyb_g09, fr_1100_hyb_g10. The rows of (3j) list each one's cells.
      THE PLAIN-\vbox FILE is the one file of which this text says that nothing reads its box but the file's own \the:
      instances/files/pv_3000_hs/pv_3000_hs.tex is plain TeX, the macros it runs are its own \words and plain.tex's
@@ -2773,40 +2773,40 @@ Definition br_leaves (a : kA K) (bs : list (Branch (kWr K) (kA K))) : list (Pass
      files: lines_prose, eng_adv, eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht, eng_vskipht,
      eng_ifnumht, eng_coef08_20000, eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod,
      eng_dimexpr_band, eng_glueexpr_band, eng_coef18_30000, eng_coef18_25000.
-     ON THE PINNED ORACLE (version 24's runs; the 58 rows of version 25 not run there, so a document graded from them on
-     the laptop is graded there from its other rows only): a KILL at both legalities: documents fr_1100, md_1100,
-     bm_1000, mp_1200, fl_1100, tcd_1300_s470, xl_100x12, tabc_30x40, pg_mpend, pg_figend, cjk_1500, cw3_s480, cw3_s485,
-     sec_s480, img_s390, img_s480, nest_s0, nest_s480, nb_1200; a KILL at LegalAll and not measured at LegalChosen:
-     documents tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12; not measured at either legality, with no PASS at either
-     legality (an admitted row leaves R Stuck): documents lt_100x22, poster, pv_3000, lt2_300x22, nobp_4000, hb_4000;
-     not measured at either legality, with rows stopped by the alarm: documents pg_ftn; not measured at either legality,
-     every admitted row ending rc 0 on both passes with R not Stuck as printed: documents mc_1100, fn_1100, mn_1100,
-     tct_1300_s200, tct_1300_s470, tcd_1300_s200, st_100x12, xt_100x12, tblr_100x12, lx_100x12, pg_none, pv_2000,
+     ON THE PINNED ORACLE (run 2, every row run there), the same 83 documents, each with the grades it has on the
+     laptop: a KILL at both legalities: documents fr_1100, md_1100, bm_1000, mp_1200, fl_1100, tcd_1300_s470, xl_100x12,
+     tabc_30x40, pg_mpend, pg_figend, cjk_1500, cw3_s480, cw3_s485, sec_s480, img_s390, img_s480, nest_s0, nest_s480,
+     nb_1200, rb_25x60, ltx_100x12, rot_25x60; a KILL at LegalAll and not measured at LegalChosen: documents
+     tct_1300_s0, tcd_1300_s0, lst_45, lt_100x12, lt_100x22, lx_100x12; not measured at either legality, with no PASS at
+     either legality (an admitted row leaves R Stuck): documents poster, pv_3000, lt2_300x22, nobp_4000, hb_4000,
+     sb_25x60; not measured at either legality, with rows stopped by the alarm: documents pg_ftn; not measured at either
+     legality, every admitted row ending rc 0 on both passes with R not Stuck as printed: documents mc_1100, fn_1100,
+     mn_1100, tct_1300_s200, tct_1300_s470, tcd_1300_s200, st_100x12, xt_100x12, tblr_100x12, pg_none, pv_2000,
      cw3_s440, cw3_s500, cw3n_s480, cw3n_s485, sec_s470, sec_s490, img_s0, img_s360, img_s510, nest_s490, ttl_s480,
-     itm_s480, bf_s480, aflt_s0, mvl_4000, sb_25x60, rb_25x60, ltx_100x12, flH_1100, fr_600, md_600, rot_25x60; not
-     graded, probe files: lines_prose, eng_adv, eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht,
-     eng_vskipht, eng_ifnumht, eng_coef08_20000, eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod,
-     eng_dimexpr_band, eng_glueexpr_band, eng_coef18_30000, eng_coef18_25000.
+     itm_s480, bf_s480, aflt_s0, mvl_4000, flH_1100, fr_600, md_600; not graded, probe files: lines_prose, eng_adv,
+     eng_mul1, eng_div1, eng_dimht, eng_ifdimht, eng_kernht, eng_skipht, eng_vskipht, eng_ifnumht, eng_coef08_20000,
+     eng_coef08_21000, eng_coef2_9000, eng_dimexpr_sum, eng_dimexpr_prod, eng_dimexpr_band, eng_glueexpr_band,
+     eng_coef18_30000, eng_coef18_25000.
      THE OWNER'S ITEM (6) (NOTE.md section 6; build.sh's dstuck LIMIT line), A QUESTION, NOT DECIDED HERE: should a
      legal layout that makes a box or a page absurd AFTER its call's return be "no outcome", as dstuck's class (i) makes
      one that is absurd inside the span; and from which size: 2^31 sp, R's range, where "absurd" is defined now, or 2^30
      sp, TeX's max_dimen, which would turn the band's halts from KILLs into "no outcome" and would decide the band's
      coefficient reads that leave R Stuck at xn_over_d too (review 23's R23K-5; review 24's R24VK-2)? The grades below
      are grades.tsv's, at the 2^31 sp threshold that holds now.
-     A LONGTABLE WITH WRAPPED CELLS (its table is one chunk: \LTchunksize is 200 on the laptop, longtable.sty l.65).
-     Document lt_100x22, a longtable of 100 rows with a wrapped cell of 22 words each, 8 pages under its own layout (row
-     lt_100x22_own), is a KILL at LegalAll (witnesses lt22m_k50all_late, lt22m_k50rs_late: some of its rows at a
-     stand-in put the chunk's box in the band, and the dictated late split makes \LT@start read it, longtable.sty l.231
-     on the laptop (the oracle: not run)) and not measured at LegalChosen (no PASS at LegalChosen: R Stuck at rows
-     lt_100x22_all ((1b), a wrapped sum), lt_100x22_hs ((1b), a wrapped sum), lt_100x22_rs ((1b), a wrapped sum),
-     lt_100x22_all_probe ((1b), a wrapped sum), lt_100x22_hs_probe ((1b), a wrapped sum), lt_100x22_rs_probe ((1b), a
-     wrapped sum); rc 0 on both passes with R not Stuck as printed: rows lt_100x22_own, lt_100x22_own_probe,
-     lt22m_k50all_own, lt22m_k50rs_own). So at the 2^31 sp threshold document lt_100x22 is a KILL at LegalAll, and only
-     a 2^30 sp threshold would make its band halt no outcome: the question is not about rare documents. Document
-     lt2_300x22, whose band chunk comes after the first (rows 201 to 300, after 200 one-word rows), is not measured at
-     LegalAll and not measured at LegalChosen (no PASS at LegalAll: R Stuck at rows lt2_300x22_all_probe ((1b), a
-     wrapped sum), lt2_300x22_hs_probe ((1b), a wrapped sum), lt2_300x22_rs_probe ((1b), a wrapped sum),
-     lt2_300x22_late_probe ((1b), a wrapped sum); rc 0 on both passes with R not Stuck as printed: rows
+     A LONGTABLE WITH WRAPPED CELLS (its table is one chunk: \LTchunksize is 200, longtable.sty l.65 on both
+     installations). Document lt_100x22, a longtable of 100 rows with a wrapped cell of 22 words each, 8 pages under its
+     own layout (row lt_100x22_own), is a KILL at LegalAll (witnesses lt22m_k50all_late, lt22m_k50rs_late: some of its
+     rows at a stand-in put the chunk's box in the band, and the dictated late split makes \LT@start read it,
+     longtable.sty l.231 on the laptop, l.230 on the oracle) and not measured at LegalChosen (no PASS at LegalChosen: R
+     Stuck at rows lt_100x22_all ((1b), a wrapped sum), lt_100x22_hs ((1b), a wrapped sum), lt_100x22_rs ((1b), a
+     wrapped sum), lt_100x22_all_probe ((1b), a wrapped sum), lt_100x22_hs_probe ((1b), a wrapped sum),
+     lt_100x22_rs_probe ((1b), a wrapped sum); rc 0 on both passes with R not Stuck as printed: rows lt_100x22_own,
+     lt_100x22_own_probe, lt22m_k50all_own, lt22m_k50rs_own). So at the 2^31 sp threshold document lt_100x22 is a KILL
+     at LegalAll, and only a 2^30 sp threshold would make its band halt no outcome: the question is not about rare
+     documents. Document lt2_300x22, whose band chunk comes after the first (rows 201 to 300, after 200 one-word rows),
+     is not measured at LegalAll and not measured at LegalChosen (no PASS at LegalAll: R Stuck at rows
+     lt2_300x22_all_probe ((1b), a wrapped sum), lt2_300x22_hs_probe ((1b), a wrapped sum), lt2_300x22_rs_probe ((1b), a
+     wrapped sum), lt2_300x22_late_probe ((1b), a wrapped sum); rc 0 on both passes with R not Stuck as printed: rows
      lt2_300x22_own_probe, lt2m_k50all_own_probe, lt2m_k50all_late_probe, lt2m_k50rs_own_probe, lt2m_k50rs_late_probe).
      ITS REACHES are a LOWER BOUND: measured so far; the list has grown in each of reviews 22, 23 and 24 and is not
      closed. At the 2^31 sp threshold, on this laptop: a KILL at both legalities, 22 documents: fr_1100 (row
@@ -3592,12 +3592,12 @@ End Judgement.
      DIRECTLY over the terminal, under ANY levels above it) has (line, column) at or past
      the END of the unique literal `\begin{document}` of d_main (body_pos). A run's first
      such configuration is the one produced by the step that reads the literal's `}`
-     while \begin's argument is scanned [R: \begin is \protected\def\begin#1, latex.ltx
-     l.15951; get_x_token calls macro_call before it returns, pdftex.web l.9192-9205,
-     review 6 F6-2]. So the latest pinned body start is the last boundary up to that
-     configuration: at the latest the pop of a backed-up `\begin` (when a preamble
-     command's \@ifnextchar peeked it, as \@fileswith@ptions does after a package's
-     name, latex.ltx l.19421-19424), otherwise the dispatch before `\begin` is fetched;
+     while \begin's argument is scanned [R: \begin is \protected\def\begin#1, latex.ltx l.15951 on
+     the laptop, l.15563 on the oracle; get_x_token calls macro_call before it returns, pdftex.web
+     l.9192-9205, review 6 F6-2]. So the latest pinned body start is the last boundary up to that
+     configuration: at the latest the pop of a backed-up `\begin` (when a preamble command's
+     \@ifnextchar peeked it, as \@fileswith@ptions does after a package's name, latex.ltx l.19421-19424
+     on the laptop, l.19001-19004 on the oracle), otherwise the dispatch before `\begin` is fetched;
      in either case before \begin's body, env/document/before, \document, the .aux read
      and the begindocument hooks (scoping §2.4 (i); review 7, R7C-4 (c), R7F-5). Version 6
      asked for a Bnd, which only backed-up lists may cover: its body start first held
@@ -3606,8 +3606,8 @@ End Judgement.
      document that fails in its preamble can still be decided from a preamble boundary.
    - NO PAGE-BUILDER CLAUSE. Version 6 also forbade a page builder entry before the body
      start. Every standard class enters build_page while it loads [M, review 6:
-     review6/completeness/tex/pre2.log and pre3.log: article.cls l.274, a blank line,
-     and l.640, where \onecolumn's \clearpage fires \output], so that clause forced every
+     review6/completeness/tex/pre2.log and pre3.log: article.cls, on the laptop, l.274, a blank
+     line, and l.640, where \onecolumn's \clearpage fires \output], so that clause forced every
      pinned kernel to start inside \documentclass (R6C-1, R6M-1, F6-1). The literal alone
      stops R5M-1's late start. Every page builder entry after the body start is a
      segment end (SegEnd), so it passes through a γ closed under [same_obs]. Version 11

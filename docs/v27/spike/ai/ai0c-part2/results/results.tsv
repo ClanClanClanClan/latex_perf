@@ -1,0 +1,57 @@
+id	verdict	rc	pdf	runs	rc of each run	first error of the deciding run	l.N line
+h1-multipass	READY	0	yes	3	1,0,0	(none)	
+a01-one-run	READY	0	yes	2	0,0	(none)	
+a02-three-runs	READY	0	yes	4	1,1,0,0	(none)	
+a03-fails-at-third	NOT READY	1	no	3	1,1,1	A3 witness: level 2.	l.7 ...ericError{}{A3 witness: level \zzlevel}{}{}
+a04-confirm-fails	NOT READY	1	no	2	0,1	A4 witness: flag set.	l.6 ...e \GenericError{}{A4 witness: flag set}{}{}
+a05-write-after-error	NOT READY	1	no	3	1,1,1	A5 witness: flag missing.	l.5 ...enericError{}{A5 witness: flag missing}{}{}
+a06-deferred-not-shipped	NOT READY	1	no	3	1,1,1	A6 witness: flag missing.	l.6 ...enericError{}{A6 witness: flag missing}{}{}
+a07-deferred-shipped	READY	0	yes	3	1,0,0	(none)	
+a08-three-runs-long	READY	0	yes	4	1,1,0,0	(none)	
+b01-q1	NOT READY	0	no	2	0,0	(none)	
+b02-toggle	READY	0	yes	2	0,0	(none)	
+b03-toggle-error-when-set	NOT READY	1	no	2	0,1	B3 witness: flag set.	l.5 ...e \GenericError{}{B3 witness: flag set}{}{}
+b04-toggle-error-when-unset	NOT READY	1	no	3	1,0,1	B4 witness: flag missing.	l.5 ...enericError{}{B4 witness: flag missing}{}{}
+b05-period-three	READY	0	yes	3	1,0,0	(none)	
+b06-growing	READY	0	yes	2	0,0	(none)	
+b07-page-oscillation	READY	0	yes	2	0,0	(none)	
+b08-page-oscillation-error	READY	0	yes	2	0,0	(none)	
+h2-thepage	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.5 \end{document}
+h2-thepage-body	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.6 \end{document}
+c01-thepage-harmless	READY	0	yes	2	0,0	(none)	
+c02-oddfoot-undefined	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.6 \end{document}
+c03-oddfoot-harmless	READY	0	yes	2	0,0	(none)	
+c04-thepage-group-one-par	READY	0	yes	2	0,0	(none)	
+c05-thepage-group-two-pars	READY	0	yes	2	0,0	(none)	
+c06-thepage-long-fail	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.17 \filler\par
+c07-thepage-long-harmless	READY	0	yes	2	0,0	(none)	
+c08-fails-on-page-two-one-line	READY	0	yes	2	0,0	(none)	
+c09-fails-on-page-two-two-pars	READY	0	yes	2	0,0	(none)	
+c10-mark-protected-undefined	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.6 \end{document}
+c11-mark-undefined	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.5 \markboth{\zzz}{\zzz}
+c12-mark-harmless	READY	0	yes	2	0,0	(none)	
+c13-mark-long	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.40 \filler\par
+h2-label	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.2 \newlabel{a\zzz }{{}{1}{}{}{}}
+d01-label-ref-plain	READY	0	yes	2	0,0	(none)	
+d02-label-undefined	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.4 \label{a\zzz}
+d03-ref-protected-undefined	NOT READY	1	no	3	1,1,1	Missing \endcsname inserted.	l.4 ok \ref{a\protect\zzz}
+d04-pageref-protected-undefined	NOT READY	1	no	3	1,1,1	Missing \endcsname inserted.	l.4 ok \pageref{a\protect\zzz}
+d05-labeltext-protected-ref	NOT READY	1	no	2	0,1	Undefined control sequence.	l.6 \label{a}ok \ref{a}
+d06-labeltext-protected-pageref	READY	0	yes	2	0,0	(none)	
+d07-label-protected-long	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.2 \newlabel{a\zzz }{{}{3}{}{}{}}
+d08-pageref-long	READY	0	yes	2	0,0	(none)	
+d09-ref-unknown	READY	0	yes	2	0,0	(none)	
+d10-label-twice	READY	0	yes	2	0,0	(none)	
+d11-error-if-label-on-page-two	READY	0	yes	2	0,0	(none)	
+m2-catcode	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.3 \emph{\catcode`\e=12 \relaxe}
+m2-recut	READY	0	yes	2	0,0	(none)	
+e01-textbf-catcode	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.4 \textbf{\catcode`\e=12 \relaxe}
+e02-textbf-recut	READY	0	yes	2	0,0	(none)	
+e03-label-catcode	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.4 \label{\catcode`\e=12 \relaxe}
+e04-label-recut	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.4 \label{\catcode`\e=12 \relax e}
+e05-emph-percent	READY	0	yes	2	0,0	(none)	
+e06-emph-global-dollar	READY	0	yes	2	0,0	(none)	
+e07-emph-local-dollar	READY	0	yes	2	0,0	(none)	
+e08-textbf-local-then-word	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.4 \textbf{\catcode`\q=12 }\relaxq
+e09-textbf-global-then-word	READY	0	yes	2	0,0	(none)	
+e10-emph-catcode-long	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.45 \emph{\catcode`\e=12 \relaxe}

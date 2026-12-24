@@ -1,0 +1,38 @@
+failing documents: 25 of which decided: 22
+h5 compared 25
+h15 compared 25
+h100 compared 25
+w1 compared 25
+h15w1 compared 25
+pre compared 25
+preh5 compared 25
+
+== NOT READY h2-label moved under ['pre', 'preh5']
+--- plain:
+! Undefined control sequence.
+<argument> r@a\zzz
+
+l.2 \newlabel{a\zzz }{{}{1}{}{}{}}
+
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+--- forced pre:
+! Undefined control sequence.
+<argument> r@a\zzz
+
+l.2 \newlabel{a\zzz }{{}{2}{}{}{}}
+
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+== OUTSIDE c06-thepage-long-fail moved under ['h5', 'h15', 'h100', 'w1', 'h15w1']
+
+== OUTSIDE c13-mark-long moved under ['h100', 'w1', 'h15w1']
+
+== OUTSIDE d07-label-protected-long moved under ['h5', 'h15', 'h100', 'w1', 'h15w1', 'pre', 'preh5']

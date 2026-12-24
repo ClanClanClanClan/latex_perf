@@ -1,0 +1,10 @@
+id	verdict	rc	pdf	runs	rc of each run	first error of the deciding run	l.N line
+s-c05-thepage-group-two-pars	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.6 b
+s-c09-fails-on-page-two-two-pars	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.7 b
+s-d11-error-if-label-on-page-two	READY	0	yes	2	0,0	(none)	
+s-c06-thepage-long-fail	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.9 \filler\par
+s-c13-mark-long	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.37 \filler\par
+s-d07-label-protected-long	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.2 \newlabel{a\zzz }{{}{17}{}{}{}}
+s-b01-q1	READY	0	yes	2	0,0	(none)	
+s-c08-fails-on-page-two-one-line	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.7 \end{document}
+s-b08-page-oscillation-error	READY	0	yes	2	0,0	(none)	

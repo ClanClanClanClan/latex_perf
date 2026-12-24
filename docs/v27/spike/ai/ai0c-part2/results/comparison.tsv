@@ -1,0 +1,57 @@
+id	situation	simplest	hand answer	reference	status	differences beside the verdict	reference l.N line
+h1-multipass	A		READY	READY (rc 0, pdf yes, 3 runs)	agrees		
+a01-one-run	A	simplest	READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+a02-three-runs	A		READY	READY (rc 0, pdf yes, 4 runs)	agrees		
+a03-fails-at-third	A		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.7 ...ericError{}{A3 witness: level \zzlevel}{}{}
+a04-confirm-fails	A		NOT READY	NOT READY (rc 1, pdf no, 2 runs)	agrees		l.6 ...e \GenericError{}{A4 witness: flag set}{}{}
+a05-write-after-error	A		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.5 ...enericError{}{A5 witness: flag missing}{}{}
+a06-deferred-not-shipped	A		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.6 ...enericError{}{A6 witness: flag missing}{}{}
+a07-deferred-shipped	A		READY	READY (rc 0, pdf yes, 3 runs)	agrees		
+a08-three-runs-long	A		READY	READY (rc 0, pdf yes, 4 runs)	agrees		
+b01-q1	B	simplest	OUTSIDE	NOT READY (rc 0, pdf no, 2 runs)	outside	own-layout expectation met	
+b02-toggle	B		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+b03-toggle-error-when-set	B		NOT READY	NOT READY (rc 1, pdf no, 2 runs)	agrees		l.5 ...e \GenericError{}{B3 witness: flag set}{}{}
+b04-toggle-error-when-unset	B		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.5 ...enericError{}{B4 witness: flag missing}{}{}
+b05-period-three	B		READY	READY (rc 0, pdf yes, 3 runs)	agrees		
+b06-growing	B		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+b07-page-oscillation	B		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+b08-page-oscillation-error	B		OUTSIDE	READY (rc 0, pdf yes, 2 runs)	outside	own-layout expectation NOT met: expected ['NOT READY', '1', 'no', '2'], reference ['READY', '0', 'yes', '2']	
+h2-thepage	C		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.5 \end{document}
+h2-thepage-body	C	simplest	NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.6 \end{document}
+c01-thepage-harmless	C		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+c02-oddfoot-undefined	C		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.6 \end{document}
+c03-oddfoot-harmless	C		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+c04-thepage-group-one-par	C		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+c05-thepage-group-two-pars	C		OUTSIDE	READY (rc 0, pdf yes, 2 runs)	outside	own-layout expectation met	
+c06-thepage-long-fail	C		OUTSIDE	NOT READY (rc 1, pdf no, 3 runs)	outside	own-layout expectation met	l.17 \filler\par
+c07-thepage-long-harmless	C		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+c08-fails-on-page-two-one-line	C		OUTSIDE	READY (rc 0, pdf yes, 2 runs)	outside	own-layout expectation met	
+c09-fails-on-page-two-two-pars	C		OUTSIDE	READY (rc 0, pdf yes, 2 runs)	outside	own-layout expectation met	
+c10-mark-protected-undefined	C		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.6 \end{document}
+c11-mark-undefined	C		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.5 \markboth{\zzz}{\zzz}
+c12-mark-harmless	C		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+c13-mark-long	C		OUTSIDE	NOT READY (rc 1, pdf no, 3 runs)	outside	own-layout expectation met	l.40 \filler\par
+h2-label	D	simplest	NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.2 \newlabel{a\zzz }{{}{1}{}{}{}}
+d01-label-ref-plain	D		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+d02-label-undefined	D		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 \label{a\zzz}
+d03-ref-protected-undefined	D		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 ok \ref{a\protect\zzz}
+d04-pageref-protected-undefined	D		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 ok \pageref{a\protect\zzz}
+d05-labeltext-protected-ref	D		NOT READY	NOT READY (rc 1, pdf no, 2 runs)	agrees		l.6 \label{a}ok \ref{a}
+d06-labeltext-protected-pageref	D		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+d07-label-protected-long	D		OUTSIDE	NOT READY (rc 1, pdf no, 3 runs)	outside	own-layout expectation met	l.2 \newlabel{a\zzz }{{}{3}{}{}{}}
+d08-pageref-long	D		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+d09-ref-unknown	D		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+d10-label-twice	D		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+d11-error-if-label-on-page-two	D		OUTSIDE	READY (rc 0, pdf yes, 2 runs)	outside	own-layout expectation met	
+m2-catcode	E	simplest	NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.3 \emph{\catcode`\e=12 \relaxe}
+m2-recut	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e01-textbf-catcode	E		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 \textbf{\catcode`\e=12 \relaxe}
+e02-textbf-recut	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e03-label-catcode	E		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 \label{\catcode`\e=12 \relaxe}
+e04-label-recut	E		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 \label{\catcode`\e=12 \relax e}
+e05-emph-percent	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e06-emph-global-dollar	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e07-emph-local-dollar	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e08-textbf-local-then-word	E		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.4 \textbf{\catcode`\q=12 }\relaxq
+e09-textbf-global-then-word	E		READY	READY (rc 0, pdf yes, 2 runs)	agrees		
+e10-emph-catcode-long	E		NOT READY	NOT READY (rc 1, pdf no, 3 runs)	agrees		l.45 \emph{\catcode`\e=12 \relaxe}

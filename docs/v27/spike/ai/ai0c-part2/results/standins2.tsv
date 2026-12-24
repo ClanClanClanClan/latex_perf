@@ -1,0 +1,5 @@
+id	verdict	rc	pdf	runs	rc of each run	first error of the deciding run	l.N line
+s2-d11-error-if-label-on-page-two	NOT READY	1	no	2	0,1	D11 witness: label on page 2.	l.8 ...icError{}{D11 witness: label on page 2}{}{}
+s2-b08-page-oscillation-error	NOT READY	1	no	2	0,1	B8 witness: label on page 2.	l.9 ...ricError{}{B8 witness: label on page 2}{}{}
+s2-b01-q1	READY	0	yes	2	0,0	(none)	
+s2-c08-fails-on-page-two-one-line	NOT READY	1	no	3	1,1,1	Undefined control sequence.	l.7 \end{document}

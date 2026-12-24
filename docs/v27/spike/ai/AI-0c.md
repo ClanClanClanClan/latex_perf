@@ -557,8 +557,9 @@ no document.
    little less, than their source. All are corrected in this text, and appendix D lists
    the ones that touch what you were told about a choice. There is no second round.
 4. **Push part 1** to its branch. No pull request. Merging stays yours.
-5. **Parts 2 and 3.** The limit is one week of agent work for both. If they are not
-   finished by then, I stop and report what is missing.
+5. **Parts 2 and 3.** Done on 24 December, inside the limit of one week of agent work.
+   The result is gray: see `ai0c-part2/REPORT.md`. The rest of this note was written
+   before the result was known.
 
 What the test can still conclude: any of the three results of section 3. I have no
 prediction to offer. Part 1 found that long measured boxes are layout-dependent, but

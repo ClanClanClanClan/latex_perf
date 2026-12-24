@@ -1,5 +1,17 @@
 # AI-0c, parts 2 and 3: the test documents and the answers given before compiling
 
+**The result is in `REPORT.md`: gray.** Below is the text as it was committed before any
+document was compiled, unchanged. Three things in it turned out to be wrong or incomplete:
+
+- Real pdfTeX can end a page after an empty `\write` at small positive page heights too,
+  not only at negative ones.
+- The answer to `h2-label`, NOT READY in all three tables, is wrong by the statements' own
+  definition: the document depends on the layout. The tables are left as they were.
+- The "why" column of `answers-agreed.tsv` is mostly empty, by a slip in the script that
+  merged the tables. The reasons are in `answers-first.tsv` and `answers-second.tsv`.
+
+---
+
 This folder holds the second and third parts of the test whose first part is described
 in `../AI-0c.md`. Read that note first: it explains "decided", "layout-dependent",
 "permitted" and the reference procedure.

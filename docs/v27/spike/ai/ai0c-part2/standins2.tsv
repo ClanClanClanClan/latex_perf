@@ -1,0 +1,5 @@
+id	stand-in for	what was changed	predicted result
+s2-d11-error-if-label-on-page-two	d11-error-if-label-on-page-two	one line added after \documentclass: \setlength\textheight{15pt} (room for one line, not two)	run 1 compiles with the label on page 2; the confirming run fails with 'D11 witness: label on page 2.'
+s2-b08-page-oscillation-error	b08-page-oscillation-error	one line added after \begin{document}: \vsize=575pt (the first page may be 25pt taller)	run 1 compiles with the label on page 2; the confirming run fails with 'B8 witness: label on page 2.'
+s2-b01-q1	b01-q1	one line added after \documentclass: \setlength\textheight{5pt} (a positive page height, smaller than one line)	compiles in 2 runs: in the confirming run a page that holds only \write items is shipped, so a PDF is written
+s2-c08-fails-on-page-two-one-line	c08-fails-on-page-two-one-line	one line added after \documentclass: \setlength\textheight{5pt} (a positive page height, smaller than one line)	fails, exit code 1, on all three runs: the first page is empty and the text is on page 2, whose footer is undefined

@@ -1,0 +1,6 @@
+% the oscillating document of the project's records: text only when the label is unknown
+\documentclass{article}
+\setlength\textheight{5pt}
+\begin{document}
+\expandafter\ifx\csname r@a\endcsname\relax x\fi\label{a}
+\end{document}

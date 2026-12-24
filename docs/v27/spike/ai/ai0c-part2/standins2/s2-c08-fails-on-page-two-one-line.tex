@@ -1,0 +1,7 @@
+% \thepage fails from page 2 on; the document has one line
+\documentclass{article}
+\setlength\textheight{5pt}
+\begin{document}
+\renewcommand\thepage{\ifnum\value{page}>1 \zzz\fi\arabic{page}}
+ok
+\end{document}

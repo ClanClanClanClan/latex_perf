@@ -1,6 +1,6 @@
 # AI-0c part 1: the Coq statements, mapped and audited (version 25)
 
-**What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
+**Read `../AI-0c.md` first (added 2026-12-24).** It is the short account of this folder, and it records the owner's decisions of 2026-12-24. This file is the audit trail: its §6 lists those decisions as open, which they no longer are, and its history sections quote wordings that were later withdrawn. **What this is.** Part (1) of the cheap discriminator AI-0c (OPEN-129). The owner chose
 "cheap tests first" (decision E16) and approved the PASS and KILL numbers on 2026-11-07
 (item 3), replacing the KILL consequence with ruling R1's response.
 
@@ -2701,7 +2701,7 @@ ran the local TL2026 pdflatex on tiny test files of their own, and so did versio
        Proofs.v l.4619). THE RULE STOPS AT THE SPAN (version 17, part 2; review 17's R17S-1 MEDIUM,
        disclosed): a layout made absurd DOWNSTREAM of the call, its lines in range but the `\vbox`
        enclosing them past 2^31 sp, leaves pdfTeX's own continuation Stuck at an LReached
-       configuration, so the Halts clause fails and the document is GRAY at both legalities (§6,
+       configuration, so the Halts clause fails: the document has no PASS at a legality that admits that layout, and that layout gives no graded outcome, so it is no KILL witness; the document is then GRAY unless two other outcomes of one call differ (CORRECTED 2026-12-24, review 25's R25C-1: this line said "the document is GRAY at both legalities", which version 25's grades contradict: document lt_100x22 has such layouts, and it is a KILL at LegalAll by a dictated late split and not measured at LegalChosen) (§6,
        "An absurd box or page downstream of the call"; build.sh's `dstuck: LIMIT` line; since version 23 the page too, and
               the 2^30 sp KILL band of a box or page code reads: §5's sum sites; since version 24 engine statements and measured
        rows, no environment classed: §5's instance table).
@@ -10005,9 +10005,9 @@ among statements that are all proved, or records a measurement; none redesigns a
     KILL rests on R not being Stuck before the halt as printed; "not measured at L" is the grade wherever no admitted
     row is a witness, since GRAY and "no KILL" are statements about every layout L admits; a KILL whose witness
     differs from the own layout at many calls rests on every hybrid run halting, [I] (version 25, fix part). What the
-    threshold decides, framed as rule 2 asks: at the 2^31 sp threshold that holds now, a longtable with wrapped cells
-    such as document lt_100x22 stays a KILL at LegalAll, and only a 2^30 sp threshold would make its band halt no
-    outcome; version 24 framed the question as if the 2^31 sp choice helped such a longtable at both legalities, which
+    threshold decides, framed as rule 2 asks: at the 2^31 sp threshold that holds now, document lt_100x22 (a longtable of 100 rows of 22-word wrapped cells)
+    stays a KILL at LegalAll, and only a 2^30 sp threshold would make its band halt no
+    outcome (CORRECTED 2026-12-24, review 25's R25K-2: this line graded "a longtable with wrapped cells such as document lt_100x22", a class; the grade is that document's alone: at the every-breakpoint stand-in with the dictated late split, the same table with 30 rows and with 40 rows ends rc 0 on both passes, and with 44 rows it halts with "Dimension too large", [M] on the laptop installation only, ~/.cache/lp-ai0c/review25/calibrate/tex/lt/); version 24 framed the question as if the 2^31 sp choice helped such a longtable at both legalities, which
     review 24's judge called mis-framed (R24P-1). Recommended, as in versions 23 and 24, and not decided: keep it
     disclosed, since an outcome with no PASS is conservative and never a wrong verdict and a band KILL rests on (4)'s
     witnesses with R not Stuck before the halt; the recommendation does not rest on how common such documents are, and

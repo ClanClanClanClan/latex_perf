@@ -1,0 +1,11 @@
+% two lines, a label in the second, and an error when the .aux says the label is on page 2
+\documentclass{article}
+\setlength\textheight{5pt}
+\makeatletter
+\def\zzsecond#1#2#3#4#5{#2}
+\begin{document}
+\@ifundefined{r@a}{\def\zzp{1}}{\edef\zzp{\expandafter\zzsecond\r@a}}
+\ifnum\zzp=2 \GenericError{}{D11 witness: label on page 2}{}{}\fi
+line one\par
+line two\label{a}
+\end{document}

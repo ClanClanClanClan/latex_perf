@@ -1,0 +1,9 @@
+% a write that is NOT immediate, a finished page, then the error
+\documentclass{article}
+\makeatletter
+\begin{document}
+\write\@auxout{\gdef\string\zzflag{1}}
+ok\clearpage
+\ifx\zzflag\undefined \GenericError{}{A7 witness: flag missing}{}{}\fi
+ok
+\end{document}

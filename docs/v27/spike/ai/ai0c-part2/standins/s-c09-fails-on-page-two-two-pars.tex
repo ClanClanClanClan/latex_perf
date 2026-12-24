@@ -1,0 +1,8 @@
+% \thepage fails from page 2 on; the document has two short paragraphs
+\documentclass{article}
+\setlength\textheight{5pt}
+\begin{document}
+\renewcommand\thepage{\ifnum\value{page}>1 \zzz\fi\arabic{page}}
+a\par
+b
+\end{document}

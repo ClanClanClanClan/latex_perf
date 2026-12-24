@@ -1,0 +1,9 @@
+% a counter in the .aux; an error while it is below 2: two failing runs, then success
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzlevel\undefined \def\zzlevel{0}\fi
+\immediate\write\@auxout{\gdef\string\zzlevel{\the\numexpr\zzlevel+1\relax}}
+\ifnum\zzlevel<2 \GenericError{}{A2 witness: level \zzlevel}{}{}\fi
+ok
+\end{document}

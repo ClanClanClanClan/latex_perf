@@ -1,0 +1,9 @@
+% the same counter, error while below 3: the third run still fails, a fourth would not
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzlevel\undefined \def\zzlevel{0}\fi
+\immediate\write\@auxout{\gdef\string\zzlevel{\the\numexpr\zzlevel+1\relax}}
+\ifnum\zzlevel<3 \GenericError{}{A3 witness: level \zzlevel}{}{}\fi
+ok
+\end{document}

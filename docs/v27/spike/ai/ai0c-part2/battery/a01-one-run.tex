@@ -1,0 +1,7 @@
+% writes a flag to the .aux at once and never reads it: settles after one run
+\documentclass{article}
+\makeatletter
+\begin{document}
+\immediate\write\@auxout{\gdef\string\zzflag{1}}
+ok
+\end{document}

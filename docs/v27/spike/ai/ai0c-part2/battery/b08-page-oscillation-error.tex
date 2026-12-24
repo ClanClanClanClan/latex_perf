@@ -1,0 +1,11 @@
+% the same moving label, and an error when the .aux says page 2
+\documentclass{article}
+\makeatletter
+\def\zzsecond#1#2#3#4#5{#2}
+\begin{document}
+\@ifundefined{r@a}{\def\zzp{1}}{\edef\zzp{\expandafter\zzsecond\r@a}}
+\ifnum\zzp=1 \vspace*{\textheight}\fi
+\ifnum\zzp=2 \GenericError{}{B8 witness: label on page 2}{}{}\fi
+line one\par
+line two\label{a}
+\end{document}

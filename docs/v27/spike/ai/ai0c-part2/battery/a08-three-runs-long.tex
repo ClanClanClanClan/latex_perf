@@ -1,0 +1,50 @@
+% a02 after forty paragraphs of text (several pages)
+\documentclass{article}
+\makeatletter
+\newcommand\filler{The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a mad boxer shot a quick gloved jab to the jaw of his dizzy opponent before the sphinx of black quartz could judge my vow in the quiet evening air.}
+\begin{document}
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\filler\par
+\ifx\zzlevel\undefined \def\zzlevel{0}\fi
+\immediate\write\@auxout{\gdef\string\zzlevel{\the\numexpr\zzlevel+1\relax}}
+\ifnum\zzlevel<2 \GenericError{}{A8 witness: level \zzlevel}{}{}\fi
+ok
+\end{document}

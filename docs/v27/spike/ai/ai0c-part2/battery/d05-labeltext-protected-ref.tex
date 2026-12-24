@@ -1,0 +1,7 @@
+% the text a label stores is a protected undefined command, and \ref prints it
+\documentclass{article}
+\makeatletter
+\def\@currentlabel{\protect\zzz}
+\begin{document}
+\label{a}ok \ref{a}
+\end{document}

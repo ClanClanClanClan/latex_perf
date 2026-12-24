@@ -1,0 +1,8 @@
+% each run writes a longer line than the one it read
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzgrow\undefined \def\zzgrow{}\fi
+\immediate\write\@auxout{\gdef\string\zzgrow{\zzgrow x}}
+ok
+\end{document}

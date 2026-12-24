@@ -1,0 +1,7 @@
+% the same flag, and an error when it is present
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzflag\undefined \immediate\write\@auxout{\gdef\string\zzflag{1}}\else \GenericError{}{B3 witness: flag set}{}{}\fi
+ok
+\end{document}

@@ -1,0 +1,6 @@
+% \thepage made undefined inside a group that holds two paragraphs
+\documentclass{article}
+\begin{document}
+{\renewcommand\thepage{\zzz}a\par
+b\par}
+\end{document}

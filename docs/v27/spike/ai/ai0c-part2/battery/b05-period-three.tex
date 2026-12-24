@@ -1,0 +1,9 @@
+% a counter that cycles 0, 1, 2, 0 and an error at 0 only
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzlevel\undefined \def\zzlevel{0}\fi
+\ifnum\zzlevel<2 \immediate\write\@auxout{\gdef\string\zzlevel{\the\numexpr\zzlevel+1\relax}}\fi
+\ifnum\zzlevel=0 \GenericError{}{B5 witness: level 0}{}{}\fi
+ok
+\end{document}

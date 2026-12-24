@@ -1,0 +1,7 @@
+% a flag written only when it is absent: the .aux alternates, every run compiles
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzflag\undefined \immediate\write\@auxout{\gdef\string\zzflag{1}}\fi
+ok
+\end{document}

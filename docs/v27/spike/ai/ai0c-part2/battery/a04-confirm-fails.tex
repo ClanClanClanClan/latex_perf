@@ -1,0 +1,8 @@
+% the first run compiles and writes a flag; the confirming run reads it and fails
+\documentclass{article}
+\makeatletter
+\begin{document}
+\immediate\write\@auxout{\gdef\string\zzflag{1}}
+\ifx\zzflag\undefined\else \GenericError{}{A4 witness: flag set}{}{}\fi
+ok
+\end{document}

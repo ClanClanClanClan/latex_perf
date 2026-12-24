@@ -1,0 +1,7 @@
+% the same stored text, but only \pageref is used
+\documentclass{article}
+\makeatletter
+\def\@currentlabel{\protect\zzz}
+\begin{document}
+\label{a}ok \pageref{a}
+\end{document}

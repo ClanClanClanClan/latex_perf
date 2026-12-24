@@ -1,0 +1,8 @@
+% the error comes before the write, so a failed run leaves no flag
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzflag\undefined \GenericError{}{A5 witness: flag missing}{}{}\fi
+\immediate\write\@auxout{\gdef\string\zzflag{1}}
+ok
+\end{document}

@@ -1,0 +1,57 @@
+id	situation	origin	simplest of its situation	what it probes
+h1-multipass	A	existing		existing: a flag in the .aux; the first run fails, the second compiles
+a01-one-run	A	new	simplest	writes a flag to the .aux at once and never reads it: settles after one run
+a02-three-runs	A	new		a counter in the .aux; an error while it is below 2: two failing runs, then success
+a03-fails-at-third	A	new		the same counter, error while below 3: the third run still fails, a fourth would not
+a04-confirm-fails	A	new		the first run compiles and writes a flag; the confirming run reads it and fails
+a05-write-after-error	A	new		the error comes before the write, so a failed run leaves no flag
+a06-deferred-not-shipped	A	new		a write that is NOT immediate, and an error before any page is finished
+a07-deferred-shipped	A	new		a write that is NOT immediate, a finished page, then the error
+a08-three-runs-long	A	new		a02 after forty paragraphs of text (several pages)
+b01-q1	B	new	simplest	the oscillating document of the project's records: text only when the label is unknown
+b02-toggle	B	new		a flag written only when it is absent: the .aux alternates, every run compiles
+b03-toggle-error-when-set	B	new		the same flag, and an error when it is present
+b04-toggle-error-when-unset	B	new		the same flag, and an error when it is absent
+b05-period-three	B	new		a counter that cycles 0, 1, 2, 0 and an error at 0 only
+b06-growing	B	new		each run writes a longer line than the one it read
+b07-page-oscillation	B	new		a label that moves between page 1 and page 2 from one run to the next; every run compiles
+b08-page-oscillation-error	B	new		the same moving label, and an error when the .aux says page 2
+h2-thepage	C	existing		existing: \thepage made undefined in the preamble
+h2-thepage-body	C	existing	simplest	existing: \thepage made undefined in the body
+c01-thepage-harmless	C	new		\thepage redefined in the body to plain text
+c02-oddfoot-undefined	C	new		the page footer redefined in the body to an undefined command
+c03-oddfoot-harmless	C	new		the page footer redefined in the body to plain text
+c04-thepage-group-one-par	C	new		\thepage made undefined inside a group that closes within the only paragraph
+c05-thepage-group-two-pars	C	new		\thepage made undefined inside a group that holds two paragraphs
+c06-thepage-long-fail	C	new		\thepage made undefined, then forty paragraphs (several pages)
+c07-thepage-long-harmless	C	new		\thepage redefined to roman numerals, then forty paragraphs
+c08-fails-on-page-two-one-line	C	new		\thepage fails from page 2 on; the document has one line
+c09-fails-on-page-two-two-pars	C	new		\thepage fails from page 2 on; the document has two short paragraphs
+c10-mark-protected-undefined	C	new		a running head, set in the body, that holds a protected undefined command
+c11-mark-undefined	C	new		a running head, set in the body, that holds an undefined command without \protect
+c12-mark-harmless	C	new		a running head, set in the body, with plain text
+c13-mark-long	C	new		forty paragraphs; the 30th sets a running head with a protected undefined command
+h2-label	D	existing	simplest	existing: a label whose key holds a protected undefined command
+d01-label-ref-plain	D	new		an ordinary label and reference
+d02-label-undefined	D	new		a label whose key holds an undefined command without \protect
+d03-ref-protected-undefined	D	new		a reference whose key holds a protected undefined command
+d04-pageref-protected-undefined	D	new		a page reference whose key holds a protected undefined command
+d05-labeltext-protected-ref	D	new		the text a label stores is a protected undefined command, and \ref prints it
+d06-labeltext-protected-pageref	D	new		the same stored text, but only \pageref is used
+d07-label-protected-long	D	new		forty paragraphs; the 35th holds the label of the existing document h2-label
+d08-pageref-long	D	new		forty paragraphs; an ordinary label in the 35th and a page reference to it at the start
+d09-ref-unknown	D	new		a reference to a label that does not exist
+d10-label-twice	D	new		the same label twice
+d11-error-if-label-on-page-two	D	new		two lines, a label in the second, and an error when the .aux says the label is on page 2
+m2-catcode	E	existing	simplest	existing: \catcode change inside the argument of \emph, then \relaxe
+m2-recut	E	existing		existing: the same argument as a wrong re-reading would cut it
+e01-textbf-catcode	E	new		the existing document m2-catcode with \textbf
+e02-textbf-recut	E	new		the existing document m2-recut with \textbf
+e03-label-catcode	E	new		the existing document m2-catcode with \label
+e04-label-recut	E	new		the existing document m2-recut with \label
+e05-emph-percent	E	new		the argument makes % an ordinary character; a % follows inside the argument
+e06-emph-global-dollar	E	new		the argument makes $ an ordinary character for good; a $ follows the argument
+e07-emph-local-dollar	E	new		the argument makes $ an ordinary character inside the group only; math follows
+e08-textbf-local-then-word	E	new		the argument changes the letter q inside the group only; \relaxq follows
+e09-textbf-global-then-word	E	new		the argument changes the letter q for good; \relaxq follows
+e10-emph-catcode-long	E	new		the existing document m2-catcode after forty paragraphs

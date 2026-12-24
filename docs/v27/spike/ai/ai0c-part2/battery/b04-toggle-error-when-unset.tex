@@ -1,0 +1,7 @@
+% the same flag, and an error when it is absent
+\documentclass{article}
+\makeatletter
+\begin{document}
+\ifx\zzflag\undefined \immediate\write\@auxout{\gdef\string\zzflag{1}}\GenericError{}{B4 witness: flag missing}{}{}\fi
+ok
+\end{document}

@@ -1,0 +1,8 @@
+% a write that is NOT immediate, and an error before any page is finished
+\documentclass{article}
+\makeatletter
+\begin{document}
+\write\@auxout{\gdef\string\zzflag{1}}
+\ifx\zzflag\undefined \GenericError{}{A6 witness: flag missing}{}{}\fi
+ok
+\end{document}

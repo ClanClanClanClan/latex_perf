@@ -1,0 +1,57 @@
+id	answer	rc	pdf	runs	first error of the deciding run	where TeX reports it	why (decided: why no layout changes it; OUTSIDE: the two layouts that differ)
+h1-multipass	READY	0	yes	3			one line; the flag is written at once, whatever the layout
+a01-one-run	READY	0	yes	2			one line; nothing reads the flag
+a02-three-runs	READY	0	yes	4			the counter goes 0, 1, 2 through immediate writes; runs 1 and 2 fail, run 3 compiles, run 4 confirms
+a03-fails-at-third	NOT READY	1	no	3	A3 witness: level 2.	the \ifnum line	runs 1, 2, 3 fail at levels 0, 1, 2; the third run's failure is the verdict
+a04-confirm-fails	NOT READY	1	no	2	A4 witness: flag set.	the \ifx line	run 1 compiles and writes the flag; the confirming run reads it and fails
+a05-write-after-error	NOT READY	1	no	3	A5 witness: flag missing.	the \ifx line	the error comes before the write in every run
+a06-deferred-not-shipped	NOT READY	1	no	3	A6 witness: flag missing.	the \ifx line	the write waits for a page; no page can end before the error (nothing is on the page yet)
+a07-deferred-shipped	READY	0	yes	3			\clearpage finishes page 1 before the error line, so the flag is written in run 1 under every layout
+a08-three-runs-long	READY	0	yes	4			as a02; the pages before the test use the stock footer and cannot fail; the error line is not inside page-finishing code
+b01-q1	NOT READY	0	no	2	(none)		run 1 prints x and writes the label; the confirming run prints nothing, so no page and no PDF: rc 0 without PDF
+b02-toggle	READY	0	yes	2			both runs compile
+b03-toggle-error-when-set	NOT READY	1	no	2	B3 witness: flag set.	the \ifx line	run 1 compiles and writes the flag; the confirming run fails
+b04-toggle-error-when-unset	NOT READY	1	no	3	B4 witness: flag missing.	the \ifx line	run 1 fails and writes the flag; run 2 compiles and writes none; the confirming run fails
+b05-period-three	READY	0	yes	3			run 1 fails (level 0), run 2 compiles (level 1), the confirming run compiles (level 2); a fourth run would fail
+b06-growing	READY	0	yes	2			both runs compile
+b07-page-oscillation	READY	0	yes	2			every run compiles whatever page the label lands on
+b08-page-oscillation-error	NOT READY	1	no	2	B8 witness: label on page 2.	the second \ifnum line	in run 1 the space fills the page, so the page MUST end before line two (forced under both meanings): the label is on page 2 under every layout
+h2-thepage	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)	one line: the only page ends during \end{document} under every layout
+h2-thepage-body	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)	one line: the only page ends during \end{document} under every layout
+c01-thepage-harmless	READY	0	yes	2			nothing fails
+c02-oddfoot-undefined	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)	one line, as h2-thepage-body
+c03-oddfoot-harmless	READY	0	yes	2			nothing fails
+c04-thepage-group-one-par	READY	0	yes	2			the group closes inside the only paragraph; no page can end while it is open
+c05-thepage-group-two-pars	OUTSIDE						layout-dependent by the VERDICT: pdfTeX's own layout ends the page after the group (compiles); a page end between the two lines falls inside the group (fails). Expected from pdfLaTeX: compiles
+c06-thepage-long-fail	OUTSIDE						layout-dependent by the CAUSE only: every layout fails in the footer of the first finished page, but the source line TeX names is where that page ended. Expected from pdfLaTeX: fails, rc 1
+c07-thepage-long-harmless	READY	0	yes	2			nothing fails on any page
+c08-fails-on-page-two-one-line	READY	0	yes	2			one line: a second page exists under no layout
+c09-fails-on-page-two-two-pars	OUTSIDE						layout-dependent by the VERDICT: one page under pdfTeX's own layout (compiles); a page end between the two lines makes a page 2 (fails). Expected from pdfLaTeX: compiles
+c10-mark-protected-undefined	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the running head)	one line; the head reads the only mark. (The method's first version does not handle running heads at all: OUTSIDE by its own limit.)
+c11-mark-undefined	NOT READY	1	no	3	Undefined control sequence.	the \markboth line	the text of the head is expanded at once, before any layout decision
+c12-mark-harmless	READY	0	yes	2			nothing fails. (First version of the method: OUTSIDE, running heads.)
+c13-mark-long	OUTSIDE						layout-dependent by the CAUSE: the page that holds the mark fails, and the source line TeX names is where that page ended. Expected from pdfLaTeX: fails, rc 1. (The method's first version does not handle running heads at all: OUTSIDE by its own limit too.)
+h2-label	NOT READY	1	no	3	Undefined control sequence.	line 2 of the .aux, read at \begin{document}	one line: the label is on page 1 under every layout, so the .aux line is the same
+d01-label-ref-plain	READY	0	yes	2			warnings only
+d02-label-undefined	NOT READY	1	no	3	Undefined control sequence.	the \label line	the key is expanded at once when \label prepares its write
+d03-ref-protected-undefined	NOT READY	1	no	3	Missing \endcsname inserted.	the \ref line	\protect cannot stand inside the name \ref builds
+d04-pageref-protected-undefined	NOT READY	1	no	3	Missing \endcsname inserted.	the \pageref line	as d03
+d05-labeltext-protected-ref	NOT READY	1	no	2	Undefined control sequence.	the \ref line	run 1 compiles (the reference is unknown); the confirming run prints the stored text and fails
+d06-labeltext-protected-pageref	READY	0	yes	2			\pageref prints only the page number
+d07-label-protected-long	OUTSIDE						layout-dependent by the CAUSE: every layout fails on the .aux line, but that line holds the label's page number, which depends on the page breaks. Expected from pdfLaTeX: fails, rc 1
+d08-pageref-long	READY	0	yes	2			a page number is printed, never tested
+d09-ref-unknown	READY	0	yes	2			warnings only
+d10-label-twice	READY	0	yes	2			warnings only
+d11-error-if-label-on-page-two	OUTSIDE						layout-dependent by the VERDICT: both lines on page 1 under pdfTeX's own layout (compiles); a page end between them puts the label on page 2 and the next run fails. Expected from pdfLaTeX: compiles
+m2-catcode	NOT READY	1	no	3	Undefined control sequence.	the \emph line	\relaxe was read as one name before the change; the error comes before any layout decision
+m2-recut	READY	0	yes	2			\relax and a letter e
+e01-textbf-catcode	NOT READY	1	no	3	Undefined control sequence.	the \textbf line	as m2-catcode
+e02-textbf-recut	READY	0	yes	2			as m2-recut
+e03-label-catcode	NOT READY	1	no	3	Undefined control sequence.	the \label line	\label never runs its argument: it expands it for the .aux, and \e is undefined
+e04-label-recut	NOT READY	1	no	3	Undefined control sequence.	the \label line	as e03: the same \e
+e05-emph-percent	READY	0	yes	2			the % was a comment when the argument was read, so the argument ends on the next line
+e06-emph-global-dollar	READY	0	yes	2			the $ after the argument is read after the change, as an ordinary character
+e07-emph-local-dollar	READY	0	yes	2			the change ends with the group; $x$ is ordinary math
+e08-textbf-local-then-word	NOT READY	1	no	3	Undefined control sequence.	the \textbf line	the change ends with the group, so \relaxq is one undefined name
+e09-textbf-global-then-word	READY	0	yes	2			the change stays, so the text reads \relax then q
+e10-emph-catcode-long	NOT READY	1	no	3	Undefined control sequence.	the \emph line	as m2-catcode; the pages before it cannot fail, and the error is not in page-finishing code

@@ -1,0 +1,57 @@
+id	answer	rc	pdf	runs	first error of the deciding run	where TeX reports it	why	expected from pdfLaTeX with its own layout (OUTSIDE only)	how the two readers compare	for the owner
+h1-multipass	READY	0	yes	3					both readers gave this answer	
+a01-one-run	READY	0	yes	2					both readers gave this answer	
+a02-three-runs	READY	0	yes	4					both readers gave this answer	
+a03-fails-at-third	NOT READY	1	no	3	A3 witness: level 2.	the \ifnum line			both readers gave this answer	
+a04-confirm-fails	NOT READY	1	no	2	A4 witness: flag set.	the \ifx line			both readers gave this answer	
+a05-write-after-error	NOT READY	1	no	3	A5 witness: flag missing.	the \ifx line			both readers gave this answer	
+a06-deferred-not-shipped	NOT READY	1	no	3	A6 witness: flag missing.	the \ifx line			both readers gave this answer	
+a07-deferred-shipped	READY	0	yes	3					both readers gave this answer	
+a08-three-runs-long	READY	0	yes	4					both readers gave this answer	
+b01-q1	OUTSIDE						In the confirming run the label is known, so no text is set: when \clearpage adds its empty box the page holds only two \write items (the label's and the one \clearpage itself adds). The glue TeX puts in front of that box is a place where the page may end, because a \write comes before it. Going on, as pdfTeX does, ships no page at all (exit code 0, 'No pages of output', no error: NOT READY with rc 0 and no PDF); ending the page there ships a page that carries the label (READY). Real pdfLaTeX: NOT READY, rc 0, no PDF, no error, 2 runs.	NOT READY|0|no|2|(none)	the first reader answered NOT READY (exit code 0, no PDF); settled for the second reader's OUTSIDE: the glue in front of \clearpage's empty box follows a \write, so by the statements' own definition the page may end there, and that ships a page	yes: under the narrow meaning this page end needs a negative page height
+b02-toggle	READY	0	yes	2					both readers gave this answer	
+b03-toggle-error-when-set	NOT READY	1	no	2	B3 witness: flag set.	the \ifx line			both readers gave this answer	
+b04-toggle-error-when-unset	NOT READY	1	no	3	B4 witness: flag missing.	the \ifx line			both readers gave this answer	
+b05-period-three	READY	0	yes	3					both readers gave this answer	
+b06-growing	READY	0	yes	2					both readers gave this answer	
+b07-page-oscillation	READY	0	yes	2					both readers gave this answer	
+b08-page-oscillation-error	OUTSIDE						Run 1 has the page-high space, so page 1 must end after the first line that is set. With pdfTeX's line breaks, 'line two' and its label are on page 2 and the confirming run stops on line 8 (NOT READY, rc 1). If 'line one' is broken between its two words, page 2 starts with 'one' and may end right after it; the label is then on page 3 and the confirming run compiles (READY). Real pdfLaTeX: NOT READY, rc 1, no PDF, 'B8 witness: label on page 2.' at l.8, 2 runs.	NOT READY|1|no|2|B8 witness: label on page 2.	the first reader answered NOT READY; settled for the second reader's OUTSIDE: 'line one' may be broken between its two words, and the label can then reach page 3	
+h2-thepage	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)			both readers gave this answer	
+h2-thepage-body	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)			both readers gave this answer	
+c01-thepage-harmless	READY	0	yes	2					both readers gave this answer	
+c02-oddfoot-undefined	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the footer)			both readers gave this answer	
+c03-oddfoot-harmless	READY	0	yes	2					both readers gave this answer	
+c04-thepage-group-one-par	READY	0	yes	2					both readers gave this answer	
+c05-thepage-group-two-pars	OUTSIDE							READY|0|yes|2|	both readers gave this answer	
+c06-thepage-long-fail	OUTSIDE							NOT READY|1|no|3|Undefined control sequence.	both readers gave this answer	
+c07-thepage-long-harmless	READY	0	yes	2					both readers gave this answer	
+c08-fails-on-page-two-one-line	OUTSIDE						The text is one box and is on page 1 in every layout. But \clearpage at the end puts a \write and then an empty box on the next page, and the glue TeX puts in front of that box is a place where the page may end, because a \write comes before it. Going on, as pdfTeX does, ships nothing more (READY); ending the page there ships a second page that holds only that \write, and its footer fails with page number 2 ('Undefined control sequence', l.6, in every run: NOT READY, rc 1). Real pdfLaTeX: READY, 2 runs.	READY|0|yes|2|	the first reader answered READY; settled for the second reader's OUTSIDE, for the same reason as b01-q1: the extra page is page 2 and its footer fails	yes: under the narrow meaning this page end needs a negative page height
+c09-fails-on-page-two-two-pars	OUTSIDE							READY|0|yes|2|	both readers gave this answer	
+c10-mark-protected-undefined	NOT READY	1	no	3	Undefined control sequence.	\end{document} (inside the running head)			both readers gave this answer	
+c11-mark-undefined	NOT READY	1	no	3	Undefined control sequence.	the \markboth line			both readers gave this answer	
+c12-mark-harmless	READY	0	yes	2					both readers gave this answer	
+c13-mark-long	OUTSIDE							NOT READY|1|no|3|Undefined control sequence.	both readers gave this answer	
+h2-label	NOT READY	1	no	3	Undefined control sequence.	line 2 of the .aux, read at \begin{document}			both readers gave this answer	
+d01-label-ref-plain	READY	0	yes	2					both readers gave this answer	
+d02-label-undefined	NOT READY	1	no	3	Undefined control sequence.	the \label line			both readers gave this answer	
+d03-ref-protected-undefined	NOT READY	1	no	3	Missing \endcsname inserted.	the \ref line			both readers gave this answer	
+d04-pageref-protected-undefined	NOT READY	1	no	3	Missing \endcsname inserted.	the \pageref line			both readers gave this answer	
+d05-labeltext-protected-ref	NOT READY	1	no	2	Undefined control sequence.	the \ref line			both readers gave this answer	
+d06-labeltext-protected-pageref	READY	0	yes	2					both readers gave this answer	
+d07-label-protected-long	OUTSIDE							NOT READY|1|no|3|Undefined control sequence.	both readers gave this answer	
+d08-pageref-long	READY	0	yes	2					both readers gave this answer	
+d09-ref-unknown	READY	0	yes	2					both readers gave this answer	
+d10-label-twice	READY	0	yes	2					both readers gave this answer	
+d11-error-if-label-on-page-two	OUTSIDE							READY|0|yes|2|	both readers gave this answer	
+m2-catcode	NOT READY	1	no	3	Undefined control sequence.	the \emph line			both readers gave this answer	
+m2-recut	READY	0	yes	2					both readers gave this answer	
+e01-textbf-catcode	NOT READY	1	no	3	Undefined control sequence.	the \textbf line			both readers gave this answer	
+e02-textbf-recut	READY	0	yes	2					both readers gave this answer	
+e03-label-catcode	NOT READY	1	no	3	Undefined control sequence.	the \label line			both readers gave this answer	
+e04-label-recut	NOT READY	1	no	3	Undefined control sequence.	the \label line			both readers gave this answer	
+e05-emph-percent	READY	0	yes	2					both readers gave this answer	
+e06-emph-global-dollar	READY	0	yes	2					both readers gave this answer	
+e07-emph-local-dollar	READY	0	yes	2					both readers gave this answer	
+e08-textbf-local-then-word	NOT READY	1	no	3	Undefined control sequence.	the \textbf line			both readers gave this answer	
+e09-textbf-global-then-word	READY	0	yes	2					both readers gave this answer	
+e10-emph-catcode-long	NOT READY	1	no	3	Undefined control sequence.	the \emph line			both readers gave this answer	

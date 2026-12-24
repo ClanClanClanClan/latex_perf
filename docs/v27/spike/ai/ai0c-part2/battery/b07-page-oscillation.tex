@@ -1,0 +1,10 @@
+% a label that moves between page 1 and page 2 from one run to the next; every run compiles
+\documentclass{article}
+\makeatletter
+\def\zzsecond#1#2#3#4#5{#2}
+\begin{document}
+\@ifundefined{r@a}{\def\zzp{1}}{\edef\zzp{\expandafter\zzsecond\r@a}}
+\ifnum\zzp=1 \vspace*{\textheight}\fi
+line one\par
+line two\label{a}
+\end{document}

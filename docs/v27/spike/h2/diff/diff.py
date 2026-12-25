@@ -13,8 +13,8 @@ usage:
       line, plus LP_CLOCK for the clock shim); DIR/inputs.txt lists the names
   diff.py model --arch A --work DIR --ps PS.EXE [--jobs N] [--timeout S] [--cap-mb M] [--only NAME...]
       runs the model on every prepared input: DIR/NAME/model/{driver.out,handle-*}; with
-      --cap-mb, a run whose physical footprint (macOS: top's MEM, resident + compressed +
-      swapped; Linux: VmRSS + VmSwap) exceeds M MB is killed and recorded as a resource
+      --cap-mb, a run whose physical footprint (macOS: ri_phys_footprint, resident +
+      compressed + swapped; Linux: VmRSS + VmSwap) exceeds M MB is killed and recorded as a resource
       limit (LIMIT), like the time-out
   (the binary side is the recipe in README.md: it starts the engine, which this
    repository's check_oracle_pin.py allows only inside _oracle.py)
@@ -43,9 +43,11 @@ Classes (compare; driver.out is read by its framing, parse_driver):
   DIVERGENT  anything else: something differs (before a Stuck point too), the model returned
              instead of exiting, or driver.out is malformed: a fidelity failure
 """
+import ctypes
 import hashlib
 import json
 import os
+import struct
 import subprocess
 import sys
 import time
@@ -230,12 +232,11 @@ def prepare(arch, work):
 def footprint_mb(pid):
     """The process's physical footprint in MB, or None when it is gone."""
     if sys.platform == "darwin":
-        r = subprocess.run(["top", "-l", "1", "-pid", str(pid), "-stats", "mem"], capture_output=True, text=True)
-        lines = r.stdout.strip().splitlines()
-        m = re.fullmatch(r"([0-9.]+)([KMGB])[+-]?", lines[-1].strip()) if lines else None
-        if not m:
+        # sys/resource.h rusage_info_v0: a 16-byte uuid, then 64-bit fields; ri_phys_footprint is the 8th
+        buf = ctypes.create_string_buffer(256)
+        if ctypes.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage(pid, 0, buf) != 0:
             return None
-        return float(m.group(1)) * {"B": 1 / 1048576, "K": 1 / 1024, "M": 1, "G": 1024}[m.group(2)]
+        return struct.unpack_from("<Q", buf, 72)[0] / 1048576
     try:
         st = Path(f"/proc/{pid}/status").read_text()
     except OSError:
@@ -286,7 +287,8 @@ def run_model(arch, work, ps, jobs, timeout, only, cap_mb=None):
             with open(m / "driver.out", "ab") as fo:
                 fo.write(b"\nRESULT: model resource limit: " + why.encode() + b"\n")
             rc = -1
-        (m / "run.json").write_text(json.dumps({"ps_sha256": ps_sha, "rc": rc, "wall_s": round(wall, 2),
+        (m / "run.json").write_text(json.dumps({"ps_sha256": ps_sha, "input": work_identity(d), "rc": rc,
+                                                "wall_s": round(wall, 2),
                                                 "load1": os.getloadavg()[0], "cap_mb": cap_mb,
                                                 "peak_footprint_mb": round(peak) if cap_mb else None}) + "\n")
         return n, wall
@@ -429,15 +431,20 @@ def compare(arch, work, write, only=None):
         ps_sha = run["ps_sha256"]
         disk = {p.name[len("handle-"):]: p.read_bytes() for p in m.glob("handle-*")}
         brc = int((b / "rc").read_text().strip())
-        # the binary's working directory after the run, less the input files it did not change
+        # the binary's working directory after the run (after), and that less the files that are as they
+        # were before it (bfiles); the same rule drops a file the model wrote again with the same bytes
         cwdf = {p.name: p.read_bytes() for p in (d / "cwd").iterdir()} if (d / "cwd").is_dir() else {}
-        bfiles = {p.name: p.read_bytes() for p in (b / "w").iterdir() if p.is_file()
-                  and not (p.name in cwdf and cwdf[p.name] == p.read_bytes())}
+        changed = lambda fs: {nm: v for nm, v in fs.items() if cwdf.get(nm) != v}
+        after = {p.name: p.read_bytes() for p in (b / "w").iterdir() if p.is_file()}
+        bfiles = changed(after)
         if any(p.is_dir() for p in (b / "w").iterdir()):
             sys.exit(f"{n}: the binary's working directory has a subdirectory, which compare does not read")
         bclock = len((b / "clock.log").read_text().splitlines()) if (b / "clock.log").exists() else 0
         bout, berr = (b / "out").read_bytes(), (b / "err").read_bytes()
         ident = json.loads((b / "identity.json").read_text()) if (b / "identity.json").exists() else {}
+        # both sides must have read the input that is there now
+        if not ident == run.get("input") == work_identity(d):
+            sys.exit(f"{n}: the binary or the model ran on another version of this input: run it again")
         bexe = (b / "exe.sha256").read_text().strip() if (b / "exe.sha256").exists() else "-"
         bdate = (b / "date").read_text().strip() if (b / "date").exists() else "-"
         mout = mfiles = None
@@ -451,11 +458,11 @@ def compare(arch, work, write, only=None):
             res, hnames, mclock = f"no result (driver.out malformed: {e})", None, "?"
         why, pre = "", "-"
         if res.startswith("exit ") and hnames is not None:
-            same = (int(res.split()[1]) == brc and rd("1") == bout and rd("2") == berr and mfiles == bfiles)
+            same = (int(res.split()[1]) == brc and rd("1") == bout and rd("2") == berr and changed(mfiles) == bfiles)
             cls = "IDENTICAL" if same else "DIVERGENT"
             why = "" if same else ";".join(
                 x for x, bad in (("rc", int(res.split()[1]) != brc), ("stdout", rd("1") != bout),
-                                 ("stderr", rd("2") != berr), ("files", mfiles != bfiles)) if bad)
+                                 ("stderr", rd("2") != berr), ("files", changed(mfiles) != bfiles)) if bad)
             if cls == "IDENTICAL" and mclock != str(bclock):
                 cls, why = "DIVERGENT", f"clock readings used: model {mclock}, binary {bclock}"
         elif res.startswith("stuck") and hnames is not None:
@@ -463,7 +470,7 @@ def compare(arch, work, write, only=None):
             parts = res[len("stuck: "):].split(" > ")
             why = " > ".join(names[int(x)] if x.isdigit() else x for x in parts)
             ms = {"stdout": rd("1"), "stderr": rd("2"), **{f"file {nm}": v for nm, v in mfiles.items()}}
-            bs = {"stdout": bout, "stderr": berr, **{f"file {nm}": v for nm, v in bfiles.items()}}
+            bs = {"stdout": bout, "stderr": berr, **{f"file {nm}": v for nm, v in after.items()}}
             ok, pre = stuck_prefix(ms, bs, brc)
             cls = "STUCK" if ok else "DIVERGENT"
             if not ok:
@@ -476,7 +483,7 @@ def compare(arch, work, write, only=None):
             cls, why = "DIVERGENT", res
         rows.append([n, cls, str(brc), res.split(":")[0] if cls != "IDENTICAL" else res, sha(bout)[:16],
                      files_col(bfiles), f"{bclock}", why.replace("\t", " "), ps_sha[:16],
-                     sha(mout)[:16] if mout is not None else "-", files_col(mfiles) if mfiles is not None else "-",
+                     sha(mout)[:16] if mout is not None else "-", files_col(changed(mfiles)) if mfiles is not None else "-",
                      pre, *(ident.get(k, "-")[:16] for k in ("stdin", "env", "argv", "cwd")), bexe[:16], bdate])
     tot = {}
     for r in rows:

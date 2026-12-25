@@ -25,6 +25,7 @@ Evidence tags: **[M]** measured, **[R]** read from a source, **[I]** inferred.
 | 2 | TFM loading: `\font`, `\showbox` of a typeset `\hbox` | done: the `tf-*` inputs below (5 inputs; in each configuration 4 IDENTICAL, 1 STUCK), on the final build; no external beyond checkpoint 1's was needed |
 | 3 | the general C-main command line; `pdflatex.fmt` and a one-line `\documentclass{article}` run up to PDF output | done: C main modelled for the allow-listed argv (the `cm-*` inputs: 13 inputs; in each configuration 11 IDENTICAL, 2 STUCK, final build); the one-line article: see checkpoint 3 |
 | 4 | the PDF back end: scope only | measured: 137 C functions (61,720 bytes of machine code) first run after PDF output starts on the one-line article; deflate, MD5, the 5.6 MB map file, Type 1 subsetting; no libpng, no xpdf |
+| 5 | what common packages need before the first page | done: 23 more C functions; the `bp-*` inputs below (25 inputs; in each configuration 16 IDENTICAL, 9 STUCK, final build) |
 
 <!-- /gen:checkpoint-rows -->
 
@@ -132,7 +133,7 @@ its suffix, then `extend_filename`).
 | `pdfassert` | pdftex.h `#define pdfassert assert` | NDEBUG is not defined (the binary calls `__assert_fail`): a false condition is Stuck (abort) |
 | `promptfilenamehelpmsg`, `printcstring` | cpascal.h | the string literal; `printchar` on each byte |
 | `synctexterminate` | synctex.c | removes `<log>.synctex(.gz)`: Stuck when the working directory has such an entry, otherwise nothing |
-| `aopenout`, `wopenout` (changed) | openclose.c `open_output` | a new name must be absent from the snapshot's working directory. H.2's class was an empty one |
+| `aopenout`, `wopenout` (changed) | openclose.c `open_output` | a file name in the working directory. An existing file is emptied, as `fopen` does (added at checkpoint 5). A file the run has already written, or one a stream may still be reading: Stuck |
 
 ### The evaluation order: one refinement (translate/evalorder.py) [R]
 
@@ -350,21 +351,22 @@ the preamble and `\begin{document}`:
 - it reads the three files and finds no `doc.aux` (`No file doc.aux.`);
 - it opens `doc.aux` for writing and typesets the page;
 - it reaches the first `\shipout`: `shipout > pdfshipout > checkpdfversion > ensurepdfopen`;
-- there it is Stuck on **`bopenout`**, which opens `doc.pdf`.
+- there it opens `doc.pdf` (`bopenout`, added at checkpoint 5) and is then Stuck on
+  **`kpseinitprog`**, which tells kpathsea the resolution for bitmap fonts.
 
 Up to that point its terminal output (503 bytes), `doc.log` (1,849 bytes) and `doc.aux`
 (8 bytes, `\relax`) are each an exact byte prefix of the binary's (749, 2,764 and 32 bytes;
 `hb/article/`, both sides' `doc.aux` included; `verify_h2.py` checks the three prefixes). It used 1
-clock reading, and its standard input was empty and fully read. Re-run on 2026-11-03 with the
-final build recorded (`hb/article/model.rerun-2026-11-03.txt`), and again on 2026-11-04 on the C-165
-build (`hb/article/model.rerun-2026-11-04.txt`): the same bytes both times.
+clock reading, and its standard input was empty and fully read. Three later
+re-runs gave the same bytes: 2026-11-03 and 2026-11-04 (`hb/article/model.rerun-*.txt`; these builds
+stopped one step earlier, at `bopenout`), and 2026-12-25 on the final build (the files beside them).
 
 **The externals hit next.** These are the PDF back end. They are listed from the binary's run of
 the same command line (checkpoint 4, `hb/counts.json`), with the number of calls after the first
-`pdfshipoutbegin`. They come after `bopenout`, which `ensurepdfopen` calls once [R]:
+`pdfshipoutbegin`. They come after `kpseinitprog`:
 `zround` 13, `avlputobj` 10, `isscalable` 9, `close_file_or_pipe` 5, `writestreamlength` 5, `writezip` 5, `synctexhlist` 4, `synctexhorizontalruleorglue` 4, `synctextsilh` 4, `synctextsilv` 4, `synctexvlist` 4, `initstarttime` 3, `input_line` 3, `open_input` 3, `synctexcurrent` 2, `synctexvoidhlist` 2, `checkimageb` 1, `checkimagec` 1, `checkimagei` 1, `colorstackskippagestart` 1, `colorstackused` 1, `dopdffont` 1, `flushjbig2page0objects` 1, `hasspacechar` 1, `kpse_in_name_ok` 1, `libpdffinish` 1, `makefullnamestring` 1, `open_in_or_pipe` 1, `pdfshipoutbegin` 1, `pdfshipoutend` 1, `printID` 1, `printcreationdate` 1, `printmoddate` 1, `synctexstartinput` 1, `synctexteehs` 1, `synctexterminate` 1, `uexit` 1, `writefontstuff` 1.
 
-Of these, 28 are unmodelled and would each be Stuck, after `bopenout`: `zround`, `avlputobj`, `isscalable`, `writestreamlength`, `writezip`, `synctexhlist`, `synctexhorizontalruleorglue`, `synctextsilh`, `synctextsilv`, `synctexvlist`, `synctexcurrent`, `synctexvoidhlist`, `checkimageb`, `checkimagec`, `checkimagei`, `colorstackskippagestart`, `colorstackused`, `dopdffont`, `flushjbig2page0objects`, `hasspacechar`, `libpdffinish`, `pdfshipoutbegin`, `pdfshipoutend`, `printID`, `printcreationdate`, `printmoddate`, `synctexteehs`, `writefontstuff`. The others are the file-input externals of checkpoint 1 and the `\\end{document}` re-reading of `doc.aux`. That re-read is Stuck too: it reads a file this run wrote, which the model does not hold yet.
+Of these, 25 are unmodelled and would each be Stuck: `isscalable`, `writestreamlength`, `writezip`, `synctexhlist`, `synctexhorizontalruleorglue`, `synctextsilh`, `synctextsilv`, `synctexvlist`, `synctexcurrent`, `synctexvoidhlist`, `checkimageb`, `checkimagec`, `checkimagei`, `colorstackskippagestart`, `dopdffont`, `flushjbig2page0objects`, `hasspacechar`, `libpdffinish`, `pdfshipoutbegin`, `pdfshipoutend`, `printID`, `printcreationdate`, `printmoddate`, `synctexteehs`, `writefontstuff`. The others are the file-input externals of checkpoint 1 and the `\\end{document}` re-reading of `doc.aux`. That re-read is Stuck too: it reads a file this run wrote, which the model does not hold yet.
 
 Externals newly modelled at checkpoint 3, each from its C source:
 - `getfilesize` (texmfmp.c: `find_input_file`, then `kpse_find_file (name, kpse_tex_format,
@@ -458,16 +460,117 @@ about 1,700 lines of writet1.c. The map-file parser is about 950 lines, with a 5
 has the same scale problem the ls-R database had. The output layer is about 1,500 lines of
 utils.c. libpng and xpdf, 158,000 lines, are not on the minimal article's path at all.
 
+## Checkpoint 5: what common packages need before the first page
+
+**Why.** Test A (`hb/packages/README.md` names its ten commands) looks at what pdfTeX reads while it
+runs a command such as `\emph{x}` at the start of an article. For that the model must get through
+the preamble of a typical article and through the commands. The one-line article of checkpoint 3
+loads no package, so it did not show which C functions packages need.
+
+**Which functions [M].** Real pdfTeX was run under a debugger on 197 hand-written articles
+(`hb/packages/`). 24 of the functions the model lacked are called before the first page. The 23
+functions below were added: all that the ordinary cases use. Not added, so the model still stops:
+- `writezip` and `writestreamlength`: the packages `cmap`, `embedall` and `hyperxmp` and the class
+  `acmart` write streams of data into the PDF before the first page;
+- the image functions, which `beamer` calls in the preamble;
+- `getfilemoddate`, which one more package (`embedall`) needs.
+
+| C functions | C source | what the model does |
+|---|---|---|
+| `avlputobj`, `avlfindobj` | avlstuff.c, avl.c | pdfTeX's balanced trees of PDF objects, node by node, with C's rotations |
+| `colorstackused`, `newcolorstack` | utils.c | how many colour stacks there are. What a stack holds is only read when a page is written, where the model stops |
+| `escapestring`, `escapename`, `escapehex`, `unescapehex` | utils.c | as C, with its limit on the string pool |
+| `getmd5sum` | texmfmp.c, libmd5 | MD5 of a string or of a file of the snapshot (`CLib.v`) |
+| `matchstrings` (`\pdfmatch`) | utils.c, the C library | yes or no, for patterns made of characters, `[...]`, `( )`, `\|`, `*`, `+`, `?`, `^` first and `$` last. Any other pattern, `icase`, or text that is not printable ASCII: Stuck. So are a `*` or `+` on something that can match nothing (C can take forever on these), a pattern over 1,000 characters and a text over 100,000 (C crashes on very deep ones). `CLib.v` proves that the matcher decides exactly the language the pattern describes |
+| `deftounicode` | tounicode.c | checks the entry as C does. A value C would warn about: Stuck. The table is only read when the PDF is written |
+| `extxnoverd`, `round`, `fabs` | utils.c, zround.c, math.h | C's floating-point steps |
+| `getlpcode`, `getrpcode`, `getefcode`, `getknbscode`, `getstbscode`, `getshbscode`, `getknbccode`, `getknaccode` | pdftex.h | the per-character codes that `microtype` sets |
+| `bopenout` | openclose.c | opens the PDF file, as `wopenout` opens a text file |
+
+These bring the modelled externals to 84 of 188.
+
+**Order of evaluation.** C does not say which operand of `+` is computed first. Where that could
+matter the model stops. Two such places were on `microtype`'s path. `evalorder.py` now looks at a
+place like this a second time, more closely: it follows a constant argument into the called
+procedure, and skips code that cannot be reached. It then accepts the place only if one of these
+holds:
+- nothing that one side writes is read or written by the other;
+- both sides write a variable, but always the same constant;
+- both sides write a variable that the statement does not read. The model then marks the variable as
+  undefined, and stops if it is read before it is written again;
+- one of the above holds as long as the MLTeX extension is off. The model then tests this when it
+  gets there, and stops if the extension is on.
+
+This settles 10 of the 22 remaining places (`unsequenced_settled` in `h2/evidence/manifest.json`):
+in `charstretch`, `charshrink`, `totalpw`, `trybreak` (4) and `settagcode` (3). The other 12 still
+stop the model; they concern virtual fonts, math accents and formula set-up, images and the page
+output.
+
+**Two older gaps closed.** The articles used for test A keep their files from an earlier run, as
+real folders do. This showed two gaps.
+- A file that already exists can now be opened for writing. Before, the model stopped.
+- A file name that contains a zero byte is now cut there, as C does. Before, the model gave a wrong
+  answer: it looked for the whole name.
+
+**Checks.**
+- An independent reader compared the new code with the C source, line by line. That found the zero
+  byte in a file name, the patterns on which C runs forever, the crash on very deep patterns, and
+  two gaps in the order rules above that no pdfTeX procedure falls into. All are fixed, and each has
+  an input below or a test.
+- New inputs of the comparison (`bp-*`):
+
+<!-- gen:bp-table -->
+
+| input | arm64 | amd64 (qemu) | reason (the model's own) |
+|---|---|---|---|
+| `bp-color` | STUCK | STUCK | kpseinitprog |
+| `bp-dvi-mode` | IDENTICAL | IDENTICAL |  |
+| `bp-empty-name` | IDENTICAL | IDENTICAL |  |
+| `bp-escape` | IDENTICAL | IDENTICAL |  |
+| `bp-expand` | IDENTICAL | IDENTICAL |  |
+| `bp-fontcodes` | IDENTICAL | IDENTICAL |  |
+| `bp-match` | IDENTICAL | IDENTICAL |  |
+| `bp-match-class` | STUCK | STUCK | matchstrings: a pattern outside the modelled class |
+| `bp-match-empty` | STUCK | STUCK | matchstrings: a pattern outside the modelled class |
+| `bp-match-icase` | STUCK | STUCK | matchstrings: icase, or a subcount over 1000 (not modelled) |
+| `bp-match-last` | STUCK | STUCK | getmatch |
+| `bp-match-long` | STUCK | STUCK | matchstrings: a long string or a byte that is not printable ASCII (not modelled) |
+| `bp-match-random` | IDENTICAL | IDENTICAL |  |
+| `bp-md5` | IDENTICAL | IDENTICAL |  |
+| `bp-md5-lengths` | IDENTICAL | IDENTICAL |  |
+| `bp-nul-name` | IDENTICAL | IDENTICAL |  |
+| `bp-objects` | IDENTICAL | IDENTICAL |  |
+| `bp-overwrite` | IDENTICAL | IDENTICAL |  |
+| `bp-overwrite-open` | STUCK | STUCK | aopenout: a name outside the working directory, or a file already written or still open (not modelled) |
+| `bp-protrude` | IDENTICAL | IDENTICAL |  |
+| `bp-round` | IDENTICAL | IDENTICAL |  |
+| `bp-spacing` | IDENTICAL | IDENTICAL |  |
+| `bp-tounicode` | IDENTICAL | IDENTICAL |  |
+| `bp-tounicode-range` | STUCK | STUCK | deftounicode: pdftex_warn on a bad name or value (not modelled) |
+| `bp-tounicode-warn` | STUCK | STUCK | deftounicode: pdftex_warn on a bad name or value (not modelled) |
+
+<!-- /gen:bp-table -->
+
+- `hb/packages/whole-articles.tsv`: eight hand-written articles with common packages (hyperref, tikz,
+  microtype and others) run through the model. Each gets through its preamble and the ten commands
+  and stops when the first page is to be written. Every byte written up to there is real pdfTeX's.
+- One more article, with `hyperref` and a bibliography, stops earlier: the model cannot yet copy a box
+  that contains a link target. The cause is known (`hb/packages/README.md`, last section) and is
+  the next thing to repair.
+- `h2/unit/evalorder_test.py`: the order rules on 13 tiny programs, 10 of which must stop.
+- `h2/unit/`: the trees, `extxnoverd` and `round` against the original C code on 430,000 calls.
+
 ## Fidelity, memory and timing at the final build [M]
 
-The final build is `ps.exe` `6c8ae7d9…` (`h2/evidence/build/provenance.json`), rebuilt on 2026-11-04 for C-165
-(the evaluation-order condition); before that it was `735450994e4b…`. Everything below was re-run on it.
+The final build is `ps.exe` `0cc858df…` (`h2/evidence/build/provenance.json`), built on 2026-12-25 for
+checkpoint 5. Before that it was `6c8ae7d9…` (2026-11-04) and `735450994e4b…`. Everything below was
+re-run on it.
 <!-- gen:fidelity-differential -->
 
-- **Differential** (generated from `h2/diff/results-*.tsv` by `h2/diff/gen_report.py`): every row run by `ps.exe` `6c8ae7d9163ad3c5`; the binary side re-run for every row on 2026-11-04 with a container-local working directory (C-161, C-166), engine sha256 prefix `cee621bf5fc41d15` (arm64) and `1c5ff71156ee990c` (amd64), each row's stdin, environment, command line and working directory recorded by sha256 and checked against today's `prepare` by `verify_h2.py`. Totals: arm64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent; amd64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent.
-  Against the B2 build's 178 rows (`h2/diff/history/results-*-B2.tsv`): arm64: 13 STUCK -> IDENTICAL (`chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lost1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column; amd64: 13 STUCK -> IDENTICAL (`chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lost1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column.
+- **Differential** (generated from `h2/diff/results-*.tsv` by `h2/diff/gen_report.py`): every row run by `ps.exe` `0cc858dfce9e516e`; the binary side re-run for every row on 2026-11-04, 2026-12-25 with a container-local working directory (C-161, C-166), engine sha256 prefix `cee621bf5fc41d15` (arm64) and `1c5ff71156ee990c` (amd64), each row's stdin, environment, command line and working directory recorded by sha256 and checked against today's `prepare` by `verify_h2.py`. Totals: arm64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent; amd64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent.
+  Against the B2 build's 178 rows (`h2/diff/history/results-*-B2.tsv`): arm64: 16 STUCK -> IDENTICAL (`box2`, `chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lead1`, `lost1`, `pdf1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column; amd64: 16 STUCK -> IDENTICAL (`box2`, `chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lead1`, `lost1`, `pdf1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column.
   Without a result: arm64 `romn`; amd64 `romn`.
-  Before each Stuck point, the model's output against the binary's (`diff.py compare`, column `stuck_prefix`): arm64: 37 STUCK rows, 22 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix; amd64: 37 STUCK rows, 22 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix.
+  Before each Stuck point, the model's output against the binary's (`diff.py compare`, column `stuck_prefix`): arm64: 43 STUCK rows, 28 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix; amd64: 43 STUCK rows, 28 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix.
 
 <!-- /gen:fidelity-differential -->
 - **INITEX evidence** (`h2/evidence/inirun/`): re-run in both configurations on the final build. The spec gains `argv0 pdftex`, `cwd /w` and an empty working-directory listing. The model's terminal output, standard error and `texput.log` are byte-identical to the binary's (and to H.5's run); only the driver's `TIME:` line changed (the cap and peak in `run.json`).
@@ -479,11 +582,12 @@ The final build is `ps.exe` `6c8ae7d9…` (`h2/evidence/build/provenance.json`),
   PASSES on the final build. (C-163: its static half does not see let-bound closures or partial
   applications, so this PASS does not by itself show that nothing is retained; the dynamic half's
   probes below are measured.)
-  - static half: 788 closures at 284 realizer sites (B2: 669 closures) and 78 lambdas passed as
-    arguments (B2: 44), 0 failing. The new ones are Kpse.v's and Boundary.v's. A first build
-    failed it in four places, and each was removed at the source, never allowed:
+  - static half: 1,807 closures at 627 realizer sites (2026-11-04: 788) and 90 lambdas passed as
+    arguments (2026-11-04: 78), 0 failing. The new ones are CLib.v's and Boundary.v's. First
+    builds failed it, here and at checkpoint 3. Each cause was removed at the source, never allowed:
     - Kpse.v moved its types to `KTypes.v`, so it depends on no state;
     - `find_file`'s local fontmap closure became `fm_names`;
+    - the pattern parser's local test for a repetition sign became `quantified` (`CLib.v`);
   - dynamic half: every probe under the limit (`hb/retention/probes.txt`, `retention_probe.log`:
     the counts and the peak under the 4,000 MB cap). The 50-name meaning-dump prefix's spec gains the boundary's inputs
     (`hb/retention/p50.spec`).

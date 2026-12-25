@@ -39,6 +39,13 @@
      recorderchangefilename     the -recorder option: measured command line only, else Stuck
      stringcast, aclose, libcfree, ISDIRSEP, uexit
                                 none
+     getmd5sum                  the file it is given -> io_fs (as getfilesize)
+     matchstrings               the C library's regcomp and regexec: no other input (the locale
+                                is C's, see below); the patterns outside CLib.v's class: Stuck
+     colorstackused, newcolorstack, escapestring, escapename, escapehex, unescapehex,
+     avlputobj, avlfindobj, deftounicode, extxnoverd, round, fabs, getlpcode and the
+     seven like it              none
+     bopenout                   as wopenout: the working directory, the command line
      aopenout                   the working directory (fopen), -output-directory,
                                 $TEXMFOUTPUT on failure, shellenabledp (C main): the
                                 environment class is a fresh empty writable directory in
@@ -49,7 +56,7 @@
    setlocale, so C's applies). *)
 
 From Coq Require Import ZArith List Bool String Ascii PArray Uint63 Sint63 Floats.
-From PS Require Import Syntax KTypes Values Interp ProgGlobals PoolData Kpse.
+From PS Require Import Syntax KTypes Values Interp ProgGlobals PoolData Kpse CLib.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -357,20 +364,32 @@ Definition kenv_of0 (st : state) : kenv :=
 
 (* openclose.c open_output, reached through texmfmp.c open_out_or_pipe: fopen(name, "w") in
    the working directory (no -output-directory on the measured command line). The
-   environment class is a writable working directory, in which fopen succeeds for a name
-   that is one new path component: non-empty, no '/', not "." or "..", at most NAME_MAX =
-   255 bytes, and absent: the file-system snapshot says the working directory has no such
-   entry and this run has not created it. Any other name (a subdirectory, an absolute
-   path, an existing file, which fopen would truncate) is not modelled: Stuck. (On failure
-   the binary would try $TEXMFOUTPUT, a kpathsea variable.) *)
-Definition plain_new_name (st : state) (name : list Z) : bool :=
+   environment class is a writable working directory, whose files are regular files this run
+   may write, each with one name (no links). There fopen succeeds for a name that is one path
+   component: non-empty, no '/', not "." or "..", at most NAME_MAX = 255 bytes, and not a
+   directory. An existing file is truncated: from then on it is a file this run wrote
+   (io_files), whose bytes the model does not give back (Kpse.v file_bytes).
+   Stuck: any other name (a subdirectory, an absolute path); a file this run has already
+   written; an existing file that an open stream may still be reading (what C reads then
+   depends on stdio's buffer). The streams do not record their file, but the bytes not yet
+   read from a stream are always the end of its file's bytes, so a stream whose rest is not
+   the end of this file's bytes reads another file. (On failure the binary would try
+   $TEXMFOUTPUT, a kpathsea variable.) *)
+Definition may_read (file rest : list Z) : bool :=
+  (List.length rest <=? List.length file)%nat
+  && list_eq_dec_bool (skipn (List.length file - List.length rest) file) rest.
+Definition writable_name (st : state) (name : list Z) : bool :=
   match name with
   | [] => false
   | _ => negb (existsb (fun c => c =? 47) name)
          && negb (list_eq_dec_bool name [46]) && negb (list_eq_dec_bool name [46; 46])
          && (Z.of_nat (List.length name) <=? 255)
          && negb (existsb (fun hn => list_eq_dec_bool (snd hn) name) (io_files (st_io st)))
-         && match fs_stat (kenv_of0 st) true name with KOk SNone => true | _ => false end
+         && match fs_stat (kenv_of0 st) true name with
+            | KOk SNone => true
+            | KOk (SFile (Some c) false) => negb (existsb (fun hb => may_read c (snd hb)) (io_in (st_io st)))
+            | _ => false
+            end
   end.
 
 
@@ -717,14 +736,16 @@ Definition synctex_value (st : state) : option Z :=
 
 (* texmfmp.h wopenout(f) = open_output(&f, "wb") && gzdopen && gzsetparams(f, 1,
    Z_DEFAULT_STRATEGY) == Z_OK: open_output as for aopenout (the same environment class
-   and name restriction); the model keeps the uncompressed stream gzwrite receives *)
-Definition wopenout (st : state) (a : xarg) : eres :=
-  if negb (argv_measured st) then EStk (StExternal "wopenout: a command line other than the measured one") st else
+   and name restriction); the model keeps the uncompressed stream gzwrite receives.
+   texmfmp.h bopenout(f) = open_output (&(f), "wb"): the same without the gz layer (who =
+   the external's name, for the Stuck reasons) *)
+Definition open_output (who : string) (st : state) (a : xarg) : eres :=
+  if negb (argv_measured st) then EStk (StExternal (who ++ ": a command line other than the measured one")%string) st else
   match a, gptr st G_nameoffile with
   | XLoc l CFILE _, Some (nb, no) =>
     match cstring 100000 nb (no + 1) st with
     | Some name =>
-      if negb (plain_new_name st name) then EStk (StExternal "wopenout: not a new single-component name (not modelled)") st else
+      if negb (writable_name st name) then EStk (StExternal (who ++ ": a name outside the working directory, or a file already written or still open (not modelled)")%string) st else
       let x0 := st_io st in
       let h := io_next_handle x0 in
       let st1 := set_io st (io_set_files x0 ((h, name) :: io_files x0) (h + 1)) in
@@ -732,9 +753,9 @@ Definition wopenout (st : state) (a : xarg) : eres :=
       | WOk st2 => EOk (VI TI32 1) st2
       | WStk s0 => EStk s0 st1
       end
-    | None => EStk (StType "wopenout name") st
+    | None => EStk (StType "open_output name") st
     end
-  | _, _ => EStk (StType "wopenout arguments") st
+  | _, _ => EStk (StType "open_output arguments") st
   end.
 
 Fixpoint all_in_range (lo hi : Z) (ks : list cell) : bool :=
@@ -1032,6 +1053,295 @@ Definition pool_append (st : state) (bs : list Z) : eres :=
   | _, _, _ => EStk (StType "string pool globals") st
   end.
 
+(* ================================================================ before the first page
+
+   The externals that common classes and packages call before the first page is written
+   (graphicx and xcolor: the colour stacks; hyperref: getmd5sum, the escape functions, the
+   PDF object lists; tikz: both; microtype: matchstrings, extxnoverd, the character
+   protrusion and expansion codes; newtx and glyphtounicode: deftounicode). *)
+
+(* pdftex.h, the macros getlpcode(f, c), getrpcode, getefcode, getknbscode, getstbscode,
+   getshbscode, getknbccode, getknaccode:
+     (base[f] == 0 ? dflt : pdfmem[base[f] + c])
+   base, pdfmem: integer arrays. f is evaluated twice; every call passes plain variables. *)
+Definition font_code (st : state) (gbase dflt : Z) (args : list xarg) : eres :=
+  match args with
+  | [af; ac] =>
+    match xint st af, xint st ac, gptr st gbase, gptr st G_pdfmem with
+    | Some f, Some c, Some (bb, bo), Some (mb, mo) =>
+      match cell_at st bb (bo + f) with
+      | Some (KInt b) =>
+        if b =? 0 then EOk (VI TI32 dflt) st else
+        match cell_at st mb (mo + (b + c)) with
+        | Some (KInt v) => EOk (VI TI32 v) st
+        | _ => EStk (StBounds "font code: pdfmem") st
+        end
+      | _ => EStk (StBounds "font code: base") st
+      end
+    | _, _, _, _ => EStk (StType "font code arguments") st
+    end
+  | _ => EStk (StType "font code arity") st
+  end.
+
+(* utils.c extxnoverd (x, n, d): r = ((double) x * (double) n) / (double) d; r += 0.5 if
+   r > DBL_EPSILON (2^-52), else r -= 0.5; |r| >= maxinteger (0x7FFFFFFF): pdftex_warn (not
+   modelled: Stuck), NaN: the conversion is undefined (Stuck); (scaled) r truncates *)
+Definition ext_xn_over_d (x n d : Z) : Stuck_or Z :=
+  match float_of_int x, float_of_int n, float_of_int d, float_of_int 2147483647 with
+  | Some fx, Some fn, Some fd, Some fm =>
+    let r0 := PrimFloat.div (PrimFloat.mul fx fn) fd in
+    let r := if PrimFloat.ltb 0x1p-52%float r0 then PrimFloat.add r0 0.5%float else PrimFloat.sub r0 0.5%float in
+    if PrimFloat.leb fm r || PrimFloat.leb r (PrimFloat.opp fm)
+    then Err (StExternal "extxnoverd: pdftex_warn (arithmetic: number too big)") else
+    match float_trunc r with
+    | Some z => if in_i32 z then Ok z else Err (StConv "extxnoverd: double to int out of range")
+    | None => Err (StConv "extxnoverd: double to int of NaN")
+    end
+  | _, _, _, _ => Err (StConv "extxnoverd: int to double")
+  end.
+
+(* an argument of type double *)
+Definition xfloat (st : state) (a : xarg) : option float :=
+  match a with
+  | XVal (VF f) => Some f
+  | XLoc l _ _ => match read_loc st TF64 l with LdOk (VF f) => Some f | _ => None end
+  | _ => None
+  end.
+
+(* cpascal.h: round(x) = zround ((double) (x)); lib/zround.c: r > 2147483647.0: 2147483647;
+   r < -2147483647.0: -2147483647; r >= 0.0: (integer) (r + 0.5); else (integer) (r - 0.5).
+   NaN: the last conversion is undefined (Stuck) *)
+Definition zround (r : float) : Stuck_or Z :=
+  match float_of_int 2147483647 with
+  | None => Err (StConv "zround")
+  | Some fm =>
+    if PrimFloat.ltb fm r then Ok 2147483647
+    else if PrimFloat.ltb r (PrimFloat.opp fm) then Ok (-2147483647)
+    else match float_trunc (if PrimFloat.leb 0%float r then PrimFloat.add r 0.5%float else PrimFloat.sub r 0.5%float) with
+         | Some z => if in_i32 z then Ok z else Err (StConv "zround: double to int out of range")
+         | None => Err (StConv "zround: double to int of NaN")
+         end
+  end.
+
+(* utils.c's colour stacks. colstacks_used is 0 until init_colorstacks, which makes stack 0
+   (colstacks_first_init). Only the number of stacks is kept: what a stack holds is read by
+   colorstackset, -push, -pop, -current and -skippagestart alone, and those are Stuck. *)
+Definition CS_colstacks_used : Z := 19.
+Definition MAX_COLORSTACKS : Z := 32768.
+Definition init_colorstacks (st : state) : state :=
+  if cstate st CS_colstacks_used =? 0 then set_cstate st CS_colstacks_used 1 else st.
+
+(* utils.c escapestring, escapename, escapehex (in): each byte ch of strpool[in .. poolptr)
+   is rewritten and appended to the pool. Before each byte, if (poolptr + need >= poolsize)
+   { poolptr = poolsize; return; }. enc ch = (the characters appended, whether they came
+   from snprintf, which also writes a NUL just after them; the next append overwrites it).
+   Result: the bytes appended, reversed; poolptr; whether that NUL is still there; whether the
+   pool was full *)
+Fixpoint esc_loop (need : Z) (enc : Z -> list Z * bool) (ps : Z) (ins : list Z) (pp : Z) (acc : list Z) (nul : bool)
+  : list Z * Z * bool * bool :=
+  match ins with
+  | [] => (acc, pp, nul, false)
+  | ch :: r =>
+    if ps <=? pp + need then (acc, pp, nul, true) else
+    match enc ch with
+    | ([], _) => esc_loop need enc ps r pp acc nul
+    | (o, z) => esc_loop need enc ps r (pp + Z.of_nat (List.length o)) (rev_append o acc) z
+    end
+  end.
+
+Definition enc_string (ch : Z) : list Z * bool :=       (* "\\%.3o"; a backslash before ( ) \ *)
+  if (ch <? 33) || (126 <? ch)
+  then ([92; 48 + Z.shiftr ch 6; 48 + Z.land (Z.shiftr ch 3) 7; 48 + Z.land ch 7], true)
+  else if (ch =? 40) || (ch =? 41) || (ch =? 92) then ([92; ch], false) else ([ch], false).
+Definition enc_name (ch : Z) : list Z * bool :=         (* "#%.2X"; NUL ignored *)
+  if ch =? 0 then ([], false)
+  else if (ch <=? 32) || (127 <=? ch)
+          || existsb (Z.eqb ch) [35; 37; 40; 41; 47; 60; 62; 91; 93; 123; 125]
+  then (35 :: hex2 ch, true) else ([ch], false).
+Definition enc_hex (ch : Z) : list Z * bool := (hex2 ch, true).      (* "%.2X" *)
+
+(* the same frame for unescapehex: need = 1; a digit is kept in `half` (a = ch << 4) until its
+   pair comes; other characters are skipped; at the end a lone digit is appended without a
+   check (the loop's last check left room for one byte) *)
+Definition unhex_digit (ch : Z) : option Z :=
+  if (48 <=? ch) && (ch <=? 57) then Some (ch - 48)
+  else if (65 <=? ch) && (ch <=? 70) then Some (ch - 55)
+  else if (97 <=? ch) && (ch <=? 102) then Some (ch - 87) else None.
+Fixpoint unhex_loop (ps : Z) (ins : list Z) (pp : Z) (acc : list Z) (half : option Z) : list Z * Z * bool * bool :=
+  match ins with
+  | [] => match half with Some a => (a :: acc, pp + 1, false, false) | None => (acc, pp, false, false) end
+  | ch :: r =>
+    if ps <=? pp + 1 then (acc, pp, false, true) else
+    match unhex_digit ch with
+    | None => unhex_loop ps r pp acc half
+    | Some d => match half with
+                | None => unhex_loop ps r pp acc (Some (Z.shiftl d 4))
+                | Some a => unhex_loop ps r (pp + 1) ((a + d) :: acc) None
+                end
+    end
+  end.
+
+Definition ints_of (ks : list cell) : option (list Z) :=
+  fold_right (fun k acc => match k, acc with KInt v, Some r => Some (v :: r) | _, _ => None end) (Some []) ks.
+
+Definition pool_rewrite (st : state) (args : list xarg)
+    (f : Z -> list Z -> Z -> list Z * Z * bool * bool) : eres :=
+  match args with
+  | [a] =>
+    match xint st a, gptr st G_strpool, gint st G_poolptr, gint st G_poolsize with
+    | Some i, Some (pb, po), Some pp, Some ps =>
+      match read_cells (Z.to_nat (pp - i)) pb (po + i) st with
+      | None => EStk (StBounds "strpool") st
+      | Some ks =>
+        match ints_of ks with
+        | None => EStk (StType "strpool") st
+        | Some bs =>
+          let '(racc, pp', nul, full) := f ps bs pp in
+          match put_cells (map KInt (rev_append racc (if nul then [0] else []))) pb (po + pp) st with
+          | None => EStk (StBounds "strpool") st
+          | Some st1 => match gput st1 G_poolptr (KInt (if full then ps else pp')) with
+                        | Some st2 => ok st2 | None => EStk (StBounds "poolptr") st1 end
+          end
+        end
+      end
+    | _, _, _, _ => EStk (StType "string pool globals") st
+    end
+  | _ => EStk (StType "pool function arity") st
+  end.
+
+(* texmfmp.c find_input_file (s): makecfilename (s) (makecstring: the string's bytes, check_buf
+   (l + 1, 1 MB) else pdftex_fail; then every double quote removed, up to the first NUL, which
+   ends the C string); no -output-directory;
+   kpse_in_name_ok (true); kpse_find_tex = kpse_find_file (name, kpse_tex_format, true) *)
+Fixpoint until_nul (l : list Z) : list Z :=
+  match l with c :: r => if c =? 0 then [] else c :: until_nul r | [] => [] end.
+Definition find_input_file (st : state) (s : Z) : Stuck_or (state * option (list Z)) :=
+  match tex_string st s with
+  | None => Err (StType "find_input_file: string")
+  | Some name0 =>
+    if (1048576 <? Z.of_nat (List.length name0) + 1) then Err (StExternal "makecstring: pdftex_fail on a string over 1 MB") else
+    st_find_file st (filter (fun c => negb (c =? 34)) (until_nul name0)) kpse_tex_format true
+  end.
+
+(* texmfmp.c getmd5sum, after the bytes are known: poolptr + 32 >= poolsize: return, nothing
+   appended and poolptr unchanged (unlike pool_append); else the 32 characters "%02X" of the
+   digest *)
+Definition put_md5 (st : state) (bs : list Z) : eres :=
+  match gint st G_poolptr, gint st G_poolsize with
+  | Some pp, Some ps => if ps <=? pp + 32 then ok st else pool_append st (flat_map hex2 (md5 bs))
+  | _, _ => EStk (StType "string pool globals") st
+  end.
+
+(* avlstuff.c PdfObjTree[0 .. pdfobjtypemax = 10]: one balanced tree (avl.c, libavl) per
+   object type, entries {int0, objptr}. A tree node is one block, as in C (which has a second
+   one for the entry): cells int0, objptr, avl_link[0], avl_link[1] (block numbers, 0 = NULL),
+   avl_balance. The root of tree t is the C-internal variable CS_objtree + t (0 = no tree or
+   an empty one: avl_create is only observable by an insertion, which follows at once). *)
+Definition CS_objtree : Z := 100.
+Definition nget (st : state) (b i : Z) : option Z := match cell_at st b i with Some (KInt z) => Some z | _ => None end.
+Definition nput (st : state) (b i z : Z) : option state := put_cell st b i (KInt z).
+
+(* compare_info: two negative keys are string numbers (negated): by length, then by the first
+   different byte; otherwise as integers *)
+Fixpoint cmp_pool (n : nat) (pb i j : Z) (st : state) : option Z :=
+  match n with
+  | O => Some 0
+  | S n' => match nget st pb i, nget st pb j with
+            | Some x, Some y => if x <? y then Some (-1) else if y <? x then Some 1 else cmp_pool n' pb (i + 1) (j + 1) st
+            | _, _ => None
+            end
+  end.
+Definition compare_info (st : state) (a b : Z) : option Z :=
+  if (a <? 0) && (b <? 0) then
+    match gptr st G_strstart, gptr st G_strpool with
+    | Some (sb, so), Some (pb, po) =>
+      match nget st sb (so - a), nget st sb (so - a + 1), nget st sb (so - b), nget st sb (so - b + 1) with
+      | Some asz, Some ae, Some bsz, Some be =>
+        let al := ae - asz in let bl := be - bsz in
+        if al <? bl then Some (-1) else if bl <? al then Some 1 else cmp_pool (Z.to_nat al) pb (po + asz) (po + bsz) st
+      | _, _, _, _ => None
+      end
+    | _, _ => None
+    end
+  else Some (if a <? b then -1 else if b <? a then 1 else 0).
+
+(* avl_find: AVL_MAX_HEIGHT is 32, so 40 steps are enough for any tree avl_probe builds *)
+Fixpoint avl_find (n : nat) (b key : Z) (st : state) : option Z :=       (* objptr, or 0 *)
+  match n with
+  | O => None
+  | S n' =>
+    if b =? 0 then Some 0 else
+    match nget st b 0 with
+    | None => None
+    | Some k => match compare_info st key k with
+                | None => None
+                | Some c => if c =? 0 then nget st b 1 else
+                            match nget st b (if c <? 0 then 2 else 3) with Some ch => avl_find n' ch key st | None => None end
+                end
+    end
+  end.
+
+Local Notation "'do' x <- e ; k" := (match e with Some x => k | None => None end) (at level 200, x pattern, e at level 100, k at level 200).
+
+(* the end of avl_probe: node y has balance -2 (sd = -1) or +2 (sd = 1). x = the child on the
+   heavy side (link hs; ls = the other link). x.balance = sd: one rotation; else x.balance =
+   -sd: w = x's child on the other side, two rotations. Result: the new root w *)
+Definition avl_rotate (y sd : Z) (st : state) : option (state * Z) :=
+  let hs := if sd <? 0 then 2 else 3 in let ls := if sd <? 0 then 3 else 2 in
+  do x <- nget st y hs ; do xb <- nget st x 4 ;
+  if xb =? sd then
+    do t <- nget st x ls ; do s1 <- nput st y hs t ; do s2 <- nput s1 x ls y ;
+    do s3 <- nput s2 x 4 0 ; do s4 <- nput s3 y 4 0 ; Some (s4, x)
+  else if xb =? - sd then
+    do w <- nget st x ls ; do t1 <- nget st w hs ; do t2 <- nget st w ls ; do wb <- nget st w 4 ;
+    do s1 <- nput st x ls t1 ; do s2 <- nput s1 w hs x ; do s3 <- nput s2 y hs t2 ; do s4 <- nput s3 w ls y ;
+    do s5 <- nput s4 x 4 (if wb =? - sd then sd else 0) ;
+    do s6 <- nput s5 y 4 (if wb =? sd then - sd else 0) ;
+    do s7 <- nput s6 w 4 0 ; Some (s7, w)
+  else None.                                             (* C: assert *)
+
+(* avl_probe (tree, {key, obj}) from node b: (the subtree's root after it, whether the subtree
+   grew). An equal entry is left as it is. libavl changes balances from the last node with a
+   non-zero balance down and rotates there; going back up from the new node and stopping where
+   a balance becomes 0 or a rotation is done changes the same nodes in the same way. *)
+Fixpoint avl_probe (n : nat) (b key obj : Z) (st : state) : option (state * Z * bool) :=
+  match n with
+  | O => None
+  | S n' =>
+    if b =? 0 then
+      do (st1, nb) <- alloc_cells [KInt key; KInt obj; KInt 0; KInt 0; KInt 0] st ; Some (st1, nb, true)
+    else
+      do k <- nget st b 0 ; do c <- compare_info st key k ;
+      if c =? 0 then Some (st, b, false) else
+      let side := if c <? 0 then 2 else 3 in
+      do ch <- nget st b side ;
+      do (st1, ch', grew) <- avl_probe n' ch key obj st ;
+      do st2 <- (if ch' =? ch then Some st1 else nput st1 b side ch') ;
+      if negb grew then Some (st2, b, false) else
+      do b0 <- nget st2 b 4 ;
+      let nb := b0 + (if c <? 0 then -1 else 1) in
+      do st3 <- nput st2 b 4 nb ;
+      if nb =? 0 then Some (st3, b, false)
+      else if (nb =? 1) || (nb =? -1) then Some (st3, b, true)
+      else do (st4, w) <- avl_rotate b (Z.sgn nb) st3 ; Some (st4, w, false)
+  end.
+
+(* tounicode.c deftounicode (glyph, unistr): p = unistr without its leading blanks, l its
+   length without the trailing ones; its characters must be upper-case hexadecimal digits or
+   blanks. An empty or bad value, an empty name and ".notdef" give pdftex_warn (Stuck). With no
+   blank inside, the value ("%lX") must be <= 10FFFF, else pdftex_warn (Stuck). The entry then
+   goes into glyph_unicode_tree. The model does not keep it: the tree is read only by the
+   PDF writer (Stuck) and by dumptounicode, which is Stuck once this flag is set. *)
+Definition CS_tounicode_defs : Z := 20.
+Fixpoint drop_blanks (s : list Z) : list Z := match s with 32 :: r => drop_blanks r | _ => s end.
+Definition is_Xdigit (c : Z) : bool := is_digit c || ((65 <=? c) && (c <=? 70)).
+Definition tounicode_ok (glyph unistr : list Z) : bool :=
+  let v := rev' (drop_blanks (rev' (drop_blanks unistr))) in
+  negb (list_eq_dec_bool glyph []) && negb (list_eq_dec_bool glyph (bytes_of_string ".notdef"))
+  && negb (list_eq_dec_bool v []) && forallb (fun c => (c =? 32) || is_Xdigit c) v
+  && (existsb (Z.eqb 32) v
+      || (fold_left (fun a c => a * 16 + match unhex_digit c with Some d => d | None => 0 end) v 0 <=? 1114111)).
+
 (* the model; callp calls back into the translated program *)
 Definition string_of_bytes (bs : list Z) : string :=
   string_of_list_ascii (map (fun z => Ascii.ascii_of_nat (Z.to_nat z)) bs).
@@ -1216,8 +1526,8 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
   (* texmfmp.h aopenout(f) = open_out_or_pipe(&f, "w"): a name starting with '|' is a pipe
      (with shell escape; not modelled); otherwise openclose.c open_output: no
      -output-directory on this command line, fopen(nameoffile+1, "w") in the working
-     directory. The model's file system accepts every such name, and the file is new and
-     empty. fopen's failure modes (permissions, a full disk) are outside the environment
+     directory: writable_name says which names the model accepts. The file is then empty.
+     fopen's failure modes (permissions, a full disk) are outside the environment
      class *)
   else if x =? X_aopenout then
     match args, gptr st G_nameoffile, gint st G_shellenabledp with
@@ -1227,7 +1537,7 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
         if (negb (sh =? 0)) && match name with 124 :: _ => true | _ => false end
         then EStk (StExternal "aopenout of a pipe") st else
         if negb (argv_measured st) then EStk (StExternal "aopenout: a command line other than the measured one") st else
-        if negb (plain_new_name st name) then EStk (StExternal "aopenout: not a new single-component name (not modelled)") st else
+        if negb (writable_name st name) then EStk (StExternal "aopenout: a name outside the working directory, or a file already written or still open (not modelled)") st else
         let x0 := st_io st in
         let h := io_next_handle x0 in
         let st1 := set_io st (io_set_files x0 ((h, name) :: io_files x0) (h + 1)) in
@@ -1344,7 +1654,7 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
   else if x =? X_wopenin then
     match args with [a] => wopenin st a | _ => EStk (StType "wopenin arity") st end
   else if x =? X_wopenout then
-    match args with [a] => wopenout st a | _ => EStk (StType "wopenout arity") st end
+    match args with [a] => open_output "wopenout" st a | _ => EStk (StType "wopenout arity") st end
   (* texmfmp.h wclose(f) = gzclose(f): a read stream is dropped; a written one keeps its
      bytes; gzclose(NULL) is an error return, no effect *)
   else if x =? X_wclose then
@@ -1462,7 +1772,7 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
                      let cnt := signed_of 32 (be_value b1 0) in
                      let st1 := set_io st (io_set_in (st_io st) (set_in h r1 (io_in (st_io st)))) in
                      if cnt =? 0 then ok st1
-                     else if (cnt <? 0) || negb (cstate st CS_tounicode_tree =? 0) || (Z.shiftl 1 20 <? cnt)
+                     else if (cnt <? 0) || negb (cstate st CS_tounicode_tree =? 0) || negb (cstate st CS_tounicode_defs =? 0) || (Z.shiftl 1 20 <? cnt)
                      then EStk (StExternal "undumptounicode: a negative count, a second tree, or more than 2^20 records (not modelled)") st
                      else
                      match parse_tounicode (Z.to_nat cnt) r1 None [] with
@@ -1483,9 +1793,10 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
     | None => EStk (StType "undumptounicode fmtfile") st
     end
   (* tounicode.c dumptounicode: NULL tree: count 0; else avl_count and each record in order
-     (the undumped records, kept in that order, see parse_tounicode; no external that adds
-     to the tree is modelled) *)
+     (the undumped records, kept in that order, see parse_tounicode; after a deftounicode,
+     whose entry is not kept: Stuck) *)
   else if x =? X_dumptounicode then
+    if negb (cstate st CS_tounicode_defs =? 0) then EStk (StExternal "dumptounicode after deftounicode (not modelled)") st else
     match gfile st G_fmtfile with
     | Some h =>
       let b := cstate st CS_tounicode_tree in
@@ -1648,31 +1959,23 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
              end
     | _ => EStk (StType "printcstring arity") st
     end
-  (* texmfmp.c getfilesize (s): find_input_file (s): makecfilename (s) (makecstring: the
-     string's bytes, check_buf (l + 1, 1 MB) else pdftex_fail; then every double quote removed); no
-     -output-directory; kpse_in_name_ok (true); kpse_find_tex = kpse_find_file (name,
-     kpse_tex_format, true). Not found: nothing. Found: recorder off; stat: st_size, the
-     length of the file's bytes in the snapshot (a file this run wrote, or one whose bytes the
-     snapshot does not hold: Stuck), printed "%lu" and appended to the pool (pool_append) *)
+  (* texmfmp.c getfilesize (s): find_input_file (s). Not found: nothing. Found: recorder off;
+     stat: st_size, the length of the file's bytes in the snapshot (a file this run wrote, or
+     one whose bytes the snapshot does not hold: Stuck), printed "%lu" and appended to the
+     pool (pool_append) *)
   else if x =? X_getfilesize then
     match args with
     | [a] => match xint st a with
              | Some s =>
-               match tex_string st s with
-               | None => EStk (StType "getfilesize: string") st
-               | Some name0 =>
-                 if (1048576 <? Z.of_nat (List.length name0) + 1) then EStk (StExternal "makecstring: pdftex_fail on a string over 1 MB") st else
-                 let name := filter (fun c => negb (c =? 34)) name0 in
-                 match st_find_file st name kpse_tex_format true with
-                 | Err e => EStk e st
-                 | Ok (st1, None) => ok st1
-                 | Ok (st1, Some fname) =>
-                   match fs_stat (kenv_of st1) true fname with
-                   | KOk (SFile (Some c) false) => pool_append st1 (dec_digits 30 (Z.of_nat (List.length c)) [])
-                   | KOk (SFile _ _) => EStk (StExternal "getfilesize: st_size of a file this run wrote or whose bytes the snapshot does not hold") st1
-                   | KOk _ => ok st1
-                   | KStk m => EStk (StExternal m) st1
-                   end
+               match find_input_file st s with
+               | Err e => EStk e st
+               | Ok (st1, None) => ok st1
+               | Ok (st1, Some fname) =>
+                 match fs_stat (kenv_of st1) true fname with
+                 | KOk (SFile (Some c) false) => pool_append st1 (dec_digits 30 (Z.of_nat (List.length c)) [])
+                 | KOk (SFile _ _) => EStk (StExternal "getfilesize: st_size of a file this run wrote or whose bytes the snapshot does not hold") st1
+                 | KOk _ => ok st1
+                 | KStk m => EStk (StExternal m) st1
                  end
                end
              | None => EStk (StType "getfilesize argument") st
@@ -1712,5 +2015,178 @@ Definition ext (callp : Z -> list cell -> state -> eres) (x : Z) (args : list xa
                                       else EStk (StExternal "strcmp of different strings (its value is glibc's)") st
                 | _, _ => EStk (StType "strcmp arguments") st end
     | _ => EStk (StType "strcmp arity") st
+    end
+  (* ---- before the first page (the definitions above `ext`) ---- *)
+  (* the output file (hyperref opens it at \begin{document}); what is written to it later goes
+     through writepdf, writezip and writedvi, which are Stuck *)
+  else if x =? X_bopenout then
+    match args with [a] => open_output "bopenout" st a | _ => EStk (StType "bopenout arity") st end
+  else if x =? X_getlpcode then font_code st G_pdffontlpbase 0 args
+  else if x =? X_getrpcode then font_code st G_pdffontrpbase 0 args
+  else if x =? X_getefcode then font_code st G_pdffontefbase 1000 args
+  else if x =? X_getknbscode then font_code st G_pdffontknbsbase 0 args
+  else if x =? X_getstbscode then font_code st G_pdffontstbsbase 0 args
+  else if x =? X_getshbscode then font_code st G_pdffontshbsbase 0 args
+  else if x =? X_getknbccode then font_code st G_pdffontknbcbase 0 args
+  else if x =? X_getknaccode then font_code st G_pdffontknacbase 0 args
+  else if x =? X_extxnoverd then
+    match args with
+    | [a; b; c] => match xint st a, xint st b, xint st c with
+                   | Some x0, Some n, Some d => match ext_xn_over_d x0 n d with Ok z => EOk (VI TI32 z) st | Err e => EStk e st end
+                   | _, _, _ => EStk (StType "extxnoverd arguments") st
+                   end
+    | _ => EStk (StType "extxnoverd arity") st
+    end
+  else if x =? X_round then
+    match args with
+    | [a] => match xfloat st a with
+             | Some r => match zround r with Ok z => EOk (VI TI32 z) st | Err e => EStk e st end
+             | None => EStk (StType "round argument") st
+             end
+    | _ => EStk (StType "round arity") st
+    end
+  (* cpascal.h fabs(x) ((x) >= 0.0 ? (x) : -(x)); its one call passes a variable *)
+  else if x =? X_fabs then
+    match args with
+    | [a] => match xfloat st a with
+             | Some r => EOk (VF (if PrimFloat.leb 0%float r then r else PrimFloat.opp r)) st
+             | None => EStk (StType "fabs argument") st
+             end
+    | _ => EStk (StType "fabs arity") st
+    end
+  (* utils.c colorstackused: init_colorstacks (); return colstacks_used *)
+  else if x =? X_colorstackused then
+    let st1 := init_colorstacks st in EOk (VI TI32 (cstate st1 CS_colstacks_used)) st1
+  (* utils.c newcolorstack (s, literal_mode, page_start): init_colorstacks (); -1 if there are
+     MAX_COLORSTACKS; else the next number (makecstring (s), at most 1 MB, is kept in C only) *)
+  else if x =? X_newcolorstack then
+    match args with
+    | [a; _; _] =>
+      match xint st a with
+      | Some s =>
+        let st1 := init_colorstacks st in
+        let n := cstate st1 CS_colstacks_used in
+        if n =? MAX_COLORSTACKS then EOk (VI TI32 (-1)) st1 else
+        match tex_string st1 s with
+        | Some bs => if 1048576 <? Z.of_nat (List.length bs) + 1 then EStk (StExternal "makecstring: pdftex_fail on a string over 1 MB") st
+                     else EOk (VI TI32 n) (set_cstate st1 CS_colstacks_used (n + 1))
+        | None => EStk (StType "newcolorstack: string") st
+        end
+      | None => EStk (StType "newcolorstack argument") st
+      end
+    | _ => EStk (StType "newcolorstack arity") st
+    end
+  else if x =? X_escapestring then pool_rewrite st args (fun ps bs pp => esc_loop 4 enc_string ps bs pp [] false)
+  else if x =? X_escapename then pool_rewrite st args (fun ps bs pp => esc_loop 3 enc_name ps bs pp [] false)
+  else if x =? X_escapehex then pool_rewrite st args (fun ps bs pp => esc_loop 2 enc_hex ps bs pp [] false)
+  else if x =? X_unescapehex then pool_rewrite st args (fun ps bs pp => unhex_loop ps bs pp [] None)
+  (* texmfmp.c getmd5sum (s, file): file: find_input_file (s); not found, or fopen fails:
+     nothing; else the MD5 of the file's bytes (the same limits as getfilesize); not file: of
+     the string's bytes *)
+  else if x =? X_getmd5sum then
+    match args with
+    | [a; b] =>
+      match xint st a, xint st b with
+      | Some s, Some file =>
+        if file =? 0 then
+          match tex_string st s with Some bs => put_md5 st bs | None => EStk (StType "getmd5sum: string") st end
+        else
+          match find_input_file st s with
+          | Err e => EStk e st
+          | Ok (st1, None) => ok st1
+          | Ok (st1, Some fname) =>
+            match fs_stat (kenv_of st1) true fname with
+            | KOk (SFile (Some c) false) => put_md5 st1 c
+            | KOk (SFile _ _) => EStk (StExternal "getmd5sum: a file this run wrote or whose bytes the snapshot does not hold") st1
+            | KOk _ => ok st1
+            | KStk m => EStk (StExternal m) st1
+            end
+          end
+      | _, _ => EStk (StType "getmd5sum arguments") st
+      end
+    | _ => EStk (StType "getmd5sum arity") st
+    end
+  (* utils.c matchstrings (s, t, subcount, icase): poolptr + 10 >= poolsize: poolptr = poolsize;
+     else regcomp (s, REG_EXTENDED), regexec (t): '1' or '0' appended. The answer is CLib's
+     (`matches`), for the patterns re_parse accepts, printable ASCII text, no icase; where the
+     match lies is kept in C for getmatch, which is Stuck. subcount only sizes that record *)
+  else if x =? X_matchstrings then
+    match args with
+    | [a; b; c; d] =>
+      match xint st a, xint st b, xint st c, xint st d, gint st G_poolptr, gint st G_poolsize with
+      | Some s, Some t, Some sub, Some icase, Some pp, Some ps =>
+        if ps <=? pp + 10 then match gput st G_poolptr (KInt ps) with Some st1 => ok st1 | None => EStk (StBounds "poolptr") st end else
+        if negb (icase =? 0) || (1000 <? sub) then EStk (StExternal "matchstrings: icase, or a subcount over 1000 (not modelled)") st else
+        match tex_string st s, tex_string st t with
+        | Some pat, Some txt =>
+          (* regexec's recursion on a pattern nested 16,384 deep overflows an 8 MB stack *)
+          if (1000 <? Z.of_nat (List.length pat)) || (100000 <? Z.of_nat (List.length txt))
+             || negb (forallb (fun ch => (32 <=? ch) && (ch <=? 126)) txt)
+          then EStk (StExternal "matchstrings: a long string or a byte that is not printable ASCII (not modelled)") st else
+          match re_parse pat with
+          | None => EStk (StExternal "matchstrings: a pattern outside the modelled class") st
+          | Some r => pool_append st [if matches r txt then 49 else 48]
+          end
+        | _, _ => EStk (StType "matchstrings: strings") st
+        end
+      | _, _, _, _, _, _ => EStk (StType "matchstrings arguments") st
+      end
+    | _ => EStk (StType "matchstrings arity") st
+    end
+  (* avlstuff.c avlputobj (objptr, t): avl_probe (PdfObjTree[t], {objtab[objptr].int0, objptr}) *)
+  else if x =? X_avlputobj then
+    match args with
+    | [a; b] =>
+      match xint st a, xint st b, gptr st G_objtab with
+      | Some obj, Some t, Some (ob, oo) =>
+        if (t <? 0) || (10 <? t) then EStk (StBounds "avlputobj: PdfObjTree") st else
+        match nget st ob (oo + 5 * obj) with                  (* objentry: 5 cells, int0 first *)
+        | None => EStk (StBounds "avlputobj: objtab") st
+        | Some key =>
+          let root := cstate st (CS_objtree + t) in
+          match avl_probe 40 root key obj st with
+          | None => EStk (StType "avlputobj: a string that is not there, or no block left") st
+          | Some (st1, root', _) => ok (if root' =? root then st1 else set_cstate st1 (CS_objtree + t) root')
+          end
+        end
+      | _, _, _ => EStk (StType "avlputobj arguments") st
+      end
+    | _ => EStk (StType "avlputobj arity") st
+    end
+  (* avlstuff.c avlfindobj (t, i, byname): the key is -i if byname > 0, else i; 0 if there is no
+     tree or no such entry *)
+  else if x =? X_avlfindobj then
+    match args with
+    | [a; b; c] =>
+      match xint st a, xint st b, xint st c with
+      | Some t, Some i, Some byname =>
+        if (t <? 0) || (10 <? t) then EStk (StBounds "avlfindobj: PdfObjTree") st else
+        if i =? -2147483648 then EStk StOverflow st else                        (* -i in C *)
+        match avl_find 40 (cstate st (CS_objtree + t)) (if 0 <? byname then - i else i) st with
+        | Some o => EOk (VI TI32 o) st
+        | None => EStk (StType "avlfindobj: a string that is not there") st
+        end
+      | _, _, _ => EStk (StType "avlfindobj arguments") st
+      end
+    | _ => EStk (StType "avlfindobj arity") st
+    end
+  else if x =? X_deftounicode then
+    match args with
+    | [a; b] =>
+      match xint st a, xint st b with
+      | Some g, Some u =>
+        match tex_string st g, tex_string st u with
+        | Some glyph, Some unistr =>
+          (* both are copied into 256-byte buffers; a NUL would end the C strings early *)
+          if (255 <? Z.of_nat (List.length glyph)) || (255 <? Z.of_nat (List.length unistr))
+             || existsb (Z.eqb 0) glyph || existsb (Z.eqb 0) unistr
+          then EStk (StExternal "deftounicode: a string over 255 bytes or with a NUL (not modelled)") st
+          else if tounicode_ok glyph unistr then ok (if cstate st CS_tounicode_defs =? 0 then set_cstate st CS_tounicode_defs 1 else st)
+          else EStk (StExternal "deftounicode: pdftex_warn on a bad name or value (not modelled)") st
+        | _, _ => EStk (StType "deftounicode: strings") st
+        end
+      | _, _ => EStk (StType "deftounicode arguments") st
+      end
+    | _ => EStk (StType "deftounicode arity") st
     end
   else stuck_ext x st.

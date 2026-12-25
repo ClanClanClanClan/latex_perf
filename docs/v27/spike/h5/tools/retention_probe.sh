@@ -31,7 +31,7 @@ MIN=3   # probes required in each of the load and the dump
 T=${0:a:h}; SPIKE=$T/../..
 export PATH=$HOME/.opam/l0-testing/bin:$PATH
 eval $(opam env --switch=l0-testing 2>/dev/null)
-rm -rf $out; mkdir -p $out/ml $out/run
+[ -e $out ] && { echo "$out exists: use a new folder"; exit 1; }; mkdir -p $out/ml $out/run
 verdict() { print -r -- "$1"; print -r -- "$1" > $out/VERDICT; exit $2 }
 # both halves always run, so that a failing tree shows each half's own verdict
 python3 $T/b2static.py $ml > $out/b2static.txt 2>&1; srv=$?

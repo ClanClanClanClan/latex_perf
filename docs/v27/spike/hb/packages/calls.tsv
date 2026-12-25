@@ -1,0 +1,25 @@
+function	articles	which
+avlputobj	28	hyp tikz many p-tcolorbox p-pgfplots p-todonotes p-tikz-cd p-doi p-orcidlink p-hyperref-opts c-mnras c-acmart-sigconf c-beamer x-math1 x-ml1 x-phys1 x-ieee1 x-ams1 x-acl1 x-cvpr1 x-astro1 x-elsa1 x-tcb1 x-hyp2 x-hyp3 x-hyp4 x-pdfx x-cmap
+colorstackused	28	gfx tikz many p-color p-tcolorbox p-pgfplots p-siunitx p-todonotes p-mdframed p-pdfpages p-tikz-cd p-colortbl p-orcidlink p-pstricks p-newtxtext p-hyperref-opts c-mnras c-acmart-sigconf c-beamer x-math1 x-ml1 x-phys1 x-ieee1 x-ams1 x-cvpr1 x-astro1 x-tcb1 x-pdfcol
+avlfindobj	21	hyp many p-doi p-orcidlink p-hyperref-opts c-mnras c-acmart-sigconf c-beamer x-math1 x-ml1 x-phys1 x-ieee1 x-ams1 x-acl1 x-cvpr1 x-astro1 x-elsa1 x-hyp2 x-hyp3 x-hyp4 x-pdfx
+escapestring	21	hyp many p-doi p-orcidlink p-hyperref-opts c-mnras c-acmart-sigconf c-beamer x-math1 x-ml1 x-phys1 x-ieee1 x-ams1 x-acl1 x-cvpr1 x-astro1 x-elsa1 x-hyp2 x-hyp3 x-hyp4 x-pdfx
+getmd5sum	19	hyp many p-doi p-orcidlink p-hyperref-opts c-mnras c-acmart-sigconf c-beamer x-math1 x-ml1 x-phys1 x-ieee1 x-ams1 x-acl1 x-cvpr1 x-astro1 x-elsa1 x-hyp3 x-pdfx
+deftounicode	5	p-newtxmath p-glyphtounicode c-acmart-sigconf x-cvpr1 x-astro1
+escapehex	5	c-acmart-sigconf x-hyp2 x-hyp3 x-hyp4 x-pdfx
+matchstrings	5	p-microtype c-acmart-sigconf c-beamer x-ml1 x-acl1
+extxnoverd	4	p-microtype c-acmart-sigconf x-ml1 x-acl1
+unescapehex	4	c-acmart-sigconf x-hyp3 x-hyp4 x-pdfx
+writestreamlength	4	c-acmart-sigconf x-hyp3 x-hyp4 x-cmap
+newcolorstack	3	x-tcb1 x-transp x-pdfcol
+writezip	3	c-acmart-sigconf x-hyp3 x-cmap
+escapename	1	c-beamer
+getfilemoddate	1	x-hyp3
+imagecolordepth	1	c-beamer
+imageheight	1	c-beamer
+imagepages	1	c-beamer
+imagerotate	1	c-beamer
+imagewidth	1	c-beamer
+imagexres	1	c-beamer
+imageyres	1	c-beamer
+ispdfimage	1	c-beamer
+readimage	1	c-beamer

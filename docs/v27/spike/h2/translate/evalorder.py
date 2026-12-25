@@ -11,7 +11,8 @@ Regions: ('g', gid) a global's own cells; ('h', gid) the heap block(s) reached t
 the pointer global gid (mem and eqtb, which web2c copies into locals, count as zmem
 and zeqtb); ('l',) the current frame; ANY for an external whose effects are not
 declared here. A pair conflicts if W1 meets R2 u W2 or W2 meets R1 (ANY meets every
-non-empty set). `check(L, procs)` returns (conflicts, pairs checked)."""
+non-empty set). `check(L, procs)` returns (conflicts, pairs checked, the statements to emit
+with a test or an undefined global, the pairs `refine` settled)."""
 ANY = ("ANY",)
 
 # Externals. An external the boundary model (Boundary.v) does not model makes the run
@@ -84,6 +85,24 @@ EXT_EFFECTS = {
     "removepdffile": (("outputfilename", "fixedpdfdraftmode"), (), (), (), ()),
     "synctexabort": ((), (), (), (), ()),
     "getfilesize": (("strstart", "strpool", "poolptr", "poolsize"), ("poolptr",), ("strstart", "strpool"), ("strpool",), ()),
+    # before the first page: the macros getlpcode ... read one base array and pdfmem; the escape
+    # functions, getmd5sum and matchstrings read the pool and append to it; the object trees
+    # (avlstuff.c) and the colour stacks are C-internal state, avlputobj reads objtab
+    **{n: ((b, "pdfmem"), (), (b, "pdfmem"), (), ()) for n, b in (
+        ("getlpcode", "pdffontlpbase"), ("getrpcode", "pdffontrpbase"), ("getefcode", "pdffontefbase"),
+        ("getknbscode", "pdffontknbsbase"), ("getstbscode", "pdffontstbsbase"), ("getshbscode", "pdffontshbsbase"),
+        ("getknbccode", "pdffontknbcbase"), ("getknaccode", "pdffontknacbase"))},
+    "extxnoverd": ((), (), (), (), ()), "round": ((), (), (), (), ()), "fabs": ((), (), (), (), ()),
+    "colorstackused": ((), (), (), (), ()),
+    "newcolorstack": (("strstart", "strpool"), (), ("strstart", "strpool"), (), ()),
+    **{n: (("strpool", "poolptr", "poolsize"), ("poolptr",), ("strpool",), ("strpool",), ())
+       for n in ("escapestring", "escapename", "escapehex", "unescapehex")},
+    **{n: (("strstart", "strpool", "poolptr", "poolsize"), ("poolptr",), ("strstart", "strpool"), ("strpool",), ())
+       for n in ("getmd5sum", "matchstrings")},
+    "avlputobj": (("objtab", "strstart", "strpool"), (), ("objtab", "strstart", "strpool"), (), ()),
+    "avlfindobj": (("strstart", "strpool"), (), ("strstart", "strpool"), (), ()),
+    "bopenout": (("nameoffile",), (), ("nameoffile",), (), ()),
+    "deftounicode": (("strstart", "strpool"), (), ("strstart", "strpool"), (), ()),
 }
 
 
@@ -91,11 +110,15 @@ EXT_EFFECTS = {
 # (spike H.3; before, every modelled external counted as writing the I/O state, which made
 # `write(stdout, ..., stringcast(nameoffile+1))` an unsequenced conflict)
 PURE_EXTS = {"stdout", "stderr", "stdin", "stringcast", "ucharcast", "ISDIRSEP", "strcmp", "strlen",
-             "kpseinnameok", "kpsetexformat", "pdfassert"}
+             "kpseinnameok", "kpsetexformat", "pdfassert", "getlpcode", "getrpcode", "getefcode", "getknbscode",
+             "getstbscode", "getshbscode", "getknbccode", "getknaccode", "extxnoverd", "round", "fabs"}
 # Externals that are C functions (or macros) reading their arguments' values only: a variable
 # argument is read, not written (undumpimagemeta(integer, integer, integer) is a function)
 VALUE_ARG_EXTS = {"undumpimagemeta", "strcmp", "strlen", "stringcast", "ucharcast", "ISDIRSEP", "dumpint",
-                  "kpseinnameok", "kpseoutnameok", "texmfyesno", "getc", "feof", "eof", "pdfassert", "printcstring"}
+                  "kpseinnameok", "kpseoutnameok", "texmfyesno", "getc", "feof", "eof", "pdfassert", "printcstring",
+                  "getlpcode", "getrpcode", "getefcode", "getknbscode", "getstbscode", "getshbscode", "getknbccode",
+                  "getknaccode", "extxnoverd", "round", "fabs", "colorstackused", "newcolorstack", "escapestring", "escapename",
+                  "escapehex", "unescapehex", "getmd5sum", "matchstrings", "avlputobj", "avlfindobj", "deftounicode"}
 
 
 # Procedures that never return (boundary step, H-boundary-report.md): the four the source
@@ -438,17 +461,160 @@ class Effects:
                 self.stmt_eff(s[3], r, w)
 
 
+class Refined(Effects):
+    """The effects of one unsequenced part, computed again more precisely where `check` finds a
+    conflict (character protrusion and font expansion need it). Differences from
+    Effects:
+    - a call is analysed in its own context: a value parameter that the callee never assigns and
+      whose argument is a constant has that value there, and `if` takes the known branch only;
+    - `genv` gives the value some globals are assumed to have (the caller must test it at run
+      time);
+    - a statement that follows a goto or a return in a sequence, with no label in it, is not run;
+    - for every scalar global that is written, the constants it is given (None: anything else);
+    - ("exit",) is written where the run may end.
+    Every shortcut falls back on the summaries of Effects, which contain these effects."""
+
+    EXIT = ("exit",)
+
+    def __init__(self, E, ex, genv):
+        self.L, self.procs, self.summ = E.L, E.procs, E.summ
+        self.mem_loc, self.param_offsets, self.nr = E.mem_loc, E.param_offsets, None
+        self.ex, self.genv = ex, genv
+        self.env, self.cw, self.memo, self.active = {}, {}, {}, set()
+
+    def part(self, f, cur):
+        self.cur, self.env, self.cw = cur, {}, {}
+        r, w = set(), set()
+        f(self, r, w)
+        return r, w, self.cw
+
+    def fold(self, e):
+        k = e[0]
+        if k == "int":
+            return e[2]
+        if k == "load" and e[2][0] == "loc":
+            return self.env.get(e[2][1])
+        if k == "load" and e[2][0] == "glob":
+            return self.genv.get(e[2][1])
+        if k == "not":
+            v = self.fold(e[1])
+            return None if v is None else int(v == 0)
+        if k == "cmp" and e[2] in ("i32", "i64"):
+            a, b = self.fold(e[3]), self.fold(e[4])
+            if a is None or b is None:
+                return None
+            return int({"=": a == b, "<>": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[e[1]])
+        return None
+
+    def note(self, regions, c=None):
+        for x in regions:
+            if x[0] == "g":
+                old = self.cw.get(x, set())
+                self.cw[x] = None if c is None or old is None else old | {c}
+
+    @staticmethod
+    def assigned(body):
+        """offsets of the frame cells the body may assign (or whose address it passes on)"""
+        out = set()
+        for n in _nodes(body):
+            if n[0] in ("asg", "copy", "incr", "for", "ref", "lv", "addr") and len(n) > 1:
+                l = n[1]
+                while isinstance(l, tuple) and l[0] in ("fld", "sl", "idx"):
+                    l = l[1]
+                if isinstance(l, tuple) and l[0] == "loc":
+                    out.add(l[1])
+        return out
+
+    def call_eff(self, pid, args, r, w):
+        p = self.procs[pid]
+        fixed = self.assigned(p["body"])
+        consts = {}
+        for (_, kind, _), off, a in zip(p["params"], self.param_offsets[pid], args):
+            if kind == "val" and a[0] == "val" and off not in fixed:
+                v = self.fold(a[2])
+                if v is not None and 0 <= v <= 127:       # the same value in every integer type
+                    consts[off] = v
+        key = (pid, tuple(sorted(consts.items())))
+        if key not in self.memo and key not in self.active:
+            saved = self.cur, self.env, self.cw
+            self.cur, self.env, self.cw = pid, consts, {}
+            self.active.add(key)
+            sr, sw = set(), set()
+            self.stmt_eff(p["body"], sr, sw)
+            self.active.discard(key)
+            self.memo[key] = ({x for x in sr if x[0] != "l"}, {x for x in sw if x[0] != "l"}, self.cw)
+            self.cur, self.env, self.cw = saved
+        if key in self.memo:
+            sr, sw, scw = self.memo[key]
+            for x, cs in scw.items():
+                for c in ([None] if cs is None else cs):
+                    self.note([x], c)
+        else:                                             # recursion: the whole summary
+            sr, sw = self.summ[pid]
+            sw = sw | ({self.EXIT} if pid in self.ex else set())
+            self.note(sw)
+        amap = {off: self.lregion(a[1]) for off, a in zip(self.param_offsets[pid], args) if a[0] == "ref"}
+        r |= {amap.get(x[1], ANY) if x[0] == "p" else x for x in sr}
+        aw = {amap.get(x[1], ANY) if x[0] == "p" else x for x in sw}
+        self.note([amap[x[1]] for x in sw if x[0] == "p" and x[1] in amap])
+        for a in args:
+            self.arg_eff(a, r, aw)
+            if a[0] == "ref":
+                self.note([self.lregion(a[1])])
+        w |= aw
+
+    def ext_eff(self, name, args, r, w):
+        w2 = set()
+        Effects.ext_eff(self, name, args, r, w2)
+        self.note(w2)
+        eff = EXT_EFFECTS.get(name)
+        if name == "uexit" or (eff and any(self.L.procs[c]["id"] in self.ex for c in eff[4])):
+            w2.add(self.EXIT)
+        w |= w2
+
+    def stmt_eff(self, s, r, w):
+        """as Effects.stmt_eff; returns whether control never reaches the statement after s"""
+        k = s[0]
+        if k in ("goto", "return"):
+            return True
+        if k == "seq":
+            dead = False
+            for x in s[1]:
+                if dead and any(n[0] == "label" for n in _nodes(x)):
+                    dead = False
+                if not dead:
+                    dead = self.stmt_eff(x, r, w)
+            return dead
+        if k == "if":
+            self.expr_eff(s[1], r, w)
+            c = self.fold(s[1])
+            # a branch the constant cuts off can still be entered by a goto, if it holds a label
+            if c is not None and not any(n[0] == "label" for n in _nodes(s[3] if c else s[2])):
+                return self.stmt_eff(s[2] if c else s[3], r, w)
+            a = self.stmt_eff(s[2], r, w)
+            b = self.stmt_eff(s[3], r, w)
+            return a and b
+        if k in ("asg", "copy", "incr", "for"):
+            self.note([self.lregion(s[1])], self.fold(s[3]) if k == "asg" and s[1][0] == "glob" else None)
+        Effects.stmt_eff(self, s, r, w)
+        return False
+
+
 def meets(a, b):
     """ANY is every region an external can reach: every global, heap block and the I/O
     state, but not the current frame (an external reaches a local only through an
-    argument, which xarg_eff records)."""
+    argument, which xarg_eff records). A var parameter ("p", k) may stand for any global, any
+    heap cell or another var parameter."""
     if not a or not b:
         return False
     if ANY in a:
         return any(x[0] != "l" for x in b)
     if ANY in b:
         return any(x[0] != "l" for x in a)
-    return bool(a & b)
+    if a & b:
+        return True
+    pa, pb = any(x[0] == "p" for x in a), any(x[0] == "p" for x in b)
+    return pa and any(x[0] != "l" for x in b) or pb and any(x[0] != "l" for x in a)
 
 
 def conflict(e1, e2):
@@ -478,6 +644,59 @@ def check(L, procs):
     EX = exiting_procs(L, procs)
     conflicts, pairs = [], [0]
     exit_stuck = [0]
+    fixes, resolved, stmt_now = {}, [], [None]
+    mltex = L.globals["mltexenabledp"][0]
+
+    def refine(a, b, where, kind):
+        """Two unsequenced parts that rules (a) and (b) leave in conflict. With their effects
+        computed again (Refined), the order does not matter if neither part reads what the other
+        writes, the first does not end the run before a part not shown clean (C-165), and every
+        region both write is
+        (c) a scalar global to which every write in both gives one and the same constant, or
+        (d) a scalar global that nothing in the enclosing assignment reads: its value afterwards
+            is the first part's or the second's. The emitted code then makes it undefined, so
+            that reading it before the next write is Stuck.
+        (e) If that holds only while the global mltexenabledp is false, the emitted code tests it
+            and is Stuck where it is true. The assignment must not write it.
+        """
+        s = stmt_now[0]
+        for guard in (None, mltex):
+            R = Refined(E, EX, {} if guard is None else {guard: 0})
+            r1, w1, c1 = R.part(a[3], E.cur)
+            r2, w2, c2 = R.part(b[3], E.cur)
+            exits = R.EXIT in w1 or R.EXIT in w2
+            if R.EXIT in w1 and not b[2][1]:
+                continue
+            w1, w2 = w1 - {R.EXIT}, w2 - {R.EXIT}
+            if ANY in w1 or ANY in w2 or meets(w1, r2) or meets(w2, r1):
+                continue
+            if any(x[0] == "p" for x in w1 | w2) and meets(w1, w2):
+                continue               # a var parameter may be one of the globals both write
+            undef, ok = set(), True
+            for x in w1 & w2:
+                scalar = x[0] == "g" and L.globals[E.gname[x[1]]][1].size == 1
+                one = c1.get(x) is not None and c2.get(x) is not None and len(c1[x] | c2[x]) == 1
+                if scalar and not one:
+                    undef.add(x)
+                ok = ok and scalar
+            if not ok:
+                continue
+            if undef or guard is not None:
+                if s is None or s[0] != "asg":
+                    continue
+                rs, ws, _ = R.part(lambda X, r, w: X.stmt_eff(s, r, w), E.cur)
+                if exits and undef or ANY in rs or ANY in ws or undef & rs or E.lregion(s[1]) in undef:
+                    continue
+                if guard is not None and ("g", guard) in ws:
+                    continue
+                fx = fixes.setdefault(id(s), {"proc": E.cur, "undef": set(), "guard": None})
+                fx["undef"] |= {x[1] for x in undef}
+                fx["guard"] = fx["guard"] if guard is None else guard
+            resolved.append([where, kind, ("undefined after it: " + ", ".join(sorted(E.gname[x[1]] for x in undef)))
+                             if undef else "no common write" if not (w1 & w2) else "one constant",
+                             "" if guard is None else "if mltexenabledp is false"])
+            return True
+        return False
 
     def both(f, part, clean):
         out = []
@@ -485,7 +704,7 @@ def check(L, procs):
             r, w = set(), set()
             f(X, r, w)
             out.append((r, w))
-        return (out[0], out[1], (may_exit(part, EX, L), clean))
+        return (out[0], out[1], (may_exit(part, EX, L), clean), f)
 
     def eff_e(e):
         return both(lambda X, r, w: X.expr_eff(e, r, w), e, clean_e(e))
@@ -504,6 +723,8 @@ def check(L, procs):
             for j in range(i + 1, len(effs)):
                 pairs[0] += 1
                 if conflict2(effs[i][:2], effs[j][:2]):
+                    if refine(effs[i], effs[j], where, kind):
+                        continue
                     conflicts.append((where, kind, node, effs[i][0], effs[j][0]))
                     return
                 # C-165: PS evaluates part i first. If i may end the run (an exit) and part j is
@@ -551,6 +772,7 @@ def check(L, procs):
 
     def vs(s, where):
         k = s[0]
+        stmt_now[0] = s                       # the statement the expressions below belong to
         if k == "asg":
             group("assign", [eff_l(s[1]), eff_e(s[3])], where, s)
             vl(s[1], where)
@@ -572,6 +794,7 @@ def check(L, procs):
             vs(s[2], where)
         elif k == "repeat":
             vs(s[1], where)
+            stmt_now[0] = s
             ve(s[2], where)
         elif k == "for":
             ve(s[4], where)
@@ -588,4 +811,4 @@ def check(L, procs):
     for p in procs:
         E.cur = ER.cur = p["id"]
         vs(p["body"], p["name"])
-    return conflicts, pairs[0]
+    return conflicts, pairs[0], fixes, resolved

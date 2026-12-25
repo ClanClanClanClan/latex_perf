@@ -1,0 +1,8 @@
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6 \catcode`\%=14 \scrollmode\tracingonline1 
+\openin3=old.txt \read3 to\x \message{read [\meaning\x]}
+\openin4=other.txt \read4 to\x
+\immediate\openout6=third.txt \immediate\write6{third}
+\immediate\openout5=old.txt
+\immediate\write5{new}
+\read3 to\x \message{read [\meaning\x]}
+\end

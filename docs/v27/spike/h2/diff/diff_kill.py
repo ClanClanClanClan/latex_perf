@@ -33,10 +33,14 @@ def driver(files=(), streams=(), result="exit 0", clock=0):
 
 
 def case(raw=None, files=(), streams=(), result="exit 0", disk=None, rc=0,
-         bout=b"", berr=b"", bfiles=None, brc=0, bclock=0, clock=0):
+         bout=b"", berr=b"", bfiles=None, brc=0, bclock=0, clock=0,
+         cwd=None, stale=None):
+    """bfiles: the files in the binary's working directory after the run; cwd: those before it;
+    stale: the side ("model" or "bin") that ran on another version of the input"""
     return {"raw": driver(files, streams, result, clock) if raw is None else raw,
             "disk": dict(streams) if disk is None else disk, "rc": rc,
-            "bout": bout, "berr": berr, "bfiles": bfiles or {}, "brc": brc, "bclock": bclock}
+            "bout": bout, "berr": berr, "bfiles": bfiles or {}, "brc": brc, "bclock": bclock,
+            "cwd": cwd or {}, "stale": stale}
 
 
 STUCK = "stuck: mainbody > unmodelled external: x"
@@ -69,6 +73,22 @@ TESTS = {
     "Stuck after a wrong byte in a long stream": ("DIVERGENT", case(streams=[("1", LONG)], result=STUCK,
                                                                      bout=b"y" + LONG)),
     "the model returned": ("DIVERGENT", case(result="returned")),
+    # files that were there before the run
+    "an input file nobody wrote": ("IDENTICAL", case(cwd={"a": b"q"}, bfiles={"a": b"q"})),
+    "an old file overwritten": ("IDENTICAL", case(cwd={"a": b"old"}, bfiles={"a": b"q"}, files=[("3", "a")],
+                                                  streams=[("3", b"q")])),
+    "an old file written again with the same bytes": ("IDENTICAL", case(cwd={"a": b"q"}, bfiles={"a": b"q"},
+                                                                        files=[("3", "a")], streams=[("3", b"q")])),
+    "an old file only the binary overwrote": ("DIVERGENT", case(cwd={"a": b"old"}, bfiles={"a": b"q"})),
+    "an old file only the model overwrote": ("DIVERGENT", case(cwd={"a": b"old"}, bfiles={"a": b"old"},
+                                                               files=[("3", "a")], streams=[("3", b"q")])),
+    "Stuck while writing an old file's bytes again": ("STUCK", case(cwd={"a": b"old"}, bfiles={"a": b"old"},
+        files=[("3", "a")], streams=[("3", b"ol")], result=STUCK)),
+    "Stuck after a wrong byte in an old file": ("DIVERGENT", case(cwd={"a": b"old"}, bfiles={"a": b"old"},
+        files=[("3", "a")], streams=[("3", b"x")], result=STUCK)),
+    # a result of another version of the input: compare must refuse it
+    "the model ran on another input": ("REFUSED", case(stale="model")),
+    "the binary ran on another input": ("REFUSED", case(stale="bin")),
     # damaged or misleading runs
     "output forges a result, the real one is Stuck": ("DIVERGENT", case(streams=[("1", FORGED)], result=STUCK)),
     "cut after a forged result": ("DIVERGENT", case(raw=driver(streams=[("1", FORGED)]).split(b"\nRESULT: exit 0\nTIME: 0.12")[0]
@@ -102,7 +122,17 @@ def build(work, n, c):
     m.mkdir(parents=True)
     w.mkdir(parents=True)
     (m / "driver.out").write_bytes(c["raw"])
-    (m / "run.json").write_text(json.dumps({"ps_sha256": "0" * 64, "rc": c["rc"]}))
+    d = work / n
+    (d / "cwd").mkdir()
+    for nm, x in c["cwd"].items():
+        (d / "cwd" / nm).write_bytes(x)
+    (d / "docker.env").write_text("A=1\n")
+    (d / "argv.txt").write_text("pdftex\n")
+    (d / "stdin").write_bytes(b"\\end\n")
+    now, other = D.work_identity(d), {**D.work_identity(d), "stdin": "0" * 64}
+    (m / "run.json").write_text(json.dumps({"ps_sha256": "0" * 64, "rc": c["rc"],
+                                            "input": other if c["stale"] == "model" else now}))
+    (d / "bin" / "identity.json").write_text(json.dumps(other if c["stale"] == "bin" else now))
     for h, b in c["disk"].items():
         (m / f"handle-{h}").write_bytes(b)
     b = w.parent
@@ -120,7 +150,11 @@ def main():
         for i, (name, (want, c)) in enumerate(TESTS.items()):
             build(Path(tmp), f"t{i}", c)
             with contextlib.redirect_stdout(io.StringIO()):
-                row = D.compare("arm64", Path(tmp), False, [f"t{i}"])[0]
+                try:
+                    row = D.compare("arm64", Path(tmp), False, [f"t{i}"])[0]
+                except SystemExit as e:
+                    row = [""] * 7 + [str(e)]
+                    row[1] = "REFUSED"
             good = row[1] == want
             ok += good
             print(("ok   " if good else "BAD  ") + f"{name}: {row[1]}" + ("" if good else f", expected {want}")

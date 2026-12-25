@@ -1,0 +1,655 @@
+197 hand-written articles. Each is the lines after its name, then this body:
+\begin{document}
+\emph{x}\textbf{x}$x+1$\cite{k}\ref{k}\label{k}
+\section{T}
+\begin{itemize}\item x\end{itemize}
+Text\footnote{x} here.
+
+\emph{x}\textbf{x}$x+1$\cite{k}\ref{k}\label{kk}
+\section{T}
+\begin{itemize}\item x\end{itemize}
+Text\footnote{x} here.
+
+\end{document}
+
+=== plain
+\documentclass{article}
+=== ams
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+=== gfx
+\documentclass{article}
+\usepackage{graphicx,xcolor}
+=== hyp
+\documentclass{article}
+\usepackage{hyperref}
+=== geo
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+=== enc
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+=== tikz
+\documentclass{article}
+\usepackage{tikz}
+=== many
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor,enumitem,natbib,booktabs,hyperref}
+=== p-color
+\documentclass{article}
+\usepackage{color}
+=== p-url
+\documentclass{article}
+\usepackage{url}
+=== p-bm
+\documentclass{article}
+\usepackage{bm}
+=== p-mathtools
+\documentclass{article}
+\usepackage{mathtools}
+=== p-mathrsfs
+\documentclass{article}
+\usepackage{mathrsfs}
+=== p-dsfont
+\documentclass{article}
+\usepackage{dsfont}
+=== p-bbm
+\documentclass{article}
+\usepackage{bbm}
+=== p-stmaryrd
+\documentclass{article}
+\usepackage{stmaryrd}
+=== p-lmodern
+\documentclass{article}
+\usepackage{lmodern}
+=== p-times
+\documentclass{article}
+\usepackage{times}
+=== p-mathptmx
+\documentclass{article}
+\usepackage{mathptmx}
+=== p-txfonts
+\documentclass{article}
+\usepackage{txfonts}
+=== p-pxfonts
+\documentclass{article}
+\usepackage{pxfonts}
+=== p-cite
+\documentclass{article}
+\usepackage{cite}
+=== p-natbib
+\documentclass{article}
+\usepackage{natbib}
+=== p-cleveref
+\documentclass{article}
+\usepackage{cleveref}
+=== p-algorithm
+\documentclass{article}
+\usepackage{algorithm}
+=== p-algorithmic
+\documentclass{article}
+\usepackage{algorithmic}
+=== p-algorithm2e
+\documentclass{article}
+\usepackage{algorithm2e}
+=== p-algpseudocode
+\documentclass{article}
+\usepackage{algpseudocode}
+=== p-listings
+\documentclass{article}
+\usepackage{listings}
+=== p-microtype
+\documentclass{article}
+\usepackage{microtype}
+=== p-subcaption
+\documentclass{article}
+\usepackage{subcaption}
+=== p-caption
+\documentclass{article}
+\usepackage{caption}
+=== p-subfigure
+\documentclass{article}
+\usepackage{subfigure}
+=== p-subfig
+\documentclass{article}
+\usepackage{subfig}
+=== p-float
+\documentclass{article}
+\usepackage{float}
+=== p-multirow
+\documentclass{article}
+\usepackage{multirow}
+=== p-longtable
+\documentclass{article}
+\usepackage{longtable}
+=== p-tabularx
+\documentclass{article}
+\usepackage{tabularx}
+=== p-booktabs
+\documentclass{article}
+\usepackage{booktabs}
+=== p-fancyhdr
+\documentclass{article}
+\usepackage{fancyhdr}
+=== p-titlesec
+\documentclass{article}
+\usepackage{titlesec}
+=== p-setspace
+\documentclass{article}
+\usepackage{setspace}
+=== p-xspace
+\documentclass{article}
+\usepackage{xspace}
+=== p-soul
+\documentclass{article}
+\usepackage{soul}
+=== p-ulem
+\documentclass{article}
+\usepackage{ulem}
+=== p-tcolorbox
+\documentclass{article}
+\usepackage{tcolorbox}
+=== p-pgfplots
+\documentclass{article}
+\usepackage{pgfplots}
+=== p-siunitx
+\documentclass{article}
+\usepackage{siunitx}
+=== p-physics
+\documentclass{article}
+\usepackage{physics}
+=== p-csquotes
+\documentclass{article}
+\usepackage{csquotes}
+=== p-authblk
+\documentclass{article}
+\usepackage{authblk}
+=== p-todonotes
+\documentclass{article}
+\usepackage{todonotes}
+=== p-enumitem
+\documentclass{article}
+\usepackage{enumitem}
+=== p-framed
+\documentclass{article}
+\usepackage{framed}
+=== p-mdframed
+\documentclass{article}
+\usepackage{mdframed}
+=== p-verbatim
+\documentclass{article}
+\usepackage{verbatim}
+=== p-comment
+\documentclass{article}
+\usepackage{comment}
+=== p-epsfig
+\documentclass{article}
+\usepackage{epsfig}
+=== p-epstopdf
+\documentclass{article}
+\usepackage{epstopdf}
+=== p-pdfpages
+\documentclass{article}
+\usepackage{pdfpages}
+=== p-appendix
+\documentclass{article}
+\usepackage{appendix}
+=== p-lineno
+\documentclass{article}
+\usepackage{lineno}
+=== p-parskip
+\documentclass{article}
+\usepackage{parskip}
+=== p-fullpage
+\documentclass{article}
+\usepackage{fullpage}
+=== p-makeidx
+\documentclass{article}
+\usepackage{makeidx}
+=== p-nicefrac
+\documentclass{article}
+\usepackage{nicefrac}
+=== p-units
+\documentclass{article}
+\usepackage{units}
+=== p-braket
+\documentclass{article}
+\usepackage{braket}
+=== p-slashed
+\documentclass{article}
+\usepackage{slashed}
+=== p-tensor
+\documentclass{article}
+\usepackage{tensor}
+=== p-cancel
+\documentclass{article}
+\usepackage{cancel}
+=== p-tikz-cd
+\documentclass{article}
+\usepackage{tikz-cd}
+=== p-xy
+\documentclass{article}
+\usepackage{xy}
+=== p-pifont
+\documentclass{article}
+\usepackage{pifont}
+=== p-wasysym
+\documentclass{article}
+\usepackage{wasysym}
+=== p-textcomp
+\documentclass{article}
+\usepackage{textcomp}
+=== p-upgreek
+\documentclass{article}
+\usepackage{upgreek}
+=== p-array
+\documentclass{article}
+\usepackage{array}
+=== p-diagbox
+\documentclass{article}
+\usepackage{diagbox}
+=== p-makecell
+\documentclass{article}
+\usepackage{makecell}
+=== p-colortbl
+\documentclass{article}
+\usepackage{colortbl}
+=== p-adjustbox
+\documentclass{article}
+\usepackage{adjustbox}
+=== p-rotating
+\documentclass{article}
+\usepackage{rotating}
+=== p-wrapfig
+\documentclass{article}
+\usepackage{wrapfig}
+=== p-placeins
+\documentclass{article}
+\usepackage{placeins}
+=== p-afterpage
+\documentclass{article}
+\usepackage{afterpage}
+=== p-etoolbox
+\documentclass{article}
+\usepackage{etoolbox}
+=== p-xparse
+\documentclass{article}
+\usepackage{xparse}
+=== p-ifthen
+\documentclass{article}
+\usepackage{ifthen}
+=== p-calc
+\documentclass{article}
+\usepackage{calc}
+=== p-bbding
+\documentclass{article}
+\usepackage{bbding}
+=== p-marvosym
+\documentclass{article}
+\usepackage{marvosym}
+=== p-eucal
+\documentclass{article}
+\usepackage{eucal}
+=== p-euscript
+\documentclass{article}
+\usepackage{euscript}
+=== p-amscd
+\documentclass{article}
+\usepackage{amscd}
+=== p-amsfonts
+\documentclass{article}
+\usepackage{amsfonts}
+=== p-latexsym
+\documentclass{article}
+\usepackage{latexsym}
+=== p-thmtools
+\documentclass{article}
+\usepackage{thmtools}
+=== p-ntheorem
+\documentclass{article}
+\usepackage{ntheorem}
+=== p-nameref
+\documentclass{article}
+\usepackage{nameref}
+=== p-autonum
+\documentclass{article}
+\usepackage{autonum}
+=== p-doi
+\documentclass{article}
+\usepackage{doi}
+=== p-orcidlink
+\documentclass{article}
+\usepackage{orcidlink}
+=== p-fontawesome
+\documentclass{article}
+\usepackage{fontawesome}
+=== p-hyphenat
+\documentclass{article}
+\usepackage{hyphenat}
+=== p-ragged2e
+\documentclass{article}
+\usepackage{ragged2e}
+=== p-lipsum
+\documentclass{article}
+\usepackage{lipsum}
+=== p-blindtext
+\documentclass{article}
+\usepackage{blindtext}
+=== p-chngcntr
+\documentclass{article}
+\usepackage{chngcntr}
+=== p-footmisc
+\documentclass{article}
+\usepackage{footmisc}
+=== p-sectsty
+\documentclass{article}
+\usepackage{sectsty}
+=== p-tocloft
+\documentclass{article}
+\usepackage{tocloft}
+=== p-minitoc
+\documentclass{article}
+\usepackage{minitoc}
+=== p-accents
+\documentclass{article}
+\usepackage{accents}
+=== p-esint
+\documentclass{article}
+\usepackage{esint}
+=== p-mathabx
+\documentclass{article}
+\usepackage{mathabx}
+=== p-eufrak
+\documentclass{article}
+\usepackage{eufrak}
+=== p-exscale
+\documentclass{article}
+\usepackage{exscale}
+=== p-relsize
+\documentclass{article}
+\usepackage{relsize}
+=== p-fixltx2e
+\documentclass{article}
+\usepackage{fixltx2e}
+=== p-graphics
+\documentclass{article}
+\usepackage{graphics}
+=== p-epic
+\documentclass{article}
+\usepackage{epic}
+=== p-eepic
+\documentclass{article}
+\usepackage{eepic}
+=== p-pstricks
+\documentclass{article}
+\usepackage{pstricks}
+=== p-psfrag
+\documentclass{article}
+\usepackage{psfrag}
+=== p-dcolumn
+\documentclass{article}
+\usepackage{dcolumn}
+=== p-threeparttable
+\documentclass{article}
+\usepackage{threeparttable}
+=== p-arydshln
+\documentclass{article}
+\usepackage{arydshln}
+=== p-hhline
+\documentclass{article}
+\usepackage{hhline}
+=== p-bigstrut
+\documentclass{article}
+\usepackage{bigstrut}
+=== p-varwidth
+\documentclass{article}
+\usepackage{varwidth}
+=== p-capt-of
+\documentclass{article}
+\usepackage{capt-of}
+=== p-cases
+\documentclass{article}
+\usepackage{cases}
+=== p-empheq
+\documentclass{article}
+\usepackage{empheq}
+=== p-nccmath
+\documentclass{article}
+\usepackage{nccmath}
+=== p-extarrows
+\documentclass{article}
+\usepackage{extarrows}
+=== p-centernot
+\documentclass{article}
+\usepackage{centernot}
+=== p-simplewick
+\documentclass{article}
+\usepackage{simplewick}
+=== p-feynmp-auto
+\documentclass{article}
+\usepackage{feynmp-auto}
+=== p-inconsolata
+\documentclass{article}
+\usepackage{inconsolata}
+=== p-courier
+\documentclass{article}
+\usepackage{courier}
+=== p-helvet
+\documentclass{article}
+\usepackage{helvet}
+=== p-palatino
+\documentclass{article}
+\usepackage{palatino}
+=== p-newtxtext
+\documentclass{article}
+\usepackage{newtxtext}
+=== p-newtxmath
+\documentclass{article}
+\usepackage{newtxmath}
+=== p-kpfonts
+\documentclass{article}
+\usepackage{kpfonts}
+=== p-libertine
+\documentclass{article}
+\usepackage{libertine}
+=== p-charter
+\documentclass{article}
+\usepackage{charter}
+=== p-fourier
+\documentclass{article}
+\usepackage{fourier}
+=== p-concmath
+\documentclass{article}
+\usepackage{concmath}
+=== p-cmbright
+\documentclass{article}
+\usepackage{cmbright}
+=== p-eulervm
+\documentclass{article}
+\usepackage{eulervm}
+=== p-ae
+\documentclass{article}
+\usepackage{ae}
+=== p-aecompl
+\documentclass{article}
+\usepackage{aecompl}
+=== p-babel
+\documentclass{article}
+\usepackage[english]{babel}
+=== p-pdfinfo
+\documentclass{article}
+\pdfinfo{/Title (x)}
+=== p-pdfminor
+\documentclass{article}
+\pdfoutput=1
+\pdfminorversion=5
+=== p-glyphtounicode
+\documentclass{article}
+\input glyphtounicode
+\pdfgentounicode=1
+=== p-hyperref-opts
+\documentclass{article}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+=== p-biblatex
+\documentclass{article}
+\usepackage{biblatex}
+=== c-amsart
+\documentclass{amsart}
+=== c-revtex4-2-aps_prl_twocolumn
+\documentclass[aps,prl,twocolumn]{revtex4-2}
+=== c-elsarticle-preprint
+\documentclass[preprint]{elsarticle}
+=== c-IEEEtran-conference
+\documentclass[conference]{IEEEtran}
+=== c-llncs
+\documentclass{llncs}
+=== c-mnras
+\documentclass{mnras}
+=== c-acmart-sigconf
+\documentclass[sigconf]{acmart}
+=== c-scrartcl
+\documentclass{scrartcl}
+=== c-report
+\documentclass{report}
+=== c-book
+\documentclass{book}
+=== c-letter
+\documentclass{letter}
+=== c-amsproc
+\documentclass{amsproc}
+=== c-article-12pt
+\documentclass[12pt]{article}
+=== c-article-11pt_twocolumn
+\documentclass[11pt,twocolumn]{article}
+=== c-article-10pt_letterpaper_twoside
+\documentclass[10pt,letterpaper,twoside]{article}
+=== c-beamer
+\documentclass{beamer}
+=== c-memoir
+\documentclass{memoir}
+=== c-extarticle-14pt
+\documentclass[14pt]{extarticle}
+=== x-math1
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,bbm,mathrsfs}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+=== x-ml1
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx,subcaption,multirow,wrapfig}
+\usepackage{algorithm,algorithmic}
+\usepackage[numbers]{natbib}
+\usepackage{amsmath}
+\usepackage{cleveref}
+=== x-phys1
+\documentclass[aps,prd,reprint,superscriptaddress]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{amsmath,amssymb}
+\usepackage{physics}
+\usepackage{siunitx}
+\usepackage{hyperref}
+=== x-ieee1
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+=== x-ams1
+\documentclass[reqno,11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,stmaryrd}
+\usepackage[all]{xy}
+\usepackage{tikz-cd}
+\usepackage[pagebackref,colorlinks]{hyperref}
+\usepackage{enumerate}
+=== x-acl1
+\documentclass[11pt]{article}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage[breaklinks=true]{hyperref}
+=== x-old1
+\documentstyle[12pt]{article}
+=== x-old2
+\documentclass[12pt]{article}
+\usepackage{epsfig,amssymb,latexsym}
+\textwidth 16cm
+\oddsidemargin 0cm
+=== x-cvpr1
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{times,epsfig,graphicx,amsmath,amssymb,booktabs}
+\usepackage[pagebackref,breaklinks,colorlinks]{hyperref}
+\usepackage[capitalize]{cleveref}
+\usepackage[accsupp]{axessibility}
+=== x-astro1
+\documentclass[fleqn,usenatbib]{mnras}
+\usepackage{newtxtext,newtxmath}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,amsmath,hyperref}
+=== x-elsa1
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amssymb,lineno,hyperref}
+\journal{J}
+=== x-tcb1
+\documentclass{article}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage[style=numeric,backend=bibtex]{biblatex}
+=== x-hyp2
+\documentclass{article}
+\usepackage[unicode,pdftitle={A title},pdfauthor={An author (x)},bookmarksnumbered]{hyperref}
+\usepackage{bookmark}
+=== x-hyp3
+\documentclass{article}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\usepackage{embedall}
+=== x-hyp4
+\documentclass{article}
+\usepackage[bookmarks=false]{hyperref}
+\usepackage{hyperxmp}
+=== x-pdfx
+\documentclass{article}
+\usepackage{pdfcomment}
+=== x-transp
+\documentclass{article}
+\usepackage{transparent}
+=== x-pdfcol
+\documentclass{article}
+\usepackage{pdfcolfoot}
+=== x-cmap
+\documentclass{article}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}

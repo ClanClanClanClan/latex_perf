@@ -9,6 +9,7 @@ HOLDS     BinPos.ml:197 BinPos.Pos.iter positive closure 0 state-bearing free va
 HOLDS     BinPos.ml:197 BinPos.Pos.iter positive closure 1 state-bearing free variables [f:a function; x:a type variable] across non-tail calls [RUN BinPos.Pos.iter (with function arguments f)]
 HOLDS     BinPos.ml:483 BinPos.Pos.iter_op positive closure 0 state-bearing free variables [a:a type variable; op:a function] across non-tail calls [RUN BinPos.Pos.iter_op (with function arguments op); RUN op (a local function or parameter)]
 HOLDS     BinPos.ml:483 BinPos.Pos.iter_op positive closure 1 state-bearing free variables [a:a type variable; op:a function] across non-tail calls [RUN op (a local function or parameter)]
+LOOP      Boundary.ml:4328 Boundary.avl_probe nat closure 1 state-bearing free variables [st:Values.state] across non-tail calls [LOOP Boundary.avl_probe (a recursive writer)]
 DEAD      Interp.ml:104 Interp.copy_cells nat closure 0 
 DEAD      Interp.ml:104 Interp.copy_cells nat closure 1 
 DEAD      Interp.ml:121 Interp.read_cells nat closure 0 
@@ -55,4 +56,4 @@ DEAD      Interp.ml:1257 Interp.callp nat closure 0
 DEAD      Interp.ml:1257 Interp.callp nat closure 1 
 LOOP      Kpse.ml:1595 Kpse.read_all_maps lambda closure 0 state-bearing free variables [db:KTypes.kdb -> a persistent array (PArray0.array)] across non-tail calls [LOOP Kpse.map_parse (a recursive writer)]
 STATEFREE Main0.ml:63 Main0.global_block lambda closure 0 non-tail calls LOOP Main0.fill_run (a recursive writer)
-b2static: 788 closures at 284 realizer sites: 783 DEAD, 0 STATEFREE, 0 LOOP, 5 HOLDS; 78 source lambdas passed as arguments: 74 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing
+b2static: 1807 closures at 627 realizer sites: 1801 DEAD, 0 STATEFREE, 1 LOOP, 5 HOLDS; 90 source lambdas passed as arguments: 86 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing

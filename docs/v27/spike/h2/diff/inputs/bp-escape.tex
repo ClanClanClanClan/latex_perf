@@ -1,0 +1,10 @@
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6 \scrollmode\tracingonline1 \showboxbreadth100 \showboxdepth100 
+\catcode0=12 \catcode127=12 \count1=0 \def\s{}\def\x{}
+\def\loop{\lccode`\*=\count1 \ifnum\count1=0 \edef\s{\s^^@}\else\lowercase{\edef\s{\s\string*}}\fi \advance\count1 by1 \ifnum\count1<256 \expandafter\loop\fi}\loop
+\message{[\pdfescapestring{\s}]}
+\message{[\pdfescapename{\s}]}
+\message{[\pdfescapehex{\s}]}
+\message{[\pdfunescapehex{\pdfescapehex{\s}}]}
+\message{[\pdfunescapehex{4 1x4243g6A6b4}][\pdfunescapehex{}][\pdfescapestring{}][\pdfunescapehex{F}][\pdfescapestring{(a\string\b)}]}
+\message{\pdfescapestring{ends with a blank }\pdfescapename{and a#b }x}\edef\y{\pdfescapehex{ab }}\message{[\meaning\y][\pdfmdfivesum{\s}]}
+\end

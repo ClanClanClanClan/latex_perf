@@ -28,6 +28,6 @@ while kill -0 $pid 2>/dev/null; do
   # a kill takes the whole tree this script started (the wrapper and the program under it)
   if [ $mb -gt $cap ]; then kill -9 $pids 2>/dev/null; wait $pid 2>/dev/null; echo "killed: rss ${mb}MB > ${cap}MB at ${el}s" > $out/verdict; exit 0; fi
   if [ $el -gt $to ]; then kill -9 $pids 2>/dev/null; wait $pid 2>/dev/null; echo "killed: time ${el}s, rss ${mb}MB" > $out/verdict; exit 0; fi
-  sleep 0.5
+  sleep 3      # top looks at every process of the machine: more often costs more than the run
 done
 wait $pid; echo "finished rc $? peak ${peak}MB in $(( $(date +%s) - t0 ))s" > $out/verdict

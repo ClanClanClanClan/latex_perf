@@ -1,3 +1,4 @@
+--- file handle 10 = doc.pdf
 --- file handle 9 = doc.aux
 --- file handle 5 = doc.log
 --- stdin bytes not read: 0
@@ -66,5 +67,5 @@ LaTeX Font Info:    ... okay on input line 1.
 --- handle 9 (8 bytes)
 \relax 
 
-RESULT: stuck: 600 > 593 > 509 > 508 > 507 > 407 > 406 > 286 > 287 > unmodelled external: bopenout
-TIME: 2023.74 s
+RESULT: stuck: 600 > 593 > 509 > 508 > 507 > 407 > 406 > unmodelled external: kpseinitprog
+TIME: 1075.97 s

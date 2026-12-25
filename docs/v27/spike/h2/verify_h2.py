@@ -165,7 +165,7 @@ def pure():
             if not ok:
                 fails.append(f"diff/results-{a}.tsv {n}: class {c} does not agree with the row's own columns")
             nchk += 1
-    if nchk < 2 * 219:
+    if nchk < 2 * 244:
         fails.append(f"only {nchk} rows checked for consistency")
     print(f"differential rows: {nchk} checked for self-consistency, binary-side identity and engine")
     import gen_report  # noqa: E402
@@ -173,21 +173,21 @@ def pure():
     fails.extend(bad)
     print(f"generated report blocks: {nb} checked")
 
-    # the boundary step's tables (H-boundary-report.md, checkpoints 1-3): every kp-/tf-/cm- input has
+    # the boundary step's tables (H-boundary-report.md, checkpoints 1-3 and 5): every kp-/tf-/cm-/bp- input has
     # exactly one row `| `NAME` | ARM64 CLASS | AMD64 CLASS | reason |`, and its classes are results-*.tsv's
     BR = (H.parent / "H-boundary-report.md").read_text()
-    want = sorted(n for n in cls["arm64"] if re.match(r"(kp|tf|cm)-", n))
+    want = sorted(n for n in cls["arm64"] if re.match(r"(kp|tf|cm|bp)-", n))
     seen = []
     for line in BR.splitlines():
-        mm = re.match(r"\| `((?:kp|tf|cm)-[A-Za-z0-9-]+)` \| ([A-Z]+) \| ([A-Z]+) \|", line)
+        mm = re.match(r"\| `((?:kp|tf|cm|bp)-[A-Za-z0-9-]+)` \| ([A-Z]+) \| ([A-Z]+) \|", line)
         if mm:
             n = mm.group(1)
             seen.append(n)
             for a, c in zip(CONFIGS, (mm.group(2), mm.group(3))):
                 if cls[a].get(n) != c:
                     fails.append(f"H-boundary-report.md: {n} {a} is {c}, results-{a}.tsv says {cls[a].get(n)}")
-    if len(want) < 41 or sorted(seen) != want:
-        fails.append(f"H-boundary-report.md: {len(seen)} boundary table rows, {len(want)} kp-/tf-/cm- inputs "
+    if len(want) < 60 or sorted(seen) != want:
+        fails.append(f"H-boundary-report.md: {len(seen)} boundary table rows, {len(want)} kp-/tf-/cm-/bp- inputs "
                      f"(missing {sorted(set(want) - set(seen))}, extra or repeated "
                      f"{sorted(n for n in set(seen) if seen.count(n) > 1 or n not in want)})")
     R1b = re.sub(r"\s+", " ", BR)
@@ -196,7 +196,7 @@ def pure():
              f"{tot.get((a, 'LIMIT'), 0)} without a result, {tot.get((a, 'DIVERGENT'), 0)} divergent")
         if q not in R1b:
             fails.append(f"H-boundary-report.md does not quote {q!r}")
-    print(f"boundary tables: {len(seen)} rows checked against results-*.tsv ({len(want)} kp-/tf-/cm- inputs)")
+    print(f"boundary tables: {len(seen)} rows checked against results-*.tsv ({len(want)} kp-/tf-/cm-/bp- inputs)")
 
     # 5. manifest, C main, the boundary, the report's numbers
     m = json.loads((E / "manifest.json").read_text())
@@ -215,12 +215,12 @@ def pure():
         fails.append(f"manifest: {len(m['c_vs_pascal_grouping'])} grouping sites")
     for q in (f"{npairs:,} unsequenced pairs", f"{nun} of them", "8 places"):
         quote(q)
-    # the boundary step (H-boundary-report.md, checkpoints 1-3): 18 externals more than H.3's 43
+    # the boundary step (H-boundary-report.md, checkpoints 1-3 and 5): 18 and 23 externals more than H.3's 43
     modelled = set(re.findall(r"x =\? X_(\w+)", (H / "coq" / "Boundary.v").read_text()))
-    if len(modelled) != 61:
+    if len(modelled) != 84:
         fails.append(f"Boundary.v models {len(modelled)} externals")
-    quote("61 of the 188 externals")
-    quote("127 of 188 externals are Stuck")
+    quote("84 of the 188 externals")
+    quote("104 of 188 externals are Stuck")
     cm = json.loads((E / "cmain" / "cmain_globals.json").read_text())
     nz = sorted(k for k, v in cm.items() if v.get("nonzero"))
     want = sorted(["iniversion", "parsefirstlinep", "interactionoption", "formatdefaultlength", "TEXformatdefault",
@@ -233,7 +233,7 @@ def pure():
         r = [x for x in rows if x[0] == st]
         quote(f"{st}: {len(r)} file(s), {sum(float(x[3]) for x in r):.0f} s wall, peak {max(int(x[5]) for x in r)} MB")
     # the boundary step's one-line article (H-boundary-report.md, checkpoint 3): the model's terminal output,
-    # doc.log and doc.aux are each a non-empty byte prefix of the binary's, and its run stopped Stuck at bopenout
+    # doc.log and doc.aux are each a non-empty byte prefix of the binary's, and its run stopped Stuck at kpseinitprog
     A = H.parent / "hb" / "article"
     sizes = []
     for mf, bf in (("model.stdout", "binary.stdout"), ("model.doc.log", "binary.doc.log"),
@@ -251,8 +251,8 @@ def pure():
                   f"({b1:,}, {b2:,} and {b3:,} bytes"):
             if q not in R1b:
                 fails.append(f"H-boundary-report.md does not quote {q!r}")
-    if "unmodelled external: bopenout" not in (A / "model.driver.out").read_text():
-        fails.append("hb/article/model.driver.out does not end Stuck at bopenout")
+    if "unmodelled external: kpseinitprog" not in (A / "model.driver.out").read_text():
+        fails.append("hb/article/model.driver.out does not end Stuck at kpseinitprog")
 
 
 def reproduce_translate():

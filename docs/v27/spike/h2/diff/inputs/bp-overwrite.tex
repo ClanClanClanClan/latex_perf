@@ -1,0 +1,13 @@
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6 \catcode`\%=14 \scrollmode\tracingonline1 
+\message{size [\pdffilesize{old.txt}]}
+\openin3=old.txt \read3 to\x \message{read [\meaning\x]} \closein3
+\immediate\openout5=old.txt
+\immediate\write5{new}
+\immediate\closeout5
+\input part
+\immediate\openout6=part.tex
+\immediate\write6{\string\message{replaced}}
+\immediate\openout7=empty.txt
+\immediate\openout8=fresh.txt
+\immediate\write8{fresh}
+\end

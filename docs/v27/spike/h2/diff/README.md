@@ -35,6 +35,13 @@ file the run wrote (Stuck). `tf-*` (5): `\font` of cmr10 and five other Computer
 missing font (Stuck: `mktextfm`). Their binary side runs with a container-local working directory
 (`run_bin_local.zsh` below): a macOS bind mount is case-insensitive, the snapshot's working directory is not.
 
+**Checkpoint 5 (2026-12-25): 25 inputs, `bp-*`.** Each exercises C functions that common packages call
+before the first page: PDF objects, colour stacks, `\pdfescape…`, `\pdfmdfivesum`, `\pdfmatch`, ToUnicode
+tables, letter spacing and margin kerning, font expansion, writing over an existing file, and file names
+that are empty or contain a zero byte. The names say which. Nine are meant to end Stuck:
+`bp-color`, `bp-match-class`, `-empty`, `-icase`, `-last`, `-long`, `bp-overwrite-open`,
+`bp-tounicode-range` and `-warn`.
+
 **Rerun.** The model side (writes only under WORK):
 
 ```sh
@@ -42,21 +49,28 @@ python3 diff.py prepare --arch arm64 --work WORK      # and amd64
 python3 diff.py model --arch arm64 --work WORK --ps ~/.cache/lp-spike-h1/h2/run/build/ps.exe --jobs 4
 ```
 
-**The binary side of every input, since 2026-11-04 (C-166).** Every row of `results-*.tsv` was
-re-run with the one recipe below, `run_bin_v2.zsh ARCH WORK SHIMDIR DIFFPY` (sha256 `1b477893…`):
-the command from `argv.txt` (every input has one: base.spec's `pdftex -ini`, or its own), a
-container-local working directory, the clock shim's log written outside it. Before each run it
-records what the run was given (`diff.py binid`: the sha256 of stdin, docker.env, argv.txt and the
-working directory's files), the engine's own sha256 and the date; `compare` copies them into the
-row, and `verify_h2.py` checks them against what `prepare` gives today and against the pinned
-engine of `../../H1-report.md`. The three recipes below it (`run_bin.zsh`, `run_bin_local.zsh`,
-`run_bin_argv.zsh`) made the earlier runs and are kept as their record; `run_bin.zsh` bind-mounted
-a case-insensitive macOS directory as the working directory (C-161, C-166).
+**The binary side of every input.** Every row of `results-*.tsv` comes from the recipe below,
+`run_bin_v3.zsh ARCH WORK SHIMDIR DIFFPY` (sha256 `4362ee63…`), or, for the rows of 2026-11-04, from its
+first version. The two do the same; this one refuses to run where a result already is, and the first
+deleted that result.
+
+- The command is the one in `argv.txt`: base.spec's `pdftex -ini`, or the input's own.
+- The working directory lies inside the container. The clock shim writes its log elsewhere.
+- Before each run the recipe records what the run is given (`diff.py binid`): the sha256 of stdin,
+  docker.env, argv.txt and the files of the working directory. It also records the engine's sha256
+  and the date.
+- `compare` refuses a result, of either side, that was made with another version of the input. It
+  copies the hashes into the row. `verify_h2.py` checks them against what `prepare` gives today, and
+  the engine against `../../H1-report.md`.
+
+The three recipes after it (`run_bin.zsh`, `run_bin_local.zsh`, `run_bin_argv.zsh`) made still
+earlier runs and are kept as their record. `run_bin.zsh` used a macOS folder as the working
+directory, and macOS does not tell upper from lower case in file names.
 
 ```zsh
 #!/bin/zsh
 # The binary side of the H.2 differential, every input (docs/v27/spike/h2/diff/README.md quotes
-# this file verbatim). usage: run_bin_v2.zsh ARCH WORK SHIMDIR DIFFPY [NAME...]
+# this file verbatim). usage: run_bin_v3.zsh ARCH WORK SHIMDIR DIFFPY [NAME...]
 # For each prepared input WORK/NAME: the command WORK/NAME/argv.txt (argv[0], then one argument
 # per line), run by name from the image's PATH, in a container-local working directory (a tmpfs
 # at /w, case-sensitive like the model's snapshot; C-161) holding a copy of WORK/NAME/cwd/, with
@@ -64,7 +78,7 @@ a case-insensitive macOS directory as the working directory (C-161, C-166).
 # log goes to /out (WORK/NAME/bin), outside the working directory. Records, in WORK/NAME/bin/:
 # out, err, rc, w/ (the working directory afterwards), clock.log, identity.json (DIFFPY binid:
 # sha256 of the stdin, docker.env, argv.txt and cwd/ it was given), exe.sha256 (the engine's own
-# binary, read inside the container) and date (UTC, when it ran). At most two containers of the
+# binary, read inside the container) and date (UTC, when it ran). It never overwrites a result. At most two containers of the
 # pinned image run on the machine at once: it waits for a slot before each run.
 set -u
 A=$1; WORK=$2; SHIM=$3; DIFFPY=$4; shift 4
@@ -72,7 +86,7 @@ IMG=texlive/texlive@sha256:4984977ccf5afe883cb382d0163f267de0d029d140bb7a9e8f4c1
 names=($@); [ ${#names} -eq 0 ] && names=(${(f)"$(<$WORK/inputs.txt)"})
 for n in $names; do
   while [ $(docker ps -q --filter ancestor=$IMG | wc -l) -ge 2 ]; do sleep 5; done
-  d=$WORK/$n; rm -rf $d/bin; mkdir -p $d/bin/w
+  d=$WORK/$n; [ -e $d/bin ] && { echo "$n: $d/bin exists: use a new work directory"; exit 1; }; mkdir -p $d/bin/w
   python3 $DIFFPY binid --arch $A --work $WORK --name $n > $d/bin/identity.json || exit 1
   date -u +%Y-%m-%dT%H:%M:%SZ > $d/bin/date
   envs=(); for l in ${(f)"$(<$d/docker.env)"}; do envs+=(-e "$l"); done
@@ -188,7 +202,7 @@ for n in $names; do
 done
 ```
 
-`compare` leaves out of the binary's files the input files the run did not change.
+`compare` looks at the files that differ from what was there before the run, on both sides.
 
 Then `python3 diff.py compare --arch ARCH --work WORK --write`.
 

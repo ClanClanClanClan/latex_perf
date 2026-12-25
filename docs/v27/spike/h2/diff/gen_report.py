@@ -127,7 +127,9 @@ def blocks():
         f"| 2 | TFM loading: `\\font`, `\\showbox` of a typeset `\\hbox` | done: the `tf-*` inputs below ({count_text(tf)}), on the final build; no external beyond checkpoint 1's was needed |",
         f"| 3 | the general C-main command line; `pdflatex.fmt` and a one-line `\\documentclass{{article}}` run up to PDF output | done: C main modelled for the allow-listed argv (the `cm-*` inputs: {count_text(cm)}, final build); the one-line article: see checkpoint 3 |",
         ROW4,
+        f"| 5 | what common packages need before the first page | done: 23 more C functions; the `bp-*` inputs below ({count_text(counts(cur, 'bp-'))}, final build) |",
     ])
+    b["bp-table"] = table(cur, "bp-")
     b["kp-table"] = table(cur, "kp-")
     b["tf-table"] = table(cur, "tf-")
     b["cm-table"] = table(cur, "cm-")
@@ -155,6 +157,7 @@ def blocks():
         " (generated; the details in `H-boundary-report.md`, Fidelity)."
     where = {"checkpoint-rows": "H-boundary-report.md", "kp-table": "H-boundary-report.md",
              "tf-table": "H-boundary-report.md", "cm-table": "H-boundary-report.md",
+             "bp-table": "H-boundary-report.md",
              "fidelity-differential": "H-boundary-report.md", "h2-totals": "H2-report.md"}
     return b, where
 

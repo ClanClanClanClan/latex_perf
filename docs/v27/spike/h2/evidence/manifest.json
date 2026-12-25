@@ -907,7 +907,7 @@
  ],
  "strings": 102,
  "types_as_args": [],
- "ir_nodes": 185086,
+ "ir_nodes": 185321,
  "proc_names": [
   "initialize",
   "println",
@@ -1525,18 +1525,6 @@
  "unsequenced_pairs_checked": 45756,
  "unsequenced_conflicts": [
   [
-   "settagcode",
-   "assign"
-  ],
-  [
-   "settagcode",
-   "assign"
-  ],
-  [
-   "settagcode",
-   "assign"
-  ],
-  [
    "vfdeffont",
    "args/exit-before-unclean"
   ],
@@ -1573,44 +1561,8 @@
    "args"
   ],
   [
-   "charstretch",
-   "bin"
-  ],
-  [
-   "charshrink",
-   "bin"
-  ],
-  [
-   "kernstretch",
-   "xargs"
-  ],
-  [
-   "kernshrink",
-   "xargs"
-  ],
-  [
    "makeover",
    "args"
-  ],
-  [
-   "totalpw",
-   "bin"
-  ],
-  [
-   "trybreak",
-   "bin"
-  ],
-  [
-   "trybreak",
-   "bin"
-  ],
-  [
-   "trybreak",
-   "bin"
-  ],
-  [
-   "trybreak",
-   "bin"
   ],
   [
    "initmath",
@@ -1619,6 +1571,68 @@
   [
    "scanimage",
    "xargs"
+  ]
+ ],
+ "unsequenced_settled": [
+  [
+   "settagcode",
+   "assign",
+   "no common write",
+   "if mltexenabledp is false"
+  ],
+  [
+   "settagcode",
+   "assign",
+   "no common write",
+   "if mltexenabledp is false"
+  ],
+  [
+   "settagcode",
+   "assign",
+   "no common write",
+   "if mltexenabledp is false"
+  ],
+  [
+   "charstretch",
+   "bin",
+   "no common write",
+   "if mltexenabledp is false"
+  ],
+  [
+   "charshrink",
+   "bin",
+   "no common write",
+   "if mltexenabledp is false"
+  ],
+  [
+   "totalpw",
+   "bin",
+   "one constant",
+   ""
+  ],
+  [
+   "trybreak",
+   "bin",
+   "undefined after it: lastleftmostchar",
+   ""
+  ],
+  [
+   "trybreak",
+   "bin",
+   "undefined after it: lastleftmostchar",
+   ""
+  ],
+  [
+   "trybreak",
+   "bin",
+   "undefined after it: lastleftmostchar",
+   ""
+  ],
+  [
+   "trybreak",
+   "bin",
+   "undefined after it: lastleftmostchar",
+   ""
   ]
  ],
  "gotos_into_structured": [

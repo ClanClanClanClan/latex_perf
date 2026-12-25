@@ -46,6 +46,8 @@ class Emitter:
         self.nodes = 0
         self.unseq = set()        # id() of IR nodes whose parts C evaluates in unspecified order
         self.unseq_emitted = 0
+        self.fixes = {}           # evalorder.check: id() of a statement -> how to emit it
+        self.fixes_emitted = 0
 
     def sid(self, s):
         if s not in self.strings:
@@ -162,7 +164,21 @@ class Emitter:
         if id(s) in self.unseq:
             self.unseq_emitted += 1
             return f"(SUnseq {self.stmt_raw(s)})"
+        if id(s) in self.fixes:
+            return self.stmt_fixed(s, self.fixes[id(s)])
         return self.stmt_raw(s)
+
+    def stmt_fixed(self, s, fx):
+        """evalorder's refine: rule (d), copy a frame cell nothing ever writes (undefined) into
+        the global; rule (e), the statement is Stuck where the tested global is true"""
+        self.fixes_emitted += 1
+        t = self.stmt_raw(s)
+        if fx["undef"]:
+            cell = Z(fx["cell"])
+            t = "(SSeq " + self.lst([t] + [f"(SCopy (LGlob {Z(g)}) (LLoc {cell}) {Z(1)})" for g in sorted(fx["undef"])]) + ")"
+        if fx["guard"] is not None:
+            t = f"(SIf (ELoad TI32 (LGlob {Z(fx['guard'])})) (SUnseq {self.stmt_raw(s)}) {t})"
+        return t
 
     def stmt_raw(self, s):
         k = s[0]
@@ -259,8 +275,17 @@ def main():
     if set(evalorder.EXT_EFFECTS) != evalorder.modelled(open(bpath).read()):
         raise SystemExit("evalorder.EXT_EFFECTS and Boundary.v model different externals: "
                          f"{sorted(set(evalorder.EXT_EFFECTS) ^ evalorder.modelled(open(bpath).read()))}")
-    conflicts, npairs = evalorder.check(L, procs)
+    conflicts, npairs, fixes, resolved = evalorder.check(L, procs)
     E = Emitter(L)
+    E.fixes = fixes
+    undef_cell = {}
+    for fx in fixes.values():                 # one more frame cell, never written
+        if fx["undef"]:
+            p = [p for p in procs if p["id"] == fx["proc"]][0]
+            if p["id"] not in undef_cell:
+                undef_cell[p["id"]] = p["frame"]
+                p["frame"] += 1
+            fx["cell"] = undef_cell[p["id"]]
     for c in conflicts:
         node = c[2]
         if node is None:
@@ -293,6 +318,8 @@ def main():
                 names.append((p["id"], p["name"], k))
     if E.unseq_emitted != len(E.unseq):
         raise SystemExit(f"{len(E.unseq)} unsequenced nodes marked, {E.unseq_emitted} emitted")
+    if E.fixes_emitted != len(E.fixes):
+        raise SystemExit(f"{len(E.fixes)} statements to fix, {E.fixes_emitted} emitted")
     with open(os.path.join(out, "ProgGlobals.v"), "w") as f:
         f.write(hdr)
         gl = sorted(L.globals.items(), key=lambda kv: kv[1][0])
@@ -346,7 +373,8 @@ def main():
         "ir_nodes": E.nodes, "proc_names": [n for _, n, _ in names], "stats": L.stats,
         "gotos": gcounts,
         "unsequenced_pairs_checked": npairs,
-        "unsequenced_conflicts": [[c[0], c[1]] for c in conflicts], "gotos_into_structured": into, "c_vs_pascal_grouping": cprec.check(P),
+        "unsequenced_conflicts": [[c[0], c[1]] for c in conflicts], "unsequenced_settled": resolved,
+        "gotos_into_structured": into, "c_vs_pascal_grouping": cprec.check(P),
     }
     json.dump(man, open(os.path.join(out, "manifest.json"), "w"), indent=1)
     print(f"{len(procs)} procedures emitted ({len(failed)} failed), {E.nodes} IR nodes, "

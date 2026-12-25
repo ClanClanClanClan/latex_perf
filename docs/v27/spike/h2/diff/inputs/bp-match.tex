@@ -1,0 +1,40 @@
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6 \scrollmode\tracingonline1 \showboxbreadth100 \showboxdepth100 \catcode`\^=12 \catcode`\$=12
+\message{[0\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10}]}
+\message{[1\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10.5}]}
+\message{[2\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10.5pt}]}
+\message{[3\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{,5em }]}
+\message{[4\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{12 }]}
+\message{[5\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{}]}
+\message{[6\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{pt}]}
+\message{[7\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{1.}]}
+\message{[8\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{1..5}]}
+\message{[9\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10ptx}]}
+\message{[10\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{x10pt}]}
+\message{[11\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10 pt}]}
+\message{[12\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{10px  }]}
+\message{[13\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{0.5nd}]}
+\message{[14\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{7sp}]}
+\message{[15\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{ 7}]}
+\message{[16\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{1,2,3}]}
+\message{[17\pdfmatch{^([0-9]+([.,][0-9]+)?|[.,][0-9]+)(em|ex|cm|mm|in|pc|pt|dd|cc|bp|sp|nd|nc|px)? *$}{00.00bp}]}
+\message{[ab:xaby:\pdfmatch{ab}{xaby}]}
+\message{[^ab:xab:\pdfmatch{^ab}{xab}]}
+\message{[ab$:xab:\pdfmatch{ab$}{xab}]}
+\message{[b|z:abc:\pdfmatch{b|z}{abc}]}
+\message{[z|w:abc:\pdfmatch{z|w}{abc}]}
+\message{[^xa?b+y$:xbby:\pdfmatch{^xa?b+y$}{xbby}]}
+\message{[^xa?b+y$:xay:\pdfmatch{^xa?b+y$}{xay}]}
+\message{[(a|b)*c:ababac:\pdfmatch{(a|b)*c}{ababac}]}
+\message{[^(a|b)*c$:abxc:\pdfmatch{^(a|b)*c$}{abxc}]}
+\message{[[A-Fa-f0-9]:xyz-E:\pdfmatch{[A-Fa-f0-9]}{xyz-E}]}
+\message{[^[A-Z][a-z]*$:Hello:\pdfmatch{^[A-Z][a-z]*$}{Hello}]}
+\message{[^[A-Z][a-z]*$:HeLlo:\pdfmatch{^[A-Z][a-z]*$}{HeLlo}]}
+\message{[(aa|aaa)*b:aaaaab:\pdfmatch{(aa|aaa)*b}{aaaaab}]}
+\message{[^(aa|aaa)+$:a:\pdfmatch{^(aa|aaa)+$}{a}]}
+\message{[^((a|b)(c|d))+$:acbdad:\pdfmatch{^((a|b)(c|d))+$}{acbdad}]}
+\message{[[.]:a.b:\pdfmatch{[.]}{a.b}]}
+\message{[[, ;]x:a;x:\pdfmatch{[, ;]x}{a;x}]}
+\message{[(abc)?$:zz:\pdfmatch{(abc)?$}{zz}]}
+\message{[x*::\pdfmatch{x*}{}]}
+\message{[\pdfmatch subcount 0{a}{ba}\pdfmatch subcount 3 {(a)}{ba}\pdfmatch subcount -1 {c}{ba}]}
+\end

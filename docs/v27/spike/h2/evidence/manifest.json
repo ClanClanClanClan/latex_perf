@@ -1538,7 +1538,23 @@
   ],
   [
    "vfdeffont",
+   "args/exit-before-unclean"
+  ],
+  [
+   "vfdeffont",
    "assign"
+  ],
+  [
+   "dovf",
+   "cmp/exit-before-unclean"
+  ],
+  [
+   "dovf",
+   "args/exit-before-unclean"
+  ],
+  [
+   "dovf",
+   "args/exit-before-unclean"
   ],
   [
    "dovf",
@@ -1547,6 +1563,10 @@
   [
    "setrectdimens",
    "args"
+  ],
+  [
+   "pdfshipout",
+   "args/exit-before-unclean"
   ],
   [
    "pdfshipout",

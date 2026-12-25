@@ -17,12 +17,16 @@ Evidence tags: **[M]** measured, **[R]** read from a source, **[I]** inferred.
 
 ## Checkpoints
 
+<!-- gen:checkpoint-rows -->
+
 | # | what | result |
 |---|---|---|
-| 1 | kpathsea file input: `\input`, `\openin`/`\read`, a missing file, `\openout` and its paranoia check | done: the 23 `kp-*` inputs below, both configurations, on the final build, 0 DIVERGENT; one divergence found and fixed in H.2's `input_line` (C-160) |
-| 2 | TFM loading: `\font`, `\showbox` of a typeset `\hbox` | done: the 5 `tf-*` inputs below, both configurations, on the final build; no external beyond checkpoint 1's was needed |
-| 3 | the general C-main command line; `pdflatex.fmt` and a one-line `\documentclass{article}` run up to PDF output | done: C main modelled for the allow-listed argv (13 `cm-*` inputs: 11 IDENTICAL and 2 STUCK by design, both configurations, final build); the one-line article reaches `ensurepdfopen > bopenout` as an exact byte prefix of the binary's output, log and .aux |
+| 1 | kpathsea file input: `\input`, `\openin`/`\read`, a missing file, `\openout` and its paranoia check | done: the `kp-*` inputs below (23 inputs; in each configuration 19 IDENTICAL, 4 STUCK), on the final build; one divergence found and fixed in H.2's `input_line` (C-160) |
+| 2 | TFM loading: `\font`, `\showbox` of a typeset `\hbox` | done: the `tf-*` inputs below (5 inputs; in each configuration 4 IDENTICAL, 1 STUCK), on the final build; no external beyond checkpoint 1's was needed |
+| 3 | the general C-main command line; `pdflatex.fmt` and a one-line `\documentclass{article}` run up to PDF output | done: C main modelled for the allow-listed argv (the `cm-*` inputs: 13 inputs; in each configuration 11 IDENTICAL, 2 STUCK, final build); the one-line article: see checkpoint 3 |
 | 4 | the PDF back end: scope only | measured: 137 C functions (61,720 bytes of machine code) first run after PDF output starts on the one-line article; deflate, MD5, the 5.6 MB map file, Type 1 subsetting; no libpng, no xpdf |
+
+<!-- /gen:checkpoint-rows -->
 
 ## Checkpoint 1: kpathsea file input
 
@@ -151,19 +155,32 @@ removes conflicts:
 The ones removed are in `startinput`, `appendbead` (2; the H.2 report's own example of a false
 conflict), `scanimage` and `doextension` (3, the `\openout` path).
 
+**A condition both rules lacked (C-165, 2026-11-04).** PS evaluates the parts left to right. If a
+part may end the run (it calls `uexit`, or a procedure or modelled external that may) and a later
+part is not shown clean, then C may evaluate the later part first. There it may trap, loop, or do
+something PS would be Stuck on, where PS reports the exit. Rules (a) and (b) let such pairs through.
+
+`evalorder.py` now keeps any such pair as a conflict. A part is clean only if it is a constant, the
+address of a global or a frame cell, a global scalar's value, or a comparison or negation of clean
+non-real values. This adds 5 conflicts, in `dovf` (3), `vfdeffont` and `pdfshipout` (the manifest's
+`exit-before-unclean` entries). The build was redone, and every model run of this report re-run on
+it.
+
 ### Results
 
-The 23 `kp-*` inputs of the differential (`h2/diff/README.md` lists them). Each runs on both
+The `kp-*` inputs of the differential (`h2/diff/README.md` lists them). Each runs on both
 sides with the same working directory: the binary in a container-local tmpfs (C-161), the model
-with the snapshot. Results on the final build (`ps.exe` `735450994e4b…`):
+with the snapshot. Results on the final build:
 
-| input | arm64 | amd64 (qemu) | reason |
+<!-- gen:kp-table -->
+
+| input | arm64 | amd64 (qemu) | reason (the model's own) |
 |---|---|---|---|
 | `kp-abs` | IDENTICAL | IDENTICAL |  |
 | `kp-abs-missing` | IDENTICAL | IDENTICAL |  |
 | `kp-casefold` | IDENTICAL | IDENTICAL |  |
-| `kp-dollar` | STUCK | STUCK | a file name with `$` (variable expansion) |
-| `kp-dotdot` | STUCK | STUCK | a path with a `..` component |
+| `kp-dollar` | STUCK | STUCK | a file name with '$' (kpathsea variable expansion: not modelled) |
+| `kp-dotdot` | STUCK | STUCK | a path with a '..' component (symbolic links: not modelled) |
 | `kp-input` | IDENTICAL | IDENTICAL |  |
 | `kp-input-bare` | IDENTICAL | IDENTICAL |  |
 | `kp-input-crlf` | IDENTICAL | IDENTICAL |  |
@@ -172,7 +189,7 @@ with the snapshot. Results on the final build (`ps.exe` `735450994e4b…`):
 | `kp-input-missing-eof` | IDENTICAL | IDENTICAL |  |
 | `kp-input-nested` | IDENTICAL | IDENTICAL |  |
 | `kp-input-sty-missing` | IDENTICAL | IDENTICAL |  |
-| `kp-input-written` | STUCK | STUCK | reading a file this run wrote |
+| `kp-input-written` | STUCK | STUCK | reading a file this run wrote (not modelled) |
 | `kp-openin` | IDENTICAL | IDENTICAL |  |
 | `kp-openin-ext` | IDENTICAL | IDENTICAL |  |
 | `kp-openin-missing` | IDENTICAL | IDENTICAL |  |
@@ -180,8 +197,10 @@ with the snapshot. Results on the final build (`ps.exe` `735450994e4b…`):
 | `kp-openout-abs` | IDENTICAL | IDENTICAL |  |
 | `kp-openout-dot` | IDENTICAL | IDENTICAL |  |
 | `kp-rel` | IDENTICAL | IDENTICAL |  |
-| `kp-tilde` | STUCK | STUCK | a leading `~` (tilde expansion) |
+| `kp-tilde` | STUCK | STUCK | a file name with a leading '~' (tilde expansion: not modelled) |
 | `kp-tree-openin` | IDENTICAL | IDENTICAL |  |
+
+<!-- /gen:kp-table -->
 
 Every class above and in the `tf-*` table below is the final build's, read from `h2/diff/results-arm64.tsv` and `results-amd64.tsv`; `verify_h2.py` checks each row against them. (C-162: an earlier version of these two tables gave classes measured on the intermediate build `5faee430…`, arm64 only, and for 8 of the 23 `kp-*` inputs that build's model run had timed out, so the class it gave had no run behind it; no amd64 model run existed.)
 
@@ -202,15 +221,19 @@ first `getc` into `tfmtemp`), `getc`, `eof`, `bclose`, the tfm format's search w
 (`texfonts.map`, read once at the first lookup) and `mktextfm` (Stuck when a font is missing).
 No further external was needed.
 
-The 5 `tf-*` inputs:
+The `tf-*` inputs:
 
-| input | arm64 | amd64 (qemu) | reason |
+<!-- gen:tf-table -->
+
+| input | arm64 | amd64 (qemu) | reason (the model's own) |
 |---|---|---|---|
 | `tf-cmr10` | IDENTICAL | IDENTICAL |  |
 | `tf-fonts` | IDENTICAL | IDENTICAL |  |
 | `tf-local-tfm` | IDENTICAL | IDENTICAL |  |
-| `tf-missing` | STUCK | STUCK | `kpse_make_tex` would run `mktextfm` |
+| `tf-missing` | STUCK | STUCK | kpse_make_tex would run mktex* (a program: not modelled) |
 | `tf-tfm-ext` | IDENTICAL | IDENTICAL |  |
+
+<!-- /gen:tf-table -->
 
 `tf-cmr10` and `tf-fonts` `\showbox` an `\hbox` with kerns, ligatures and glue from six Computer
 Modern fonts at three sizes. Their logs, including every dimension printed, are byte-identical
@@ -268,10 +291,12 @@ kpathsea's values are the same for both program names. Its format table differs 
 formats, the fontmap and the tex paths (`hb/kpse-pdflatex.txt`). These are explicit inputs,
 measured per program name.
 
-The 13 `cm-*` inputs run their own command line on both sides (`argv0`/`argv` lines in
+The `cm-*` inputs run their own command line on both sides (`argv0`/`argv` lines in
 `inputs/NAME.spec`; the binary side is `run_bin_argv.zsh`, quoted in `h2/diff/README.md`):
 
-| input | arm64 | amd64 (qemu) | reason |
+<!-- gen:cm-table -->
+
+| input | arm64 | amd64 (qemu) | reason (the model's own) |
 |---|---|---|---|
 | `cm-graded` | IDENTICAL | IDENTICAL |  |
 | `cm-graded-missing` | IDENTICAL | IDENTICAL |  |
@@ -284,10 +309,12 @@ The 13 `cm-*` inputs run their own command line on both sides (`argv0`/`argv` li
 | `cm-ini-halt` | IDENTICAL | IDENTICAL |  |
 | `cm-ini-jobname` | IDENTICAL | IDENTICAL |  |
 | `cm-ini-progname` | IDENTICAL | IDENTICAL |  |
-| `cm-percent-amp` | STUCK | STUCK | C main: a `%&` first line |
-| `cm-recorder` | STUCK | STUCK | C main: an option outside the allow-list (`-recorder`) |
+| `cm-percent-amp` | STUCK | STUCK | C main: a %& first line (parse_first_line) |
+| `cm-recorder` | STUCK | STUCK | C main: a command-line option outside the modelled allow-list |
 
-Measured on the final build `735450994e4b…`, in both configurations (`h2/diff/results-*.tsv`; `verify_h2.py` checks each row). On an intermediate build, `cm-ini-progname` was cut off by a 1,500 s time-out at a load average above 500. On the final build it is IDENTICAL.
+<!-- /gen:cm-table -->
+
+Measured on the final build, in both configurations (`h2/diff/results-*.tsv`; `verify_h2.py` checks each row). On an intermediate build, `cm-ini-progname` was cut off by a 1,500 s time-out at a load average above 500. On the final build it is IDENTICAL.
 
 `cm-graded` runs the graded command line `pdflatex -interaction=nonstopmode -halt-on-error
 doc.tex`. The model finds `pdflatex.fmt` by the modelled search, loads it, reads `doc.tex` and
@@ -329,7 +356,8 @@ Up to that point its terminal output (503 bytes), `doc.log` (1,849 bytes) and `d
 (8 bytes, `\relax`) are each an exact byte prefix of the binary's (749, 2,764 and 32 bytes;
 `hb/article/`, both sides' `doc.aux` included; `verify_h2.py` checks the three prefixes). It used 1
 clock reading, and its standard input was empty and fully read. Re-run on 2026-11-03 with the
-final build recorded (`hb/article/model.rerun-2026-11-03.txt`): the same bytes.
+final build recorded (`hb/article/model.rerun-2026-11-03.txt`), and again on 2026-11-04 on the C-165
+build (`hb/article/model.rerun-2026-11-04.txt`): the same bytes both times.
 
 **The externals hit next.** These are the PDF back end. They are listed from the binary's run of
 the same command line (checkpoint 4, `hb/counts.json`), with the number of calls after the first
@@ -432,24 +460,21 @@ utils.c. libpng and xpdf, 158,000 lines, are not on the minimal article's path a
 
 ## Fidelity, memory and timing at the final build [M]
 
-The final build is `ps.exe` `735450994e4b…` (`h2/evidence/build/provenance.json`).
-- **Differential**: complete on the final build, every row of `h2/diff/results-arm64.tsv` and
-`results-amd64.tsv` run by `735450994e4b…` (`verify_h2.py` checks each row's `ps.exe`): arm64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent; amd64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent.
-Against the B2 build's 178 rows (`git show 57aedcc9:docs/v27/spike/h2/diff/results-*.tsv`), no
-IDENTICAL row changed in any column, and these rows went from STUCK to IDENTICAL in both
-configurations, by the newly modelled file input: `chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lost1`, `read2`, `shw2`. The one without a result is `romn`
-(the memory cap, as on every earlier build). On amd64, `t203` and `t204` first ended in the
-time-out at a load average above 200 with no output; re-run, each finished in about a minute,
-IDENTICAL (a time-out is a rerun, not a verdict). Every STUCK row's model output was also
-checked against the binary's (review of 2026-11-03): it is a byte prefix of it, except where the
-binary's own output is cut short or encoded — at `t205` and `t208` the binary dies by SIGSEGV and
-its unflushed terminal output is a prefix of the model's, and at `dump1` the binary's `texput.fmt`
-is gzipped, and the model's stream is a prefix of its decompressed bytes.
-- **INITEX evidence** (`h2/evidence/inirun/`): re-run in both configurations on the final build. The spec gains `argv0 pdftex`, `cwd /w` and an empty working-directory listing. The model's terminal output, standard error and `texput.log` are byte-identical to the binary's (and to H.5's run); only the driver's `TIME:` line changed (capped.sh 4,000 MB, peak 667 MB).
+The final build is `ps.exe` `6c8ae7d9…` (`h2/evidence/build/provenance.json`), rebuilt on 2026-11-04 for C-165
+(the evaluation-order condition); before that it was `735450994e4b…`. Everything below was re-run on it.
+<!-- gen:fidelity-differential -->
+
+- **Differential** (generated from `h2/diff/results-*.tsv` by `h2/diff/gen_report.py`): every row run by `ps.exe` `6c8ae7d9163ad3c5`; the binary side re-run for every row on 2026-11-04 with a container-local working directory (C-161, C-166), engine sha256 prefix `cee621bf5fc41d15` (arm64) and `1c5ff71156ee990c` (amd64), each row's stdin, environment, command line and working directory recorded by sha256 and checked against today's `prepare` by `verify_h2.py`. Totals: arm64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent; amd64: 219 inputs, 181 identical, 37 Stuck, 1 without a result, 0 divergent.
+  Against the B2 build's 178 rows (`h2/diff/history/results-*-B2.tsv`): arm64: 13 STUCK -> IDENTICAL (`chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lost1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column; amd64: 13 STUCK -> IDENTICAL (`chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lost1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column.
+  Without a result: arm64 `romn`; amd64 `romn`.
+  Before each Stuck point, the model's output against the binary's (`diff.py compare`, column `stuck_prefix`): arm64: 37 STUCK rows, 22 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix; amd64: 37 STUCK rows, 22 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix.
+
+<!-- /gen:fidelity-differential -->
+- **INITEX evidence** (`h2/evidence/inirun/`): re-run in both configurations on the final build. The spec gains `argv0 pdftex`, `cwd /w` and an empty working-directory listing. The model's terminal output, standard error and `texput.log` are byte-identical to the binary's (and to H.5's run); only the driver's `TIME:` line changed (the cap and peak in `run.json`).
 - **Round trip** (`&pdflatex \dump`, `hb/roundtrip.txt`): the model finds `pdflatex.fmt` by the
   modelled kpathsea search. H.3's `kpsefind` table is retired. Its stdout, `texput.log` and
   dumped format stream (`55629ae0…`, 11,621,681 bytes) are byte-identical to the binary's
-  (capped.sh 4,000 MB, peak 2,196 MB).
+  (the cap and peak in `hb/roundtrip.txt`).
 - **Memory**: the standing retention check (`h5/tools/retention_probe.sh`, `hb/retention/`)
   PASSES on the final build. (C-163: its static half does not see let-bound closures or partial
   applications, so this PASS does not by itself show that nothing is retained; the dynamic half's
@@ -459,13 +484,14 @@ is gzipped, and the model's stream is a prefix of its decompressed bytes.
     failed it in four places, and each was removed at the source, never allowed:
     - Kpse.v moved its types to `KTypes.v`, so it depends on no state;
     - `find_file`'s local fontmap closure became `fm_names`;
-  - dynamic half: 17 probes (init 3, load 9, dump 5), every one under the limit; peak 3,228 MB
-    under the 4,000 MB cap. The 50-name meaning-dump prefix's spec gains the boundary's inputs
+  - dynamic half: every probe under the limit (`hb/retention/probes.txt`, `retention_probe.log`:
+    the counts and the peak under the 4,000 MB cap). The 50-name meaning-dump prefix's spec gains the boundary's inputs
     (`hb/retention/p50.spec`).
 - **Model runs**: every model run of this step ran under `h3/tools/capped.sh` or `diff.py`'s
   per-run cap, at 4,000 MB.
-- **Binary timing**: none is reported here (C-145). Every binary run used a container-local
-  working directory (C-161).
+- **Binary timing**: none is reported here (C-145). Every binary run of the committed rows used a
+  container-local working directory: the 178 earlier rows were re-run so on 2026-11-04 (C-166; before,
+  they came from runs on a case-insensitive macOS bind mount).
 
 ## Trusted-base changes
 

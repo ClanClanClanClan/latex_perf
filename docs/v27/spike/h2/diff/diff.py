@@ -30,12 +30,18 @@ sets, and any `clock` line replaces all of base.spec's readings. An `env` line n
 kpathsea variable must come with the `kpse` line for it (kpathsea reads the environment
 first), or prepare refuses. `charsigned` is the architecture's: 0 for arm64, 1 for amd64.
 
-Classes (compare):
+  diff.py binid --arch A --work DIR --name NAME
+      the sha256 of what the binary side of NAME is given (stdin, docker.env, argv.txt, cwd/):
+      the binary-side recipe records it as bin/identity.json before it starts the engine
+
+Classes (compare; driver.out is read by its framing, parse_driver):
   IDENTICAL  the model exited with the binary's status, and its terminal output, its
-             standard error and every file it wrote are byte-identical to the binary's
-  STUCK      the model is Stuck (outside the tier); its reason is recorded
+             standard error, every file it wrote and its clock readings are the binary's
+  STUCK      the model is Stuck (outside the tier); its reason is recorded, and everything it
+             wrote before is a byte prefix of the binary's (stuck_prefix)
   LIMIT      the model hit a resource limit or the time-out: no result
-  DIVERGENT  the model exited, and something differs: a fidelity failure
+  DIVERGENT  anything else: something differs (before a Stuck point too), the model returned
+             instead of exiting, or driver.out is malformed: a fidelity failure
 """
 import hashlib
 import json
@@ -44,6 +50,7 @@ import subprocess
 import sys
 import time
 import re
+import zlib
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -103,51 +110,99 @@ def names():
     return sorted(p.stem for p in INPUTS.glob("*.tex"))
 
 
-def prepare(arch, work):
+def _base(arch):
     # a line "ARCH:key rest" applies to that architecture's runs only (the two images' file
     # systems differ: texmf-var/ls-R lists the same names in another order)
     base = [(k.split(":", 1)[1], r) if ":" in k else (k, r) for k, r in parse_spec((H / "base.spec").read_text())
             if ":" not in k or k.split(":", 1)[0] == arch]
     kpse_names = {r.split("=", 1)[0] for k, r in base if k == "kpse"} | \
         {l.split("=", 1)[0] for l in (H.parent / "evidence/inirun/kpsevars.txt").read_text().splitlines()}
+    return base, kpse_names
+
+
+def _spec(n, base, kpse_names):
+    """the run identity of input n before its working directory and blobs are added"""
+    spec = list(base)
+    extra = INPUTS / f"{n}.spec"
+    if extra.exists():
+        ex = parse_spec(extra.read_text())
+        if any(k == "clock" for k, _ in ex):
+            spec = [(k, r) for k, r in spec if k != "clock"]
+        # checkpoint 3: a command line of its own (argv0 and every argv line replace base's)
+        for key in ("argv0", "argv"):
+            if any(k == key for k, _ in ex):
+                spec = [(k, r) for k, r in spec if k != key]
+        for k, r in ex:
+            if k in ("env", "kpse"):
+                nm = r.split("=", 1)[0]
+                spec = [(k2, r2) for k2, r2 in spec if not (k2 == k and r2.split("=", 1)[0] == nm)]
+                if k == "env" and nm in kpse_names and not any(
+                        k3 == "kpse" and r3.split("=", 1)[0] == nm for k3, r3 in ex):
+                    sys.exit(f"{n}.spec: env {nm} is a kpathsea variable; give its kpse line too")
+                spec.append((k, r))
+            elif k == "unenv":
+                spec = [(k2, r2) for k2, r2 in spec if not (k2 == "env" and r2.split("=", 1)[0] == r)]
+            elif k in ("clock", "argv0", "argv", "gzfile"):
+                spec.append((k, r))
+            elif k == "kfmt":
+                f = r.split(" ", 1)[0]
+                spec = [(k2, r2) for k2, r2 in spec if not (k2 == "kfmt" and r2.split(" ", 1)[0] == f)]
+                spec.append((k, r))
+            elif k in FS_KEYS:
+                pth = r.split("=", 1)[0]
+                spec = [(k2, r2) for k2, r2 in spec if not (k2 in FS_KEYS and r2.split("=", 1)[0] == pth)]
+                spec.append((k, r))
+            else:
+                sys.exit(f"{n}.spec: unknown key {k}")
+    return spec
+
+
+def _cwd_files(n):
+    fdir = INPUTS / f"{n}.files"
+    return sorted(f.name for f in fdir.iterdir() if f.is_file()) if fdir.is_dir() else []
+
+
+def _bin_texts(n, spec):
+    """what the binary side is given: (docker.env text, argv.txt text, stdin bytes)"""
+    clock = ",".join(r.replace(" ", ".", 1) for k, r in spec if k == "clock")
+    for k, r in spec:   # the shim reads SEC.USEC: USEC must be the 6-digit fraction
+        if k == "clock":
+            s, u = r.split(" ")
+            if not (u.isdigit() and len(u) == 6):
+                sys.exit(f"{n}: clock {r}: write tv_usec with exactly 6 digits")
+    env = [r for k, r in spec if k == "env"] + ([f"LP_CLOCK={clock}"] if clock else [])
+    argv = "".join(r + "\n" for k, r in spec if k == "argv0") + "".join(r + "\n" for k, r in spec if k == "argv")
+    return "".join(e + "\n" for e in env), argv, (INPUTS / f"{n}.tex").read_bytes()
+
+
+def identity(env_text, argv_text, stdin, cwd):
+    """the binary side's inputs, by sha256: cwd is [(name, bytes)] of the working directory's files"""
+    return {"stdin": sha(stdin), "env": sha(env_text.encode()), "argv": sha(argv_text.encode()),
+            "cwd": sha(b"".join(nm.encode() + b"\0" + sha(b).encode() + b"\n" for nm, b in sorted(cwd)))}
+
+
+def expected_identity(arch, n):
+    """what identity() must be for input n as `prepare --arch arch` writes it today (no blobs needed)"""
+    base, kpse_names = _base(arch)
+    env, argv, stdin = _bin_texts(n, _spec(n, base, kpse_names))
+    return identity(env, argv, stdin, [(f, (INPUTS / f"{n}.files" / f).read_bytes()) for f in _cwd_files(n)])
+
+
+def work_identity(d):
+    """identity() of the files in WORK/NAME that a binary run is given"""
+    cwd = [(p.name, p.read_bytes()) for p in (d / "cwd").iterdir() if p.is_file()] if (d / "cwd").is_dir() else []
+    return identity((d / "docker.env").read_text(), (d / "argv.txt").read_text(), (d / "stdin").read_bytes(), cwd)
+
+
+def prepare(arch, work):
+    base, kpse_names = _base(arch)
     work.mkdir(parents=True, exist_ok=True)
     for n in names():
-        spec = list(base)
-        extra = INPUTS / f"{n}.spec"
-        if extra.exists():
-            ex = parse_spec(extra.read_text())
-            if any(k == "clock" for k, _ in ex):
-                spec = [(k, r) for k, r in spec if k != "clock"]
-            # checkpoint 3: a command line of its own (argv0 and every argv line replace base's)
-            for key in ("argv0", "argv"):
-                if any(k == key for k, _ in ex):
-                    spec = [(k, r) for k, r in spec if k != key]
-            for k, r in ex:
-                if k in ("env", "kpse"):
-                    nm = r.split("=", 1)[0]
-                    spec = [(k2, r2) for k2, r2 in spec if not (k2 == k and r2.split("=", 1)[0] == nm)]
-                    if k == "env" and nm in kpse_names and not any(
-                            k3 == "kpse" and r3.split("=", 1)[0] == nm for k3, r3 in ex):
-                        sys.exit(f"{n}.spec: env {nm} is a kpathsea variable; give its kpse line too")
-                    spec.append((k, r))
-                elif k == "unenv":
-                    spec = [(k2, r2) for k2, r2 in spec if not (k2 == "env" and r2.split("=", 1)[0] == r)]
-                elif k in ("clock", "argv0", "argv", "gzfile"):
-                    spec.append((k, r))
-                elif k == "kfmt":
-                    f = r.split(" ", 1)[0]
-                    spec = [(k2, r2) for k2, r2 in spec if not (k2 == "kfmt" and r2.split(" ", 1)[0] == f)]
-                    spec.append((k, r))
-                elif k in FS_KEYS:
-                    pth = r.split("=", 1)[0]
-                    spec = [(k2, r2) for k2, r2 in spec if not (k2 in FS_KEYS and r2.split("=", 1)[0] == pth)]
-                    spec.append((k, r))
-                else:
-                    sys.exit(f"{n}.spec: unknown key {k}")
+        spec = _spec(n, base, kpse_names)
         # the working directory's files: inputs/NAME.files/ (none: an empty directory)
         cwd = next(r for k, r in spec if k == "cwd")
         fdir = INPUTS / f"{n}.files"
-        files = sorted(f.name for f in fdir.iterdir() if f.is_file()) if fdir.is_dir() else []
+        files = _cwd_files(n)
         spec.append(("fslist", f"{cwd}=" + "/".join(files)))
         d0 = work / n / "cwd"
         if d0.exists():
@@ -159,21 +214,14 @@ def prepare(arch, work):
         spec = [resolve_blob(k, r, work) for k, r in spec]
         # the command line for the binary side (run_bin_argv.zsh): argv0, then each argument
         (work / n).mkdir(parents=True, exist_ok=True)
-        (work / n / "argv.txt").write_text("".join(r + "\n" for k, r in spec if k == "argv0")
-                                           + "".join(r + "\n" for k, r in spec if k == "argv"))
+        env_text, argv_text, stdin = _bin_texts(n, spec)
+        (work / n / "argv.txt").write_text(argv_text)
         spec.append(("charsigned", "1" if arch == "amd64" else "0"))
         d = work / n
         d.mkdir(exist_ok=True)
         (d / "model.spec").write_text("".join(f"{k} {r}\n" for k, r in spec))
-        clock = ",".join(r.replace(" ", ".", 1) for k, r in spec if k == "clock")
-        for k, r in spec:   # the shim reads SEC.USEC: USEC must be the 6-digit fraction
-            if k == "clock":
-                s, u = r.split(" ")
-                if not (u.isdigit() and len(u) == 6):
-                    sys.exit(f"{n}: clock {r}: write tv_usec with exactly 6 digits")
-        env = [r for k, r in spec if k == "env"] + ([f"LP_CLOCK={clock}"] if clock else [])
-        (d / "docker.env").write_text("".join(e + "\n" for e in env))
-        (d / "stdin").write_bytes((INPUTS / f"{n}.tex").read_bytes())
+        (d / "docker.env").write_text(env_text)
+        (d / "stdin").write_bytes(stdin)
     (work / "inputs.txt").write_text("".join(n + "\n" for n in names()))
     (work / "prepared.json").write_text(json.dumps({"arch": arch, "image": IMAGE}) + "\n")
     print(f"prepared {len(names())} inputs for {arch} in {work}")
@@ -248,9 +296,127 @@ def run_model(arch, work, ps, jobs, timeout, only, cap_mb=None):
             print(f"{n} {w:.1f}s", flush=True)
 
 
-def result_line(drv: str) -> str:
-    rs = [l for l in drv.splitlines() if l.startswith("RESULT: ")]
-    return rs[-1][len("RESULT: "):] if rs else "no result (driver failed)"
+PRINT_MAX = 65536    # driver.ml prints a longer stream as NOT_PRINTED; its bytes are only in handle-H
+NOT_PRINTED = b"(longer than 65536 bytes: not printed; see PS_DUMPDIR)\n"
+LIMIT_LINE = b"RESULT: model resource limit: "
+
+
+def parse_driver(raw: bytes, disk: dict, rc: int):
+    """driver.out, read by its own framing (C-168), exactly as driver.ml writes it:
+      `--- file handle H = NAME` for each file, `--- stdin bytes not read: N`,
+      `--- clock readings used: X of Y`;
+      for each stream, none when the model wrote nothing, `--- handle H (K bytes)` and then
+      exactly K bytes and a newline, or the line NOT_PRINTED when K > 65536;
+      `RESULT: ...` and `TIME: ...`, the last two lines.
+    disk is {H: bytes}, the handle-H files of the same run: they must be the same streams, and
+    they hold the long ones' bytes. rc is the run's exit status (run.json).
+    Returns (result, handles {H: NAME}, streams {H: bytes}, clock_used); a run that stopped at a
+    resource limit (killed by diff.py: rc -1; the driver's own: rc 3) returns its last line and
+    None three times. Anything else raises ValueError."""
+    if rc in (-1, 3):
+        last = raw.rstrip(b"\n").rsplit(b"\n", 1)[-1]
+        if not last.startswith(LIMIT_LINE):
+            raise ValueError(f"exit status {rc} without a resource-limit line")
+        return last[len(b"RESULT: "):].decode("latin-1"), None, None, None
+    if rc != 0:
+        raise ValueError(f"the driver ended with status {rc}")
+
+    pos = 0
+
+    def line(what):
+        nonlocal pos
+        j = raw.find(b"\n", pos)
+        if j < 0:
+            raise ValueError(f"{what}: no line")
+        t, pos = raw[pos:j].decode("latin-1"), j + 1
+        return t
+
+    handles = {}
+    t = line("header")
+    while t.startswith("--- file handle "):
+        h, sep, nm = t[len("--- file handle "):].partition(" = ")
+        if not sep or not h.isdigit() or h in handles:
+            raise ValueError(f"header: {t!r}")
+        handles[h] = nm
+        t = line("header")
+    if not re.fullmatch(r"--- stdin bytes not read: \d+", t):
+        raise ValueError(f"header: unexpected line {t!r}")
+    t = line("header")
+    m = re.fullmatch(r"--- clock readings used: (\d+) of \d+", t)
+    if not m:
+        raise ValueError(f"header: unexpected line {t!r}")
+    clock = m.group(1)
+
+    streams = {}
+    while raw.startswith(b"--- handle ", pos):
+        t = line("handle")
+        m = re.fullmatch(r"--- handle (\d+) \((\d+) bytes\)", t)
+        if not m:
+            raise ValueError(f"handle line {t[:60]!r}")
+        h, k = m.group(1), int(m.group(2))
+        if h in streams:
+            raise ValueError(f"handle {h} printed twice")
+        if h not in disk:
+            raise ValueError(f"handle {h}: no handle-{h} file")
+        if len(disk[h]) != k:
+            raise ValueError(f"handle {h}: {k} bytes stated, {len(disk[h])} in handle-{h}")
+        shown = NOT_PRINTED if k > PRINT_MAX else disk[h] + b"\n"
+        if not raw.startswith(shown, pos):
+            raise ValueError(f"handle {h}: what follows is not its {k} bytes")
+        streams[h], pos = disk[h], pos + len(shown)
+    if set(disk) != set(streams):
+        raise ValueError(f"handle files not printed: {sorted(set(disk) - set(streams))}")
+
+    res, tm = line("result"), line("time")
+    if not res.startswith("RESULT: ") or not re.fullmatch(r"TIME: [0-9.]+ s", tm) or pos != len(raw):
+        raise ValueError(f"tail: {res[:60]!r}, {tm[:60]!r}, {len(raw) - pos} bytes after")
+    return res[len("RESULT: "):], handles, streams, clock
+
+
+SIGNAL_RC = (134, 136, 137, 139)   # the binary killed by SIGABRT, SIGFPE, SIGKILL, SIGSEGV (128 + n)
+
+
+def stuck_prefix(mstreams, bstreams, brc):
+    """C-169: every stream the model wrote before it was Stuck must be a byte prefix of the
+    binary's. mstreams/bstreams: {label: bytes}; a model file the binary did not write fails.
+    Returns (ok, note)."""
+    notes, vac = [], True
+    for lab, mb in sorted(mstreams.items()):
+        if mb:
+            vac = False
+        bb = bstreams.get(lab)
+        if bb is None:
+            if mb:
+                return False, f"{lab}: written by the model only"
+            continue
+        if bb.startswith(mb):
+            continue
+        if brc in SIGNAL_RC and mb.startswith(bb):
+            notes.append(f"{lab}: the binary's (cut by signal {brc - 128}) is a prefix of the model's")
+            continue
+        if lab.endswith(".fmt") and bb[:2] == b"\x1f\x8b":
+            d = zlib.decompressobj(31)
+            try:
+                u = d.decompress(bb)
+            except zlib.error:
+                u = b""
+            if u.startswith(mb):
+                notes.append(f"{lab}: a prefix of the binary's decompressed stream")
+                continue
+        return False, f"{lab}: model {len(mb)} B is not a prefix of the binary's {len(bb)} B"
+    if vac:
+        return True, "prefix (vacuous: the model wrote nothing)"
+    return True, "prefix" + (" (" + "; ".join(notes) + ")" if notes else "")
+
+
+def files_col(files):
+    return ",".join(f"{k}={sha(v)[:16]}" for k, v in sorted(files.items())) or "-"
+
+
+HDR = ["input", "class", "binary_rc", "model_result", "binary_stdout_sha256_16", "binary_files_sha256_16",
+       "binary_clock_readings", "reason", "ps_exe_sha256_16", "model_stdout_sha256_16", "model_files_sha256_16",
+       "stuck_prefix", "bin_stdin_sha256_16", "bin_env_sha256_16", "bin_argv_sha256_16", "bin_cwd_sha256_16",
+       "bin_exe_sha256_16", "bin_run_date"]
 
 
 def compare(arch, work, write, only=None):
@@ -258,44 +424,60 @@ def compare(arch, work, write, only=None):
     for n in only or (work / "inputs.txt").read_text().split():
         d = work / n
         m, b = d / "model", d / "bin"
-        drv = (m / "driver.out").read_bytes().decode("latin-1")
-        res = result_line(drv)
-        ps_sha = json.loads((m / "run.json").read_text())["ps_sha256"]
+        raw = (m / "driver.out").read_bytes()
+        run = json.loads((m / "run.json").read_text())
+        ps_sha = run["ps_sha256"]
+        disk = {p.name[len("handle-"):]: p.read_bytes() for p in m.glob("handle-*")}
         brc = int((b / "rc").read_text().strip())
         # the binary's working directory after the run, less the input files it did not change
         cwdf = {p.name: p.read_bytes() for p in (d / "cwd").iterdir()} if (d / "cwd").is_dir() else {}
-        bfiles = {p.name: p.read_bytes() for p in (b / "w").iterdir() if p.is_file() and p.name != "clock.log"
+        bfiles = {p.name: p.read_bytes() for p in (b / "w").iterdir() if p.is_file()
                   and not (p.name in cwdf and cwdf[p.name] == p.read_bytes())}
-        bclock = len((b / "w" / "clock.log").read_text().splitlines()) if (b / "w" / "clock.log").exists() else 0
+        if any(p.is_dir() for p in (b / "w").iterdir()):
+            sys.exit(f"{n}: the binary's working directory has a subdirectory, which compare does not read")
+        bclock = len((b / "clock.log").read_text().splitlines()) if (b / "clock.log").exists() else 0
         bout, berr = (b / "out").read_bytes(), (b / "err").read_bytes()
-        # the model's handles: 1 stdout, 2 stderr, >= 3 files named in driver.out
-        hnames = {}
-        for l in drv.splitlines():
-            if l.startswith("--- file handle "):
-                h, _, nm = l[len("--- file handle "):].partition(" = ")
-                hnames[h] = nm
-        rd = lambda h: (m / f"handle-{h}").read_bytes() if (m / f"handle-{h}").exists() else b""
-        mfiles = {nm: rd(h) for h, nm in hnames.items()}
-        mclock = next((l.split()[4] for l in drv.splitlines() if l.startswith("--- clock readings used:")), "?")
-        if res.startswith("exit "):
-            same = (int(res.split()[1]) == brc and rd(1) == bout and rd(2) == berr and mfiles == bfiles)
+        ident = json.loads((b / "identity.json").read_text()) if (b / "identity.json").exists() else {}
+        bexe = (b / "exe.sha256").read_text().strip() if (b / "exe.sha256").exists() else "-"
+        bdate = (b / "date").read_text().strip() if (b / "date").exists() else "-"
+        mout = mfiles = None
+        try:
+            res, hnames, streams, mclock = parse_driver(raw, disk, run["rc"])
+            if hnames is not None:
+                rd = lambda h: streams.get(h, b"")
+                mfiles = {nm: rd(h) for h, nm in hnames.items()}
+                mout = rd("1")
+        except ValueError as e:
+            res, hnames, mclock = f"no result (driver.out malformed: {e})", None, "?"
+        why, pre = "", "-"
+        if res.startswith("exit ") and hnames is not None:
+            same = (int(res.split()[1]) == brc and rd("1") == bout and rd("2") == berr and mfiles == bfiles)
             cls = "IDENTICAL" if same else "DIVERGENT"
             why = "" if same else ";".join(
-                x for x, bad in (("rc", int(res.split()[1]) != brc), ("stdout", rd(1) != bout),
-                                 ("stderr", rd(2) != berr), ("files", mfiles != bfiles)) if bad)
-        elif res.startswith("stuck"):
-            # the procedure chain, by name (the driver prints numbers when it has no names)
+                x for x, bad in (("rc", int(res.split()[1]) != brc), ("stdout", rd("1") != bout),
+                                 ("stderr", rd("2") != berr), ("files", mfiles != bfiles)) if bad)
+            if cls == "IDENTICAL" and mclock != str(bclock):
+                cls, why = "DIVERGENT", f"clock readings used: model {mclock}, binary {bclock}"
+        elif res.startswith("stuck") and hnames is not None:
             names = json.loads((H.parent / "evidence" / "manifest.json").read_text())["proc_names"]
             parts = res[len("stuck: "):].split(" > ")
             why = " > ".join(names[int(x)] if x.isdigit() else x for x in parts)
-            cls = "STUCK"
-        else:
+            ms = {"stdout": rd("1"), "stderr": rd("2"), **{f"file {nm}": v for nm, v in mfiles.items()}}
+            bs = {"stdout": bout, "stderr": berr, **{f"file {nm}": v for nm, v in bfiles.items()}}
+            ok, pre = stuck_prefix(ms, bs, brc)
+            cls = "STUCK" if ok else "DIVERGENT"
+            if not ok:
+                why = f"before it was Stuck ({why}): {pre}"
+                pre = "NOT A PREFIX"
+        elif res.startswith("model resource limit"):
             cls, why = "LIMIT", res
-        if cls == "IDENTICAL" and mclock != str(bclock):
-            cls, why = "DIVERGENT", f"clock readings used: model {mclock}, binary {bclock}"
+        else:
+            # `RESULT: returned` (the binary never returns from main), or no parseable result
+            cls, why = "DIVERGENT", res
         rows.append([n, cls, str(brc), res.split(":")[0] if cls != "IDENTICAL" else res, sha(bout)[:16],
-                     ",".join(f"{k}={sha(v)[:16]}" for k, v in sorted(bfiles.items())) or "-",
-                     f"{bclock}", why.replace("\t", " "), ps_sha[:16]])
+                     files_col(bfiles), f"{bclock}", why.replace("\t", " "), ps_sha[:16],
+                     sha(mout)[:16] if mout is not None else "-", files_col(mfiles) if mfiles is not None else "-",
+                     pre, *(ident.get(k, "-")[:16] for k in ("stdin", "env", "argv", "cwd")), bexe[:16], bdate])
     tot = {}
     for r in rows:
         tot[r[1]] = tot.get(r[1], 0) + 1
@@ -304,10 +486,9 @@ def compare(arch, work, write, only=None):
         if r[1] in ("DIVERGENT", "LIMIT"):
             print("  ", r[1], r[0], r[7])
     if write:
-        hdr = ["input", "class", "binary_rc", "model_result", "binary_stdout_sha256_16",
-               "binary_files_sha256_16", "binary_clock_readings", "reason", "ps_exe_sha256_16"]
-        (H / f"results-{arch}.tsv").write_text("\t".join(hdr) + "\n" + "".join("\t".join(r) + "\n" for r in rows))
+        (H / f"results-{arch}.tsv").write_text("\t".join(HDR) + "\n" + "".join("\t".join(r) + "\n" for r in rows))
         print("wrote", H / f"results-{arch}.tsv")
+    return rows
 
 
 def main():
@@ -322,6 +503,9 @@ def main():
         cap = opt("--cap-mb")
         run_model(arch, work, opt("--ps"), int(opt("--jobs", "4")), int(opt("--timeout", "900")), only,
                   int(cap) if cap else None)
+    elif cmd == "binid":
+        # what the binary-side recipe records before it starts the engine (bin/identity.json)
+        print(json.dumps(work_identity(work / opt("--name")), sort_keys=True))
     elif cmd == "compare":
         only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
         if only and "--write" in sys.argv:

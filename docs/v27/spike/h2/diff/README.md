@@ -42,6 +42,51 @@ python3 diff.py prepare --arch arm64 --work WORK      # and amd64
 python3 diff.py model --arch arm64 --work WORK --ps ~/.cache/lp-spike-h1/h2/run/build/ps.exe --jobs 4
 ```
 
+**The binary side of every input, since 2026-11-04 (C-166).** Every row of `results-*.tsv` was
+re-run with the one recipe below, `run_bin_v2.zsh ARCH WORK SHIMDIR DIFFPY` (sha256 `1b477893…`):
+the command from `argv.txt` (every input has one: base.spec's `pdftex -ini`, or its own), a
+container-local working directory, the clock shim's log written outside it. Before each run it
+records what the run was given (`diff.py binid`: the sha256 of stdin, docker.env, argv.txt and the
+working directory's files), the engine's own sha256 and the date; `compare` copies them into the
+row, and `verify_h2.py` checks them against what `prepare` gives today and against the pinned
+engine of `../../H1-report.md`. The three recipes below it (`run_bin.zsh`, `run_bin_local.zsh`,
+`run_bin_argv.zsh`) made the earlier runs and are kept as their record; `run_bin.zsh` bind-mounted
+a case-insensitive macOS directory as the working directory (C-161, C-166).
+
+```zsh
+#!/bin/zsh
+# The binary side of the H.2 differential, every input (docs/v27/spike/h2/diff/README.md quotes
+# this file verbatim). usage: run_bin_v2.zsh ARCH WORK SHIMDIR DIFFPY [NAME...]
+# For each prepared input WORK/NAME: the command WORK/NAME/argv.txt (argv[0], then one argument
+# per line), run by name from the image's PATH, in a container-local working directory (a tmpfs
+# at /w, case-sensitive like the model's snapshot; C-161) holding a copy of WORK/NAME/cwd/, with
+# WORK/NAME/docker.env's environment and the clock shim preloaded into the engine only. The shim's
+# log goes to /out (WORK/NAME/bin), outside the working directory. Records, in WORK/NAME/bin/:
+# out, err, rc, w/ (the working directory afterwards), clock.log, identity.json (DIFFPY binid:
+# sha256 of the stdin, docker.env, argv.txt and cwd/ it was given), exe.sha256 (the engine's own
+# binary, read inside the container) and date (UTC, when it ran). At most two containers of the
+# pinned image run on the machine at once: it waits for a slot before each run.
+set -u
+A=$1; WORK=$2; SHIM=$3; DIFFPY=$4; shift 4
+IMG=texlive/texlive@sha256:4984977ccf5afe883cb382d0163f267de0d029d140bb7a9e8f4c19f0b781d57b
+names=($@); [ ${#names} -eq 0 ] && names=(${(f)"$(<$WORK/inputs.txt)"})
+for n in $names; do
+  while [ $(docker ps -q --filter ancestor=$IMG | wc -l) -ge 2 ]; do sleep 5; done
+  d=$WORK/$n; rm -rf $d/bin; mkdir -p $d/bin/w
+  python3 $DIFFPY binid --arch $A --work $WORK --name $n > $d/bin/identity.json || exit 1
+  date -u +%Y-%m-%dT%H:%M:%SZ > $d/bin/date
+  envs=(); for l in ${(f)"$(<$d/docker.env)"}; do envs+=(-e "$l"); done
+  cmd=(${(f)"$(<$d/argv.txt)"})
+  docker run --rm -i --platform linux/$A --network none -v $SHIM:/shim:ro -v $d/cwd:/in:ro \
+    -v $d/bin:/out --tmpfs /w -w /w -e SHIMSO=/shim/clockshim-$A.so -e LP_CLOCK_LOG=/out/clock.log $envs \
+    $IMG sh -c 'sha256sum "$(readlink -f "$(command -v "$1")")" | cut -d" " -f1 > /out/exe.sha256; cp -R /in/. /w/ && LD_PRELOAD=$SHIMSO "$@"; rc=$?; cp -R /w/. /out/w/; exit $rc' sh $cmd \
+    < $d/stdin > $d/bin/out 2> $d/bin/err
+  echo $? > $d/bin/rc
+  echo "$n rc=$(<$d/bin/rc)"
+done
+echo SENTINEL_DONE
+```
+
 The binary side starts the engine, which this repository's `check_oracle_pin.py` allows only
 inside `scripts/tools/_oracle.py`; `_oracle.py` has no terminal input, no architecture choice and
 no clock shim. So it is not committed as an executable: it is this recipe, run as the file
@@ -147,8 +192,14 @@ done
 
 Then `python3 diff.py compare --arch ARCH --work WORK --write`.
 
-**Classes.** IDENTICAL: the model exits with the binary's status, and its terminal output,
-standard error, every file it wrote and the number of clock readings it used are byte-identical
-to the binary's. STUCK: the model is Stuck (outside the tier); the reason is recorded. LIMIT: the
-model hit the 900 s time-out or a resource limit: no result. DIVERGENT: the model exited and
-something differs.
+**Classes** (since 2026-11-04, C-168, C-169). `compare` reads `driver.out` by its own framing: the
+header block, each handle by its stated byte count (a stream longer than 65,536 bytes is not
+printed; its bytes are in the run's `handle-H` file), then the last two lines `RESULT:` and `TIME:`;
+anything else is a malformed run. `python3 diff_kill.py` checks this reading on small runs built by
+hand. IDENTICAL: the model exits with the binary's status, and its
+terminal output, standard error, every file it wrote and the number of clock readings it used are
+byte-identical to the binary's. STUCK: the model is Stuck (outside the tier), and everything it wrote
+before is a byte prefix of what the binary wrote (column `stuck_prefix`, which names a vacuous prefix
+and the two explained exceptions: a binary cut short by a signal, and a gzipped format file). LIMIT:
+the model hit the time-out or a resource limit: no result. DIVERGENT: anything else, a model that
+returned instead of exiting and a malformed run included.

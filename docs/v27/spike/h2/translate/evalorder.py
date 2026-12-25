@@ -145,6 +145,82 @@ def noreturn_procs(L, procs):
     return frozenset(nr)
 
 
+def _nodes(x):
+    """every tuple node under x (lists included)"""
+    if isinstance(x, tuple):
+        yield x
+        for y in x[1:]:
+            yield from _nodes(y)
+    elif isinstance(x, list):
+        for y in x:
+            yield from _nodes(y)
+
+
+def exiting_procs(L, procs):
+    """procedures that may end the run on some path (C-165): they call uexit, a procedure that
+    may, or a modelled external whose own calls include one (least fixpoint)"""
+    ex = set()
+    changed = True
+    while changed:
+        changed = False
+        for p in procs:
+            if p["id"] in ex:
+                continue
+            for n in _nodes(p["body"]):
+                if (n[0] in ("pcall", "call") and n[1] in ex) or (n[0] == "ext" and (
+                        n[1] == "uexit" or any(L.procs[c]["id"] in ex for c in EXT_EFFECTS.get(n[1], ((),) * 5)[4]))):
+                    ex.add(p["id"])
+                    changed = True
+                    break
+    return frozenset(ex)
+
+
+def may_exit(part, ex, L):
+    return any((n[0] in ("pcall", "call") and n[1] in ex) or (n[0] == "ext" and (
+        n[1] == "uexit" or any(L.procs[c]["id"] in ex for c in EXT_EFFECTS.get(n[1], ((),) * 5)[4])))
+        for n in _nodes(part))
+
+
+# A part is CLEAN when its evaluation provably completes without being Stuck in PS and without a
+# trap, a non-termination or an exit in C (C-165): constants, the address of a global or of a
+# frame cell, the value of a global scalar (C initialises every global), and comparisons and
+# negations (`not`) of clean non-real values. Everything else (a call, an external, arithmetic,
+# which can overflow or divide by zero, a conversion, an index, which is bounds-checked, a local's
+# value, which may be uninitialised, a pointer access) is not shown clean.
+def clean_e(e):
+    if not isinstance(e, tuple) or not e:
+        return False
+    k = e[0]
+    if k in ("int", "str"):
+        return True
+    if k == "load":
+        return e[2][0] == "glob"
+    if k == "addr":
+        return clean_l(e[1])
+    if k == "not":
+        return clean_e(e[1])
+    if k == "cmp":
+        return e[2] not in ("real", "f64") and clean_e(e[3]) and clean_e(e[4])
+    return False
+
+
+def clean_l(l):
+    k = l[0]
+    if k in ("glob", "loc", "ref"):
+        return True
+    if k in ("fld", "sl"):
+        return clean_l(l[1])
+    return False
+
+
+def clean_arg(a, xt):
+    if a[0] == "val":
+        return clean_e(a[2])
+    if a[0] in ("ref", "lv"):
+        return clean_l(a[1])
+    return False
+
+
 def modelled(boundary_v_text):
     import re
     return set(re.findall(r"x =\? X_(\w+)", boundary_v_text))
@@ -399,34 +475,43 @@ def conflict2(x1, x2):
 def check(L, procs):
     E = Effects(L, procs)
     ER = Effects(L, procs, noreturn_procs(L, procs))
+    EX = exiting_procs(L, procs)
     conflicts, pairs = [], [0]
+    exit_stuck = [0]
 
-    def both(f):
+    def both(f, part, clean):
         out = []
         for X in (E, ER):
             r, w = set(), set()
             f(X, r, w)
             out.append((r, w))
-        return tuple(out)
+        return (out[0], out[1], (may_exit(part, EX, L), clean))
 
     def eff_e(e):
-        return both(lambda X, r, w: X.expr_eff(e, r, w))
+        return both(lambda X, r, w: X.expr_eff(e, r, w), e, clean_e(e))
 
     def eff_l(l):
-        return both(lambda X, r, w: X.lval_eff(l, r, w))
+        return both(lambda X, r, w: X.lval_eff(l, r, w), l, clean_l(l))
 
     def eff_arg(a, xt, ro=False):
         if xt:
-            return both(lambda X, r, w: X.xarg_eff(a, r, w, ro))
-        return both(lambda X, r, w: X.arg_eff(a, r, w))
+            return both(lambda X, r, w: X.xarg_eff(a, r, w, ro), a, clean_arg(a, xt))
+        return both(lambda X, r, w: X.arg_eff(a, r, w), a, clean_arg(a, xt))
 
     def group(kind, effs, where, node=None):
-        # every pair of unsequenced parts
+        # every pair of unsequenced parts, in PS's order (left to right, target first)
         for i in range(len(effs)):
             for j in range(i + 1, len(effs)):
                 pairs[0] += 1
-                if conflict2(effs[i], effs[j]):
+                if conflict2(effs[i][:2], effs[j][:2]):
                     conflicts.append((where, kind, node, effs[i][0], effs[j][0]))
+                    return
+                # C-165: PS evaluates part i first. If i may end the run (an exit) and part j is
+                # not shown clean, C may evaluate j first and trap, loop or be Stuck where PS
+                # reports i's exit: rules (a) and (b) do not apply
+                if effs[i][2][0] and not effs[j][2][1]:
+                    exit_stuck[0] += 1
+                    conflicts.append((where, kind + "/exit-before-unclean", node, effs[i][0], effs[j][0]))
                     return
 
     def ve(e, where):

@@ -127,6 +127,52 @@ def pure():
         n = len(rows)
         quote(f"{a}: {n} inputs, {tot.get((a, 'IDENTICAL'), 0)} identical, {tot.get((a, 'STUCK'), 0)} Stuck, "
               f"{tot.get((a, 'LIMIT'), 0)} without a result, {tot.get((a, 'DIVERGENT'), 0)} divergent")
+    # every row is consistent with itself, and its binary side was run with what `prepare` gives today
+    # (C-166, C-168, C-169): the engine is the pinned one (H1-report.md's table), the stdin, environment,
+    # command line and working directory are today's by sha256, and the class agrees with the row
+    sys.path.insert(0, str(H / "diff"))
+    import diff as D  # noqa: E402
+    pinned = re.findall(r"`bin/<arch>/pdftex` size, sha256 \| [\d,]+, `([0-9a-f]{64})` \| [\d,]+, `([0-9a-f]{64})`",
+                        (H.parent / "H1-report.md").read_text())
+    if len(pinned) != 1:
+        fails.append("H1-report.md: the pinned engine's sha256 row not found once")
+        pinned = [("?", "?")]
+    exe = dict(zip(CONFIGS, pinned[0]))
+    nchk = 0
+    for a in CONFIGS:
+        lines = (H / "diff" / f"results-{a}.tsv").read_text().splitlines()
+        hdr = lines[0].split("\t")
+        if hdr != D.HDR:
+            fails.append(f"diff/results-{a}.tsv: header is not diff.py's HDR")
+            continue
+        for l in lines[1:]:
+            r = dict(zip(hdr, l.split("\t")))
+            n, c = r["input"], r["class"]
+            want = D.expected_identity(a, n)
+            for k in ("stdin", "env", "argv", "cwd"):
+                if r[f"bin_{k}_sha256_16"] != want[k][:16]:
+                    fails.append(f"diff/results-{a}.tsv {n}: the binary ran with another {k} than today's prepare gives")
+            if r["bin_exe_sha256_16"] != exe[a][:16]:
+                fails.append(f"diff/results-{a}.tsv {n}: the binary side's engine {r['bin_exe_sha256_16']} is not the pinned {a} one")
+            if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", r["bin_run_date"]):
+                fails.append(f"diff/results-{a}.tsv {n}: no binary run date")
+            ok = {"IDENTICAL": r["model_result"] == f"exit {r['binary_rc']}" and r["reason"] == ""
+                  and r["model_stdout_sha256_16"] == r["binary_stdout_sha256_16"]
+                  and r["model_files_sha256_16"] == r["binary_files_sha256_16"] and r["stuck_prefix"] == "-",
+                  "STUCK": r["model_result"] == "stuck" and r["reason"] != "" and r["stuck_prefix"].startswith("prefix"),
+                  "LIMIT": r["model_result"] == "model resource limit" and r["stuck_prefix"] == "-",
+                  }.get(c, False)
+            if not ok:
+                fails.append(f"diff/results-{a}.tsv {n}: class {c} does not agree with the row's own columns")
+            nchk += 1
+    if nchk < 2 * 219:
+        fails.append(f"only {nchk} rows checked for consistency")
+    print(f"differential rows: {nchk} checked for self-consistency, binary-side identity and engine")
+    import gen_report  # noqa: E402
+    bad, nb = gen_report.apply(False)
+    fails.extend(bad)
+    print(f"generated report blocks: {nb} checked")
+
     # the boundary step's tables (H-boundary-report.md, checkpoints 1-3): every kp-/tf-/cm- input has
     # exactly one row `| `NAME` | ARM64 CLASS | AMD64 CLASS | reason |`, and its classes are results-*.tsv's
     BR = (H.parent / "H-boundary-report.md").read_text()

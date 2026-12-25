@@ -558,8 +558,8 @@ no document.
    the ones that touch what you were told about a choice. There is no second round.
 4. **Push part 1** to its branch. No pull request. Merging stays yours.
 5. **Parts 2 and 3.** Done on 24 December, inside the limit of one week of agent work.
-   The result is gray: see `ai0c-part2/REPORT.md`. The rest of this note was written
-   before the result was known.
+   The result is gray: see `ai0c-part2/REPORT.md`. The owner accepted it on 25 December
+   and the work goes on. The rest of this note was written before the result was known.
 
 What the test can still conclude: any of the three results of section 3. I have no
 prediction to offer. Part 1 found that long measured boxes are layout-dependent, but

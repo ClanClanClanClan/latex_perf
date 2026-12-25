@@ -159,6 +159,9 @@ the line number or the quoted line differs, as for the simplest document of D.
 
 ## The decision for the owner
 
+**Decided on 25 December 2026: the owner accepts the gray result and the work goes on
+(option 1). The owner's words: "Accept, go on". The text below is as the owner read it.**
+
 Does this gray result stop the work on this method, or do we go on to the other two cheap
 tests chosen on 6 October? Those two ask whether work can be reused between documents, and
 whether line breaking can be bounded. Neither has been started. The next stage needs a pass,

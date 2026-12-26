@@ -1,9 +1,9 @@
 # Reuse test: what is recorded and how two recordings are compared
 
-Status: draft of 25 December 2026. The rules were first written before any recording was made.
-They were then corrected on recordings of a few hand-written articles (last section). No real
-paper has been looked at. The parts marked **for the owner** change the approved definition and
-are not decided.
+Status: rules fixed on 26 December 2026, before any real paper was looked at. The rules were first
+written before any recording was made. They were then corrected on recordings of a few hand-written
+articles (last section). The project's owner accepted two changes to the approved definition on
+26 December 2026; the section "Two changes to the approved comparison" gives them and the reasons.
 
 ## The question
 
@@ -50,7 +50,9 @@ a variable that is not an array, which are the same whenever the tests are.
 
 `sample.py` puts the same text behind every preamble. It uses each command three times, and each
 use has the same neighbours. Before the run that is recorded, the real pdfTeX runs the article
-twice, so that `\ref` and `\cite` know their targets as they do in a finished document.
+twice, so that `\ref` and `\cite` know their targets as they do in a finished document. The
+bibliography has one full entry, `\bibitem[R(2020)]{k}`, because `natbib` and the `pagebackref` option
+of `hyperref` report an error without it.
 
 Comment lines are added after the preamble, so that `\begin{document}` stands on line 2000 in every
 document. pdfTeX reads the current line number for almost every command, and a first use that loads
@@ -88,7 +90,9 @@ One difference is not removed. pdfTeX keeps the greatest height each stack has e
 against it. The answer depends on what the preamble did. In the plain article this only touched
 first uses.
 
-## For the owner: the approved comparison cannot be passed
+## Two changes to the approved comparison
+
+The approved comparison cannot be passed.
 
 The approved text asks that a command reads exactly the same values at its second use as at its
 first. Three things make that impossible, whatever the truth about reuse.
@@ -108,16 +112,32 @@ source line it has read so far, and looks at that number each time it reads a li
 depends on the packages. Two articles that differ only in one unused macro disagreed on it in every
 command, so none of their values agreed completely, although all the work was the same.
 
-*Proposed change 1: compare the work, not every number.* Two recordings count as equal, within a
-document or between two documents, if they run the same procedures, all their tests come out the same, and they read and write the same places. A
-number that is only carried along, such as a line number, may differ. The design note already
-plans for such numbers (sections 3.5 and 4.5): a proof can treat them as unknown.
+*Change 1: compare the work, not every number.* Two recordings count as equal, within a
+document or between two documents, if they run the same procedures, all their tests come out the
+same, and they read and write the same places. A number that is only carried along, such as a line
+number, may differ. The design note already plans for such numbers (sections 3.5 and 4.5): a proof
+can treat them as unknown.
 
-*Proposed change 2: compare the third use with the second,* not the second with the first. This
+*Change 2: compare the third use with the second,* not the second with the first. This
 only means that two results are kept per command, one for the first use and one for later uses.
 
-The pass and stop lines stay as approved. Both comparisons, the approved and the changed one, will
-be reported.
+The owner accepted both changes on 26 December 2026. The pass and stop lines stay as approved. The
+changed comparison decides the result. The approved one is reported beside it.
+
+The changed rules are easier to pass, and they were not chosen blind. When they were accepted, seven
+hand-written articles had been compared. Within each of them 7 of the 10 commands did the same work,
+which neither passes nor stops. Between them almost no command did.
+
+The approved text leaves two details open. The owner was not asked about them before. They are
+settled here, also before any real paper is looked at:
+
+- **Between documents, the third use counts.** The approved text says "one occurrence" and does not
+  say which. The first use is reported beside it.
+- **Within a document, the commands are counted in each of the 20 documents.** The median of these 20
+  counts is held against the lines (9 to pass, below 5 to stop). All 20 counts are reported.
+
+The test passes only if both parts pass, and stops the route if either part does. Anything else is
+undecided.
 
 ## Checks on the recorder itself
 
@@ -191,5 +211,43 @@ works and says nothing about real papers:
   differ only with `hyperref`;
 - `\footnote` and `\section` are different in all three.
 
-The run of the `hyperref` article stopped after the last recording, at the end of the article, but
-earlier than the others. `docs/v27/spike/hb/packages/README.md` says why.
+At first the run of the `hyperref` article stopped after the last recording, but before the first
+page. `docs/v27/spike/hb/packages/README.md` says why. Since 26 December 2026 it reaches the first
+page like the others.
+
+## A rehearsal on twelve longer hand-written articles
+
+On 26 December 2026 the whole test was rehearsed on twelve articles, still without a real paper. Their
+preambles imitate different kinds of papers: plain `article`, a 1990s `\documentstyle` article, and
+typical set-ups for mathematics, machine learning, physics, astronomy, engineering and linguistics,
+with up to 17 packages. All twelve ran to the first page, and every byte they wrote is real pdfTeX's.
+The author of these rules chose the preambles, partly to be different from one another. So the
+numbers below are not an estimate for real papers.
+
+**Within an article** (third use against second): 7 of the 10 commands do the same work in eleven
+articles, 8 in one. This neither passes nor stops.
+
+- `\section` and `\footnote` differ in all twelve, `\item` in nine, `\label` in two.
+- `\footnote` differs because it prints another digit. The other causes seen are: the test whether
+  the page is full, a stack that reaches a new record height, and section numbers in Roman numerals.
+  A longer number gives `\label` one more character to copy.
+
+**Between articles** (third use): the number of articles, out of twelve, that do the same work as at
+least one other.
+
+| Command | Articles |
+|---|---|
+| `\label` | 6 |
+| `\emph`, `\textbf`, end of a paragraph | 4 each |
+| `$x+1$`, `\cite`, `\ref`, `\item` | 2 each |
+| `\section`, `\footnote` | 0 |
+
+The median share is 2 of 12, or 0.17. On real papers a median below 0.5 stops the route.
+
+Fonts are one cause. The four articles that agree on `\emph`, `\textbf` and the end of a paragraph
+all use TeX's standard fonts at 10 points. LaTeX builds the name of a font character by character,
+so another font means other steps, and every font has its own tables. Packages are the other cause:
+`hyperref` and `cleveref` change what `\label`, `\ref` and `\cite` do.
+
+Under the approved comparison, no command matches anywhere, neither within one of the twelve articles
+nor between two of them.

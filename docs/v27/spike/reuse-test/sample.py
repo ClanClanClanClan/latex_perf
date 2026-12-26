@@ -28,7 +28,8 @@ def sample(preamble):
         start = here(); lines.append(r"\item x")
         plan.append((f"item.{n}", *start, len(lines), 6))
         lines += [r"\end{itemize}", "G h.", ""]
-    lines += [r"\begin{thebibliography}{9}\bibitem{k} R.\end{thebibliography}"]
+    # a full entry: natbib wants author and year, hyperref's pagebackref a blank line after it
+    lines += [r"\begin{thebibliography}{9}", r"\bibitem[R(2020)]{k} R.", "", r"\end{thebibliography}"]
     return "\n".join(lines + [r"\end{document}", ""]), "".join("%s %d %d %d %d\n" % p for p in plan)
 
 if __name__ == "__main__":

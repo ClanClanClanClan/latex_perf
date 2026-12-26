@@ -139,6 +139,32 @@ settled here, also before any real paper is looked at:
 The test passes only if both parts pass, and stops the route if either part does. Anything else is
 undecided.
 
+## How the 20 papers are chosen
+
+Written on 26 December 2026, after the owner allowed sample 1 to be read and before any of its
+papers was opened. Sample 1 is the first 200 papers of the project's fixed order. No other paper is
+opened.
+
+- **Configurations.** The approved text asks for the 20 most frequent combinations of document class
+  and packages that matter for `\emph` (mostly font packages). `choose.py` finds them with the same
+  reading and the same package list as the scoping study's `census.py`. Papers that bring their own
+  class file count as one class, and papers that bring their own package files are kept apart from
+  those that do not. Among equally frequent combinations, the one that appears first in the sample's
+  order goes first.
+- **The paper that stands for a combination** is the first one in the sample's order behind whose
+  preamble the real pdfTeX accepts the sample article without an error. The preamble is everything
+  before `\begin{document}` in the paper's main file. The files it loads from the paper's own folder
+  come with it. If no paper of the combination works, the combination is reported as missing.
+- **Only the real pdfTeX decides this.** A paper is never exchanged because of what the Coq pdfTeX or
+  the comparison does with it.
+- **Missing recordings.** The shares are always out of 20. Suppose m recordings are missing. The
+  lowest possible count takes them as equal to nothing. The highest possible count adds 2m, because
+  each missing one could equal one other that now stands alone. The test passes only if the lowest
+  count passes, and stops the route only if the highest count still does. The same holds within a
+  document: the missing documents count as 0 of 10, or as 10 of 10.
+
+Papers are named here by their place in sample 1, from 1 to 200.
+
 ## Checks on the recorder itself
 
 - The recorder is the extracted program with added logging. The logging must not change what the

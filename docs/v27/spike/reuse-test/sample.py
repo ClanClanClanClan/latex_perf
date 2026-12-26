@@ -34,5 +34,6 @@ def sample(preamble):
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-    tex, plan = sample(pathlib.Path(sys.argv[1]).read_text())
-    (out / "doc.tex").write_text(tex); (out / "plan").write_text(plan)
+    # latin-1: every byte stays as it is, whatever the encoding of the paper
+    tex, plan = sample(pathlib.Path(sys.argv[1]).read_text(encoding="latin-1"))
+    (out / "doc.tex").write_text(tex, encoding="latin-1"); (out / "plan").write_text(plan)

@@ -427,26 +427,26 @@ re-measured on that build: `h2/evidence/build/provenance.json`, `ps.exe` `cae7a9
 The boundary step ([`H-boundary-report.md`](H-boundary-report.md), checkpoints 1–3) models
 kpathsea's file search, file input and TFM loading. It also adds an evaluation-order refinement
 (the verified `noreturn` procedures). Its build replaces the B2 build as the measured one:
-`h2/evidence/build/provenance.json`, `ps.exe` `735450994e4b…`, and since 2026-11-04 (C-165) `6c8ae7d9…`, and since 2026-12-25 (checkpoint 5, 23 more C functions)
-`0cc858df…`. The committed evidence is re-measured on it:
+`h2/evidence/build/provenance.json`, `ps.exe` `735450994e4b…`, and since 2026-11-04 (C-165) `6c8ae7d9…`, since 2026-12-25 (checkpoint 5, 23 more C functions)
+`0cc858df…`, and since 2026-12-26 (copying unset memory) `a2cfa406…`. The committed evidence is re-measured on it:
 - **the translation**: 603 of 603 procedures, 185,321 IR nodes, 188 distinct externals. (Before
   checkpoint 5: 185,086 nodes. The new ones mark variables as undefined or test for MLTeX.) 45,756 unsequenced pairs checked, 12 of them Stuck (B2: 25; the 2026-11-04 build: 24).
   Checkpoint 5's closer look settles 10 places and leaves these 12;
 - **the boundary**: 84 of the 188 externals are modelled, so 104 of 188 externals are Stuck;
-- **the build** (2026-12-25, `ps.exe` `0cc858df…`; on a busy machine, load over 200): coqc: 30 file(s), 58 s wall, peak 539 MB; extraction: 1 file(s), 9 s wall, peak 686 MB; ocamlopt: 101 file(s), 83 s wall, peak 542 MB;
+- **the build** (2026-12-26, `ps.exe` `a2cfa406…`; on a busy machine, load up to 131): coqc: 30 file(s), 18 s wall, peak 537 MB; extraction: 1 file(s), 5 s wall, peak 683 MB; ocamlopt: 101 file(s), 65 s wall, peak 545 MB;
 - **the INITEX run** (`evidence/inirun/`): the spec gains the working directory (`cwd /w`,
   an empty listing). The model's terminal output, standard error and `texput.log` are
   byte-identical to the previous build's in both configurations, and so to the binary's;
-- **the differential** (`diff/results-*.tsv`, 244 inputs). For the 178 earlier inputs the
+- **the differential** (`diff/results-*.tsv`, 247 inputs). For the 178 earlier inputs the
   model side was re-run on each build, in both configurations, under a 4,000 MB cap; since
   2026-11-04 the binary side of every row, the 178 earlier ones included, is a re-run with a
   container-local working directory (C-166): arm64 natively, amd64 under qemu. Totals:
 <!-- gen:h2-totals -->
 
-  arm64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent; amd64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent (generated; the details in `H-boundary-report.md`, Fidelity).
+  arm64: 247 inputs, 202 identical, 44 Stuck, 1 without a result, 0 divergent; amd64: 247 inputs, 202 identical, 44 Stuck, 1 without a result, 0 divergent (generated; the details in `H-boundary-report.md`, Fidelity).
 
 <!-- /gen:h2-totals -->
-  `results-*.tsv` hold all 244 rows of the final build.
+  `results-*.tsv` hold all 247 rows of the final build.
 
 ## The trusted base of H.2's claim
 

@@ -100,6 +100,7 @@ let value m c () = match c with
   | KInt n -> Rec.tag 'i'; Rec.sv (zi n)
   | KDbl f -> Rec.tag 'd'; Rec.str (Int64.to_string (Int64.bits_of_float (Obj.magic f : float)))
   | KPtr (b, o) -> Rec.tag 'p'; Rec.uv (Rec.canon (zi b)); Rec.sv (zi o)
+  | KWord (_, set) when m land zi set = 0 -> Rec.tag 'u'   (* no byte of it was ever set: a copy of an unset word *)
   | KWord (bits, _) ->
     let keep = ref Z.zero in
     for i = 0 to 7 do if m land (1 lsl i) <> 0 then

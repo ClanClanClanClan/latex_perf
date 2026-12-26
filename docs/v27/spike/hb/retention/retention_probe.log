@@ -1,22 +1,22 @@
 static: b2static: 1807 closures at 627 realizer sites: 1801 DEAD, 0 STATEFREE, 1 LOOP, 5 HOLDS; 90 source lambdas passed as arguments: 86 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing (rc 0)
 probe inserted: Main0.ml 1 line, driver.ml 2 lines
-RETPROBE run n 1 phase init k 1 ext 1 cpu 3.07 live 50022865 reach_state 50016794 static 298820 other -292749 limit 1000000 top 52193524
-RETPROBE run n 2 phase init k 4 ext 4 cpu 5.17 live 50022871 reach_state 50016800 static 298820 other -292749 limit 1000000 top 52193524
-RETPROBE run n 3 phase init k 16 ext 16 cpu 7.38 live 50022895 reach_state 50016824 static 298820 other -292749 limit 1000000 top 52193524
-RETPROBE run n 4 phase load k 1 ext 61 cpu 46.44 live 91339764 reach_state 91323143 static 298820 other -282199 limit 1000000 top 203173955
-RETPROBE run n 5 phase load k 4 ext 64 cpu 51.93 live 76471749 reach_state 76462338 static 298820 other -289409 limit 1000000 top 203173955
-RETPROBE run n 6 phase load k 16 ext 76 cpu 56.12 live 66414046 reach_state 66407691 static 298820 other -292465 limit 1000000 top 203173955
-RETPROBE run n 7 phase load k 64 ext 124 cpu 82.96 live 86306304 reach_state 86293582 static 298820 other -286098 limit 1000000 top 203173955
-RETPROBE run n 8 phase load k 256 ext 316 cpu 88.62 live 86311383 reach_state 86298661 static 298820 other -286098 limit 1000000 top 203173955
-RETPROBE run n 9 phase load k 1024 ext 1084 cpu 94.18 live 86335424 reach_state 86322702 static 298820 other -286098 limit 1000000 top 203173955
-RETPROBE run n 10 phase load k 4096 ext 4156 cpu 100.19 live 86427773 reach_state 86415058 static 298820 other -286105 limit 1000000 top 203173955
-RETPROBE run n 11 phase load k 16384 ext 16444 cpu 106.36 live 86427769 reach_state 86415058 static 298820 other -286109 limit 1000000 top 203173955
-RETPROBE run n 12 phase load k 24194 end-of-load ext 24254 cpu 123.73 live 102476357 reach_state 102458604 static 298820 other -281067 limit 1000000 top 205506286
-RETPROBE run n 13 phase dump k 1 ext 24255 cpu 129.62 live 102476348 reach_state 102458598 static 298820 other -281070 limit 1000000 top 205506286
-RETPROBE run n 14 phase dump k 4 ext 24258 cpu 136.28 live 102506867 reach_state 102489119 static 298820 other -281072 limit 1000000 top 205506286
-RETPROBE run n 15 phase dump k 16 ext 24270 cpu 142.65 live 102507276 reach_state 102489528 static 298820 other -281072 limit 1000000 top 205506286
-RETPROBE run n 16 phase dump k 64 ext 24318 cpu 150.89 live 102507662 reach_state 102489906 static 298820 other -281064 limit 1000000 top 205506286
-RETPROBE run n 17 phase dump k 256 ext 24510 cpu 164.36 live 102510496 reach_state 102492735 static 298820 other -281059 limit 1000000 top 205506286
-RETPROBE final n 17 phase dump k 555 ext 24809 cpu 175.94 live 102525005 reach_state 102507306 static 298820 other -281121 limit 1000000 top 205506286
-run: finished rc 0 peak 3733MB in 502s; 17 probes: init 3, load 9 (end of load: 1), dump 5
-PASS: static (b2static: 1807 closures at 627 realizer sites: 1801 DEAD, 0 STATEFREE, 1 LOOP, 5 HOLDS; 90 source lambdas passed as arguments: 86 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing); dynamic: 17 probes: init 3, load 9 (end of load: 1), dump 5, every one under the limit (finished rc 0 peak 3733MB in 502s)
+RETPROBE run n 1 phase init k 1 ext 1 cpu 2.56 live 50022865 reach_state 50016794 static 298820 other -292749 limit 1000000 top 52193524
+RETPROBE run n 2 phase init k 4 ext 4 cpu 4.60 live 50022871 reach_state 50016800 static 298820 other -292749 limit 1000000 top 52193524
+RETPROBE run n 3 phase init k 16 ext 16 cpu 6.37 live 50022895 reach_state 50016824 static 298820 other -292749 limit 1000000 top 52193524
+RETPROBE run n 4 phase load k 1 ext 61 cpu 35.29 live 91339764 reach_state 91323143 static 298820 other -282199 limit 1000000 top 203173955
+RETPROBE run n 5 phase load k 4 ext 64 cpu 38.58 live 76471749 reach_state 76462338 static 298820 other -289409 limit 1000000 top 203173955
+RETPROBE run n 6 phase load k 16 ext 76 cpu 41.49 live 66414046 reach_state 66407691 static 298820 other -292465 limit 1000000 top 203173955
+RETPROBE run n 7 phase load k 64 ext 124 cpu 61.44 live 86306304 reach_state 86293582 static 298820 other -286098 limit 1000000 top 203173955
+RETPROBE run n 8 phase load k 256 ext 316 cpu 64.91 live 86311383 reach_state 86298661 static 298820 other -286098 limit 1000000 top 203173955
+RETPROBE run n 9 phase load k 1024 ext 1084 cpu 68.53 live 86335424 reach_state 86322702 static 298820 other -286098 limit 1000000 top 203173955
+RETPROBE run n 10 phase load k 4096 ext 4156 cpu 72.50 live 86427773 reach_state 86415058 static 298820 other -286105 limit 1000000 top 203173955
+RETPROBE run n 11 phase load k 16384 ext 16444 cpu 76.22 live 86427769 reach_state 86415058 static 298820 other -286109 limit 1000000 top 203173955
+RETPROBE run n 12 phase load k 24194 end-of-load ext 24254 cpu 90.02 live 102476357 reach_state 102458604 static 298820 other -281067 limit 1000000 top 205506286
+RETPROBE run n 13 phase dump k 1 ext 24255 cpu 94.00 live 102476348 reach_state 102458598 static 298820 other -281070 limit 1000000 top 205506286
+RETPROBE run n 14 phase dump k 4 ext 24258 cpu 98.53 live 102506867 reach_state 102489119 static 298820 other -281072 limit 1000000 top 205506286
+RETPROBE run n 15 phase dump k 16 ext 24270 cpu 102.99 live 102507276 reach_state 102489528 static 298820 other -281072 limit 1000000 top 205506286
+RETPROBE run n 16 phase dump k 64 ext 24318 cpu 108.61 live 102507662 reach_state 102489906 static 298820 other -281064 limit 1000000 top 205506286
+RETPROBE run n 17 phase dump k 256 ext 24510 cpu 117.74 live 102510496 reach_state 102492735 static 298820 other -281059 limit 1000000 top 205506286
+RETPROBE final n 17 phase dump k 555 ext 24809 cpu 125.39 live 102525005 reach_state 102507306 static 298820 other -281121 limit 1000000 top 205506286
+run: finished rc 0 peak 3745MB in 142s; 17 probes: init 3, load 9 (end of load: 1), dump 5
+PASS: static (b2static: 1807 closures at 627 realizer sites: 1801 DEAD, 0 STATEFREE, 1 LOOP, 5 HOLDS; 90 source lambdas passed as arguments: 86 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing); dynamic: 17 probes: init 3, load 9 (end of load: 1), dump 5, every one under the limit (finished rc 0 peak 3745MB in 142s)

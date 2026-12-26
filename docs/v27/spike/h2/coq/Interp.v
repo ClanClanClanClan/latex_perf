@@ -38,7 +38,17 @@ Definition read_loc (st : state) (t : ty) (l : loc) : ld_res :=
   | None => LdStuck (StBounds "read")
   | Some k =>
     match lsl l with
-    | None => load_cell (io_char_signed (st_io st)) t k
+    | None =>
+      match k, t with
+      (* C11 6.2.6.1p6: a union or structure object is never a trap representation, so the
+         assignment mem[a] = mem[b] is defined when mem[b] (malloc'd) was never written: every
+         byte of the copy is as unset as the original's (mask 0), and using one is Stuck. Not
+         so for a procedure's own variables (6.3.2.1p2: undefined): their blocks start at
+         frame_base, and reading one that was never set stays Stuck. *)
+      | KUndef, TW8 => if lb l <? frame_base then LdOk (VW 8 0 0) else LdStuck StUninit
+      | KUndef, TW4 => if lb l <? frame_base then LdOk (VW 4 0 0) else LdStuck StUninit
+      | _, _ => load_cell (io_char_signed (st_io st)) t k
+      end
     | Some (boff, nb, sk) =>
       match word_of k with
       | Some (bits, mask) => load_slice boff nb sk bits mask
@@ -329,7 +339,7 @@ Definition evale_body
     | EOk (VI _ z) st1 =>
       (* xmallocarray(type, n) = xmalloc((n + 1) * sizeof(type)); n + 1 is an int sum *)
       if negb (fits TI32 (z + 1)) || (z + 1 <=? 0) then EStk (StConv "allocation size") st1
-      else if heap_cap <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
+      else if frame_base <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
       else let b := hp st1 in
            let st2 := hput (mkst (heap st1) (b + 1) (fp st1) (fsp st1) (st_io st1)) b
                             (new_block ((z + 1) * zi esz) KUndef) in
@@ -343,6 +353,7 @@ Definition evale_body
       match evale f n st1 with
       | EOk (VI _ z) st2 =>
         if negb (fits TI32 (z + 1)) || (z + 1 <=? 0) then EStk (StConv "allocation size") st2
+        else if frame_base <=? hp st2 + 1 then EStk (StOther "heap blocks exhausted") st2
         else let b := hp st2 in
              let size := (z + 1) * zi esz in
              let osize := bsize (hget st2 ob) in   (* read before st2's heap is superseded *)

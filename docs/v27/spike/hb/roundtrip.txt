@@ -1,7 +1,7 @@
-# H.3 round trip (pdftex -ini, terminal '&pdflatex \dump') re-run: build 0cc858df (checkpoint 5), 2026-12-25
-ps.exe 0cc858dfce9e516e813e08f5df18e3ce3b61770eec60a81c7f2331de8e94983f
+# H.3 round trip (pdftex -ini, terminal '&pdflatex \dump') re-run: build a2cfa406 (copying unset memory), 2026-12-26
+ps.exe a2cfa406cfe536d371f6f8cb2232f73b0c591afbf8c07308e406e832eda73e19
 spec sha256 fd49b187b691cf45df1f2742ac801ebcfe62f57dbd1451c642facddf449c6788 (h3/evidence/roundtrip/model.spec.template converted: kpsefind removed; base.spec's kpse, kfmt, TeX-tree snapshot, argv0, cwd /w with an empty listing, the format's fsexists)
-capped.sh 4000 MB: finished rc 0 peak 2240MB in 242s
+capped.sh 4000 MB: finished rc 0 peak 2457MB in 160s
 --- clock readings used: 2 of 8
 RESULT: exit 0
 stdout 52a3069d258eeab7c3bcf7b6bd2f493505046e9e19ae8864bd2a0d83def728e2  (binary ref-arm64.stdout: 52a3069d258eeab7c3bcf7b6bd2f493505046e9e19ae8864bd2a0d83def728e2)

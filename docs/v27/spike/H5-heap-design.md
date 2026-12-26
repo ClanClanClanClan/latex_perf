@@ -980,6 +980,8 @@ coq-core's persistent arrays unchanged. Code: `h2/coq/` (the model) and `h5/tool
 - **`RefInterp.v`** is the pre-B2 section (lines 169–707), verbatim, under an import of
   `Interp`, so both blocks share the same types and helpers. `b2gen.py --check git ../../h2/coq`
   regenerates both files from the git object and compares them byte for byte (OK).
+  Since 2026-12-26 it first applies a short list of later changes to that text (`LATER` in the script;
+  `H-boundary-report.md`, "Unset memory"), so "unchanged" and "verbatim" mean up to that list.
 - **`B2Equiv.v`** proves `Interp.X = RefInterp.X` for each of the ten members, and
   `Main.run = fun fuel x => RefInterp.callp procs_array nglobals ext fuel P_mainbody [] (initial_state x)`
   (the program's semantics over the pre-B2 interpreter). **Every proof is `reflexivity`**: the

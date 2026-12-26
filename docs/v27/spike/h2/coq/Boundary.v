@@ -409,7 +409,7 @@ Definition CS_image_limit : Z := 9.               (* writeimg.c image_limit (0 i
 Definition CS_tounicode_tree : Z := 10.           (* tounicode.c glyph_unicode_tree: 0 = NULL *)
 
 Definition alloc_cells (cs : list cell) (st : state) : option (state * Z) :=
-  if heap_cap <=? hp st + 1 then None else
+  if frame_base <=? hp st + 1 then None else       (* frames start at frame_base *)
   let b := hp st in
   let st1 := hput (mkst (heap st) (b + 1) (fp st) (fsp st) (st_io st)) b
                   (new_block (Z.max 1 (Z.of_nat (List.length cs))) KUndef) in

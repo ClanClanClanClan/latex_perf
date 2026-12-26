@@ -1,0 +1,6 @@
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6 \scrollmode\tracingonline1 \showboxbreadth100 \showboxdepth100 \pdfoutput=1
+\setbox0\hbox{\pdfdest name{abc} xyz\pdfdest name{abd} xyz zoom 1200 \pdfdest num 7 fit\pdfdest num 8 fith\pdfdest name{x} fitv\pdfdest name{y} fitb\pdfdest name{z} fitbh\pdfdest name{t} fitbv\pdfdest name{u} fitr width1sp height2sp depth3sp}
+\setbox1\copy0 \showbox1 \setbox2\hbox{\copy1\copy1\unhcopy0\kern1pt}\showbox2
+\setbox3\vbox{\copy0\penalty0 \pdfdest num 9 xyz\kern2pt\penalty0 \copy2\pdfdest name{v} fith\kern3pt}\setbox4\copy3 \setbox5\vbox{\unvcopy4 \unvcopy3}\showbox5
+\vbadness10000 \setbox6\vsplit5 to 2pt \showbox6 \showbox5 \setbox7\copy5 \showbox7 \setbox0\box1 \showbox0 \showbox1
+\end

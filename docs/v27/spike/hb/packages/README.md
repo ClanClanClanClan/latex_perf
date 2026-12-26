@@ -36,21 +36,16 @@ the preamble and all the commands and stopped when the first page was to be writ
 Up to there each file, and the terminal output, was the beginning of what real pdfTeX wrote (columns
 4 and 5 count the bytes). Column 3 says which build of the model ran it.
 
-## One more article, which stops earlier
+## One more article, which used to stop earlier
 
-A hand-written article with `hyperref` and a `thebibliography` list at the end stops there, before
-the page is written, with "read of an uninitialised value". All 10,694 bytes it had written are real
-pdfTeX's. (This run was made for the reuse test, with the recorder of `reuse-test/`.)
+A hand-written article with `hyperref` and a `thebibliography` list at the end used to stop before
+the page was written, with "read of an uninitialised value". This was found on 25 December 2026 and
+repaired the next day.
 
-The cause is a gap in the model, not in the article. `hyperref` puts invisible link targets
-(`\pdfdest`) into the text. A link target has fields for its position on the page, and pdfTeX fills
-them in only when it writes the page. When TeX copies a box, it copies its contents cell by cell,
-unfilled fields too. Real pdfTeX copies whatever the memory holds and never looks at it. The model
-refuses to read a cell that was never set, so it stops. It is a stop, not a wrong answer.
+`hyperref` puts invisible link targets (`\pdfdest`) into the text. A link target has fields for its
+position on the page, and pdfTeX fills them in only when it writes the page. When TeX copies a box,
+it copies its contents cell by cell, unfilled fields too. Real pdfTeX copies whatever the memory
+holds and never looks at it. The model refused to read a cell that was never set, so it stopped.
 
-Checked with three one-line inputs for the bare program (INITEX): `\setbox1\copy0` stops the model
-when box 0 holds `\pdfdest name{abc} xyz`, or the same with `fitr`, and runs to the end when box 0
-holds `\pdfsavepos` instead.
-
-To do: copying a cell that was never set should give a cell that is not set, and only using its
-value should stop the model. C allows such a copy.
+Now copying a cell that was never set gives a cell that is not set. Using the value of such a cell
+still stops the model. `../../H-boundary-report.md`, "Unset memory", gives the C rule behind this.

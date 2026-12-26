@@ -16,6 +16,8 @@ writes:
   RefInterp.v  the pre-B2 Section (lines 169-707) VERBATIM, under `From PS Require Import ...
                Interp`, so that it shares the types and helpers of Interp.v: the reference term
                against which B2Equiv.v proves each new member equal, by reflexivity.
+Before that, the changes made to the interpreter since then (LATER, below) are applied to the
+pre-B2 text, each asserted to match exactly once: "unchanged" and "VERBATIM" mean up to these.
 Every slice is asserted (the expected lines, the expected count). --check regenerates both files
 into a temporary directory and compares them byte for byte with the committed ones.
 
@@ -48,6 +50,35 @@ REC = [
 NAMES = [n for n, _ in REC]
 PRE_SHA = "1ef36d759c07f7babea0fad20a0b8576b37a5d4fca1fb29ce50cba1cfd3de00d"
 
+# Changes to the interpreter made after B2 (2026-12-26): (old text, new text), each found once.
+LATER = [
+    # copying a whole memory word that was never set (see H-boundary-report.md, "Unset memory")
+    ("""    | None => load_cell (io_char_signed (st_io st)) t k
+""",
+     """    | None =>
+      match k, t with
+      (* C11 6.2.6.1p6: a union or structure object is never a trap representation, so the
+         assignment mem[a] = mem[b] is defined when mem[b] (malloc'd) was never written: every
+         byte of the copy is as unset as the original's (mask 0), and using one is Stuck. Not
+         so for a procedure's own variables (6.3.2.1p2: undefined): their blocks start at
+         frame_base, and reading one that was never set stays Stuck. *)
+      | KUndef, TW8 => if lb l <? frame_base then LdOk (VW 8 0 0) else LdStuck StUninit
+      | KUndef, TW4 => if lb l <? frame_base then LdOk (VW 4 0 0) else LdStuck StUninit
+      | _, _ => load_cell (io_char_signed (st_io st)) t k
+      end
+"""),
+    # a malloc'd block's number must stay below frame_base, where the procedures' frames start
+    ("""      else if heap_cap <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
+""",
+     """      else if frame_base <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
+"""),
+    ("""        else let b := hp st2 in
+""",
+     """        else if frame_base <=? hp st2 + 1 then EStk (StOther "heap blocks exhausted") st2
+        else let b := hp st2 in
+"""),
+]
+
 HEAD = """
 (* ---------------------------------------------------------------- B2 (spike H.5 stage 2)
    The members of the mutual block below are the pre-B2 members (RefInterp.v) with each
@@ -79,8 +110,19 @@ def generate(pre: str):
         die("pre-B2 evale not at line 179")
     if L[706] != "End Interp.":
         die("pre-B2 End Interp. not at line 707")
-    prefix = L[:178]                     # lines 1-178
-    block = L[178:706]                   # lines 179-706
+    end = 706                            # the block ends at line 706 of the pre-B2 text
+    text = "\n".join(L)
+    for old, new in LATER:
+        if text.count(old) != 1:
+            die(f"later change: {text.count(old)} matches of {old!r}")
+        text = text.replace(old, new)
+        end += new.count("\n") - old.count("\n")
+    L = text.split("\n")
+    beg = L.index("Fixpoint evale (fuel : nat) (e : expr) (st : state) {struct fuel} : eres :=")
+    if L[end] != "End Interp.":
+        die("End Interp. moved")
+    prefix = L[:beg]                     # lines 1-178
+    block = L[beg:end]                   # lines 179-706
     # split the block into members: a member starts at `Fixpoint NAME` or `with NAME`; a comment
     # line directly before a `with` belongs to the next member
     starts = []
@@ -133,15 +175,16 @@ def generate(pre: str):
         comment_prev = comment_next
     interp = "\n".join(prefix) + HEAD + "\n" + "\n\n".join(bodies) + "\n" + FIXHEAD + "\n".join(
         wrappers[0:1]) + "\n\n" + "\n\n".join(wrappers[1:]) + "\n\nEnd Interp.\n"
-    if L[707:] != [""]:
+    if L[end + 1:] != [""]:
         die("text after End Interp.")
-    ref = REF_HEAD + "\n".join(L[168:707]) + "\n"
+    ref = REF_HEAD + "\n".join(L[beg - 10:end + 1]) + "\n"
     return interp, ref
 
 
 REF_HEAD = """(* The interpreter's mutual block as it was before B2 (spike H.5 stage 2): lines 169-707 of
-   git 9c3315be:docs/v27/spike/h2/coq/Interp.v (sha256 1ef36d75...), verbatim below this header.
-   It shares Interp.v's types and helpers (Interp.v keeps lines 1-178 of that file unchanged),
+   git 9c3315be:docs/v27/spike/h2/coq/Interp.v (sha256 1ef36d75...), verbatim below this header
+   except for the later changes listed in h5/tools/b2gen.py (LATER), made in both files.
+   It shares Interp.v's types and helpers (Interp.v keeps lines 1-178 of that file, up to LATER),
    so B2Equiv.v can state each new member equal to its counterpart here. Not extracted: no
    model code depends on this file. Checked by h5/tools/b2gen.py --check. *)
 

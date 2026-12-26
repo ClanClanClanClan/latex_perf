@@ -1,6 +1,7 @@
 (* The interpreter's mutual block as it was before B2 (spike H.5 stage 2): lines 169-707 of
-   git 9c3315be:docs/v27/spike/h2/coq/Interp.v (sha256 1ef36d75...), verbatim below this header.
-   It shares Interp.v's types and helpers (Interp.v keeps lines 1-178 of that file unchanged),
+   git 9c3315be:docs/v27/spike/h2/coq/Interp.v (sha256 1ef36d75...), verbatim below this header
+   except for the later changes listed in h5/tools/b2gen.py (LATER), made in both files.
+   It shares Interp.v's types and helpers (Interp.v keeps lines 1-178 of that file, up to LATER),
    so B2Equiv.v can state each new member equal to its counterpart here. Not extracted: no
    model code depends on this file. Checked by h5/tools/b2gen.py --check. *)
 
@@ -157,7 +158,7 @@ Fixpoint evale (fuel : nat) (e : expr) (st : state) {struct fuel} : eres :=
     | EOk (VI _ z) st1 =>
       (* xmallocarray(type, n) = xmalloc((n + 1) * sizeof(type)); n + 1 is an int sum *)
       if negb (fits TI32 (z + 1)) || (z + 1 <=? 0) then EStk (StConv "allocation size") st1
-      else if heap_cap <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
+      else if frame_base <=? hp st1 + 1 then EStk (StOther "heap blocks exhausted") st1
       else let b := hp st1 in
            let st2 := hput (mkst (heap st1) (b + 1) (fp st1) (fsp st1) (st_io st1)) b
                             (new_block ((z + 1) * zi esz) KUndef) in
@@ -171,6 +172,7 @@ Fixpoint evale (fuel : nat) (e : expr) (st : state) {struct fuel} : eres :=
       match evale f n st1 with
       | EOk (VI _ z) st2 =>
         if negb (fits TI32 (z + 1)) || (z + 1 <=? 0) then EStk (StConv "allocation size") st2
+        else if frame_base <=? hp st2 + 1 then EStk (StOther "heap blocks exhausted") st2
         else let b := hp st2 in
              let size := (z + 1) * zi esz in
              let osize := bsize (hget st2 ob) in   (* read before st2's heap is superseded *)

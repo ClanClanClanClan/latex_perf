@@ -152,7 +152,8 @@ Definition bset (b : block) (i : Z) (c : cell) : option block :=
   else None.
 
 (* the heap: block ids [0, nglob) globals, then string literals, then malloc'd blocks
-   (growing from hp), and procedure frames (a stack from frame_base) *)
+   (growing from hp, never reused: every allocation is Stuck once hp + 1 reaches frame_base),
+   and procedure frames (a stack from frame_base) *)
 Definition heap_cap : Z := 1048576.
 Definition frame_base : Z := 524288.
 

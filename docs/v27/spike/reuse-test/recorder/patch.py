@@ -54,8 +54,8 @@ I = "Interp.ml"
 # word only to put it back, which is no observation
 sub(I, "       let (boff, nb) = p0 in\n       (match word_of k with\n",
        "       let (boff, nb) = p0 in\n       let () = Tick.read l.lb l.lo (Tick.mask boff nb) k in\n       (match word_of k with\n", 1)
-sub(I, "     | None -> load_cell st.st_io.io_char_signed t k)\n",
-       "     | None -> Tick.read l.lb l.lo 255 k; load_cell st.st_io.io_char_signed t k)\n", 1)
+sub(I, "     | None ->\n       (match k with\n        | KUndef ->\n          (match t with\n",
+       "     | None ->\n       let () = Tick.read l.lb l.lo 255 k in\n       (match k with\n        | KUndef ->\n          (match t with\n", 1)
 sub(I, "             (match put_cell st l.lb l.lo (KWord (b', m')) with\n",
        "             let () = Tick.write l.lb l.lo (Tick.mask boff nb) (KWord (b', m')) in\n             (match put_cell st l.lb l.lo (KWord (b', m')) with\n", 1)
 sub(I, "       (match put_cell st l.lb l.lo k with\n",
@@ -68,9 +68,8 @@ if n != [4, 2]: sys.exit(f"Interp.ml: cell_at, put_cell used {n} times")
 tail = re.sub(r"\b(cell_at|put_cell)\b", r"Tick.\1", tail)
 (out / I).write_text(head + "(** val copy_cells :" + tail)
 # growing a block copies it: one event, not one per cell
-sub(I, "                       (match copy_cells (Z.to_nat (Z.min size osize)) ob\n",
-       "                       Tick.grow ob b size;\n                       (match Tick.quietly (fun () -> copy_cells (Z.to_nat (Z.min size osize)) ob\n", 1)
-sub(I, "                                Big_int_Z.zero_big_int st3 with\n", "                                Big_int_Z.zero_big_int st3) with\n", 1)
+resub(I, r"\(match copy_cells \(Z\.to_nat \(Z\.min size osize\)\)\s+ob Big_int_Z\.zero_big_int b\s+Big_int_Z\.zero_big_int st3 with\n",
+      "Tick.grow ob b size;\n (match Tick.quietly (fun () -> copy_cells (Z.to_nat (Z.min size osize)) ob Big_int_Z.zero_big_int b Big_int_Z.zero_big_int st3) with\n", 1)
 # procedures, externals, tests
 sub(I, "  let pr = get procs (of_Z p) in\n  let fb = st.fsp in\n", "  let () = Tick.enter p st in\n  let pr = get procs (of_Z p) in\n  let fb = st.fsp in\n", 1)
 sub(I, "          let finish = fun st3 ->\n            let res =\n", "          let finish = fun st3 ->\n            let () = Tick.leave st3 fb (match pr.p_result with Some (o, _) -> Some (zi o) | None -> None) in\n            let res =\n", 1)

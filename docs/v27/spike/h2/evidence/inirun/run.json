@@ -7,28 +7,28 @@
   "amd64": {
    "binary": "amd64 under qemu-user on an arm64 host",
    "charsigned": 1,
-   "load1": 168.93,
-   "model_wall_s": 46.0,
-   "note": "build 0cc858df (checkpoint 5), 2026-12-25: terminal output, standard error and texput.log as before; capped.sh: finished rc 0 peak 667MB in 46s"
+   "load1": 142.15,
+   "model_wall_s": 36.0,
+   "note": "build a2cfa406 (copying unset memory), 2026-12-26: terminal output, standard error and texput.log as before; capped.sh: finished rc 0 peak 667MB in 36s"
   },
   "arm64": {
    "binary": "native arm64",
    "charsigned": 0,
-   "load1": 182.56,
-   "model_wall_s": 55.0,
-   "note": "build 0cc858df (checkpoint 5), 2026-12-25: terminal output, standard error and texput.log as before; capped.sh: finished rc 0 peak 667MB in 55s"
+   "load1": 155.73,
+   "model_wall_s": 44.0,
+   "note": "build a2cfa406 (copying unset memory), 2026-12-26: terminal output, standard error and texput.log as before; capped.sh: finished rc 0 peak 667MB in 44s"
   }
  },
  "image": "texlive/texlive@sha256:4984977ccf5afe883cb382d0163f267de0d029d140bb7a9e8f4c19f0b781d57b",
  "input": "diff/inputs/t0.tex",
- "ps_sha256": "0cc858dfce9e516e813e08f5df18e3ce3b61770eec60a81c7f2331de8e94983f",
+ "ps_sha256": "a2cfa406cfe536d371f6f8cb2232f73b0c591afbf8c07308e406e832eda73e19",
  "sha256": {
-  "model-amd64.driver.out": "f2e6c4bbb374c2b69c700f2e8f6811f1a5424476b66a0066a9e3d4aa0525e353",
+  "model-amd64.driver.out": "80955430d1897c6bb15962eae9dd9018c10e3f10d44847841f11f18c996a2151",
   "model-amd64.spec": "ef6ed57bfdb3304740688ed80b0bd43cfa2784c81ee7aa94b848dd9a4edcfef1",
   "model-amd64.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "model-amd64.stdout": "2ed94b5af7fe1021f99225ba427868f69337763abb810412ab3747bfcd563d7b",
   "model-amd64.texput.log": "15dd324659248ec0df547835aa0d5d01c2ea5ea7add58cfb94858939cd7fb102",
-  "model-arm64.driver.out": "4673f644c3a61e274a90cf625cb0df543dc26dd988c086dd61ebd5965ee65971",
+  "model-arm64.driver.out": "ddb299fe8e49ebd2e16e40d97050dc8c6c0bcbfa1afde4b00543eeb1573d934f",
   "model-arm64.spec": "2f4c3b65bce385c243184cd2ec9c9c5895941a3136fc8ac03519a94d26e993f4",
   "model-arm64.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "model-arm64.stdout": "2ed94b5af7fe1021f99225ba427868f69337763abb810412ab3747bfcd563d7b",

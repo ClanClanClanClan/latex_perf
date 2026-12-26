@@ -165,7 +165,7 @@ def pure():
             if not ok:
                 fails.append(f"diff/results-{a}.tsv {n}: class {c} does not agree with the row's own columns")
             nchk += 1
-    if nchk < 2 * 244:
+    if nchk < 2 * 247:
         fails.append(f"only {nchk} rows checked for consistency")
     print(f"differential rows: {nchk} checked for self-consistency, binary-side identity and engine")
     import gen_report  # noqa: E402

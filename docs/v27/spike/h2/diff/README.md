@@ -35,11 +35,11 @@ file the run wrote (Stuck). `tf-*` (5): `\font` of cmr10 and five other Computer
 missing font (Stuck: `mktextfm`). Their binary side runs with a container-local working directory
 (`run_bin_local.zsh` below): a macOS bind mount is case-insensitive, the snapshot's working directory is not.
 
-**Checkpoint 5 (2026-12-25): 25 inputs, `bp-*`.** Each exercises C functions that common packages call
+**Checkpoint 5 (2026-12-25 and 26): 28 inputs, `bp-*`.** Each exercises C functions that common packages call
 before the first page: PDF objects, colour stacks, `\pdfescape…`, `\pdfmdfivesum`, `\pdfmatch`, ToUnicode
-tables, letter spacing and margin kerning, font expansion, writing over an existing file, and file names
-that are empty or contain a zero byte. The names say which. Nine are meant to end Stuck:
-`bp-color`, `bp-match-class`, `-empty`, `-icase`, `-last`, `-long`, `bp-overwrite-open`,
+tables, letter spacing and margin kerning, font expansion, writing over an existing file, file names
+that are empty or contain a zero byte, and copies of boxes with link targets and other invisible items.
+The names say which. Ten are meant to end Stuck: `bp-color`, `bp-copy-use`, `bp-match-class`, `-empty`, `-icase`, `-last`, `-long`, `bp-overwrite-open`,
 `bp-tounicode-range` and `-warn`.
 
 **Rerun.** The model side (writes only under WORK):

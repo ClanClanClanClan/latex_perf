@@ -5,6 +5,7 @@ must PASS. The first seventeen are the independent review's plants (2026-11-04,
 ~/.cache/lp-review-C/tools/plant.py); seven of them passed the verifier as it was.
 
 usage: python3 docs/v27/spike/h2/verify_h2_kill.py     prints one line per test, `kill-tests: N/N`"""
+import re
 import shutil
 import subprocess
 import sys
@@ -49,15 +50,15 @@ def plants(S):
     BR, H2R = S / "H-boundary-report.md", S / "H2-report.md"
     T = {a: S / f"h2/diff/results-{a}.tsv" for a in ("arm64", "amd64")}
     kprow = lambda n: first_line(BR, lambda l: l.startswith(f"| `{n}` |"))
-    tot = first_line(BR, lambda l: "arm64: 244 inputs," in l)
-    a_ident = tot.split("arm64: 244 inputs, ")[1].split(" identical")[0]
+    tot = first_line(BR, lambda l: l.startswith("- **Differential** (generated"))
+    n_in, a_ident = re.search(r"arm64: (\d+) inputs, (\d+) identical", tot).groups()
     return {
         # the review's plants
         "report class wrong": lambda: sub(BR, kprow("kp-input"), kprow("kp-input").replace("| IDENTICAL |", "| STUCK |", 1)),
         "report row missing": lambda: droprow(BR, "| `kp-rel` |"),
         "report row duplicated": lambda: sub(BR, kprow("kp-rel") + "\n", kprow("kp-rel") + "\n" + kprow("kp-rel") + "\n"),
         "tsv class wrong (boundary)": lambda: tsvset(T["amd64"], "kp-input", "class", "STUCK"),
-        "report total wrong": lambda: sub(BR, f"arm64: 244 inputs, {a_ident} identical", f"arm64: 244 inputs, {int(a_ident) + 1} identical"),
+        "report total wrong": lambda: sub(BR, f"arm64: {n_in} inputs, {a_ident} identical", f"arm64: {n_in} inputs, {int(a_ident) + 1} identical"),
         "model aux not prefix": lambda: sub(S / "hb/article/model.doc.aux", b"\\relax", b"\\relaX"),
         "report size wrong": lambda: sub(BR, "(749, 2,764", "(750, 2,764"),
         "tsv ps wrong (non-boundary)": lambda: tsvset(T["arm64"], "t0", "ps_exe_sha256_16", "cae7a953b5a3822f"),
@@ -83,7 +84,7 @@ def plants(S):
         "binary ran with another working directory": lambda: tsvset(T["arm64"], "kp-casefold", "bin_cwd_sha256_16", "0123456789abcdef"),
         "binary is not the pinned engine": lambda: tsvset(T["amd64"], "t0", "bin_exe_sha256_16", "cee621bf5fc41d15"),
         "an input changed after the run": lambda: sub(S / "h2/diff/inputs/t0.tex", b"\\relax", b"\\relax "),
-        "H2 totals wrong": lambda: sub(H2R, f"arm64: 244 inputs, {a_ident} identical", f"arm64: 244 inputs, {int(a_ident) - 1} identical"),
+        "H2 totals wrong": lambda: sub(H2R, f"arm64: {n_in} inputs, {a_ident} identical", f"arm64: {n_in} inputs, {int(a_ident) - 1} identical"),
         "history row changed": lambda: tsvset(S / "h2/diff/history/results-arm64-B2.tsv", "chr3", "class", "IDENTICAL"),
         "IDENTICAL row with a model stdout unlike the binary's": lambda: tsvset(T["arm64"], "t0", "model_stdout_sha256_16", "0000000000000000"),
     }

@@ -25,7 +25,7 @@ Evidence tags: **[M]** measured, **[R]** read from a source, **[I]** inferred.
 | 2 | TFM loading: `\font`, `\showbox` of a typeset `\hbox` | done: the `tf-*` inputs below (5 inputs; in each configuration 4 IDENTICAL, 1 STUCK), on the final build; no external beyond checkpoint 1's was needed |
 | 3 | the general C-main command line; `pdflatex.fmt` and a one-line `\documentclass{article}` run up to PDF output | done: C main modelled for the allow-listed argv (the `cm-*` inputs: 13 inputs; in each configuration 11 IDENTICAL, 2 STUCK, final build); the one-line article: see checkpoint 3 |
 | 4 | the PDF back end: scope only | measured: 137 C functions (61,720 bytes of machine code) first run after PDF output starts on the one-line article; deflate, MD5, the 5.6 MB map file, Type 1 subsetting; no libpng, no xpdf |
-| 5 | what common packages need before the first page | done: 23 more C functions; the `bp-*` inputs below (25 inputs; in each configuration 16 IDENTICAL, 9 STUCK, final build) |
+| 5 | what common packages need before the first page | done: 23 more C functions; the `bp-*` inputs below (28 inputs; in each configuration 18 IDENTICAL, 10 STUCK, final build) |
 
 <!-- /gen:checkpoint-rows -->
 
@@ -524,6 +524,9 @@ real folders do. This showed two gaps.
 | input | arm64 | amd64 (qemu) | reason (the model's own) |
 |---|---|---|---|
 | `bp-color` | STUCK | STUCK | kpseinitprog |
+| `bp-copy-dest` | IDENTICAL | IDENTICAL |  |
+| `bp-copy-use` | STUCK | STUCK | read of an uninitialised value |
+| `bp-copy-whatsits` | IDENTICAL | IDENTICAL |  |
 | `bp-dvi-mode` | IDENTICAL | IDENTICAL |  |
 | `bp-empty-name` | IDENTICAL | IDENTICAL |  |
 | `bp-escape` | IDENTICAL | IDENTICAL |  |
@@ -554,23 +557,49 @@ real folders do. This showed two gaps.
 - `hb/packages/whole-articles.tsv`: eight hand-written articles with common packages (hyperref, tikz,
   microtype and others) run through the model. Each gets through its preamble and the ten commands
   and stops when the first page is to be written. Every byte written up to there is real pdfTeX's.
-- One more article, with `hyperref` and a bibliography, stops earlier: the model cannot yet copy a box
-  that contains a link target. The cause is known (`hb/packages/README.md`, last section) and is
-  the next thing to repair.
+- One more article, with `hyperref` and a bibliography, used to stop earlier. See "Unset memory" below.
 - `h2/unit/evalorder_test.py`: the order rules on 13 tiny programs, 10 of which must stop.
 - `h2/unit/`: the trees, `extxnoverd` and `round` against the original C code on 430,000 calls.
 
+## Unset memory, and a limit on the number of blocks (2026-12-26)
+
+**Unset memory.** The model stops when the program uses a value that was never set, because real
+pdfTeX would then use whatever the memory happens to hold. It also stopped when such a cell was only
+copied. That was too strict: `hyperref`'s link targets have fields that stay empty until the page is
+written, and TeX copies them whenever it copies a box.
+
+Copying is safe in C. The assignment `mem[a] = mem[b]` copies a whole union, and a union never has
+an invalid value, even if nothing was ever stored in it (C11, 6.2.6.1, paragraph 6). So the model now
+makes the copy, and marks every byte of it as unset. Using one of these bytes still stops the model.
+The new rule only covers memory that comes from `malloc`. For a procedure's own variables C gives no
+such promise (6.3.2.1, paragraph 2), and the model still stops.
+
+The change is one case in `read_loc` (`h2/coq/Interp.v`). The lemma `read_loc_change`
+(`h2/coq/B2Equiv.v`) says that every other read gives the same result as before.
+
+**A limit on the number of blocks.** The model numbers each piece of memory the program asks for. The
+procedures' own variables have numbers too, from 524,288 up. Nothing stopped the first kind of number
+from growing into the second. A run that asked for memory more than about 520,000 times would then
+have overwritten its own variables, and could have given a wrong answer without any warning. The
+model now stops when the numbers run out (lemma `alloc_cells_below`, and the two allocation cases of
+`h2/coq/Interp.v`). No input of the comparison stops there, and the articles that were checked use
+about 1,000 numbers. So no earlier result was wrong for this reason.
+
+**New inputs.** `bp-copy-dest` copies boxes with every kind of link target, `bp-copy-whatsits` with
+every other invisible item that a box can hold. `bp-copy-use` prints a value that was never set: real
+pdfTeX prints garbage there, and the model must stop.
+
 ## Fidelity, memory and timing at the final build [M]
 
-The final build is `ps.exe` `0cc858df…` (`h2/evidence/build/provenance.json`), built on 2026-12-25 for
-checkpoint 5. Before that it was `6c8ae7d9…` (2026-11-04) and `735450994e4b…`. Everything below was
-re-run on it.
+The final build is `ps.exe` `a2cfa406…` (`h2/evidence/build/provenance.json`), built on 2026-12-26 for
+the change to unset memory. Before that it was `0cc858df…` (2026-12-25, checkpoint 5), `6c8ae7d9…`
+(2026-11-04) and `735450994e4b…`. Everything below was re-run on it.
 <!-- gen:fidelity-differential -->
 
-- **Differential** (generated from `h2/diff/results-*.tsv` by `h2/diff/gen_report.py`): every row run by `ps.exe` `0cc858dfce9e516e`; the binary side re-run for every row on 2026-11-04, 2026-12-25 with a container-local working directory (C-161, C-166), engine sha256 prefix `cee621bf5fc41d15` (arm64) and `1c5ff71156ee990c` (amd64), each row's stdin, environment, command line and working directory recorded by sha256 and checked against today's `prepare` by `verify_h2.py`. Totals: arm64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent; amd64: 244 inputs, 200 identical, 43 Stuck, 1 without a result, 0 divergent.
+- **Differential** (generated from `h2/diff/results-*.tsv` by `h2/diff/gen_report.py`): every row run by `ps.exe` `a2cfa406cfe536d3`; the binary side re-run for every row on 2026-11-04, 2026-12-25, 2026-12-26 with a container-local working directory (C-161, C-166), engine sha256 prefix `cee621bf5fc41d15` (arm64) and `1c5ff71156ee990c` (amd64), each row's stdin, environment, command line and working directory recorded by sha256 and checked against today's `prepare` by `verify_h2.py`. Totals: arm64: 247 inputs, 202 identical, 44 Stuck, 1 without a result, 0 divergent; amd64: 247 inputs, 202 identical, 44 Stuck, 1 without a result, 0 divergent.
   Against the B2 build's 178 rows (`h2/diff/history/results-*-B2.tsv`): arm64: 16 STUCK -> IDENTICAL (`box2`, `chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lead1`, `lost1`, `pdf1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column; amd64: 16 STUCK -> IDENTICAL (`box2`, `chr3`, `font1`, `g1`, `g10`, `g14`, `g4`, `g5`, `g8`, `inp1`, `inter3`, `lead1`, `lost1`, `pdf1`, `read2`, `shw2`); no IDENTICAL row changed in any binary or result column.
   Without a result: arm64 `romn`; amd64 `romn`.
-  Before each Stuck point, the model's output against the binary's (`diff.py compare`, column `stuck_prefix`): arm64: 43 STUCK rows, 28 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix; amd64: 43 STUCK rows, 28 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix.
+  Before each Stuck point, the model's output against the binary's (`diff.py compare`, column `stuck_prefix`): arm64: 44 STUCK rows, 29 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix; amd64: 44 STUCK rows, 29 a plain byte prefix, 12 vacuous (the model wrote nothing before it was Stuck: `clk-2038`, `cm-percent-amp`, `cm-recorder`, `env-fsd-empty`, `env-fsd-unset`, `env-fsd01`, `env-sde-bad`, `env-sde-huge`, `env-sde-neg`, `env-sde-unset`, `kpse-huge`, `kpse-neg`), 3 explained (`dump1`: file texput.fmt: a prefix of the binary's decompressed stream; `t205`: stdout: the binary's (cut by signal 11) is a prefix of the model's; `t208`: stdout: the binary's (cut by signal 11) is a prefix of the model's), 0 not a prefix.
 
 <!-- /gen:fidelity-differential -->
 - **INITEX evidence** (`h2/evidence/inirun/`): re-run in both configurations on the final build. The spec gains `argv0 pdftex`, `cwd /w` and an empty working-directory listing. The model's terminal output, standard error and `texput.log` are byte-identical to the binary's (and to H.5's run); only the driver's `TIME:` line changed (the cap and peak in `run.json`).

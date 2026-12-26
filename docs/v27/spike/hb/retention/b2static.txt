@@ -10,50 +10,50 @@ HOLDS     BinPos.ml:197 BinPos.Pos.iter positive closure 1 state-bearing free va
 HOLDS     BinPos.ml:483 BinPos.Pos.iter_op positive closure 0 state-bearing free variables [a:a type variable; op:a function] across non-tail calls [RUN BinPos.Pos.iter_op (with function arguments op); RUN op (a local function or parameter)]
 HOLDS     BinPos.ml:483 BinPos.Pos.iter_op positive closure 1 state-bearing free variables [a:a type variable; op:a function] across non-tail calls [RUN op (a local function or parameter)]
 LOOP      Boundary.ml:4328 Boundary.avl_probe nat closure 1 state-bearing free variables [st:Values.state] across non-tail calls [LOOP Boundary.avl_probe (a recursive writer)]
-DEAD      Interp.ml:104 Interp.copy_cells nat closure 0 
-DEAD      Interp.ml:104 Interp.copy_cells nat closure 1 
-DEAD      Interp.ml:121 Interp.read_cells nat closure 0 
-DEAD      Interp.ml:121 Interp.read_cells nat closure 1 
-DEAD      Interp.ml:166 Interp.digits_rev nat closure 0 
-DEAD      Interp.ml:166 Interp.digits_rev nat closure 1 
-DEAD      Interp.ml:216 Interp.cstring nat closure 0 
-DEAD      Interp.ml:216 Interp.cstring nat closure 1 
-DEAD      Interp.ml:223 Interp.cstring Z closure 0 
-DEAD      Interp.ml:223 Interp.cstring Z closure 1 
-DEAD      Interp.ml:223 Interp.cstring Z closure 2 
-DEAD      Interp.ml:270 Interp.has_label lambda closure 0 
-DEAD      Interp.ml:423 Interp.evale_body lambda closure 2 
-DEAD      Interp.ml:427 Interp.evale_body lambda closure 2 
-DEAD      Interp.ml:437 Interp.evale_body lambda closure 2 
-DEAD      Interp.ml:442 Interp.evale_body lambda closure 2 
-DEAD      Interp.ml:451 Interp.evale_body lambda closure 2 
-HOLDS     Interp.ml:469 Interp.evale_body lambda closure 0 state-bearing free variables [callp0:a function; f:a type variable] across non-tail calls [RUN an unknown callee, which may keep the closure; RUN callp0 (a local function or parameter)]
-HOLDS     Interp.ml:562 Interp.evale_body Z closure 0 state-bearing free variables [evale:a function; f:a type variable; st1:Values.state] across non-tail calls [LOOP Interp.copy_cells (a recursive writer); LOOP Values.new_block (calls Values.fill_chunks (a recursive writer)); RUN evale (a local function or parameter)]
-DEAD      Interp.ml:562 Interp.evale_body Z closure 1 
-DEAD      Interp.ml:562 Interp.evale_body Z closure 2 
-HOLDS     Interp.ml:918 Interp.exec_body lambda closure 0 state-bearing free variables [callp0:a function; f:a type variable] across non-tail calls [RUN an unknown callee, which may keep the closure; RUN callp0 (a local function or parameter)]
-DEAD      Interp.ml:1014 Interp.exec_body lambda closure 0 
-DEAD      Interp.ml:1014 Interp.exec_body lambda closure 0 
-DEAD      Interp.ml:1208 Interp.callp nat closure 0 
-DEAD      Interp.ml:1208 Interp.callp nat closure 1 
-DEAD      Interp.ml:1215 Interp.callp nat closure 0 
-DEAD      Interp.ml:1215 Interp.callp nat closure 1 
-DEAD      Interp.ml:1220 Interp.callp nat closure 0 
-DEAD      Interp.ml:1220 Interp.callp nat closure 1 
-DEAD      Interp.ml:1225 Interp.callp nat closure 0 
-DEAD      Interp.ml:1225 Interp.callp nat closure 1 
-DEAD      Interp.ml:1230 Interp.callp nat closure 0 
-DEAD      Interp.ml:1230 Interp.callp nat closure 1 
-DEAD      Interp.ml:1235 Interp.callp nat closure 0 
-DEAD      Interp.ml:1235 Interp.callp nat closure 1 
-DEAD      Interp.ml:1242 Interp.callp nat closure 0 
-DEAD      Interp.ml:1242 Interp.callp nat closure 1 
-DEAD      Interp.ml:1247 Interp.callp nat closure 0 
-DEAD      Interp.ml:1247 Interp.callp nat closure 1 
-DEAD      Interp.ml:1252 Interp.callp nat closure 0 
-DEAD      Interp.ml:1252 Interp.callp nat closure 1 
-DEAD      Interp.ml:1257 Interp.callp nat closure 0 
-DEAD      Interp.ml:1257 Interp.callp nat closure 1 
+DEAD      Interp.ml:122 Interp.copy_cells nat closure 0 
+DEAD      Interp.ml:122 Interp.copy_cells nat closure 1 
+DEAD      Interp.ml:139 Interp.read_cells nat closure 0 
+DEAD      Interp.ml:139 Interp.read_cells nat closure 1 
+DEAD      Interp.ml:184 Interp.digits_rev nat closure 0 
+DEAD      Interp.ml:184 Interp.digits_rev nat closure 1 
+DEAD      Interp.ml:234 Interp.cstring nat closure 0 
+DEAD      Interp.ml:234 Interp.cstring nat closure 1 
+DEAD      Interp.ml:241 Interp.cstring Z closure 0 
+DEAD      Interp.ml:241 Interp.cstring Z closure 1 
+DEAD      Interp.ml:241 Interp.cstring Z closure 2 
+DEAD      Interp.ml:288 Interp.has_label lambda closure 0 
+DEAD      Interp.ml:441 Interp.evale_body lambda closure 2 
+DEAD      Interp.ml:445 Interp.evale_body lambda closure 2 
+DEAD      Interp.ml:455 Interp.evale_body lambda closure 2 
+DEAD      Interp.ml:460 Interp.evale_body lambda closure 2 
+DEAD      Interp.ml:469 Interp.evale_body lambda closure 2 
+HOLDS     Interp.ml:487 Interp.evale_body lambda closure 0 state-bearing free variables [callp0:a function; f:a type variable] across non-tail calls [RUN an unknown callee, which may keep the closure; RUN callp0 (a local function or parameter)]
+HOLDS     Interp.ml:580 Interp.evale_body Z closure 0 state-bearing free variables [evale:a function; f:a type variable; st1:Values.state] across non-tail calls [LOOP Interp.copy_cells (a recursive writer); LOOP Values.new_block (calls Values.fill_chunks (a recursive writer)); RUN evale (a local function or parameter)]
+DEAD      Interp.ml:580 Interp.evale_body Z closure 1 
+DEAD      Interp.ml:580 Interp.evale_body Z closure 2 
+HOLDS     Interp.ml:941 Interp.exec_body lambda closure 0 state-bearing free variables [callp0:a function; f:a type variable] across non-tail calls [RUN an unknown callee, which may keep the closure; RUN callp0 (a local function or parameter)]
+DEAD      Interp.ml:1037 Interp.exec_body lambda closure 0 
+DEAD      Interp.ml:1037 Interp.exec_body lambda closure 0 
+DEAD      Interp.ml:1231 Interp.callp nat closure 0 
+DEAD      Interp.ml:1231 Interp.callp nat closure 1 
+DEAD      Interp.ml:1238 Interp.callp nat closure 0 
+DEAD      Interp.ml:1238 Interp.callp nat closure 1 
+DEAD      Interp.ml:1243 Interp.callp nat closure 0 
+DEAD      Interp.ml:1243 Interp.callp nat closure 1 
+DEAD      Interp.ml:1248 Interp.callp nat closure 0 
+DEAD      Interp.ml:1248 Interp.callp nat closure 1 
+DEAD      Interp.ml:1253 Interp.callp nat closure 0 
+DEAD      Interp.ml:1253 Interp.callp nat closure 1 
+DEAD      Interp.ml:1258 Interp.callp nat closure 0 
+DEAD      Interp.ml:1258 Interp.callp nat closure 1 
+DEAD      Interp.ml:1265 Interp.callp nat closure 0 
+DEAD      Interp.ml:1265 Interp.callp nat closure 1 
+DEAD      Interp.ml:1270 Interp.callp nat closure 0 
+DEAD      Interp.ml:1270 Interp.callp nat closure 1 
+DEAD      Interp.ml:1275 Interp.callp nat closure 0 
+DEAD      Interp.ml:1275 Interp.callp nat closure 1 
+DEAD      Interp.ml:1280 Interp.callp nat closure 0 
+DEAD      Interp.ml:1280 Interp.callp nat closure 1 
 LOOP      Kpse.ml:1595 Kpse.read_all_maps lambda closure 0 state-bearing free variables [db:KTypes.kdb -> a persistent array (PArray0.array)] across non-tail calls [LOOP Kpse.map_parse (a recursive writer)]
 STATEFREE Main0.ml:63 Main0.global_block lambda closure 0 non-tail calls LOOP Main0.fill_run (a recursive writer)
 b2static: 1807 closures at 627 realizer sites: 1801 DEAD, 0 STATEFREE, 1 LOOP, 5 HOLDS; 90 source lambdas passed as arguments: 86 DEAD, 1 STATEFREE, 1 LOOP, 2 HOLDS; 7 HOLDS allowed by a checked argument; B2 members 10/10; 0 failing

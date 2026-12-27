@@ -572,7 +572,7 @@ rules:
   - CHAR-021
   depends_on: []
   conflicts_with: []
-  fix_scope: document
+  fix_scope: local
   project_scope: lp_core_or_extended
   produces_fix: false
   fix_status_reason: U+FEFF inside paragraph conflicts with both ENC-002 (shipped v26.3.0, deletes BOM at file start) and
@@ -1469,7 +1469,7 @@ rules:
   - DELIM-011
   depends_on: []
   conflicts_with: []
-  fix_scope: local
+  fix_scope: document
   project_scope: lp_core_or_extended
   produces_fix: null
 - rule_id: DOC-001
@@ -1576,7 +1576,7 @@ rules:
   - ENC-002
   depends_on: []
   conflicts_with: []
-  fix_scope: document
+  fix_scope: local
   project_scope: lp_core_or_extended
   produces_fix: true
 - rule_id: ENC-003
@@ -1675,8 +1675,8 @@ rules:
   fix_scope: document
   project_scope: lp_core_or_extended
   produces_fix: false
-  fix_status_reason: 'Cannot auto-fix: same reason as ENC-008 — Private-Use Area codepoints have application-defined semantics
-    that this rule cannot infer.  Different PUA range from ENC-008 but identical auto-fix risk profile.'
+  fix_status_reason: 'Cannot auto-fix: a surrogate code point has no Unicode scalar value; the intended character (often one
+    half of a CESU-8 pair) cannot be recovered without provenance.'
 - rule_id: ENC-010
   layer: L0_Lexer
   execution_class: A
@@ -6582,7 +6582,7 @@ rules:
   - SPC-012
   depends_on: []
   conflicts_with: []
-  fix_scope: document
+  fix_scope: local
   project_scope: lp_core_or_extended
   produces_fix: false
   fix_status_reason: Fix-emission redundant with ENC-002 (shipped v26.3.0).  Both rules detect the same condition (BOM `\xef\xbb\xbf`

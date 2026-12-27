@@ -54,8 +54,71 @@ type document = {
 
 type dirty_region = { dr_start : int; dr_end : int }
 
+(** {2 Readiness mode (2026-11-27 belt work, design prt REVISED)}
+
+    The --compile-check readiness parse ([Validators.readiness_parse_errors]).
+    (A') a line comment is skipped inside the raw math scans ($..$, \(..\),
+    \[..\], math environments, tikzpicture) and a comment ends at CR; the $$
+    scan stays raw. (B) an \iffalse..\fi span TeX certainly executes is skipped
+    (C0 primitive \iffalse outside every vcu range; C1 known environment frames
+    only; C2 no pending argument can reach it; C2' no optional argument open in
+    its paragraph; C3 TeX's skip-mode scan finds its \fi exactly; C4 the span is
+    brace-balanced). G1: where a raw brace/optional argument or \verb ends
+    elsewhere than in TeX, or the parse stands inside a vcu range, readiness
+    semantics switch off for the rest of the parse. G2: a lexical Extra
+    \fi/\else/\or after a certified span re-parses without (B). *)
+
+type dead_cfg = {
+  fi_alias : string list;
+  redefined : string list;
+  counted_ifs : string list;
+  window_off : bool;
+  tilde_active : bool;
+  utf8_active : bool;
+  shorthand_active : bool;
+  opt_scope_bof : bool;
+  extra_envs : string list;
+  removed_envs : string list;
+}
+
+type readiness = {
+  comments : (int * int) array;
+      (** sorted line-comment ranges (half-open, a to e) of the source *)
+  vcu : (int * int) array;
+      (** the full verbatim/comment/url range set of the source *)
+  dead : dead_cfg option;  (** [None]: part (B) is off *)
+}
+
+val readiness_p_if : string list
+(** P_IF: the primitive conditionals the skip-mode scan counts. *)
+
+val readiness_fi_like : string list
+(** Package \fi aliases the skip-mode scan aborts on. *)
+
+val readiness_else_or : string list
+val readiness_w_macro : string list
+val readiness_env_ok : string list
+
+val readiness_arity : (int * string list) list
+(** Table A of the window: mandatory-argument counts. *)
+
+type readiness_stats = {
+  rs_certified : int;
+  rs_fi_clamped : bool;
+  rs_desync : bool;
+  rs_reparsed : bool;
+}
+
+val readiness_stats : readiness -> string -> readiness_stats
+(** Mechanism counters of the readiness parse (for tests). *)
+
 val parse : string -> node list
-val parse_located : string -> located_node list * (string * loc) list
+
+val parse_located :
+  ?readiness:readiness -> string -> located_node list * (string * loc) list
+(** Without [?readiness]: the historical parse, byte for byte. With it: the
+    readiness parse described above. *)
+
 val parse_with_envs : string -> node list
 val extract_document : string -> document
 val parse_success : string -> bool

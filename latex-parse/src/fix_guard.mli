@@ -68,6 +68,12 @@ val package_spec_aware : string list
     end and therefore outside it, so the region never withholds them — a
     property the coverage gate checks rather than one this list asserts. *)
 
+val non_utf8_inputenc_encodings : string list
+(** The legacy 8-bit [inputenc] encoding names the encoding guard knows. Also
+    read by the compile contract's child-file regime gate: a project that names
+    one of them never has its [\input] children scanned with the UTF-8 decoder
+    (a latin1 chapter compiles, probe k01 of the 2026-11-27 belt work). *)
+
 (* No [crossref_aware] list exists, and its absence is deliberate rather than an
    omission: no rule reaching {!filter} has editing a cross-reference key as its
    contract. The only fix-channel consumption site is [collect_fix_edits] in

@@ -139,8 +139,12 @@ let t2_check (proj : Project_model.t) : reason list =
 
    2. Parse failure: [Parser_l2.parse_located] records a hard structural error
    (unclosed inline/display/paren math, unclosed environment, \end without a
-   matching \begin, unclosed \verb, nesting-depth blow-up). The first such
-   error's message + byte offset is surfaced verbatim.
+   matching \begin, unclosed \verb, nesting-depth blow-up). The LAST such
+   error's message + byte offset is surfaced verbatim (List.rev below; this
+   comment said "first" until 2026-11-27). Since 2026-11-27 (belt work, design
+   prt) the parse is [Validators.readiness_parse_errors]: comments inside math
+   scans and executed \iffalse..\fi spans are read as TeX reads them, under
+   fail-closed gates.
 
    Scope honesty: the L2 recursive-descent parser is error-RECOVERING, so a
    [parse_located] with zero errors means "no error the parser detected", not
@@ -208,11 +212,11 @@ let t0_check_with_errors ?probe ~(source : string)
           ])
 
 let t0_check ?probe ~(source : string) (proj : Project_model.t) : reason list =
-  let _nodes, parse_errors = Parser_l2.parse_located source in
-  (* OPEN-010: same exoneration as the fast path — see the note there. *)
-  let parse_errors =
-    Validators.exonerate_benign_end_in_group ~source parse_errors
-  in
+  (* 2026-11-27 (belt work, design prt): the readiness parse (comments inside
+     math and executed \iffalse spans skipped, fail-closed gates over the root
+     and the closure [probe]), OPEN-010 exoneration included — the same list the
+     fast path shares with T5. *)
+  let parse_errors = Validators.readiness_parse_errors ?probe ~source () in
   t0_check_with_errors ?probe ~source ~parse_errors proj
 
 (* T1: not runtime-checked at this layer. Bounded-macro-registry determinism /
@@ -259,47 +263,1083 @@ let t1_check (_ : Project_model.t) : reason list = []
    compile-blocking promotion or demotion there is picked up here automatically
    instead of being a silent no-op. *)
 
-(* ── OPEN-042: comment-dead ENC fires ──────────────────────────────── The six
-   MID-FILE Error-ENC rules (ENC-001/002/005/006/009/012) are raw byte scans, so
-   bytes inside a %-comment counted as live: the measured class is a Springer
-   template whose OWN "%%Note:" comment carries C1 control bytes — pdflatex
-   ignores them, the CLI rejected. For any of those ids that fired, re-run JUST
-   those rules on the comment-blanked view
+(* ── The T5 READ REGION of the ENC belt ──────────────────────────────────
+
+   OPEN-042: the MID-FILE Error-ENC rules (ENC-001/005/006/009/012) are byte
+   scans, so bytes inside a %-comment counted as live: the measured class is a
+   Springer template whose OWN "%%Note:" comment carries C1 control bytes —
+   pdflatex ignores them, the CLI rejected. For any of those ids that fired,
+   re-run JUST those rules on the comment-blanked view
    ([Validators_common.blank_line_comments]) and drop the ids that vanish —
    under the SAME fail-closed multi-source breaker gate as every comment channel
    ([comment_blanking_breakers] over root + closure; any breaker keeps the raw
    verdicts). ENC-014 (offset-0 BOM) is structurally exempt: a BOM cannot sit
-   inside a comment. Measured frame cost: counts change on exactly 4/200 roots,
-   ALL decreases — zero manufacture surface. *)
-let enc_midfile_ids =
-  [ "ENC-001"; "ENC-002"; "ENC-005"; "ENC-006"; "ENC-009"; "ENC-012" ]
+   inside a comment.
 
-let filter_comment_dead_enc ~(source : string) ~(probe : string option)
+   2026-11-27 (belt work, design utf8 D4 as revised by its check) and 2026-11-28
+   (final fix round, reviews false_ready F3/F5, false_not_ready F1-F5,
+   regression F2-F4).
+
+   ENC-002 left the list: U+FEFF is not a compile predicate (design feff).
+
+   A HARMFUL ^^ sequence (outside the verbatim, comment and url ranges, with a
+   decoded byte that can change escapes, comments, groups, names or lines:
+   [Utf8_wf.harmful_hathat]) in root or closure is an ENC breaker: ^^5c is a
+   backslash, so "^^5c%" is "\%" and the bytes after it are live (probe c01). A
+   harmless one (^^J in \typeout, ^^e9 in text, any ^^ inside a comment,
+   verbatim or url) is not: TeX never reduces ^^ inside a comment, and the
+   harmless bytes change nothing a comment scan models (review k01, c01, c02).
+
+   The tail after the executed \end{document} is cut ONLY where
+   [Validators_common.tex_stop] proves the stop ([filter_after_tex_stop] below).
+   The earlier last-backslash cut accepted shapes tex_stop refuses, and some of
+   them fail (review a11-a16: \gobble\end{document} with an FF after it), so it
+   is gone: where the stop is unproved the raw tail verdict stands, as at
+   baseline.
+
+   [\input]/[\include]/[\import] children (owner decision O3) are scanned only
+   where TeX provably reads them, and only what it provably expands; anywhere
+   else no child id is added, which is the baseline behaviour (baseline READY):
+
+   - no comment-blanking breaker and no harmful ^^ in root or closure;
+
+   - a proved UTF-8 regime ([utf8_regime_proven]): no input-encoding setup other
+   than [utf8]{inputenc} anywhere in root or closure (review F3: a legacy list
+   missed latin10, cp1251, inputenx, \PassOptionsToPackage);
+
+   - the root's directive is one [tex_stop_directives] proves executed (depth 0,
+   outside every conditional, before the stop: review F2, \iffalse, unused macro
+   bodies, after \end{document}); a direct child of the root, never a local
+   .sty/.cls (O3b); an \include child only when every \includeonly lists it
+   literally;
+
+   - the comment-blanked child up to its first HAZARD ([child_hazard]): a
+   conditional, a definition, a non-expanding primitive, a stop or file word, an
+   environment outside a known typesetting list, an at-sign command, or a root
+   macro that may discard its argument (review F4: \iffalse, comment
+   environments, unused macros, \detokenize in a child compile).
+
+   Residual, shared with the root rules: a package command that discards its
+   argument (todonotes' \todo under [disable]) is read as typesetting it.
+
+   The ^^ view: pdfTeX decodes the stream AFTER ^^ conversion, so "a ^^ff b"
+   fails while its raw bytes are ASCII (h01, h03). The ids of the same rules on
+   the ^^-converted view of what TeX reads (comments blanked, the tail after a
+   proved stop blanked) are added (owner decision O9). Under the breakers the
+   whole raw view is converted (fail-closed, as the raw ids). Residual: a ^^
+   that gives an ASCII control (^^A, ^^?) is no UTF-8 finding (an Error rule for
+   controls is outside the eleven rules; ASCII-control residual).
+
+   Ids found in children or in a ^^ view are appended after the root's, once
+   each, in [Validators.compile_blocking_ids] order. Both T5 paths run this same
+   code, so fast==full parity holds. *)
+let enc_midfile_ids = [ "ENC-001"; "ENC-005"; "ENC-006"; "ENC-009"; "ENC-012" ]
+
+let harmful_hathat_in (s : string) : bool =
+  Utf8_wf.has_hathat s
+  && Utf8_wf.harmful_hathat s
+       ~skip:(Validators_common.find_verbatim_comment_url_ranges s)
+
+let enc_breakers (sources : string list) : bool =
+  Validators_common.comment_blanking_breakers sources
+  || List.exists harmful_hathat_in sources
+
+(* The Error compile-blocking ids of [Validators_l0.rules_enc_utf8] run directly
+   on [s] (no parse, no shared context). *)
+let enc_utf8_ids (s : string) : string list =
+  List.filter_map
+    (fun (r : Validators_common.rule) ->
+      match r.run s with
+      | Some res
+        when res.Validators_common.severity = Validators_common.Error
+             && Validators.is_compile_blocking res.Validators_common.id ->
+          Some res.Validators_common.id
+      | _ -> None)
+    Validators_l0.rules_enc_utf8
+
+(* D7: the ids on the ^^-converted view of [view], when it holds "^^". No ^^ is
+   reduced inside the verbatim, \verb and url ranges. Without breakers only what
+   TeX reads is converted: comments blanked, and the bytes from [cut] on (a
+   proved stop) blanked. Under breakers the raw view is converted. *)
+let hathat_ids ~(breakers : bool) ?cut (view : string) : string list =
+  if not (Utf8_wf.has_hathat view) then []
+  else
+    let n = String.length view in
+    let skip =
+      List.filter
+        (fun (a, _) -> a < n && view.[a] <> '%')
+        (Validators_common.find_verbatim_comment_url_ranges view)
+    in
+    let live =
+      if breakers then view
+      else
+        let b = Validators_common.blank_line_comments view in
+        match cut with Some c -> Validators_common.blank_from b c | None -> b
+    in
+    if not (Utf8_wf.has_hathat live) then []
+    else enc_utf8_ids (Utf8_wf.hathat_view live ~skip)
+
+let vcu_blank (src : string) : string =
+  let b = Bytes.of_string src in
+  List.iter
+    (fun (a, e) ->
+      for k = a to e - 1 do
+        if k >= 0 && k < Bytes.length b then
+          match Bytes.get b k with '\n' | '\r' -> () | _ -> Bytes.set b k ' '
+      done)
+    (Validators_common.find_verbatim_comment_url_ranges src);
+  Bytes.unsafe_to_string b
+
+let contains (s : string) (sub : string) : bool =
+  let n = String.length s and m = String.length sub in
+  let rec go i =
+    i + m <= n && (Validators_common.sub_eq s i sub || go (i + 1))
+  in
+  m > 0 && go 0
+
+let is_ws c = c = ' ' || c = '\t' || c = '\n' || c = '\r'
+
+(* The child regime gate, inverted (exclude rather than approximate): [true] iff
+   no file of [files] sets up an input encoding other than UTF-8, on the
+   verbatim-, comment- and url-blanked view (a commented-out or \verb'd
+   declaration does not count: review d02, d04). Every "inputenc" must be in the
+   name list of a \usepackage{..} or \RequirePackage{..} with no option list or
+   with options exactly "utf8"; \inputencoding, \UseRawInputEncoding,
+   \DeclareInputText, \DeclareInputMath, inputenx, luainputenc, selinput, CJK,
+   utf8x and ucs all deny. A class option does not reach inputenc (impl/enc g01:
+   "Unused global option(s)"). A package from the TeX tree that loads a legacy
+   encoding is not seen (residual). *)
+let utf8_regime_proven (files : string list) : bool =
+  let deny =
+    [
+      "\\inputencoding";
+      "\\UseRawInputEncoding";
+      "\\DeclareInputText";
+      "\\DeclareInputMath";
+      "inputenx";
+      "luainputenc";
+      "selinput";
+      "CJK";
+      "utf8x";
+      "{ucs";
+      ",ucs";
+      "ucs}";
+      "ucs,";
+    ]
+  in
+  let file_ok raw =
+    let b = vcu_blank raw in
+    let n = String.length b in
+    let occ_ok k =
+      (* b[k, k+8) = "inputenc" *)
+      let stop_set c = c = '{' || c = '}' || c = '\\' || c = '[' || c = ']' in
+      let j = ref (k - 1) in
+      while !j >= 0 && not (stop_set b.[!j]) do
+        decr j
+      done;
+      let e = ref (k + 8) in
+      while !e < n && not (stop_set b.[!e]) do
+        incr e
+      done;
+      !j >= 0
+      && b.[!j] = '{'
+      && !e < n
+      && b.[!e] = '}'
+      &&
+      let q = ref (!j - 1) in
+      while !q >= 0 && is_ws b.[!q] do
+        decr q
+      done;
+      let ends_at r w =
+        let l = String.length w in
+        r + 1 >= l && String.sub b (r + 1 - l) l = w
+      in
+      let loader r = ends_at r "\\usepackage" || ends_at r "\\RequirePackage" in
+      if !q >= 0 && b.[!q] <> ']' then
+        (* no local option list: the UTF-8 default stands *)
+        loader !q
+      else
+        !q >= 0
+        &&
+        let p = ref (!q - 1) in
+        while !p >= 0 && not (stop_set b.[!p]) do
+          decr p
+        done;
+        !p >= 0
+        && b.[!p] = '['
+        &&
+        let opts = String.sub b (!p + 1) (!q - !p - 1) in
+        let opts =
+          String.concat ""
+            (String.split_on_char ' '
+               (String.map (fun c -> if is_ws c then ' ' else c) opts))
+        in
+        opts = "utf8"
+        &&
+        let r = ref (!p - 1) in
+        while !r >= 0 && is_ws b.[!r] do
+          decr r
+        done;
+        loader !r
+    in
+    (not (List.exists (contains b) deny))
+    &&
+    let rec go i =
+      if i + 8 > n then true
+      else if Validators_common.sub_eq b i "inputenc" then occ_ok i && go (i + 8)
+      else go (i + 1)
+    in
+    go 0
+  in
+  List.for_all file_ok files
+
+let is_sty_or_cls (path : string) : bool =
+  let l = String.lowercase_ascii path in
+  Filename.check_suffix l ".sty" || Filename.check_suffix l ".cls"
+
+(* The literal \includeonly lists of [files]: [None] when there is no live
+   \includeonly; [Some names] for one literal list; [Some []] (nothing is
+   provably included) for several, or a list that is not literal. *)
+let includeonly_names (files : string list) : string list option =
+  let found = ref [] and bad = ref false in
+  List.iter
+    (fun raw ->
+      let b = vcu_blank raw in
+      let n = String.length b in
+      let pat = "\\includeonly" in
+      let m = String.length pat in
+      let i = ref 0 in
+      while !i + m <= n do
+        if Validators_common.sub_eq b !i pat then (
+          let j = ref (!i + m) in
+          while !j < n && is_ws b.[!j] do
+            incr j
+          done;
+          if !j < n && b.[!j] = '{' then
+            match String.index_from_opt b (!j + 1) '}' with
+            | Some e ->
+                let body = String.sub b (!j + 1) (e - !j - 1) in
+                let names =
+                  List.map String.trim (String.split_on_char ',' body)
+                  |> List.filter (fun x -> x <> "")
+                in
+                let lit x =
+                  String.for_all
+                    (fun c ->
+                      (c >= 'a' && c <= 'z')
+                      || (c >= 'A' && c <= 'Z')
+                      || (c >= '0' && c <= '9')
+                      || String.contains "_-./" c)
+                    x
+                in
+                if List.for_all lit names then found := names :: !found
+                else bad := true
+            | None -> bad := true
+          else bad := true;
+          i := !i + m)
+        else incr i
+      done)
+    files;
+  match (!found, !bad) with
+  | [], false -> None
+  | [ l ], false -> Some l
+  | _ -> Some []
+
+(* ── the child hazard prefix ── *)
+
+let child_hazard_words =
+  [
+    (* conditionals: also every name starting with "if" *)
+    "else";
+    "fi";
+    "or";
+    "unless";
+    (* definitions and assignments *)
+    "def";
+    "gdef";
+    "edef";
+    "xdef";
+    "let";
+    "futurelet";
+    "global";
+    "long";
+    "outer";
+    "protected";
+    "newcommand";
+    "renewcommand";
+    "providecommand";
+    "DeclareRobustCommand";
+    "newenvironment";
+    "renewenvironment";
+    "provideenvironment";
+    "NewDocumentCommand";
+    "RenewDocumentCommand";
+    "ProvideDocumentCommand";
+    "DeclareDocumentCommand";
+    "NewExpandableDocumentCommand";
+    "RenewExpandableDocumentCommand";
+    "ProvideExpandableDocumentCommand";
+    "DeclareExpandableDocumentCommand";
+    "NewDocumentEnvironment";
+    "RenewDocumentEnvironment";
+    "ProvideDocumentEnvironment";
+    "DeclareDocumentEnvironment";
+    "NewEnviron";
+    "RenewEnviron";
+    "newif";
+    "newtoks";
+    "toks";
+    "toksdef";
+    "chardef";
+    "mathchardef";
+    "countdef";
+    "dimendef";
+    "skipdef";
+    "catcode";
+    "lccode";
+    "uccode";
+    "mathcode";
+    "everypar";
+    "everymath";
+    "everydisplay";
+    "everyhbox";
+    "everyvbox";
+    "everycr";
+    "everyeof";
+    "makeatletter";
+    "ExplSyntaxOn";
+    "excludecomment";
+    "includecomment";
+    "specialcomment";
+    "comment";
+    "endcomment";
+    (* primitives that do not expand their tokens *)
+    "detokenize";
+    "string";
+    "meaning";
+    "unexpanded";
+    "noexpand";
+    "scantokens";
+    "csname";
+    "endcsname";
+    (* stops and file input *)
+    "endinput";
+    "enddocument";
+    "stop";
+    "dump";
+    "bye";
+    "input";
+    "include";
+    "import";
+    "subimport";
+    "includeonly";
+    "InputIfFileExists";
+    "IfFileExists";
+  ]
+
+let child_safe_envs_l =
+  [
+    "equation";
+    "equation*";
+    "eqnarray";
+    "eqnarray*";
+    "displaymath";
+    "math";
+    "align";
+    "align*";
+    "gather";
+    "gather*";
+    "multline";
+    "multline*";
+    "flalign";
+    "flalign*";
+    "alignat";
+    "alignat*";
+    "split";
+    "aligned";
+    "gathered";
+    "cases";
+    "matrix";
+    "pmatrix";
+    "bmatrix";
+    "Bmatrix";
+    "vmatrix";
+    "Vmatrix";
+    "smallmatrix";
+    "subequations";
+    "center";
+    "flushleft";
+    "flushright";
+    "itemize";
+    "enumerate";
+    "description";
+    "quote";
+    "quotation";
+    "verse";
+    "figure";
+    "figure*";
+    "table";
+    "table*";
+    "minipage";
+    "tabular";
+    "tabular*";
+    "array";
+    "proof";
+    "abstract";
+    "thebibliography";
+    "verbatim";
+    "verbatim*";
+    "lstlisting";
+  ]
+
+(* The names a definition in [files] may make discard (or not expand) its
+   argument: every \let / \futurelet / \def-family name whose parameter text is
+   not plain #1..#k with each #j used, every xparse command, and every
+   \newcommand-family name with an unused #j or a body holding a hazard word, an
+   at-sign command or such a name (fixpoint). [None]: a definition name could
+   not be read (then no child is scanned). Also the \newtheorem names, which
+   typeset their bodies. *)
+let child_user_names (files : string list) :
+    ((string, unit) Hashtbl.t * (string, unit) Hashtbl.t) option =
+  let hz = Hashtbl.create 16 and thms = Hashtbl.create 8 in
+  let bodies = ref [] in
+  let unreadable = ref false in
+  let is_letter c =
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '@'
+  in
+  List.iter
+    (fun raw ->
+      let b = vcu_blank raw in
+      let n = String.length b in
+      let skipws i =
+        let i = ref i in
+        while !i < n && is_ws b.[!i] do
+          incr i
+        done;
+        !i
+      in
+      (* a control sequence name at [i] (at a backslash), possibly in braces *)
+      let read_name i =
+        let i = skipws i in
+        let braced = i < n && b.[i] = '{' in
+        let i = if braced then skipws (i + 1) else i in
+        if i + 1 < n && b.[i] = '\\' then (
+          let j = ref (i + 1) in
+          if is_letter b.[!j] then
+            while !j < n && is_letter b.[!j] do
+              incr j
+            done
+          else incr j;
+          let nm = String.sub b (i + 1) (!j - i - 1) in
+          let e = if braced then skipws !j else !j in
+          if braced then if e < n && b.[e] = '}' then Some (nm, e + 1) else None
+          else Some (nm, e))
+        else None
+      in
+      let group_end i =
+        (* b.[i] = '{' -> index after the matching '}' *)
+        let d = ref 0 and k = ref i and r = ref None in
+        while !r = None && !k < n do
+          (match b.[!k] with
+          | '\\' -> incr k
+          | '{' -> incr d
+          | '}' ->
+              decr d;
+              if !d = 0 then r := Some (!k + 1)
+          | _ -> ());
+          incr k
+        done;
+        !r
+      in
+      let i = ref 0 in
+      while !i < n do
+        if b.[!i] = '\\' && !i + 1 < n && is_letter b.[!i + 1] then (
+          let j = ref (!i + 1) in
+          while !j < n && is_letter b.[!j] do
+            incr j
+          done;
+          let w = String.sub b (!i + 1) (!j - !i - 1) in
+          (match w with
+          | "let" | "futurelet" -> (
+              match read_name !j with
+              | Some (nm, _) -> Hashtbl.replace hz nm ()
+              | None -> unreadable := true)
+          | "def" | "gdef" | "edef" | "xdef" -> (
+              match read_name !j with
+              | Some (nm, e) -> (
+                  let q = ref e in
+                  while !q < n && b.[!q] <> '{' do
+                    incr q
+                  done;
+                  let pt =
+                    String.concat ""
+                      (String.split_on_char ' ' (String.sub b e (!q - e)))
+                  in
+                  let k = String.length pt / 2 in
+                  let plain =
+                    String.length pt mod 2 = 0
+                    && List.for_all
+                         (fun x ->
+                           pt.[2 * x] = '#'
+                           && pt.[(2 * x) + 1] = Char.chr (49 + x))
+                         (List.init k Fun.id)
+                  in
+                  match if !q < n then group_end !q else None with
+                  | Some ge when plain ->
+                      bodies := (nm, k, String.sub b !q (ge - !q)) :: !bodies
+                  | _ -> Hashtbl.replace hz nm ())
+              | None -> unreadable := true)
+          | "newcommand" | "renewcommand" | "providecommand"
+          | "DeclareRobustCommand" -> (
+              let st = if !j < n && b.[!j] = '*' then !j + 1 else !j in
+              match read_name st with
+              | Some (nm, e) -> (
+                  let q = ref (skipws e) in
+                  let ar = ref 0 and ok = ref true in
+                  (if !q < n && b.[!q] = '[' then
+                     match String.index_from_opt b !q ']' with
+                     | Some r ->
+                         (match
+                            int_of_string_opt
+                              (String.trim (String.sub b (!q + 1) (r - !q - 1)))
+                          with
+                         | Some a -> ar := a
+                         | None -> ok := false);
+                         q := skipws (r + 1);
+                         if !q < n && b.[!q] = '[' then (
+                           (* an optional argument: #1 may be its default *)
+                           Hashtbl.replace hz nm ();
+                           match String.index_from_opt b !q ']' with
+                           | Some r2 -> q := skipws (r2 + 1)
+                           | None -> ok := false)
+                     | None -> ok := false);
+                  match
+                    if !ok && !q < n && b.[!q] = '{' then group_end !q else None
+                  with
+                  | Some ge ->
+                      bodies := (nm, !ar, String.sub b !q (ge - !q)) :: !bodies
+                  | None -> Hashtbl.replace hz nm ())
+              | None -> unreadable := true)
+          | "NewDocumentCommand" | "RenewDocumentCommand"
+          | "ProvideDocumentCommand" | "DeclareDocumentCommand"
+          | "NewExpandableDocumentCommand" | "RenewExpandableDocumentCommand"
+          | "ProvideExpandableDocumentCommand"
+          | "DeclareExpandableDocumentCommand" -> (
+              match read_name !j with
+              | Some (nm, _) -> Hashtbl.replace hz nm ()
+              | None -> unreadable := true)
+          | "newtheorem" -> (
+              let st = if !j < n && b.[!j] = '*' then !j + 1 else !j in
+              let q = skipws st in
+              if q < n && b.[q] = '{' then
+                match String.index_from_opt b q '}' with
+                | Some r ->
+                    Hashtbl.replace thms
+                      (String.trim (String.sub b (q + 1) (r - q - 1)))
+                      ()
+                | None -> ())
+          | _ -> ());
+          i := !j)
+        else incr i
+      done)
+    files;
+  if !unreadable then None
+  else
+    let body_bad (_, k, body) =
+      List.exists
+        (fun x -> not (contains body (Printf.sprintf "#%d" x)))
+        (List.init k (fun x -> x + 1))
+      || contains body "\\@"
+      || contains body "\\if"
+      || List.exists
+           (fun w -> contains body ("\\" ^ w))
+           [
+             "fi";
+             "else";
+             "detokenize";
+             "string";
+             "meaning";
+             "unexpanded";
+             "noexpand";
+             "scantokens";
+             "csname";
+             "endinput";
+             "begin{comment}";
+             "comment";
+             "end";
+           ]
+    in
+    List.iter
+      (fun ((nm, _, _) as d) -> if body_bad d then Hashtbl.replace hz nm ())
+      !bodies;
+    let changed = ref true and rounds = ref 0 in
+    while !changed && !rounds < 32 do
+      changed := false;
+      incr rounds;
+      List.iter
+        (fun (nm, _, body) ->
+          if not (Hashtbl.mem hz nm) then
+            if
+              Hashtbl.fold
+                (fun h () acc -> acc || contains body ("\\" ^ h))
+                hz false
+            then (
+              Hashtbl.replace hz nm ();
+              changed := true))
+        !bodies
+    done;
+    Some (hz, thms)
+
+(* The first hazard of the child [raw] (on its vcu-blanked view), or its length
+   when there is none. *)
+let child_hazard ~(user : (string, unit) Hashtbl.t)
+    ~(thms : (string, unit) Hashtbl.t) (raw : string) : int =
+  let b = vcu_blank raw in
+  let n = String.length b in
+  (* a verbatim-like range other than verbatim / lstlisting / \verb / \lstinline
+     / url (the comment environment, minted, alltt, ...) may not be typeset: a
+     hazard at its start *)
+  let range_hazard =
+    List.fold_left
+      (fun acc (a, _) ->
+        if a < n && raw.[a] = '\\' && Validators_common.sub_eq raw a "\\begin"
+        then (
+          let j = ref (a + 6) in
+          while !j < n && is_ws raw.[!j] do
+            incr j
+          done;
+          let name =
+            if !j < n && raw.[!j] = '{' then
+              match String.index_from_opt raw !j '}' with
+              | Some e -> String.trim (String.sub raw (!j + 1) (e - !j - 1))
+              | None -> ""
+            else ""
+          in
+          if List.mem name [ "verbatim"; "verbatim*"; "lstlisting" ] then acc
+          else min acc a)
+        else acc)
+      n
+      (Validators_common.find_verbatim_comment_url_ranges raw)
+  in
+  let words = Hashtbl.create 97 in
+  List.iter (fun w -> Hashtbl.replace words w ()) child_hazard_words;
+  let safe = Hashtbl.create 64 in
+  List.iter (fun w -> Hashtbl.replace safe w ()) child_safe_envs_l;
+  let is_letter c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') in
+  let env_name i =
+    let i = ref i in
+    while !i < n && is_ws b.[!i] do
+      incr i
+    done;
+    if !i < n && b.[!i] = '{' then
+      match String.index_from_opt b !i '}' with
+      | Some e -> Some (String.trim (String.sub b (!i + 1) (e - !i - 1)))
+      | None -> None
+    else None
+  in
+  (* the first hazard in [from, limit), or [limit] *)
+  let scan from limit =
+    let res = ref limit in
+    let i = ref from in
+    while !res = limit && !i < limit do
+      if b.[!i] = '\\' && !i + 1 < n then
+        if is_letter b.[!i + 1] then (
+          let j = ref (!i + 1) in
+          while !j < n && is_letter b.[!j] do
+            incr j
+          done;
+          let w = String.sub b (!i + 1) (!j - !i - 1) in
+          let hazard =
+            (!j < n && b.[!j] = '@')
+            || (String.length w >= 2 && String.sub w 0 2 = "if")
+            || Hashtbl.mem words w
+            || Hashtbl.mem user w
+            || (w = "begin"
+               &&
+               match env_name !j with
+               | Some e -> not (Hashtbl.mem safe e || Hashtbl.mem thms e)
+               | None -> true)
+            || w = "end"
+               &&
+               match env_name !j with
+               | Some "document" | None -> true
+               | Some _ -> false
+          in
+          if hazard then res := !i else i := !j)
+        else if b.[!i + 1] = '@' then res := !i
+        else i := !i + 2
+      else incr i
+    done;
+    !res
+  in
+  let h = scan 0 n in
+  (* REV 9: TeX finishes the line that holds an \endinput, so that line is read
+     up to its end (or an earlier hazard on it): review d05 *)
+  let h =
+    if
+      h + 9 <= n
+      && Validators_common.sub_eq b h "\\endinput"
+      && (h + 9 >= n || not (is_letter b.[h + 9]))
+    then (
+      let e = ref (h + 9) in
+      while !e < n && b.[!e] <> '\n' && b.[!e] <> '\r' do
+        incr e
+      done;
+      scan (h + 9) !e)
+    else h
+  in
+  min h range_hazard
+
+(* The root's ENC ids after the comment filter. The tail after the stop is cut
+   by [filter_after_tex_stop] only. *)
+let filter_comment_dead_enc ~(source : string) ~(breakers : bool)
     (ids : string list) : string list =
   let is_enc i = List.mem i enc_midfile_ids in
   if not (List.exists is_enc ids) then ids
+  else if breakers then ids
   else
-    let sources =
-      match probe with
-      | Some p when p != source -> [ source; p ]
-      | _ -> [ source ]
-    in
-    if Validators_common.comment_blanking_breakers sources then ids
+    let view = Validators_common.blank_line_comments source in
+    if view == source then ids
     else
-      let blanked = Validators_common.blank_line_comments source in
-      if blanked == source then ids
-      else
-        let re = Validators.run_subset ~keep:is_enc blanked in
-        let still id =
-          List.exists
-            (fun (r : Validators.result) ->
-              r.id = id && r.severity = Validators.Error)
-            re
-        in
-        List.filter (fun i -> (not (is_enc i)) || still i) ids
+      let re = Validators.run_subset ~keep:is_enc view in
+      let still id =
+        List.exists
+          (fun (r : Validators.result) ->
+            r.id = id && r.severity = Validators.Error)
+          re
+      in
+      List.filter (fun i -> (not (is_enc i)) || still i) ids
 
-let t5_check ?probe ~(source : string) (_ : Project_model.t) : reason list =
-  let results = Validators.run_all source in
+(* A direct child of the root, for the ENC child scan: the directive offset in
+   the root, its kind ("input", "include", "import"), its raw argument, its path
+   and contents. *)
+type enc_kid = {
+  k_pos : int;
+  k_kind : string;
+  k_arg : string;
+  k_path : string;
+  k_text : string;
+}
+
+(* The ids the children and the ^^ views add. [files] are the closure files
+   other than the root (local .sty/.cls included); [stop] is
+   [tex_stop_directives] of the root, [None] when unproved or not run. *)
+let enc_extra_ids ~(source : string) ~(breakers : bool) ~(files : string list)
+    ~(stop : (int * int list) option) ~(kids : enc_kid list) : string list =
+  let root_hh = hathat_ids ~breakers ?cut:(Option.map fst stop) source in
+  let kid_ids =
+    match stop with
+    | None -> []
+    | Some (_, dirs) -> (
+        if breakers || kids = [] || not (utf8_regime_proven (source :: files))
+        then []
+        else
+          match child_user_names (source :: files) with
+          | None -> []
+          | Some (user, thms) ->
+              let only = includeonly_names (source :: files) in
+              List.concat_map
+                (fun k ->
+                  let included () =
+                    k.k_kind <> "include"
+                    ||
+                    match only with
+                    | None -> true
+                    | Some l ->
+                        let a = String.trim k.k_arg in
+                        let a =
+                          if Filename.check_suffix a ".tex" then
+                            Filename.chop_suffix a ".tex"
+                          else a
+                        in
+                        List.mem a l
+                  in
+                  if
+                    is_sty_or_cls k.k_path
+                    || (not (List.mem k.k_pos dirs))
+                    || not (included ())
+                  then []
+                  else
+                    let cut = child_hazard ~user ~thms k.k_text in
+                    let v =
+                      Validators_common.blank_from
+                        (Validators_common.blank_line_comments k.k_text)
+                        cut
+                    in
+                    enc_utf8_ids v @ hathat_ids ~breakers:false v)
+                kids)
+  in
+  root_hh @ kid_ids
+
+let t5_enc_region ~(source : string) ~(probe : string option)
+    ~(stop_children : string list option) ~(files : string list)
+    ~(kids : enc_kid list) (ids : string list) : string list =
+  let sources =
+    match probe with
+    | Some p when p != source -> [ source; p ]
+    | _ -> [ source ]
+  in
+  (* [tex_stop] refuses a harmful ^^ before its stop, in the root and in every
+     closure file, so a proved stop leaves only harmful ^^ in the dead tail,
+     which TeX never reads (review regression c9_tail_hathat) *)
+  let cbb = Validators_common.comment_blanking_breakers sources in
+  let stop =
+    if cbb then None
+    else
+      match stop_children with
+      | None -> None
+      | Some children -> (
+          (* For the directive proof only, a child's bytes of 0x80 and above
+             read as a letter: a valid UTF-8 character takes no token beyond its
+             own bytes, and an invalid one that TeX reads is an error, so the
+             run fails whatever the proof concludes after it. Not when Unicode
+             characters are (re)defined, which can give them arguments. *)
+          let unidefs =
+            List.exists
+              (fun t ->
+                contains t "DeclareUnicodeCharacter"
+                || contains t "newunicodechar")
+              (source :: files)
+          in
+          let children =
+            if unidefs then children
+            else
+              List.map
+                (String.map (fun c -> if Char.code c >= 0x80 then 'x' else c))
+                children
+          in
+          match Validators_common.tex_stop_directives ~children source with
+          | Ok r -> Some r
+          | Error _ -> None)
+  in
+  let breakers = cbb || (stop = None && enc_breakers sources) in
+  let root = filter_comment_dead_enc ~source ~breakers ids in
+  let extra = enc_extra_ids ~source ~breakers ~files ~stop ~kids in
+  let extra =
+    List.filter
+      (fun id -> List.mem id extra && not (List.mem id root))
+      Validators.compile_blocking_ids
+  in
+  root @ extra
+
+(* ── eod: bytes after the point where TeX stops reading the root ───────────
+   2026-11-27 belt work, design eod as revised by its check (R1-R11; design
+   ~/.cache/lp-belt-2026-11-27/design/eod/design.txt and
+   check/eod/revised_design.txt). DELIM-001/002 and the mid-file ENC Error rules
+   read every byte of the root, so a '}' or an FF after the executed
+   \end{document} made a compiling document NOT-READY (probes a01, a05-a09, c07,
+   st1: rc 0). [Validators_common.tex_stop] proves, under trust base K', the
+   offset c at which pdfTeX stops reading the root; the affected ids are then
+   re-run on [source[0, c)] (the ENC ids on its comment-blanked view) and kept
+   only if they still fire there.
+
+   It only removes ids, and only those three groups; it keeps the ids unchanged
+   when a closure file could not be re-read ([stop_children = None]), when the
+   comment-blanking breakers fire on root or closure, or when the locator is
+   undecided. The rules themselves are unchanged, so lint output still reports
+   bytes after \end{document} (owner decision 6). It runs BEFORE
+   [t5_enc_region], so ENC ids that region adds for children and ^^ views are
+   never removed here. *)
+let eod_affected_ids = "DELIM-001" :: "DELIM-002" :: enc_midfile_ids
+
+let filter_after_tex_stop ~(source : string) ~(probe : string option)
+    ~(stop_children : string list option) (ids : string list) : string list =
+  if not (List.exists (fun i -> List.mem i eod_affected_ids) ids) then ids
+  else
+    match stop_children with
+    | None -> ids
+    | Some children -> (
+        let sources =
+          match probe with
+          | Some p when p != source -> [ source; p ]
+          | _ -> [ source ]
+        in
+        if Validators_common.comment_blanking_breakers sources then ids
+        else
+          match Validators_common.tex_stop ~children source with
+          | Error _ -> ids
+          | Ok c ->
+              let prefix = String.sub source 0 (min c (String.length source)) in
+              let fired keep view =
+                Validators.run_subset ~parse_errors:[] ~keep view
+                |> List.filter_map (fun (r : Validators.result) ->
+                       if r.severity = Validators.Error then Some r.id else None)
+              in
+              let delim =
+                fired (fun i -> i = "DELIM-001" || i = "DELIM-002") prefix
+              in
+              let enc =
+                fired
+                  (fun i -> List.mem i enc_midfile_ids)
+                  (Validators_common.blank_line_comments prefix)
+              in
+              List.filter
+                (fun i ->
+                  (not (List.mem i eod_affected_ids))
+                  || List.mem i delim
+                  || List.mem i enc)
+                ids)
+
+(* ── math: the \left / \right closure filter ─────────────────────────────
+   2026-11-27 belt work, design math section 9 as replaced by REV 6. T5 runs
+   DELIM-003/004/011 on the root alone, so a macro defined in an \input child is
+   unknown to them (probe m38: \newcommand{\lb}{\left(} in a child and $\lb x
+   \right)$ in the root compile, rc 0, laptop pdflatex). When the closure has
+   more than the root, walk the SPLICED closure (each resolvable child inlined
+   at its directive, as [read_closure_source] builds it) with definitions taking
+   effect where TeX executes them, count only the events located in the root's
+   segments, and keep an lr id only if its kind still has an event there. A
+   child \input AFTER a use does not exonerate that use (x42: "Undefined control
+   sequence", rc 1). It only removes ids.
+
+   2026-11-28 (final fix round, review false_ready F2): it removes an id only
+   when the closure walk DECIDED the whole spliced closure. Under a
+   comment-blanking breaker in root or closure (owner decision D6 as revised:
+   keep, not drop), when the closure walk abstains over root text that holds a
+   \left, \right or \middle word ([Lr_walk.result_in_ranges] returns the
+   abstained spans), or when an \includeonly may exclude the child that holds
+   the definition (review regression F2, lr_includeonly: "Undefined control
+   sequence", rc 1), the root's ids stand unchanged. *)
+let lr_ids = [ "DELIM-003"; "DELIM-004"; "DELIM-011" ]
+
+(* [true] iff "\includeonly" occurs in [s] outside its verbatim, comment and url
+   ranges *)
+let has_live_includeonly (s : string) : bool =
+  let pat = "\\includeonly" in
+  let m = String.length pat and n = String.length s in
+  let rec first i =
+    if i + m > n then None
+    else if Validators_common.sub_eq s i pat then Some i
+    else first (i + 1)
+  in
+  match first 0 with
+  | None -> false
+  | Some _ ->
+      let ranges = Validators_common.find_verbatim_comment_url_ranges s in
+      let rec go i =
+        i + m <= n
+        && (Validators_common.sub_eq s i pat
+            && not (List.exists (fun (a, e) -> a <= i && i < e) ranges)
+           || go (i + 1))
+      in
+      go 0
+
+let filter_lr_closure ~(source : string)
+    ~(closure_segs : (string * string) list) (ids : string list) : string list =
+  if not (List.exists (fun i -> List.mem i lr_ids) ids) then ids
+  else
+    match closure_segs with
+    | [] | [ _ ] -> ids
+    | segs ->
+        let p = String.concat "\n" (List.map snd segs) in
+        if
+          Validators_common.comment_blanking_breakers [ source; p ]
+          || has_live_includeonly p
+        then ids
+        else
+          let roots = ref [] and ats = ref [] and off = ref 0 in
+          List.iter
+            (fun (key, text) ->
+              let len = String.length text in
+              (if key = "<root>" then roots := (!off, !off + len) :: !roots
+               else
+                 let l = String.lowercase_ascii key in
+                 if
+                   Filename.check_suffix l ".sty"
+                   || Filename.check_suffix l ".cls"
+                 then ats := (!off, !off + len) :: !ats);
+              off := !off + len + 1)
+            segs;
+          let r = Lr_walk.result_in_ranges ~ranges:!roots ~atletter:!ats p in
+          (* an abstained span that meets the root text holding a \left, \right
+             or \middle word leaves the root undecided there: keep *)
+          let undecided =
+            List.exists
+              (fun (x, e) ->
+                List.exists
+                  (fun (ra, re) ->
+                    let a = max x ra and b = min e re in
+                    a < b
+                    &&
+                    let t = String.sub p a (b - a) in
+                    contains t "left"
+                    || contains t "right"
+                    || contains t "middle")
+                  !roots)
+              r.Lr_walk.abst
+          in
+          if undecided then ids
+          else
+            let c = r.Lr_walk.counts in
+            List.filter
+              (fun i ->
+                match i with
+                | "DELIM-003" -> c.Lr_walk.unclosed_left > 0
+                | "DELIM-004" -> c.Lr_walk.extra_right > 0
+                | "DELIM-011" -> c.Lr_walk.extra_middle > 0
+                | _ -> true)
+              ids
+
+(* A3 (design feff as revised by its check): the non-blocking U+FEFF advisory.
+   ENC-002 left the belt, so --compile-check no longer names an invisible U+FEFF
+   anywhere, even where it is the real cause of a NOT-READY (probe q49:
+   \begin<FEFF>{itemize}). [feff_note source] is the count and first line of the
+   U+FEFF (EF BB BF) at offsets above 0 of the ROOT source, on the
+   comment-blanked view unless the comment breakers fire. It never changes a
+   verdict. *)
+let feff_note (source : string) : (int * int) option =
+  let view =
+    if Validators_common.comment_blanking_breakers [ source ] then source
+    else Validators_common.blank_line_comments source
+  in
+  let n = String.length view in
+  let count = ref 0 and first = ref (-1) in
+  let i = ref 1 in
+  while !i + 3 <= n do
+    if Validators_common.sub_eq view !i "\xef\xbb\xbf" then (
+      incr count;
+      if !first < 0 then first := !i;
+      i := !i + 3)
+    else incr i
+  done;
+  if !count = 0 then None
+  else
+    let line = ref 1 in
+    for k = 0 to !first - 1 do
+      match view.[k] with
+      | '\n' -> incr line
+      | '\r' -> if k + 1 >= n || view.[k + 1] <> '\n' then incr line
+      | _ -> ()
+    done;
+    Some (!count, !line)
+
+(* The rendered advisory line. It must carry no rule id and no T-plus-digit
+   token: diff_real_roots.py scrapes \b(T\d|[A-Z]{2,8}-\d{3})\b over the whole
+   output and would record such a token as a BLOCKING reason. *)
+let feff_advisory (source : string) : string option =
+  match feff_note source with
+  | None -> None
+  | Some (count, line) ->
+      Some
+        (Printf.sprintf
+           "  advisory (non-blocking): %d invisible U+FEFF character(s), first \
+            at line %d — harmless in running text, fatal inside names, macro \
+            arguments, alignment rows, dimensions, listings and some other \
+            constructs; --apply-fixes-all deletes them (the default \
+            --apply-fixes does not)"
+           count line)
+
+let t5_check ?probe ?(children = []) ?(kids = [])
+    ~(stop_children : string list option)
+    ~(closure_segs : (string * string) list) ~(source : string)
+    (_ : Project_model.t) : reason list =
+  (* 2026-11-27 (design prt): PRT-001's context is the readiness parse with the
+     closure probe, which the source-keyed run_all cache cannot represent *)
+  let results =
+    Validators.run_all_with_parse_errors
+      ~parse_errors:(Validators.readiness_parse_errors ?probe ~source ())
+      source
+  in
   let blocking =
     List.filter_map
       (fun (r : Validators.result) ->
@@ -308,7 +1348,12 @@ let t5_check ?probe ~(source : string) (_ : Project_model.t) : reason list =
         else None)
       results
   in
-  let blocking = filter_comment_dead_enc ~source ~probe blocking in
+  let blocking = filter_after_tex_stop ~source ~probe ~stop_children blocking in
+  let blocking =
+    t5_enc_region ~source ~probe ~stop_children ~files:(List.map snd children)
+      ~kids blocking
+  in
+  let blocking = filter_lr_closure ~source ~closure_segs blocking in
   match blocking with [] -> [] | ids -> [ T5_rule_violations ids ]
 
 (* FAST T5 (v27.1.59): run ONLY the compile-blocking rules via
@@ -319,7 +1364,9 @@ let t5_check ?probe ~(source : string) (_ : Project_model.t) : reason list =
    read (Partial_context, from the SHARED single parse we thread in via
    [parse_errors]), and _resolve_conflicts never affects this subset. Reason
    constructors/messages are byte-identical to the full path. *)
-let t5_check_fast ?probe ~(source : string)
+let t5_check_fast ?probe ?(children = []) ?(kids = [])
+    ~(stop_children : string list option)
+    ~(closure_segs : (string * string) list) ~(source : string)
     ~(parse_errors : (string * Parser_l2.loc) list) (_ : Project_model.t) :
     reason list =
   let results = Validators.run_compile_blocking ~parse_errors source in
@@ -331,7 +1378,12 @@ let t5_check_fast ?probe ~(source : string)
         else None)
       results
   in
-  let blocking = filter_comment_dead_enc ~source ~probe blocking in
+  let blocking = filter_after_tex_stop ~source ~probe ~stop_children blocking in
+  let blocking =
+    t5_enc_region ~source ~probe ~stop_children ~files:(List.map snd children)
+      ~kids blocking
+  in
+  let blocking = filter_lr_closure ~source ~closure_segs blocking in
   match blocking with [] -> [] | ids -> [ T5_rule_violations ids ]
 
 (* Structural-fatal compile-gate (v27.1.60): precise, comment/verbatim-aware
@@ -404,8 +1456,17 @@ let structural_fatal_check ~(source : string) ~(closure_source : string)
    fuel (files/depth), unresolvable child leaves the text alone; every failure
    mode is less inlining = under-detection. Fast path unchanged: a root with no
    live directive costs zero IO. *)
-let closure_segments (proj : Project_model.t) ~(root_src : string) :
+let closure_segments ?edges (proj : Project_model.t) ~(root_src : string) :
     (string * string) list =
+  (* [edges] (2026-11-28 final fix round): when given, every file directive that
+     splices a child is recorded as (parent key, directive offset in the parent,
+     kind, raw argument, child path); kind is "input", "include", "import" or
+     "package" (a local .sty/.cls) *)
+  let edge key pos kind raw path =
+    match edges with
+    | Some l -> l := (key, pos, kind, raw, path) :: !l
+    | None -> ()
+  in
   let max_files = 48 and max_depth = 6 in
   let base_dir = Filename.dirname (Project_model.root_file proj).path in
   let visited = Hashtbl.create 8 in
@@ -544,6 +1605,7 @@ let closure_segments (proj : Project_model.t) ~(root_src : string) :
                       match claim path with
                       | Some child ->
                           push key (String.sub src !last (pos - !last));
+                          edge key pos "import" rel path;
                           walk (depth + 1) path child;
                           last := !e + 1;
                           i := !e + 1
@@ -562,6 +1624,9 @@ let closure_segments (proj : Project_model.t) ~(root_src : string) :
                   match claim path with
                   | Some child ->
                       push key (String.sub src !last (pos - !last));
+                      edge key pos
+                        (if cl = 7 then "input" else "include")
+                        raw path;
                       walk (depth + 1) path child;
                       last := !j + 1;
                       i := !j + 1
@@ -606,7 +1671,9 @@ let closure_segments (proj : Project_model.t) ~(root_src : string) :
                   List.iter
                     (fun path ->
                       match claim path with
-                      | Some child -> walk (depth + 1) path child
+                      | Some child ->
+                          edge key pos "package" path path;
+                          walk (depth + 1) path child
                       | None -> ())
                     locals;
                   last := past;
@@ -656,6 +1723,7 @@ let closure_segments (proj : Project_model.t) ~(root_src : string) :
                     match claim path with
                     | Some child ->
                         push key (String.sub src !last (pos - !last));
+                        edge key pos "input" raw path;
                         walk (depth + 1) path child;
                         last := !j;
                         i := !j
@@ -707,6 +1775,37 @@ let closure_files (proj : Project_model.t) ~(root_src : string) :
     |> List.filter_map (fun k -> Option.map (fun c -> (k, c)) (read k))
   in
   (root_path, root_src) :: others
+
+(* 2026-11-27 (belt, design eod 4): the texts of every non-root file the closure
+   visits, in first-visit order, or [None] when any of them cannot be re-read
+   ([closure_files] omits such a file; the stop locator must not treat a missing
+   child as an empty one). *)
+let closure_child_texts (proj : Project_model.t) ~(root_src : string) :
+    string list option =
+  let root_path = (Project_model.root_file proj).path in
+  let seen = Hashtbl.create 8 in
+  let keys = ref [] in
+  List.iter
+    (fun (key, _) ->
+      if not (Hashtbl.mem seen key) then (
+        Hashtbl.replace seen key ();
+        keys := key :: !keys))
+    (closure_segments proj ~root_src);
+  let read p =
+    try
+      let ic = open_in_bin p in
+      Fun.protect
+        ~finally:(fun () -> close_in_noerr ic)
+        (fun () -> Some (really_input_string ic (in_channel_length ic)))
+    with Sys_error _ -> None
+  in
+  List.rev !keys
+  |> List.filter (fun k -> k <> "<root>" && k <> root_path)
+  |> List.fold_left
+       (fun acc k ->
+         match (acc, read k) with Some l, Some c -> Some (c :: l) | _ -> None)
+       (Some [])
+  |> Option.map List.rev
 
 (* The SC (self-collision) verdict over the closure: scan each segment with ITS
    FILE's carried scanner state — per-file depths, splice-order events — exactly
@@ -776,25 +1875,61 @@ let check_ready_to_compile ?(fast = true) ?aux_path ?source
            an \input child suppresses blanking of the root) — same discipline as
            the T3/T2 channels. *)
         let probe = read_closure_source proj ~root_src:src in
+        (* 2026-11-27 (owner decision O3): the closure files other than the
+           root, for T5's child scan and its UTF-8 regime gate. *)
+        let children =
+          match closure_files proj ~root_src:src with
+          | _root :: kids -> kids
+          | [] -> []
+        in
+        (* 2026-11-27 (belt, design eod): the closure children's texts for the
+           stop locator, or [None] when any visited file cannot be re-read. *)
+        let stop_children = closure_child_texts proj ~root_src:src in
+        (* 2026-11-27 (belt, design math REV 6): the spliced closure, for the
+           \left/\right closure filter. *)
+        let edges = ref [] in
+        let closure_segs = closure_segments ~edges proj ~root_src:src in
+        (* 2026-11-28 (final fix round): the root's direct \input / \include /
+           \import children with their directive offsets, for the ENC child
+           scan *)
+        let kids =
+          List.rev !edges
+          |> List.filter_map (fun (parent, pos, kind, arg, path) ->
+                 if parent <> "<root>" || kind = "package" then None
+                 else
+                   match List.assoc_opt path children with
+                   | Some text ->
+                       Some
+                         {
+                           k_pos = pos;
+                           k_kind = kind;
+                           k_arg = arg;
+                           k_path = path;
+                           k_text = text;
+                         }
+                   | None -> None)
+        in
         if fast then
           (* FAST readiness kernel (v27.1.59): parse ONCE and share the parse
              error list between T0's structural-error check and T5's PRT
-             context, and run ONLY the 36 compile-blocking rules.
+             context, and run ONLY the 35 compile-blocking rules.
              Verdict-identical to the full path below. *)
-          let _nodes, parse_errors = Parser_l2.parse_located src in
-          (* OPEN-010: the SAME benign end-in-group exoneration as the full path
-             (run_all/run_subset filter internally) — fast==full parity depends
-             on filtering here too. *)
+          (* 2026-11-27 (design prt): the readiness parse, OPEN-010 exoneration
+             included — the SAME function as the full path's T0 and T5, so
+             fast==full parity holds by construction. *)
           let parse_errors =
-            Validators.exonerate_benign_end_in_group ~source:src parse_errors
+            Validators.readiness_parse_errors ~probe ~source:src ()
           in
           ( t0_check_with_errors ~probe ~source:src ~parse_errors proj,
-            t5_check_fast ~probe ~source:src ~parse_errors proj )
+            t5_check_fast ~probe ~children ~kids ~stop_children ~closure_segs
+              ~source:src ~parse_errors proj )
         else
           (* FULL path: original behaviour — T0 parses independently and T5 runs
              every registered rule then filters. Kept as the safety fallback and
              the differential/correctness-gate reference. *)
-          (t0_check ~probe ~source:src proj, t5_check ~probe ~source:src proj)
+          ( t0_check ~probe ~source:src proj,
+            t5_check ~probe ~children ~kids ~stop_children ~closure_segs
+              ~source:src proj )
     | Error msg ->
         ( [
             T0_parse_fails

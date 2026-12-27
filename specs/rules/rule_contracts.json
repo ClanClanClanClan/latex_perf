@@ -679,7 +679,7 @@
       ],
       "depends_on": [],
       "conflicts_with": [],
-      "fix_scope": "document",
+      "fix_scope": "local",
       "project_scope": "lp_core_or_extended",
       "produces_fix": false,
       "fix_status_reason": "U+FEFF inside paragraph conflicts with both ENC-002 (shipped v26.3.0, deletes BOM at file start) and SPC-012 (shipped v26.3.0, deletes mid-file BOM).  All three rules target the same 3-byte UTF-8 sequence `\\xef\\xbb\\xbf`.  ENC-002 + SPC-012 already form a known pre-existing conflict that the rewrite engine resolves via apply_best_effort; adding CHAR-021 as a third producer for the same bytes would expand the conflict without changing the auto-fix outcome.  Defer until the BOM-rule conflict is consolidated into a single producer."
@@ -1788,7 +1788,7 @@
       ],
       "depends_on": [],
       "conflicts_with": [],
-      "fix_scope": "local",
+      "fix_scope": "document",
       "project_scope": "lp_core_or_extended",
       "produces_fix": null
     },
@@ -1917,7 +1917,7 @@
       ],
       "depends_on": [],
       "conflicts_with": [],
-      "fix_scope": "document",
+      "fix_scope": "local",
       "project_scope": "lp_core_or_extended",
       "produces_fix": true
     },
@@ -2034,7 +2034,7 @@
       "fix_scope": "document",
       "project_scope": "lp_core_or_extended",
       "produces_fix": false,
-      "fix_status_reason": "Cannot auto-fix: same reason as ENC-008 — Private-Use Area codepoints have application-defined semantics that this rule cannot infer.  Different PUA range from ENC-008 but identical auto-fix risk profile."
+      "fix_status_reason": "Cannot auto-fix: a surrogate code point has no Unicode scalar value; the intended character (often one half of a CESU-8 pair) cannot be recovered without provenance."
     },
     {
       "rule_id": "ENC-010",
@@ -8050,7 +8050,7 @@
       ],
       "depends_on": [],
       "conflicts_with": [],
-      "fix_scope": "document",
+      "fix_scope": "local",
       "project_scope": "lp_core_or_extended",
       "produces_fix": false,
       "fix_status_reason": "Fix-emission redundant with ENC-002 (shipped v26.3.0).  Both rules detect the same condition (BOM `\\xef\\xbb\\xbf` at a non-leading byte offset) and pre-v27.0.46 both emitted the IDENTICAL delete edit at the IDENTICAL offsets — `apply_best_effort` deduplicated but the duplicate emission was wasted work.  v27.0.46 reverted SPC-012 to count-only at the runtime level (diagnostic preserved per the v26.3.0 contract — both rules still fire as separate diagnostics, encoding different aspects of the same source issue); only ENC-002 emits the auto-fix."

@@ -742,6 +742,17 @@ let print_model_connected_verdict ~src ~tier
          as a number\n"
         (String.concat "; " (CE.duplicate_label_keys src))
   in
+  (* 2026-11-27 (belt work, design feff A3): ENC-002 left the compile belt, so a
+     U+FEFF that is the real cause of a NOT-READY is no longer named by any
+     reason. This line restores the cause, and on READY it is the honest label
+     that U+FEFF-caused failures are not modelled. It never changes the verdict
+     or the exit code, and like the line above it carries no rule id and no
+     T-plus-digit token. *)
+  let feff_advisory () =
+    match Latex_parse_lib.Compile_contract.feff_advisory src with
+    | Some line -> printf "%s\n" line
+    | None -> ()
+  in
   (* C1. Certification is keyed on the premises the capstone actually consumes
      (closure + engine admissibility), NOT on [all_hold]. Label uniqueness is
      not a hypothesis of [pdflatex_compile_safe]; it licenses the separate
@@ -754,6 +765,7 @@ let print_model_connected_verdict ~src ~tier
       (state_field CE.Premise_certified)
       (Latex_parse_lib.Language_profile.tier_to_string tier);
     duplicate_label_advisory ();
+    feff_advisory ();
     true)
   else (
     printf
@@ -771,6 +783,7 @@ let print_model_connected_verdict ~src ~tier
            (List.map CE.feature_to_string r.CE.unsupported_features))
         (CE.engine_to_string pf.CE.prof_engine);
     duplicate_label_advisory ();
+    feff_advisory ();
     false)
 
 (* ADR-012 (M0). Build the tier verdict for a compile check whose heuristic
@@ -844,7 +857,7 @@ let with_require_proof ~require_proof (v : Latex_parse_lib.Verdict.t) rc =
 
 let run_compile_check ?(require_proof = false) ~fast ~path ~src () : int =
   (* v27.1.59: the FAST readiness kernel is the default (parse once, run only
-     the 36 compile-blocking rules — of which only 12 can emit the [Error]
+     the 35 compile-blocking rules — of which only 12 can emit the [Error]
      severity T5 requires; see [Validators.compile_blocking_ids]).
      [LP_COMPILE_CHECK_FULL=1] or the [--compile-check-full] flag forces the
      original full path for the differential/correctness gate. Both produce the
@@ -1256,7 +1269,7 @@ let () =
          certified real papers is\n\
         \               generated in docs/v27/PROJECT_STATE.md section 1).\n\
         \               Uses the FAST kernel by default (parse once, run only \
-         the 36\n\
+         the 35\n\
         \               compile-blocking rules, of which 12 can actually \
          produce NOT-READY);\n\
         \               use --compile-check-full (or LP_COMPILE_CHECK_FULL=1)\n\

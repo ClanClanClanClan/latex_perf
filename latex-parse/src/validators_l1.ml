@@ -533,21 +533,69 @@ let l1_delim_002_rule : rule =
   in
   { id = "DELIM-002"; run; languages = [] }
 
+(* DELIM-003 / DELIM-004 (2026-11-27 belt work, design math as revised by its
+   check): the counts are the events of [Lr_walk], an exact walk of TeX's own
+   \left / \right conditions (groups, math shifts, alignment cells, definitions
+   where TeX executes them, conditionals, verbatim). The former per-segment
+   "lefts minus rights" over [extract_math_segments] read comments, verbatim,
+   definition bodies and the text after \end{document}, split $$..$$ into two
+   empty segments and knew no alignment cells (probes s01, s02, s05, s11-s24:
+   false verdicts both ways, laptop pdflatex). [count] is now the number of TeX
+   error events. *)
+
+(* 2026-11-28 (final fix round, review false_ready F1): where [Lr_walk] abstains
+   (a guard, a tainted or delimited macro, an unproved \end{document}, an
+   abstaining segment, the step cap, any failure) the walk is undecided, not
+   clean. Inside those spans the rules apply the pre-change per-segment count
+   (every [extract_math_segments] segment that meets an abstained span), so an
+   undecided region gets exactly the baseline verdict: the baseline's false
+   NOT-READY returns there, never a false READY. *)
+let _lr_spans_cache : (string * (int * int) list) option ref = ref None
+
+let lr_legacy (s : string) (abst : (int * int) list) (f : string -> int) : int =
+  if abst = [] then 0
+  else
+    let spans =
+      match !_lr_spans_cache with
+      | Some (s', l) when s' == s -> l
+      | _ ->
+          let l = compute_math_segment_spans s in
+          _lr_spans_cache := Some (s, l);
+          l
+    in
+    List.fold_left
+      (fun acc (a, l) ->
+        if List.exists (fun (x, e) -> a < e && x < a + l) abst then
+          acc + f (String.sub s a l)
+        else acc)
+      0 spans
+
+let legacy_unclosed seg =
+  max 0 (count_control_word seg "left" - count_control_word seg "right")
+
+let legacy_extra_right seg =
+  max 0 (count_control_word seg "right" - count_control_word seg "left")
+
+let legacy_middle seg =
+  let middles = count_control_word seg "middle" in
+  if
+    middles > 0
+    && min (count_control_word seg "left") (count_control_word seg "right") = 0
+  then middles
+  else 0
+
 (* DELIM-003: Unmatched \left without \right in math mode *)
 let l1_delim_003_rule : rule =
   let run s =
-    let math_segs = extract_math_segments s in
-    let cnt = ref 0 in
-    List.iter
-      (fun seg ->
-        let lefts = count_control_word seg "left" in
-        let rights = count_control_word seg "right" in
-        if lefts > rights then cnt := !cnt + (lefts - rights))
-      math_segs;
-    if !cnt > 0 then
+    let r = Lr_walk.result s in
+    let cnt =
+      r.Lr_walk.counts.Lr_walk.unclosed_left
+      + lr_legacy s r.Lr_walk.abst legacy_unclosed
+    in
+    if cnt > 0 then
       Some
         (mk_result ~id:"DELIM-003" ~severity:Error
-           ~message:"Unmatched \\left without \\right" ~count:!cnt)
+           ~message:"Unmatched \\left without \\right" ~count:cnt)
     else None
   in
   { id = "DELIM-003"; run; languages = [] }
@@ -555,18 +603,15 @@ let l1_delim_003_rule : rule =
 (* DELIM-004: Unmatched \right without \left in math mode *)
 let l1_delim_004_rule : rule =
   let run s =
-    let math_segs = extract_math_segments s in
-    let cnt = ref 0 in
-    List.iter
-      (fun seg ->
-        let lefts = count_control_word seg "left" in
-        let rights = count_control_word seg "right" in
-        if rights > lefts then cnt := !cnt + (rights - lefts))
-      math_segs;
-    if !cnt > 0 then
+    let r = Lr_walk.result s in
+    let cnt =
+      r.Lr_walk.counts.Lr_walk.extra_right
+      + lr_legacy s r.Lr_walk.abst legacy_extra_right
+    in
+    if cnt > 0 then
       Some
         (mk_result ~id:"DELIM-004" ~severity:Error
-           ~message:"Unmatched \\right without \\left" ~count:!cnt)
+           ~message:"Unmatched \\right without \\left" ~count:cnt)
     else None
   in
   { id = "DELIM-004"; run; languages = [] }
@@ -922,27 +967,34 @@ let l1_delim_010_rule : rule =
   in
   { id = "DELIM-010"; run; languages = [] }
 
-(* DELIM-011: \middle delimiter used without \left...\right pair *)
+(* DELIM-011: \middle outside a \left...\right group (TeX's "Extra \middle.").
+   2026-11-27 belt work, design math D1 as revised by its check (REV 2, REV 17):
+   an Error with TeX's own predicate, from [Lr_walk]; it was a Warning that
+   fired whenever a segment held \middle and no \left/\right pair, so the T5
+   belt could never see it (probes s30b-s30d, s56, s95, s118 fail under laptop
+   pdflatex and were READY).
+
+   2026-11-28 (final fix round): where the walk abstains, the rule falls back to
+   the pre-change Warning count, so the verdict there is the baseline's (owner
+   choice recorded in final/dispositions.txt: the old Warning, not a new
+   Error). *)
 let l1_delim_011_rule : rule =
   let run s =
-    let math_segs = extract_math_segments s in
-    let cnt = ref 0 in
-    List.iter
-      (fun seg ->
-        let middles = count_control_word seg "middle" in
-        if middles > 0 then
-          (* Check if there are sufficient \left..\right pairs *)
-          let lefts = count_control_word seg "left" in
-          let rights = count_control_word seg "right" in
-          let pairs = min lefts rights in
-          if middles > 0 && pairs = 0 then cnt := !cnt + middles)
-      math_segs;
-    if !cnt > 0 then
+    let r = Lr_walk.result s in
+    let c = r.Lr_walk.counts in
+    if c.Lr_walk.extra_middle > 0 then
       Some
-        (mk_result ~id:"DELIM-011" ~severity:Warning
-           ~message:{|\middle delimiter used without symmetric pair|}
-           ~count:!cnt)
-    else None
+        (mk_result ~id:"DELIM-011" ~severity:Error
+           ~message:{|\middle outside a \left...\right group|}
+           ~count:c.Lr_walk.extra_middle)
+    else
+      let old = lr_legacy s r.Lr_walk.abst legacy_middle in
+      if old > 0 then
+        Some
+          (mk_result ~id:"DELIM-011" ~severity:Warning
+             ~message:{|\middle delimiter used without symmetric pair|}
+             ~count:old)
+      else None
   in
   { id = "DELIM-011"; run; languages = [] }
 

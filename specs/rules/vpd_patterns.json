@@ -33,7 +33,7 @@
   },
   "ENC-001": {
     "layer": "L0",
-    "message": "Non-UTF-8 byte sequence detected",
+    "message": "Non-UTF-8 byte sequence detected: a byte that never occurs in UTF-8, or a code point above U+10FFFF",
     "pattern": {
       "family": "byte_ge",
       "threshold": 128
@@ -47,7 +47,7 @@
       "family": "count_substring",
       "needle": "﻿"
     },
-    "severity": "Error"
+    "severity": "Warning"
   },
   "ENC-003": {
     "layer": "L0",
@@ -69,7 +69,7 @@
   },
   "ENC-005": {
     "layer": "L0",
-    "message": "Invalid UTF-8 continuation byte",
+    "message": "Invalid UTF-8 continuation byte: a continuation byte with no lead byte, or a lead byte missing its continuation bytes",
     "pattern": {
       "family": "byte_ge",
       "threshold": 128
@@ -105,7 +105,7 @@
   },
   "ENC-009": {
     "layer": "L0",
-    "message": "Unpaired surrogate code unit",
+    "message": "UTF-8-encoded surrogate code point U+D800-DFFF",
     "pattern": {
       "family": "byte_ge",
       "threshold": 128
@@ -1033,7 +1033,7 @@
         "\\right"
       ]
     },
-    "severity": "Warning"
+    "severity": "Error"
   },
   "L3-008": {
     "layer": "L1",
@@ -1715,7 +1715,7 @@
       "family": "count_substring",
       "needle": "﻿"
     },
-    "severity": "Error"
+    "severity": "Info"
   },
   "SPC-012": {
     "layer": "L0",
@@ -1723,7 +1723,7 @@
       "family": "count_substring",
       "needle": "﻿"
     },
-    "severity": "Error"
+    "severity": "Info"
   },
   "SCRIPT-006": {
     "layer": "L1",

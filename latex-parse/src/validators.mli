@@ -90,6 +90,29 @@ val exonerate_benign_end_in_group :
     internal parses of [run_all]/[run_subset]) — fast==full parity depends
     on it. Idempotent. *)
 
+val readiness_config :
+  ?probe:string -> source:string -> unit -> Parser_l2.readiness option
+(** The readiness configuration [readiness_parse_errors] parses with: [None]
+    when the comment breakers or the A2 breakers fire on [source] or [probe]
+    (the historical parse); [dead = None] when the root holds no "\iffalse" or
+    [Readiness_cfg.dead_cfg_of_sources] rejects the sources. *)
+
+val readiness_parse_errors :
+  ?probe:string -> source:string -> unit -> (string * Parser_l2.loc) list
+(** 2026-11-27 (belt work, design prt REVISED): the ONE parse error list that T0
+    and PRT-001 read on every readiness path. [Parser_l2.parse_located] in
+    readiness mode (comments inside math scans and executed \iffalse..\fi spans
+    skipped; see parser_l2.mli), unless the comment breakers or the A2 breakers
+    ([Readiness_cfg.readiness_breakers]) fire on [source] or on the closure
+    [probe], in which case it is the historical parse; then
+    [exonerate_benign_end_in_group]. *)
+
+val run_all_with_parse_errors :
+  parse_errors:(string * Parser_l2.loc) list -> string -> result list
+(** [run_all] with the PRT context built from [parse_errors] (normally
+    [readiness_parse_errors ?probe]), bypassing the result cache (lookup and
+    store). Used by the full T5 path. *)
+
 val run_subset :
   ?parse_errors:(string * Parser_l2.loc) list ->
   keep:(string -> bool) ->
@@ -111,15 +134,16 @@ val is_compile_blocking : string -> bool
     reachable by naming convention: any rule, including one registered by a
     third-party extension, could name itself into the set by choosing its id.
     Membership is now an explicit, reviewed act. See the .ml for the evidence
-    behind the one id that was dropped. *)
+    behind the ids that were dropped. *)
 
 val compile_blocking_ids : string list
 (** The rule ids whose Error-severity firing blocks compilation.
 
     Exactly the set the old prefix test matched, minus DELIM-007 — an unmatched
     [\langle] is not a TeX error (it is an ordinary math delimiter), and it was
-    measured firing on 11 real papers that all compile. Adding an id here should
-    cite its evidence. *)
+    measured firing on 11 real papers that all compile — and minus ENC-002
+    (U+FEFF is not a TeX error; see design/feff of the 2026-11-27 belt work).
+    Adding an id here should cite its evidence. *)
 
 val run_compile_blocking :
   ?parse_errors:(string * Parser_l2.loc) list -> string -> result list

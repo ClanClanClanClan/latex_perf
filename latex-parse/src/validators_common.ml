@@ -704,11 +704,17 @@ let verbatim_envs =
     (or a `$` inside a comment) is correctly treated as literal.
 
     NB: callers use the memoised [find_verbatim_comment_url_ranges] wrapper
-    below; this is the underlying computation. *)
-let compute_verbatim_comment_url_ranges (s : string) : (int * int) list =
+    below; this is the underlying computation.
+
+    2026-11-27 (belt work, design eod B1): the body is [compute_vcu_ranges_with
+    ~envs], with [verbatim_envs] as the environment list; the T5 stop locator
+    ([tex_stop]) calls it with filecontents/filecontents* added and never
+    through the memoised wrapper. *)
+let compute_vcu_ranges_with ~(envs : string list) (s : string) :
+    (int * int) list =
   let n = String.length s in
   let tbl = Hashtbl.create 32 in
-  List.iter (fun e -> Hashtbl.replace tbl e ()) verbatim_envs;
+  List.iter (fun e -> Hashtbl.replace tbl e ()) envs;
   let is_verb_env name = Hashtbl.mem tbl name in
   let is_escaped idx =
     let rec count back acc =
@@ -953,6 +959,9 @@ let compute_verbatim_comment_url_ranges (s : string) : (int * int) list =
   done;
   List.rev !ranges
 
+let compute_verbatim_comment_url_ranges (s : string) : (int * int) list =
+  compute_vcu_ranges_with ~envs:verbatim_envs s
+
 (* Per-document memoisation of the range scanners. In one [Validators.run_all]
    pass every rule is handed the SAME source-string object, so the ~30
    context-aware TYPO rules now in the DEFAULT set would otherwise each
@@ -1078,11 +1087,22 @@ let sub_eq (s : string) (a : int) (pfx : string) : bool =
   &&
   if a < 0 then invalid_arg "String.sub / Bytes.sub"
   else
-    let rec go k =
-      k >= pl
-      || (String.unsafe_get s (a + k) = String.unsafe_get pfx k && go (k + 1))
-    in
-    go 0
+    (* 2026-11-27 (belt work, design prt): a loop, not a local recursive closure
+       — the closure was allocated on every call, and the breaker scans call
+       this at every byte of the source for each arm. Same result. *)
+    let k = ref 0 in
+    while !k < pl && String.unsafe_get s (a + !k) = String.unsafe_get pfx !k do
+      incr k
+    done;
+    !k = pl
+
+(* the offset of the next backslash at or after [i], or the length of [s]: the
+   breaker scans below look only for backslash-led needles (2026-11-27, belt
+   work, design prt: a jump instead of a test at every offset; same result) *)
+let next_bs (s : string) (i : int) : int =
+  let n = String.length s in
+  if i >= n then n
+  else match String.index_from_opt s i '\\' with Some j -> j | None -> n
 
 (** [comment_semantics_breaker s] — FAIL-CLOSED guard for comment blanking:
     [true] iff [s] contains a construct that changes what `%` means or makes the
@@ -1107,10 +1127,21 @@ let sub_eq (s : string) (a : int) (pfx : string) : bool =
       commented out still suppresses — fail-closed, by design. *)
 let comment_semantics_breaker (s : string) : bool =
   let n = String.length s in
+  (* 2026-11-27 (belt work, design prt): jump between occurrences of the
+     needle's first byte instead of testing every offset. Same result. *)
   let has sub =
     let m = String.length sub in
-    let rec go i = i + m <= n && (sub_eq s i sub || go (i + 1)) in
-    go 0
+    if m = 0 then true
+    else
+      let c0 = String.unsafe_get sub 0 in
+      let rec go i =
+        i + m <= n
+        &&
+        match String.index_from_opt s i c0 with
+        | None -> false
+        | Some j -> (j + m <= n && sub_eq s j sub) || go (j + 1)
+      in
+      go 0
   in
   let is_letter c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') in
   (* [\<name>] as a CONTROL WORD: the next byte must not be a letter, so
@@ -1122,11 +1153,14 @@ let comment_semantics_breaker (s : string) : bool =
     let m = String.length needle in
     let rec at i =
       if i + m > n then false
-      else if
-        sub_eq s i needle
-        && (i + m >= n || not (is_letter (String.unsafe_get s (i + m))))
-      then true
-      else at (i + 1)
+      else
+        match String.index_from_opt s i '\\' with
+        | None -> false
+        | Some j ->
+            j + m <= n
+            && sub_eq s j needle
+            && (j + m >= n || not (is_letter (String.unsafe_get s (j + m))))
+            || at (j + 1)
     in
     at 0
   in
@@ -1152,7 +1186,7 @@ let comment_semantics_breaker (s : string) : bool =
           incr k
         done;
         !hit || at (i + m))
-      else at (i + 1)
+      else at (next_bs s (i + 1))
     in
     at 0
   in
@@ -1264,7 +1298,7 @@ let comment_semantics_breaker (s : string) : bool =
               && check_from i m)
             defs
         in
-        hit || scan (i + 1)
+        hit || scan (next_bs s (i + 1))
     in
     scan 0
   in
@@ -1293,7 +1327,7 @@ let comment_semantics_breaker (s : string) : bool =
           incr k
         done;
         !hit || at (i + m))
-      else at (i + 1)
+      else at (next_bs s (i + 1))
     in
     at 0
   in
@@ -1314,8 +1348,8 @@ let comment_semantics_breaker (s : string) : bool =
           && i + m < n
           && String.unsafe_get s (i + m) = '*'
         then true (* \verb*<letter> *)
-        else if !q < n && is_letter (String.unsafe_get s !q) then at (i + 1)
-          (* longer control word, e.g. \verbatim *)
+        else if !q < n && is_letter (String.unsafe_get s !q) then
+          at (next_bs s (i + 1)) (* longer control word, e.g. \verbatim *)
         else
           let p = ref !q in
           while
@@ -1327,8 +1361,8 @@ let comment_semantics_breaker (s : string) : bool =
             incr p
           done;
           if !p > !q && !p < n && is_letter (String.unsafe_get s !p) then true
-          else at (i + 1))
-      else at (i + 1)
+          else at (next_bs s (i + 1)))
+      else at (next_bs s (i + 1))
     in
     at 0
   in
@@ -1425,7 +1459,7 @@ let defined_verbatim_env_names (s : string) : string list =
             else out := "!" :: !out)
           else out := "!" :: !out;
           i := !i + m)
-        else incr i
+        else i := next_bs s (!i + 1)
       done)
     defs;
   List.rev !out
@@ -1476,7 +1510,7 @@ let env_name_used (sources : string list) (name : string) : bool =
     fixture pins this at exit level: its [code] env is used, so blanking stays
     suppressed and the CJK inside stays live). Malformed definitions surface as
     the unusable name "!" and suppress (fail-closed). *)
-let comment_blanking_breakers (sources : string list) : bool =
+let compute_comment_blanking_breakers (sources : string list) : bool =
   let hard s =
     (* comment_semantics_breaker minus the liveness-eligible definition arms *)
     comment_semantics_breaker s
@@ -1512,6 +1546,50 @@ let comment_blanking_breakers (sources : string list) : bool =
   ||
   let defined = List.concat_map defined_verbatim_env_names sources in
   List.exists (fun name -> name = "!" || env_name_used sources name) defined
+
+(* 2026-11-27 (belt work, design prt): [comment_blanking_breakers] is memoised
+   on PHYSICAL equality of the source strings. One --compile-check asks it about
+   the same strings several times (the classification view, the readiness parse,
+   the ENC region, ...), and it is the costliest scan of the comment channel
+   (measured: about 80 ms on a 300 KB constructed input on a loaded laptop,
+   against a few ms for the vcu walk). Correctness is unconditional, as for the
+   vcu cache above: a pure function of immutable strings, and a different list
+   simply misses. Four entries, most recent first. *)
+let _cbb_cache : (string list * bool) list ref = ref []
+
+let comment_blanking_breakers (sources : string list) : bool =
+  let same l =
+    List.compare_lengths l sources = 0 && List.for_all2 ( == ) l sources
+  in
+  match List.find_opt (fun (l, _) -> same l) !_cbb_cache with
+  | Some (_, r) -> r
+  | None ->
+      let r = compute_comment_blanking_breakers sources in
+      _cbb_cache :=
+        (sources, r)
+        :: (match !_cbb_cache with a :: b :: c :: _ -> [ a; b; c ] | l -> l);
+      r
+
+(* 2026-11-28 (final fix round, review false_ready F3): the last-backslash
+   dead-tail cuts ([root_eod_tail_cut], [child_dead_tail_cut]) are gone. Their
+   condition 7 ("no '#', so no macro can take the final \end{document} as an
+   argument") was false: \newcommand\gobble[1]{} and the kernel's \@gobble take
+   arguments with no '#', and the run can still end later through an active
+   character (review a11-a16, d07: rc 1). The tail after the stop is cut only
+   where [tex_stop] below proves the stop. *)
+
+(* [s] with every byte at or after [c], except CR and LF, set to ' '. Returns
+   [s] itself when there is nothing to blank. *)
+let blank_from (s : string) (c : int) : string =
+  let n = String.length s in
+  if c >= n then s
+  else
+    let b = Bytes.of_string s in
+    for k = c to n - 1 do
+      let ch = Bytes.get b k in
+      if ch <> '\n' && ch <> '\r' then Bytes.set b k ' '
+    done;
+    Bytes.unsafe_to_string b
 
 (** [benign_surplus_open_braces s] — OPEN-010: [true] iff the vcu-blanked source
     has a NET-POSITIVE brace imbalance that never dips negative AND every
@@ -1880,6 +1958,1863 @@ let blank_nonlive (s : string) : string =
       done)
     (find_dead_ranges s);
   Bytes.to_string b
+
+(* ── tex_stop: where pdfTeX stops reading the root (2026-11-27 belt, eod) ───
+
+   Design: ~/.cache/lp-belt-2026-11-27/design/eod/design.txt as revised by
+   check/eod/revised_design.txt (R1-R11; executable prototype
+   check/eod/tools/rev_cut.py). This is a port of that prototype with the
+   following differences, each strictly more conservative (it can only turn an
+   [Ok] into an [Error]):
+
+   - the real [comment_blanking_breakers] gate instead of the substring arms;
+
+   - the real vcu ([compute_vcu_ranges_with], never the memoised wrapper, so
+   [_vcu_cache] is never written with filecontents-blanked ranges);
+
+   - a macro parameter #j anywhere in a body window (not only as the body's last
+   item) has its argument checked, an argument group is checked in the context
+   it was written in (so a #k inside it resolves to the caller's argument), an
+   argument that is a root macro has its own body checked, and #1 of a macro
+   with an optional argument is refused;
+
+   - a control symbol whose character is a non-ASCII byte is refused;
+
+   - \providecommand records Unknown (a package may already define the name, and
+   then \providecommand does nothing).
+
+   [tex_stop ~children source] = [Ok c] means: under trust base K' (revised
+   design), pdfTeX reads no byte of [source] at offset >= c. Either it executes
+   the \end{document} whose closing brace is byte c-1, or it stops at an earlier
+   depth-0 \end{document} inside a conditional, and then the bytes between are
+   brace-balanced. [Error reason] means undecided: the caller keeps today's
+   behaviour. [children] are the texts of the closure files other than the
+   root. *)
+
+let tex_stop_max_bytes = 10 * 1024 * 1024
+(* = Validators.max_input_bytes (pinned by test_compile_contract) *)
+
+type ts_kind = TS_comment | TS_env of string | TS_verb | TS_url of bool
+
+exception Ts_refuse of string
+
+let ts_refuse fmt = Printf.ksprintf (fun m -> raise (Ts_refuse m)) fmt
+
+let ts_set (l : string list) : (string, unit) Hashtbl.t =
+  let t = Hashtbl.create ((2 * List.length l) + 1) in
+  List.iter (fun x -> Hashtbl.replace t x ()) l;
+  t
+
+let ts_inert_envs = verbatim_envs @ [ "filecontents"; "filecontents*" ]
+let ts_vcu_env_names = ts_set ts_inert_envs
+let ts_not_verbatim_bodies = ts_set [ "alltt"; "listing" ]
+
+let ts_stop_words =
+  ts_set [ "stop"; "enddocument"; "@@end"; "dump"; "endinput" ]
+
+let ts_child_stop_words = ts_set [ "stop"; "enddocument"; "@@end"; "dump" ]
+
+let ts_hazard_words =
+  ts_set
+    [
+      "@makeother";
+      "dospecials";
+      "obeylines";
+      "obeyspaces";
+      "active";
+      "ExplSyntaxOn";
+      "scantokens";
+      "everyeof";
+      "everypar";
+      "everyhbox";
+      "everyvbox";
+      "everymath";
+      "everydisplay";
+      "everycr";
+      "endlinechar";
+      "MakeShortVerb";
+      "DefineShortVerb";
+      "lstMakeShortInline";
+      "shorthandon";
+      "useshorthands";
+      "defineshorthand";
+      "declare@shorthand";
+      "initiate@active@char";
+      "excludecomment";
+      "includecomment";
+      "specialcomment";
+      "processcomment";
+      "excludeversion";
+      "includeversion";
+      "markversion";
+      "generalcomment";
+      "comment";
+      "endcomment";
+      "verbatim";
+      "endverbatim";
+      "Verbatim";
+      "endVerbatim";
+      "BVerbatim";
+      "endBVerbatim";
+      "LVerbatim";
+      "endLVerbatim";
+      "lstlisting";
+      "endlstlisting";
+      "minted";
+      "endminted";
+      "alltt";
+      "endalltt";
+      "filecontents";
+      "endfilecontents";
+      "mintinline";
+      "mint";
+      "newminted";
+      "newmint";
+      "newmintinline";
+      "DeclareUrlCommand";
+      "urldef";
+      "Verb";
+      "SaveVerb";
+      "UseVerb";
+      "verbdef";
+      "tcboxverb";
+      "cprotect";
+      "cprotEnv";
+      "verb";
+      "lstinline";
+    ]
+
+let ts_urlish = ts_set [ "url"; "nolinkurl"; "path"; "href" ]
+
+let ts_forbidden_names =
+  ts_set
+    [
+      "fi";
+      "else";
+      "or";
+      "unless";
+      "end";
+      "enddocument";
+      "document";
+      "begin";
+      "stop";
+      "dump";
+      "endinput";
+      "@@end";
+      "verb";
+      "verbatim";
+      "endverbatim";
+      "comment";
+      "endcomment";
+      "csname";
+      "endcsname";
+      "catcode";
+      "@checkend";
+      "input";
+      "@@input";
+      "include";
+      "par";
+      (* R9 *)
+      "url";
+      "nolinkurl";
+      "path";
+      "href";
+      "lstinline";
+      "Verb";
+      (* R3 *)
+      "bgroup";
+      "egroup";
+    ]
+
+let ts_def_cmds = ts_set [ "def"; "gdef"; "edef"; "xdef" ]
+let ts_let_cmds = ts_set [ "let"; "futurelet" ]
+
+let ts_newcmd =
+  ts_set
+    [ "newcommand"; "renewcommand"; "providecommand"; "DeclareRobustCommand" ]
+
+let ts_xparse_cmd =
+  ts_set
+    [
+      "NewDocumentCommand";
+      "RenewDocumentCommand";
+      "ProvideDocumentCommand";
+      "DeclareDocumentCommand";
+      "NewExpandableDocumentCommand";
+      "RenewExpandableDocumentCommand";
+      "ProvideExpandableDocumentCommand";
+      "DeclareExpandableDocumentCommand";
+    ]
+
+let ts_xparse_env =
+  ts_set
+    [
+      "NewDocumentEnvironment";
+      "RenewDocumentEnvironment";
+      "ProvideDocumentEnvironment";
+      "DeclareDocumentEnvironment";
+    ]
+
+let ts_envdef =
+  ts_set
+    [
+      "newenvironment";
+      "renewenvironment";
+      "provideenvironment";
+      "NewEnviron";
+      "RenewEnviron";
+    ]
+
+let ts_namecon_1 =
+  ts_set
+    [
+      "@nameuse";
+      "@namedef";
+      "csuse";
+      "csdef";
+      "csgdef";
+      "csedef";
+      "csxdef";
+      "cslet";
+      "UseName";
+      "usename";
+      "@namelet";
+    ]
+
+let ts_namecon_2 = ts_set [ "csletcs"; "letcs" ]
+let ts_deny_if = ts_set [ "iff" ]
+
+let ts_safe_envs =
+  ts_set
+    [
+      "equation";
+      "equation*";
+      "eqnarray";
+      "eqnarray*";
+      "displaymath";
+      "math";
+      "center";
+      "flushleft";
+      "flushright";
+      "itemize";
+      "enumerate";
+      "description";
+      "quote";
+      "quotation";
+      "verse";
+      "figure";
+      "figure*";
+      "table";
+      "table*";
+      "minipage";
+      "tabular";
+      "tabular*";
+      "array";
+      "proof";
+      "abstract";
+      "titlepage";
+      "thebibliography";
+      (* R4 *)
+      "list";
+      "trivlist";
+    ]
+
+let ts_argless_l =
+  [
+    "clearpage";
+    "cleardoublepage";
+    "newpage";
+    "par";
+    "relax";
+    "vfill";
+    "vfil";
+    "maketitle";
+    "printbibliography";
+    "printindex";
+    "appendix";
+    "noindent";
+    "bigskip";
+    "medskip";
+    "smallskip";
+    "fi";
+    "tableofcontents";
+    "listoffigures";
+    "listoftables";
+    "makeatother";
+    "makeatletter";
+    "centering";
+    "hfill";
+    "protect";
+  ]
+
+let ts_argless = ts_set ts_argless_l
+
+let ts_onearg =
+  ts_set
+    [
+      "bibliography";
+      "bibliographystyle";
+      "input";
+      "include";
+      "nocite";
+      "label";
+      "vspace";
+      "addvspace";
+      "enlargethispage";
+      "thispagestyle";
+      "pagestyle";
+      "textbf";
+      "textit";
+      "emph";
+      "texttt";
+      "textrm";
+      "textsf";
+      "textsc";
+      "textup";
+      "textsl";
+      "textmd";
+      "underline";
+      "mbox";
+      "fbox";
+      "footnote";
+      "footnotetext";
+      "thanks";
+      "marginpar";
+      "section";
+      "subsection";
+      "subsubsection";
+      "paragraph";
+      "subparagraph";
+      "chapter";
+      "part";
+      "caption";
+      "ref";
+      "pageref";
+      "cite";
+      "hspace";
+      "author";
+      "title";
+      "date";
+      "centerline";
+    ]
+
+let ts_env_cmd_base =
+  [
+    "figure";
+    "table";
+    "minipage";
+    "tabular";
+    "array";
+    "equation";
+    "eqnarray";
+    "displaymath";
+    "math";
+    "center";
+    "flushleft";
+    "flushright";
+    "itemize";
+    "enumerate";
+    "description";
+    "list";
+    "trivlist";
+    "quote";
+    "quotation";
+    "verse";
+    "picture";
+    "titlepage";
+    "thebibliography";
+    "theindex";
+    "abstract";
+    "lrbox";
+    "document";
+    "tabbing";
+    "@float";
+    "@dblfloat";
+  ]
+
+let ts_inputish =
+  ts_set
+    [
+      "InputIfFileExists";
+      "@input";
+      "@@input";
+      "@iinput";
+      "subfile";
+      "subfileinclude";
+      "includefrom";
+      "inputfrom";
+      "subincludefrom";
+      "subinputfrom";
+      "LoadClass";
+      "LoadClassWithOptions";
+      "RequirePackageWithOptions";
+    ]
+
+(* R1: the owner-owned arity list (revised design K'(c)). *)
+let ts_extra_arity : (string, int) Hashtbl.t =
+  let t = Hashtbl.create 64 in
+  List.iter
+    (fun (k, a) -> Hashtbl.replace t k a)
+    [
+      ("item", 0);
+      ("qed", 0);
+      ("qedhere", 0);
+      ("today", 0);
+      ("LaTeX", 0);
+      ("TeX", 0);
+      ("ldots", 0);
+      ("dots", 0);
+      ("cdots", 0);
+      ("hline", 0);
+      ("newline", 0);
+      ("indent", 0);
+      ("square", 0);
+      ("Box", 0);
+      ("alpha", 0);
+      ("beta", 0);
+      ("gamma", 0);
+      ("delta", 0);
+      ("epsilon", 0);
+      ("in", 0);
+      ("le", 0);
+      ("leq", 0);
+      ("ge", 0);
+      ("geq", 0);
+      ("infty", 0);
+      ("includegraphics", 1);
+      ("bibitem", 1);
+      ("setcounter", 2);
+      ("addtocounter", 2);
+      ("setlength", 2);
+      ("addtolength", 2);
+      ("IfFileExists", 3);
+      ("end", 1);
+      ("begin", 1);
+      ("begingroup", 0);
+      ("endgroup", 0);
+      ("else", 0);
+      ("or", 0);
+      ("iff", 0);
+      ("newcommand", 2);
+      ("renewcommand", 2);
+      ("providecommand", 2);
+      ("newenvironment", 3);
+      ("renewenvironment", 3);
+      ("newtheorem", 2);
+      ("usepackage", 1);
+      ("RequirePackage", 1);
+      ("documentclass", 1);
+      ("DeclareMathOperator", 2);
+      ("newlength", 1);
+      ("newcounter", 1);
+      ("def", 2);
+      ("gdef", 2);
+      ("edef", 2);
+      ("xdef", 2);
+      ("let", 2);
+      ("~", 0);
+    ];
+  t
+
+(* tokens a test reads UNEXPANDED (\if and \ifcat expand theirs) *)
+let ts_if_operands w = match w with "ifx" -> 2 | "ifdefined" -> 1 | _ -> 0
+
+let ts_cs_arity (c : char) : int option =
+  match c with
+  | '\\' | '%' | '&' | '#' | '$' | '_' | '{' | '}' | ' ' | ',' | ';' | '!' | '/'
+  | '@' | '-' | ']' | ')' | '[' | '(' ->
+      Some 0
+  | '\'' | '`' | '^' | '"' | '~' | '=' | '.' -> Some 1
+  | _ -> None
+
+let ts_noopt =
+  ts_set
+    (List.filter (fun w -> w <> "printbibliography") ts_argless_l
+    @ [
+        "in";
+        "notin";
+        "ni";
+        "subset";
+        "subseteq";
+        "supset";
+        "supseteq";
+        "cup";
+        "cap";
+        "times";
+        "cdot";
+        "le";
+        "leq";
+        "ge";
+        "geq";
+        "to";
+        "mapsto";
+        "mid";
+        "left";
+        "right";
+        "big";
+        "Big";
+        "bigg";
+        "Bigg";
+        "bigl";
+        "bigr";
+        "Bigl";
+        "Bigr";
+        "biggl";
+        "biggr";
+        "Biggl";
+        "Biggr";
+        "middle";
+        "colon";
+        "equiv";
+        "approx";
+        "sim";
+        "pm";
+        "mp";
+        "setminus";
+        "quad";
+        "qquad";
+        "alpha";
+        "beta";
+        "gamma";
+        "delta";
+        "epsilon";
+        "lambda";
+        "mu";
+        "sigma";
+        "tau";
+        "theta";
+        "omega";
+        "Omega";
+        "infty";
+        "ldots";
+        "cdots";
+        "dots";
+        "lbrack";
+        "rbrack";
+      ])
+
+let ts_mem t k = Hashtbl.mem t k
+let ts_max_line = 10000
+let ts_is_letter c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+let ts_is_cw_letter c = ts_is_letter c || c = '@'
+let ts_is_ws c = c = ' ' || c = '\t' || c = '\r' || c = '\n' || c = '\012'
+
+let ts_escaped (s : string) (i : int) : bool =
+  let rec go j acc =
+    if j >= 0 && String.unsafe_get s j = '\\' then go (j - 1) (acc + 1) else acc
+  in
+  go (i - 1) 0 land 1 = 1
+
+let ts_is_lit (t : string) : bool =
+  t <> ""
+  && String.for_all
+       (fun c ->
+         ts_is_letter c
+         || (c >= '0' && c <= '9')
+         || c = '_'
+         || c = '.'
+         || c = '/'
+         || c = '-')
+       t
+
+let ts_starts_if (w : string) =
+  String.length w >= 2 && w.[0] = 'i' && w.[1] = 'f'
+
+(* Exactly one well-formed UTF-8 scalar value in s[a, b] (inclusive). *)
+let ts_one_utf8 (s : string) (a : int) (b : int) : bool =
+  let len = b - a + 1 in
+  let byte k = Char.code (String.unsafe_get s k) in
+  let cont k = byte k land 0xC0 = 0x80 in
+  if len < 2 || len > 4 then false
+  else
+    let b0 = byte a in
+    match len with
+    | 2 -> b0 >= 0xC2 && b0 <= 0xDF && cont (a + 1)
+    | 3 ->
+        let b1 = byte (a + 1) in
+        cont (a + 1)
+        && cont (a + 2)
+        && ((b0 = 0xE0 && b1 >= 0xA0)
+           || (b0 >= 0xE1 && b0 <= 0xEC)
+           || (b0 = 0xED && b1 <= 0x9F)
+           || b0 = 0xEE
+           || b0 = 0xEF)
+    | _ ->
+        let b1 = byte (a + 1) in
+        cont (a + 1)
+        && cont (a + 2)
+        && cont (a + 3)
+        && ((b0 = 0xF0 && b1 >= 0x90)
+           || (b0 >= 0xF1 && b0 <= 0xF3)
+           || (b0 = 0xF4 && b1 <= 0x8F))
+
+(* The kind of the vcu range that starts at [a] (vcu ranges start at their
+   opener: '%', \begin, \verb/\lstinline, \url{/\nolinkurl{/\path{/\href{). *)
+let ts_range_kind (s : string) (a : int) : ts_kind =
+  let n = String.length s in
+  if s.[a] = '%' then TS_comment
+  else if sub_eq s a "\\begin" then (
+    let q = ref (a + 6) and nl = ref 0 and go = ref true in
+    while !go && !q < n do
+      match s.[!q] with
+      | ' ' | '\t' -> incr q
+      | ('\n' | '\r') when !nl = 0 ->
+          incr nl;
+          if s.[!q] = '\r' && !q + 1 < n && s.[!q + 1] = '\n' then q := !q + 2
+          else incr q
+      | _ -> go := false
+    done;
+    if !q < n && s.[!q] = '{' then
+      match String.index_from_opt s (!q + 1) '}' with
+      | Some j -> TS_env (String.sub s (!q + 1) (j - !q - 1))
+      | None -> TS_env ""
+    else TS_env "")
+  else if sub_eq s a "\\verb" || sub_eq s a "\\lstinline" then TS_verb
+  else TS_url (sub_eq s a "\\href")
+
+type ts_frame = {
+  f_c0 : int;
+  mutable f_opens : string list; (* stack, head = innermost *)
+  mutable f_bad : string list; (* stack, head = last closed-but-not-open *)
+  mutable f_brk : int;
+  mutable f_par : int;
+  mutable f_ig : int;
+  mutable f_ms : int; (* R5: 0 text, 1 inline, 2 display *)
+  mutable f_bk : int; (* R2: pending [ scans *)
+  f_tag : int; (* 0 untagged, 1 env begin code, 2 env end code *)
+}
+
+let ts_new_frame c0 tag =
+  {
+    f_c0 = c0;
+    f_opens = [];
+    f_bad = [];
+    f_brk = 0;
+    f_par = 0;
+    f_ig = 0;
+    f_ms = 0;
+    f_bk = 0;
+    f_tag = tag;
+  }
+
+type ts_def =
+  | Ts_def of { arity : int; opt : bool; lo : int; hi : int }
+  | Ts_unknown
+
+type ts_unit =
+  | U_rng of bool (* an \href range: still needs its second argument *)
+  | U_grp of int * int (* '{' offset, '}' offset *)
+  | U_opt
+  | U_param of int
+  | U_cw of string
+  | U_cs of char
+  | U_ch
+
+(* A unit together with the window it was read in: a #k inside an argument group
+   resolves to the argument of THAT window's macro. *)
+type ts_ctx = {
+  cx_body : bool;
+  cx_opt : bool;
+  cx_args : (ts_unit * ts_ctx) array;
+}
+
+let ts_top_ctx = { cx_body = false; cx_opt = false; cx_args = [||] }
+
+type ts_scan_out = Ts_cut of int | Ts_child of string list * string list
+
+(* 2026-11-28 (final fix round, review false_not_ready F1): a ^^ sequence of the
+   vcu-blanked view refuses only when its decoded byte is harmful
+   ([Utf8_wf.harmful_hathat_at]): a ^^J in \typeout, a ^^e9 in text, change
+   nothing this scan models. A ^^ at the end of a line or of the input decodes
+   TeX's appended end-of-line character (a letter): harmful. *)
+let ts_harmful_hathat (v : string) (i : int) : bool =
+  let n = String.length v in
+  i + 2 >= n
+  || v.[i + 2] = '\n'
+  || v.[i + 2] = '\r'
+  || Utf8_wf.harmful_hathat_at v i
+
+(* One scan (revised design 2.1-2.10). [root] selects the root rules (stop words
+   incl. \endinput, the candidate) or the child rules (2.10, R7a). *)
+let ts_scan ?dirs ~(root : bool) ~(extdefs : string list)
+    ~(extenv : string list) (s : string) : ts_scan_out =
+  let ranges = compute_vcu_ranges_with ~envs:ts_inert_envs s in
+  let n = String.length s in
+  let v =
+    let b = Bytes.of_string s in
+    List.iter
+      (fun (a, e) ->
+        for k = a to min e n - 1 do
+          let ch = Bytes.get b k in
+          if ch <> '\n' && ch <> '\r' then Bytes.set b k ' '
+        done)
+      ranges;
+    Bytes.unsafe_to_string b
+  in
+  let kinds = List.map (fun (a, e) -> (a, e, ts_range_kind s a)) ranges in
+  let rstart = Hashtbl.create 16 in
+  List.iter (fun (a, e, k) -> Hashtbl.replace rstart a (e, k)) kinds;
+  let nc =
+    Array.of_list
+      (List.filter_map
+         (fun (a, e, k) ->
+           match k with
+           | TS_comment -> None
+           | TS_url h -> Some (a, e, h)
+           | _ -> Some (a, e, false))
+         kinds)
+  in
+  (* the non-comment range containing [q], by binary search on the sorted,
+     disjoint vcu ranges *)
+  let range_at q =
+    let lo = ref 0 and hi = ref (Array.length nc - 1) and res = ref None in
+    while !res = None && !lo <= !hi do
+      let mid = (!lo + !hi) / 2 in
+      let a, e, h = nc.(mid) in
+      if q < a then hi := mid - 1
+      else if q >= e then lo := mid + 1
+      else res := Some (a, h)
+    done;
+    !res
+  in
+  let d = ref 0 and c = ref 0 in
+  let frames : ts_frame list ref = ref [] in
+  let main : string list ref = ref [] in
+  let seen_bd = ref false in
+  let thm : (string, unit) Hashtbl.t = Hashtbl.create 8 in
+  let rootdefs : (string, ts_def) Hashtbl.t = Hashtbl.create 16 in
+  List.iter (fun k -> Hashtbl.replace rootdefs k Ts_unknown) extdefs;
+  let main_m = ts_new_frame 0 0 in
+  let envcmd = ts_set ts_env_cmd_base in
+  List.iter (fun k -> Hashtbl.replace envcmd k ()) extenv;
+  let envcmd_defined = Hashtbl.create 8 in
+  let uni_defs = ref false in
+  let pair_pos : (int, int) Hashtbl.t = Hashtbl.create 8 in
+  let stash : ts_frame option ref = ref None in
+  let top () = match !frames with f :: _ -> f | [] -> main_m in
+  let line_bounds str p =
+    let a = ref p in
+    while !a > 0 && str.[!a - 1] <> '\n' && str.[!a - 1] <> '\r' do
+      decr a
+    done;
+    let e = ref p in
+    while !e < String.length str && str.[!e] <> '\n' && str.[!e] <> '\r' do
+      incr e
+    done;
+    (!a, !e)
+  in
+  let skip_ws_ctrl q =
+    let q = ref q and nl = ref 0 and ok = ref true and go = ref true in
+    while !go && !q < n do
+      match v.[!q] with
+      | ' ' | '\t' -> incr q
+      | ('\n' | '\r') as ch ->
+          if !nl >= 1 then (
+            ok := false;
+            go := false)
+          else (
+            incr nl;
+            incr q;
+            if ch = '\r' && !q < n && v.[!q] = '\n' then incr q)
+      | _ -> go := false
+    done;
+    (!q, !ok)
+  in
+  let read_brace_name q =
+    let q, ok = skip_ws_ctrl q in
+    if (not ok) || q >= n || v.[q] <> '{' then (None, q)
+    else
+      let j = ref (q + 1) in
+      while
+        !j < n
+        &&
+        let x = v.[!j] in
+        x <> '}' && x <> '{' && x <> '\\' && x <> '\n' && x <> '\r'
+      do
+        incr j
+      done;
+      if !j >= n || v.[!j] <> '}' then (None, q)
+      else (Some (String.sub v (q + 1) (!j - q - 1)), !j + 1)
+  in
+  let read_cs_at q =
+    if q < n && v.[q] = '\\' && q + 1 < n then
+      let r = q + 1 in
+      if ts_is_cw_letter v.[r] then (
+        let r = ref r in
+        while !r < n && ts_is_cw_letter v.[!r] do
+          incr r
+        done;
+        (Some (String.sub v (q + 1) (!r - q - 1)), !r))
+      else (Some (String.make 1 v.[q + 1]), q + 2)
+    else if q < n && v.[q] = '~' then (Some "~", q + 1)
+    else (None, q)
+  in
+  let read_cs q =
+    let q = ref q in
+    while
+      !q < n && (v.[!q] = ' ' || v.[!q] = '\t' || v.[!q] = '\n' || v.[!q] = '\r')
+    do
+      incr q
+    done;
+    if !q < n && v.[!q] = '{' then (
+      let r = ref (!q + 1) in
+      while !r < n && (v.[!r] = ' ' || v.[!r] = '\t') do
+        incr r
+      done;
+      match read_cs_at !r with
+      | None, _ -> (None, !q)
+      | Some nm, e ->
+          let e = ref e in
+          while !e < n && (v.[!e] = ' ' || v.[!e] = '\t') do
+            incr e
+          done;
+          if !e >= n || v.[!e] <> '}' then (None, !q) else (Some nm, !e + 1))
+    else read_cs_at !q
+  in
+  let forbidden = function
+    | None -> true
+    | Some nm -> ts_starts_if nm || ts_mem ts_forbidden_names nm
+  in
+  (* q at '{' -> Some (inner_start, end_after_close) on v *)
+  let group_span q =
+    if q >= n || v.[q] <> '{' then None
+    else
+      let depth = ref 0 and k = ref q and res = ref None in
+      while !res = None && !k < n do
+        let ch = v.[!k] in
+        if ch = '\\' then k := !k + 2
+        else (
+          if ch = '{' then incr depth
+          else if ch = '}' then (
+            decr depth;
+            if !depth = 0 then res := Some (q + 1, !k + 1));
+          incr k)
+      done;
+      !res
+  in
+  let check_literal_name bs =
+    let t = String.trim bs in
+    String.iter
+      (fun ch ->
+        if
+          not
+            (ts_is_letter ch
+            || (ch >= '0' && ch <= '9')
+            || String.contains "@.:_/- *" ch)
+        then ts_refuse "constructed name is not a literal")
+      t;
+    if
+      forbidden (Some t)
+      || ts_mem envcmd t
+      || String.length t > 3
+         && String.sub t 0 3 = "end"
+         && ts_mem envcmd (String.sub t 3 (String.length t - 3))
+    then ts_refuse "constructed name is forbidden: %S" t
+  in
+  (* R1: argument units before p, right to left (at most 12) *)
+  let units_back p lo body =
+    let out = ref [] and cnt = ref 0 in
+    let push u =
+      out := u :: !out;
+      incr cnt
+    in
+    let q = ref (p - 1) in
+    (try
+       while !q >= lo && !cnt < 12 do
+         while !q >= lo && ts_is_ws v.[!q] && range_at !q = None do
+           decr q
+         done;
+         if !q < lo then raise Exit;
+         match range_at !q with
+         | Some (ra, h) ->
+             push (U_rng h);
+             q := ra - 1
+         | None ->
+             let ch = v.[!q] in
+             if ch = '}' && not (ts_escaped v !q) then (
+               let bd = ref 0 and k = ref !q and found = ref false in
+               while (not !found) && !k >= lo do
+                 let x = v.[!k] in
+                 if x = '}' && not (ts_escaped v !k) then incr bd
+                 else if x = '{' && not (ts_escaped v !k) then (
+                   decr bd;
+                   if !bd = 0 then found := true);
+                 if not !found then decr k
+               done;
+               if not !found then ts_refuse "unit walk: '}' unmatched";
+               push (U_grp (!k, !q));
+               q := !k - 1)
+             else if
+               ch = ']'
+               && not
+                    (!q >= 1 && v.[!q - 1] = '\\' && not (ts_escaped v (!q - 1)))
+             then (
+               let k = ref (!q - 1) in
+               while
+                 !k >= lo
+                 &&
+                 let x = v.[!k] in
+                 x <> '[' && x <> '{' && x <> '}'
+               do
+                 decr k
+               done;
+               if !k >= lo && v.[!k] = '[' then (
+                 push U_opt;
+                 q := !k - 1)
+               else (
+                 push U_ch;
+                 decr q))
+             else if
+               body
+               && ch >= '1'
+               && ch <= '9'
+               && !q - 1 >= lo
+               && v.[!q - 1] = '#'
+               && not (ts_escaped v (!q - 1))
+             then (
+               push (U_param (Char.code ch - 48));
+               q := !q - 2)
+             else if ts_is_cw_letter ch then (
+               let r = ref !q in
+               while !r >= lo && ts_is_cw_letter v.[!r] do
+                 decr r
+               done;
+               if !r >= lo && v.[!r] = '\\' && not (ts_escaped v !r) then (
+                 push (U_cw (String.sub v (!r + 1) (!q - !r)));
+                 q := !r - 1)
+               else (
+                 push U_ch;
+                 decr q))
+             else if
+               !q - 1 >= lo && v.[!q - 1] = '\\' && not (ts_escaped v (!q - 1))
+             then (
+               push (U_cs ch);
+               q := !q - 2)
+             else if ch = '~' then (
+               push (U_cw "~");
+               decr q)
+             else if Char.code ch >= 0x80 then (
+               if !uni_defs then
+                 ts_refuse
+                   "unit walk: a non-ASCII character before the stop while \
+                    Unicode characters are defined";
+               let k = ref !q in
+               while
+                 !k >= lo
+                 && (let b = Char.code v.[!k] in
+                     b >= 0x80 && b <= 0xBF)
+                 && !q - !k < 3
+               do
+                 decr k
+               done;
+               if not (!k >= lo && ts_one_utf8 v !k !q) then
+                 ts_refuse "unit walk: invalid UTF-8 before the stop";
+               if
+                 !k - 1 >= lo
+                 && v.[!k - 1] = '\\'
+                 && not (ts_escaped v (!k - 1))
+               then ts_refuse "unit walk: control symbol with a non-ASCII byte";
+               push U_ch;
+               q := !k - 1)
+             else (
+               push U_ch;
+               decr q)
+       done
+     with Exit -> ());
+    List.rev !out
+  in
+  let arity_of w =
+    match Hashtbl.find_opt rootdefs w with
+    | Some Ts_unknown ->
+        ts_refuse "unit walk: \\%s is (re)defined with an unknown arity" w
+    | Some (Ts_def dd) ->
+        ((dd.arity - if dd.opt then 1 else 0), Some (dd.lo, dd.hi, dd.opt))
+    | None -> (
+        if ts_mem ts_argless w then (0, None)
+        else if ts_mem ts_onearg w then (1, None)
+        else
+          match Hashtbl.find_opt ts_extra_arity w with
+          | Some a -> (a, None)
+          | None ->
+              if ts_starts_if w then (2, None)
+              else
+                ts_refuse
+                  "unit walk: \\%s within 9 units of the stop has no known \
+                   arity"
+                  w)
+  in
+  (* R1 window: no command within 9 argument units before [p] may still need an
+     argument. [ctx] is the window's own context (body flag, optional-arg flag,
+     the units its macro took as arguments). *)
+  let rec window_ok ?(cand = false) ~p ~lo ~depth ~(ctx : ts_ctx) () =
+    if depth > 4 then ts_refuse "unit walk: macro nesting deeper than 4";
+    let us = Array.of_list (units_back p lo ctx.cx_body) in
+    let nu = Array.length us in
+    let skip = Array.make nu false in
+    Array.iteri
+      (fun idx u ->
+        match u with
+        | U_cw w when ts_if_operands w > 0 ->
+            let j = ref (idx - 1) and left = ref (ts_if_operands w) in
+            while !j >= 0 && !left > 0 do
+              (match us.(!j) with
+              | U_opt -> ()
+              | _ ->
+                  skip.(!j) <- true;
+                  decr left);
+              decr j
+            done
+        | _ -> ())
+      us;
+    let k = ref 0 in
+    try
+      for idx = 0 to nu - 1 do
+        match us.(idx) with
+        | U_opt -> ()
+        | u -> (
+            incr k;
+            if !k > 9 then raise Exit;
+            if not skip.(idx) then
+              match u with
+              | U_grp (o, cl)
+                when String.sub v (o + 1) (cl - o - 1) = "document"
+                     && idx + 1 < nu
+                     && us.(idx + 1) = U_cw "begin" ->
+                  if !k = 1 && depth = 0 && (not ctx.cx_body) && lo = 0 && cand
+                  then
+                    ts_refuse
+                      "empty document body (no page is shipped: rc 0, no PDF)";
+                  raise Exit
+              | U_cw w -> (
+                  let ar, rd = arity_of w in
+                  if ar > !k - 1 then
+                    ts_refuse
+                      "pending argument: \\%s needs %d argument(s), %d unit(s) \
+                       follow"
+                      w ar (!k - 1);
+                  match rd with
+                  | Some (blo, bhi, bopt) ->
+                      (* the units after the macro, in source order, that it
+                         takes as its mandatory arguments *)
+                      let after = ref [] in
+                      for j = idx - 1 downto 0 do
+                        match us.(j) with
+                        | U_opt -> ()
+                        | x -> after := (x, ctx) :: !after
+                      done;
+                      let after = Array.of_list (List.rev !after) in
+                      let mine =
+                        Array.sub after 0 (min ar (Array.length after))
+                      in
+                      window_ok ~p:bhi ~lo:blo ~depth:(depth + 1)
+                        ~ctx:{ cx_body = true; cx_opt = bopt; cx_args = mine }
+                        ()
+                  | None -> ())
+              | U_cs x -> (
+                  match ts_cs_arity x with
+                  | None ->
+                      ts_refuse
+                        "unit walk: control symbol \\%c has no known arity" x
+                  | Some ar ->
+                      if ar > !k - 1 then
+                        ts_refuse "pending argument of control symbol \\%c" x)
+              | U_rng true ->
+                  if !k - 1 < 1 then
+                    ts_refuse "pending argument: \\href's second argument"
+              | U_param j -> check_param ~depth ~ctx ~k:!k j
+              | _ -> ())
+      done
+    with Exit -> ()
+  (* a parameter #j at unit position k of a body window: its argument, as
+     substituted, must not leave a pending command (strict generalisation of the
+     revised design's "body ends with #j" rule) *)
+  and check_param ~depth ~ctx ~k j =
+    let idx = if ctx.cx_opt then j - 2 else j - 1 in
+    if ctx.cx_opt && j = 1 then
+      ts_refuse "macro body uses its optional parameter near the stop";
+    if idx < 0 || idx >= Array.length ctx.cx_args then
+      ts_refuse "macro body uses an optional or unknown parameter near the stop";
+    let a, actx = ctx.cx_args.(idx) in
+    match a with
+    | U_grp (o, cl) ->
+        window_ok ~p:cl ~lo:(o + 1) ~depth:(depth + 1) ~ctx:actx ()
+    | U_cw w -> (
+        let ar, rd = arity_of w in
+        match rd with
+        | Some (blo, bhi, bopt) ->
+            if ar <> 0 then
+              ts_refuse "macro argument is a root macro that takes arguments";
+            window_ok ~p:bhi ~lo:blo ~depth:(depth + 1)
+              ~ctx:{ cx_body = true; cx_opt = bopt; cx_args = [||] }
+              ()
+        | None ->
+            if ar > k - 1 then
+              ts_refuse "macro argument is a command needing arguments")
+    | U_cs x -> (
+        match ts_cs_arity x with
+        | Some ar when ar <= k - 1 -> ()
+        | _ ->
+            ts_refuse "macro argument is a control symbol needing an argument")
+    | U_param j2 -> check_param ~depth:(depth + 1) ~ctx:actx ~k j2
+    | U_rng true -> if k - 1 < 1 then ts_refuse "pending \\href argument"
+    | _ -> ()
+  in
+  let vrule a e name =
+    if ts_mem ts_not_verbatim_bodies name then
+      ts_refuse "alltt/listing env (vcu blanks a live body)";
+    let endp = "\\end{" ^ name ^ "}" in
+    let el = String.length endp in
+    let closed = e - a >= el && e <= n && String.sub s (e - el) el = endp in
+    if name = "filecontents" || name = "filecontents*" then (
+      if
+        (* R6: the kernel ends the body at the first exact \end{name} and
+           IGNORES the rest of that line *)
+        closed
+      then (
+        let t = ref e in
+        while !t < n && (s.[!t] = ' ' || s.[!t] = '\t') do
+          incr t
+        done;
+        if not (!t >= n || s.[!t] = '\n' || s.[!t] = '\r') then
+          ts_refuse "text after \\end{%s} on its line (kernel ignores it)" name))
+    else if closed then (
+      let cs = e - el in
+      if not (cs = 0 || s.[cs - 1] = '\n' || s.[cs - 1] = '\r') then
+        ts_refuse "verbatim-like close \\end{%s} not at line start" name;
+      let t = ref e in
+      while !t < n && s.[!t] = ' ' do
+        incr t
+      done;
+      if not (!t >= n || s.[!t] = '\n' || s.[!t] = '\r') then
+        ts_refuse "text after \\end{%s} on its line" name;
+      (* no "\end" [ \t]+ "{name}" inside the range *)
+      let k = ref a in
+      while !k + 4 <= cs do
+        if sub_eq s !k "\\end" then (
+          let t = ref (!k + 4) in
+          while !t < cs && (s.[!t] = ' ' || s.[!t] = '\t') do
+            incr t
+          done;
+          if !t > !k + 4 && sub_eq s !t ("{" ^ name ^ "}") && !t < cs then
+            ts_refuse "spaced \\end {%s} inside the range" name);
+        incr k
+      done)
+  in
+  let catcode_at_ok e =
+    (* \s*(`\\@|`@|64)\s*=?\s*(11|12)(?![0-9]) on the raw source *)
+    let q = ref e in
+    let sp () =
+      while !q < n && ts_is_ws s.[!q] do
+        incr q
+      done
+    in
+    sp ();
+    let ok_target =
+      if sub_eq s !q "`\\@" then (
+        q := !q + 3;
+        true)
+      else if sub_eq s !q "`@" then (
+        q := !q + 2;
+        true)
+      else if sub_eq s !q "64" then (
+        q := !q + 2;
+        true)
+      else false
+    in
+    ok_target
+    &&
+    (sp ();
+     if !q < n && s.[!q] = '=' then incr q;
+     sp ();
+     (sub_eq s !q "11" || sub_eq s !q "12")
+     && (!q + 2 >= n || not (s.[!q + 2] >= '0' && s.[!q + 2] <= '9')))
+  in
+  let record_def name q arity opt =
+    match (name, arity) with
+    | Some nm, Some ar when not (Hashtbl.mem rootdefs nm) -> (
+        let q = ref q in
+        while !q < n && ts_is_ws v.[!q] do
+          incr q
+        done;
+        match group_span !q with
+        | Some (lo, e) ->
+            Hashtbl.replace rootdefs nm
+              (Ts_def { arity = ar; opt; lo; hi = e - 1 })
+        | None -> Hashtbl.replace rootdefs nm Ts_unknown)
+    | Some nm, _ -> Hashtbl.replace rootdefs nm Ts_unknown
+    | None, _ -> ()
+  in
+  let param_text_ok pt =
+    (* (#[1-9])* *)
+    let l = String.length pt in
+    l mod 2 = 0
+    &&
+    let ok = ref true in
+    for i = 0 to (l / 2) - 1 do
+      if pt.[2 * i] <> '#' || pt.[(2 * i) + 1] < '1' || pt.[(2 * i) + 1] > '9'
+      then ok := false
+    done;
+    !ok
+  in
+  let spec_has str chars =
+    String.exists (fun ch -> String.contains chars ch) str
+  in
+  let result = ref None in
+  let cand_seen = ref false in
+  let i = ref 0 in
+  while !result = None && !i < n do
+    let i0 = !i in
+    (match Hashtbl.find_opt rstart i0 with
+    | Some (e, k) when k <> TS_comment -> (
+        (match k with TS_env nm -> vrule i0 e nm | _ -> ());
+        if !c > 0 then ts_refuse "verbatim/url range inside a conditional";
+        (match k with
+        | TS_env _ | TS_verb ->
+            if !d > 0 then ts_refuse "verbatim range inside a brace group"
+        | _ -> ());
+        if
+          List.exists
+            (fun m ->
+              (not (ts_mem ts_safe_envs m))
+              && m <> "document"
+              && not (Hashtbl.mem thm m))
+            !main
+        then
+          ts_refuse
+            "verbatim/url range inside a possibly collecting environment";
+        (* R11: the range must not be a pending command's argument *)
+        window_ok ~p:i0 ~lo:0 ~depth:0 ~ctx:ts_top_ctx ();
+        match k with
+        | TS_url _ when !d > 0 ->
+            let body = String.sub s i0 (min e n - i0) in
+            let nbs = ref 0 in
+            String.iter (fun x -> if x = '\\' then incr nbs) body;
+            if String.contains body '%' || !nbs > 1 then
+              ts_refuse "url range with %% or \\ inside a brace group"
+        | _ -> ())
+    | _ -> ());
+    let ch = v.[i0] in
+    if ch = '^' && i0 + 1 < n && v.[i0 + 1] = '^' && ts_harmful_hathat v i0 then
+      ts_refuse "^^ notation";
+    if ch = '{' then (
+      let tag = Option.value (Hashtbl.find_opt pair_pos i0) ~default:0 in
+      frames := ts_new_frame !c tag :: !frames;
+      incr d;
+      i := i0 + 1)
+    else if ch = '}' then (
+      if !d = 0 then ts_refuse "brace dip (extra })";
+      let fr = List.hd !frames in
+      frames := List.tl !frames;
+      decr d;
+      if !c <> fr.f_c0 then
+        ts_refuse "conditional unbalanced inside a brace group";
+      if fr.f_bk > 0 then
+        ts_refuse "pending [ optional argument not closed inside a brace group";
+      if fr.f_tag = 1 then (
+        if fr.f_bad <> [] || fr.f_brk < 0 || fr.f_par < 0 || fr.f_ig < 0 then
+          ts_refuse "environment begin code closes what it did not open";
+        stash := Some fr)
+      else if fr.f_tag = 2 && !stash <> None then (
+        let b = Option.get !stash in
+        stash := None;
+        (* begin opened [A; B] (stack [B; A]); end must close B then A *)
+        if fr.f_opens <> [] || fr.f_bad <> List.rev b.f_opens then
+          ts_refuse "environment begin/end code do not pair their environments";
+        List.iter
+          (fun nm ->
+            if not (ts_mem ts_safe_envs nm || Hashtbl.mem thm nm) then
+              ts_refuse
+                "environment %S opened by an environment definition is not in \
+                 SAFE_ENVS"
+                nm)
+          b.f_opens;
+        if
+          b.f_ms <> fr.f_ms
+          || b.f_brk + fr.f_brk <> 0
+          || b.f_par + fr.f_par <> 0
+          || b.f_ig + fr.f_ig <> 0
+        then ts_refuse "environment begin/end code do not pair their math")
+      else (
+        if fr.f_opens <> [] || fr.f_bad <> [] then
+          ts_refuse "environment unbalanced inside a brace group";
+        if fr.f_ms <> 0 || fr.f_brk <> 0 || fr.f_par <> 0 then
+          ts_refuse "math shift unbalanced inside a brace group";
+        if fr.f_ig <> 0 then
+          ts_refuse "\\bgroup/\\egroup unbalanced inside a brace group");
+      i := i0 + 1)
+    else if ch = '$' then
+      let t = top () in
+      let two = i0 + 1 < n && v.[i0 + 1] = '$' in
+      if t.f_ms = 0 then (
+        t.f_ms <- (if two then 2 else 1);
+        i := i0 + if two then 2 else 1)
+      else if t.f_ms = 1 then (
+        t.f_ms <- 0;
+        i := i0 + 1)
+      else (
+        if not two then ts_refuse "single $ inside display math";
+        t.f_ms <- 0;
+        i := i0 + 2)
+    else if ch = '[' then (
+      (* R2: a '[' that may open an optional argument still being scanned *)
+      let q = ref (i0 - 1) in
+      while !q >= 0 && ts_is_ws v.[!q] do
+        decr q
+      done;
+      let pend =
+        if !q < 0 then false
+        else if v.[!q] = '*' || v.[!q] = '}' || v.[!q] = ']' then true
+        else if
+          !q >= 1
+          && v.[!q] = '\\'
+          && v.[!q - 1] = '\\'
+          && not (ts_escaped v (!q - 1))
+        then true
+        else if ts_is_cw_letter v.[!q] then (
+          let r = ref !q in
+          while !r >= 0 && ts_is_cw_letter v.[!r] do
+            decr r
+          done;
+          if !r >= 0 && v.[!r] = '\\' && not (ts_escaped v !r) then
+            let w0 = String.sub v (!r + 1) (!q - !r) in
+            match Hashtbl.find_opt rootdefs w0 with
+            | None -> not (ts_mem ts_noopt w0)
+            | Some (Ts_def dd) -> dd.opt
+            | Some Ts_unknown -> true
+          else false)
+        else false
+      in
+      if pend then (top ()).f_bk <- (top ()).f_bk + 1;
+      i := i0 + 1)
+    else if ch = ']' then (
+      let t = top () in
+      if t.f_bk > 0 then t.f_bk <- t.f_bk - 1;
+      i := i0 + 1)
+    else if ch <> '\\' then i := i0 + 1
+    else
+      match read_cs_at i0 with
+      | None, _ -> i := i0 + 1
+      | Some nm, e when not (ts_is_cw_letter nm.[0]) ->
+          let t = top () in
+          (match nm.[0] with
+          | '[' -> t.f_brk <- t.f_brk + 1
+          | ']' -> t.f_brk <- t.f_brk - 1
+          | '(' -> t.f_par <- t.f_par + 1
+          | ')' -> t.f_par <- t.f_par - 1
+          | _ -> ());
+          if
+            !frames = []
+            && (main_m.f_brk < 0
+               || main_m.f_par < 0
+               || main_m.f_brk > 1
+               || main_m.f_par > 1)
+          then ts_refuse "display/inline math delimiters out of order";
+          i := e
+      | Some w, e ->
+          if ts_starts_if w && not (ts_mem ts_deny_if w) then incr c
+          else if w = "fi" then (
+            decr c;
+            if !c < 0 then ts_refuse "extra \\fi";
+            match !frames with
+            | f :: _ when !c < f.f_c0 ->
+                ts_refuse
+                  "\\fi closes a conditional opened outside its brace group"
+            | _ -> ());
+          if root && ts_mem ts_stop_words w then
+            ts_refuse "stop word \\%s before \\end{document}" w;
+          if (not root) && ts_mem ts_child_stop_words w then
+            ts_refuse "stop word \\%s in an \\input child" w;
+          if ts_mem ts_hazard_words w then ts_refuse "hazard word \\%s" w;
+          if w = "DeclareUnicodeCharacter" || w = "newunicodechar" then
+            uni_defs := true;
+          if w = "bgroup" || w = "egroup" then (
+            let t = top () in
+            t.f_ig <- (t.f_ig + if w = "bgroup" then 1 else -1);
+            if !frames = [] && main_m.f_ig < 0 then
+              ts_refuse "\\egroup without \\bgroup at depth 0";
+            i := e)
+          else (
+            if ts_mem ts_inputish w then
+              ts_refuse "file-input form the closure does not resolve: \\%s" w;
+            (* 2026-11-28 (final fix round): a file directive that TeX provably
+               executes — at depth 0, outside every conditional, environment
+               that may collect its body and pending [ argument, before any
+               \end{document} candidate, and no command within the R1 window
+               before it can take it as an argument *)
+            (match dirs with
+            | Some l
+              when root
+                   && !d = 0
+                   && !c = 0
+                   && !frames = []
+                   && (not !cand_seen)
+                   && main_m.f_bk <= 0
+                   && (w = "input"
+                      || w = "include"
+                      || w = "import"
+                      || w = "subimport")
+                   && List.for_all
+                        (fun m ->
+                          ts_mem ts_safe_envs m
+                          || m = "document"
+                          || Hashtbl.mem thm m)
+                        !main
+                   &&
+                   try
+                     window_ok ~p:i0 ~lo:0 ~depth:0 ~ctx:ts_top_ctx ();
+                     true
+                   with Ts_refuse _ -> false ->
+                l := i0 :: !l
+            | _ -> ());
+            if w = "input" then (
+              if e < n && v.[e] = '{' then
+                match group_span e with
+                | Some (a, ge) when ts_is_lit (String.sub v a (ge - 1 - a)) ->
+                    ()
+                | _ -> ts_refuse "\\input{..} target is not a literal file name"
+              else
+                let q = ref e in
+                while !q < n && (v.[!q] = ' ' || v.[!q] = '\t') do
+                  incr q
+                done;
+                let r = ref !q in
+                while
+                  !r < n
+                  &&
+                  let x = v.[!r] in
+                  ts_is_letter x
+                  || (x >= '0' && x <= '9')
+                  || x = '_'
+                  || x = '.'
+                  || x = '/'
+                  || x = '-'
+                do
+                  incr r
+                done;
+                if !r = !q then
+                  ts_refuse "\\input form the closure does not resolve");
+            (if w = "include" then
+               match if e < n && v.[e] = '{' then group_span e else None with
+               | Some (a, ge) when ts_is_lit (String.sub v a (ge - 1 - a)) -> ()
+               | _ -> ts_refuse "\\include form the closure does not resolve");
+            (if w = "import" || w = "subimport" then
+               let q = if e < n && v.[e] = '*' then e + 1 else e in
+               if not (q < n && v.[q] = '{' && group_span q <> None) then
+                 ts_refuse "\\%s form the closure does not resolve" w);
+            let is_envcmd = ts_mem envcmd w in
+            let is_endenvcmd =
+              w <> "end"
+              && String.length w > 3
+              && String.sub w 0 3 = "end"
+              && ts_mem envcmd (String.sub w 3 (String.length w - 3))
+            in
+            if is_envcmd || is_endenvcmd then (
+              (* R4: environment command forms *)
+              let nm4 =
+                if is_envcmd then w else String.sub w 3 (String.length w - 3)
+              in
+              if nm4 = "document" then
+                ts_refuse "command form of the document environment";
+              (if is_envcmd then
+                 match !frames with
+                 | f :: _ -> f.f_opens <- nm4 :: f.f_opens
+                 | [] -> main := nm4 :: !main
+               else
+                 match !frames with
+                 | f :: _ -> (
+                     match f.f_opens with
+                     | x :: rest when x = nm4 -> f.f_opens <- rest
+                     | _ -> f.f_bad <- nm4 :: f.f_bad)
+                 | [] -> (
+                     match !main with
+                     | x :: rest when x = nm4 -> main := rest
+                     | _ ->
+                         if root then
+                           ts_refuse
+                             "\\end%s does not match the open environment" nm4));
+              i := e)
+            else if ts_mem ts_urlish w then
+              ts_refuse "\\%s in a form vcu does not model" w
+            else (
+              if w = "catcode" && not (catcode_at_ok e) then
+                ts_refuse "\\catcode other than the @ forms";
+              if w = "newif" then
+                match read_cs e with
+                | Some t, e2 when ts_starts_if t && not (ts_mem ts_deny_if t) ->
+                    i := e2
+                | _ -> ts_refuse "\\newif with an unusual name"
+              else (
+                (if w = "newtheorem" then
+                   match read_brace_name e with
+                   | Some t, _ ->
+                       Hashtbl.replace thm t ();
+                       Hashtbl.replace envcmd t ();
+                       Hashtbl.replace envcmd_defined t ()
+                   | None, _ -> ());
+                if ts_mem ts_def_cmds w then (
+                  let t, e2 = read_cs e in
+                  if forbidden t then
+                    ts_refuse "\\%s of a forbidden or unreadable name" w;
+                  let q = ref e2 in
+                  while !q < n && v.[!q] <> '{' do
+                    incr q
+                  done;
+                  let pt = String.sub v e2 (!q - e2) in
+                  let pt =
+                    match t with
+                    | Some nm when ts_is_cw_letter nm.[0] ->
+                        let k = ref 0 in
+                        while
+                          !k < String.length pt
+                          && (pt.[!k] = ' '
+                             || pt.[!k] = '\t'
+                             || pt.[!k] = '\r'
+                             || pt.[!k] = '\n')
+                        do
+                          incr k
+                        done;
+                        String.sub pt !k (String.length pt - !k)
+                    | _ -> pt
+                  in
+                  if not (param_text_ok pt) then
+                    ts_refuse "\\%s with a delimited parameter text %S" w pt;
+                  record_def t !q (Some (String.length pt / 2)) false;
+                  i := e2)
+                else if ts_mem ts_let_cmds w then (
+                  let t, e2 = read_cs e in
+                  if forbidden t then ts_refuse "\\let of a forbidden name";
+                  (match t with
+                  | Some nm -> Hashtbl.replace rootdefs nm Ts_unknown
+                  | None -> ());
+                  let q = ref e2 in
+                  while !q < n && (v.[!q] = ' ' || v.[!q] = '\t') do
+                    incr q
+                  done;
+                  if !q < n && v.[!q] = '=' then (
+                    incr q;
+                    if !q < n && v.[!q] = ' ' then incr q);
+                  if w = "futurelet" then (
+                    let t2, q2 = read_cs !q in
+                    if forbidden t2 then
+                      ts_refuse "\\futurelet with a forbidden name";
+                    q := q2);
+                  if !q < n && String.contains "${}&#^_" v.[!q] then
+                    ts_refuse
+                      "\\let to a special character (implicit $ { } & # ^ _)";
+                  match read_cs_at !q with
+                  | Some t3, q3 ->
+                      if forbidden (Some t3) then
+                        ts_refuse "\\let to a forbidden meaning \\%s" t3;
+                      i := q3
+                  | None, _ -> i := !q)
+                else if ts_mem ts_newcmd w || ts_mem ts_xparse_cmd w then (
+                  let q = if e < n && v.[e] = '*' then e + 1 else e in
+                  let t, e2 = read_cs q in
+                  if forbidden t then
+                    ts_refuse "command definition of a forbidden name";
+                  if ts_mem ts_newcmd w then (
+                    let qq = ref e2 in
+                    while !qq < n && ts_is_ws v.[!qq] do
+                      incr qq
+                    done;
+                    let ar = ref (Some 0) and op = ref false in
+                    if !qq < n && v.[!qq] = '[' then (
+                      (* \[\s*([0-9])\s*\] *)
+                      let r = ref (!qq + 1) in
+                      while !r < n && ts_is_ws v.[!r] do
+                        incr r
+                      done;
+                      if !r < n && v.[!r] >= '0' && v.[!r] <= '9' then (
+                        let dgt = Char.code v.[!r] - 48 in
+                        incr r;
+                        while !r < n && ts_is_ws v.[!r] do
+                          incr r
+                        done;
+                        if !r < n && v.[!r] = ']' then (
+                          ar := Some dgt;
+                          qq := !r + 1;
+                          while !qq < n && ts_is_ws v.[!qq] do
+                            incr qq
+                          done;
+                          if !qq < n && v.[!qq] = '[' then (
+                            op := true;
+                            while !qq < n && v.[!qq] <> ']' do
+                              incr qq
+                            done;
+                            incr qq))
+                        else ar := None)
+                      else ar := None);
+                    (* \providecommand does nothing when a package already
+                       defines the name: its arity is unknown here *)
+                    if w = "providecommand" then ar := None;
+                    record_def t !qq !ar !op)
+                  else (
+                    (match t with
+                    | Some nm -> Hashtbl.replace rootdefs nm Ts_unknown
+                    | None -> ());
+                    let q = ref e2 in
+                    while !q < n && ts_is_ws v.[!q] do
+                      incr q
+                    done;
+                    match group_span !q with
+                    | None -> ts_refuse "xparse spec not readable"
+                    | Some (a, ge) ->
+                        if spec_has (String.sub v a (ge - 1 - a)) "urRdDbv" then
+                          ts_refuse
+                            "xparse spec with a delimited/verbatim argument");
+                  i := if t <> None then e2 else e)
+                else if ts_mem ts_envdef w || ts_mem ts_xparse_env w then (
+                  let t, e2 =
+                    read_brace_name (if e < n && v.[e] = '*' then e + 1 else e)
+                  in
+                  (match t with
+                  | None -> ts_refuse "environment definition unreadable"
+                  | Some nm when nm = "document" || ts_mem ts_vcu_env_names nm
+                    ->
+                      ts_refuse
+                        "environment definition of document or a verbatim-like \
+                         name"
+                  | Some nm ->
+                      Hashtbl.replace envcmd nm ();
+                      Hashtbl.replace envcmd_defined nm ());
+                  if ts_mem ts_xparse_env w then (
+                    let q = ref e2 in
+                    while !q < n && ts_is_ws v.[!q] do
+                      incr q
+                    done;
+                    match group_span !q with
+                    | None -> ts_refuse "xparse env spec not readable"
+                    | Some (a, ge) ->
+                        if spec_has (String.sub v a (ge - 1 - a)) "urRdDbv" then
+                          ts_refuse
+                            "xparse env spec with a delimited/verbatim/body \
+                             argument");
+                  if
+                    w = "newenvironment"
+                    || w = "renewenvironment"
+                    || w = "provideenvironment"
+                    || ts_mem ts_xparse_env w
+                  then (
+                    let q = ref e2 in
+                    let skipws () =
+                      while !q < n && ts_is_ws v.[!q] do
+                        incr q
+                      done
+                    in
+                    skipws ();
+                    if ts_mem ts_xparse_env w then
+                      q :=
+                        match group_span !q with
+                        | Some (_, ge) -> ge
+                        | None -> n
+                    else
+                      for _ = 1 to 2 do
+                        if !q < n && v.[!q] = '[' then (
+                          while !q < n && v.[!q] <> ']' do
+                            incr q
+                          done;
+                          incr q;
+                          skipws ())
+                      done;
+                    skipws ();
+                    match group_span !q with
+                    | Some (_, g1e) ->
+                        let q2 = ref g1e in
+                        while !q2 < n && ts_is_ws v.[!q2] do
+                          incr q2
+                        done;
+                        if group_span !q2 <> None then (
+                          Hashtbl.replace pair_pos !q 1;
+                          Hashtbl.replace pair_pos !q2 2)
+                    | None -> ());
+                  i := e2)
+                else if w = "csname" then (
+                  let k =
+                    let rec find j =
+                      if j + 10 > n then -1
+                      else if sub_eq v j "\\endcsname" then j
+                      else find (j + 1)
+                    in
+                    find e
+                  in
+                  let _, le = line_bounds v e in
+                  if k < 0 || k > le then
+                    ts_refuse "\\csname without \\endcsname on its line";
+                  check_literal_name (String.sub v e (k - e));
+                  i := k + 10)
+                else if ts_mem ts_namecon_1 w || ts_mem ts_namecon_2 w then (
+                  let q = ref e in
+                  for _ = 1 to if ts_mem ts_namecon_2 w then 2 else 1 do
+                    while !q < n && (v.[!q] = ' ' || v.[!q] = '\t') do
+                      incr q
+                    done;
+                    match group_span !q with
+                    | None -> ts_refuse "\\%s argument not a brace group" w
+                    | Some (a, ge) ->
+                        check_literal_name (String.sub v a (ge - 1 - a));
+                        q := ge
+                  done;
+                  i := e)
+                else if w = "begin" then (
+                  match read_brace_name e with
+                  | None, _ -> ts_refuse "\\begin not followed by {name}"
+                  | Some name, e2 ->
+                      (if !d = 0 then (
+                         if name = "document" then (
+                           if !seen_bd || !main <> [] || !c <> 0 then
+                             ts_refuse
+                               "\\begin{document} repeated, nested or \
+                                conditional";
+                           seen_bd := true);
+                         main := name :: !main)
+                       else
+                         let f = List.hd !frames in
+                         f.f_opens <- name :: f.f_opens);
+                      i := e2)
+                else if w = "end" then
+                  match read_brace_name e with
+                  | None, _ -> ts_refuse "\\end not followed by {name}"
+                  | Some name, e2 ->
+                      if !d > 0 then (
+                        if name = "document" then
+                          ts_refuse "\\end{document} inside a brace group";
+                        let f = List.hd !frames in
+                        (match f.f_opens with
+                        | x :: rest when x = name -> f.f_opens <- rest
+                        | _ -> f.f_bad <- name :: f.f_bad);
+                        i := e2)
+                      else if name = "document" && root then
+                        if !c > 0 then (
+                          (* executed or skipped: either way TeX stops at or
+                             before a LATER certain candidate *)
+                          cand_seen := true;
+                          i := e2)
+                        else (
+                          if !main <> [ "document" ] then
+                            ts_refuse
+                              "environment stack at \\end{document} is [%s]"
+                              (String.concat "; " (List.rev !main));
+                          if
+                            main_m.f_ms <> 0
+                            || main_m.f_brk <> 0
+                            || main_m.f_par <> 0
+                          then ts_refuse "math mode open at \\end{document}";
+                          if main_m.f_ig <> 0 then
+                            ts_refuse "\\bgroup open at \\end{document}";
+                          if main_m.f_bk > 0 then
+                            ts_refuse
+                              "a [ optional argument may still be scanning at \
+                               \\end{document}";
+                          window_ok ~cand:true ~p:i0 ~lo:0 ~depth:0
+                            ~ctx:ts_top_ctx ();
+                          let lb, le = line_bounds s i0 in
+                          if le - lb > ts_max_line then
+                            ts_refuse
+                              "line holding \\end{document} longer than %d \
+                               bytes"
+                              ts_max_line;
+                          result := Some e2)
+                      else if name = "document" then
+                        ts_refuse "\\end{document} in an \\input child"
+                      else if not root then (
+                        (match !main with
+                        | x :: rest when x = name -> main := rest
+                        | _ -> ());
+                        i := e2)
+                      else (
+                        (match !main with
+                        | x :: rest when x = name -> main := rest
+                        | _ ->
+                            ts_refuse
+                              "\\end{%s} does not match the open environment"
+                              name);
+                        i := e2)
+                else i := e)))
+  done;
+  (* "^^" anywhere in the scanned part (the byte loop above can step over the
+     first '^' of a pair, e.g. after a control symbol \^) *)
+  let scanned = match !result with Some cut -> min cut n | None -> n in
+  (let k = ref 0 in
+   while !k + 1 < scanned do
+     if v.[!k] = '^' && v.[!k + 1] = '^' && ts_harmful_hathat v !k then
+       ts_refuse "^^ notation";
+     incr k
+   done);
+  match !result with
+  | Some cut -> Ts_cut cut
+  | None ->
+      if root then ts_refuse "no certain \\end{document} found"
+      else (
+        (* R7a: a child must leave TeX exactly as it found it *)
+        if
+          !d <> 0
+          || !c <> 0
+          || !main <> []
+          || main_m.f_ms <> 0
+          || main_m.f_brk <> 0
+          || main_m.f_par <> 0
+          || main_m.f_ig <> 0
+          || main_m.f_bk > 0
+        then
+          ts_refuse
+            "an \\input child leaves a group, conditional, environment, math \
+             or [ open";
+        window_ok ~p:n ~lo:0 ~depth:0 ~ctx:ts_top_ctx ();
+        let names =
+          Hashtbl.fold (fun k _ acc -> k :: acc) rootdefs []
+          @ Hashtbl.fold (fun k () acc -> k :: acc) thm []
+          @ Hashtbl.fold (fun k () acc -> k :: acc) envcmd_defined []
+        in
+        Ts_child
+          (names, Hashtbl.fold (fun k () acc -> k :: acc) envcmd_defined []))
+
+let tex_stop_gen ?dirs ~(children : string list) (source : string) :
+    (int, string) Stdlib.result =
+  if comment_blanking_breakers (source :: children) then
+    Error "comment-blanking breaker"
+  else if sub_eq source 0 "%&" || sub_eq source 0 "\xef\xbb\xbf%&" then
+    Error "first line starts with %& (format/options line)"
+  else if String.length source > tex_stop_max_bytes then
+    Error "input above the validator size cap"
+  else
+    try
+      let kid_defs = ref [] and kid_envs = ref [] in
+      List.iter
+        (fun ch ->
+          match ts_scan ~root:false ~extdefs:[] ~extenv:[] ch with
+          | Ts_child (names, envs) ->
+              kid_defs := names @ !kid_defs;
+              kid_envs := envs @ !kid_envs
+          | Ts_cut _ -> ())
+        children;
+      match
+        ts_scan ?dirs ~root:true ~extdefs:!kid_defs ~extenv:!kid_envs source
+      with
+      | Ts_cut c -> Ok c
+      | Ts_child _ -> Error "internal: child result for the root"
+    with
+    | Ts_refuse m -> Error m
+    | Invalid_argument m | Failure m -> Error ("internal: " ^ m)
+    | Not_found -> Error "internal: Not_found"
+
+let tex_stop ~(children : string list) (source : string) :
+    (int, string) Stdlib.result =
+  tex_stop_gen ~children source
+
+(* [tex_stop_directives ~children source] = [Ok (c, dirs)]: [tex_stop] proves
+   the stop [c], and [dirs] are the offsets (of the backslash) of the root's
+   \input / \include / \import / \subimport directives that TeX provably
+   executes before it (2026-11-28 final fix round: the child ENC scan reads only
+   those children). *)
+let tex_stop_directives ~(children : string list) (source : string) :
+    (int * int list, string) Stdlib.result =
+  let l = ref [] in
+  match tex_stop_gen ~dirs:l ~children source with
+  | Ok c -> Ok (c, List.rev !l)
+  | Error m -> Error m
+
+let tex_stop_offset ~(children : string list) (source : string) : int option =
+  Result.to_option (tex_stop ~children source)
 
 (** [mk_result_with_fix_exempt ~id ~severity ~message ~count ~src ~fix] —
     exempt-aware constructor for character/whitespace fix producers. Drops every
@@ -3017,7 +4952,11 @@ let has_global_mixing names legacy modern : bool =
    each being the content inside a math environment ($...$, \(...\), \[...\], or
    math-class \begin{env}...\end{env}). Unlike strip_math_segments which removes
    math, this returns only the math parts. *)
-let compute_math_segments (s : string) : string list =
+(* 2026-11-28 (final fix round): the segment scan with source offsets, so the
+   \left / \right rules can apply the pre-change count to just the regions where
+   [Lr_walk] abstains. [compute_math_segments] is unchanged: it maps these spans
+   to substrings. *)
+let compute_math_segment_spans (s : string) : (int * int) list =
   let len = String.length s in
   let segments = ref [] in
   let math_envs =
@@ -3122,7 +5061,7 @@ let compute_math_segments (s : string) : string list =
     if i >= len then ()
     else if !in_dollar then
       if (not (is_escaped i)) && s.[i] = '$' then (
-        segments := String.sub s !dollar_start (i - !dollar_start) :: !segments;
+        segments := (!dollar_start, i - !dollar_start) :: !segments;
         in_dollar := false;
         loop (i + 1))
       else loop (i + 1)
@@ -3140,7 +5079,7 @@ let compute_math_segments (s : string) : string list =
         incr j
       done;
       if !j < len - 1 then (
-        segments := String.sub s start (!j - start) :: !segments;
+        segments := (start, !j - start) :: !segments;
         loop (!j + 2))
       else loop (i + 1))
     else if (not (is_escaped i)) && starts_with "\\[" i && not (is_def_name i)
@@ -3153,7 +5092,7 @@ let compute_math_segments (s : string) : string list =
         incr j
       done;
       if !j < len - 1 then (
-        segments := String.sub s start (!j - start) :: !segments;
+        segments := (start, !j - start) :: !segments;
         loop (!j + 2))
       else loop (i + 1))
     else if (not (is_escaped i)) && starts_with "\\begin{" i then
@@ -3163,14 +5102,16 @@ let compute_math_segments (s : string) : string list =
           let end_tag = "\\end{" ^ name ^ "}" in
           let content_end = end_pos - String.length end_tag in
           if content_end > after_begin then
-            segments :=
-              String.sub s after_begin (content_end - after_begin) :: !segments;
+            segments := (after_begin, content_end - after_begin) :: !segments;
           loop end_pos
       | _ -> loop (i + 1)
     else loop (i + 1)
   in
   loop 0;
   List.rev !segments
+
+let compute_math_segments (s : string) : string list =
+  List.map (fun (a, l) -> String.sub s a l) (compute_math_segment_spans s)
 
 (* R-SHARED: memoise, the same 1-entry physical-identity idiom as the three
    range scanners above (see the cache note near

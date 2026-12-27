@@ -230,13 +230,23 @@ let _dag_validate_fn : (rule list -> unit) ref = ref (fun _ -> ())
    block — that would re-open C-41.
 
    Role 1, the T5 gate: [Compile_contract] keeps a result only when [severity =
-   Error && is_compile_blocking id] (compile_contract.ml:285,308). Measured
-   2026-09-05 over all 36 ids: only TWELVE can ever emit [Error] —
-   DELIM-001/002/003/004, ENC-001/002/005/006/009/012/014, and PRT-001 (which
-   has an Error branch and a Warning branch). The other TWENTY-FOUR emit only
+   Error && is_compile_blocking id] ([Compile_contract.t5_check] and
+   [t5_check_fast]). Of the 35 ids below only TWELVE can ever emit [Error] —
+   DELIM-001/002/003/004/011, ENC-001/005/006/009/012/014, and PRT-001 (which
+   has an Error branch and a Warning branch). The other TWENTY-THREE emit only
    Warning or Info, so their membership can never change a readiness verdict.
-   That is why "36 compile-blocking rules" overstates the belt ~3x; the
-   effective belt is 12.
+   That is why "35 compile-blocking rules" overstates the belt ~3x; the
+   effective belt is 12. (Measured 2026-09-05 over the then 36 ids; recounted
+   2026-11-27 after ENC-002 left and DELIM-011 became an Error, belt work design
+   math D1.)
+
+   ENC-002 left the list on 2026-11-27 (belt work, design feff; owner decisions
+   1 and 5 of that design): U+FEFF is not a compile predicate. It compiles in
+   text, math, the preamble, keys, comments and verbatim, and its failures are
+   failures of the construct it sits in (a name, a macro argument, an alignment
+   row, ...), which the belt does not model for any other token either (probes:
+   ~/.cache/lp-belt-2026-11-27/design/feff/probes.tsv). ENC-002 is now a
+   Warning.
 
    Role 2, tier-filter protection (C-41): [_filter_by_tier] keeps a rule
    unconditionally when [is_compile_blocking r.id] holds. Only 29 of the 660
@@ -247,9 +257,11 @@ let _dag_validate_fn : (rule list -> unit) ref = ref (fun _ -> ())
    silence them on any document the raw-view classifier calls foreign — which is
    exactly the false-READY channel C-41 fixed, in a smaller blast radius.
 
-   So the list stays at 36 and the CLAIM is what gets corrected. If you want the
-   fast path to stop running rules that cannot affect the verdict, that is a
-   separate change in [run_compile_blocking] (see OPEN-058), not here. *)
+   So the Warning-only ids stay and the CLAIM is what gets corrected; the one
+   exception is ENC-002, which left under the feff design (above), so the list
+   is now 35. ENC-002 keeps Role 2 through [tier_protected_ids] below. If you
+   want the fast path to stop running rules that cannot affect the verdict, that
+   is a separate change in [run_compile_blocking] (see OPEN-058), not here. *)
 
 (** PR #241 (p1.2): tier gating per memo §4. When the active [Language_profile]
     tier is LP_Foreign, skip every rule whose contract declares
@@ -269,7 +281,6 @@ let compile_blocking_ids =
     "DELIM-010";
     "DELIM-011";
     "ENC-001";
-    "ENC-002";
     "ENC-003";
     "ENC-004";
     "ENC-005";
@@ -298,6 +309,14 @@ let compile_blocking_ids =
 
 let is_compile_blocking (id : string) : bool = List.mem id compile_blocking_ids
 
+(* Role 2 apart from Role 1 (2026-11-28 final fix round, review regression F5):
+   ENC-002 left the verdict list but keeps its C-41 tier protection. Its
+   contract is lp_core_or_extended, so without this it vanished from lint on
+   every document the raw-view classifier calls LP-Foreign, and with it the one
+   fix that deletes an interior U+FEFF. *)
+let tier_protected_ids = "ENC-002" :: compile_blocking_ids
+let is_tier_protected (id : string) : bool = List.mem id tier_protected_ids
+
 let _filter_by_tier (rules : rule list) : rule list =
   match Language_profile.Context.get () with
   | Some Language_profile.LP_Foreign ->
@@ -314,7 +333,7 @@ let _filter_by_tier (rules : rule list) : rule list =
              soon as ONE COMMENTED-OUT foreign construct made the raw-view
              classifier say foreign. Keep the compile-blocking belt
              unconditionally. *)
-          is_compile_blocking r.id
+          is_tier_protected r.id
           ||
           match Rule_contract_loader.find_opt r.id with
           | Some c -> c.project_scope = Rule_contract_loader.Any_tier
@@ -363,7 +382,13 @@ let _severity_rank : severity -> int = function
       more specific)
     - id_lex ASC (deterministic tie-break)
 
-    Purely post-processing; zero overhead when no conflict pair both fire. *)
+    Purely post-processing; zero overhead when no conflict pair both fire.
+
+    2026-11-27 (belt work, design feff A6): a pair in which either id is
+    compile-blocking is never resolved, so the T5 verdict cannot depend on
+    conflict edges (the fast path never resolves conflicts, and
+    rule_contracts.json is found at run time: a stray contract file with such an
+    edge broke fast==full parity in a measured probe). *)
 let _resolve_conflicts (results : result list) : result list =
   if List.compare_length_with results 1 <= 0 then results
   else
@@ -386,7 +411,11 @@ let _resolve_conflicts (results : result list) : result list =
         | Some ca ->
             List.iter
               (fun rid_b ->
-                if rid_a < rid_b (* process each pair once *) then
+                if
+                  rid_a < rid_b (* process each pair once *)
+                  && (not (is_tier_protected rid_a))
+                  && not (is_tier_protected rid_b)
+                then
                   match Hashtbl.find_opt res_by_id rid_b with
                   | None -> ()
                   | Some rb ->
@@ -438,21 +467,23 @@ let max_input_bytes = 10 * 1024 * 1024
     Soundness of the equivalence for the compile-blocking subset:
     - Every rule instance is taken from [get_rules ()], so L0_VALIDATORS gating
       and the LP-tier filter apply exactly as in {!run_all}.
-    - The 36 compile-blocking rules are pure functions of the source EXCEPT the
+    - The 35 compile-blocking rules are pure functions of the source EXCEPT the
       two PRT-* rules, which read {!Partial_context}. We therefore reproduce
-      that one piece of shared context from a SINGLE [Parser_l2.parse_located] +
-      [Partial_cst.classify] — the same construction {!run_all} performs. None
-      of the 37 read {!Semantic_state} (only REF-*/some MATH-* do) or the
-      {!Event_bus} deltas, so those are intentionally not built here.
+      that one piece of shared context from a SINGLE parse
+      ([readiness_parse_errors] since 2026-11-27) + [Partial_cst.classify] — the
+      same construction {!run_all} performs. None of the 35 read
+      {!Semantic_state} (only REF-*/some MATH-* do) or the {!Event_bus} deltas,
+      so those are intentionally not built here.
     - {!run_all}'s post-processing [_resolve_conflicts] never touches this
-      subset: no DELIM-/ENC-/PRT- rule declares a [conflicts_with], and no other
-      rule declares one against them (verified against rule_contracts.yaml).
-      Running the subset alone thus cannot gain or lose a result versus the full
-      run.
+      subset: it skips every pair that involves a compile-blocking id (by code
+      since 2026-11-27, so the equivalence no longer depends on which
+      rule_contracts.json the loader finds; no contract has such an edge today,
+      pinned in test_compile_contract). Running the subset alone thus cannot
+      gain or lose a result versus the full run.
 
     Callers that need the shared parse (e.g. for a T0 structural-error check)
-    may pass [?parse_errors] to avoid a second [Parser_l2.parse_located]; when
-    omitted this function parses once internally. *)
+    may pass [?parse_errors] to avoid a second parse; when omitted this function
+    runs [readiness_parse_errors] once internally. *)
 let end_in_group_msg = "Unexpected \\end{document} inside an open group"
 
 let exonerate_benign_end_in_group ~(source : string)
@@ -489,22 +520,144 @@ let exonerate_benign_end_in_group ~(source : string)
     in
     match live_begin with Some b when b < first_err_off -> [] | _ -> errs
 
+(* ── The readiness parse (2026-11-27 belt work, design prt REVISED) ──
+
+   T0 and PRT-001 read ONE error list: this one. It is [Parser_l2.parse_located]
+   in readiness mode (comments inside math scans skipped, executed \iffalse..\fi
+   spans skipped; see parser_l2.mli), gated fail-closed: when the comment
+   breakers ([Validators_common.comment_blanking_breakers]) or the A2 breakers
+   ([Readiness_cfg.readiness_breakers]) fire on the root or on the closure
+   [probe], the parse is the historical one. Part (B) also needs
+   [Readiness_cfg.dead_cfg_of_sources] to accept the sources, and is not
+   configured when the root holds no "\iffalse" (it could certify nothing
+   there). The OPEN-010 exoneration applies as before. Every readiness path (T0
+   fast and full, T5's PRT context through [run_all_with_parse_errors] or
+   [run_subset]) uses this function, so fast==full parity holds by
+   construction. *)
+let readiness_config ?probe ~(source : string) () : Parser_l2.readiness option =
+  let sources =
+    match probe with
+    | Some p when p != source -> [ source; p ]
+    | _ -> [ source ]
+  in
+  if
+    Validators_common.comment_blanking_breakers sources
+    || Readiness_cfg.readiness_breakers sources
+  then None
+  else
+    let contains_iffalse =
+      let n = String.length source in
+      let rec go i =
+        match String.index_from_opt source i '\\' with
+        | None -> false
+        | Some b ->
+            (b + 8 <= n && String.sub source (b + 1) 7 = "iffalse") || go (b + 1)
+      in
+      n > 0 && go 0
+    in
+    Some
+      {
+        Parser_l2.comments =
+          Array.of_list (Validators_common.find_comment_ranges source);
+        vcu =
+          Array.of_list
+            (Validators_common.find_verbatim_comment_url_ranges source);
+        dead =
+          (if contains_iffalse then Readiness_cfg.dead_cfg_of_sources sources
+           else None);
+      }
+
+let readiness_parse_errors ?probe ~(source : string) () :
+    (string * Parser_l2.loc) list =
+  let rd = readiness_config ?probe ~source () in
+  let _nodes, errs = Parser_l2.parse_located ?readiness:rd source in
+  exonerate_benign_end_in_group ~source errs
+
+let size_guard_result (src : string) : result list =
+  Printf.eprintf
+    "[validators] WARNING: input size %d bytes exceeds %d byte limit; truncating\n\
+     %!"
+    (String.length src) max_input_bytes;
+  [
+    mk_result ~id:"SYS-001" ~severity:Warning
+      ~message:
+        (Printf.sprintf "Input truncated: %d bytes exceeds %d byte safety limit"
+           (String.length src) max_input_bytes)
+      ~count:1;
+  ]
+
+(* The body of [run_all] below the size guard and the cache, with the PRT
+   context built from [parse_errors]. *)
+let run_all_uncached ~(rules : rule list)
+    ~(parse_errors : (string * Parser_l2.loc) list) (src : string) : result list
+    =
+  (* Increment generation counter + build snapshot per spec §5 *)
+  let gen = Atomic.fetch_and_add _run_generation 1 in
+  let parent_ver = Layer_sync.mk_version ~gen ~parent_gen:(max 0 (gen - 1)) in
+  let child_ver = Layer_sync.advance parent_ver in
+  let snap =
+    Layer_sync.create_snapshot
+      [
+        { Layer_sync.layer = L0; version = parent_ver; data = "lexer" };
+        { Layer_sync.layer = L1; version = child_ver; data = "expander" };
+      ]
+  in
+  if not (Layer_sync.is_consistent snap) then
+    Printf.eprintf "[validators] WARNING: snapshot inconsistency at gen %d\n%!"
+      gen;
+  (* Build semantic state for L3 validators (spec W53-57) *)
+  let sem = Semantic_state.analyze src in
+  Semantic_state.set_state sem;
+  (* Build partial document state for PRT validators (WS5) *)
+  let pdoc = Partial_cst.classify src parse_errors in
+  Partial_context.set pdoc;
+  (* Publish events to bus (spec W62) — subscribers consume deltas *)
+  let bus = Event_bus.global () in
+  (* Register one-shot subscribers for this run *)
+  let label_count = ref 0 in
+  let ref_count = ref 0 in
+  let env_count = ref 0 in
+  Event_bus.subscribe bus "_run_label_counter" (function
+    | Event_bus.LabelDefined _ -> incr label_count
+    | _ -> ());
+  Event_bus.subscribe bus "_run_ref_counter" (function
+    | Event_bus.RefUsed _ -> incr ref_count
+    | _ -> ());
+  Event_bus.subscribe bus "_run_env_counter" (function
+    | Event_bus.EnvironmentOpened _ -> incr env_count
+    | _ -> ());
+  Event_bus.scan_and_publish bus src;
+  (* Unsubscribe after scan *)
+  Event_bus.unsubscribe bus "_run_label_counter";
+  Event_bus.unsubscribe bus "_run_ref_counter";
+  Event_bus.unsubscribe bus "_run_env_counter";
+  (* Record event counts in metrics *)
+  Validators_metrics.record ~id:"_bus_labels" ~count:!label_count ~dur_ms:0.0;
+  Validators_metrics.record ~id:"_bus_refs" ~count:!ref_count ~dur_ms:0.0;
+  Validators_metrics.record ~id:"_bus_envs" ~count:!env_count ~dur_ms:0.0;
+  let rec go acc = function
+    | [] -> List.rev acc
+    | r :: rs ->
+        let t0 = Unix.gettimeofday () in
+        let acc =
+          match r.run src with
+          | Some res ->
+              let t1 = Unix.gettimeofday () in
+              let dur_ms = (t1 -. t0) *. 1000.0 in
+              Validators_metrics.record ~id:res.id ~count:res.count ~dur_ms;
+              res :: acc
+          | None -> acc
+        in
+        go acc rs
+  in
+  let results = go [] rules in
+  let results = _resolve_conflicts results in
+  Partial_context.clear ();
+  results
+
 let run_all (src : string) : result list =
   (* Input size guard — prevent OOM/slowdown on huge files *)
-  if String.length src > max_input_bytes then (
-    Printf.eprintf
-      "[validators] WARNING: input size %d bytes exceeds %d byte limit; \
-       truncating\n\
-       %!"
-      (String.length src) max_input_bytes;
-    [
-      mk_result ~id:"SYS-001" ~severity:Warning
-        ~message:
-          (Printf.sprintf
-             "Input truncated: %d bytes exceeds %d byte safety limit"
-             (String.length src) max_input_bytes)
-        ~count:1;
-    ])
+  if String.length src > max_input_bytes then size_guard_result src
   else
     (* Check cache first (spec W19) *)
     let rules = get_rules () in
@@ -516,78 +669,22 @@ let run_all (src : string) : result list =
     match Cache_key.lookup cache cache_key with
     | Some cached_results -> cached_results
     | None ->
-        (* Increment generation counter + build snapshot per spec §5 *)
-        let gen = Atomic.fetch_and_add _run_generation 1 in
-        let parent_ver =
-          Layer_sync.mk_version ~gen ~parent_gen:(max 0 (gen - 1))
-        in
-        let child_ver = Layer_sync.advance parent_ver in
-        let snap =
-          Layer_sync.create_snapshot
-            [
-              { Layer_sync.layer = L0; version = parent_ver; data = "lexer" };
-              { Layer_sync.layer = L1; version = child_ver; data = "expander" };
-            ]
-        in
-        if not (Layer_sync.is_consistent snap) then
-          Printf.eprintf
-            "[validators] WARNING: snapshot inconsistency at gen %d\n%!" gen;
-        (* Build semantic state for L3 validators (spec W53-57) *)
-        let sem = Semantic_state.analyze src in
-        Semantic_state.set_state sem;
-        (* Build partial document state for PRT validators (WS5) *)
-        let _parse_nodes, parse_errors = Parser_l2.parse_located src in
-        let parse_errors =
-          exonerate_benign_end_in_group ~source:src parse_errors
-        in
-        let pdoc = Partial_cst.classify src parse_errors in
-        Partial_context.set pdoc;
-        (* Publish events to bus (spec W62) — subscribers consume deltas *)
-        let bus = Event_bus.global () in
-        (* Register one-shot subscribers for this run *)
-        let label_count = ref 0 in
-        let ref_count = ref 0 in
-        let env_count = ref 0 in
-        Event_bus.subscribe bus "_run_label_counter" (function
-          | Event_bus.LabelDefined _ -> incr label_count
-          | _ -> ());
-        Event_bus.subscribe bus "_run_ref_counter" (function
-          | Event_bus.RefUsed _ -> incr ref_count
-          | _ -> ());
-        Event_bus.subscribe bus "_run_env_counter" (function
-          | Event_bus.EnvironmentOpened _ -> incr env_count
-          | _ -> ());
-        Event_bus.scan_and_publish bus src;
-        (* Unsubscribe after scan *)
-        Event_bus.unsubscribe bus "_run_label_counter";
-        Event_bus.unsubscribe bus "_run_ref_counter";
-        Event_bus.unsubscribe bus "_run_env_counter";
-        (* Record event counts in metrics *)
-        Validators_metrics.record ~id:"_bus_labels" ~count:!label_count
-          ~dur_ms:0.0;
-        Validators_metrics.record ~id:"_bus_refs" ~count:!ref_count ~dur_ms:0.0;
-        Validators_metrics.record ~id:"_bus_envs" ~count:!env_count ~dur_ms:0.0;
-        let rec go acc = function
-          | [] -> List.rev acc
-          | r :: rs ->
-              let t0 = Unix.gettimeofday () in
-              let acc =
-                match r.run src with
-                | Some res ->
-                    let t1 = Unix.gettimeofday () in
-                    let dur_ms = (t1 -. t0) *. 1000.0 in
-                    Validators_metrics.record ~id:res.id ~count:res.count
-                      ~dur_ms;
-                    res :: acc
-                | None -> acc
-              in
-              go acc rs
-        in
-        let results = go [] rules in
-        let results = _resolve_conflicts results in
-        Partial_context.clear ();
+        (* 2026-11-27 (design prt): the PRT context reads the readiness parse of
+           the source alone (no closure probe: this cached entry point sees only
+           [src]) *)
+        let parse_errors = readiness_parse_errors ~source:src () in
+        let results = run_all_uncached ~rules ~parse_errors src in
         Cache_key.store cache cache_key results;
         results
+
+(** [run_all] on a given PRT parse error list, bypassing the cache (lookup and
+    store): the full readiness path ([Compile_contract.t5_check]) passes the
+    closure-probed [readiness_parse_errors], which the source-keyed cache cannot
+    represent. *)
+let run_all_with_parse_errors ~(parse_errors : (string * Parser_l2.loc) list)
+    (src : string) : result list =
+  if String.length src > max_input_bytes then size_guard_result src
+  else run_all_uncached ~rules:(get_rules ()) ~parse_errors src
 
 let run_subset ?parse_errors ~(keep : string -> bool) (src : string) :
     result list =
@@ -598,13 +695,12 @@ let run_subset ?parse_errors ~(keep : string -> bool) (src : string) :
        a single parse (reused from the caller when provided). *)
     let parse_errors =
       (* filter BOTH branches — a caller-supplied list may already be filtered
-         (idempotent), but the own-parse branch must not escape *)
+         (idempotent), but the own-parse branch must not escape. 2026-11-27
+         (design prt): the own parse is the readiness parse. *)
       exonerate_benign_end_in_group ~source:src
         (match parse_errors with
         | Some errs -> errs
-        | None ->
-            let _nodes, errs = Parser_l2.parse_located src in
-            errs)
+        | None -> readiness_parse_errors ~source:src ())
     in
     let pdoc = Partial_cst.classify src parse_errors in
     Partial_context.set pdoc;
@@ -614,7 +710,7 @@ let run_subset ?parse_errors ~(keep : string -> bool) (src : string) :
 
 (** Run only the compile-blocking rules (id prefix DELIM-/ENC-/PRT-). See
     {!run_subset} for the equivalence argument. [?parse_errors] lets the caller
-    share a single [Parser_l2.parse_located] with its own T0 check. *)
+    share a single [readiness_parse_errors] with its own T0 check. *)
 let run_compile_blocking ?parse_errors (src : string) : result list =
   run_subset ?parse_errors ~keep:is_compile_blocking src
 

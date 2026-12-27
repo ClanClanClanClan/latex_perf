@@ -6,8 +6,9 @@
 
     What each check actually runs at runtime:
     - T0: real parser acceptance — [Language_profile.classify_source] (NOT-READY
-      on LP-Foreign) followed by [Parser_l2.parse_located] (NOT-READY with the
-      first structural parse error's message + location).
+      on LP-Foreign) followed by [Validators.readiness_parse_errors], the
+      readiness parse of [Parser_l2] (NOT-READY with the last structural parse
+      error's message + location).
     - T1: not runtime-checked at this layer (no-op; never claims a T1 property).
     - T2: include-graph closure — every [\input]/[\include] resolves, no cycle.
     - T3: engine/feature compatibility from the declared features + engine.
@@ -104,10 +105,21 @@ val check_ready_to_compile :
 
     [fast] (default [true]) selects the fast readiness kernel: parse the source
     ONCE (shared between T0's structural-error check and T5's PRT context) and
-    run ONLY the 36 compile-blocking rules (DELIM-/ENC-/PRT-) instead of all
+    run ONLY the 35 compile-blocking rules (DELIM-/ENC-/PRT-) instead of all
     ~641. The verdict — [Ready] / [NotReady reasons] with the same reason
     constructors and messages — is identical to [~fast:false], which runs the
     original full path (every rule, then filter) and is retained as the safety
     fallback and the differential-harness reference. *)
+
+val feff_note : string -> (int * int) option
+(** [feff_note source] — [Some (count, first_line)] for the U+FEFF characters
+    (EF BB BF) at offsets above 0 of the root source, ignoring those inside
+    %-comments (unless the comment breakers fire); [None] when there are none.
+    Diagnostic only: ENC-002 is not compile-blocking (2026-11-27). *)
+
+val feff_advisory : string -> string option
+(** The non-blocking advisory line --compile-check prints for {!feff_note}. It
+    contains no rule id and no T-plus-digit token, so the scripts that scrape
+    blocking reasons never read it as one. *)
 
 val reason_to_string : reason -> string

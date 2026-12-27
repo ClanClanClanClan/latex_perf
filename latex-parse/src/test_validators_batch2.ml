@@ -11,9 +11,16 @@ let () =
   (* ENC-001: Non-UTF-8 byte sequence detected *)
   run "ENC-001 fires on bare 0xFF" (fun tag ->
       expect (fires "ENC-001" "hello\xffworld") (tag ^ ": 0xFF"));
-  run "ENC-001 fires on truncated 2-byte" (fun tag ->
+  (* 2026-11-27 (belt work, design utf8 D2): this case pinned "ENC-001 fires on
+     a truncated 2-byte lead". Under the partition each ill-formed unit has
+     exactly ONE rule, and a lead C2-F4 cut short by the end of input is
+     Truncated_eof, which is ENC-005's. Probe x11 (an \input child ending in a
+     C3 lead) fails on laptop pdflatex: "File ended while scanning use of
+     \UTFviii@two@octets@combine", rc 1 [M-local]. *)
+  run "ENC-005, not ENC-001, fires on truncated 2-byte at EOF" (fun tag ->
       (* 0xC3 without continuation byte *)
-      expect (fires "ENC-001" "end\xc3") (tag ^ ": truncated"));
+      expect (fires "ENC-005" "end\xc3") (tag ^ ": truncated");
+      expect (does_not_fire "ENC-001" "end\xc3") (tag ^ ": not ENC-001"));
   run "ENC-001 clean UTF-8" (fun tag ->
       (* Valid UTF-8: e with accent = C3 A9 *)
       expect (does_not_fire "ENC-001" "caf\xc3\xa9") (tag ^ ": valid UTF-8"));
@@ -29,6 +36,18 @@ let () =
         (tag ^ ": start ok"));
   run "ENC-002 clean" (fun tag ->
       expect (does_not_fire "ENC-002" "no BOM at all") (tag ^ ": clean"));
+  (* 2026-11-27 (belt work, design feff): ENC-002 is a Warning and left the
+     compile belt; U+FEFF compiles in text, math, keys, comments and verbatim
+     (probe p01, mid-word: rc 0 on laptop pdflatex [M-local]). *)
+  run "ENC-002 is Warning, count 1" (fun tag ->
+      match find_result "ENC-002" "text\xef\xbb\xbfmore" with
+      | Some r ->
+          expect
+            (r.severity = Validators.Warning && r.count = 1)
+            (tag ^ ": Warning, count 1")
+      | None -> expect false (tag ^ ": did not fire"));
+  run "ENC-002 is not compile-blocking" (fun tag ->
+      expect (not (Validators.is_compile_blocking "ENC-002")) tag);
 
   (* ENC-003: LATIN-1 smart quotes *)
   run "ENC-003 fires on 0x93" (fun tag ->

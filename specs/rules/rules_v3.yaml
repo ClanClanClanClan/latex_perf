@@ -760,7 +760,7 @@
 - id: "SPC-012"
   description: "BOM not at file start"
   precondition: L0_Lexer
-  default_severity: Error
+  default_severity: Info
   maturity: Draft
   owner: "@lint-team"
   fix: null
@@ -955,7 +955,7 @@
 #  Phase 1 – Encoding & control‑character rules  •  ENC‑001 → ENC‑024
 # --------------------------------------------------------------------
 - id: "ENC-001"
-  description: "Non‑UTF‑8 byte sequence detected"
+  description: "Non‑UTF‑8 byte sequence detected: a byte that never occurs in UTF‑8, or a code point above U+10FFFF"
   precondition: L0_Lexer
   default_severity: Error
   maturity: Draft
@@ -965,7 +965,7 @@
 - id: "ENC-002"
   description: "Byte‑order mark U+FEFF present in middle of file"
   precondition: L0_Lexer
-  default_severity: Error
+  default_severity: Warning
   maturity: Draft
   owner: "@lint-team"
   fix: remove_bom
@@ -987,7 +987,7 @@
   fix: auto_utf8
 
 - id: "ENC-005"
-  description: "Invalid UTF‑8 continuation byte"
+  description: "Invalid UTF‑8 continuation byte: a continuation byte with no lead byte, or a lead byte missing its continuation bytes"
   precondition: L0_Lexer
   default_severity: Error
   maturity: Draft
@@ -1019,7 +1019,7 @@
   fix: null
 
 - id: "ENC-009"
-  description: "Unpaired surrogate code unit"
+  description: "UTF‑8‑encoded surrogate code point U+D800–DFFF"
   precondition: L0_Lexer
   default_severity: Error
   maturity: Draft
@@ -1282,7 +1282,7 @@
 - id: "CHAR-021"
   description: "Zero‑width no‑break space U+FEFF inside paragraph"
   precondition: L0_Lexer
-  default_severity: Error
+  default_severity: Info
   maturity: Draft
   owner: "@lint-team"
   fix: null
@@ -1665,9 +1665,9 @@
   fix: null
 
 - id: "DELIM-011"
-  description: "\\middle delimiter used without symmetric pair"
+  description: "\\middle outside a \\left...\\right group"
   precondition: L1_Expanded
-  default_severity: Warning
+  default_severity: Error
   maturity: Draft
   owner: "@math-rules"
   fix: null

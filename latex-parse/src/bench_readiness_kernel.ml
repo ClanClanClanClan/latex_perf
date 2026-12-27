@@ -2,10 +2,10 @@
    the compile-readiness kernel, so the numbers exclude OS process-startup and
    rule-registry construction (both are one-time, amortised in a long-running
    editor session). Reports, per input file: parse_ms : one
-   Parser_l2.parse_located fastrun_ms : run_compile_blocking (shared parse) —
-   the compile-blocking belt INCLUDING the shared parse, i.e. the true
-   fast-kernel compute rules_ms : fastrun_ms - parse_ms — the rule execution
-   alone
+   Validators.readiness_parse_errors (the readiness parse, since 2026-11-27)
+   fastrun_ms : run_compile_blocking (shared parse) — the compile-blocking belt
+   INCLUDING the shared parse, i.e. the true fast-kernel compute rules_ms :
+   fastrun_ms - parse_ms — the rule execution alone
 
    The fifth column, structural_ms, is one call of
    [Compile_gate_checks.structural_fatal_reasons], the root-source structural
@@ -106,16 +106,23 @@ let () =
         Array.init reps (fun _ -> if shared_lie then src else fresh_copy src)
       in
       let warm = fresh_copy src in
-      ignore (Latex_parse_lib.Parser_l2.parse_located warm);
+      ignore (Latex_parse_lib.Validators.readiness_parse_errors ~source:warm ());
       ignore (Latex_parse_lib.Validators.run_compile_blocking warm);
       ignore (Latex_parse_lib.Compile_gate_checks.structural_fatal_reasons warm);
+      (* 2026-11-27 (belt work, design prt): the kernel's parse is the readiness
+         parse (its breaker gates, its comment and vcu arrays, the dead_cfg scan
+         when the root holds \iffalse, and the G2 re-parse) *)
       let parse =
-        bench reps (fun k -> Latex_parse_lib.Parser_l2.parse_located inputs.(k))
+        bench reps (fun k ->
+            Latex_parse_lib.Validators.readiness_parse_errors ~source:inputs.(k)
+              ())
       in
       let fastrun =
         bench reps (fun k ->
             let s = inputs.(k) in
-            let _n, errs = Latex_parse_lib.Parser_l2.parse_located s in
+            let errs =
+              Latex_parse_lib.Validators.readiness_parse_errors ~source:s ()
+            in
             Latex_parse_lib.Validators.run_compile_blocking ~parse_errors:errs s)
       in
       let structural =

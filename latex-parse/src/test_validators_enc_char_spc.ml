@@ -676,4 +676,248 @@ let () =
         (Validators.precondition_of_rule_id "SPC-001" = L0)
         (tag ^ ": SPC -> L0"))
 
+(* ══════════════════════════════════════════════════════════════════════
+   2026-11-27 belt work, design utf8: ENC-001/005/006/009 share one decoder
+   (Utf8_wf) and PARTITION its findings; ENC-003/004 count only bytes inside
+   ill-formed units. Design feff (reconciliation R2): ENC-002 Warning, SPC-012
+   and CHAR-021 Info, all three still firing.
+   ══════════════════════════════════════════════════════════════════════ *)
+let () =
+  let four = [ "ENC-001"; "ENC-005"; "ENC-006"; "ENC-009" ] in
+  let fired_four src =
+    List.filter_map
+      (fun (r : Validators.result) ->
+        if List.mem r.id four then Some (r.id, r.count) else None)
+      (Validators.run_all src)
+  in
+  (* 4. Each ill-formed single-unit row: exactly one of the four fires, with
+     count 1, and it is the mapped id. *)
+  List.iter
+    (fun (src, id) ->
+      run
+        ("partition " ^ String.escaped src)
+        (fun tag ->
+          let got = fired_four src in
+          expect
+            (got = [ (id, 1) ])
+            (Printf.sprintf "%s: want [%s:1], got [%s]" tag id
+               (String.concat "; "
+                  (List.map (fun (i, c) -> Printf.sprintf "%s:%d" i c) got)))))
+    [
+      ("\x80", "ENC-005");
+      ("\xbf", "ENC-005");
+      ("\xc0", "ENC-001");
+      ("\xc0\x41", "ENC-001");
+      ("\xc0\x80", "ENC-006");
+      ("\xc1\xbf", "ENC-006");
+      ("\xc2", "ENC-005");
+      ("\xc2\x41", "ENC-005");
+      ("\xc2\xc2\x80", "ENC-005");
+      ("\xe0", "ENC-005");
+      ("\xe0\x41", "ENC-005");
+      ("\xe0\x20", "ENC-005");
+      ("\xe0\x80", "ENC-005");
+      ("\xe0\x80\x41", "ENC-005");
+      ("\xe0\x9f\xbf", "ENC-006");
+      ("\xe0\xa0", "ENC-005");
+      ("\xed\xa0", "ENC-005");
+      ("\xed\xbb\x20", "ENC-005");
+      ("\xed\xa0\x80", "ENC-009");
+      ("\xed\xbf\xbf", "ENC-009");
+      ("\xf0", "ENC-005");
+      ("\xf0\x8f\xbf", "ENC-005");
+      ("\xf0\x8f\xbf\xbf", "ENC-006");
+      ("\xf4\x90\x80\x80", "ENC-001");
+      ("\xf4\x90\x80", "ENC-005");
+      ("\xf4\xbf\xbf\xbf", "ENC-001");
+      ("\xf5", "ENC-001");
+      ("\xf5\x80", "ENC-001");
+      ("\xf5\x80\x80\x80", "ENC-001");
+      ("\xf7\xbf\xbf\xbf", "ENC-001");
+      ("\xf8", "ENC-001");
+      ("\xfc", "ENC-001");
+      ("\xfe", "ENC-001");
+      ("\xff", "ENC-001");
+      ("\xe9\x20", "ENC-005");
+      ("\xe9\x93\x6f", "ENC-005");
+      ("\xe9\x96\x20", "ENC-005");
+      ("caf\xe9", "ENC-005");
+      ("\xc3\xa9\xa9", "ENC-005");
+      ("\xe2\x80\x78", "ENC-005");
+    ];
+  (* ... and each well-formed row: none of the four fires. *)
+  List.iter
+    (fun src ->
+      run
+        ("well-formed " ^ String.escaped src)
+        (fun tag -> expect (fired_four src = []) tag))
+    [
+      "\x00";
+      "\x7f";
+      "\xc2\x80";
+      "\xdf\xbf";
+      "\xe0\xa0\x80";
+      "\xe0\xbf\xbf";
+      "\xe1\x80\x80";
+      "\xec\xbf\xbf";
+      "\xed\x80\x80";
+      "\xed\x9f\xbf";
+      "\xee\x80\x80";
+      "\xef\xbf\xbf";
+      "\xef\xbb\xbf";
+      "\xf0\x90\x80\x80";
+      "\xf0\x9f\x98\x80";
+      "\xf1\x80\x80\x80";
+      "\xf3\xbf\xbf\xbf";
+      "\xf4\x8f\xbf\xbf";
+      "\xc3\xa9";
+      "\xe2\x80\x93";
+      "\xe9\x93\x94";
+    ];
+  run "ENC-012 still fires on C2 80-9F (well-formed)" (fun tag ->
+      expect (fires "ENC-012" "\xc2\x80" && fires "ENC-012" "\xc2\x9f") tag);
+  (* Probes b13/b14/b18e: complete above-max shapes were READY; pdflatex fails
+     "Unicode character (U+110000)" / "Invalid UTF-8 byte F5" / "F7", rc 1
+     [M-local]. *)
+  run "ENC-001 fires on F4 90 80 80, F5 80 80 80, F7 BF BF BF" (fun tag ->
+      expect
+        (fires_with_count "ENC-001" "a \xf4\x90\x80\x80 b" 1
+        && fires_with_count "ENC-001" "a \xf5\x80\x80\x80 b" 1
+        && fires_with_count "ENC-001" "a \xf7\xbf\xbf\xbf b" 1)
+        tag);
+
+  (* 5. ENC-001 vs ENC-014: the offset-0 UTF-16 BOM belongs to ENC-014. *)
+  run "UTF-16 BOM: ENC-014 fires, ENC-001 does not" (fun tag ->
+      expect
+        (fires "ENC-014" "\xff\xfedata"
+        && does_not_fire "ENC-001" "\xff\xfedata")
+        tag);
+  run "FF FE not at offset 0: ENC-001 count 2, no ENC-014" (fun tag ->
+      expect
+        (fires_with_count "ENC-001" "x\xff\xfe" 2
+        && does_not_fire "ENC-014" "x\xff\xfe")
+        tag);
+
+  (* 6. ENC-003 and ENC-004 count only bytes inside ill-formed units. *)
+  run "ENC-003 counts both quotes after Latin-1 letters" (fun tag ->
+      (* the old scan skipped 2 bytes after each E9: count 0 *)
+      expect (fires_with_count "ENC-003" "caf\xe9 \x93ok\xe9 \x94" 2) tag);
+  (* 2026-11-28 (final fix round, review regression F6): only a stray
+     continuation is a lone legacy character; a byte inside a cut, overlong,
+     surrogate or above-max unit is not counted (as at baseline) *)
+  run "ENC-003 does not count a quote inside a truncated unit" (fun tag ->
+      expect (does_not_fire "ENC-003" "\xe9\x93o") tag);
+  run "ENC-003/004 silent on a CESU-8 surrogate pair, ENC-009 fires" (fun tag ->
+      let s =
+        "Emoji as CESU-8: \xed\xa0\xbd\xed\xb8\x80 and \xed\xa0\x93 here."
+      in
+      expect
+        (does_not_fire "ENC-003" s
+        && does_not_fire "ENC-004" s
+        && fires "ENC-009" s)
+        tag);
+  run "ENC-003 does not fire on well-formed U+94D4" (fun tag ->
+      expect (does_not_fire "ENC-003" "\xe9\x93\x94") tag);
+  let edits_of id src =
+    match find_result id src with
+    | Some { fix = Some es; _ } ->
+        List.map
+          (fun (e : Cst_edit.t) ->
+            (e.start_offset, e.end_offset, e.replacement))
+          es
+    | _ -> []
+  in
+  run "ENC-004 stray dash after a Latin-1 letter: one edit" (fun tag ->
+      (* probe l16 shape: the old scan swallowed the 96 *)
+      expect
+        (fires_with_count "ENC-004" "caf\xe9 \x96 b" 1
+        && edits_of "ENC-004" "caf\xe9 \x96 b" = [ (5, 6, "\xe2\x80\x93") ])
+        tag);
+  run "ENC-004 byte inside a truncated unit: not counted" (fun tag ->
+      (* O6 as narrowed by the check, and the final fix round: only a stray byte
+         is re-read as cp1252 *)
+      expect (does_not_fire "ENC-004" "\xe9\x96 b") tag);
+  run "ENC-004 truncated UTF-8 en dash: not counted, no euro edit" (fun tag ->
+      (* probe f01: a \xe2\x80 x is a cut en dash, not a cp1252 euro sign *)
+      expect (does_not_fire "ENC-004" "a \xe2\x80 x") tag);
+  run "ENC-004 byte inside an overlong unit: not counted" (fun tag ->
+      expect (does_not_fire "ENC-004" "\xc1\x80") tag);
+  run "ENC-004 bytes of an above-max unit: not counted (s_f5)" (fun tag ->
+      expect (does_not_fire "ENC-004" "a \xf5\x80\x80\x80 b") tag);
+  run "ENC-004 does not fire on well-formed C3 96" (fun tag ->
+      expect (does_not_fire "ENC-004" "\xc3\x96") tag);
+
+  (* 7. ENC-006 candidates and ENC-009 on complete shapes only. *)
+  let cand_replacements src =
+    match find_result "ENC-006" src with
+    | Some r ->
+        List.concat_map
+          (fun (c : Validators.candidate_fix) ->
+            List.map (fun (e : Cst_edit.t) -> e.replacement) c.c_edits)
+          r.candidate_fixes
+    | None -> [ "<did not fire>" ]
+  in
+  run "ENC-006 candidate for E0 81 81 is A" (fun tag ->
+      expect (cand_replacements "x\xe0\x81\x81y" = [ "A" ]) tag);
+  run "ENC-006 candidate for F0 80 80 AF is /" (fun tag ->
+      expect (cand_replacements "x\xf0\x80\x80\xafy" = [ "/" ]) tag);
+  run "ENC-006 no candidate when the value is a surrogate" (fun tag ->
+      expect
+        (fires_with_count "ENC-006" "x\xf0\x8d\xa0\x80y" 1
+        && cand_replacements "x\xf0\x8d\xa0\x80y" = [])
+        tag);
+  run "E0 then space: ENC-005, not ENC-006" (fun tag ->
+      (* probe l17 (Latin-1 a-grave then a space): rc 1 [M-local] *)
+      expect
+        (does_not_fire "ENC-006" "voil\xe0 tout"
+        && fires "ENC-005" "voil\xe0 tout")
+        tag);
+  run "ED BB then space: ENC-005, not ENC-009" (fun tag ->
+      (* probe l18: rc 1 [M-local] *)
+      expect
+        (does_not_fire "ENC-009" "\xed\xbb x" && fires "ENC-005" "\xed\xbb x")
+        tag);
+  run "ENC-009 counts both halves of a CESU-8 pair" (fun tag ->
+      expect (fires_with_count "ENC-009" "a\xed\xa0\xbd\xed\xb8\x80b" 2) tag);
+
+  (* feff (R2): severities; all three keep firing on run_all. *)
+  run "SPC-012 and CHAR-021 are Info" (fun tag ->
+      let sev id =
+        match find_result id "text\xef\xbb\xbfmore" with
+        | Some r -> Some r.severity
+        | None -> None
+      in
+      expect
+        (sev "SPC-012" = Some Validators.Info
+        && sev "CHAR-021" = Some Validators.Info)
+        tag);
+  run "U+FEFF trio on run_all: Warning + Info + Info, count 2, fix" (fun tag ->
+      let src = "a\xef\xbb\xbfb\xef\xbb\xbfc" in
+      let got id =
+        match find_result id src with
+        | Some r -> Some (r.severity, r.count)
+        | None -> None
+      in
+      expect
+        (got "ENC-002" = Some (Validators.Warning, 2)
+        && got "SPC-012" = Some (Validators.Info, 2)
+        && got "CHAR-021" = Some (Validators.Info, 2)
+        && apply_fix "ENC-002" src = "abc")
+        tag);
+  run "U+FEFF trio on BOM + second FEFF: count 1 each" (fun tag ->
+      let src = "\xef\xbb\xbf\xef\xbb\xbfx" in
+      expect
+        (fires_with_count "ENC-002" src 1
+        && fires_with_count "SPC-012" src 1
+        && fires_with_count "CHAR-021" src 1
+        && apply_fix "ENC-002" src = "\xef\xbb\xbfx")
+        tag);
+  run "U+FEFF trio silent on a leading BOM only" (fun tag ->
+      let src = "\xef\xbb\xbfonly start" in
+      expect
+        (does_not_fire "ENC-002" src
+        && does_not_fire "SPC-012" src
+        && does_not_fire "CHAR-021" src)
+        tag)
+
 let () = finalise "enc-char-spc"

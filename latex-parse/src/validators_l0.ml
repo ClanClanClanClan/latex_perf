@@ -428,60 +428,79 @@ let r_enc_024 : rule =
   in
   { id = "ENC-024"; run; languages = [] }
 
-(* ENC-001: Non-UTF-8 byte sequence detected *)
+(* ── The UTF-8 well-formedness belt: ENC-001/005/006/009 ────────────────
+
+   ONE decoder ([Utf8_wf.decode]) and a PARTITION of its findings: every
+   ill-formed unit is reported by exactly one of the four rules (owner decision
+   O1 of the 2026-11-27 belt work), ENC-001 for bad leads and values above
+   U+10FFFF, ENC-005 for stray and truncated units, ENC-006 for overlong forms,
+   ENC-009 for surrogates. When the file starts with a UTF-16 BOM, the units at
+   offsets 0-1 belong to ENC-014 and are dropped here.
+
+   Before this, four hand-written scans disagreed about what a sequence is: a
+   stray byte, a truncation or a bad lead was reported by both ENC-001 and
+   ENC-005, none applied the narrowed second-byte ranges (E0 A0.., ED ..9F, F0
+   90.., F4 ..8F), and a complete F4 90 80 80 or F5-F7 shape passed all four — a
+   measured false READY (pdflatex: "Unicode character (U+110000)", "Invalid
+   UTF-8 byte F5"; probes b13, b14, b18e). *)
+
+(* One decode per document: the six rules below read the same source object in
+   one [run_all] pass. A 1-entry cache keyed by physical equality, as for the
+   range scanners in Validators_common; a different string misses and
+   recomputes, so correctness is unconditional. *)
+let _wf_cache : (string * Utf8_wf.finding list) option ref = ref None
+
+let enc_wf_decode (s : string) : Utf8_wf.finding list =
+  match !_wf_cache with
+  | Some (s', fs) when s' == s -> fs
+  | _ ->
+      let fs = Utf8_wf.decode s in
+      _wf_cache := Some (s, fs);
+      fs
+
+let enc_wf_findings (s : string) (classes : Utf8_wf.cls list) :
+    Utf8_wf.finding list =
+  let fs = enc_wf_decode s in
+  let fs =
+    if Utf8_wf.utf16_bom s then
+      List.filter (fun (f : Utf8_wf.finding) -> f.off >= 2) fs
+    else fs
+  in
+  List.filter (fun (f : Utf8_wf.finding) -> List.mem f.cls classes) fs
+
+(* ENC-001: a byte that never occurs in UTF-8 (F8-FF; C0, C1 or F5-F7 with an
+   incomplete shape) or a complete shape whose value is above U+10FFFF. *)
 let r_enc_001 : rule =
   let run s =
-    let n = String.length s in
-    let cnt = ref 0 in
-    let i = ref 0 in
-    while !i < n do
-      let b = Char.code s.[!i] in
-      if b <= 0x7F then incr i (* ASCII *)
-      else if b land 0xE0 = 0xC0 then
-        if
-          (* 2-byte: 110xxxxx 10xxxxxx *)
-          !i + 1 < n && Char.code s.[!i + 1] land 0xC0 = 0x80
-        then i := !i + 2
-        else (
-          incr cnt;
-          incr i)
-      else if b land 0xF0 = 0xE0 then
-        if
-          (* 3-byte: 1110xxxx 10xxxxxx 10xxxxxx *)
-          !i + 2 < n
-          && Char.code s.[!i + 1] land 0xC0 = 0x80
-          && Char.code s.[!i + 2] land 0xC0 = 0x80
-        then i := !i + 3
-        else (
-          incr cnt;
-          incr i)
-      else if b land 0xF8 = 0xF0 then
-        if
-          (* 4-byte: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx *)
-          !i + 3 < n
-          && Char.code s.[!i + 1] land 0xC0 = 0x80
-          && Char.code s.[!i + 2] land 0xC0 = 0x80
-          && Char.code s.[!i + 3] land 0xC0 = 0x80
-        then i := !i + 4
-        else (
-          incr cnt;
-          incr i)
-      else (
-        (* Invalid leading byte *)
-        incr cnt;
-        incr i)
-    done;
-    if !cnt > 0 then
+    let cnt =
+      List.length (enc_wf_findings s [ Utf8_wf.Bad_lead; Utf8_wf.Above_max ])
+    in
+    if cnt > 0 then
       Some
         (mk_result ~id:"ENC-001" ~severity:Error
-           ~message:"Non‑UTF‑8 byte sequence detected" ~count:!cnt)
+           ~message:
+             "Non‑UTF‑8 byte sequence detected: a byte that never occurs in \
+              UTF‑8, or a code point above U+10FFFF"
+           ~count:cnt)
     else None
   in
   { id = "ENC-001"; run; languages = [] }
 
-(* ENC-002: BOM U+FEFF present in middle of file. v26.3 §3 item E (deferred
-   batch): fix deletes each interior BOM occurrence (3 bytes EF BB BF) while
-   leaving any leading BOM in place. *)
+(* ENC-002: U+FEFF (EF BB BF) at any offset except 0. Warning, not
+   compile-blocking. Whether a U+FEFF breaks pdflatex depends on the construct
+   around it, not on the bytes: under utf8.def it is nothing in vertical and
+   math mode and \nobreak in horizontal mode. Measured compiling: running text,
+   math, the preamble, \label/\ref/\cite keys, %-comments, \verb bodies, the
+   verbatim environment, after \end{document}. Measured fatal (not exhaustive):
+   names (\documentclass, \usepackage, \input, \begin, \newcommand,
+   \newenvironment, graphics files), between a macro and its argument, alignment
+   rows, dimension and keyword scanning in horizontal mode, delimited parameter
+   text, listings and a \verb delimiter, \discretionary, \uppercase, TikZ
+   coordinates, a non-UTF-8 inputenc, a user \DeclareUnicodeCharacter{FEFF}. The
+   belt does not catch these classes for any other token either (probes:
+   design/feff, check/feff of the 2026-11-27 belt work). Owns the interior-BOM
+   fix: it deletes each interior occurrence (3 bytes EF BB BF) and leaves any
+   leading BOM in place (v26.3 §3 item E). *)
 let r_enc_002 : rule =
   let message = "Byte‑order mark U+FEFF present in middle of file" in
   let run s =
@@ -505,35 +524,39 @@ let r_enc_002 : rule =
           interior_offsets
       in
       if fix = [] then
-        Some (mk_result ~id:"ENC-002" ~severity:Error ~message ~count:interior)
+        Some
+          (mk_result ~id:"ENC-002" ~severity:Warning ~message ~count:interior)
       else
         Some
-          (mk_result_with_fix_exempt ~src:s ~id:"ENC-002" ~severity:Error
+          (mk_result_with_fix_exempt ~src:s ~id:"ENC-002" ~severity:Warning
              ~message ~count:interior ~fix)
     else None
   in
   { id = "ENC-002"; run; languages = [] }
 
-(* ENC-003: LATIN-1 smart quotes detected (bare high bytes 0x91-0x94) *)
+(* ENC-003: LATIN-1 smart quotes detected (bare high bytes 0x91-0x94).
+
+   A byte 0x91-0x94 is counted iff it is a lone legacy character: a
+   [Stray_continuation] unit of [Utf8_wf.decode] (a byte 80-BF where a lead is
+   expected). The old scan skipped 2-4 bytes after any byte >= C0 without
+   checking them, so a Latin-1 letter followed by a space swallowed the quote
+   after it ("caf\xe9 \x93ok": count 0). A continuation byte of a well-formed
+   sequence (U+94D4 = E9 93 94) is never counted, and since 2026-11-28 (final
+   fix round, review regression F6) neither is one of a complete overlong,
+   surrogate or above-max unit, or of a cut multi-byte unit: those are not
+   Latin-1 quotes, and their units belong to ENC-006, ENC-009, ENC-001 and
+   ENC-005 (the O1 partition). *)
 let r_enc_003 : rule =
   let run s =
-    let n = String.length s in
     let cnt = ref 0 in
-    let i = ref 0 in
-    while !i < n do
-      let b = Char.code s.[!i] in
-      if b = 0x91 || b = 0x92 || b = 0x93 || b = 0x94 then (
-        (* These bare bytes are LATIN-1/Windows-1252 smart quotes *)
-        incr cnt;
-        incr i)
-      else if b >= 0xC0 && !i + 1 < n then
-        (* Skip valid UTF-8 multi-byte sequences *)
-        if b land 0xE0 = 0xC0 then i := !i + 2
-        else if b land 0xF0 = 0xE0 then i := !i + 3
-        else if b land 0xF8 = 0xF0 then i := !i + 4
-        else incr i
-      else incr i
-    done;
+    List.iter
+      (fun (f : Utf8_wf.finding) ->
+        if f.cls = Utf8_wf.Stray_continuation then
+          for j = f.off to f.off + f.len - 1 do
+            let b = Char.code s.[j] in
+            if b >= 0x91 && b <= 0x94 then incr cnt
+          done)
+      (enc_wf_decode s);
     if !cnt > 0 then
       Some
         (mk_result ~id:"ENC-003" ~severity:Warning
@@ -558,7 +581,19 @@ let r_enc_003 : rule =
    trivially checkable against the published table) and the UTF-8 bytes come
    from the stdlib [Buffer.add_utf_8_uchar]. The five CP-1252-undefined
    positions (0x81, 0x8D, 0x8F, 0x90, 0x9D) get no fix; they are still counted
-   (count semantic unchanged → 0 lint diffs) and left for manual review. *)
+   (count semantic unchanged → 0 lint diffs) and left for manual review.
+
+   2026-11-27 (belt work, owner decision O6 as narrowed by the check) and
+   2026-11-28 (final fix round, review regression F6): a byte 0x80-0x9F is
+   COUNTED, and gets the cp1252 EDIT, iff it is itself a stray continuation (a
+   length-1 [Stray_continuation] unit of [Utf8_wf.decode]); the old scan skipped
+   2-4 unchecked bytes after any lead, so "caf\xe9 \x96 b" lost its dash. A byte
+   inside a truncated, overlong, surrogate, above-max or bad-lead unit is not
+   counted: "a \xe2\x80 x" is more likely a cut UTF-8 en dash than a cp1252 euro
+   sign, a CESU-8 surrogate pair is no cp1252 text, and those units belong to
+   ENC-005, ENC-006, ENC-009 and ENC-001 (the O1 partition). After the fix each
+   edited byte sits inside a well-formed E2 xx xx (or C5/C6/CB xx) unit, so the
+   rule converges. *)
 let r_enc_004 : rule =
   (* index = byte - 0x80; -1 = undefined in Windows-1252 *)
   let cp1252_c1 =
@@ -603,29 +638,23 @@ let r_enc_004 : rule =
     Buffer.contents buf
   in
   let run s =
-    let n = String.length s in
     let cnt = ref 0 in
     let edits = ref [] in
-    let i = ref 0 in
-    while !i < n do
-      let b = Char.code s.[!i] in
-      if b >= 0x80 && b <= 0x9F then (
-        (* Bare C1 range bytes that are Windows-1252 characters *)
-        incr cnt;
-        let cp = cp1252_c1.(b - 0x80) in
-        if cp >= 0 then
-          edits :=
-            Cst_edit.replace ~start_offset:!i ~end_offset:(!i + 1)
-              (utf8_of_cp cp)
-            :: !edits;
-        incr i)
-      else if b >= 0xC0 && !i + 1 < n then
-        if b land 0xE0 = 0xC0 then i := !i + 2
-        else if b land 0xF0 = 0xE0 then i := !i + 3
-        else if b land 0xF8 = 0xF0 then i := !i + 4
-        else incr i
-      else incr i
-    done;
+    List.iter
+      (fun (f : Utf8_wf.finding) ->
+        if f.cls = Utf8_wf.Stray_continuation then
+          for j = f.off to f.off + f.len - 1 do
+            let b = Char.code s.[j] in
+            if b >= 0x80 && b <= 0x9F then (
+              incr cnt;
+              let cp = cp1252_c1.(b - 0x80) in
+              if cp >= 0 then
+                edits :=
+                  Cst_edit.replace ~start_offset:j ~end_offset:(j + 1)
+                    (utf8_of_cp cp)
+                  :: !edits)
+          done)
+      (enc_wf_decode s);
     if !cnt > 0 then
       let fix = List.rev !edits in
       let message = "Windows‑1252 characters (– — …) outside UTF‑8" in
@@ -753,27 +782,18 @@ let r_enc_008 : rule =
   in
   { id = "ENC-008"; run; languages = [] }
 
-(* ENC-009: Unpaired surrogate code unit U+D800-DFFF in UTF-8 *)
+(* ENC-009: a UTF-8-encoded surrogate code point U+D800-DFFF (a complete ED
+   A0..BF 80..BF unit). Every such encoding is ill-formed in UTF-8, paired or
+   not (a CESU-8 pair is two findings), so the old "Unpaired" wording was false.
+   The old scan also never checked the third byte ("\xed\xbb x" is a truncated
+   unit: ENC-005). *)
 let r_enc_009 : rule =
   let run s =
-    let n = String.length s in
-    let cnt = ref 0 in
-    let i = ref 0 in
-    while !i < n - 2 do
-      let b0 = Char.code s.[!i] in
-      if b0 = 0xED then
-        let b1 = Char.code s.[!i + 1] in
-        if b1 >= 0xA0 && b1 <= 0xBF then (
-          (* ED A0 80 — ED BF BF = U+D800-DFFF *)
-          incr cnt;
-          i := !i + 3)
-        else i := !i + 1
-      else incr i
-    done;
-    if !cnt > 0 then
+    let cnt = List.length (enc_wf_findings s [ Utf8_wf.Surrogate ]) in
+    if cnt > 0 then
       Some
         (mk_result ~id:"ENC-009" ~severity:Error
-           ~message:"Unpaired surrogate code unit" ~count:!cnt)
+           ~message:"UTF‑8‑encoded surrogate code point U+D800–DFFF" ~count:cnt)
     else None
   in
   { id = "ENC-009"; run; languages = [] }
@@ -983,64 +1003,29 @@ let r_enc_016 : rule =
   in
   { id = "ENC-016"; run; languages = [] }
 
-(* ENC-005: Invalid UTF-8 continuation byte *)
+(* ENC-005: an ill-formed unit that is a stray continuation byte (80-BF where a
+   lead is expected) or a lead C2-F4 whose shape is cut short by a
+   non-continuation byte or by the end of input. Bytes that never occur in UTF-8
+   are ENC-001's: before the partition both rules reported every stray byte,
+   truncation and bad lead. *)
 let r_enc_005 : rule =
   let run s =
-    let n = String.length s in
-    let cnt = ref 0 in
-    let i = ref 0 in
-    while !i < n do
-      let b0 = Char.code s.[!i] in
-      if b0 < 0x80 then incr i
-      else if b0 < 0xC0 then (
-        (* Unexpected continuation byte *)
-        incr cnt;
-        incr i)
-      else if b0 < 0xE0 then
-        if (* 2-byte: need 1 continuation *)
-           !i + 1 < n then (
-          let b1 = Char.code s.[!i + 1] in
-          if b1 < 0x80 || b1 > 0xBF then incr cnt;
-          i := !i + 2)
-        else (
-          incr cnt;
-          incr i)
-      else if b0 < 0xF0 then
-        if (* 3-byte: need 2 continuations *)
-           !i + 2 < n then (
-          let b1 = Char.code s.[!i + 1] in
-          let b2 = Char.code s.[!i + 2] in
-          if b1 < 0x80 || b1 > 0xBF || b2 < 0x80 || b2 > 0xBF then incr cnt;
-          i := !i + 3)
-        else (
-          incr cnt;
-          incr i)
-      else if b0 < 0xF8 then
-        if (* 4-byte: need 3 continuations *)
-           !i + 3 < n then (
-          let b1 = Char.code s.[!i + 1] in
-          let b2 = Char.code s.[!i + 2] in
-          let b3 = Char.code s.[!i + 3] in
-          if
-            b1 < 0x80
-            || b1 > 0xBF
-            || b2 < 0x80
-            || b2 > 0xBF
-            || b3 < 0x80
-            || b3 > 0xBF
-          then incr cnt;
-          i := !i + 4)
-        else (
-          incr cnt;
-          incr i)
-      else (
-        incr cnt;
-        incr i)
-    done;
-    if !cnt > 0 then
+    let cnt =
+      List.length
+        (enc_wf_findings s
+           [
+             Utf8_wf.Stray_continuation;
+             Utf8_wf.Truncated;
+             Utf8_wf.Truncated_eof;
+           ])
+    in
+    if cnt > 0 then
       Some
         (mk_result ~id:"ENC-005" ~severity:Error
-           ~message:"Invalid UTF‑8 continuation byte" ~count:!cnt)
+           ~message:
+             "Invalid UTF‑8 continuation byte: a continuation byte with no \
+              lead byte, or a lead byte missing its continuation bytes"
+           ~count:cnt)
     else None
   in
   { id = "ENC-005"; run; languages = [] }
@@ -1054,7 +1039,12 @@ let r_enc_005 : rule =
    NUL, C0 A0 -> U+0020 space) - inserting such bytes silently would be unsafe,
    and the author's true intent (delete? keep? which glyph?) is unknowable. So
    we SURFACE a re-encode suggestion for review rather than auto-applying it.
-   The diagnostic count is byte-identical to before. *)
+
+   2026-11-27 (belt work): the count is the number of [Utf8_wf.Overlong] units,
+   i.e. complete shapes only. The old scan counted E0 followed by ANY byte below
+   A0 and F0 followed by any byte below 90, continuation or not, and C0/C1 with
+   nothing after them, so a Latin-1 "\xe0 " (a-grave, then a space) was reported
+   as overlong; it is a truncated unit (ENC-005). *)
 let r_enc_006 : rule =
   let utf8_encode cp =
     let b = Buffer.create 4 in
@@ -1068,68 +1058,39 @@ let r_enc_006 : rule =
       Buffer.add_char b (Char.chr (0x80 lor (cp land 0x3F))));
     Buffer.contents b
   in
-  let is_cont c = c >= 0x80 && c <= 0xBF in
   let label = "Re-encode overlong UTF-8 sequence in minimal form" in
   let run s =
-    let n = String.length s in
-    let cnt = ref 0 in
-    let cands = ref [] in
-    let i = ref 0 in
-    let add a b cp =
-      cands :=
-        {
-          c_edits =
-            [ Cst_edit.replace ~start_offset:a ~end_offset:b (utf8_encode cp) ];
-          c_label = label;
-        }
-        :: !cands
+    let fs = enc_wf_findings s [ Utf8_wf.Overlong ] in
+    let cnt = List.length fs in
+    (* An overlong value is always below 0x10000, so [utf8_encode] suffices. No
+       candidate when the value is a surrogate (F0 8D A0 80 .. F0 8D BF BF): its
+       minimal form ED A0 80 .. is itself ill-formed (ENC-009). *)
+    let cands =
+      List.filter_map
+        (fun (f : Utf8_wf.finding) ->
+          let v = Utf8_wf.value s f in
+          if v >= 0xD800 && v <= 0xDFFF then None
+          else
+            Some
+              {
+                c_edits =
+                  [
+                    Cst_edit.replace ~start_offset:f.off
+                      ~end_offset:(f.off + f.len) (utf8_encode v);
+                  ];
+                c_label = label;
+              })
+        fs
     in
-    while !i < n do
-      let b0 = Char.code s.[!i] in
-      if b0 < 0x80 then incr i
-      else if b0 < 0xC0 then incr i (* continuation byte, skip *)
-      else if b0 < 0xE0 then (
-        (* 2-byte: overlong if b0 = C0 or C1 (encodes U+0000-007F) *)
-        if b0 = 0xC0 || b0 = 0xC1 then (
-          incr cnt;
-          if !i + 1 < n && is_cont (Char.code s.[!i + 1]) then
-            let b1 = Char.code s.[!i + 1] in
-            add !i (!i + 2) (((b0 land 0x1F) lsl 6) lor (b1 land 0x3F)));
-        i := !i + 2)
-      else if b0 < 0xF0 then (
-        (* 3-byte: overlong if b0=E0 and b1 < A0 *)
-        (if !i + 2 < n then
-           let b1 = Char.code s.[!i + 1] in
-           if b0 = 0xE0 && b1 < 0xA0 then (
-             incr cnt;
-             let b2 = Char.code s.[!i + 2] in
-             if is_cont b1 && is_cont b2 then
-               add !i (!i + 3) (((b1 land 0x3F) lsl 6) lor (b2 land 0x3F))));
-        i := !i + 3)
-      else if b0 < 0xF8 then (
-        (* 4-byte: overlong if b0=F0 and b1 < 90 *)
-        (if !i + 3 < n then
-           let b1 = Char.code s.[!i + 1] in
-           if b0 = 0xF0 && b1 < 0x90 then (
-             incr cnt;
-             let b2 = Char.code s.[!i + 2] and b3 = Char.code s.[!i + 3] in
-             if is_cont b1 && is_cont b2 && is_cont b3 then
-               add !i (!i + 4)
-                 (((b1 land 0x3F) lsl 12)
-                 lor ((b2 land 0x3F) lsl 6)
-                 lor (b3 land 0x3F))));
-        i := !i + 4)
-      else incr i
-    done;
-    if !cnt > 0 then
-      let candidates = candidates_drop_exempt s (List.rev !cands) in
+    if cnt > 0 then
+      let candidates = candidates_drop_exempt s cands in
       let res =
         if candidates = [] then
           mk_result ~id:"ENC-006" ~severity:Error
-            ~message:"Overlong UTF‑8 encoding sequence" ~count:!cnt
+            ~message:"Overlong UTF‑8 encoding sequence" ~count:cnt
         else
           mk_result_with_candidates ~id:"ENC-006" ~severity:Error
-            ~message:"Overlong UTF‑8 encoding sequence" ~count:!cnt ~candidates
+            ~message:"Overlong UTF‑8 encoding sequence" ~count:cnt ~candidates
       in
       Some res
     else None
@@ -1295,6 +1256,12 @@ let rules_enc : rule list =
     r_enc_023;
     r_enc_024;
   ]
+
+(* The rules the compile contract runs DIRECTLY on a view it builds itself (an
+   \input child, the ^^-converted view): every Error ENC rule except ENC-002,
+   none of which reads shared context, so no re-parse is needed. *)
+let rules_enc_utf8 : rule list =
+  [ r_enc_001; r_enc_005; r_enc_006; r_enc_009; r_enc_012; r_enc_014 ]
 
 (* ── CHAR rules: control character detection ───────────────────────── *)
 
@@ -1509,7 +1476,15 @@ let r_char_014 : rule =
   in
   { id = "CHAR-014"; run; languages = [] }
 
-(* CHAR-021: Zero-width no-break space U+FEFF inside paragraph (BOM) *)
+(* CHAR-021: Zero-width no-break space U+FEFF (BOM) at any offset except 0.
+
+   Info since 2026-11-27 (belt work, design feff, reconciliation R2): this is
+   ENC-002's predicate and count exactly (and SPC-012's), so it duplicates
+   ENC-002, which owns the diagnostic at Warning and the fix. It keeps firing on
+   every path; no conflicts_with edge suppresses it (an edge would let a policy
+   that disables the winner silently hide all three). The message's "inside
+   paragraph" is not computed: it fires in comments, the preamble and after
+   \end{document}. The message is kept because unicode_golden pins it. *)
 let r_char_021 : rule =
   let run s =
     (* Count U+FEFF occurrences, skip the one at file start (legitimate BOM) *)
@@ -1519,7 +1494,7 @@ let r_char_021 : rule =
     let cnt = if starts_with_bom then total - 1 else total in
     if cnt > 0 then
       Some
-        (mk_result ~id:"CHAR-021" ~severity:Error
+        (mk_result ~id:"CHAR-021" ~severity:Info
            ~message:"Zero‑width no‑break space U+FEFF inside paragraph"
            ~count:cnt)
     else None
@@ -2202,7 +2177,12 @@ let r_spc_006 : rule =
    separate diagnostics — this preserves the v26.3.0 contract (the two rules
    document different aspects of the same source issue: ENC for encoding
    hygiene, SPC for paragraph structure) and the existing
-   test_validators_enc_char_spc.ml assertions (lines 324, 330, 437). *)
+   test_validators_enc_char_spc.ml assertions (lines 324, 330, 437).
+
+   2026-11-27 (belt work, design feff, reconciliation R2): severities are now
+   ENC-002 Warning (it left the compile belt: U+FEFF is not a compile predicate)
+   and SPC-012 Info, like CHAR-021, which counts the same bytes. All three still
+   fire as separate diagnostics. *)
 let r_spc_012 : rule =
   let message = "BOM not at file start" in
   let run s =
@@ -2211,7 +2191,7 @@ let r_spc_012 : rule =
     let at_start = String.length s >= 3 && String.sub s 0 3 = bom in
     let interior = if at_start then total - 1 else total in
     if interior > 0 then
-      Some (mk_result ~id:"SPC-012" ~severity:Error ~message ~count:interior)
+      Some (mk_result ~id:"SPC-012" ~severity:Info ~message ~count:interior)
     else None
   in
   { id = "SPC-012"; run; languages = [] }

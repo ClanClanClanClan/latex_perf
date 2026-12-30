@@ -1,0 +1,9 @@
+; Code for checking a document while it is being edited. This folder is new
+; work: nothing that the command line's answer depends on lives here. Its first
+; content is a test that shows where the existing per-paragraph re-check gives a
+; different answer from the whole-document check.
+
+(test
+ (name test_recheck_known_faults)
+ (modules test_recheck_known_faults)
+ (libraries latex_parse_lib unix))

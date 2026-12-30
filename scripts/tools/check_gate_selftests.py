@@ -3126,6 +3126,26 @@ REGISTRY = [
                      new='Some { id = "ENC-004"; severity = Warning; message = message; count = !cnt }'),
         ]),
     GateTest(
+        "check_recheck_callers",
+        [PY, f"{TOOLS}/check_recheck_callers.py", "--repo", "."],
+        "pure",
+        [
+            Mutation("the command-line program calls the per-paragraph re-check",
+                     "latex-parse/src/validators_cli.ml",
+                     r"FAIL: latex-parse/src/validators_cli\.ml:\d+: uses "
+                     r"`run_all_incremental`, the per-paragraph re-check, "
+                     r"outside a test",
+                     old="let parse_layer = function\n",
+                     new="let _recheck = Latex_parse_lib.Validators.run_all_incremental\n\n"
+                         "let parse_layer = function\n"),
+            Mutation("a guarded name is renamed, so the check would see nothing",
+                     "latex-parse/src/validators.mli",
+                     r"FAIL: `run_all_scheduled` is not declared in "
+                     r"latex-parse/src/validators\.mli any more",
+                     old="val run_all_scheduled :\n",
+                     new="val run_all_scheduled_v2 :\n"),
+        ]),
+    GateTest(
         "check_code_quality", [PY, f"{TOOLS}/check_code_quality.py"],
         "pure",
         [

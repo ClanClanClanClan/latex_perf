@@ -66,3 +66,17 @@
  (name simd_vs_scalar_bench)
  (modules simd_vs_scalar_bench)
  (libraries unix latex_parse_lib))
+
+; Made-up LaTeX of a chosen size, the same bytes for the same seed.
+
+(executable
+ (name gen_book)
+ (modules gen_book))
+
+; What one whole check costs after one edit: counts, and times for a machine
+; of the automatic checks.
+
+(executable
+ (name recheck_cost)
+ (modules recheck_cost)
+ (libraries unix yojson latex_parse_lib))

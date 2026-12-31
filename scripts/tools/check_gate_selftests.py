@@ -3126,6 +3126,59 @@ REGISTRY = [
                      new='Some { id = "ENC-004"; severity = Warning; message = message; count = !cnt }'),
         ]),
     GateTest(
+        "check_recheck_callers",
+        [PY, f"{TOOLS}/check_recheck_callers.py", "--repo", "."],
+        "pure",
+        [
+            Mutation("the command-line program calls the per-paragraph re-check",
+                     "latex-parse/src/validators_cli.ml",
+                     r"FAIL: latex-parse/src/validators_cli\.ml:\d+: uses "
+                     r"`run_all_incremental`, the per-paragraph re-check, "
+                     r"outside a test",
+                     old="let parse_layer = function\n",
+                     new="let _recheck = Latex_parse_lib.Validators.run_all_incremental\n\n"
+                         "let parse_layer = function\n"),
+            Mutation("a guarded name is renamed, so the check would see nothing",
+                     "latex-parse/src/validators.mli",
+                     r"FAIL: `run_all_scheduled` is not declared in "
+                     r"latex-parse/src/validators\.mli any more",
+                     old="val run_all_scheduled :\n",
+                     new="val run_all_scheduled_v2 :\n"),
+            Mutation("a rules file calls it after the character '\"', where a "
+                     "reader that takes every double quote for the start of a "
+                     "string reads code as text",
+                     "latex-parse/src/validators_l2.ml",
+                     r"FAIL: latex-parse/src/validators_l2\.ml:\d+: uses "
+                     r"`run_all_incremental`, the per-paragraph re-check, "
+                     r"outside a test",
+                     old="let r_bib_011 : rule =\n",
+                     new="let _recheck = Validators.run_all_incremental\n\n"
+                         "let r_bib_011 : rule =\n"),
+            Mutation("the defining file hands it on under another name",
+                     "latex-parse/src/validators.ml",
+                     r"FAIL: `run_all_incremental` is written 2 times in the "
+                     r"code of latex-parse/src/validators\.ml",
+                     old="let run_all_scheduled ?(edit_pos = 0) "
+                         "?(prev_src : string option) (src : string)\n",
+                     new="let recheck_quickly = run_all_incremental\n\n"
+                         "let run_all_scheduled ?(edit_pos = 0) "
+                         "?(prev_src : string option) (src : string)\n"),
+            Mutation("a program outside latex-parse/ calls it",
+                     "core/l1_expander/expander_smoke.ml",
+                     r"FAIL: core/l1_expander/expander_smoke\.ml:\d+: uses "
+                     r"`run_all_incremental`, the per-paragraph re-check, "
+                     r"outside a test",
+                     old="open L1_expander\n",
+                     new="open L1_expander\n\n"
+                         "let _recheck = Latex_parse.Validators.run_all_incremental\n"),
+            Mutation("a file ends inside a comment, so the rest of it is not read",
+                     "core/l1_expander/expander_smoke.ml",
+                     r"FAIL: core/l1_expander/expander_smoke\.ml: ends inside "
+                     r"a comment or a string",
+                     old="open L1_expander\n",
+                     new="open L1_expander\n\n(* a comment that is never closed\n"),
+        ]),
+    GateTest(
         "check_code_quality", [PY, f"{TOOLS}/check_code_quality.py"],
         "pure",
         [

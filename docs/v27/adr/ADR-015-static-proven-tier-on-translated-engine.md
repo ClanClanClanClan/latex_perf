@@ -389,9 +389,15 @@ committed). The abstract-interpreter scoping they refer to is OPEN-129; its repo
   accept tiny coverage".
   - The three tests are AI-0a, AI-0b and AI-0c. **Their PASS and KILL lines are the report's, not
     the owner's:** they are in `b3828c3b:docs/v27/spike/AI-scoping.md` §8.2 (summarised in
-    OPEN-129), committed by the scoping agent at 20:26:36Z, 48 s after the owner's answer, and
-    were never shown to the owner or approved by him. The owner approved that each test has a
-    kill line fixed in advance, not these lines. None of the tests had started by 2026-11-03.
+    OPEN-129), committed by the scoping agent at 20:26:36Z, 48 s after the owner's answer. On
+    that day the owner approved that each test has a kill line fixed in advance, not these
+    lines. None of the tests had started by 2026-11-03.
+    **Corrected 2026-12-31.** This entry used to say that the lines were never shown to the
+    owner. That was wrong. The lines were shown to the owner in a summary table on 6 October
+    2026 (21:35 UTC) and were not put to them for approval then. Three parts were not in that
+    summary: the second half of the first test's pass line, the third test's stop line, and
+    "any stop ends the track". The owner approved the lines on 7 November 2026; the record of
+    that ruling is not on this page yet.
   - *Not decided by E16:* whether a cost discriminator (AI-0d) is added, and what route follows
     a KILL beyond E19's rule. See § "Open, not decided".
 - **E17. Engine-in-the-loop is not a product.** The owner, 21:04:44Z, on the option "Re-scope

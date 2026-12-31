@@ -251,6 +251,12 @@ jobs:
           python3 scripts/tools/check_fix_producer_ledger.py --repo .
           python3 scripts/tools/check_result_helpers.py --repo .
 
+      - name: Only tests may call the per-paragraph re-check
+        # Its answer differs from the whole-document check on nine recorded
+        # documents (latex-parse/live/test_recheck_known_faults.ml). No program
+        # an author uses may call it until it is repaired.
+        run: python3 scripts/tools/check_recheck_callers.py --repo .
+
       - name: Apply-fixes real-paper differential — the fixer must not break
               more real papers than the pinned baseline (OPEN-071)
         # The BLOCKING roundtrip gate asserts the right invariant over 78

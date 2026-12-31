@@ -1,0 +1,103 @@
+name: Time of one whole check after one edit (measurement only)
+
+# This file lives only on the branch ci/v27165-recheck-cost and is never merged.
+# It builds the generator of made-up LaTeX and the program that measures what
+# one check costs after one edit, and runs them on a GitHub machine, because a
+# time taken on a laptop is not fit for the record. It opens no pull request and
+# publishes nothing. The results are printed in the log of the run and uploaded
+# as files.
+
+on:
+  push:
+    branches: [ci/v27165-recheck-cost]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recheck-cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-ocaml-env
+
+      - name: Build the command-line checker, the generator and the measuring program
+        run: |
+          opam exec -- dune build latex-parse/src/validators_cli.exe latex-parse/bench/gen_book.exe latex-parse/bench/recheck_cost.exe
+
+      - name: Write the made-up files
+        run: |
+          mkdir -p rc/book
+          for kb in 4 50 100 300 1000; do
+            ./_build/default/latex-parse/bench/gen_book.exe 20261230 $((kb * 1000)) rc/made_up_${kb}kb.tex
+          done
+          ./_build/default/latex-parse/bench/gen_book.exe --split 60 20261230 1000000 rc/book
+          # The 300 KB input of the project's existing speed checks, made the
+          # way scripts/bench_wedge.sh makes it (cut, then closed with
+          # \end{document}), to compare the made-up 300 KB file with it.
+          head -c 300000 corpora/perf/perf_smoke_big.tex | sed '$d' > rc/existing_300kb.tex
+          printf '\n\\end{document}\n' >> rc/existing_300kb.tex
+          test "$(wc -c < rc/existing_300kb.tex)" -gt 290000
+          # Sizes and fingerprints of the made-up files, to compare with the
+          # files the same generator wrote on a laptop.
+          wc -c rc/made_up_*.tex rc/existing_300kb.tex rc/book/main.tex
+          sha256sum rc/made_up_*.tex
+          cat rc/book/*.tex | sha256sum
+
+      - name: The machine, and its load before the run
+        run: |
+          lscpu | head -20
+          nproc
+          free -m
+          opam exec -- ocamlopt -version
+          uptime
+
+      - name: Measure on the made-up files and the made-up book
+        run: |
+          ./_build/default/latex-parse/bench/recheck_cost.exe \
+            --machine "GitHub ubuntu-latest, run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}" \
+            --reps 7 --out rc/recheck_cost.json \
+            --cli ./_build/default/latex-parse/src/validators_cli.exe \
+            --book rc/book \
+            rc/made_up_4kb.tex rc/made_up_50kb.tex rc/made_up_100kb.tex rc/made_up_300kb.tex rc/made_up_1000kb.tex
+
+      - name: Print the result for the made-up files
+        if: always()
+        run: |
+          uptime
+          if [ -f rc/recheck_cost.json ]; then cat rc/recheck_cost.json; else echo "no result file was written"; fi
+
+      - name: Measure on the existing 300 KB input
+        run: |
+          ./_build/default/latex-parse/bench/recheck_cost.exe \
+            --machine "GitHub ubuntu-latest, run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}" \
+            --reps 7 --out rc/recheck_cost_existing.json \
+            --cli ./_build/default/latex-parse/src/validators_cli.exe \
+            rc/existing_300kb.tex
+
+      - name: Print the result for the existing input
+        if: always()
+        run: |
+          uptime
+          if [ -f rc/recheck_cost_existing.json ]; then cat rc/recheck_cost_existing.json; else echo "no result file was written"; fi
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recheck-cost-${{ github.run_attempt }}
+          path: rc/recheck_cost*.json
+          if-no-files-found: warn
+
+      - name: Fail if the library and the command-line checker gave different answers
+        run: |
+          n=$(cat rc/recheck_cost*.json | grep -c '"answers_agree": false' || true)
+          echo "answers that differ: ${n}"
+          test "${n}" -eq 0

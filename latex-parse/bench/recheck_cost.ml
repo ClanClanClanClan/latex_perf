@@ -6,12 +6,23 @@
 
    "sequence": the library calls that [validators_cli --compile-check] makes
    between reading the file and printing its answer, in the same order, inside
-   this running program.
+   this running program. Three things the command line does there are left out.
+   It scans the document's files once more to write the line that says why an
+   answer is not proved ([Strict_boundary.scan]); that scan cannot change the
+   answer. It hands a neighbouring .aux file to the check when there is one;
+   this program never looks at it. It lists the labels that are defined twice,
+   to print them. One more difference: the edited text is in memory, and the
+   list of the project's files is read from the file on disk, which is not
+   edited. The made-up files include no other file, so for them this makes no
+   difference. In a file that includes others, an edit can change what is
+   included, and this program does not see it.
 
    "deciding": the rules that decide "will not compile", alone
    ([Validators.run_compile_blocking]).
 
-   "all_rules": every default rule ([Validators.run_all]).
+   "all_rules": the set-up the command line does, then every default rule
+   ([Validators.run_all]). "deciding" has no set-up, so the two are not like for
+   like.
 
    With [--cli PATH] it also starts the command-line program as a separate
    process, and checks that its answer equals the answer of "sequence".
@@ -19,9 +30,13 @@
    Two kinds of figure come out. Counts (bytes, rules, words of memory
    allocated) do not depend on how busy the machine is: the output gives the
    smallest and the largest count over the repetitions, so a reader can see
-   whether they are stable. Times do depend on it: a time is only fit for the
-   record when it comes from an idle machine of the automatic checks, never from
-   a laptop. The output names the machine so that a reader can tell.
+   whether they are stable. Counts of words do depend on the compiler, on the
+   versions of the libraries and on the name under which a file is given
+   (strings made from that name are counted), so counts are to be compared
+   within one run. Times depend on how busy the machine is: a time is only fit
+   for the record when it comes from an idle machine of the automatic checks,
+   never from a laptop. The output carries the name given after [--machine]; the
+   program does not check it.
 
    Every repetition gets its own copy of the text, made before the clock starts,
    and a line that differs per repetition. Several parts of the checker keep the
@@ -69,10 +84,13 @@ let index_from (s : string) (sub : string) (from : int) : int option =
 let is_lower c = c >= 'a' && c <= 'z'
 let is_letter c = is_lower c || (c >= 'A' && c <= 'Z')
 
-(* A place inside a word of running text, at or after [from]: the start of a
+(* A place between two lower-case letters, at or after [from]: the start of a
    later line that begins with a letter, is long, and is not a line of a
-   verbatim block of the made-up book; then some characters in, inside a
-   word. *)
+   verbatim block of the made-up book; then some characters in. Most often this
+   is inside a word of running text. It can also fall inside the name of a
+   command, a formula or a label, and then the typed letter breaks that name.
+   When no such line or no such pair is found, the place is the middle of the
+   text or the start of that line. *)
 let prose_place (s : string) (from : int) : int =
   let n = String.length s in
   let rec line_start i =
@@ -229,9 +247,14 @@ let answer_to_string = function
   | Not_ready -> "NOT-READY"
   | No_project -> "NO-PROJECT"
 
-(* The calls of [run_compile_check] in validators_cli.ml, without printing. *)
+(* The calls of [run_compile_check] in validators_cli.ml, without printing and
+   without the three things named at the top of this file. "Sorting" below is
+   the tool's own sorting of a document into inside or outside the part of LaTeX
+   it supports. It is not the document's [\documentclass]. When the tool cannot
+   open the project this program answers NO-PROJECT; what the command line
+   answers then has not been compared. *)
 let sequence ~path ~src : answer =
-  stage "class of the document" (fun () ->
+  stage "sorting the document" (fun () ->
       let tier, _ = L.Language_profile.classify_source src in
       L.Language_profile.Context.set tier);
   Fun.protect ~finally:cleanup (fun () ->
@@ -249,7 +272,7 @@ let sequence ~path ~src : answer =
                 L.Compile_contract.check_ready_to_compile ~fast:true ~source:src
                   proj profile)
           in
-          stage "class of the document, second reading" (fun () ->
+          stage "sorting the document, second time" (fun () ->
               ignore
                 (L.Language_profile.classify_source
                    (L.Compile_contract.classification_view ~source:src ())));
@@ -358,7 +381,12 @@ let measure_file ~reps ~cli ~tmp (path : string) : Yojson.Safe.t =
     let _, _, per_rule = L.Validators.run_all_with_timings src in
     List.length per_rule
   in
-  let deciding_rules = List.length L.Validators.compile_blocking_ids in
+  let deciding_rules =
+    List.length
+      (List.filter
+         (fun (r : L.Validators.rule) -> L.Validators.is_compile_blocking r.id)
+         (L.Validators.get_rules ()))
+  in
   let base_answer = sequence ~path ~src in
   let rep_base = ref 1000 in
   let one (e : edit) : Yojson.Safe.t =
@@ -434,7 +462,7 @@ let measure_file ~reps ~cli ~tmp (path : string) : Yojson.Safe.t =
     [
       ("file", `String (Filename.basename path));
       ("bytes", `Int n);
-      ("class", `String (L.Language_profile.tier_to_string tier));
+      ("sorted_as", `String (L.Language_profile.tier_to_string tier));
       ("answer_before_any_edit", `String (answer_to_string base_answer));
       ("deciding_rules", `Int deciding_rules);
       ("default_rules_run", `Int default_rules);
@@ -443,7 +471,7 @@ let measure_file ~reps ~cli ~tmp (path : string) : Yojson.Safe.t =
       ("edits", `List per_edit);
     ]
 
-(* A book in several files: how much of it does a check read? The 36 rules that
+(* A book in several files: how much of it does a check read? The rules that
    decide are given the text of the main file only (see
    [Compile_contract.check_ready_to_compile]); the files it includes are joined
    for a second group of checks, and that join is what is counted here. *)
@@ -538,9 +566,11 @@ let () =
       ([
          ( "what",
            `String
-             "Cost of one whole check after one edit. Counts are exact. Times \
-              are for the record only when the machine is an idle machine of \
-              the automatic checks." );
+             "Cost of one whole check after one edit. Counts do not depend on \
+              how busy the machine is. Counts of words depend on the compiler, \
+              on the versions of the libraries and on the name under which a \
+              file is given. Times are for the record only when the machine is \
+              an idle machine of the automatic checks." );
          ("machine", `String !machine);
          ("ocaml", `String Sys.ocaml_version);
          ("word_size_bits", `Int Sys.word_size);
@@ -555,5 +585,4 @@ let () =
   Printf.printf
     "[recheck-cost] %d file(s) measured, %d kind(s) of edit, %d repetition(s); \
      written to %s\n"
-    (List.length per_file) (List.length edits) !reps !out;
-  if List.length per_file = 0 && !book = None then exit 1
+    (List.length per_file) (List.length edits) !reps !out

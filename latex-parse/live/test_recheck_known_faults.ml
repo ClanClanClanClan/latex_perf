@@ -17,9 +17,9 @@
    in the same change. It also fails when no recorded difference is left: at
    that point it must become a plain equality test.
 
-   The per-paragraph functions keep their state in two global variables and
-   offer no way to reset them. Each document therefore runs in a fresh copy of
-   this program, started with [--case N]. *)
+   The per-paragraph functions keep their state in values that live as long as
+   the program, and offer no way to reset them. Each document therefore runs in
+   a fresh copy of this program, started with [--case N]. *)
 
 open Latex_parse_lib
 
@@ -99,8 +99,9 @@ let cases : case list =
     {
       name = "reader-errors";
       shows =
-        "the two rules that report the reader's errors never run, because \
-         nothing gives them the reader's result";
+        "the two rules that pass on the errors found while the text is read \
+         never report anything, because nothing gives them the result of that \
+         reading";
       fn = Incremental;
       steps = [ x64 ^ " \\begin{itemize} \\item a \\end{enumerate}" ];
       per_paragraph = [];
@@ -121,8 +122,8 @@ let cases : case list =
     {
       name = "short-paragraphs-glued";
       shows =
-        "short paragraphs are joined with nothing between them after each lost \
-         its last character";
+        "short paragraphs are joined with nothing between them after the first \
+         lost its last character";
       fn = Incremental;
       steps = [ "a{\n\n}b" ];
       per_paragraph = [ "DELIM-001"; "DELIM-002" ];

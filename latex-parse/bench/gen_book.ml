@@ -2,15 +2,19 @@
 
    The text is invented: words from a short list, formulas from single letters.
    Nothing in it comes from a real paper. For the same seed and size the program
-   writes the same bytes on every machine, because it uses its own small
-   random-number generator and not the standard library's.
+   writes the same bytes every time: it uses its own small random-number
+   generator and not the standard library's. That was compared on one machine
+   only. Several draws stand in one expression in places, and the language does
+   not fix the order in which they are made, so another compiler could give
+   other bytes.
 
    One file of about BYTES bytes: gen_book SEED BYTES OUT.tex
 
    A book in several files: gen_book --split CHAPTERS SEED BYTES OUTDIR
 
    The second form writes OUTDIR/main.tex, which only includes the chapters, and
-   one file per chapter. The files together hold about BYTES bytes. *)
+   one file per chapter. The files together hold about BYTES bytes. OUTDIR must
+   exist already. *)
 
 let state = ref 0L
 

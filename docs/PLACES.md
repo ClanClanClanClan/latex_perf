@@ -32,9 +32,13 @@ The option exists in these two runs only. It does not exist for the other
 options of the program, and the web service does not print places.
 
 The help text of the program does not name the option. This is on purpose. The
-help text is printed on every wrong command line, and a new line in it would
-have changed what the program prints without the option. This page is the
-description.
+help text is printed when the program cannot make sense of its command line,
+and a new line in it would have changed what the program prints without the
+option. This page is the description.
+
+One wrong command line does not print the help text. `validators_cli --places`
+with no file is read as a file named `--places`, and the program reports that
+it cannot read that file.
 
 ## What is printed
 
@@ -174,10 +178,12 @@ full.
   empty line.** The rule reports a line that holds only white space, and it
   counts the carriage return as white space. So its place is that one byte.
 - **TYPO-002 leans on TYPO-003.** TYPO-002 reports two hyphens. In three
-  hyphens it counts two pairs and has one correction for them. This is never
-  printed: TYPO-003 reports the three hyphens, and the program then drops the
-  finding of TYPO-002, because the two rules are declared rivals. One text of
-  the input file fails TYPO-002 on the day that stops.
+  hyphens it counts two pairs and has one correction for them. With `--places`
+  this is never printed: TYPO-003 reports the three hyphens, and the program
+  then drops the finding of TYPO-002, because the two rules are declared
+  rivals. One text of the input file fails TYPO-002 on the day that stops.
+  A run with `--layer l0` does not drop rival findings. It prints that count
+  of two, as it did before this option existed, and it prints no places.
 - **The checks were made on short hand-made texts**, not on real papers.
 - **The list rests on tests, not on a proof.** A rule is on it because it held
   on every text that was tried. Whenever a text was found on which a rule

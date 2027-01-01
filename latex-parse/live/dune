@@ -7,3 +7,59 @@
  (name test_recheck_known_faults)
  (modules test_recheck_known_faults)
  (libraries latex_parse_lib unix))
+
+; Two small modules for a finding's place in the text. Text_position turns a
+; byte offset into a line and a column, in the units different readers count.
+; Reader_first_error gives the first error of the checker's reader as data.
+; The library is private to this folder: the command line does not link it.
+
+(library
+ (name latex_parse_live)
+ (modules text_position reader_first_error)
+ (libraries latex_parse_lib))
+
+(test
+ (name test_text_position)
+ (modules test_text_position)
+ (libraries latex_parse_live latex_parse_lib))
+
+(test
+ (name test_reader_first_error)
+ (modules test_reader_first_error)
+ (deps ../../specs/rules/rule_contracts.json)
+ (libraries latex_parse_live latex_parse_lib))
+
+; The counting program for the places of findings. It starts the built
+; command-line program on every text of places_inputs.txt and checks the lines
+; that --places adds. Its head explains what it checks.
+;
+; It starts the program about sixty-five thousand times, which takes minutes. So
+; it is not one of the tests that "dune runtest" runs. It has its own name:
+;   dune build @latex-parse/live/places-census
+; What "dune runtest" does run is its quick mode, which starts no program: the
+; list of rules in the library and the list in places_expected.txt must be the
+; same list.
+
+(executable
+ (name places_census)
+ (modules places_census)
+ (libraries latex_parse_live latex_parse_lib unix))
+
+(rule
+ (alias places-census)
+ (deps
+  ../src/validators_cli.exe
+  places_inputs.txt
+  places_expected.txt
+  ../../specs/rules/rule_contracts.json)
+ (action
+  (run %{exe:places_census.exe})))
+
+(rule
+ (alias runtest)
+ (deps places_expected.txt ../../specs/rules/rule_contracts.json)
+ (action
+  (setenv
+   PLACES_CENSUS_MODE
+   lists
+   (run %{exe:places_census.exe}))))

@@ -24,6 +24,15 @@ type result = {
   candidate_fixes : candidate_fix list;
       (** Bucket-C CANDIDATE fixes. Defaults to [[]] for every rule; opt in with
           [mk_result_with_candidates]. Ignored by [--apply-fixes]. *)
+  places : (int * int) list;
+      (** Where the finding is. Byte ranges [(start, stop)] in the string the
+          rule was given: [start] included, [stop] excluded, [start < stop]. The
+          empty list means that no place is known; it is the default and never
+          means "no problem". Only the constructors fill it, and only for the
+          rules that [Validators_common.places_shown] names. There can be fewer
+          places than [count]. The order is the constructor's; a printer sorts.
+          A rule run on one paragraph counts from the start of that paragraph,
+          as its corrections do. *)
 }
 
 val mk_result :

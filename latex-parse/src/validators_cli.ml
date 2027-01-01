@@ -131,6 +131,37 @@ let print_result (r : Latex_parse_lib.Validators.result) =
     (Latex_parse_lib.Validators.severity_to_string r.severity)
     r.count tag r.message
 
+(* ── Places (--places) ────────────────────────────────────────────── *)
+
+(* Byte offset of the first byte of each line. A line ends at '\n'. *)
+let line_starts (src : string) : int array =
+  let acc = ref [ 0 ] in
+  String.iteri (fun i c -> if c = '\n' then acc := (i + 1) :: !acc) src;
+  Array.of_list (List.rev !acc)
+
+(* Line and column of a byte offset, both from 1; the column counts bytes. *)
+let line_col (starts : int array) (off : int) : int * int =
+  let lo = ref 0 and hi = ref (Array.length starts) in
+  while !hi - !lo > 1 do
+    let mid = (!lo + !hi) / 2 in
+    if starts.(mid) <= off then lo := mid else hi := mid
+  done;
+  (!lo + 1, off - starts.(!lo) + 1)
+
+(* One line per place, after the line of its finding: the byte range, start
+   included and stop excluded, then file, line and column of the start. Places
+   are printed in rising order, equal ones once. A place that does not lie
+   inside the text is printed with line 0 and column 0, never hidden. *)
+let print_places ~path ~src ~starts (places : (int * int) list) =
+  let n = String.length src in
+  List.iter
+    (fun (a, b) ->
+      let line, col =
+        if 0 <= a && a <= b && b <= n then line_col starts a else (0, 0)
+      in
+      printf "  AT\t%d\t%d\t%s:%d:%d\n" a b path line col)
+    (List.sort_uniq compare places)
+
 (* ── Apply-fixes flow (v26.2.1 PR #4) ─────────────────────────────── *)
 
 (** Collect every fix edit from [results] into a single list. Rules that emit
@@ -1221,6 +1252,51 @@ let () =
                     r.count r.message)
                 results)
             ps.file_states)
+  | [ _; "--places"; path ] ->
+      (* The plain run, and after each finding one line per place. Without the
+         lines that start with two spaces and AT the output is the plain
+         run's. *)
+      let src = read_all path in
+      let tier, features = resolve_profile ~requested:`Auto ~src in
+      print_profile_banner tier features;
+      let bp = setup_all ~path ~src ~log_path:None in
+      let starts = line_starts src in
+      Fun.protect ~finally:cleanup (fun () ->
+          if Latex_parse_lib.Build_profile.has_log bp then
+            let policy = Latex_parse_lib.Execution_policy.with_build in
+            let results =
+              Latex_parse_lib.Validators.run_with_policy policy src
+            in
+            List.iter
+              (fun (r : Latex_parse_lib.Validators.result) ->
+                print_result r;
+                print_places ~path ~src ~starts r.places)
+              results
+          else
+            let scored = Latex_parse_lib.Validators.run_all_scored src in
+            List.iter
+              (fun (r : Latex_parse_lib.Evidence_scoring.scored_result) ->
+                printf "%s\t%s\t%d\t%s\n" r.id
+                  (Latex_parse_lib.Validators_common.severity_to_string
+                     r.severity)
+                  r.count r.message;
+                print_places ~path ~src ~starts r.places)
+              scored)
+  | [ _; "--places"; "--advisory"; path ] ->
+      (* The advisory run, and after each finding one line per place. *)
+      let src = read_all path in
+      let tier, features = resolve_profile ~requested:`Auto ~src in
+      print_profile_banner tier features;
+      ignore (setup_all ~path ~src ~log_path:None);
+      let starts = line_starts src in
+      let policy = Latex_parse_lib.Execution_policy.with_advisory in
+      Fun.protect ~finally:cleanup (fun () ->
+          let results = Latex_parse_lib.Validators.run_with_policy policy src in
+          List.iter
+            (fun (r : Latex_parse_lib.Validators.result) ->
+              print_result r;
+              print_places ~path ~src ~starts r.places)
+            results)
   | _ ->
       eprintf
         "Usage: %s [--apply-fixes | --apply-fixes-all | --apply-fixes-for \

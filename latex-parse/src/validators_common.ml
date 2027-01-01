@@ -30,13 +30,83 @@ type result = {
           rule (set via the [mk_result] / [mk_result_with_fix] constructors); a
           rule opts in with [mk_result_with_candidates]. These are NEVER applied
           by [--apply-fixes]; only [fix] is. *)
+  places : (int * int) list;
+      (** Where the finding is. Byte ranges [(start, stop)] in the string the
+          rule was given: [start] included, [stop] excluded, [start < stop]. The
+          empty list means that no place is known; it is the default and never
+          means "no problem". Only the constructors below fill it, and only for
+          the rules that [places_shown] names. There can be fewer places than
+          [count]. The order is the constructor's; a printer sorts. A rule run
+          on one paragraph counts from the start of that paragraph, as its
+          corrections do. *)
 }
+
+(* The rules that show a place. A rule that is not named here shows none. Every
+   name passed the checks of latex-parse/live/places_census.ml on the texts of
+   that folder. That is a test, not a proof: a rule was left out as soon as one
+   text was found on which it failed. Plain strings only. *)
+let places_shown : string -> bool = function
+  | "BIB-008" | "BIB-010" | "BIB-011" | "BIB-017" | "CHAR-005" | "CHAR-006"
+  | "CHAR-007" | "CHAR-008" | "CHAR-009" | "CHAR-012" | "CHAR-013" | "CHAR-014"
+  | "CHAR-016" | "CHAR-017" | "CHAR-018" | "CJK-001" | "CJK-002" | "CJK-008"
+  | "CJK-009" | "CJK-010" | "CJK-014" | "CJK-015" | "CMD-002" | "CS-001"
+  | "CY-001" | "DE-006" | "EL-001" | "ENC-002" | "ENC-004" | "ENC-006"
+  | "ENC-007" | "ENC-012" | "ENC-014" | "ENC-015" | "ENC-016" | "ENC-017"
+  | "ENC-018" | "ENC-020" | "ENC-021" | "ENC-022" | "ENC-023" | "ENC-024"
+  | "HE-001" | "JA-002" | "MATH-014" | "MATH-025" | "MATH-053" | "MOD-001"
+  | "NL-001" | "PKG-014" | "PKG-024" | "PT-003" | "REF-006" | "REF-007"
+  | "RO-001" | "RU-001" | "SPC-002" | "SPC-003" | "SPC-005" | "SPC-009"
+  | "SPC-011" | "SPC-019" | "SPC-020" | "SPC-022" | "SPC-023" | "SPC-025"
+  | "SPC-029" | "SPC-030" | "SPC-032" | "SPC-033" | "SPC-034" | "SPC-035"
+  | "STRUCT-002" | "STRUCT-003" | "STYLE-033" | "STYLE-049" | "TAB-006"
+  | "TYPO-001" | "TYPO-002" | "TYPO-006" | "TYPO-007" | "TYPO-009" | "TYPO-010"
+  | "TYPO-012" | "TYPO-013" | "TYPO-014" | "TYPO-016" | "TYPO-017" | "TYPO-022"
+  | "TYPO-024" | "TYPO-029" | "TYPO-032" | "TYPO-033" | "TYPO-034" | "TYPO-035"
+  | "TYPO-037" | "TYPO-047" | "TYPO-049" | "TYPO-051" | "TYPO-052" | "TYPO-053"
+  | "TYPO-056" | "TYPO-058" | "TYPO-061" | "VERB-001" | "ZH-001" ->
+      true
+  | _ -> false
+
+(* One place per correction. A correction that only inserts has no width and
+   gives no place. *)
+let ranges_of_edits (edits : Cst_edit.t list) : (int * int) list =
+  List.filter_map
+    (fun (e : Cst_edit.t) ->
+      if e.start_offset < e.end_offset then Some (e.start_offset, e.end_offset)
+      else None)
+    edits
+
+(* One place per suggestion: from the first byte it touches to the last. A
+   suggestion with no edit, or with no width, gives no place. *)
+let hulls_of_candidates (cands : candidate_fix list) : (int * int) list =
+  List.filter_map
+    (fun (c : candidate_fix) ->
+      match c.c_edits with
+      | [] -> None
+      | (e : Cst_edit.t) :: rest ->
+          let a, b =
+            List.fold_left
+              (fun (a, b) (x : Cst_edit.t) ->
+                (min a x.start_offset, max b x.end_offset))
+              (e.start_offset, e.end_offset)
+              rest
+          in
+          if a < b then Some (a, b) else None)
+    cands
 
 (** Construct a [result] with no fix suggestion ([fix = None]). Every rule
     introduced before v26.2.1 should use this helper; rules that emit fix
     suggestions use [mk_result_with_fix] below. *)
 let mk_result ~id ~severity ~message ~count =
-  { id; severity; message; count; fix = None; candidate_fixes = [] }
+  {
+    id;
+    severity;
+    message;
+    count;
+    fix = None;
+    candidate_fixes = [];
+    places = [];
+  }
 
 (** Construct a [result] that carries a non-empty edit list. Fails if [fix] is
     the empty list — an empty [Some] is indistinguishable from [None]
@@ -45,7 +115,16 @@ let mk_result ~id ~severity ~message ~count =
 let mk_result_with_fix ~id ~severity ~message ~count ~fix =
   if fix = [] then
     invalid_arg "Validators_common.mk_result_with_fix: empty fix list"
-  else { id; severity; message; count; fix = Some fix; candidate_fixes = [] }
+  else
+    {
+      id;
+      severity;
+      message;
+      count;
+      fix = Some fix;
+      candidate_fixes = [];
+      places = (if places_shown id then ranges_of_edits fix else []);
+    }
 
 (** Construct a [result] carrying one or more Bucket-C CANDIDATE fixes (see
     {!type:candidate_fix}). Sets [fix = None] (candidates are never
@@ -58,7 +137,15 @@ let mk_result_with_candidates ~id ~severity ~message ~count ~candidates =
     invalid_arg
       "Validators_common.mk_result_with_candidates: empty candidate list"
   else
-    { id; severity; message; count; fix = None; candidate_fixes = candidates }
+    {
+      id;
+      severity;
+      message;
+      count;
+      fix = None;
+      candidate_fixes = candidates;
+      places = (if places_shown id then hulls_of_candidates candidates else []);
+    }
 
 type rule = {
   id : string;
@@ -1900,8 +1987,11 @@ let mk_result_with_fix_exempt ~id ~severity ~message ~count ~src ~fix =
       (fun (e : Cst_edit.t) -> not (is_in_exempt_range exempt e.start_offset))
       fix
   in
-  if fix' = [] then mk_result ~id ~severity ~message ~count
-  else mk_result_with_fix ~id ~severity ~message ~count ~fix:fix'
+  let r =
+    if fix' = [] then mk_result ~id ~severity ~message ~count
+    else mk_result_with_fix ~id ~severity ~message ~count ~fix:fix'
+  in
+  if places_shown id then { r with places = ranges_of_edits fix } else r
 
 (** [mk_result_with_fix_vcu_exempt ~id ~severity ~message ~count ~src ~fix] —
     the MATH-targeting counterpart of [mk_result_with_fix_exempt]. A rule that
@@ -1918,8 +2008,11 @@ let mk_result_with_fix_vcu_exempt ~id ~severity ~message ~count ~src ~fix =
       (fun (e : Cst_edit.t) -> not (is_in_exempt_range vcu e.start_offset))
       fix
   in
-  if fix' = [] then mk_result ~id ~severity ~message ~count
-  else mk_result_with_fix ~id ~severity ~message ~count ~fix:fix'
+  let r =
+    if fix' = [] then mk_result ~id ~severity ~message ~count
+    else mk_result_with_fix ~id ~severity ~message ~count ~fix:fix'
+  in
+  if places_shown id then { r with places = ranges_of_edits fix } else r
 
 (** [candidates_drop_exempt src cands] — Bucket-C candidate counterpart of
     [mk_result_with_fix_exempt], for TEXT rules. Drops every candidate whose

@@ -60,6 +60,7 @@ let () =
       count = 1;
       confidence = Evidence_scoring.High;
       evidence_weight = weight;
+      places = [];
     }
   in
 

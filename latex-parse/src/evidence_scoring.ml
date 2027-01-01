@@ -16,6 +16,8 @@ type scored_result = {
   count : int;
   confidence : confidence;
   evidence_weight : float; (* 0.0 to 1.0 *)
+  places : (int * int) list;
+      (** Copied from the finding; see [Validators_common.result]. *)
 }
 
 type scoring_config = {
@@ -126,6 +128,7 @@ let score_result ?(build_profile_active = false)
     count = result.count;
     confidence;
     evidence_weight = weight_of_confidence confidence;
+    places = result.places;
   }
 
 (* ── ML confidence integration (spec W105-110) ─────────────── *)

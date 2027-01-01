@@ -9,6 +9,8 @@ type scored_result = {
   count : int;
   confidence : confidence;
   evidence_weight : float;
+  places : (int * int) list;
+      (** Copied from the finding; see [Validators_common.result]. *)
 }
 
 type scoring_config = {

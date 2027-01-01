@@ -1,0 +1,146 @@
+# The rules that show a place, and the least the counting program must see.
+# Read by latex-parse/live/places_census.ml, whose head explains the checks.
+#
+# A line "place", a rule name, a filler: the rule shows its places. Each place
+# of the rule, on the texts written for it in places_inputs.txt, was blanked
+# with that filler (a space, or the letter x where the space fails), and the
+# rule's count dropped by exactly one each time. places_inputs.txt holds every
+# text several times more: written twice, so that a rule is also seen on two
+# items; and as two copies with a comment, verbatim text or one space between
+# them, so that a rule is also seen beside protected text, such as a comment
+# that holds a dollar sign, and on two items of one line. The head of that
+# file names every kind of text.
+# The same names are in places_shown in latex-parse/src/validators_common.ml;
+# the test fails if the two lists differ.
+#
+# These names are all the rules that pass on these texts. The counting
+# program was run on a program in which every rule shows its places: it
+# passed these names and no other.
+#
+# A line "floor", a name, a number: the test fails if it sees fewer. The floors
+# are the numbers seen when the list was made, but for the first. They are
+# there so that a run that read nothing cannot pass.
+#   rules        rules the library lists. The floor is the number of shipped
+#                rules in governance/project_facts.yaml; the library listed
+#                644 names when the list was made.
+#   texts        texts of places_inputs.txt that were run
+#   findings     finding lines printed for these texts
+#   rules-fired  rules with one finding or more
+#   places       AT lines printed for these texts
+#   blanked      places that were blanked
+#   comparisons  comparisons of the output with and without --places
+#   rules-shown  rules of this file that pass
+floor	rules	643
+floor	texts	13495
+floor	findings	26684
+floor	rules-fired	357
+floor	places	15363
+floor	blanked	10548
+floor	comparisons	26990
+floor	rules-shown	106
+place	BIB-008	space
+place	BIB-010	space
+place	BIB-011	space
+place	BIB-017	space
+place	CHAR-005	space
+place	CHAR-006	space
+place	CHAR-007	space
+place	CHAR-008	space
+place	CHAR-009	space
+place	CHAR-012	space
+place	CHAR-013	space
+place	CHAR-014	space
+place	CHAR-016	space
+place	CHAR-017	space
+place	CHAR-018	space
+place	CJK-001	space
+place	CJK-002	space
+place	CJK-008	space
+place	CJK-009	x
+place	CJK-010	space
+place	CJK-014	space
+place	CJK-015	space
+place	CMD-002	space
+place	CS-001	space
+place	CY-001	x
+place	DE-006	space
+place	EL-001	space
+place	ENC-002	space
+place	ENC-004	space
+place	ENC-006	space
+place	ENC-007	space
+place	ENC-012	space
+place	ENC-014	space
+place	ENC-015	space
+place	ENC-016	space
+place	ENC-017	space
+place	ENC-018	space
+place	ENC-020	space
+place	ENC-021	space
+place	ENC-022	space
+place	ENC-023	space
+place	ENC-024	space
+place	HE-001	space
+place	JA-002	space
+place	MATH-014	space
+place	MATH-025	space
+place	MATH-053	x
+place	MOD-001	space
+place	NL-001	space
+place	PKG-014	space
+place	PKG-024	space
+place	PT-003	space
+place	REF-006	space
+place	REF-007	space
+place	RO-001	space
+place	RU-001	x
+place	SPC-002	x
+place	SPC-003	space
+place	SPC-005	space
+place	SPC-009	space
+place	SPC-011	x
+place	SPC-019	space
+place	SPC-020	space
+place	SPC-022	space
+place	SPC-023	space
+place	SPC-025	x
+place	SPC-029	space
+place	SPC-030	space
+place	SPC-032	space
+place	SPC-033	space
+place	SPC-034	space
+place	SPC-035	space
+place	STRUCT-002	x
+place	STRUCT-003	space
+place	STYLE-033	x
+place	STYLE-049	space
+place	TAB-006	space
+place	TYPO-001	space
+place	TYPO-002	space
+place	TYPO-006	space
+place	TYPO-007	x
+place	TYPO-009	space
+place	TYPO-010	space
+place	TYPO-012	space
+place	TYPO-013	space
+place	TYPO-014	space
+place	TYPO-016	x
+place	TYPO-017	space
+place	TYPO-022	space
+place	TYPO-024	space
+place	TYPO-029	x
+place	TYPO-032	space
+place	TYPO-033	space
+place	TYPO-034	x
+place	TYPO-035	space
+place	TYPO-037	space
+place	TYPO-047	space
+place	TYPO-049	x
+place	TYPO-051	space
+place	TYPO-052	space
+place	TYPO-053	space
+place	TYPO-056	space
+place	TYPO-058	space
+place	TYPO-061	space
+place	VERB-001	space
+place	ZH-001	space
